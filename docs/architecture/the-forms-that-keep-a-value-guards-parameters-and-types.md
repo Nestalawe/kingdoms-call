@@ -1,7 +1,8 @@
 # The forms that keep a value: guards, parameters and types
 
 How a file is freed, and what its ts-nocheck line checks: [freeing a file](freeing-a-file-of-its-ts-nocheck-line.md).
-Each form below keeps every value the old statement gave; a form a row needs that isn't here is added under its kind.
+Each form below stands for a plain statement the compiler refuses, and keeps every value that statement gives; a new
+form is added under its kind.
 
 ## Guards and the compiler's narrowing
 
@@ -26,10 +27,10 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   the value is `!!(x && x.flag)`'s, a truthy flag that isn't `true` included.
 - **A `let` set inside a `forEach` callback** is still its first value to the compiler: a `for … of` over the same list,
   `continue` for the callback's `return`; or, where it is handed back, the function's return type written.
-  A `let` set in a loop inside a `while` may still read as its first value (`null`: the frontier's best, P1-10b41):
+  A `let` set in a loop inside a `while` may still read as its first value (`null`: the frontier's best):
   one `const` object holding it (`best.id`, `best.oc`) is read as its declared type.
   One set inside a `forEach` callback reads as `null` after the call too: the callback is a `for … of` loop, its
-  `return` a `continue` (the same calls in the same order: the feint's foe, P1-10b42).
+  `return` a `continue` (the same calls in the same order: the feint's foe).
 - **A table's element made sure by a key that is a field** (`if (!G.turnOrders[h.id]) …; G.turnOrders[h.id][p]`)
   is read by a plain `const` key (`const hiredsId = h.id`), and `if (!x) x = []` on it is `x ??= []`, which narrows.
 - **A branch the check above makes dead** (`h.player === null ? wage : h.pay || 1` after a check that every hired
@@ -60,15 +61,15 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   function called as a bare statement (`theKnownDeadOf(input);`): the same throw, nothing else. A flag a stand-in may leave out (`c.alive === false`) is read `asItsGuardReadsIt(c.alive) === false`.
 - **A value the code has made sure, read for a field after a test that may skip the read** (`kb === ka || b.tier !==
   a.tier`, a lair's one item) goes through its check where the field is read (`madeSureByTheStocking(b).tier`), not
-  where the element is read: a test before it that skips the read keeps its value, and only the read the old code made
+  where the element is read: a test before it that skips the read keeps its value, and only the read the plain code makes
   throws. A call whose typed callee takes a realm's index, made for a hero who may serve none, is made only for a
   realm's hero where the callee does nothing at `G.players[null]` (`if (c.player !== null) recordDeadHeroSighting(…)`).
 - **A list indexed by a key that may be missing** (`G.world.provinces[c._attackedFrom]`) is `k === undefined ?
   undefined : list[k]`; where a staged world may lack the list itself (a realm of no home), `list[k ?? -1]` keeps the
-  read and its throw (no list holds a `-1` element, nor an `undefined` one: P1-10b41's case failed on the first form); a record by words indexed by a realm's index that may be `null` is `table?.[String(n)]`, as
+  read and its throw (no list holds a `-1` element, nor an `undefined` one); a record by words indexed by a realm's index that may be `null` is `table?.[String(n)]`, as
   JavaScript reads `table[null]`.
 - **A `let` that a `try` and its `catch` (or its `finally`) always set** is declared with its type and no first value
-  (`let base: number;`): the compiler sees it set after them, and lint's `no-useless-assignment` no longer finds a first
+  (`let base: number;`): the compiler sees it set after them, and lint's `no-useless-assignment` finds no first
   value nobody reads. A `catch (e)` whose `e` is unread is `catch {`; an empty one holds a comment saying why
   (`// the statistics never stop a hero's death`), which lint's `no-empty` asks for. A `let` set once after its unread
   first value is a `const` where it is set (the Stone's `already`).
@@ -85,7 +86,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   undefined): readonly Item[]`, then `(v: unknown): readonly unknown[]`): one body, the same value.
 
 - **A parameter set to its own default that callbacks read** (`hooks = hooks || {}`, then `hooks.duelSim` in a
-  `forEach`) is a `const` of the old name set from the parameter renamed (`const hooks = hooksHanded ?? {};`): a
+  `forEach`) is a `const` of the parameter's name set from the parameter renamed (`const hooks = hooksHanded ?? {};`): a
   callback keeps a `const`'s narrowing, not a reassigned parameter's. **`list.filter(p)[0]`** (lint's `prefer-find`)
   is `list.find(p)`, the same first element or `undefined`, where `p` changes nothing.
 
@@ -105,7 +106,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
 ## Parameters, shapes and claims
 
 - **An object the code builds whose ids are plain numbers** (the world's making: a province, a hero, a realm) is typed by a
-  local shape with `id`, `owner` and `player` as `number` (the save's ids are branded, P1-10a1). A typed callee it is
+  local shape with `id`, `owner` and `player` as `number` (the save's ids are branded). A typed callee it is
   handed to takes the fields it reads (`Pick<Province, …>` and a plain `owner`), not the saved type: types only.
 - **A stretch a test cuts out and runs on its own** (`tests/unit/the-home-placement-gives-each-king-a-cell-of-their-own-off-the-edge-rows-and-prints-the-spacing.test.ts`, `statementsBetween`) calls only what
   the stretch declares: a check it needs is a `function` declared inside it, not an arrow with a type parameter, which a
@@ -131,7 +132,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   his realm and his province are made sure by `theRealmIsHanded` and `theProvinceIsHanded` (assertion functions, which
   throw for none), before their first read. Not through a check in the dispatch's call when a test pins the call's
   form (`[^)]*` in the order family's own tests).
-- **A guard `c.player == null` before a typed callee that needs his realm's index** (as the Evil conquest's was, before B-09f) is a type
+- **A guard `c.player == null` before a typed callee that needs his realm's index** is a type
   predicate, `!aHeroOfARealm(c)` (`!= null`), which narrows inside closures too; where his realm is already found by
   that index (`pl`), the call adds `&& aHeroOfARealm(x)`, always true there.
 - **Where the body guards a hero who serves no realm** (`c.player != null`), no `servesARealm` check: each read of his
@@ -145,7 +146,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   that takes one is handed that one, `(it) => isHostileInvasion(tc, it)`: the others were never read. A call that
   leaves out a typed callee's last parameter passes `undefined` there (`theStatShownAsALineTellsIt(…, 'spy',
   undefined)`), the value it had.
-- **A parameter the body never reads** (a callee handed the province and a skill reader it no longer uses) is typed
+- **A parameter the body never reads** (a callee handed the province and a skill reader it doesn't use) is typed
   `unknown`, with a comment that says so.
 - **A field written back by any key** (`real[k] = copy[k]` over `Object.keys(copy)`) is
   `Object.assign(real, { [k]: v })`, `v` read `Reflect.get(copy, k)` into an `unknown`: the same write, which throws
@@ -185,9 +186,8 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   assertion that throws for a fight's copy, whose id is words (`theHeroIsNoFightsCopy`: a Hunting Rumours fight is
   simulated, and rolls no rise); a line that needs his name and maximum, a predicate on the line itself
   (`aRiseAsItIsTold`), with the throw beside it.
-- **A return type written on a callee that keeps its line** is a claim, checked once that file is freed; write in a
-  comment where it doesn't hold. It changes what its other untyped callers give: type their result too, fix the typed
-  readers' new findings and prune their cleared suppressions. Freed, a claim that holds only for some values takes
+- **A return type written on a callee** changes what its callers give: type their result too, fix the typed
+  readers' new findings and prune their cleared suppressions. A claim that holds only for some values takes
   only those, and reads the value through a check that holds it: `effStat` takes a hero, never none, and reads his
   total through `aHerosSkillAsItIsCounted`, which throws only where `skillBonusBreakdown` counts none (no hero).
 
@@ -208,9 +208,9 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   and words). `armyUnitName` takes any unit's type, as a save holds it (a type with no pool of names draws the Guard's),
   and so does a capture's column (`AUnitOfTheColumn`). A hero's id that a function only compares is typed as every
   caller holds it (`effSkillOf`'s: a fight's copy of a Hunting Rumours hero holds it as words). A saved field the code
-  writes `|| null` to is nullable in the schema (a spied hero's alignment and race). A typed file's `unknown` field a
-  freed file reads takes its callee's return type (the view's titles).
-- **A list the saved state holds as `z.unknown()` that a freed file reads** (the parcels on the road, which the Grand
+  writes `|| null` to is nullable in the schema (a spied hero's alignment and race). A typed file's `unknown` field another
+  file reads takes its callee's return type (the view's titles).
+- **A list the saved state holds as `z.unknown()` that a file reads** (the parcels on the road, which the Grand
   Heist cuts an item from) gains its element's schema, written from the code that fills it (Send Item's `{ toId, items,
   fromName }`), so long as every save holds the list empty or holds none (the couriers empty it each turn): a save of
   any version still meets it, and no version is bumped. A `refactor-only` row changes no saved shape: there each value
@@ -233,7 +233,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
 - **A constant flag set `false`** (`BOT_SLAYER_FIGHTERS_ONLY`, a choice kept off) is read through a reader typed
   `boolean` (`theSlayersMustFight`): read as it is, lint's `no-unnecessary-condition` calls the test always false.
 - **The readers of a value of any kind** (`theField`, `thisOrElse`, `isAList`, `theListToSearch`, `theDateOf`) are in
-  `src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts`, which every page may import (P1-16p). A field
+  `src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts`, which every page may import. A field
   written on a game's state as parsed (`gs.botDiplomacy = v`) is `Reflect.set` after a check that throws, for a value
   that isn't an object, the `TypeError` the write threw in a module. A column the page sends as it built it from such a
   state (a game's `meta`) takes any value in `TheDatabase` (`AGamesChange`, types only), as do the JSON columns of the
@@ -266,17 +266,17 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   other (`theLineThisCopyOfTheBattleWrites(done.theLine, "…")`): the registry's tables name one a copy, so it never
   throws. A ternary of records (the defenders as a line names them) is typed by its fact type on the `const`, and so is a
   fact a battle returns for its caller to hand on (the onlookers' summary: else its kind is `string`).
-- **A test that calls a freed function on its own shapes** (a staged context, hero and province) hands its
+- **A test that calls a typed function on its own shapes** (a staged context, hero and province) hands its
   arguments through one cast, `f(...([tc, atk, field, guard] as unknown as Parameters<typeof f>))`.
 - **`{ ...(x || {}) }`** is `{ ...x }`: a spread of a missing or falsy value adds nothing.
-- **A value from a parsed draft compared as a number** (`fromIdx < 0`, `splice(fromIdx, 1)`, P1-16h2's dragged tactic)
+- **A value from a parsed draft compared as a number** (`fromIdx < 0`, `splice(fromIdx, 1)`, a dragged tactic)
   is read `Number(fromIdx)` there: both read it through the same conversion; its `===` compares it as it is.
 - **`set.has(x)` on a value of no type** (a target read off the page) uses a `Set<unknown>`: the same members, and a value
-  of another kind is never one of them, as before.
+  of another kind is never one of them.
 - **The item a hero carries as the order form's forecasts hand it** (`AnItemAHeroCarries`) is the rules' item too
   (`itemSlot`'s: a report's item always has its name), with the fields the item fields read (`equipped`, `desc`,
   `_spent`, the spell an item casts): the forecasts hand the report's own items back, so the type the code reads them as
-  is theirs (P1-16f).
+  is theirs.
 - **A battle side parsed from its log line** (`⚑FORCE⚑{json}`) goes through a check that throws, for none, the
   `TypeError` its first field's read threw, and is read field by field as `unknown` (`theForceTheMarkerHolds`); its
   companies through a check of the same kind typed as the army label takes them (`theCompanyTheMarkerLists`). Inside
@@ -284,7 +284,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
 - **A value parsed from JSON that becomes a typed part of the page** (the turn report; a past turn's snapshot, and the
   GM log's lines and saved heroes its chronicle reads) goes through a type predicate that checks only that it is an
   object: its fields are read as its type claims. A value that is no object keeps
-  its old outcome: the write that threw on it throws the same `TypeError`, a snapshot is shown empty, a line or a hero
+  the plain statement's outcome: the write that threw on it throws the same `TypeError`, a snapshot is shown empty, a line or a hero
   that names nothing is skipped (`isATurnReport`, `report.ts`). A game's state the GM page parses for its statistics
   needs only `typeof p === 'object'`: the engine's readers make every field optional, so any object meets them.
 - **A method taken off its object** (`put = rk.put`, lint's `unbound-method`) is an arrow property: the same function.
