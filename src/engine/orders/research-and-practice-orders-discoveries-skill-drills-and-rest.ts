@@ -394,10 +394,9 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     return (hisOwn[skill] ?? 0) || 0;
   };
   const current = snapLvl(c);
-  // The Sage discovery roll is its own order, RESEARCH (case 'research' below), open to any
+  // The Sage discovery roll is its own order, RESEARCH (resolveResearchOrder above), open to any
   // character with Sage 1+. Practising Sage is an ordinary practice: a chance to level the skill,
-  // nothing more. Mastery: no further levels to gain, but the discovery roll above has already happened.
-  // A maxed (5) skill skips the level roll but still falls through to the unit-drilling
+  // nothing more. A maxed (5) skill skips the level roll but still falls through to the unit-drilling
   // block below, so a Tactical-5 / Naval-5 general practising their command skill drills their troops.
   const _practiceMaxed = aSkillAtThisLevelIsPractisedNoFurther(current);
   if (_practiceMaxed) {
