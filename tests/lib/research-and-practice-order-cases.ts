@@ -1,4 +1,4 @@
-// The research and practice orders' cases (plan P1-08j4): Research, Practice Skill, Rest and Research Breakthrough,
+// The research and practice orders' cases: Research, Practice Skill, Rest and Research Breakthrough,
 // staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain
 // realms, each with what must be true after it in game terms.
 // scenario/research-and-practice-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -201,8 +201,8 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    // B-09k item 1: the Neutral scholars are gone, so a Neutral realm's Sage researches at the same five in a hundred a
-    // level as any other's, and the line names no Neutral double; item 3: his Sage 3 counts 4 (the alignment skill)
+    // A Neutral realm has no scholars' double: its Sage researches at the same five in a hundred a level as any
+    // other's, and the line names no Neutral double; and his Sage 3 counts 4 (the alignment skill)
     name: 'Research: a Neutral realm’s scholar has no double chance, and his Sage counts one level higher',
     stage(b) {
       creed(b, 'Neutral');
@@ -227,7 +227,7 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return { hero: h, orders: [one(h, order('research', 'any'))] };
     },
     check(o, { hero: h }) {
-      // Sage 3, counting 4 in a Neutral realm (its alignment skill, B-09k item 3): twenty, and the four
+      // Sage 3, counting 4 in a Neutral realm (its alignment skill): twenty, and the four
       return { got: { chance: firstRoll(o, h).chance }, want: { chance: 24 } };
     },
   },
@@ -386,7 +386,7 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    // a Sage 5 after eight failures: 25 × 1.2⁸, past a hundred (a Neutral Sage 5's scholars did it in five before B-09k)
+    // a Sage 5 after eight failures: 25 × 1.2⁸, past a hundred
     name: 'Research: a certain discovery (a Sage 5 who has failed eight times this turn) is two to choose, keyed by the phase',
     stage(b) {
       knowsHidden(b);

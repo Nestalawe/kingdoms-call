@@ -1,4 +1,4 @@
-// The checks processOrder makes before any hero's order (plan P1-08j9, processOrder lifted out of resolveTurn), staged
+// The checks processOrder makes before any hero's order (processOrder, which resolveTurn calls), staged
 // on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each
 // with what must be true after it in game terms: a hero who joined another's assault has his own order superseded; the
 // order's name is read as the order form or an old save writes it, and an unknown one is a Defend; a bot's Practice on
@@ -1296,7 +1296,7 @@ export const SPELL_ITEM_CASES: OrderDispatchCase[] = [
 ];
 
 // ── A removed order ─────────────────────────────────────────────────────────────────────────────────────────────
-// B-09b: Call to Arms is no more. An order a running game still holds from before (sent before the deploy) reaches the
+// Call to Arms is no more. An order a running game still holds (sent before the deploy) reaches the
 // turn, which refuses it in plain words, as Awaken the Wild and Call from the Pit are refused: no company musters.
 export const REMOVED_ORDER_CASES: OrderDispatchCase[] = [
   {
@@ -1319,7 +1319,7 @@ export const REMOVED_ORDER_CASES: OrderDispatchCase[] = [
       };
     },
   },
-  // B-09g: Harvest the Field is no more; the dead rise only by Skeletal Armies. An order a running game still holds is
+  // Harvest the Field is no more; the dead rise only by Skeletal Armies. An order a running game still holds is
   // refused in plain words: no grave is raised, and none is taken.
   {
     name: "an Undead realm's Harvest the Field, where the dead lie: refused in plain words, and none rises",

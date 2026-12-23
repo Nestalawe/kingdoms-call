@@ -1,9 +1,9 @@
-// The one way to load the engine in Node (plan P1-18c). The engine is the data file and every file under src/engine/ and
-// src/views/ (tools/the-sites-pages/pages.ts's engineEntryFiles: the GM portal's order). Since its files are modules (P1-09d), Vite
-// bundles them into one script, the engine's bundle (P1-09's Decision 11): an entry that re-exports every file, built
+// The one way to load the engine in Node. The engine is the data file and every file under src/engine/ and
+// src/views/ (tools/the-sites-pages/pages.ts's engineEntryFiles: the GM portal's order). Its files are modules, so Vite
+// bundles them into one script, the engine's bundle: an entry that re-exports every file, built
 // with every export kept by its own name and no constant written in where it is read (tools/building-the-site/build.ts's KEEP_THE_CODE),
 // its closing `export { … };` taken off. It runs in a bare vm context as a classic script, so the files' top-level names
-// are the context's globals, as they were when each file ran there on its own: `vm.runInContext('typeof resolveTurn',
+// are the context's globals: `vm.runInContext('typeof resolveTurn',
 // engine)`, `engine.f = …` to stand in a top-level function (Rolldown writes each top-level const, let and class as a
 // var, so those are the context's properties too).
 //
@@ -16,7 +16,7 @@
 // The bundle of this checkout's src/ is built once per run, by tests/setup/global.ts, into node_modules/.cache/kc/
 // (its path in KC_ENGINE_BUNDLE); one of another src (a copy with a fault planted) is built the first time a process
 // asks for it, in a child process (`node tests/lib/engine.ts --bundle <src>`, about a second), and kept for the process.
-// The turn is resolveTurn (src/engine/run-turn.ts, P1-18d), which reaches no screen and no database:
+// The turn is resolveTurn (src/engine/run-turn.ts), which reaches no screen and no database:
 // tests/unit/engine-purity.test.ts plays a whole game through it here. runTurn, its shell, is the page's.
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -69,7 +69,7 @@ export async function buildEngineBundle(src = SRC): Promise<string> {
         resolveId: (id) => (id === ENTRY ? ENTRY : null),
         load: (id) => (id === ENTRY ? entry : null),
       },
-      // a planted copy of src/ outside the repository finds Zod in the repository's node_modules (P1-15d)
+      // a planted copy of src/ outside the repository finds Zod in the repository's node_modules
       packagesFromTheRepository(),
     ],
     build: {
@@ -145,7 +145,7 @@ function engineBundle(src: string): vm.Script {
 
 /** Runs the engine's bundle (the data file, then the engine's files) in a new vm context, and returns the context. */
 export function loadEngine({ seed, src = SRC }: EngineOptions): vm.Context {
-  // Not contextified (P1-09d): the context's global object is an ordinary one, so the engine's top-level names (each a
+  // Not contextified: the context's global object is an ordinary one, so the engine's top-level names (each a
   // var in the bundle, a property of that object) read at full speed, without an interceptor on every read.
   const engine = vm.createContext(vm.constants.DONT_CONTEXTIFY) as vm.Context & Record<string, unknown>;
   engine['KC_RNG_SEED'] = seed;
@@ -154,7 +154,7 @@ export function loadEngine({ seed, src = SRC }: EngineOptions): vm.Context {
   return engine;
 }
 
-/** A new world of bot realms, made by the engine itself (plan P1-08b), as JSON: `realms` bot setups
+/** A new world of bot realms, made by the engine itself, as JSON: `realms` bot setups
  *  (generateBotSetups), on a map of `size`, with the world options `opts` (e.g. `{ seaPct: 45 }`). */
 export function botWorld(
   engine: vm.Context,

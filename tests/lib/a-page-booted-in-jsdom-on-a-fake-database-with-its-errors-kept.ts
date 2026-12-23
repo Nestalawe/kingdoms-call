@@ -1,7 +1,7 @@
 // A page of the site booted in jsdom on a fake database (tests/lib/fake-db.ts), with every error it raises kept: an
 // uncaught error, a rejected promise no one handles, and each console.error line. Its console.warn and console.log
 // are silenced. The page tests of the Overlord page, the GM portal's master mode and its gate, the Game Master offer
-// and the hidden emails use it (until plan P1-14z, each script had these lines of its own).
+// and the hidden emails use it.
 import type { Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 import { bootJsdom, readPage, type PageWindow } from './boot.ts';
 import { itsStackOr } from './screens.ts';

@@ -1,4 +1,4 @@
-// Screen tours (P0-19). A tour boots one page with a staged world whose player-chosen strings all come from N(field, i)
+// Screen tours. A tour boots one page with a staged world whose player-chosen strings all come from N(field, i)
 // (lib/hostile.ts: hostile or ordinary names), then visits each of its screens in turn and hands every one to visit().
 // The same tour runs in jsdom and in Chromium, and against any copy of the site, so it serves both
 //   - the hostile-name tests (hostile names: nothing may become markup or code), and
@@ -6,12 +6,12 @@
 //
 // A tour: {page, modes: {name: {url, ...}}, world(N) → plain data, fakesWorld(world, mode) → the world the fake database
 // holds, as data (lib/fake-db.ts: the Hall of Fame's, the Overlord's, or the GM's tables, which the player's tour reads
-// too; plan P1-17t), steps(world, mode) → [[label, code run in the page]], shown(world) → strings that must appear as
+// too), steps(world, mode) → [[label, code run in the page]], shown(world) → strings that must appear as
 // text, bootWait (optional) → milliseconds the page is given to start}. A mode with bootError: true is a page that can't
 // start: its database client can't be made, its error is expected, and its screen is the boot-failure message.
 // A step reaches the world the fake holds as FAKE (its tables, the calls that fail) and the fake itself as DB (a step
 // may put its own answer in place of one of its functions); the same in jsdom and in Chromium.
-// A new page's slice of P0-19 adds its tour here.
+// A new page adds its tour here.
 //
 // Plain Node runs this file as it is (its types are stripped), so tests/tools/same-dom.ts, run by hand, can import it:
 // it uses only TypeScript that can be erased.
@@ -734,7 +734,7 @@ const gmPortal = aTourOf({
         'the watcher: reloading for a newer build',
         ok +
           '{ const st=window.setTimeout; window.setTimeout=(f,ms)=>ms===400?0:st(f,ms);' +
-          // version.json names another GM page (P1-06c): the first check sees it, the second 10 minutes later reloads
+          // version.json names another GM page: the first check sees it, the second 10 minutes later reloads
           "const f=window.fetch, now=Date.now, page=location.pathname.split('/').pop()||'index.html';" +
           "window.fetch=async()=>({ok:true,json:async()=>({commit:'0123456789abcdef0123456789abcdef01234567',time:null,pages:{[page]:'000000000000'}})});" +
           `const g={id:'G1',turn:3,name:${lit(W.db.games[0]?.name)}};` +
@@ -842,7 +842,7 @@ const gmPortal = aTourOf({
 });
 
 // ── The player portal ────────────────────────────────────────────────────────────────────────────────────────────
-// The lobby (P0-19 PR 3), the turn report and Chronicle (PR 4), the orders (PR 5), and the map and Dispatches (PR 6).
+// The lobby, the turn report and Chronicle, the orders, and the map and Dispatches.
 // The player p1 is in G1 (active: a deadline, a rival's orders in, an unread dispatch, and its turn report),
 // G2 (in setup, waiting), G3 (archived) and a game whose row it can't read (G9). Open to join: G4 (public, another
 // GM's, Divine taken) and G5 (private, p1 invited); G6 is private to others and never listed. p1 has an open offer to
@@ -1754,7 +1754,7 @@ const playerPortal = aTourOf({
       N('discovery', 3),
       N('reason', 0),
     ];
-    // ── The map (PR 6) ── The same turn report with a map holding every kind of province its popup describes: three of
+    // ── The map ── The same turn report with a map holding every kind of province its popup describes: three of
     // p1's own (one with lairs, local defenders and their leader, heroes of every kind, bodies, a garrison, a Grand
     // Design, Terror and graves; one cleared of lairs, with a ritual site; one fully mapped, with none), a rival's seen
     // now, one remembered, one on the border, one whose tier the popup doesn't name (its last branch) and one unknown.
@@ -2420,7 +2420,7 @@ export async function runJsdom(
   visit: (label: string, document: Document, window: ATourWindow) => unknown,
   { site = SITE }: { site?: string } = {},
 ): Promise<string[]> {
-  // `as`: the caller names one of the tour's modes (another fails at its first read, as before)
+  // `as`: the caller names one of the tour's modes (another fails at its first read)
   const m = tour.modes[mode] as Mode,
     errs: string[] = [];
   // jsdom never fires the page's unhandledrejection: a promise the page leaves rejected reaches Node instead, which
@@ -2487,7 +2487,7 @@ export async function runChromium(
   visit: (label: string, page: Page) => Promise<void>,
   { site = SITE, url }: { site?: string; url?: string } = {},
 ): Promise<string[]> {
-  // `as`: the caller names one of the tour's modes (another fails at its first read, as before)
+  // `as`: the caller names one of the tour's modes (another fails at its first read)
   const m = tour.modes[mode] as Mode,
     errs: string[] = [];
   const srv = url ? null : await serve(site);

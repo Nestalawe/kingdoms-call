@@ -1,6 +1,4 @@
-// The turn's board (plan P1-08i3), on the engine's modules, imported directly, with no vm. P1-14m moved its tests here
-// from the vm's board (since deleted): the same names, the same members on the board and the same staging, so each
-// moved test kept its cases and its checks.
+// The turn's board, on the engine's modules, imported directly, with no vm.
 //
 //   const engine = await loadTheEngineOnItsModules({ seed });   // fresh modules, the dice seeded `seed`
 //   quietEngineLog(engine);
@@ -265,7 +263,7 @@ export function firstDie<T>(engine: TheEngineOnItsModules, first: number, body: 
   }
 }
 
-/** Runs `body` with every percentile roll the engine makes (d100) fixed at `roll`, 1 to 100 (plan P1-08j6). Over a
+/** Runs `body` with every percentile roll the engine makes (d100) fixed at `roll`, 1 to 100. Over a
  *  whole turn, with `withDice` fixing every other die, an order's rolls are certain however many dice the turn draws
  *  before them. d100 is stood in on its module, for its calls from other files; pctRoll, which calls it inside that
  *  file, is stood in too, playing as it is on dice of its own that make its d100 roll `roll` and draw nothing from the
@@ -347,7 +345,7 @@ export function board(engine: TheEngineOnItsModules, world: string, ph: number) 
   const ps = G.world.provinces;
   ps.forEach((p) => {
     p.characters = [];
-    // the graves a new world seeds (B-09h, R-350) lifted: a case's board holds only the graves its case lays
+    // the graves a new world seeds (R-350) lifted: a case's board holds only the graves its case lays
     Reflect.deleteProperty(p, 'battleGraves');
   });
   const nbrs = (p: Province) => getNeighborsP(p, G.world.cols, G.world.rows, ps);
@@ -380,7 +378,7 @@ export function board(engine: TheEngineOnItsModules, world: string, ph: number) 
     p.owner = pi;
     if (pi != null) must(G.players[pi], 'realm ' + String(pi)).provinces.push(p.id);
   };
-  // The turn's lines so far in words, as the views write them (theTurnsLinesInWords, P1-12c3).
+  // The turn's lines so far in words, as the views write them (theTurnsLinesInWords).
   const inWords = engine.theTurnsLinesInWords as unknown as (log: unknown) => { gmLog: Line[] };
   const lines = () => inWords(tc.turnLog).gmLog;
   // What the board gives a case that reaches its engine (the-board-a-case-is-staged-on-either-way.ts): each name's
@@ -418,7 +416,7 @@ export type Board = ReturnType<typeof board>;
 export const withCaseDice = <T>(engine: TheEngineOnItsModules, dice: Dice | undefined, body: () => T): T =>
   dice ? withDice(engine, [dice.die], () => withRolls(engine, dice.roll, body)) : body();
 
-/** Records every experience roll the engine starts (plan P1-08c) into the list `recordExperienceRolls` hands back for
+/** Records every experience roll the engine starts into the list `recordExperienceRolls` hands back for
  *  the length of `body`. trySkillGain is stood in by vi.spyOn on its module for
  *  the body's length, playing as it is once recorded, so it records the calls from other files only (docs/traps.md):
  *  not rollNavalVoyage's, the one call in trySkillGain's own file. A test that reads a voyage's roll stages around it.
@@ -451,7 +449,7 @@ export const asTheBotsPlan = (engine: TheEngineOnItsModules) => {
   return <T>(writes: Record<number, Order[]> | undefined, body: () => T): T => {
     const theLastPass = engine.standInForTheBotsLastPass().mockImplementation((theInputs) => {
       lastPass(theInputs);
-      // each hero's orders written through the door of the computer realm he serves, as a pass writes them (B-17cj)
+      // each hero's orders written through the door of the computer realm he serves, as a pass writes them
       if (writes)
         Object.keys(writes).forEach((id) => {
           [...theInputs.values()].some((input) =>

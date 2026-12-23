@@ -1,4 +1,4 @@
-// The role helper of the access layer's tests (tests/db/; plan P1-17, Decision 6): a made-up world on the local
+// The role helper of the access layer's tests (tests/db/): a made-up world on the local
 // Supabase, made through its service role: six accounts, one in each role that matters, two games, and a client
 // signed in as each. Each test file makes its own world (beforeAll) and removes it (afterAll), every row it made, so
 // the local database is left as it was. Made-up names and addresses only (`@example.test`): no test reads the live

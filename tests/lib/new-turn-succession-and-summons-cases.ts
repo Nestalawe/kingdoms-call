@@ -1,4 +1,4 @@
-// The new turn, first part (plan P1-08k5a, a stage of resolveTurn's own body lifted out): once diplomacy and victory
+// The new turn, first part (a stage of resolveTurn's own body): once diplomacy and victory
 // are settled, the turn counter moves on and the new turn begins. Staged on the middle of a bot world
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each case with what must be true
 // after it in game terms. A Divine king awaiting his return loses it when his realm holds no consecrated ground. A
@@ -300,7 +300,7 @@ export const kinds = (o: Outcome) =>
 export const said = (o: Outcome) =>
   o.all.filter((l) => l.phase === 99 && STAGE_LINE.test(l.text)).map((l) => [l.targets ?? null, l.text] as const);
 /** A fallen Divine king's way back: kept (still marked, as the stage leaves him) or taken (risen, as a whole turn's
- *  Divine return leaves him at its end since B-09e), or lost. */
+ *  Divine return leaves him at its end), or lost. */
 const theWayBack = (o: Outcome, k: Character) =>
   char(o, k).alive || marks(char(o, k), ['_divineReturn']).length > 0 ? 'kept or taken' : 'lost';
 
@@ -423,7 +423,7 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
   },
   {
     name: 'an old save’s one consecrated province still counts as holy ground: the king keeps his way back, and takes it at the turn’s end (B-09e)',
-    wholeTurnOnly: true, // the save's upgrade folds the old field, before the stages (P1-15f3)
+    wholeTurnOnly: true, // the save's upgrade folds the old field, before the stages
     stage(b) {
       const k = kingFalls(b, 0, { awaitsReturn: true });
       realm(b, 0)['consecratedProvId'] = seatOf(b, 0).id;

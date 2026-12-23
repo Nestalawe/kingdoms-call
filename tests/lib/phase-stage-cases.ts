@@ -1,4 +1,4 @@
-// The four stages of a phase (plan P1-08k1, the phase loop's stages lifted out of resolveTurn), staged on the middle of
+// The four stages of a phase (the stages of resolveTurn's phase loop), staged on the middle of
 // a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must
 // be true after it in game terms. The start of the phase: each season opens with its line; Herbal Lore dresses the
 // wounds of last season's fight; the marks of a season gone (a fight joined, a stalled battle fought, a hunt met) are

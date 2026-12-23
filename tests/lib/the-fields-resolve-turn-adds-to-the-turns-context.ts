@@ -1,5 +1,5 @@
-// The fields resolveTurn adds to the turn's context before the first phase (plan P1-08a…P1-08k7), as the tests make
-// them: one list, for both ways a test reaches the engine (plan P1-14b). tests/lib/engine.ts's turnContext runs it in
+// The fields resolveTurn adds to the turn's context before the first phase, as the tests make them:
+// one list, for both ways a test reaches the engine. tests/lib/engine.ts's turnContext runs it in
 // the engine's bare vm, on a context made there; tests/lib/personal-combat.ts runs it on a context made by the engine's
 // modules, imported directly. It starts as resolveTurn's does: no hero's line, no phase, the phases not over, and what
 // resolveTurn adds made empty, as resolveTurn declares it (tests/lib/engine.ts's turnContext says what each is).

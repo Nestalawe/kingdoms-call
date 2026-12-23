@@ -1,4 +1,4 @@
-// The espionage orders' cases (plan P1-08j6): Spy (on a province or on a hero), Steal, Sabotage, Grand Heist,
+// The espionage orders' cases: Spy (on a province or on a hero), Steal, Sabotage, Grand Heist,
 // Assassinate and Vanish, staged on the middle of a bot world (either board:
 // lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after it in game
 // terms. scenario/espionage-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -501,7 +501,7 @@ export const SPY_ON_A_PROVINCE_ORDER_CASES: EspionageOrderCase[] = [
     },
   },
   {
-    // R-453: a discovery renamed since a realm made it (a save of before batch 5: "Primal Accord", sd78) is copied
+    // R-453: a discovery renamed since a realm made it (an older save's "Primal Accord", sd78) is copied
     // and told by its catalogue name, "Wild Accord"
     name: 'Spy: a secret copied from a rival crown’s archives takes the name the catalogue gives it now',
     dice: LUCKY,
@@ -817,7 +817,7 @@ export const SPY_ON_A_HERO_ORDER_CASES: EspionageOrderCase[] = [
     },
   },
   {
-    // no game of the balance matrix meets a catch scoped to a realm's home (plan P1-19ad: its effect in the
+    // no game of the balance matrix meets a catch scoped to a realm's home (its effect is in the
     // discoveries' registry, handed the hero's realm)
     name: 'Spy on a hero: Bulwark of the Realm adds 50 to catching the spy at the hero’s realm’s home',
     dice: LUCKY,

@@ -1,7 +1,6 @@
-// One page's hostile-name tests in jsdom (P0-19), as Vitest tests: every mode and screen of its tour (lib/screens.ts),
+// One page's hostile-name tests in jsdom, as Vitest tests: every mode and screen of its tour (lib/screens.ts),
 // staged with hostile names (lib/hostile.ts). Each page's test file (tests/page/the-*-hostile-names-show-as-text-…)
-// calls it once. The tour runs once, in beforeAll, and each check is a test of its own, so the tests are the old
-// script's "ok" lines, one for one:
+// calls it once. The tour runs once, in beforeAll, and each check is a test of its own:
 //   - each screen of each mode: nothing became markup or code (lib/hostile.ts's inspect), and window.__kcPwned is unset;
 //   - each mode: no page error, or, for a mode staged as a page that can't start (bootError), an error;
 //   - the page: each staged name appears as text somewhere, exactly as typed.

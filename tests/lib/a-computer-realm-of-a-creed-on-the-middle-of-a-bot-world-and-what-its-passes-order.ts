@@ -1,5 +1,5 @@
 // A computer realm of one alignment on the middle of a bot world (tests/lib/the-middle-of-a-bot-world-on-the-engines-
-// modules.ts), and the orders its passes write: the stage the tests of batch 5's alignment orders (B-50m to B-50r) share.
+// modules.ts), and the orders its passes write: the stage the tests of the alignment orders' passes share.
 // Realm 0 holds the middle province, its capital, and the six about it, each garrisoned and fully explored, with gold;
 // beyond them no realm holds the land. Realm 1 has met it, and the two are at war only where a test says so. What the seed
 // deals that a plan could turn on (its race, the capitals, the land its founding showed it) is set here, not left to it.

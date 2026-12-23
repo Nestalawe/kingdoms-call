@@ -1,4 +1,4 @@
-// The newest weights of the bots, each name read counted (B-17ad1): a seat to plant for one realm, to show that a pass
+// The newest weights of the bots, each name read counted: a seat to plant for one realm, to show that a pass
 // over that realm reads its seat and a pass over the others never does. The numbers are the newest, so a pass plans
 // the same orders on it.
 //

@@ -1,6 +1,6 @@
-// The board a case is staged on (P1-14m): what the case files (tests/lib/*-cases.ts) take from a board. The board is
-// the modules board (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts); the vm board that this
-// file once served too is gone, and the file keeps its name until the renames of P1-24. It holds the shared types,
+// The board a case is staged on: what the case files (tests/lib/*-cases.ts) take from a board. The board is
+// the modules board (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts); the file keeps its
+// name ("either way") until the renames of P1-24. It holds the shared types,
 // `must`, `order` and `plan`, and the functions a case calls that go through the board it is handed: `hero`,
 // `playTurn`, `withCaseDice`, `linesInWords`, `points`, `linesOf`, `allText`. The modules board re-exports them.
 //

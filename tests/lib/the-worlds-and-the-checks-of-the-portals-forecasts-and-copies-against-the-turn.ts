@@ -1,5 +1,5 @@
 // The values, the staged worlds and the checks of the player portal's copies and of its order form's forecasts, each
-// against the engine or the turn (P1-11a2, #174; since P1-11e43 apart from the copies' loader).
+// against the engine or the turn (#174).
 // Three tests read them: tests/unit/the-order-forms-forecasts-agree-with-the-turn.test.ts (the order form's forecasts,
 // its treasury ledger, its Practice Skill note and its order list, imported from their files with no vm: below, "The
 // forecasts, imported"), tests/unit/the-rules-the-shared-door-hands-the-portal-answer-alike-on-the-report-and-the-state.test.ts
@@ -13,25 +13,24 @@
 //   truth       a copy or a forecast on the report's value, the engine's function or the turn on the state's: whether
 //               the portal tells the player what the turn will do; where it is known to disagree (a forecast limit
 //               the rulings accept, R-128 and R-134), the difference is pinned exactly.
-// The engine's functions and the forecasts are imported directly, with no vm (P1-11a1, P1-11e43).
+// The engine's functions and the forecasts are imported directly, with no vm.
 //
 // The values: the balance matrix's game scripted-05 played with the engine's modules imported directly,
 // its scripted realm's report after every turn and the state it was built from; and a staged world in the engine's
 // shape handed through the report's own projection (buildTurnReport): every catalogue item, held by a hero of every
 // race and alignment; every unit type at every quality, with the flags the engine and the report use; columns made of
 // every kind of unit, led by heroes with and without the naval mastery that doubles a hull. The checks read the
-// realm's own heroes, their units and their items: the values the report makes from the state. (Until P1-11a4 the swap
-// cases also took every alignment pair, every level, games rows and every number the reports hold.) For the Druid
-// rule, six more staged worlds (druidWorlds), for the Explore order three more (exploreWorld: a realm with no discovery
-// that adds to exploring, one with The Compass and one with Star Charts, P1-11d14) and for the march-in share
-// one more (marchWorld, P1-23t: the forecast's exploreMoveGainBefore against the Move order), and for the march's
-// forecasts one more with no guards (marchingWorld, P1-11d1: predictedLocation and exploreMoveGainBefore against
-// processOrder) and every province of a staged map (the hex tables), and for what a hero holds one more (holdingWorld,
-// P1-11d2: predictedItems, projectedLedArmies and projectedGarrison against the turn's phases), and for the orders one
-// more under each creed (aWorldForTheOrders, P1-11d3: actionsFor and the creed orders' fields against processOrder),
-// and for gold and practice its worlds again (P1-11d4: computeOrderLedgerP, orderChanceNote and practiceCompanionSkill
-// against the turn's phases and Early Winter's wages), each sized so the whole test runs in a few seconds. For the order form's Cast Spell checks and the army card's kin (P1-11c1, at the end): a
-// report staged for the target field, a world of five casters and one of the kin (kinWorld).
+// realm's own heroes, their units and their items: the values the report makes from the state. For the Druid rule, six
+// more staged worlds (druidWorlds), for the Explore order three more (exploreWorld: a realm with no discovery that adds
+// to exploring, one with The Compass and one with Star Charts) and for the march-in share one more (marchWorld: the
+// forecast's exploreMoveGainBefore against the Move order), and for the march's forecasts one more with no guards
+// (marchingWorld: predictedLocation and exploreMoveGainBefore against processOrder) and every province of a staged map
+// (the hex tables), and for what a hero holds one more (holdingWorld: predictedItems, projectedLedArmies and
+// projectedGarrison against the turn's phases), and for the orders one more under each creed (aWorldForTheOrders:
+// actionsFor and the creed orders' fields against processOrder), and for gold and practice its worlds again
+// (computeOrderLedgerP, orderChanceNote and practiceCompanionSkill against the turn's phases and Early Winter's wages),
+// each sized so the whole test runs in a few seconds. For the order form's Cast Spell checks and the army card's kin
+// (at the end): a report staged for the target field, a world of five casters and one of the kin (kinWorld).
 import {
   ALL_MAGIC_ITEMS_P,
   KC_ALIGNMENTS,
@@ -173,8 +172,8 @@ export const COPY_FUNCTIONS = [
 export type CopyName = (typeof COPY_FUNCTIONS)[number];
 export type Copies = Record<CopyName, (...args: unknown[]) => unknown>;
 
-/** The order form's Cast Spell tables, as it declares them (P1-11c1; since P1-11c3 each is the call of the engine
- *  folder's function that makes it, and these are the answers): every school's spells, each spell's school and the
+/** The order form's Cast Spell tables, as it declares them (each the call of the engine folder's
+ *  function that makes it; these are the answers): every school's spells, each spell's school and the
  *  mastery spells' levels (order-chances.ts, at top level), the action spells and those offered a hero of unseen levels
  *  (buildTargetField), the combat spells by school an Encounter plan offers (the Encounter's plan), and the spells
  *  aimed at a province or at a hero (spellSecondaryHtml). A Set as its list, in its order. */
@@ -206,10 +205,10 @@ export interface TheOrderFormsSpells {
   readonly targetField: (report: Obj, c: Obj, spell: string) => string;
 }
 
-// ── The forecasts, imported (P1-11e43) ────
+// ── The forecasts, imported ────
 
 /** The checks' names for the order form's forecasts, its ledger, its note and its order list: those a test asks of the
- *  files that hold them, imported with no vm (each file reads the report and the orders handed it, P1-11e41, e42). */
+ *  files that hold them, imported with no vm (each file reads the report and the orders handed it). */
 export type TheForecasts = Pick<
   Copies,
   | 'predictedLocationOn'
@@ -373,7 +372,7 @@ export interface Samples {
   /** How many reports the values come from: the game's, and the staged world's. */
   readonly reports: number;
 }
-/** The values of the copies that read the realm, the report's shape or the world (P1-11b1). */
+/** The values of the copies that read the realm, the report's shape or the world. */
 export interface WorldSamples {
   /** A hero of the realm and a unit he might lead: each of his own units in the game's reports; and in the worlds
    *  staged for the Druid rule, every staged hero with every staged unit. */
@@ -544,7 +543,7 @@ export function stagedWorld(): { state: Obj; report: Obj } {
   for (const race of ['Human', 'Elven', 'Dwarven', 'Orcish'])
     for (const alignment of KC_ALIGNMENTS) hero({ race, alignment, items: bound.map(item) });
   // A hero leads each staged column, without and with the naval mastery that doubles a hull (Naval 8), elsewhere; and
-  // each column with a fleet in it under a hero one level short of it (Naval 7: P1-23t), where the hulls count.
+  // each column with a fleet in it under a hero one level short of it (Naval 7), where the hulls count.
   const carriers: readonly string[] = KC_UNIT_CLASS.carrier;
   for (const armies of stagedColumns()) {
     const navals = armies.some((a) => carriers.includes(String(a['type']))) ? [0, 7, 8] : [0, 8];
@@ -557,7 +556,7 @@ export function stagedWorld(): { state: Obj; report: Obj } {
   hero({ location: third, items: [item(crown)] });
   hero({ location: third, skills: Object.fromEntries(SCHOOLS.map((school) => [school, 2])) });
   // Elsewhere, a hero of realm 0 (a Good realm) sworn to the Lore, of every magic school at level 2: each counts a level
-  // higher, the levels the report's effective levels name his realm's rules' (B-09b, item 11).
+  // higher, the levels the report's effective levels name his realm's rules'.
   hero({ location: elsewhere, skills: Object.fromEntries(SCHOOLS.map((school) => [school, 2])), vow: 'lore' });
   g['characters'] = characters;
   const state = copyOf(g);
@@ -666,8 +665,8 @@ export function druidWorlds(): World[] {
   );
 }
 
-/** The world staged for exploring: titles public (turn 10), realm 0 holding the discoveries named (none, or since
- *  P1-11d14 one that adds to exploring on every ground or on some: the forecast reads their factor from the report), and
+/** The world staged for exploring: titles public (turn 10), realm 0 holding the discoveries named (none, or
+ *  one that adds to exploring on every ground or on some: the forecast reads their factor from the report), and
  *  a hero of each Explorer level 0 to 5, the Loremaster (the best at Sage; Explorer 2) and the Trailblazer (the best at
  *  Explorer: 9), each standing in a province of every land terrain in turn (the forecast reads the terrain; the
  *  engine's order explores the province it is handed). */
@@ -762,7 +761,7 @@ export function worldSamples(): WorldSamples {
       for (const unit of units)
         if (unit.state) druid.push({ world, hero, unit: { report: unit.report, state: unit.state } });
   }
-  // (and since P1-11d14 with The Compass, which adds to exploring on every ground, and Star Charts, on some)
+  // (and with The Compass, which adds to exploring on every ground, and Star Charts, on some)
   for (const discoveries of [[], ['sd24'], ['sd68']]) {
     const { world, provinces } = quietly(() => exploreWorld(discoveries));
     for (const hero of ownHeroes(world).filter((h) => !h.report['isKing']))
@@ -848,7 +847,7 @@ const project = (
 
 /** A rule the portal now calls the engine's function for, whose value the report makes from the state. */
 export interface Projection {
-  /** The engine's function, and the portal's copy P1-11a4 retired for it. */
+  /** The engine's function, which the portal calls in place of a copy of its own. */
   readonly engine: string;
   readonly retiredCopy: string;
   /** What it is handed. */
@@ -869,8 +868,8 @@ const engineFameText = (hero: unknown): { answer: unknown; changed: boolean } =>
   };
 };
 
-/** The 9 rules of the 16 P1-11a4 swapped whose value the report makes from the state, and the beast command P1-11b3
- *  swapped: their truth cases, now that the portal calls the engine's function, as projection cases. */
+/** The 9 rules (of the 16 the portal takes from the engine) whose value the report makes from the state, and the beast
+ *  command: projection cases, as the portal calls the engine's function. */
 export const PROJECTIONS: Projection[] = [
   {
     engine: 'unitTypeOf',
@@ -962,7 +961,7 @@ export const PROJECTIONS: Projection[] = [
   },
   {
     // The report's unit carries the names its realm sees it by (skeletal, temporary, wildHunt); the engine's,
-    // _isSkeletal and the rest: beastCommandCount hands its unit through unitAsItsRealmSeesIt (P1-11b2).
+    // _isSkeletal and the rest: beastCommandCount hands its unit through unitAsItsRealmSeesIt.
     engine: 'countsAgainstBeastCommand',
     retiredCopy: 'beastCommandCountP',
     on: "every unit of the realm's heroes (the report's flags; on the state's unit, as beastCommandCount asks it)",
@@ -972,7 +971,7 @@ export const PROJECTIONS: Projection[] = [
       ),
   },
   {
-    // The Move notice (poSeaAnalysis) counts a column through seaLiftOfAColumn (P1-11b4), whose figures it explains
+    // The Move notice (poSeaAnalysis) counts a column through seaLiftOfAColumn, whose figures it explains
     // itself by: the lift on the report's column under the report's hero against it on the state's, the leader's naval
     // mastery worked out as getSeaCapability works it out, and on the state's side getSeaCapability's own answer.
     engine: 'seaLiftOfAColumn (getSeaCapability its wrapper)',
@@ -1020,10 +1019,10 @@ const compare = (on: unknown, copy: unknown, engine: { answer: unknown; changed:
   engineChangedItsInput: engine.changed,
 });
 
-/** The copy that stays of the two P1-11a2 checked the truth of (the other, poSeaAnalysis's cap, is a projection case
- *  since P1-11b4): effMagicLvl, the level of a magic school the order form offers spells by, against the effective
- *  level the report sends (skillEff: the engine's skillBonusBreakdown, the level the turn casts at), for every school
- *  of every hero of the realm; with the aura the report says it counts. */
+/** A copy whose truth is checked (poSeaAnalysis's cap is a projection case): effMagicLvl, the level of a magic school
+ *  the order form offers spells by, against the effective level the report sends (skillEff: the engine's
+ *  skillBonusBreakdown, the level the turn casts at), for every school of every hero of the realm; with the aura the
+ *  report says it counts. */
 export function effMagicLvlAgainstTheReport(
   c: Copies,
   s: Samples,
@@ -1044,9 +1043,9 @@ export function effMagicLvlAgainstTheReport(
   );
 }
 
-// ── The copies that read the realm, the report's shape or the world (P1-11b1) ────
+// ── The copies that read the realm, the report's shape or the world ────
 // Truth parity, each a copy on the report's value against the engine's function on the state's: what the portal
-// tells the player against what the turn does. They agree since R-120 and R-125; where two are known to disagree, the
+// tells the player against what the turn does. They agree by R-120 and R-125; where two are known to disagree, the
 // difference is pinned exactly: the check fails the day either side changes alone, which is when the fix rewrites it.
 
 /** What a case is about, short enough for a line. */
@@ -1193,9 +1192,9 @@ export function exploreForecastAgainstTheOrder(c: Copies, w: WorldSamples): Expl
   }));
 }
 
-/** What a staged marcher holds of a Traveller's Cloak (P1-23t). */
+/** What a staged marcher holds of a Traveller's Cloak. */
 export type TheCloakHeHolds = 'none' | 'worn' | 'carried';
-/** The world staged for a march (P1-23t): beside realm 0's capital, in a land province, a hero of realm 0 of Explorer
+/** The world staged for a march: beside realm 0's capital, in a land province, a hero of realm 0 of Explorer
  *  0 and of 3 with no Traveller's Cloak, one wearing it, and one carrying it in his pack while he wears a Shadowcloak (a
  *  slot holds one item, and the turn puts an only cloak on, so a carried one is a spare). Each marches into the
  *  capital, where he meets no foe. */
@@ -1269,7 +1268,7 @@ export interface MarchComparison extends Comparison {
   readonly cloak: TheCloakHeHolds;
 }
 /** The share of a province the Explore forecast counts a march into it as mapping first (exploreMoveGainBefore), against
- *  what the engine's Move order maps (P1-23t), on the world staged for a march. */
+ *  what the engine's Move order maps, on the world staged for a march. */
 export function marchInGainAgainstTheMoveOrder(c: Copies): MarchComparison[] {
   const { world, marchers, to } = quietly(marchWorld);
   const inTheReport = new Map(objects(world.report['characters']).map((h) => [h['id'], h]));
@@ -1293,8 +1292,8 @@ export function marchInGainAgainstTheMoveOrder(c: Copies): MarchComparison[] {
   });
 }
 
-// ── The march (P1-11d1) ────
-// P1-11d's parity cases on movement, before any of it is shared: where the order form says a hero will stand after
+// ── The march ────
+// The parity cases on movement: where the order form says a hero will stand after
 // his Moves and Forced Marches (predictedLocation, which every later phase's form reads), the Move field's directions,
 // the direction a fresh Move opens on (lastMoveDirOf), and the share of a province marching in maps
 // (exploreMoveGainBefore). Each runs as the portal's own code, on the orders staged in its fields. Where the forecast
@@ -1324,7 +1323,7 @@ export type TheHexTable = 'predictedLocation' | 'the Move field' | 'the Move fie
 export interface HexStepComparison extends Comparison {
   readonly table: TheHexTable;
 }
-/** The portal's three hex tables, each run as the page runs it (since P1-11d6 each calls the engine's hex step, so these
+/** The portal's three hex tables, each run as the page runs it (each calls the engine's hex step, so these
  *  are projection cases: what the portal makes of it), against the engine's step to a neighbour
  *  (neighborInDir, which the Move order takes for a compass step, and getNeighborsP, by which it reads a province next
  *  door), from every province of the staged world's map, each row's parity and the map's edges and its wrap with
@@ -1399,12 +1398,12 @@ export function thePortalsHexTablesAgainstTheEngine(c: Copies): HexStepCompariso
 }
 
 /** The kinds of staged march: those the forecast and the turn agree on (a Forced March by direction and a Move by a
- *  province's bare number since R-128: both read their target by the turn's whatAMarchsOrderNames; one naming no
- *  province leaves him where he is; since P1-11e10 a march the turn refuses leaves him where he is too: a column with
+ *  province's bare number, by R-128: both read their target by the turn's whatAMarchsOrderNames; one naming no
+ *  province leaves him where he is; a march the turn refuses leaves him where he is too: a column with
  *  ships over land, one with too little lift to put to sea, one at a neutral realm's border, his realm's war declared
- *  this turn standing only for an Evil realm, and the marches each refusal lets through; since P1-11e11 a march past his
+ *  this turn standing only for an Evil realm, and the marches each refusal lets through; a march past his
  *  pace stops him where his pools run out: the pools the report gives, each step spending the one the turn's rule
- *  names, a voyage the sea pool and a march over land the land pool; since P1-11e12 a far province is one step toward
+ *  names, a voyage the sea pool and a march over land the land pool; a far province is one step toward
  *  it, the first of a shortest route the column may take on the report's map, of a route as short over safe ground
  *  that one's, the step the turn may refuse as any other). */
 export const THE_MARCHES_THE_FORECAST_GETS_RIGHT = [
@@ -1443,7 +1442,7 @@ export const THE_MARCHES_THE_FORECAST_GETS_RIGHT = [
   'a far sea, with too little lift',
   'past his pace, then a far province',
 ] as const;
-/** The kinds of staged march the turn refuses (P1-11e10): the hero stays where he is, and a Search Lair the form sends
+/** The kinds of staged march the turn refuses: the hero stays where he is, and a Search Lair the form sends
  *  after it names the province he stands in. */
 export const THE_MARCHES_THE_TURN_REFUSES = [
   'ships over land',
@@ -1453,14 +1452,14 @@ export const THE_MARCHES_THE_TURN_REFUSES = [
   "a neutral realm's border, war declared this turn by a Good realm",
   "a neutral realm's border, war declared this turn by an Evil realm that hasn't met it",
 ] as const;
-/** The kinds of staged march the turn lets begin and stops part way, where his pace runs out (P1-11e11): the hero stands
+/** The kinds of staged march the turn lets begin and stops part way, where his pace runs out: the hero stands
  *  in the province of the last step his pools pay for. */
 export const THE_MARCHES_STOPPED_BY_HIS_PACE = [
   'past his pace',
   'past his pace at sea',
   'past his pace, then a far province',
 ] as const;
-/** The kinds of staged march to a far province the turn takes one step toward (P1-11e12): the hero stands in a
+/** The kinds of staged march to a far province the turn takes one step toward: the hero stands in a
  *  province next door both to where he set out and to the one his orders name. */
 export const THE_MARCHES_ONE_STEP_TOWARD_A_FAR_PROVINCE = [
   'a far province',
@@ -1470,7 +1469,7 @@ export const THE_MARCHES_ONE_STEP_TOWARD_A_FAR_PROVINCE = [
 ] as const;
 /** The kinds of staged march a Search Lair is staged after: each the turn refuses, and one his pace stops on land. */
 /** The kinds of staged march a Search Lair is staged after: each the turn refuses, one his pace stops on land, and one
- *  step toward a far province (P1-11e12). */
+ *  step toward a far province. */
 export const THE_MARCHES_A_SEARCH_LAIR_FOLLOWS = [
   ...THE_MARCHES_THE_TURN_REFUSES,
   'past his pace',
@@ -1483,7 +1482,7 @@ interface AnOrder {
   readonly action: 'Move' | 'Forced March' | 'Disband Army' | 'Recruit Armies' | 'Equip Items' | 'Explore' | 'Rest';
   readonly target: string;
 }
-/** What a staged march changes of realm 0 toward realm 1, whose province is next door (P1-11e10): its creed, the two
+/** What a staged march changes of realm 0 toward realm 1, whose province is next door: its creed, the two
  *  realms at war as the turn begins, a war it declares this turn (as the form holds it, and the turn's merge hands it
  *  on once the Safe Start is over), and whether realm 0 has met realm 1 (it has, unless `unmet`: the form offers no
  *  declaration then, and the turn takes none). */
@@ -1492,9 +1491,9 @@ export interface WhatAStagedMarchChangesOfTheRealm {
   readonly atWar?: boolean;
   readonly declaresWar?: boolean;
   readonly unmet?: boolean;
-  /** A province realm 1 holds besides (P1-11e12: one next door to the start, on the shortest route toward a far one). */
+  /** A province realm 1 holds besides (one next door to the start, on the shortest route toward a far one). */
   readonly theNeutralRealmHolds?: unknown;
-  /** A province realm 0's own list holds besides (P1-11e12: so its report shows the ground beside it). */
+  /** A province realm 0's own list holds besides (so its report shows the ground beside it). */
   readonly itsRealmListsAlso?: unknown;
   /** A province made nobody's where a host of realm 1 stands, a lone scout of realm 0 beside it (R-250). */
   readonly aNeutralRealmsHostStandsIn?: unknown;
@@ -1507,14 +1506,14 @@ export interface AStagedMarch {
   readonly orders: readonly AnOrder[];
   readonly from: unknown;
   readonly named: unknown;
-  /** Where his pace stops him (a march past it, P1-11e11): the province of the last step his pools pay for. */
+  /** Where his pace stops him (a march past it): the province of the last step his pools pay for. */
   readonly stopsAt?: unknown;
   readonly realm?: WhatAStagedMarchChangesOfTheRealm;
 }
 /** The kinds of staged march into a province whose share the march maps is read, each one the forecast and the turn
- *  agree on: since P1-11e13 (R-128) a cloak of another name (the share the report gives of his worn
- *  items) and the coast Naval 6 charts beside a sea sailed into, and an Explorer trained past 5 (both count 5); since
- *  P1-23av (R-169) March 6's share on the companies he leads as he marches in, after his earlier orders. */
+ *  agree on: a cloak (R-128) of another name (the share the report gives of his worn
+ *  items) and the coast Naval 6 charts beside a sea sailed into, and an Explorer trained past 5 (both count 5); and
+ *  March 6's share (R-169) on the companies he leads as he marches in, after his earlier orders. */
 export const THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT = [
   'a Travelworn Drape worn',
   'March 6, leading two companies',
@@ -1539,7 +1538,7 @@ export interface AStagedMarchIn {
   readonly heroId: unknown;
   readonly orders: readonly AnOrder[];
   readonly mapped: unknown;
-  /** What it changes of his realm (P1-11e13: the coast in its list, so its report shows the sea beside it). */
+  /** What it changes of his realm (the coast in its list, so its report shows the sea beside it). */
   readonly realm?: WhatAStagedMarchChangesOfTheRealm;
 }
 /** A staged march in by the realm's heroes (R-446): its kind, the province whose share is read, the phase of the Explore
@@ -1550,7 +1549,7 @@ export interface AStagedMarchInOfTheRealm {
   readonly ph: number;
   readonly heroes: readonly { readonly heroId: unknown; readonly orders: readonly AnOrder[] }[];
 }
-/** The world staged for marching (P1-11d1): every land province no realm holds made realm 0's, its guards and neutral
+/** The world staged for marching: every land province no realm holds made realm 0's, its guards and neutral
  *  heroes gone (so no march meets a battle), and one province next door to the start made realm 1's (neutral: no
  *  treaty). From one land province with the sea beside it and a road of three land provinces out of it (the second two
  *  steps away), heroes of realm 0 each march one kind: alone, or leading Men-at-Arms (a pace of 2), or Men-at-Arms and
@@ -1604,7 +1603,7 @@ export function marchingWorld(): {
   if (!staged) throw new Error('the staged world has no province to march from with the sea and a road beside it');
   const { start, sea, open, coast, first, second, third, border } = staged;
   border['owner'] = 1;
-  // (P1-11e12: a far province is one step toward it. The step a column of Men-at-Arms takes toward a province two steps
+  // (A far province is one step toward it. The step a column of Men-at-Arms takes toward a province two steps
   // away: the first province next door in the compass directions' order on a shortest route over its own ground)
   const beside = nextTo(start);
   const theStepToward = (far: Obj) => {
@@ -1632,13 +1631,13 @@ export function marchingWorld(): {
     : undefined;
   if (!farShore || !theSeaBesideTheShore) throw new Error('the staged world has no coast two steps off the sea');
   // (the start in realm 0's own list of provinces, so its report shows the provinces beside it as its border, with their
-  // owners: the march forecast reads the neutral realm's border there, P1-11e10)
+  // owners: the march forecast reads the neutral realm's border there)
   const ourRealm = objects(g['players'])[0];
   if (!ourRealm) throw new Error('the staged world has no realm 0');
   const ourProvinces: unknown[] = Array.isArray(ourRealm['provinces']) ? ourRealm['provinces'] : [];
   if (!ourProvinces.includes(start['id'])) ourRealm['provinces'] = [...ourProvinces, start['id']];
-  // (a far sea, with the coast beside it in realm 0's own list on that march alone, so its report shows the ground:
-  // P1-11e12; ground the report shows as unknown is read as land, a forecast limit, R-128)
+  // (a far sea, with the coast beside it in realm 0's own list on that march alone, so its report shows the ground;
+  // ground the report shows as unknown is read as land, a forecast limit, R-128)
   const farSea = provinces.find((p) => !isLand(p) && !beside.includes(p) && nextTo(p).some(ours));
   const farCoast = farSea ? nextTo(farSea).find(ours) : undefined;
   if (!farSea || !farCoast) throw new Error('the staged world has no far sea with a coast of realm 0');
@@ -1772,7 +1771,7 @@ export function marchingWorld(): {
     'a far coast, ships alone',
   ];
   const setsOutFrom = (kind: AKindOfMarch) => (atSea.includes(kind) ? sea : start);
-  // (where his pace stops a march past it: the second step's province on land, the third's at sea; and since P1-11e12
+  // (where his pace stops a march past it: the second step's province on land, the third's at sea; and
   // where one step toward a far province takes him, or leaves him where no route reaches it)
   const stopsAt: Partial<Record<AKindOfMarch, Obj>> = {
     'past his pace': second,
@@ -1854,7 +1853,7 @@ export function marchingWorld(): {
     mapped: to['id'],
   }));
   // the coast beside the sea he sails into (Naval 6's charting): the province the share is read of, not the one entered;
-  // the coast in his realm's list, so its report shows the sea's ground (the unknown tier's is null: P1-11e13)
+  // the coast in his realm's list, so its report shows the sea's ground (the unknown tier's is null)
   const charting = sailed.find((x) => x.kind === 'a sea sailed into at Naval 6, leading a fleet');
   if (!charting) throw new Error('the staged world has no sailor');
   const everyMarchIn: AStagedMarchIn[] = [
@@ -1965,8 +1964,8 @@ function whatTheTurnDoesWithHim(
   });
   return { location: c['location'], facts };
 }
-/** The world `world` with realm 0 changed toward realm 1 as `realm` says (P1-11e10): its creed, the two at war, and
- *  realm 0 having met realm 1 (unless `unmet`); since P1-11e12 a province realm 1 holds besides and one realm 0's own
+/** The world `world` with realm 0 changed toward realm 1 as `realm` says: its creed, the two at war, and
+ *  realm 0 having met realm 1 (unless `unmet`); a province realm 1 holds besides and one realm 0's own
  *  list holds besides. The report is made again from the state changed. */
 function theWorldWithTheRealmChanged(world: World, realm: WhatAStagedMarchChangesOfTheRealm): World {
   const g = copyOf(world.state);
@@ -2224,7 +2223,7 @@ export function anEarlierExploreOnGroundTheOrderDataDoesNotHold(c: Copies): {
 }
 /** The share of the coast the Explore forecast counts the Naval 6 voyage beside it as charting, and the share the turn
  *  charts, on the staged report where the sea he sails into is of the unknown tier (its ground null: a forecast limit,
- *  R-128; P1-11e13: the form can't tell it is a sea). */
+ *  R-128: the form can't tell it is a sea). */
 export function theCoastBesideASeaTheReportShowsNoGroundOf(c: Copies): { forecast: unknown; turn: unknown } {
   const { world, marchesIn } = marchingWorld();
   const m = marchesIn.find((x) => x.kind === 'the coast beside the sea he sails into, charted at Naval 6');
@@ -2237,7 +2236,7 @@ export function theCoastBesideASeaTheReportShowsNoGroundOf(c: Copies): { forecas
 }
 /** The share of the province the Explore forecast counts the march of the hero wearing a Travelworn Drape as mapping,
  *  on the staged report and on a copy of it whose card of his gives no share of his worn items (a report older than
- *  the field, P1-11e8; since R-446 the forecast reads his items, not the field); with the share of a march with no
+ *  the field; by R-446 the forecast reads his items, not the field); with the share of a march with no
  *  cloak. */
 export function theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(c: Copies): {
   given: unknown;
@@ -2262,7 +2261,7 @@ export function theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(c: Cop
   delete hero['theShareHisWornItemsAddToAMarchIn'];
   return { given: ask(world.report, drape), notGiven: ask(older, drape), noCloak: ask(world.report, plain) };
 }
-/** The share the Explore forecast counts a hero marching in as mapping (P1-21n), on the staged march in of "March 0,
+/** The share the Explore forecast counts a hero marching in as mapping, on the staged march in of "March 0,
  *  leading two companies", his card's Explorer trained at 1 and counting at 3 (an item's +2, as the card's skillEff
  *  gives it): the turn grants 5% a level of his Explorer as it counts. */
 export function theMarchInShareOfAHeroWhoseExplorerCountsAboveHisTrainedLevel(c: Copies): unknown {
@@ -2317,7 +2316,7 @@ export function theMarchForecastAgainstTheTurn(c: TheForecasts): MarchForecastCo
   });
 }
 /** Where the order form says one staged hero will stand as his orders, his realm's declarations and the report change
- *  between one ask and the next (P1-11e10: the forecast keeps each answer while what it was worked out from stands): a
+ *  between one ask and the next (the forecast keeps each answer while what it was worked out from stands): a
  *  province next door, then a neutral realm's border, then that border with an Evil realm's war declared, without it,
  *  on the first report again, and on a report where the two realms are at war. With where his orders name. */
 export function theMarchForecastAsWhatItReadsChanges(c: TheForecasts): {
@@ -2350,7 +2349,7 @@ export function theMarchForecastAsWhatItReadsChanges(c: TheForecasts): {
 }
 /** Where the order form says the hero ordered past his pace (on land) will stand, on the report changed as the form
  *  holds a hero who joins this turn (hired, charmed or raised: in a phase of this turn, his pace the page's) and as a
- *  report that shows no pace of his (a forecast limit, R-128; P1-11e11: neither gives the turn's pools, so neither
+ *  report that shows no pace of his (a forecast limit, R-128: neither gives the turn's pools, so neither
  *  stops him); with the province his orders name and the one his pace stops him in. */
 export function theMarchPastHisPaceOfAHeroTheReportShowsNoPaceOf(c: TheForecasts): {
   joined: unknown;
@@ -2380,7 +2379,7 @@ export function theMarchPastHisPaceOfAHeroTheReportShowsNoPaceOf(c: TheForecasts
     stopsAt: march.stopsAt,
   };
 }
-/** One staged march the turn refuses, with a Search Lair after it (P1-11e10; since P1-11e11 one his pace stops too):
+/** One staged march the turn refuses, with a Search Lair after it (or one his pace stops):
  *  the province the Search Lair the form sends names (doSubmitOrders sends predictedLocation's), where the turn leaves
  *  the hero, and whether the turn sends him to rest because he never reached the lair's province. */
 export interface ASearchLairAfterARefusedMarch {
@@ -2409,20 +2408,20 @@ export function aSearchLairAfterEachMarchTheTurnRefuses(c: TheForecasts): ASearc
     };
   });
 }
-// ── What a hero holds (P1-11d2) ────
-// P1-11d's parity cases on what a hero will carry and lead, before any of it is shared: the items in his pack
+// ── What a hero holds ────
+// The parity cases on what a hero will carry and lead: the items in his pack
 // (predictedItems, which every later phase's Send Item, Equip Items and Use Item fields read), the companies he leads
 // (projectedLedArmies, which the Leave/Transfer, Disband and Blood Offering fields and the Move note read) and those a
 // province holds unled (projectedGarrison, which the Pick Up field reads), with the units a Recruit musters
-// (_projRecruitUnits) and where each musters (since P1-11e19 the turn's rule). Each runs as the portal's own code,
+// (_projRecruitUnits) and where each musters (the turn's rule). Each runs as the portal's own code,
 // on the orders staged in its fields; the turn's side is its phases, played one at a time as its loop plays them. They
 // agree on every staged holding (R-129).
 
-/** The kinds of staged holding: those the forecast and the turn agree on (since P1-11e19 a beast recruited, handed
+/** The kinds of staged holding: those the forecast and the turn agree on (a beast recruited, handed
  *  over or taken up past a leader's beast command, a band of garrison troops hired, companies taken up from the
- *  garrison last first, and risen dead handed to a comrade of a realm that is not Undead; since P1-11e20 an item handed
+ *  garrison last first, and risen dead handed to a comrade of a realm that is not Undead; an item handed
  *  to a comrade who marches in that phase, at once, and the items of a phase handed over in the turn's order of its
- *  heroes; since P1-11z1 a chain of company hand-overs in one phase, the comrade handing on what he was handed; and the
+ *  heroes; a chain of company hand-overs in one phase, the comrade handing on what he was handed; and the
  *  Philosopher's Stone used, which the turn destroys once it finds a company of the realm to raise: R-129). */
 export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'items handed to a comrade beside him',
@@ -2436,9 +2435,9 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'a company left in the garrison, then taken up by a comrade next season',
   'a company taken up as a comrade leaves it, in the same phase',
   'a company disbanded',
-  // (P1-11e18, R-129: a Mithril suit sent with "all" stays on its wearer, as the turn keeps it)
+  // (R-129: a Mithril suit sent with "all" stays on its wearer, as the turn keeps it)
   'Mithril Armour sent with "all"',
-  // (P1-11e20, R-129: each phase's items handed over in the turn's order of its heroes, a comrade marching in first)
+  // (R-129: each phase's items handed over in the turn's order of its heroes, a comrade marching in first)
   'an item handed to a comrade marching in',
   'an item handed to a comrade marching in by a Forced March', // (a Move in every way: R-429)
   'a chain of hand-overs in one phase',
@@ -2446,9 +2445,9 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'an item handed to a comrade beside him who marches away that season',
   // (R-129: the Stone's rule, on plain values, that it finds a company of the realm to raise)
   "the Philosopher's Stone used",
-  // (P1-11z1, R-129: each phase's companies handed over in the turn's order of its heroes)
+  // (R-129: each phase's companies handed over in the turn's order of its heroes)
   'a chain of company hand-overs in one phase',
-  // (P1-11e19, R-129: the companies a Recruit, a hand-over and a Pick Up move, by the turn's own rules)
+  // (R-129: the companies a Recruit, a hand-over and a Pick Up move, by the turn's own rules)
   'a beast recruited past his beast command',
   'a band of garrison troops hired',
   'companies taken up from the garrison by their places',
@@ -2456,17 +2455,17 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'risen dead handed to a comrade',
   'a beast handed to a comrade at his beast command',
   'a beast taken up past his beast command',
-  // (P1-11e17: the forecasts' replay, each red on a fault planted in it)
+  // (the forecasts' replay, each red on a fault planted in it)
   'an item handed over by its name',
   'every company left in the garrison',
   'a company left in the garrison by its type',
   'every company handed to a comrade beside him',
-  // (P1-11e19: each red on a fault planted in the rules' inputs)
+  // (each red on a fault planted in the rules' inputs)
   'two beasts recruited by a Druid 1 hero, the second past his beast command',
   'a band of beasts and a band hired with the garrison named, in a province of another realm',
   'a beast recruited by a Druid 1 hero leading a beast of the Wild Hunt and a summoned one',
   'a beast recruited under the banner of a comrade at his beast command',
-  // (P1-11z1, R-129: a beast command's room counted on the column as he acts, after the heroes before him)
+  // (R-129: a beast command's room counted on the column as he acts, after the heroes before him)
   'beasts handed to a Druid 1 comrade by two heroes, the second past his beast command',
   'a beast handed to a Druid 1 comrade who recruits a beast that season',
   // (R-446: the garrison's step in the turn's order, from each column as its hero acts)
@@ -2507,7 +2506,7 @@ function aCompany(a: unknown): string {
   const u = isObj(a) ? a : {};
   return `${String(u['type'])} (${String(u['quality'])})${u['_isSkeletal'] || u['skeletal'] ? ' (risen)' : ''}`;
 }
-/** The world staged for what a hero holds (P1-11d2): as marchingWorld's (every land province no realm holds realm 0's,
+/** The world staged for what a hero holds: as marchingWorld's (every land province no realm holds realm 0's,
  *  its guards and neutral heroes gone), realm 0 rich enough for any Recruit, and each case on its own province (two
  *  next door for the comrade marching in), its heroes copies of realm 0's king (a Human of a Good realm, Druid 0)
  *  standing there. */
@@ -2791,7 +2790,7 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
     const [giver, comrade] = [at(p, { items: [mithril, anItem(items[0])] }), at(p)];
     stage('Mithril Armour sent with "all"', 'items', null, { giver, comrade }, { [id(giver)]: [send('all', comrade)] });
   }
-  // (P1-11e20, R-129: the turn's order of the heroes)
+  // (R-129: the turn's order of the heroes)
   {
     const [giver, comrade] = [at(meeting, { items: [fourth] }), at(nextDoor)];
     stage(
@@ -2881,7 +2880,7 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       },
     );
   }
-  // (P1-11z1: the companies' chain, which the forecast follows since, staged here so the cases after it keep their
+  // (the companies' chain, which the forecast follows, staged here so the cases after it keep their
   // provinces and heroes)
   {
     // the first to hand over is the later hero, as in the items' chain
@@ -2999,7 +2998,7 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
     stage('every company left in the garrison', 'companies', p, { leader }, { [id(leader)]: [leave('all')] });
   }
   {
-    // (the leader's column and the garrison read: the turn takes the company from him by its type or its name, P1-11z1)
+    // (the leader's column and the garrison read: the turn takes the company from him by its type or its name)
     const p = aProvince();
     const leader = at(p, { armies: [unit('Shieldwall Levies'), unit('Men-at-Arms')] });
     stage(
@@ -3024,7 +3023,7 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       { [id(giver)]: [leave('all', id(comrade))] },
     );
   }
-  // (P1-11e19: the rules' inputs, each red on a fault planted in it)
+  // (the rules' inputs, each red on a fault planted in it)
   {
     const p = offering(aProvince(), beast, otherBeast);
     const recruiter = at(p, { skills: { druid: 1 } });
@@ -3077,7 +3076,7 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       { [id(recruiter)]: [recruit(`${beast}|1`, `to:${id(comrade)}`)] },
     );
   }
-  // (P1-11z1: the room his beast command leaves as he acts, the heroes before him having handed him a beast)
+  // (the room his beast command leaves as he acts, the heroes before him having handed him a beast)
   {
     const p = aProvince();
     const [first, second] = [at(p, { armies: [unit(beast)] }), at(p, { armies: [unit(otherBeast)] })];
@@ -3232,7 +3231,7 @@ export function whatAHeroHoldsAgainstTheTurn(c: TheForecasts): HoldingComparison
   });
 }
 /** The companies the Pick Up field offers the hero who takes up a company as a comrade leaves it, in the same phase
- *  (projectedGarrison with the leaves of its own phase: P1-11e17), and those the turn gives him. */
+ *  (projectedGarrison with the leaves of its own phase), and those the turn gives him. */
 export function thePickUpFieldAsAComradeLeavesAgainstTheTurn(c: TheForecasts): { field: string[]; turn: string[] } {
   const { world, holdings } = holdingWorld();
   const holding = holdings.find((h) => h.kind === 'a company taken up as a comrade leaves it, in the same phase');
@@ -3244,7 +3243,7 @@ export function thePickUpFieldAsAComradeLeavesAgainstTheTurn(c: TheForecasts): {
   };
 }
 /** The companies the Move note counts in the column of a comrade handed or mustered companies in the phase he would
- *  march (projectedMoveHost's gains of the same phase: P1-11e19, R-129), by their names, and those the turn gives him;
+ *  march (projectedMoveHost's gains of the same phase: R-129), by their names, and those the turn gives him;
  *  on the staged holdings of a comrade a hand-over or a Recruit names. */
 export function theMoveNoteOfAComradeHandedCompaniesAgainstTheTurn(
   c: TheForecasts,
@@ -3275,7 +3274,7 @@ export function theMoveNoteOfAComradeHandedCompaniesAgainstTheTurn(
       };
     });
 }
-/** The Send Item field of the hero who sends "all" with a Mithril suit in his pack (P1-11e18, R-129): each item it
+/** The Send Item field of the hero who sends "all" with a Mithril suit in his pack (R-129): each item it
  *  lists, by its place in his pack, and the items it lets him tick; and the items the turn hands over (what his comrade
  *  holds once the turn has played the order). */
 export function theSendItemFieldWithAMithrilSuitAgainstTheTurn(c: Copies): {
@@ -3303,7 +3302,7 @@ export function theSendItemFieldWithAMithrilSuitAgainstTheTurn(c: Copies): {
     turn: whatTheyHoldIn(theTurnPlaysTheHolding(world.state, holding), holding)['comrade'] ?? [],
   };
 }
-/** The Send Item field of the staged giver of a Mithril suit (P1-21n), his order's items ticked as `target` writes them
+/** The Send Item field of the staged giver of a Mithril suit, his order's items ticked as `target` writes them
  *  ('' for none, '0' for the suit by its place, 'all'): whether the suit's box is disabled, and whether it is ticked. */
 export function theSendItemFieldsMithrilBoxOn(c: Copies, target: string): { disabled: boolean; checked: boolean } {
   const { world, holdings } = holdingWorld();
@@ -3351,7 +3350,7 @@ export function armyCardSeaNoteAgainstTheEngine(c: Copies, s: Samples): SeaNoteC
       };
     });
 }
-/** Staged columns of humanoid flyers beside too few hulls (P1-11e31, R-135), which no matrix game leads: the
+/** Staged columns of humanoid flyers beside too few hulls (R-135), which no matrix game leads: the
  *  card's verdict for each, at a trained Naval of 0 and of 8, against getSeaCapability's on the same column and hero. */
 const THE_STAGED_SEA_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   'Eagle Riders, a Galleon Fleet and four Men-at-Arms': [
@@ -3402,7 +3401,7 @@ export function armyCardSeaNoteOnStagedColumns(c: Copies): SeaNoteComparison[] {
   );
 }
 
-// ── The army card's upkeep (P1-11e34, R-135) ────
+// ── The army card's upkeep (R-135) ────
 /** The columns the army card's upkeep cases stage, each led by a hero of realm 0 in a world of its own: beasts under a
  *  Druid 6 leader or a Druidic Wonder (half wages, as Early Winter charges them), those whose wage no Druid halves,
  *  Shield of the Realm's half, and the Host-Leader's cut after Supply Depots' (R-446: the report's wage of each company). */
@@ -3446,7 +3445,7 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
     r['discoveries'] = [{ id: 'gd' }];
     delete r['gdProvinceId'];
   };
-  // Shield of the Realm (B-09b): a Good realm's companies on its own ground pay half, the Druid's half before it; a
+  // Shield of the Realm: a Good realm's companies on its own ground pay half, the Druid's half before it; a
   // province another realm holds, for the column abroad. The other columns are staged in a Neutral realm, whose creed
   // cuts no wage (the staged world's realm 0 is Good), so each shows its own rule alone.
   const good = (G: Obj) => {
@@ -3533,7 +3532,7 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
   });
 }
 
-// ── The army card's strength (P1-11e38, R-135) ────
+// ── The army card's strength (R-135) ────
 /** The columns the army card's strength cases stage, each led by a hero of realm 0 in a world of its own: a lift or a
  *  step armStr takes before the ground and the foe (Druid 8, Necromancy 6, his items, the realm's discoveries), and a
  *  Druid shortfall with none of them. */
@@ -3653,11 +3652,10 @@ export function theArmyCardsStrengthAgainstTheTurn(c: Copies): AStrengthComparis
   });
 }
 
-// ── The order form's Cast Spell tables and checks, and the army card's kin and feud (P1-11c1) ────
-// P1-11c's parity cases, before the form takes its tables and its check from the engine's side (P1-11c2 to c5).
+// ── The order form's Cast Spell tables and checks, and the army card's kin and feud ────
 // The truth, as above: the form's copy on what the realm's report holds, against the content's spells (SPELL_DEFS_P)
-// or the engine's function on the state. The Warlock's extra cast agrees since R-123, the army card's kin and feud since
-// R-122, a Grand Cathedral's free Bless Province since R-124.
+// or the engine's function on the state. The Warlock's extra cast agrees by R-123, the army card's kin and feud by
+// R-122, a Grand Cathedral's free Bless Province by R-124.
 
 /** A spell as the content's table (SPELL_DEFS_P) writes what the order form reads of it. */
 interface ASpellAsTheFormReadsIt {
@@ -3779,7 +3777,7 @@ function aReportToAimSpellsIn(): {
   return { report: deepFreeze(report), caster, whereEachStands, nameOfEach };
 }
 /** For each spell aimed at a hero (the content's), the heroes and bodies its target field offers on the staged report,
- *  by their names, in the field's order (the caster himself among them where the field offers him). Since P1-11c4 the
+ *  by their names, in the field's order (the caster himself among them where the field offers him). The
  *  field's lists that look in the caster's province ask the engine's mark check, so this pins what they offer. */
 export function theHeroesEachSpellAimedAtAHeroOffers(form: TheOrderFormsSpells): Record<string, string[]> {
   const { report, caster, nameOfEach } = aReportToAimSpellsIn();
@@ -3990,7 +3988,7 @@ export function castingLimitAgainstTheOrder(form: TheOrderFormsSpells): CastingL
 }
 
 /** The order form's level of a magic school (effMagicLvl) and its third cast of one school, on heroes no matrix game
- *  holds (P1-11e33, R-135): a Psychic 2 hero with two Dreamstones, a hero trained to White 7, and one with a
+ *  holds (R-135): a Psychic 2 hero with two Dreamstones, a hero trained to White 7, and one with a
  *  Chalice of Dawn too, each of realm 0 by its king. The form handed its realm's report as the engine builds it; the
  *  engine's side, the level the turn casts at (effSkillOf, which effStat asks) and its Cast Spell order (a third
  *  Oratory, the Dreamstones' hero's). */
@@ -4119,10 +4117,9 @@ export function armyCardKinAgainstTheBattle(c: Copies, world: World): KinCompari
     );
 }
 
-// ── The orders (P1-11d3) ────
-// P1-11d's parity cases on the orders a hero's form offers him, before any of it is shared (d7 to d11 share the
-// creed and king check and the masteries' table): the order list (actionsFor) against the turn's own checks of each
-// order (processOrder and the order's function), each name the list holds against the order the turn reads it as
+// ── The orders ────
+// The parity cases on the orders a hero's form offers him: the order list (actionsFor) against the turn's own checks of
+// each order (processOrder and the order's function), each name the list holds against the order the turn reads it as
 // (normaliseAction), and the creed orders' target fields (buildTargetField) against their rows and what the turn does.
 // Each runs as the portal's own code, on a report the engine builds; the turn's side is processOrder on a copy of the
 // state the report was built from. The form follows the turn (R-130 to R-133): no difference is pinned.
@@ -4341,7 +4338,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
         ],
         creed,
       });
-  // a hero of a Good realm who has sworn a vow is offered no other (B-09b)
+  // a hero of a Good realm who has sworn a vow is offered no other
   staged.push({
     kind: "a creed's order",
     who: 'a hero sworn to the Vow of Mercy, of a Good realm',
@@ -4476,9 +4473,9 @@ const theRowsNumber = (order: keyof typeof THE_ALIGNMENT_ORDERS, n: string): unk
   return numbers[n]?.value;
 };
 
-/** The creed orders' target fields the parity cases stage, each agreeing with the turn (Consecrate's capital since
- *  P1-11e25, R-131 and R-132: the report's; its chain, White and price since B-09d; since P1-11e26, the Wild Hunt's term with The Long Hunt, each the
- *  turn's or the report's, R-131 and R-132; since P1-11e27, R-133, a Blood Offering's rows and hint: a company the rite
+/** The creed orders' target fields the parity cases stage, each agreeing with the turn (Consecrate's capital,
+ *  R-131 and R-132: the report's; its chain, White and price; the Wild Hunt's term with The Long Hunt, each the
+ *  turn's or the report's, R-131 and R-132; R-133, a Blood Offering's rows and hint: a company the rite
  *  never takes shown and locked, and what the turn gives and raises with a side left empty or none to give). */
 export const THE_CREED_FIELDS_THE_TURN_AGREES_WITH = [
   'Broker: word bought from a province',
@@ -4567,8 +4564,8 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     return p;
   };
   // three provinces of staged companies: one whose first company is a garrison, one whose first is not, and one of
-  // Elves whose companies hold no garrison (the Broker buys word from the first; they were Call to Arms' until B-09b,
-  // and are taken still so that the provinces after them stay where they were)
+  // Elves whose companies hold no garrison (the Broker buys word from the first; the Elves' province is staged so that
+  // the provinces after it keep their places)
   const [garrisonFirst, levyFirst, noGarrison] = [take(), take(), take()];
   // (settled by Humans, the third by Elves: a seeded world's races differ after another world is made in the process,
   // as the names its first draws take do; its map and its capitals don't)
@@ -4580,7 +4577,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     p['race'] = race;
     p['armyTypes'] = [...types];
   }
-  // the ritual site a Pagan hero performs his rites at, woken for realm 0 (B-09j: the rites need it), in a province of
+  // the ritual site a Pagan hero performs his rites at, woken for realm 0 (the rites need it), in a province of
   // beasts
   const stones = take();
   stones['features'] = [{ name: 'Staged Stones', index: 0, ritualSite: true, discovered: true, sacredTo: 0 }];
@@ -4603,7 +4600,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       company('Stone Giants', { quality: 'Veteran', race: 'Primal', _wildHuntUntilTurn: turn + 1 }),
     ],
   });
-  // (P1-11e27) a hero whose column holds one company the rite may take, beside a bound beast: no offering
+  // a hero whose column holds one company the rite may take, beside a bound beast: no offering
   const offeringOne = at(stones, {
     armies: [
       company('Men-at-Arms'),
@@ -4689,7 +4686,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
   const tiers: readonly string[] = KC_QUALITY_TIERS;
   // the Rite of the Wild Hunt: the beasts its option binds, their grade and type, their price and the turns beyond
   // this one they serve ("until end of NEXT turn": one); what the turn binds
-  // (a report older than P1-11e24's term names none: the row's number)
+  // (a report that names no term: the row's number)
   for (const [kind, discoveries, theReport] of [
     ['the Rite of the Wild Hunt', [], 'as built'],
     ['the Rite of the Wild Hunt, with The Long Hunt', [discovery('ap08')], 'as built'],
@@ -4703,7 +4700,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       Object.entries(kingdom).filter(([k]) => k !== 'theTurnsAWildHuntServesBeyondThisOne'),
     );
     const theField = theReport === 'as built' ? pagan : { ...pagan, report: { ...pagan.report, kingdom: older } };
-    // (since B-09j an option for each wild province the hunt may bind from, the site's own first: "Wild Hunt:<id>")
+    // (an option for each wild province the hunt may bind from, the site's own first: "Wild Hunt:<id>")
     const option = theOptionsOf(field_(theField, hunter['id'], 'Perform Rite', 'Wild Hunt')).find((o) =>
       o.value.startsWith('Wild Hunt'),
     );
@@ -4739,7 +4736,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
         price: performed['price'],
         'turns beyond this one': Math.max(...bound.map((a) => Number(a['_wildHuntUntilTurn']))) - turn,
       },
-      // (with The Long Hunt the term is the row's and the discovery's: the report's; since P1-19ba1 the grade the row's)
+      // (with The Long Hunt the term is the row's and the discovery's: the report's; the grade the row's)
       {
         beasts: theRowsNumber('perform-rite', 'theWildHuntsBeasts'),
         grade: theRowsNumber('perform-rite', 'theWildHuntsGrade'),
@@ -4749,7 +4746,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       },
     );
   }
-  // the Move note's column in the phase after a Rite of the Wild Hunt: the beasts it counts bound (P1-11d8)
+  // the Move note's column in the phase after a Rite of the Wild Hunt: the beasts it counts bound
   {
     const pagan = worldOf('Pagan');
     const column = c.theMoveNotesColumnOn(
@@ -4772,8 +4769,8 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       { beasts: theRowsNumber('perform-rite', 'theWildHuntsBeasts') },
     );
   }
-  // a Blood Offering: the companies it says the turn gives and raises (its hint's words, under the rows: since
-  // P1-11e27, R-133, the turn's own rule names them, a side left empty too), the companies whose rows it lets a player
+  // a Blood Offering: the companies it says the turn gives and raises (its hint's words, under the rows: by
+  // R-133, the turn's own rule names them, a side left empty too), the companies whose rows it lets a player
   // mark (a company the rite never takes is shown and locked), and the grades it says each rises (in its option, its
   // heading and its hint); what the turn gives and raises, and the companies of the column the rite may take
   {
@@ -4886,7 +4883,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     );
   }
   // Consecrate: what its field says, and what the turn does, by the king of a Divine realm (any hero of it may give
-  // the order since B-09d; the king is the hero staged). White 1 trained counts 2 under a Divine crown (R-280).
+  // the order; the king is the hero staged). White 1 trained counts 2 under a Divine crown (R-280).
   const holy =
     (...ps: readonly Obj[]) =>
     (G: Obj) => {
@@ -4965,7 +4962,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       theKingIn(G, theKing, p, white);
       edit(G, theKing);
     });
-    // a report written before P1-11e24's field: the field knows the capital only by its crown marker while the realm
+    // a report without that field: the field knows the capital only by its crown marker while the realm
     // holds it
     const kingdom = isObj(divine.report['kingdom']) ? divine.report['kingdom'] : {};
     const older = Object.fromEntries(Object.entries(kingdom).filter(([k]) => k !== 'homeProvinceId'));
@@ -4979,7 +4976,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
   return out;
 }
 
-// ── Gold and practice (P1-11d4) ────
+// ── Gold and practice ────
 // The order form's treasury ledger (computeOrderLedgerP), the note under a Practice Skill order (orderChanceNote) and
 // the comrades a hero's Practice Skill field counts as practising beside him (practiceCompanionSkill), each run as the
 // page runs it on realm 0's report as the engine builds it, its fields holding the orders staged; the turn's side is its
@@ -4989,7 +4986,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
 
 /** The orders the ledger cases stage, each in a world of its own: those the ledger and the turn agree on, and the one
  *  it can't know (a forecast limit, R-134): the Host-Leader's 1g a company on a report that doesn't name him.
- *  Since P1-11e30 the upkeep and hero-wage discoveries' savings are shared under their caps, as the turn shares them. */
+ *  The upkeep and hero-wage discoveries' savings are shared under their caps, as the turn shares them. */
 export const THE_LEDGERS_THE_TURN_AGREES_WITH = [
   'a company of the province raised into his column',
   'two companies of one kind raised at the capital',
@@ -5145,7 +5142,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
   }
   {
     // in its world, a hundred more heroes of the realm, each paid 5g: their savings fill Granaries' cap (5% of the
-    // realm's base tax), so the hero hired pays his whole wage (P1-11e30)
+    // realm's base tax), so the hero hired pays his whole wage
     const p = take();
     const w = wanderer(p);
     stage(
@@ -5163,7 +5160,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
   }
   {
     // two wanderers hired in two seasons, more heroes of the realm leaving Granaries room for one gold: the first saves
-    // it, the second pays his whole wage (the room read off a report on its world without them, P1-11e30)
+    // it, the second pays his whole wage (the room read off a report on its world without them)
     const p = take();
     const [w1, w2] = [wanderer(p), wanderer(p)];
     stage(
@@ -5190,7 +5187,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
     );
   }
   {
-    // a wanderer of proven skill (a wage above 3g): Inspiring Leadership pays no hero more than 3g (P1-11e30)
+    // a wanderer of proven skill (a wage above 3g): Inspiring Leadership pays no hero more than 3g
     const p = take();
     const w = at(p, { player: null, alignment: 'Good', skills: { melee: 9, tactical: 9, spy: 6 } });
     stage(
@@ -5225,7 +5222,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
         heroIn(G, host)['armies'] = copyOf(levies);
       },
     );
-    // a company mustered to the garrison draws on the cap too (P1-11e30)
+    // a company mustered to the garrison draws on the cap too
     stage(
       'a company mustered to the garrison by a realm with Supply Depots, past its cap',
       at(take('Men-at-Arms')),
@@ -5236,7 +5233,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
       },
     );
     // the levies leave the depots room for one gold: the first of two companies saves it, the second pays its whole
-    // wage (the room read off a report on its world without them, P1-11e24's)
+    // wage (the room read off a report on its world without them)
     const lancer = at(capital);
     stage(
       'two companies raised at the capital by a realm with Supply Depots, its room left for one',
@@ -5262,7 +5259,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
     (G) => {
       supplyDepots(G);
       // (a Neutral realm, whose creed cuts no wage: a report older than the room is older than Shield of the Realm,
-      // B-09b, and the staged realm 0 is Good)
+      // and the staged realm 0 is Good)
       realmZeroIn(G)['alignment'] = 'Neutral';
     },
     (report) => {
@@ -5288,7 +5285,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
     );
   }
   {
-    // the titles public (turn 5): he leads the most companies, so the report names him in his minorHeld (P1-11e29)
+    // the titles public (turn 5): he leads the most companies, so the report names him in his minorHeld
     const hostLeader = at(take('Men-at-Arms'));
     const host = Array.from({ length: 40 }, () => company('Shieldwall Levies'));
     stage(
@@ -5304,7 +5301,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
   }
   stage('a beast raised by a Druid 5 hero', at(take(beast), { skills: { druid: 5 } }), [recruit(`${beast}|1`)]);
   stage('a beast raised by a Druid 6 hero', at(take(beast), { skills: { druid: 6 } }), [recruit(`${beast}|1`)]);
-  // a Wonder raised before Wonders were sited stands wherever it is (gdActiveFor): its beasts pay half wages (P1-11e29)
+  // a Wonder raised before Wonders were sited stands wherever it is (gdActiveFor): its beasts pay half wages
   // (a beast of an odd wage, 5g: halved, then the depots' 1g, as the turn takes them, 1g; the other way round, 2g)
   stage(
     'a beast raised by a Druid 6 hero of a realm with Supply Depots, under its cap',
@@ -5324,7 +5321,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
     },
   );
   {
-    // the Host-Leader named, raising a garrison company: it joins no column, so it pays its whole wage (P1-11e29)
+    // the Host-Leader named, raising a garrison company: it joins no column, so it pays its whole wage
     const hostLeader = at(take('Human Garrison'));
     const host = Array.from({ length: 40 }, () => company('Shieldwall Levies'));
     stage(
@@ -5358,7 +5355,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
   }
   {
     // the Broker buys word from a province of a Neutral realm (the king gives it): its price, from the report's
-    // prices, or its row's on a report that names none (P1-11d8)
+    // prices, or its row's on a report that names none
     const spy = [{ action: 'Broker', target: `spy:${String(take()['id'])}` }];
     const neutral = (G: Obj) => {
       realmZeroIn(G)['alignment'] = 'Neutral';
@@ -5369,7 +5366,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
       if (isObj(prices)) delete prices['brokerSpy'];
     });
   }
-  // Shield of the Realm (B-09b): a Good realm's new companies in a province it holds pay half, the half golds carried
+  // Shield of the Realm: a Good realm's new companies in a province it holds pay half, the half golds carried
   // on from its companies the report counted
   const good = (G: Obj) => {
     realmZeroIn(G)['alignment'] = 'Good';
@@ -5417,7 +5414,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
 }
 
 /** The Practice Skill orders the note cases stage, each by a hero practising Melee alone in a province of his own, in a
- *  world of its own; since P1-11e28 (R-134) the note and the turn agree on each: a Human of a Human realm too (the
+ *  world of its own; the note and the turn agree on each (R-134): a Human of a Human realm too (the
  *  turn's quick learner, ×1.5, on the base and his realm's discoveries both) and a hero at level 5 (the turn makes no
  *  roll). */
 export const THE_PRACTICE_NOTES_THE_TURN_AGREES_WITH = [

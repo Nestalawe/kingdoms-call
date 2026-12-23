@@ -1,19 +1,19 @@
-// The titles at the turn's end (plan P1-08k6, the last two stages of resolveTurn's own body lifted out): once the new
+// The titles at the turn's end (the last two stages of resolveTurn's own body): once the new
 // turn is done, the realm holding each Imperial Title is told what it shows of the realms it has met (the title intel),
 // then each realm's titles won and lost since last turn are worked out for its report (the title changes). Staged on
 // the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms each
-// holding only its seat with a living king there (P1-08k5a's `stageCase`), each case with what must be true after it in
-// game terms. The intel is told only from turn 5 (or once the game is over): the Throne (each realm's share of the
-// world tax base), the Vaultkeeper (each treasury), the Grand Marshal and the Sea Lord (each realm's strongest land
-// army and fleet, its commander and where he stands), the Monster-Bane (each realm's foremost monster-slayer), the
-// Loremaster (every discovery each realm holds; one made last turn the holder lacks is copied), the Archmage (the
-// foremost mage of each school outside the holder's realm), the Hierophant (the skills of every fallen hero the realm
-// can see), the Deathpriest (each province with crack or elite dead, filed under Graveyards Known), the Spymaster
-// (every act of espionage against the realm's land this turn, and who worked it), the Cartographer (each realm's
-// atlas), the Beastlord and the Wildwarden (each realm's monsters and creatures under arms). A realm the holder hasn't
-// met is neither named nor measured; one line says how many there are. The title changes: the first turn titles are
-// public, every title a realm holds is announced; after it, only a title that changed hands, to its new holder, and its
-// loss to the realm that held it; then this turn's holders are kept for the next.
+// holding only its seat with a living king there (new-turn-succession-and-summons-cases.ts's `stageCase`), each case
+// with what must be true after it in game terms. The intel is told only from turn 5 (or once the game is over): the
+// Throne (each realm's share of the world tax base), the Vaultkeeper (each treasury), the Grand Marshal and the Sea
+// Lord (each realm's strongest land army and fleet, its commander and where he stands), the Monster-Bane (each realm's
+// foremost monster-slayer), the Loremaster (every discovery each realm holds; one made last turn the holder lacks is
+// copied), the Archmage (the foremost mage of each school outside the holder's realm), the Hierophant (the skills of
+// every fallen hero the realm can see), the Deathpriest (each province with crack or elite dead, filed under Graveyards
+// Known), the Spymaster (every act of espionage against the realm's land this turn, and who worked it), the
+// Cartographer (each realm's atlas), the Beastlord and the Wildwarden (each realm's monsters and creatures under arms).
+// A realm the holder hasn't met is neither named nor measured; one line says how many there are. The title changes: the
+// first turn titles are public, every title a realm holds is announced; after it, only a title that changed hands, to
+// its new holder, and its loss to the realm that held it; then this turn's holders are kept for the next.
 // scenario/titles-at-the-turns-end-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
 // unit/titles-at-the-turns-end-called-directly.test.ts calls the two stages directly on the staged world. A case
 // stages its world and the heroes' orders; after them, it reads what it needs from the world and the log (`got`)
@@ -67,10 +67,11 @@ export interface TitleCase extends Omit<NewTurnCase, 'check'> {
   check(o: Outcome, s: Staged): { got: unknown; want: unknown };
 }
 const asNewTurnCase = (c: TitleCase): NewTurnCase => ({ ...c, check: () => ({ got: {}, want: {} }) });
-/** Plays `c`, staged as `s` on `b`, through a whole turn, with the case's dice (P1-08k5a's `playCase`). */
+/** Plays `c`, staged as `s` on `b`, through a whole turn, with the case's dice
+ *  (new-turn-succession-and-summons-cases.ts's `playCase`). */
 export const playCase = (b: Board, c: TitleCase, s: Staged) => playNewTurnCase(b, asNewTurnCase(c), s);
-/** Stages `c` on `b` (P1-08k5a's `stageCase`): plain realms, each holding only its seat (tax 10) with a living king
- *  there. */
+/** Stages `c` on `b` (new-turn-succession-and-summons-cases.ts's `stageCase`): plain realms, each holding only its seat
+ *  (tax 10) with a living king there. */
 export const stageCase = (b: Board, c: TitleCase) => stageNewTurnCase(b, asNewTurnCase(c));
 type Raw = Record<string, unknown>;
 const raw = (b: Board) => b.G as unknown as Raw;
