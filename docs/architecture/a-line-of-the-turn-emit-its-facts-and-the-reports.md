@@ -274,5 +274,6 @@ but the reports.
   hero's items are already in order.
 - `tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts` plays one staged turn, its dice fixed,
   with every report built on a world and a log that refuse every write (each write noted, then thrown), on dice that
-  count every draw, and compares every report with one built unguarded. A new write in a report, or in anything it calls, turns it red. `_MAXHP_PLAYERS`, a global
-  the turn keeps, is not the world: it is P1-10's.
+  count every draw, and compares every report with one built unguarded. A new write in a report, or in anything it calls, turns it red. `maxHpPlayers`
+  (`heroes/skills-and-hp.ts`), which the turn sets for the module's callers, is not the world, and the test leaves it
+  unguarded.
