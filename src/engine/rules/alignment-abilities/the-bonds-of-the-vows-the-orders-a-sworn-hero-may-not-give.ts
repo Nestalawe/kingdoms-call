@@ -1,4 +1,4 @@
-// The bonds of the vows: the orders a sworn hero may not give (B-09b, Swear a Vow), at the stage "orderValidity: a sworn
+// The bonds of the vows: the orders a sworn hero may not give (Swear a Vow), at the stage "orderValidity: a sworn
 // hero's bond forbids an order". A hero of a Good realm swears one of the five vows (THE_VOWS) and keeps it until he
 // dies; what a vow forbids is its bond, and the turn refuses an order that breaks it. processOrder (orders/order-
 // dispatch-the-checks-before-a-hero-order-and-the-switch.ts) asks the registry's runner, theVowWhoseBondForbidsTheOrder,
@@ -6,7 +6,7 @@
 // line ("… is bound by the Vow of …: its bond forbids this order"). The runner is handed the vow, not an alignment: the
 // vow is the hero's own, and goes with him.
 // One bond a vow, keyed by the vow: a check of the order as the bond reads it (its kind, target and extra), true when
-// it forbids it, or null for a vow whose bond forbids no order. Items 7 to 11 of B-09b fill them (the Quest, the
+// it forbids it, or null for a vow whose bond forbids no order. Each of the five has one (the Quest, the
 // Banner, the Champion, Mercy, the Lore): Mercy's refuses the orders that would give him companies to lead (a Recruit
 // Armies to his own column, a Pick Up Army), and the Lore's a Practice of a skill that is neither magic nor Sage (the
 // turn loses his every other rise where it would come: theVowWhoseBondForbidsASkillToRise); the turn refuses the
@@ -62,7 +62,7 @@ export const A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER = {
   'swear-a-vow': (theOrder) => (THE_BONDS_OF_THE_VOWS[theOrder.theVow]?.(theOrder) === true ? theOrder.theVow : null),
 } satisfies Record<'swear-a-vow', TheStagesOfEachHookPoint['orderValidity']["a sworn hero's bond forbids an order"]>;
 
-// The bonds that are no refusal of an order act where their rule acts, each handed the hero's vow (B-09b).
+// The bonds that are no refusal of an order act where their rule acts, each handed the hero's vow.
 const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
 const THE_VOW_OF_THE_CHAMPION = ALIGNMENT_ABILITIES['the-vow-of-the-champion'];
 

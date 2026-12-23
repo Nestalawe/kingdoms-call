@@ -1,12 +1,11 @@
-// The prices and the scholars of a realm's alignment (plan P1-19's alignment abilities family, row P1-19av1): the
+// The prices and the scholars of a realm's alignment (the alignment abilities' family): the
 // abilities that set the share of a mercenary band's price a realm pays and lift the band a tier ("orderOutcome: a
-// realm's alignment sets the share of a mercenary band's price it pays" and "…lifts a hired band's quality": B-09k's
-// the League hires best), and that muster a recruit at a grade ("orderOutcome: a realm's alignment musters a recruit at a
-// grade": Blessed levies, B-09d). Each is handed the facts of its stage and reads its numbers
+// realm's alignment sets the share of a mercenary band's price it pays" and "…lifts a hired band's quality": the
+// League hires best), and that muster a recruit at a grade ("orderOutcome: a realm's alignment musters a recruit at a
+// grade": Blessed levies). Each is handed the facts of its stage and reads its numbers
 // from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die. (The Druids'
-// Creature need is read in src/engine/rules-on-plain-values/, which the player portal shares; Evil's Monsters' went in
-// B-09f; the Neutral scholars, who added to a Research's chance, in B-09k, and the Divine blessing of a Bless in B-09d.)
+// Creature need is read in src/engine/rules-on-plain-values/, which the player portal shares.)
 import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
@@ -34,13 +33,13 @@ export const A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY = {
   Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment lifts a hired band's quality"]>
 >;
 
-/** "orderOutcome: a realm's alignment marks a band it hires": Condottieri (B-09k item 6, R-393), always. */
+/** "orderOutcome: a realm's alignment marks a band it hires": Condottieri (R-393), always. */
 export const A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES = {
   condottieri: () => true,
 } satisfies Partial<Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment marks a band it hires"]>>;
 
-/** "turnStart: a realm's alignment draws the mercenary bands to its capital": the bands come to the League (B-09k item
- *  7, R-390), always. */
+/** "turnStart: a realm's alignment draws the mercenary bands to its capital": the bands come to the League
+ *  (R-390), always. */
 export const A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL = {
   'the-bands-come-to-the-league': () => true,
 } satisfies Partial<
@@ -50,7 +49,7 @@ export const A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL = {
   >
 >;
 
-/** "orderOutcome: a realm's alignment musters a recruit at a grade": Blessed levies (B-09d), its row's grade for a
+/** "orderOutcome: a realm's alignment musters a recruit at a grade": Blessed levies, its row's grade for a
  *  company of the realm's own peoples (the discoveries' "humanoid") recruited on the realm's consecrated ground. */
 export const A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE = {
   'blessed-levies': (facts) =>

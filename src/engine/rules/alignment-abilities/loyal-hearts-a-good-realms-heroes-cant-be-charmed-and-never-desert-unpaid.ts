@@ -1,4 +1,4 @@
-// Loyal hearts (B-09b, item 12; the alignment abilities' family): every hero serving a Good realm (R-260) can't be
+// Loyal hearts (the alignment abilities' family): every hero serving a Good realm (R-260) can't be
 // Charmed ("aHerosStanding: a realm's alignment shields its heroes from Charm") and stays in its service unpaid
 // ("turnEnd: a realm's alignment keeps its unpaid heroes from deserting"). The runners
 // (the-registry-of-alignment-abilities.ts) are handed the alignment of the realm the hero serves. Its row

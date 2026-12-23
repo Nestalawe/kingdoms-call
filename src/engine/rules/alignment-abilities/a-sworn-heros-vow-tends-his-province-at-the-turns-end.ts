@@ -1,4 +1,4 @@
-// A sworn hero's vow tends his province at the turn's end (B-09b, the alignment abilities' family): the Vow of Mercy's
+// A sworn hero's vow tends his province at the turn's end (the alignment abilities' family): the Vow of Mercy's
 // boon, at the stage "turnEnd: a sworn hero's vow tends his province at the turn's end". After the phases (after Mass
 // Healing), for each living hero who holds a vow, the runner (the-registry-of-alignment-abilities.ts) is handed the
 // alignment of the realm he serves (R-260: the boon is a Good realm's) and asks the effect of each ability it holds,

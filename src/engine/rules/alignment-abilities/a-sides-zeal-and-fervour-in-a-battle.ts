@@ -1,10 +1,10 @@
-// A side's zeal and fervour in a battle (plan P1-19's alignment abilities family, row P1-19au1): each creed's chance of
-// fanatical zeal ("strength: a realm's alignment gives a side its chance of zeal"; the doubling on consecrated ground went
-// in B-09d) and the dead fear nothing ("strength: a realm's alignment strengthens a company its commander leads", B-09g:
-// skeletal fervour's place; savage fury is a whole-force factor since B-09f). Each reads its numbers from its row
+// A side's zeal and fervour in a battle (the alignment abilities' family): each creed's chance of
+// fanatical zeal ("strength: a realm's alignment gives a side its chance of zeal") and the dead fear nothing
+// ("strength: a realm's alignment strengthens a company its commander leads"; savage fury is a whole-force
+// factor). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the side's realm's alignment holds. No effect draws a die: the
-// chance is returned, and both battles draw the roll where they drew it before.
+// chance is returned, and both battles draw the roll.
 import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
@@ -14,7 +14,7 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
 
 /** A creed's chance of zeal, its row's percentage as a share: 25 / 100 is exactly 0.25, as each of the seven is the
- *  number it was written as before (0.2, 0.15, 0.1, 0; Good's and Divine's 0 since B-09b and B-09d). */
+ *  share its percentage gives (0.2, 0.15, 0.1, 0; Good's and Divine's 0). */
 const theChanceOfZealOf = (slug: TheSlugsOfTheZeals): number =>
   ALIGNMENT_ABILITIES[slug].theNumbers.theChanceOfZeal.value / 100;
 
@@ -40,7 +40,7 @@ export const A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL = {
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment gives a side its chance of zeal"]>
 >;
 
-/** The dead fear nothing's factor for a realm holding `n` blighted provinces (B-09h item 6): the row's strength, and
+/** The dead fear nothing's factor for a realm holding `n` blighted provinces: the row's strength, and
  *  its share for each, up to its most; reckoned in thousandths, so 1.5 and three shares of 0.05 are 1.65 as written. */
 const theFactorTheDeadFearNothingGives = (n: number): number => {
   const { theStrengthOfASkeletalCompany, theShareOfABlightedProvince, theMostStrength } =
@@ -56,7 +56,7 @@ const theFactorTheDeadFearNothingGives = (n: number): number => {
 
 /** "strength: a realm's alignment strengthens a company its commander leads": the dead fear nothing (R-325), a skeletal
  *  company of an Undead host its king or any hero leads, at its row's factor, lifted by each blighted province its
- *  realm holds (B-09h item 6); a living company, none. No roll. */
+ *  realm holds; a living company, none. No roll. */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS = {
   'the-dead-fear-nothing': (facts) =>
     facts.isItSkeletal ? theFactorTheDeadFearNothingGives(facts.theBlightedProvincesItsRealmHolds) : null,

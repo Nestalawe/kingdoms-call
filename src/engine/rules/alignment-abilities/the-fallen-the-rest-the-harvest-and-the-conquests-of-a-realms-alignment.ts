@@ -1,8 +1,9 @@
-// The fallen, the Rest, the harvest and the conquests of a realm's alignment (plan P1-19's alignment abilities family,
-// row P1-19ax1): the abilities that raise a realm's fallen on holy ground ("turnStart: a realm's alignment raises its
-// fallen on holy ground": Divine grace; the Divine Rest went in B-09d), claim gold for each foe destroyed ("fate: a realm's alignment claims gold for each foe destroyed": the Blood
-// Harvest) and lay terror after a victory ("fate: a realm's alignment lays terror after its victory": Terror, B-09f). Each
-// reads its numbers from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
+// The fallen, the Rest, the harvest and the conquests of a realm's alignment (the alignment abilities' family): the
+// abilities that raise a realm's fallen on holy ground ("turnStart: a realm's alignment raises its fallen on holy
+// ground": Divine grace), claim gold for each foe destroyed ("fate: a realm's alignment claims gold for each foe
+// destroyed": the Blood Harvest) and lay terror after a victory ("fate: a realm's alignment lays terror after its
+// victory": Terror). Each reads its numbers from its row
+// (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die.
 import {
   ALIGNMENT_ABILITIES,
@@ -28,7 +29,7 @@ export const A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND = {
   >
 >;
 
-/** "orderOutcome: a realm's alignment multiplies a rest's whole heal": Fellowship of the Table (B-09c1, R-271), its row's
+/** "orderOutcome: a realm's alignment multiplies a rest's whole heal": Fellowship of the Table (R-271), its row's
  *  factor when a companion stands beside him (R-268), else none. */
 export const A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL = {
   'fellowship-of-the-table': (facts) =>
@@ -43,7 +44,7 @@ export const A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL = {
 >;
 
 /** "fate: a realm's alignment claims gold for each foe destroyed": the Blood Harvest, its row's gold, and its row's
- *  chance (a percentage, given as a share) that a company of the victor's rises (B-09j, R-375). */
+ *  chance (a percentage, given as a share) that a company of the victor's rises (R-375). */
 export const A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED = {
   'a-pagan-victors-blood-harvest': () => {
     const { theGoldForEachFoeDestroyed, theChanceACompanyRises } =
@@ -61,9 +62,9 @@ export const A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED = {
   >
 >;
 
-/** "fate: a realm's alignment lays terror after its victory": Terror (B-09f; the Terror doctrine's half of the old
+/** "fate: a realm's alignment lays terror after its victory": Terror (the Terror doctrine's half of the old
  *  doctrine, which went), always. */
-/** "fate: a realm's alignment turns the beaten deserters mercenary": deserters turn mercenary (B-09k item 8, R-386),
+/** "fate: a realm's alignment turns the beaten deserters mercenary": deserters turn mercenary (R-386),
  *  always. */
 export const A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY = {
   'deserters-turn-mercenary': () => true,
@@ -74,7 +75,7 @@ export const A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY = {
   >
 >;
 
-/** "fate: a realm's alignment takes the foe its hero strikes down captive": Ransom (B-09l item 4, R-401, R-402),
+/** "fate: a realm's alignment takes the foe its hero strikes down captive": Ransom (R-401, R-402),
  *  always. */
 export const A_REALMS_ALIGNMENT_TAKES_THE_FOE_ITS_HERO_STRIKES_DOWN_CAPTIVE = {
   ransom: () => true,
