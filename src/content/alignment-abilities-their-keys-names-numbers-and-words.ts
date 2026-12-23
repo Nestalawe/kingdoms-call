@@ -1888,7 +1888,7 @@ export const ALIGNMENT_ABILITIES = {
   // loyal hearts. Every hero serving a Good realm (R-260) can't be Charmed and stays in its
   // service when it can't pay him.
   'loyal-hearts': { howItIsUsed: 'always on', alignment: 'Good', theNumbers: {} },
-  // B-09c2 item 8 (R-275): a Good realm allies with no Evil or Undead realm. A Treat that would make them allies is
+  // R-275: a Good realm allies with no Evil or Undead realm. A Treat that would make them allies is
   // refused (peace is still made), and an alliance between them that stands ends in peace as the next turn begins.
   // Read in src/engine/rules-on-plain-values/, which the player portal shares (the Diplomacy card's buttons)
   'a-good-realm-allies-with-no-evil-or-undead-realm': {
@@ -1897,7 +1897,7 @@ export const ALIGNMENT_ABILITIES = {
     theCreedsItActsAgainst: ['Evil', 'Undead'],
     theNumbers: {},
   },
-  // B-09c2 item 9 (R-276): a Good realm and its ally each see what the other sees of a realm both are at war with (its
+  // R-276: a Good realm and its ally each see what the other sees of a realm both are at war with (its
   // heroes, the hosts they lead and its garrisons), only of a realm both have met. Read in
   // src/engine/rules-on-plain-values/, which the view asks for each realm
   'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {
@@ -1905,7 +1905,7 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Good',
     theNumbers: {},
   },
-  // B-09c2 item 10 (R-277): a Good host on Defend also rides out to its ally's province under attack (R-264 widened), and
+  // R-277: a Good host on Defend also rides out to its ally's province under attack (R-264 widened), and
   // a host of a Good realm or of its ally standing in the other's province joins its defence in the battle, against a
   // realm its own is at war with. Read in src/engine/rules-on-plain-values/
   'a-good-realm-and-its-ally-defend-each-others-land': {
@@ -1929,7 +1929,7 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // B-09c2 item 12 (R-278): each realm of an alliance with a Good realm earns gold at Early Winter each turn from the turn
+  // R-278: each realm of an alliance with a Good realm earns gold at Early Winter each turn from the turn
   // after they ally: the first allied turn's gift, then a rise each turn after, with no cap. Read in
   // src/engine/rules-on-plain-values/
   'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {
@@ -1952,7 +1952,7 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // B-09c2 item 13 (R-279): a host of a Good realm fights at a factor against a realm that declared war on the Good
+  // R-279: a host of a Good realm fights at a factor against a realm that declared war on the Good
   // realm or on one of its allies, while that war lasts, attacking or defending, multiplied with the battle's other
   // factors (R-258)
   'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {

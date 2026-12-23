@@ -146,7 +146,7 @@ const BESIDE_THE_STATE_WORDS: Readonly<Record<BesideTheState, string>> = {
   report: "the scripted realm's report",
 };
 
-/** The groups a statistic only one side has is counted in, each as a whole: the bots' results (B-17ax), their wars and
+/** The groups a statistic only one side has is counted in, each as a whole: the bots' results, their wars and
  *  empty treasuries, their bands and bought land (B-50), and the bots' other statistics (B-17d). */
 // The last leaves the others out, so a base with no bots' figures at all counts each result once, not twice.
 const THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE: readonly ((key: string) => boolean)[] = [

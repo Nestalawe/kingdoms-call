@@ -1076,7 +1076,7 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
 const WORKS = {
   diplomaticProtocols: { id: 'sd31' }, // the ban on hiring across the gulf between Divine and Undead waived
   sacredOaths: { id: 'ad05' }, // zeal +15%: none of these stages
-  corpseCarters: { id: 'az06' }, // no effect for now: Harvest the Field went in B-09g (R-324)
+  corpseCarters: { id: 'az06' }, // no effect for now: Harvest the Field is gone (R-324)
   freeSwords: { id: 'ag18' }, // a humanoid band −3g (and a humanoid recruit +0.05 to start Veteran)
   hiredBlades: { id: 'an08' }, // any band −3g
   blackMarket: { id: 'ae20' }, // a band of beasts (primal) −3g (and a primal recruit +0.15)
@@ -1184,8 +1184,8 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
 const SPOILS = {
   skullTithe: { id: 'ap09' }, // a blood harvest +1g for each enemy unit destroyed
   reignOfTerror: { id: 'ae03' }, // each terror stack +0.15
-  sackAndBurn: { id: 'ae09' }, // no effect for now (B-09f, R-306)
-  raidingParties: { id: 'ap16' }, // no effect for now: its plunder went with the doctrine's (B-09f, R-306)
+  sackAndBurn: { id: 'ae09' }, // no effect for now (R-306)
+  raidingParties: { id: 'ap16' }, // no effect for now: its plunder went with the doctrine's (R-306)
   roadNetwork: { id: 'sd13' }, // +1 move point, every unit (of Speed 1–2)
   tollRoads: { id: 'rh09' }, // +1, Human units
   greatMigrations: { id: 'au03' }, // +1, Creature armies

@@ -412,7 +412,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
     test('the altars cast down: no armies list, a gap and a unit left out of the column, a unit of no name', () => {
       const bare = aTurn(G());
       breakConsecrationOnCapture(bare, { id: 0, name: 'Wendmeadow' }, 0, 1, { id: 9, name: 'Thorn' }, 2);
-      expect(bare.turnLog).toHaveLength(2); // the consecration broken, and Varn's desecration of it (B-09h, R-349)
+      expect(bare.turnLog).toHaveLength(2); // the consecration broken, and Varn's desecration of it (R-349)
       const column = [
         null,
         { type: 'Shieldwall Levies', quality: 'Green', unitName: 'the Old Guard', _died: true },

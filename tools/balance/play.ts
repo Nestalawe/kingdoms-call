@@ -164,7 +164,7 @@ export async function playGame(
   options: PlayOptions = {},
 ): Promise<GameResult> {
   const t0 = performance.now();
-  // The GM's world as the stand-in began (gm1 signed in, a Game Master), held by the fake the page is handed (P1-17s1)
+  // The GM's world as the stand-in began (gm1 signed in, a Game Master), held by the fake the page is handed
   const world = aGameMastersWorld();
   const DB = world.tables;
   const { db, calls } = recordTheWritesAtTheDbsCalls(
@@ -228,7 +228,7 @@ export async function playGame(
         ok?: boolean;
         error?: string;
       } | null;
-      // a turn the save's check stops (P1-15f8) is refused before it runs: no error logged, its words in `error`
+      // a turn the save's check stops is refused before it runs: no error logged, its words in `error`
       if (errors.length || res?.ok === false)
         throw fail(`turn ${String(t)} failed: ${errors[0] ?? res?.error ?? 'not ok'}`);
 
@@ -296,9 +296,9 @@ export async function playGame(
         ...theBotsStatisticsOfThePageHalf(theBotRealmsOfAGame(spec), telemetry, botChoices),
         // each bot realm's win, score and land (B-17ax), from the game's end and the telemetry
         ...theBotsResultsOfAGame(theBotRealmsOfAGame(spec), telemetry, final.gameOver ?? null),
-        // each bot realm's wars, those with no battle, and its turns ended with no gold (B-50)
+        // each bot realm's wars, those with no battle, and its turns ended with no gold
         ...theBotsWarsAndEmptyTreasuriesOfAGame(theBotRealmsOfAGame(spec), telemetry, relations),
-        // each bot realm's bands hired, its bought land soon lost and its land at turn 10 (B-50)
+        // each bot realm's bands hired, its bought land soon lost and its land at turn 10
         ...theBotsBandsAndBoughtLandOfAGame(theBotRealmsOfAGame(spec), telemetry, theTurnsLogsAndHolders),
       },
       botChoices,

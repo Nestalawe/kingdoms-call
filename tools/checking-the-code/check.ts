@@ -133,7 +133,7 @@ export const format = (files: string[]) =>
     };
   });
 
-// The layers and cycles (plan P1-13, .dependency-cruiser.mts): every file of src/, since an import anywhere can make a
+// The layers and cycles (.dependency-cruiser.mts): every file of src/, since an import anywhere can make a
 // cycle; the known violations are let through. And no known violation is left on the list once it is fixed
 // (dependency-cruiser only warns of one; npm test's architecture test refuses it too, so CI does): `dir` is the
 // repository's root, or a copy of it with a fault planted.

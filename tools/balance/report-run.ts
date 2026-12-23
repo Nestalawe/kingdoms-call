@@ -143,7 +143,7 @@ async function main(): Promise<number> {
   // Every realm's report: the branch's run, if npm run balance played it, against the base's baseline, if it has one.
   const headRun = everyRealmFile(values.head, 'A');
   const headReports = fs.existsSync(headRun) ? (parseReports(fs.readFileSync(headRun, 'utf8')).A ?? null) : null;
-  // (A base from before P1-12a1 has none.)
+  // (An older base may have none.)
   const REPORTS = 'tests/balance/baseline/reports.json';
   const baseReports: ReportsGame[] | null = git('ls-tree', '--name-only', values.base, REPORTS).trim()
     ? (parseReports(git('show', `${values.base}:${REPORTS}`)).A ?? null)

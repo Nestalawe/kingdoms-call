@@ -376,7 +376,7 @@ export async function buildSite(
         ),
       ].sort();
     }
-    // Each page's version (P1-06c), then version.json beside the pages.
+    // Each page's version, then version.json beside the pages.
     const version = buildVersionOf(src);
     const fingerprints: Record<string, string> = {};
     for (const page of pages) {

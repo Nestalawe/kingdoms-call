@@ -138,7 +138,7 @@ async function fetchFile(base: URL, name: string): Promise<Buffer | null> {
   return Buffer.from(await res.arrayBuffer());
 }
 
-/** The live site at `base`, read into memory: its published-files.json (404: none, as before P1-06b), the pages that
+/** The live site at `base`, read into memory: its published-files.json (404: none, as on a site deployed before the list was written), the pages that
  *  list or the new site names (404: not live), and every file those pages name or that list keeps. */
 export async function previousSiteAt(base: string, pagesToTry: string[], now: Date): Promise<PreviousSite> {
   const root = new URL(base.endsWith('/') ? base : base + '/');

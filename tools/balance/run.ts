@@ -184,7 +184,7 @@ export function theGamesWithTheBotsStatisticsJoined(
   return vm ? withTheAbilitiesJoined(page, vm, specs) : page;
 }
 
-/** The scripted cases a required named scenario gives, by the scenario's name (P1-15e2b): the games still count and
+/** The scripted cases a required named scenario gives, by the scenario's name: the games still count and
  *  print them, but a run whose games never meet one doesn't fail for it, because the scenario requires it. */
 export const CASES_A_REQUIRED_SCENARIO_GIVES: Readonly<Partial<Record<keyof Cases, string>>> = {
   battleChase: 'a-chase-held-by-an-unresolved-battle',
