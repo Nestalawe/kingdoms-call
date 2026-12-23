@@ -1,4 +1,4 @@
-// ── THE FACTS A HERO'S DEATH LINES RECORD (plan P1-12d5: P1-12's Decisions of 2026-10-26, Decisions 2 and 6) ──
+// ── THE FACTS A HERO'S DEATH LINES RECORD ──
 // The lines a hero's death writes (heroes/hero-death-and-leaderless-hosts.ts): the blow that misses a vanished hero,
 // the surgeons who save a fallen one or come too late, a host fighting on under its senior captain, the dead hero's
 // possessions passing on or lost, a Divine monarch's return or succession, the dead commander's host garrisoning,
@@ -7,15 +7,15 @@
 // it, a count, a flag, a roll and its chance, and the units or items a line names copied as it is told; the prose writes
 // every word (src/views/prose/the-words-of-a-heros-deaths-lines.ts). The wanderer who slips the blow has his own kind
 // (src/engine/the-facts-the-wanderers-escape-line-records.ts).
-// Each is filed on its own, with the audience its event names (Decision 6: its event's); the surgeons' two lines are
+// Each is filed on its own, with the audience its event names (its event's); the surgeons' two lines are
 // told inside a duel's narrative too (battle/pre-battle-duels.ts), where the saved one is the fight's and the late one
 // is personal combat's kind for the fallen duellist's realm alone, which holds the same values.
-// Since P1-12d11 (P1-12's Decisions of 2026-10-29, Choices 1 and 2): a hero slain outside a battle is one kind, the way
+// A hero slain outside a battle is one kind, the way
 // he fell a value (`how`, one for each caller of reportHeroFall, in orders/, heroes/ and units/), told where its caller
 // tells it (its event's); and who slew a hero is a record, not words (TheOneWhoSlewAHero: handleHeroDeath keeps it on
 // the dead hero as `_slainBy`, and his host's lines hold it), so a lair's guardian is its name and its province.
-// Since P1-12d12: the note of how a hero carries a fallen foe's possessions he takes is a kind too, holding
-// how he carries each of them (since P1-12d21 a record, TheItemsAHeroGained: the prose writes the note).
+// The note of how a hero carries a fallen foe's possessions he takes is a kind too, holding
+// how he carries each of them (a record, TheItemsAHeroGained: the prose writes the note).
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheAudienceOfAKindOfLine, TheTierOfAKindOfABattlesLine } from '../turn/events-and-their-audiences.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
@@ -109,7 +109,7 @@ export type TheFactOfAHerosDeathsLine =
       kind: "a comrade whose vow forbids him companies does not take up a spared coward's host";
       heroName: string;
       provinceName: string;
-      /** The comrade passed over, and the vow whose bond forbids him companies (B-09b: the Vow of Mercy). */
+      /** The comrade passed over, and the vow whose bond forbids him companies (the Vow of Mercy). */
       comradeName: string;
       vow: AVow;
     }
@@ -142,7 +142,7 @@ export type TheFactOfAHerosDeathsLine =
       chance: number;
       roll: number;
     }
-  /** Fellowship of the Table (B-09c1, R-269): a hero struck down by another hero, a companion beside him, carried off
+  /** Fellowship of the Table (R-269): a hero struck down by another hero, a companion beside him, carried off
    *  with these hit points; the items he lost, by name, and the hero who struck him down, who takes them (none: no one
    *  took them). */
   | {
@@ -152,7 +152,7 @@ export type TheFactOfAHerosDeathsLine =
       itemNames: string[];
       strikerName: string | null;
     }
-  /** Ransom (B-09l item 4, R-401 to R-404): a hero struck down by a Neutral realm's hero set to take captives (or
+  /** Ransom (R-401 to R-404): a hero struck down by a Neutral realm's hero set to take captives (or
    *  beaten under one) is taken alive, by his realm's seat (`realm`) and his captor's (the count reads it); the items
    *  his captor took from him, by name. */
   | {
@@ -177,7 +177,8 @@ export type TheFactOfAHerosDeathsLine =
       unitCount: number;
       provinceName: string;
     }
-  /** Ransom (B-09l item 5): a captive paid for, refused for want of gold, freed when his captor falls, or released. */
+  /** Ransom (R-405, R-407, R-408): a captive paid for, refused for want of gold, freed when his captor falls, or
+   *  released. */
   | {
       kind: "a captive's ransom is paid";
       heroName: string;
@@ -201,21 +202,21 @@ export type TheFactOfAHerosDeathsLine =
   | { kind: "a fallen hero's possessions are lost with no heir"; heroName: string }
   | { kind: 'a fallen Divine monarch will rise again on holy ground'; heroName: string }
   | { kind: 'a fallen Divine monarch has no holy ground to return to'; heroName: string }
-  /** B-09h (Lichdom, R-342, R-343): an Undead realm's king who fell waits to rise at a barrow. */
+  /** Lichdom (R-342, R-343): an Undead realm's king who fell waits to rise at a barrow. */
   | { kind: 'a fallen Undead king waits to rise at a barrow'; heroName: string }
-  /** B-09h (the soul taken, R-344, R-348): a Divine realm's hero slain by an Undead realm's hero is bound. */
+  /** The soul taken (R-344, R-348): a Divine realm's hero slain by an Undead realm's hero is bound. */
   | {
       kind: "a Divine hero's soul is taken by an Undead realm's hero";
       heroName: string;
       slayerName: string;
       wasKing: boolean;
     }
-  /** B-09h (the soul taken's plan): a Divine realm's hero slain on blighted land never returns by Divine Grace. */
+  /** The soul taken: a Divine realm's hero slain on blighted land never returns by Divine Grace. */
   | { kind: 'a Divine hero slain on blighted land is beyond Divine Grace'; heroName: string }
-  /** B-09h (R-347): an Undead realm's king falls, and every soul his realm bound is freed. */
+  /** The souls freed (R-347): an Undead realm's king falls, and every soul his realm bound is freed. */
   | { kind: 'the souls a fallen Undead king held bound are freed'; kingName: string; heroNames: string[] }
-  /** B-09f (R-308, R-321): a stack of an Evil realm's Terror on the province where its hero slew a hero, by the realm's seat
-   *  and name (the count reads the seat). */
+  /** Terror (R-308, R-321): a stack of an Evil realm's Terror on the province where its hero slew a hero, by the
+   *  realm's seat and name (the count reads the seat). */
   | {
       kind: "an Evil realm's Terror falls where its hero slays a hero";
       realm: number;
@@ -267,8 +268,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "an Evil realm's Terror falls where its hero slays a hero": "its event's",
 };
 
-/** Each kind's tier when it is told in a battle's lines (a commander slain in the duel before it; plan P1-12d34): the
- *  short account's, as each kind's words gave when the views read the tiers from them. */
+/** Each kind's tier when it is told in a battle's lines (a commander slain in the duel before it): the
+ *  short account's. */
 export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   Record<TheFactOfAHerosDeathsLine['kind'], Extract<TheTierOfAKindOfABattlesLine, 'k'>>
 > = {
@@ -310,7 +311,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "an Evil realm's Terror falls where its hero slays a hero": 'k',
 };
 
-// ── A HERO'S DEATH, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
+// ── A HERO'S DEATH, FOR THE STATISTICS ──
 // Not a line: the record the turn's statistics keep of each hero's death (ui/gm/hall-of-fame.ts writes it into
 // turn_events).
 // handleHeroDeath files it through recordForTheStatistics (turn/events-and-their-audiences.ts), never into the GM's log.
@@ -330,7 +331,7 @@ export interface AHerosDeathAsTheStatisticsRecordIt {
   how: string;
 }
 
-/** A hero's death, for the statistics: the record, as it was kept before it was a fact. */
+/** A hero's death, for the statistics: the record, as the statistics keep it. */
 export interface TheFactOfAHerosDeathForTheStatistics {
   kind: "a hero's death, for the statistics";
   record: AHerosDeathAsTheStatisticsRecordIt;

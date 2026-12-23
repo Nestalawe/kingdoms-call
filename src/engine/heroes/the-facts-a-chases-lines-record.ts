@@ -1,17 +1,18 @@
-// ── THE FACTS A CHASE'S LINES RECORD (plan P1-12d12: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS A CHASE'S LINES RECORD ──
 // The lines a chase writes (heroes/pursuits-and-the-catch-roll.ts, advancePursuit): a hero on a Pursue or Encounter
 // Character order following his quarry from province to province (the chase called off, held over, stalled or pressed
 // on), the catch roll once they stand together, the quarry slipping away or caught (a friend met, a realm at peace
 // passed by, a battle forced, the province claimed or still held), and a lone challenger breaking the ranks of his
 // quarry's camp (the roll, the sentries, the King who rides on, the quarry cornered); then a hero who fled any fight
-// with another hero outside an army battle running next door, or finding no way out (R-483, R-484). Each kind holds plain values: a
-// hero's, a province's or a realm's name as the world holds it (null where the world has none: the prose writes the
-// words for it), a count, a flag for a clause chosen by it, and a rival's skill and the odds as a realm is shown them
-// (theStatShownAsALineTellsIt and theOddsShownAsALineTellsIt, heroes/effective-skills-and-hidden-heroes.ts: what a
-// realm has not earned is never in the fact); the prose writes every word (src/views/prose/the-words-of-a-chases-
-// lines.ts), the realm's tag after the challenger's name too, from the realm's name (since P1-12d25). Each is filed on its own, with the audience its event names (its
-// event's): no audience changes. A hero slain at the end of the chase is told by reportHeroFall, as a hero's death's
-// kind "a hero is slain outside a battle" (P1-12d11); the duel's own lines are personal combat's.
+// with another hero outside an army battle running next door, or finding no way out (R-483, R-484). Each kind holds
+// plain values: a hero's, a province's or a realm's name as the world holds it (null where the world has none: the
+// prose writes the words for it), a count, a flag for a clause chosen by it, and a rival's skill and the odds as a
+// realm is shown them (theStatShownAsALineTellsIt and theOddsShownAsALineTellsIt,
+// heroes/effective-skills-and-hidden-heroes.ts: what a realm has not earned is never in the fact); the prose writes
+// every word (src/views/prose/the-words-of-a-chases-lines.ts), the realm's tag after the challenger's name too, from
+// the realm's name. Each is filed on its own, with the audience its event names (its event's): no audience changes. A
+// hero slain at the end of the chase is told by reportHeroFall, as a hero's death's kind "a hero is slain outside a
+// battle"; the duel's own lines are personal combat's.
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { AStatShownAsALineTellsIt, TheOddsShownAsALineTellsIt } from './effective-skills-and-hidden-heroes.ts';
 
@@ -26,7 +27,7 @@ export type TheFactOfAChasesLine =
       provinceName: string | null;
     }
   | { kind: "a chaser's quarry vanishes into the shadows"; heroName: string; quarryName: string }
-  // B-09e: the Hounds of God catch a quarry of a realm the chaser's crusades against (R-300), though he Vanished
+  // The Hounds of God catch a quarry of a realm the chaser's crusades against (R-300), though he Vanished
   | { kind: 'the Hounds of God run a quarry down'; heroName: string; quarryName: string; hadHeVanished: boolean }
   | {
       kind: 'a chaser with a battle on his hands holds the chase over';

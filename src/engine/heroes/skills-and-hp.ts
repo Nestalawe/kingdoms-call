@@ -30,8 +30,8 @@ import type {
   TheSituationAHerosSkillIsReadIn,
 } from '../rules/the-registry-of-content-effects.ts';
 
-// Its types (plan P1-10b10): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
-// stays. A table read by any name is read through a typed local inside its function.
+// Its types: each parameter typed as wide as the body's guards, so each guard stays. A table read by any name is read
+// through a typed local inside its function.
 /** One source of a skill's bonus, as the portals colour it. */
 export interface ASourceOfASkillsBonus {
   readonly label: string;
@@ -45,7 +45,7 @@ export interface ASkillsLevelAndItsSources {
   items: number;
   aura: number;
   curse: number;
-  /** The levels the rules of his realm's alignment add (B-09b: R-260, R-261). */
+  /** The levels the rules of his realm's alignment add (R-260, R-261). */
   rules: number;
   readonly sources: ASourceOfASkillsBonus[];
   total?: number;
@@ -53,7 +53,7 @@ export interface ASkillsLevelAndItsSources {
 }
 /** A hero as his skill's level is read: his skills and curses, where he stands and whose he is, and his items. His id
  *  is only compared with an aura's bearer's: a fight's copy of a Hunting Rumours hero holds it as words, and a fighter
- *  may hold none (effStat's callers, plan P1-10b18). */
+ *  may hold none (effStat's callers). */
 interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt>, AHeroAsTheKingsArmReadsHim {
   readonly skills?: Readonly<Partial<Record<string, number>>> | null | undefined;
   readonly _curses?: Readonly<Partial<Record<string, number>>> | null | undefined;
@@ -62,7 +62,7 @@ interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsR
   readonly alive?: boolean | undefined;
   readonly id?: number | string | null | undefined;
   readonly name?: string | undefined;
-  /** The vow he swore (B-09b, Swear a Vow), as the save holds it: none for no vow. */
+  /** The vow he swore (Swear a Vow), as the save holds it: none for no vow. */
   readonly vow?: string | null | undefined;
 }
 /** A realm as the max-HP helpers read it: as the discoveries read it (its race among them). */
@@ -171,17 +171,17 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // Every bonus that changes what a character's skill IS: equipped items, the Crown of Command aura
 // (+1 to all skills while the bearer — or a co-located ally of the same realm — carries it), and the
 // Curse spell's temporary reduction. Capped 0..5, as skills always are for effect purposes.
-// runTurn's effStat() delegates here, and the player report renders from the SAME function, so what a
-// player is shown can never drift from what the engine actually uses. `chars` is the character list
-// to search for an aura bearer (runTurn passes G.characters, the report passes
-// gameState.characters). The level it counts at, and his items each name once, are rules on plain values (plan
-// P1-11e32). `theAlignmentOfHisRealm` is the alignment of the realm he serves (R-260: theAlignmentOfTheRealmAHeroServes;
-// none for a hero of no realm): the levels its rules add count as an item's bonus does (B-09b, R-261), and a rule that
-// raises it only in one situation (a vow's lair, its personal combat) counts where `theSituation` names it ('any': the
-// report, and every reader that names none). In a battle, the rules are handed the trained levels of his companions
-// (R-268: theCompanionsOfAHero, among `chars`, his realm's allies read from `theRelations`, a save's relations; none:
-// his own realm's heroes alone), which Fellowship of the Table counts (B-09c1, R-267). They are handed the barrows his
-// realm holds (B-09h, R-335: theBarrowsARealmHolds, from the world or the realm's view; 0 where a reader hands none).
+// runTurn's effStat() delegates here, and the player report renders from the SAME function, so what a player is shown
+// can never drift from what the engine actually uses. `chars` is the character list to search for an aura bearer
+// (runTurn passes G.characters, the report passes gameState.characters). The level it counts at, and his items each
+// name once, are rules on plain values. `theAlignmentOfHisRealm` is the alignment of the realm he serves (R-260:
+// theAlignmentOfTheRealmAHeroServes; none for a hero of no realm): the levels its rules add count as an item's bonus
+// does (R-261), and a rule that raises it only in one situation (a vow's lair, its personal combat) counts where
+// `theSituation` names it ('any': the report, and every reader that names none). In a battle, the rules are handed the
+// trained levels of his companions (R-268: theCompanionsOfAHero, among `chars`, his realm's allies read from
+// `theRelations`, a save's relations; none: his own realm's heroes alone), which Fellowship of the Table counts
+// (R-267). They are handed the barrows his realm holds (R-335: theBarrowsARealmHolds, from the world or the realm's
+// view; 0 where a reader hands none).
 export function skillBonusBreakdown(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
@@ -192,7 +192,7 @@ export function skillBonusBreakdown(
   hisCompanionsCount = true,
   theBarrowsHisRealmHolds = 0,
 ) {
-  // his trained level, as the King's Arm leaves it (B-09c1, R-473: his own and the king's in a skill lent him, or 0 in one he lent)
+  // his trained level, as the King's Arm leaves it (R-473: his own and the king's in a skill lent him, or 0 in one he lent)
   const out: ASkillsLevelAndItsSources = {
     base: c ? theTrainedLevelAHeroCounts(c, stat) : 0,
     items: 0,
@@ -219,7 +219,7 @@ export function skillBonusBreakdown(
     out.sources.push({ label: 'Curse', delta: -_cur, kind: 'curse' });
   }
   if (c.location != null && Array.isArray(chars)) {
-    // the first hero of his realm in his province whose items spread an aura (the items' registry, plan P1-19p)
+    // the first hero of his realm in his province whose items spread an aura (the items' registry)
     let bearer: AHeroAsHisSkillIsRead | null = null;
     let theAura: TheAuraAnItemSpreads | null = null;
     for (const o of chars) {
@@ -239,7 +239,7 @@ export function skillBonusBreakdown(
       });
     }
   }
-  // the levels the rules of his realm's alignment add (the alignment abilities' registry, B-09b): never his trained level.
+  // the levels the rules of his realm's alignment add (the alignment abilities' registry): never his trained level.
   // A hero who serves no realm (a wanderer, a neutral guard) has none (R-260), though a realm of no creed reads as Neutral
   out.rules =
     c.player == null
@@ -255,7 +255,7 @@ export function skillBonusBreakdown(
               : [],
           // each companion's skill as it counts anywhere ('any' asks no companion again, so no loop); his realm's rules read by
           // the alignment handed here when he serves the same realm, else by none: the realms' alignments aren't handed in,
-          // and no realm's rule raises Melee anywhere today (B-09c1 item 4)
+          // and no realm's rule raises Melee anywhere
           theEffectiveLevelsOfHisCompanions:
             hisCompanionsCount && theSituation === "against a lair's guardians"
               ? theCompanionsOfAHero(c, chars, theRelations).map(
@@ -302,7 +302,7 @@ export function effSkillOf(
     theBarrowsHisRealmHolds,
   ).total;
 }
-/** The levels a hero's companions add to his skill in a situation (B-09c1: Fellowship of the Table, R-268): his skill
+/** The levels a hero's companions add to his skill in a situation (Fellowship of the Table, R-268): his skill
  *  as it counts there, less as it would count with no companion beside him (his realm's rules handed none). */
 export function theLevelsAHerosCompanionsAddToHisSkill(
   c: AHeroAsHisSkillIsRead | null | undefined,
@@ -330,20 +330,18 @@ export function theAlignmentOfTheRealmAHeroServes(
   return c?.player == null ? undefined : realms?.[c.player]?.alignment;
 }
 
-// ── MAXIMUM HP ── a character's maximum HP is an earned pool again.
+// ── MAXIMUM HP ── a character's maximum HP is an earned pool.
 // max HP = start (15; 18 for an Orcish character of an Orcish realm) + hpEarned + item bonuses + ro08.
-// hpEarned grows ONLY through personal combat — see rollHpGain. 2026-10-09 (Toby item 16): every roll
+// hpEarned grows ONLY through personal combat — see rollHpGain. 2026-10-09 (the owner): every roll
 // GAINS; the roll only sets how much: 1–3 while the earned base is under 40, 1–2 from 40, 1 from 50
-// (+5 on each shoulder for the Orcish edge). The old shrinking chance of any gain at all is gone.
-// A winner adds +1 (awardHpRoll). Skills no longer drive HP.
-// The Orcish edge (18 at the start, each band 5 higher) is Iron constitution's row of the race gifts (B-06af).
+// (+5 on each shoulder for the Orcish edge). A winner adds +1 (awardHpRoll). Skills don't drive HP.
+// The Orcish edge (18 at the start, each band 5 higher) is Iron constitution's row of the race gifts.
 export const HPGAIN_START = 15,
   HPGAIN_MIGRATE_CLAMP = 60;
 export const HPGAIN_S1 = 40,
   HPGAIN_S2 = 50;
 // The realms the max-HP helpers fall back on when they are given none: a field of one state object, not a top-level
-// `let` (plan P1-09b), so that once the engine is modules (P1-09d) the files that set it change a field, never another
-// file's binding. P1-10 passes the realms in and removes it.
+// `let`, so the files that set it change a field, never another file's binding.
 export const maxHpPlayers: { players: TheRealmsAsTheMaxHpReadsThem } = { players: null }; // set by runTurn / generateNewGame so module-level callers can see the realm races
 /** The hit points the gifts of his realm's race give a hero (Iron constitution's), or nothing. */
 function theHitPointsHisRealmsRaceGivesAHero(
@@ -367,7 +365,7 @@ export function hpEarnedBase(ch: AHeroAsHisHitPointsAreRead | null | undefined, 
   return hpStartOf(ch, players) + Math.max(0, Math.round(Number(ch?.hpEarned) || 0));
 }
 export function itemMaxHpBonus(ch: AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt> | null | undefined) {
-  return theMaximumHpAHerosItemsAdd(activeItems(ch)); // the items' registry (plan P1-19p)
+  return theMaximumHpAHerosItemsAdd(activeItems(ch)); // the items' registry
 }
 export function computeMaxHp(ch: AHeroAsHisHitPointsAreRead | null | undefined, players: TheRealmsAsTheMaxHpReadsThem) {
   if (!ch) return HPGAIN_START;
@@ -433,7 +431,7 @@ export function hpGainBand(ch: AHeroAsHisHitPointsAreRead | null | undefined, pl
   return { lo: 1, hi: 1 };
 }
 // Roll a maximum-HP gain for a REAL character and apply it (the rise heals into the new headroom).
-// Every roll gains (item 16); the roll is only the amount. Returns {gain, maxHp}. `why` is only used
+// Every roll gains; the roll is only the amount. Returns {gain, maxHp}. `why` is only used
 // for the note.
 export function rollHpGain(
   ch: AHeroAsHisHitPointsAreRead | null | undefined,
@@ -467,8 +465,8 @@ export function syncMaxHp(ch: AHeroAsHisHitPointsAreRead | null | undefined, pla
 }
 // Retired Sage discoveries (never recycle an id — add to this set, never remove from it).
 // sd34 'Mounted Couriers' retired 2026-09-21: it never fired (no pre-order reaches the hire phase's own slot).
-// ag05 'Muster Rolls' retired in B-09b (R-263): Call to Arms, the order it raised, is no more.
-// ad03 'Holy Sites' retired in B-09d (R-288): Consecrate has no limit for it to raise.
+// ag05 'Muster Rolls' retired (R-263): Call to Arms, the order it raised, is no more.
+// ad03 'Holy Sites' retired (R-288): Consecrate has no limit for it to raise.
 export const RETIRED_DISCOVERY_IDS = new Set(['sd34', 'ag05', 'ad03']);
 export function retireDiscoveries(
   gs:
@@ -487,8 +485,8 @@ export function retireDiscoveries(
     const before = pl.discoveries.length;
     pl.discoveries = pl.discoveries.filter((d) => !retired.has(typeof d === 'string' ? d : d?.id));
     n += before - pl.discoveries.length;
-    // 2026-09-21 rebalance: the stored name / field / text of a held discovery is refreshed from the
-    // master table, so a realm that found it under the old numbers reads what it does NOW.
+    // the stored name / field / text of a held discovery is refreshed from the master table, so a
+    // realm that found it under earlier numbers reads what it does now (2026-09-21).
     pl.discoveries.forEach((d) => {
       if (!d || typeof d !== 'object') return;
       const m = DISC_BY_ID[d.id];
@@ -497,7 +495,7 @@ export function retireDiscoveries(
         d.category = m.category;
         d.desc = m.desc;
       }
-      // B-27: a built Wonder (its entry 'gd') reads its table's words now, by the name the realm raised it under; a name
+      // a built Wonder (its entry 'gd') reads its table's words now, by the name the realm raised it under; a name
       // the table no longer holds keeps the words it was raised with
       const theWondersWords = d.id === 'gd' && pl.gdName != null ? THE_WONDERS_WORDS_BY_NAME.get(pl.gdName) : undefined;
       if (theWondersWords !== undefined) d.desc = theWondersWords;
@@ -551,7 +549,7 @@ export function migrateMaxHpV2(gs: TheStateAsTheMaxHpPassReadsIt | null | undefi
 }
 // guardian HP rescaled. Uncleared lairs in older saves adopt the current table stats for their
 // creature (matched by name) — once only.
-// A guardian's perks: `passives` (2026-10-14, batch item 7: one per grade, Weak 1 … Legendary 4); version 2's step
+// A guardian's perks: `passives` (2026-10-14: one per grade, Weak 1 … Legendary 4); version 2's step
 // turns an older save's single `passive` into the list.
 export function guardianPassives<APerk extends { readonly fx?: unknown }>(
   m: { readonly passives?: (APerk | null | undefined)[] | null | undefined } | null | undefined,
@@ -560,7 +558,7 @@ export function guardianPassives<APerk extends { readonly fx?: unknown }>(
   if (Array.isArray(m.passives)) return m.passives.filter((p): p is APerk => !!p?.fx);
   return [];
 }
-export const GUARDIAN_TABLE_VER = 20; // 20 (2026-10-14, batch item 7): every guardian has one perk per grade (`passives`: Weak 1, Moderate 2, Powerful 3, Legendary 4), each scaled to its grade, many of them wards against a school of magic. · 19 (2026-10-14, batch item 4): every guardian special's castChance ×1.5, rounded, capped at 95 (was 35–70%, now 53–95%). · 18 (2026-10-08, Toby item 4): no guardian resists and is weak to the same thing — Rust-Mite Swarm now Elementally Frail, Sphinx Open to Arrows, Lich Acolyte keeps Hallowed Bane (every undead is open to White) and trades its spell ward for Hollow Bones (arrows deal 3 less), Dire Rat Old Enemy: Dwarven. · 17 (2026-09-29, Toby): HP BANDS NARROWED and the top three cut to ~75% — Weak 11–17, Moderate 19–25, Powerful 32–42, Legendary 53–65 (each guardian keeps its rank within its tier). 16: 16: HP BANDS WIDENED — Weak 10–18, Moderate 22–38, Powerful 41–59, Legendary 65–95. Same band midpoints as 15 but a wider internal spread (so HP still separates guardians inside a band) and smaller gaps between bands (4 / 3 / 6). Remapped from the v13 spread, not from 15, so no resolution was lost to the intermediate rounding. Supersedes 15 and 14. · 14: EVERY GUARDIAN'S HP +50% (all 110, rounded half up; nothing else touched — melee, archery, specials, passives, weaknesses and gold all unchanged). Percentage caps (GUARDIAN_HIT_CAP_FRAC, GUARDIAN_BODY_CAP_PCT) scale with it automatically. · 13: THE LADDER RE-TUNE — every band re-cut to a fixed benchmark hero at a 95% kill rate (Weak: 15 HP, no items, Melee 3/Archery 2 or Melee 4/Archery 1 + a school at 1 · Moderate: 30 HP, 5 tier-1 items, Melee 6 + school 3 · Powerful: 45 HP, tier-2 kit, Melee 7 + school 5 · Legendary: 60 HP, tier-3 kit, Melee 9 + school 7), each band keeping its internal order, hardest ~95% and softest ~99%; hp / melee / castChance / dmgBonus moved, nothing else (see claude/KC-guardian-ladder.md) · 12: no guardian routs a hero any more — Banshee, Elder Dragon and Archdemon trade their courage tests for a stagger, a pinning gaze and a sin-weighing that halves current HP · 11: band re-balance — the six hardest Powerful guardians drop meleeDR 3→2, the six softest rise to melee 6, flat melee damage reduction now ladders 1 / 2 / 2 / 4 by band (no Moderate keeps a 3), and every Legendary gains body, +5 damage a blow (Kraken +7) and castChance +10 · 10: every guardian gained a `weak` (exploitable weakness) · 9: every special castChance +20 (50–75%) · 8: Weak HP 15–20, five Weak passives stripped · 7: Weak-tier meleeDR passives capped at 1 · 6: skills on the 1–9 ladder, every guardian has an active + a passive · 5: dmgW weights // bump whenever MONSTERS_P stats change so live worlds adopt the new figures
+export const GUARDIAN_TABLE_VER = 20; // 20 (2026-10-14): every guardian has one perk per grade (`passives`: Weak 1, Moderate 2, Powerful 3, Legendary 4), each scaled to its grade, many of them wards against a school of magic. · 19 (2026-10-14): every guardian special's castChance ×1.5, rounded, capped at 95 (was 35–70%, now 53–95%). · 18 (2026-10-08, the owner): no guardian resists and is weak to the same thing — Rust-Mite Swarm now Elementally Frail, Sphinx Open to Arrows, Lich Acolyte keeps Hallowed Bane (every undead is open to White) and trades its spell ward for Hollow Bones (arrows deal 3 less), Dire Rat Old Enemy: Dwarven. · 17 (2026-09-29, the owner): HP BANDS NARROWED and the top three cut to ~75% — Weak 11–17, Moderate 19–25, Powerful 32–42, Legendary 53–65 (each guardian keeps its rank within its tier). 16: 16: HP BANDS WIDENED — Weak 10–18, Moderate 22–38, Powerful 41–59, Legendary 65–95. Same band midpoints as 15 but a wider internal spread (so HP still separates guardians inside a band) and smaller gaps between bands (4 / 3 / 6). Remapped from the v13 spread, not from 15, so no resolution was lost to the intermediate rounding. Supersedes 15 and 14. · 14: EVERY GUARDIAN'S HP +50% (all 110, rounded half up; nothing else touched — melee, archery, specials, passives, weaknesses and gold all unchanged). Percentage caps (GUARDIAN_HIT_CAP_FRAC, GUARDIAN_BODY_CAP_PCT) scale with it automatically. · 13: THE LADDER RE-TUNE — every band re-cut to a fixed benchmark hero at a 95% kill rate (Weak: 15 HP, no items, Melee 3/Archery 2 or Melee 4/Archery 1 + a school at 1 · Moderate: 30 HP, 5 tier-1 items, Melee 6 + school 3 · Powerful: 45 HP, tier-2 kit, Melee 7 + school 5 · Legendary: 60 HP, tier-3 kit, Melee 9 + school 7), each band keeping its internal order, hardest ~95% and softest ~99%; hp / melee / castChance / dmgBonus moved, nothing else (see claude/KC-guardian-ladder.md) · 12: no guardian routs a hero any more — Banshee, Elder Dragon and Archdemon trade their courage tests for a stagger, a pinning gaze and a sin-weighing that halves current HP · 11: band re-balance — the six hardest Powerful guardians drop meleeDR 3→2, the six softest rise to melee 6, flat melee damage reduction now ladders 1 / 2 / 2 / 4 by band (no Moderate keeps a 3), and every Legendary gains body, +5 damage a blow (Kraken +7) and castChance +10 · 10: every guardian gained a `weak` (exploitable weakness) · 9: every special castChance +20 (50–75%) · 8: Weak HP 15–20, five Weak passives stripped · 7: Weak-tier meleeDR passives capped at 1 · 6: skills on the 1–9 ladder, every guardian has an active + a passive · 5: dmgW weights // bump whenever MONSTERS_P stats change so live worlds adopt the new figures
 export function migrateLairGuardiansV2(gs: TheStateAsTheGuardiansPassReadsIt | null | undefined) {
   if (!gs?.world) return;
   if ((gs._guardiansVer ?? 0) >= GUARDIAN_TABLE_VER) return; // NaN and 0 are both below it
@@ -579,7 +577,7 @@ export function migrateLairGuardiansV2(gs: TheStateAsTheGuardiansPassReadsIt | n
       delete f.monster._hpFull;
       if (t.spells) f.monster.spells = JSON.parse(JSON.stringify(t.spells));
       else delete f.monster.spells; // v5: specials carry dmgW weights now
-      delete f.monster.passive; // v20 (batch item 7): one perk per grade, in `passives`
+      delete f.monster.passive; // v20: one perk per grade, in `passives`
       if (t.passives) f.monster.passives = JSON.parse(JSON.stringify(t.passives));
       else delete f.monster.passives;
       if (t.weak) f.monster.weak = JSON.parse(JSON.stringify(t.weak));

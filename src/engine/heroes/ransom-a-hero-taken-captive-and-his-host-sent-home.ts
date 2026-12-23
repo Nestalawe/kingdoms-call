@@ -1,4 +1,4 @@
-// ── RANSOM: A HERO TAKEN CAPTIVE, AND HIS HOST SENT HOME (B-09l item 4, R-400 to R-406) ────
+// ── RANSOM: A HERO TAKEN CAPTIVE, AND HIS HOST SENT HOME (R-400 to R-406) ────
 // A hero of a Neutral realm set to take captives (his plan's Take captives, on unless his realm turned it off: R-400)
 // takes alive the hero of another realm he strikes down in a fight between two heroes (handleHeroDeath, after
 // Battlefield Surgery and Fellowship of the Table: R-401, R-403), and the commander beaten in a battle his side wins
@@ -160,7 +160,7 @@ export function aCaptivesHostFallsBack(
   const { G } = turnContext;
   const here = G.world.provinces[captive.location];
   // taken at sea, his host is dispersed as a fallen hero's host at sea is (its own waters, the open sea, else a
-  // neighbour of his realm's or bands): it never falls back over land from the sea (B-09l review)
+  // neighbour of his realm's or bands): it never falls back over land from the sea
   if (here?.terrain === 'sea') {
     disperseDeadCharArmies(turnContext, captive);
     return;

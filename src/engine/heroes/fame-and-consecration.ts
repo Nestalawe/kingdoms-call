@@ -20,8 +20,8 @@ import { theTurnAReturnIsCountedFrom } from '../rules-on-plain-values/the-soul-i
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { GameState, Grave, Province, SkillLevels } from '../../schemas/saved-game-state.ts';
 
-// Its types (plan P1-10b9): each parameter typed as wide as the body's guards (plan P1-10b's Decision 3), so each guard
-// stays, though a state the turn hands always holds what it guards. Ids are plain numbers (the schema brands them).
+// Its types: each parameter typed as wide as the body's guards, so each guard stays, though a state the turn hands
+// always holds what it guards. Ids are plain numbers (the schema brands them).
 /** A province as consecration and spotting read it. */
 interface AProvinceAsTheseRead {
   readonly id: number;
@@ -75,11 +75,11 @@ export const MITHRIL_ARMOUR = {
 // only ONE of each name has any effect. Every place that sums item effects runs the item list
 // through this first. (Different items that happen to share a stat still stack normally.) Consecration itself (its list,
 // whether a province is consecrated, laid, lifted and faded) is the marks' module's (src/engine/world/the-marks-on-a-
-// province-…, plan P1-19ay2).
+// province-…).
 // DIVINE RETURN needs holy ground. The consecrated provinces a realm still OWNS — the only places a
 // fallen Divine character can be restored. `nearestConsecratedProv` picks the one closest (hex
 // distance, ties → the richer) to where the body lies. Each hands back the provinces of the state it is handed
-// (generic in their type, plan P1-10b38: the Divine return writes to the one it is handed).
+// (generic in their type: the Divine return writes to the one it is handed).
 export function ownedConsecratedProvs<TheProvince extends AProvinceAsTheseRead>(
   state: TheStateAsTheseReadIt<TheProvince>,
   pi: number,
@@ -274,18 +274,12 @@ export function spotEnemyInOwnedProvince(
 ) {
   // turn: the report's turn (default gs.turn)
   // 2026-09-21 — A PROVINCE YOU HOLD IS GROUND YOU KNOW.
-  // This read `exploredBy[viewerPi]`, and NOTHING writes that on conquest — only marching in does,
-  // at +10% (+5%/Explorer) a visit. So a province taken by the sword sat at 10–20% "explored" for
-  // its new owner forever, and the sum below fell straight through the 5% floor against any hero
-  // with a single point of Spy. The result: the surviving heroes of a realm whose lands had all
-  // been overrun could stand still in the conqueror's own province and be invisible ~95% of turns
-  // — never in a sighting, never on the map, never in the Encounter list, so no one could get at
-  // them at all. This function is ONLY ever called for a province the viewer owns (see
-  // enemyCharVisibleTo), so the owner's knowledge of the ground is full by definition: his
-  // tax-collectors, garrison and villagers walk it every day, whatever share of it his explorers
-  // happened to chart. The contest that remains is the one that was always meant to be here — the
-  // lurker's Spy against the watchers'.
-  // Its figures are content's row (THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE, B-06bv).
+  // This function is ONLY ever called for a province the viewer owns (see enemyCharVisibleTo), so
+  // the owner's knowledge of the ground is full by definition, not the share of it his explorers
+  // charted: his tax-collectors, garrison and villagers walk it every day. So the heroes of a realm
+  // whose lands were all overrun can't stand unseen in the conqueror's own province. The contest is
+  // the lurker's Spy against the watchers'.
+  // Its figures are content's row (THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE).
   const figures = THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE;
   const explored = figures.theShareOfHisOwnGroundTheOwnerKnows;
   const enemySpy = Math.min(
@@ -301,9 +295,9 @@ export function spotEnemyInOwnedProvince(
     if (friendly) friendlySpy = Math.max(friendlySpy, Number(theSkillsAHeroCounts(f).spy) || 0);
   });
   friendlySpy = Math.min(figures.theHighestLevelOfTheFriendlySpyCounted, friendlySpy);
-  // …and no one hides in another realm's land indefinitely. The floor is 25%, not 5%: a Spy-5 hero
-  // squatting in a province you hold is now found roughly every fourth turn instead of every
-  // twentieth, so a hunt can always eventually be brought to him. Shimmer still halves it.
+  // …and no one hides in another realm's land indefinitely. The floor is 25%: a Spy-5 hero
+  // squatting in a province you hold is found roughly every fourth turn, so a hunt can always
+  // eventually be brought to him. Shimmer halves it.
   let chance = Math.max(
     figures.theLeast,
     Math.min(
@@ -317,7 +311,7 @@ export function spotEnemyInOwnedProvince(
           isItCoastal: () => discProvCoastal(gs, prov),
         }),
     ),
-  ); // + spotLurker discoveries (sd60 Watch Houses; the discoveries' registry's since plan P1-19ad: "visibility: a
+  ); // + spotLurker discoveries (sd60 Watch Houses; the discoveries' registry's: "visibility: a
   // realm's discoveries spot a hero lurking in its province", the home and the coast asked only by an effect for them)
   if (perkTier(enemyChar, 'illusory') >= figures.theTierOfTheIllusoryPerkThatHalvesIt)
     chance = Math.max(figures.theLeastUnderTheIllusoryPerk, chance * figures.theShareOfItTheIllusoryPerkLeaves); // ILLUSORY L6 (Shimmer): half as likely to be found
