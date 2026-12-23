@@ -2,7 +2,7 @@
 
 `generateNewGame` (`src/engine/world/generate.ts`) makes a new world at Turn 0 in eighteen stages, S0 to S17: the
 set-up, the capitals, each home's ring, the provinces, and so on to the naming pass. Each stage is a function in a file
-of its own in `src/engine/world/the-worlds-making/` (B-06v to B-06aa moved them there). **The stages' list**,
+of its own in `src/engine/world/the-worlds-making/`. **The stages' list**,
 `the-stages-in-the-order-they-run.ts` beside them, is the one home of their order, their ids and their names in game
 terms: each entry is a stage's id, what it makes, and its function, in a typed `as const` list. `generateNewGame` takes
 the stages' functions from the list as it starts, each under its own name, and calls them in the list's order,
@@ -47,16 +47,16 @@ counts' list read their stages from the list's text. This file is the shape ever
 
 - **It takes one typed object** of what it reads from the setup and the earlier stages, an interface beside it named
   `What<the stage>Reads` (`WhatTheCapitalsPlacementReads`). The object is unpacked in the function's parameter, so the
-  body keeps every name it had in `generateNewGame`.
+  body reads each value under the name `generateNewGame` gives it.
 - **It returns an object of what the later stages read**, its type inferred, and `generateNewGame` unpacks it under the
   same names. A value the stage uses only itself (S1's `homeMin`) stays inside.
-- **The body is cut and pasted**: the same statements in the same order, the same dice, the same writes. No statement
-  is improved, no condition simplified and no loop restructured.
+- **Code moved into a stage is cut and pasted**: the same statements in the same order, the same dice, the same
+  writes. No statement is improved, no condition simplified and no loop restructured.
 - **What the stages share is passed, never copied.** An array or object that later stages change (`provinces`, S2's
-  ring tailoring `constraint`, the heroes) is handed on and changed in place, as it was: a copy would change what a
+  ring tailoring `constraint`, the heroes) is handed on and changed in place: a copy would change what a
   later stage sees.
-- **A function a later stage calls** (`pickLand`, `neighbourCells`, the naming functions S17 runs) is made where it was
-  made, in its stage, and returned. A stage that calls it gets it in its input. A function that reads `cols` or `rows`
+- **A function a later stage calls** (`pickLand`, `neighbourCells`, the naming functions S17 runs) is made in its
+  stage and returned. A stage that calls it gets it in its input. A function that reads `cols` or `rows`
   is made after them, with the same values.
 - **A value a later stage fills** stays a `let` in `generateNewGame` and is handed in, or is returned by the stage that
   fills it. Never `as` or `!`.
@@ -79,18 +79,20 @@ The world proof's stage table and the counts' list read the new entry by themsel
 
 ## What a row updates when it moves a stage
 
+A row that moves code from one stage's file to another, or from `generate.ts` into a stage, updates these.
+
 1. **The world proof** (`npm run proof:worlds -- --base <base branch>`) must show every case identical, stage by stage
    ([tools/proof/README.md](../../tools/proof/README.md#7-the-worlds-making-world-by-world)). Its stage table reads
-   each stage's function from the list, and keeps the anchors (the line that opened each stage in `generate.ts` before
-   the split) for a base from before it.
+   each stage's function from the list, and, for a base older than the stages' files, the line that opens each stage
+   in `generate.ts` (its anchor).
 2. **The world-making counts' list** (`THE_WORLDS_MAKINGS_FUNCTIONS_AND_TABLES` in `tools/the-ratchet/ratchet.ts`) reads the stages'
    functions from the list; a listed function or table outside it that moves keeps its entry at its new file, so no
    count falls by the move. The static test
    (`tests/static/the-code-the-worlds-making-rows-have-taken-holds-no-number-nor-list-and-every-listed-function-is-there.test.ts`)
-   names the new file wherever its lists name the old one.
+   names the stage's new file wherever its lists name the file it left.
 3. **A test that cuts or reads `generateNewGame`'s statements by name** reads them in the stage's function instead
    (`statementsBetween(<the stage's file>, <its function>, …)`), with every assertion and its seed kept. Cut code that
-   used a function from a file's top level gets it handed in (`sourceOf(<the file>, ['theOneMadeSure'])`), as it gets
-   the content rows it reads. A test that reads the moved code in the GM page's code (`compactPage`) still finds
-   it: the page's scripts are every file the page runs, the stages' files among them. Its line in [the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)
+   uses a function from a file's top level gets it handed in (`sourceOf(<the file>, ['theOneMadeSure'])`), as it gets
+   the content rows it reads. A test that reads the moved code in the GM page's code (`compactPage`) finds
+   it there: the page's scripts are every file the page runs, the stages' files among them. Its line in [the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)
    follows.
