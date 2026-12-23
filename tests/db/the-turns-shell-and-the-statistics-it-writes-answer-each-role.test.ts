@@ -1,6 +1,6 @@
 // The turn as the GM page's shell runs it, and the statistics it writes, areas of the page's Db
 // (src/db/the-db-interface-and-its-areas.ts: theTurnAsTheGameMasterRunsIt, and theStatistics' and theHallOfFamesGames'
-// functions for the results' backfill; plan P1-17o), on a supabase-js client of the local Supabase, as each role (signed
+// functions for the results' backfill), on a supabase-js client of the local Supabase, as each role (signed
 // out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the reads: Marchwood, its realms and its turn, by its GM, its players (their own realm) and the Overlord;
 // - the writes: the orders cleared and put back, the world saved while on its turn, a realm's report, a log, and the

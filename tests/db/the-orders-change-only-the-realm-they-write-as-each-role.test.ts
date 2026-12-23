@@ -1,4 +1,4 @@
-// The orders, an area of the page's Db (src/db/the-db-interface-and-its-areas.ts: theOrders; plan P1-17k, P2-05), on a
+// The orders, an area of the page's Db (src/db/the-db-interface-and-its-areas.ts: theOrders; P2-05), on a
 // supabase-js client of the local Supabase, as each role (signed out, a player, a rival, the game's GM, another GM, the
 // Overlord):
 // - the draft, the hero order, Revise and Submit save through the database's function submit_orders, for the game and

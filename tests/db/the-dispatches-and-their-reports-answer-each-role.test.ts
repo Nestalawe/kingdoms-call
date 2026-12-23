@@ -1,5 +1,5 @@
 // The dispatches and their reports, areas of the page's Db (src/db/the-db-interface-and-its-areas.ts: theDispatches,
-// theReportedDispatches; plan P1-17h), on a supabase-js client of the local Supabase, as each role (signed out, a
+// theReportedDispatches), on a supabase-js client of the local Supabase, as each role (signed out, a
 // player, a rival, the game's GM, another GM, the Overlord):
 // - the dispatches (game_messages): a realm reads what it sent, what was sent to it and what is public; the game's GM
 //   the public ones and those reported to them; the Overlord every one; a visitor nothing, for want of a grant. Only

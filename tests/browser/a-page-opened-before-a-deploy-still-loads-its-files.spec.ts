@@ -1,11 +1,11 @@
-// A page opened before a deploy still loads its files after it (plan P1-06b). GitHub Pages' cache can hand out a page
-// for 10 minutes after a deploy, while the site behind it is already the new one; since P1-06b each bundle and
-// stylesheet is named by its content, so the deploy keeps the files the old pages name
-// (tools/deploy/keep-the-previous-deploys-files.ts). Two builds, as two deploys in a row: src/ as it is, then src/ with
-// the GM page's code and the player portal's stylesheet changed. A server of this spec's own serves the second
-// deploy, but answers each page with the first deploy's copy (a page cached before it), and every page is opened in
-// Chromium, with no database to reach: every request it makes of the site is answered 200, and no page error. With the
-// keep step left out (the second build alone), the three files the change renamed answer 404: the check can fail.
+// A page opened before a deploy still loads its files after it. GitHub Pages' cache can hand out a page for 10 minutes
+// after a deploy, while the site behind it is already the new one; each bundle and stylesheet is named by its content,
+// so the deploy keeps the files the old pages name (tools/deploy/keep-the-previous-deploys-files.ts). Two builds, as
+// two deploys in a row: src/ as it is, then src/ with the GM page's code and the player portal's stylesheet changed. A
+// server of this spec's own serves the second deploy, but answers each page with the first deploy's copy (a page cached
+// before it), and every page is opened in Chromium, with no database to reach: every request it makes of the site is
+// answered 200, and no page error. With the keep step left out (the second build alone), the three files the change
+// renamed answer 404: the check can fail.
 // Level 4 (browser): only a real browser fetches the files a page names; jsdom fetches none
 // (tests/unit/a-deploy-keeps-the-files-a-cached-page-still-names.test.ts checks the same files byte for byte).
 import { spawnSync } from 'node:child_process';

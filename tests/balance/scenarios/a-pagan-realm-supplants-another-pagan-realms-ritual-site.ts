@@ -1,4 +1,4 @@
-// A Pagan realm supplants another Pagan realm's ritual site (B-09j item 3, R-371): the Rite of Supplanting, which the
+// A Pagan realm supplants another Pagan realm's ritual site (R-371): the Rite of Supplanting, which the
 // matrix's games seldom show (it needs two Pagan realms, and one of them holding a site the other woke), staged so it
 // can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.
@@ -92,7 +92,7 @@ const scenario: Scenario = {
         [x.hero.id]: plan(order(THE_ALIGNMENT_ORDERS['perform-rite'].key, 'Supplanting')),
       }),
     });
-    // A build that doesn't know woken sites (main, before B-09j) stops the turn at its save check: nothing is saved.
+    // A build that doesn't know woken sites stops the turn at its save check: nothing is saved.
     if (turn.S2 == null) throw new Error('could not stage: the turn was not saved');
     const stats: Stats = measure(turn);
     stats[A_RITUAL_SITE_SUPPLANTED] = [turn.log.filter((e) => THE_KINDS_OF_THE_ABILITYS_USE.has(e['kind'])).length, 1];

@@ -1,4 +1,4 @@
-// An Undead realm's skeletons garrison a barrow it holds (B-09h, R-341): "the standing dead", which the matrix's games
+// An Undead realm's skeletons garrison a barrow it holds (R-341): "the standing dead", which the matrix's games
 // never show (the computer realms never leave skeletons to garrison a barrow or blighted province), staged so it can't
 // miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.
@@ -77,7 +77,7 @@ const scenario: Scenario = {
       orders: () => ({}),
     });
     const stats: Stats = measure(turn);
-    // A build that doesn't know barrows (main, before B-09h) stops the turn at its save check: nothing is saved.
+    // A build that doesn't know barrows stops the turn at its save check: nothing is saved.
     if (turn.S2 == null) throw new Error('could not stage: the turn was not saved');
     const after = turn.S2 as TheWorldAsTheCountReadsIt;
     stats[THE_STANDING_DEAD_IN_A_BARROW] = [theCount.uses({ before: after, after, lines: [] }, 0), 1];

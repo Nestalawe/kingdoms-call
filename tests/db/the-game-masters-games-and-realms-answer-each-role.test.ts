@@ -1,5 +1,5 @@
 // The GM's games and realms, areas of the page's Db (src/db/the-db-interface-and-its-areas.ts: theGameMastersGames,
-// theGameMastersRealms; plan P1-17m), on a supabase-js client of the local Supabase, as each role (signed out, a
+// theGameMastersRealms), on a supabase-js client of the local Supabase, as each role (signed out, a
 // player, a rival, the game's GM, another GM, the Overlord):
 // - the reads (games, with their realms embedded): a game is read by its GM, its players and the Overlord, and its
 //   realms by their own player, the game's GM and the Overlord; each list in its order, its columns and its rows;
@@ -93,7 +93,7 @@ const THE_LIGHT_COLUMNS = {
   ],
   realm: ['display_name', 'game_id', 'id', 'orders_submitted', 'player_index', 'user_id'],
 };
-/** The columns of the game the GM has open, and of its realms (P1-16u): every column the GM page reads, all but the
+/** The columns of the game the GM has open, and of its realms: every column the GM page reads, all but the
  *  game's last change and its realms' days made and orders last sent. */
 const THE_OPEN_GAMES_COLUMNS = {
   game: [
@@ -304,7 +304,7 @@ describe('the writes: a game made by a Game Master; changed by its GM and the Ov
       max_turns: 30,
       game_state: JSON.stringify({ mapSize: 'small' }),
     });
-    // the game made, as the service role reads it (the answer is its id only: P1-16u)
+    // the game made, as the service role reads it (the answer is its id only)
     const made = answer.data
       ? await world.theServiceRole.from('games').select('name,gm_user_id,status,turn').eq('id', answer.data.id).single()
       : null;

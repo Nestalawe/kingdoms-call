@@ -1,4 +1,4 @@
-// The league's acceptance (B-17ae, BOT-L's): whole games through the league's own loop (playALeagueGame), on the
+// The league's acceptance (BOT-L's): whole games through the league's own loop (playALeagueGame), on the
 // league's own fixed seeds:
 // - the newest weights against themselves, the league's first deal (three realms, normal computer realms): every
 //   figure comes out exactly even, as the mirrored deal makes certain (its two games are one game, the versions
@@ -8,7 +8,7 @@
 //   it is reported worse on winning and on the Reckoning's score, over every realm it played. Only those two: a
 //   passive realm that is never attacked can outlast one that fights, so whether it is still in the game or holds
 //   land at turns 10 and 20 hangs on the seeds (on other seeds the plant comes out better on three of those four).
-// It is also the cover of B-17ad2's seats on the league's path: each turn hands resolveTurn the seats, a version a realm.
+// It is also the cover of the seats on the league's path: each turn hands resolveTurn the seats, a version a realm.
 // Level 3 (simulation): whether a version against itself is even, and a worse one worse, shows only on played games; the
 // deals and the sums alone are unit/the-leagues-deals-rotate-every-seat-alignment-race-and-mode-each-played-twice-
 // mirrored.test.ts's. On the engine's modules (lib/a-league-game-played-on-the-engines-modules.ts), not the vm the tool

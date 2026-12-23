@@ -1,5 +1,5 @@
 // The Hall of Fame and the statistics, areas of the page's Db (src/db/the-db-interface-and-its-areas.ts: theHallOfFame,
-// theStatistics, theHallOfFamesGames; plan P1-17g), on a supabase-js client of the local Supabase, as each role (signed
+// theStatistics, theHallOfFamesGames), on a supabase-js client of the local Supabase, as each role (signed
 // out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the Hall of Fame (game_records): every role reads every entry (the probe, the newest finished first a page of rows
 //   at a time, every entry's game, a Game Master's notes); only the game's GM and the Overlord write, change or delete

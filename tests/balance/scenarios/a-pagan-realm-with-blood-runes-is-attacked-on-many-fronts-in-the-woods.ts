@@ -1,5 +1,5 @@
-// A Pagan realm with Blood Runes is attacked on many fronts in the woods (R-262, B-09j item 1): "zeal of a pagan
-// realm", which the matrix's games show in none or few games (a Pagan realm's own zeal is 0% since B-09j, so only a
+// A Pagan realm with Blood Runes is attacked on many fronts in the woods (R-262): "zeal of a pagan
+// realm", which the matrix's games show in none or few games (a Pagan realm's own zeal is 0%, so only a
 // zeal discovery can stir it, and the bots seldom take one), staged so it can't miss, and required by every
 // `npm run balance` (run.ts): the ability check (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists
 // it as shown by this scenario, by its name, as Divine's zeal is shown by

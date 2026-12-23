@@ -1,4 +1,4 @@
-// The Encounter catch chance (plan P1-03, the third named scenario): a hero with an Encounter Character order stands in
+// The Encounter catch chance: a hero with an Encounter Character order stands in
 // the same province as an enemy hero, both without armies or items, and rolls each season to corner them until the
 // roll succeeds. The rule (#82, item 11): 70%, +5% per level of the hunter's Spy, −5% per level of the quarry's
 // (tests/encounter-seventy.test.js). The runs take four Spy pairings in turn, so each is a slice of 100 runs; every roll

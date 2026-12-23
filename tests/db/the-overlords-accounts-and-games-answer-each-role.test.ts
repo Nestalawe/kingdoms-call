@@ -1,5 +1,5 @@
 // The Overlord's accounts and games, areas of the page's Db (src/db/the-db-interface-and-its-areas.ts:
-// theOverlordsAccounts, theOverlordsGames; plan P1-17f), on a supabase-js client of the local Supabase, as each role
+// theOverlordsAccounts, theOverlordsGames), on a supabase-js client of the local Supabase, as each role
 // (signed out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the accounts (overlord_accounts, account_suspend, account_unsuspend, account_delete, gm_offer, gm_withdraw_offer,
 //   gm_revoke): only the Overlord lists every account (its address, its name, its Game Master role, its games, its

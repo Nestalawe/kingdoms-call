@@ -2,7 +2,7 @@
 // games show in none or few games (a Good realm's own zeal is 0%, so only a zeal discovery can stir it, and the bots
 // seldom take one), staged so it can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name, so
-// the check no longer hangs on the games' luck for it (a maintainer's answer of 1 December).
+// the check doesn't hang on the games' luck for it (a maintainer's answer of 1 December).
 //
 // The scene: two Human realms at war, realm 0 Neutral, realm 1 Good. Realm 1 holds Righteous Fervour (ag09), realm 0 no
 // discovery. Each realm has 30 heroes (its king, its two heroes, and copies of one of them), each with 4 Veteran Heavy

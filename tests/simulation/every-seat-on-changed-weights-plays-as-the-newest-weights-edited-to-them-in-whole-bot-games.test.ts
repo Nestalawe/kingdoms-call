@@ -1,4 +1,4 @@
-// Every seat on changed weights plays as the newest weights edited to them, in whole bot games (B-17ad2, BOT-L1): a
+// Every seat on changed weights plays as the newest weights edited to them, in whole bot games (BOT-L1): a
 // few seeded all-bot games, played three ways from the same seed on fresh modules: unchanged; every bot realm seated
 // (resolveTurn's seats, as the league hands them) on a weights file with every number changed; and no seats, with the
 // newest weights file itself edited to those numbers. The seated games and the edited games are the same, turn by turn:
@@ -8,10 +8,12 @@
 // realm with no seat stops.
 // Level 3 (simulation): whether any read escapes the seat shows only in what the bots happen to do over whole games;
 // the seat module's own cases are unit/a-turn-the-league-seats-checks-each-seats-weights-and-stops-when-a-bot-realm-
-// that-plans-has-none.test.ts and B-17ad1's. On the engine's modules (lib/a-staged-turn-on-the-engines-modules.ts's
-// play), not the vm. A property of every game, so it plays on any seed: KC_SEED. Can't see: a read on a path these
-// games never take (each path's read goes through the same live view: B-17ad1's static test). Every kind of weight is
-// changed: the hunting rumours' order, in the middle of a phase for no realm's plan, saves the rule's own lair rating,
+// that-plans-has-none.test.ts and unit/each-bot-realm-reads-the-weights-its-seat-plays-in-each-pass-and-the-newest-
+// elsewhere.test.ts. On the engine's modules (lib/a-staged-turn-on-the-engines-modules.ts's play), not the vm. A
+// property of every game, so it plays on any seed: KC_SEED. Can't see: a read on a path these games never take (each
+// path's read goes through the same live view: static/the-bots-read-their-weights-only-through-the-seat-in-play-never-
+// a-copy-taken-at-load.test.ts). Every kind of weight is changed: the hunting rumours' order, in the middle of a
+// phase for no realm's plan, saves the rule's own lair rating,
 // not the bots' (its unit test: unit/the-hunting-rumours-save-the-rules-own-lair-rating-whatever-the-bots-weights-
 // say.test.ts), so no kind is read outside the seat. The game set-up reads
 // the newest weights in every way here (the league deals each realm's alignment itself): the newest file is edited only

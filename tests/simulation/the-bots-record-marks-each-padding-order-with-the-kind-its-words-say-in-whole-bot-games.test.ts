@@ -1,4 +1,4 @@
-// B-17b: in whole all-bot games, the bots' record of their choices marks each order a bot pads a hero's free phases
+// In whole all-bot games, the bots' record of their choices marks each order a bot pads a hero's free phases
 // with by the kind its words say, where the order is written: after each turn's order hygiene, each bot realm's
 // padding by kind in the record equals the count of its heroes' Defend orders by their words ('Hold', 'Hold the
 // post', 'Hold with the host', 'Lie in wait', 'Lie low', 'Lie in wait for …', 'Hold …'). A site that writes a padding
@@ -18,7 +18,7 @@ import type {
 
 // Three games (normal, hostile, normal diplomacy): on seeds 1, 7 and 424242 they meet every kind of padding order
 // six games meet, the rarest ('Hold with the host', 'Lie in wait for …') included, in about 14 s alone where six took
-// about 21 s (B-48e, measured 9 December 2026).
+// about 21 s (measured 9 December 2026).
 const GAMES = 3;
 const TURNS = 25;
 const REALMS = 6;
@@ -57,7 +57,7 @@ test(
       const before = kept.length;
       theHygiene(theInputs);
       for (const r of kept.slice(before)) {
-        // the realm's own heroes and their plans, through its input, as the hygiene leaves them (B-17cj)
+        // the realm's own heroes and their plans, through its input, as the hygiene leaves them
         const input = theInputs.get(r.realm);
         if (!input) continue;
         const byWords: Partial<Record<AKindOfPaddingOrder, number>> = {};

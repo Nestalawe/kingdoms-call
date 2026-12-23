@@ -1,4 +1,4 @@
-// A Good realm refuses an Evil realm's alliance (R-275, B-09c2 item 8): "a good realm allies with no evil or undead
+// A Good realm refuses an Evil realm's alliance (R-275): "a good realm allies with no evil or undead
 // realm", which the matrix's games never show (no bot seeks an alliance its creeds forbid, and no new game holds one),
 // staged so it can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.

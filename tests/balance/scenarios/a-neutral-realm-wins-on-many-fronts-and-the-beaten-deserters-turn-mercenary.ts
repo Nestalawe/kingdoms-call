@@ -1,4 +1,4 @@
-// A Neutral realm wins on many fronts and the beaten deserters turn mercenary (B-09k item 8, R-386): "deserters turn
+// A Neutral realm wins on many fronts and the beaten deserters turn mercenary (R-386): "deserters turn
 // mercenary", which the matrix's games show in none or few games (it needs a Neutral side's victory over a company
 // already Green that then loses a step, and the bots seldom lead Green companies into a lost battle), staged so it
 // can't miss, and required by every `npm run balance` (run.ts): the ability check

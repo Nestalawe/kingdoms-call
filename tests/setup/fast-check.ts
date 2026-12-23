@@ -1,4 +1,4 @@
-// Loaded into every test file. The property tests (fast-check, P1-04d) take their seed from KC_SEED, like the rest of
+// Loaded into every test file. The property tests (fast-check) take their seed from KC_SEED, like the rest of
 // the run, so the same seed generates the same inputs and a failure repeats; the nightly run gives a random KC_SEED.
 // A property tries 100 inputs, or 1000 in npm run test:full; a slow one sets fewer in its own parameters.
 // A counterexample found is pinned in that property's `examples`, so every later run tries it first.

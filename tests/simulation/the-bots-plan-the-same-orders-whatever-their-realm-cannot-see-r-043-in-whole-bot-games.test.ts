@@ -1,4 +1,4 @@
-// R-043 (B-17f): a bot plans from what a player in its seat could know, so one thing its realm can't see, changed,
+// R-043: a bot plans from what a player in its seat could know, so one thing its realm can't see, changed,
 // leaves its plan as it was. In whole all-bot games, at each turn from FIRST_TURN, for each bot realm: its diplomacy and
 // its plan are run on a copy of the turn as it stands when each runs (the bot realm alone, every die pinned, the same
 // dice for both), then again on a copy with one thing outside its realm's view changed (a variation); the realm's
@@ -14,13 +14,13 @@
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
 // the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot.
 // Each copy's bots plan from a kept world, as a real turn keeps it: the world as the last turn ended, before this turn's
-// start acted, with the same variation made to it (since B-31's sweep), so a read of a field the turn's start resets
+// start acted, with the same variation made to it, so a read of a field the turn's start resets
 // is tested on the world it would really read, not on the reset one.
 // The known list (THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN): the variations that still change a plan today, each
 // under the row that fixes it (B-17g to k). A listed row's variations must still change some plan (once its fix makes
 // them hold, its row empties the entry); every other variation must change none. The list only shrinks: a static case
 // below holds it to the five rows and pins its length (THE_KNOWN_LISTS_LENGTH), which each fix row lowers.
-// The same games also check what moving a computer realm's own reads to its view assumes (B-17cr): as each turn's plan
+// The same games also check what moving a computer realm's own reads to its view assumes: as each turn's plan
 // begins, every computer realm's kept world (its view) and the world its plan reads hold the same count of companies in
 // each garrison of its own and in each host of its own hero; the turn's start changes neither. A staged case shows the
 // check names a planted difference.
@@ -38,7 +38,7 @@ import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-m
 // Two games, the first with normal diplomacy, the second hostile (and more sea): each of the 21 variations is tried at
 // least 12 times in them (a hero killed out of sight, the rarest, 12 times), and a planted read of the whole world's
 // dead heroes in the plan is found. A third game (normal again) took the test from about 44 s to about 67 s alone for
-// at least 15 tries each (B-48d, measured 9 December 2026); fewer turns would leave the late game's variations
+// at least 15 tries each (measured 9 December 2026); fewer turns would leave the late game's variations
 // 5 tries or fewer. The pinned games hold no war in their twelve turns, so B-17h (1) and (3), which need one, stage it
 // on both copies with a realm the bot has met (aWarStagedIfNone).
 const GAMES = 2;
@@ -49,7 +49,7 @@ const REALMS = 5;
 // known list's half is a fact of these worlds.
 const SEED = 20261001;
 
-/** The rows that fix a read beyond a realm's view (the backlog's B-17 group: Run B). */
+/** The rows that fix a read beyond a realm's view, as the variations below name them. */
 type AFixRow = 'B-17g' | 'B-17h' | 'B-17i' | 'B-17j' | 'B-17k';
 const THE_FIX_ROWS: readonly AFixRow[] = ['B-17g', 'B-17h', 'B-17i', 'B-17j', 'B-17k'];
 
@@ -115,7 +115,7 @@ interface WhatTheRealmSees {
   heroesItKnows: ReadonlySet<number>;
   /** The provinces where its report shows a host's companies: those its spies saw last turn. */
   provincesWhereItsReportShowsAHostsCompanies: ReadonlySet<number>;
-  /** The provinces where its report counts a host's companies without showing them: its own (R-043, B-17bu). */
+  /** The provinces where its report counts a host's companies without showing them: its own (R-043). */
   provincesWhereItsReportCountsAHostsCompanies: ReadonlySet<number>;
 }
 
@@ -256,7 +256,7 @@ const VARIATIONS: readonly AVariation[] = [
   {
     // its own record of the provinces its spies saw two turns ago, which its last report no longer lists (the report
     // lists last turn's), set to every province it doesn't see now; before the turn's start moves last turn's set into
-    // that record, the bots' diplomacy finds the older set there (B-17cm)
+    // that record, the bots' diplomacy finds the older set there
     name: 'the provinces its spies saw two turns ago, set to those out of its sight now',
     at: ['diplomacy', 'plan'],
     apply: ({ G }, s) => {
@@ -269,7 +269,7 @@ const VARIATIONS: readonly AVariation[] = [
   {
     // a host it sees where its report names only the size of his force, or on its own land only their number (not where
     // its spies were, nor a hero they learnt of): his companies, as many as they were, each made Elite (Green where
-    // Elite) (B-17bu)
+    // Elite)
     name: 'the companies of a host it sees by his band alone, each of another quality',
     at: ['plan'],
     apply: ({ G }, s) => {
@@ -290,8 +290,8 @@ const VARIATIONS: readonly AVariation[] = [
   },
   {
     // the same host, by his band alone: one company fewer, or one more where he leads the band's least, so his band
-    // stays the one the report names; every company made Elite, so his strength moves too (B-17bv: the notes and the
-    // reads after the estimates). Never a host on its own land, where its report counts his companies (B-17bu).
+    // stays the one the report names; every company made Elite, so his strength moves too (the notes and the reads
+    // after the estimates). Never a host on its own land, where its report counts his companies.
     name: 'the number of companies of a host it sees by his band alone, within the band',
     at: ['plan'],
     apply: ({ G }, s) => {
@@ -319,7 +319,7 @@ const VARIATIONS: readonly AVariation[] = [
     },
   },
   {
-    // how a realm it never met stands with it, which its report shows no card for: each such pair made a war (B-17bv)
+    // how a realm it never met stands with it, which its report shows no card for: each such pair made a war
     name: 'how each realm it never met stands with it',
     at: ['diplomacy', 'plan'],
     apply: ({ G }, s) => {
@@ -335,7 +335,7 @@ const VARIATIONS: readonly AVariation[] = [
   },
   {
     // a concession its rivals order this turn: in force as the turn's orders merge, before the bots' diplomacy; on
-    // their cards only once the turn ends (B-17bv)
+    // their cards only once the turn ends
     name: 'its rivals concede this turn',
     at: ['diplomacy'],
     asTheTurnBegins: true,
@@ -544,7 +544,7 @@ interface TheOwnCountsAViewShows {
 }
 /** The number of entries in a list read from the world (none for anything else). */
 const howMany = (list: unknown): number => (Array.isArray(list) ? list.length : 0);
-/** Where realm `r`'s view and the world its plan reads (`G`) disagree on a count of its own (B-17cr): the companies in
+/** Where realm `r`'s view and the world its plan reads (`G`) disagree on a count of its own: the companies in
  *  each garrison of a province its view holds, and in each host of a hero its view lists as its own and still alive in
  *  `G`. Each difference is named; none, an empty list. */
 function theOwnCountsTheViewAndThePlansWorldDisagreeOn(view: TheOwnCountsAViewShows, G: State, r: number): string[] {
@@ -649,7 +649,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const run = (pass: Pass, tc: Context, r: number, ...changes: ((copy: Context) => boolean)[]): string | null => {
         const copy = structuredClone(tc);
         copy._botPlayerIdx = new Set([r]);
-        // the copy plans from a kept world of its own, as a real turn keeps it (B-17bh): the world as the last turn
+        // the copy plans from a kept world of its own, as a real turn keeps it: the world as the last turn
         // ended, before this turn's start acted, with the same changes made to it, so a change reaches the view its bots
         // read; a change of the turn's start comes after, on the copy alone, as in a real turn
         if (theWorldAsTheLastTurnEnded?.turn !== tc.G.turn)
@@ -781,7 +781,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         'botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning',
       ).mockImplementation((tc) => {
         compare(plan as unknown as Pass, 'plan', tc as unknown as Context);
-        // the own counts, as this plan begins, in each computer realm's kept world and in the world it reads (B-17cr)
+        // the own counts, as this plan begins, in each computer realm's kept world and in the world it reads
         const c = tc as unknown as Context;
         for (const r of c._botPlayerIdx) {
           const view = theKeptWorld.theViewAComputerRealmPlansFrom(c.G, r);

@@ -1,7 +1,7 @@
-// 2026-10-09 (Toby items 3 and 4) — the map panel shows the whole map and scrolls when zoomed in.
-// An 8×7 map's bottom rows were cut off by the foot of the window, and a zoomed map could not be
-// scrolled: the desktop panel switch cleared the map column's inline display:flex, so the column fell
-// back to a block, the map grew past the panel (which hides overflow) and never became a scroller.
+// The map panel shows the whole map and scrolls when zoomed in: an 8×7 map's bottom rows aren't cut off by the foot of
+// the window, and a zoomed map scrolls. Were the desktop panel switch to clear the map column's inline display:flex,
+// the column would fall back to a block, the map grow past the panel (which hides overflow) and never become a
+// scroller.
 // Layout only exists in a real browser, so this is a Chromium page test. The report comes from a real
 // turn on a made-up 8×7 world (jsdom GM portal, seeded); no database.
 import { expect, test, type Page } from '@playwright/test';

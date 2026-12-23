@@ -1,5 +1,5 @@
-// When a page has finished starting, so a spec stages its screens only then. The scripts the specs replaced waited a
-// fixed time instead (P1-01c). Each condition is the last thing the page's own start-up does.
+// When a page has finished starting, so a spec stages its screens only then, never after a fixed time. Each condition
+// is the last thing the page's own start-up does.
 import type { Page } from '@playwright/test';
 
 /** The Hall of Fame: its spinner has gone (its start-up ends there, once the records are read). */

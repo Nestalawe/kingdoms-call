@@ -1,8 +1,7 @@
-// The player portal's Dispatches panel from end to end, in Chromium (claude_msg_e2e_0927.js; a test script until
-// P1-01c, quarantined from 2026-10-01 until P1-17 brought it back). The real page, served as deployed, on the typed fake (plan P1-17,
-// Decision 8: the player's world, tests/lib/fake-db.ts, handed to the page by an init script); fonts and the other
-// sites answered with nothing. Made-up realms. Level 4 (Chromium): the desk's two panels, the phone's tab bar, the
-// poll's timer and the read marks' debounce are layout and timers in a real browser.
+// The player portal's Dispatches panel from end to end, in Chromium. The real page, served as deployed, on the typed
+// fake (the player's world, tests/lib/fake-db.ts, handed to the page by an init script); fonts and the other sites
+// answered with nothing. Made-up realms. Level 4 (Chromium): the desk's two panels, the phone's tab bar, the poll's
+// timer and the read marks' debounce are layout and timers in a real browser.
 //
 // The page's state is read as it holds it: the declared globals (_msgEnabled, _msgRows, …: src/globals.d.ts) by
 // name, and the functions its markup calls (src/ui/player/globals.ts) on the window. The dispatch poll's timer is a

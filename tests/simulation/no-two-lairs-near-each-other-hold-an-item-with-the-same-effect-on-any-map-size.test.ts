@@ -1,10 +1,10 @@
-// 2026-10-13 (item 5, the ruling R-052): heroes kept opening two lairs in one turn and finding the same effect twice
-// under two names (an amulet and a trinket that both give Mountain Guns +4, say). Now no two lairs in the same or
-// neighbouring provinces hold an item with the same effect, on every map size, and on maps of up to 4 realms not
-// within 3 provinces either; each lair still holds exactly one item, of its own guardian's tier (but on the largest
-// map, which runs some tiers dry and falls back to another, as it always has). The "same effect" is the effect alone,
-// whatever the slot or tier. That the engine's own key (itemEffectKey) counts the Carved Bead and the Engineer's
-// Blueprint as one effect is the GM page's test
+// 2026-10-13 (item 5, the ruling R-052): no two lairs in the same or neighbouring provinces hold an item with the same
+// effect, on every map size, and on maps of up to 4 realms not within 3 provinces either, so a hero who opens two lairs
+// in one turn doesn't find the same effect twice under two names (an amulet and a trinket that both give Mountain Guns
+// +4, say). Each lair still holds exactly one item, of its own guardian's tier (but on the largest map, which runs some
+// tiers dry and falls back to another). The "same effect" is the effect alone, whatever the slot or tier. That the
+// engine's own key (itemEffectKey) counts the Carved Bead and the Engineer's Blueprint as one effect is the GM page's
+// test
 // (tests/page/the-gm-pages-own-lair-names-item-effects-province-units-and-neutral-armies-keep-their-rules.test.ts),
 // which also runs these checks on one world the page made.
 //
@@ -12,11 +12,8 @@
 // (src/engine/world/generate.ts); the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED, and read with the modules' lairItemTier and
 // hexDistP (tests/lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts). The checks hold on any world, by
-// the stocking's construction, and so does the guard that they read something (since B-31's sweep): each world holds
+// the stocking's construction, and so does the guard that they read something: each world holds
 // at least two lairs a land province, as the province pass deals each two to four.
-//
-// Until plan P1-14z this was tests/lair-effects-spread.test.js, on the booted GM page; each world check is kept as it
-// was (but its count of what the dice dealt, above), a test a world.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { theLairsItems, type ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';

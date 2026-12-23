@@ -1,4 +1,4 @@
-// The tuning tool's acceptance (B-17ah; BOT-W4): a search started twice from one seed writes the same files, byte for
+// The tuning tool's acceptance (BOT-W4): a search started twice from one seed writes the same files, byte for
 // byte: the proposed weights file, its league, its report and the search's record. A tiny search: one weight of the
 // version's own file and one entry of the Good realms' overlay, two candidates, each judged by a "quick" league of the
 // league's first deal (three realms, both games), the best one by a "full" league of the same deal, every game cut at
