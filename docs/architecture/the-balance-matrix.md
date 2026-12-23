@@ -91,9 +91,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
   order that takes effect (each line its order writes when it does, for its actor's realm: a line the turn writes when
   it refuses the order is no use, A14), a fact, the state after the turn, or once at the set-up. A use is an act or the
-  ability's own effect; one is a typed stand-in (what the world holds where the ability could act: the risen dead
-  held), not a use. Only a realm of the ability's alignment counts (an Undead hero in a
-  duel: his own). It reads kinds, facts and state, never words (BOT-S6). None is "not countable yet" today (a kind
+  ability's own effect. Only a realm of the ability's alignment counts (an Undead hero in a duel: his own; the risen
+  dead's refusal, which only a realm that isn't Undead meets: any realm). It reads kinds, facts and state, never words (BOT-S6). None is "not countable yet" today (a kind
   kept for an ability whose use no line shows). The counts ride on each game's result (`abilityUses`);
   the bots' statistics (below) take them into the baselines.
 - **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
@@ -205,11 +204,12 @@ its base starting `bots: `:
   kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,
   summed over his schools, but no more than his phases padded or left empty;
   and beside it that room alone (`bots: room under the cast limits`);
-- from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), a stand-in's figure under
-  `bots: an ability's stand-in: `, and nothing for one not countable yet.
+- from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), and nothing for one not
+  countable yet.
 
 Each is sliced `| by alignment: Divine` and `| by race: Human`, a [sum, count] pair a game whose count is the realms of
-the slice (the gold's: their turns). An ability counts only for the realms of its alignment. Every base is in every
+the slice (the gold's: their turns). An ability counts only for the realms of its alignment (the risen dead's refusal:
+every realm, each in its own alignment's slice). Every base is in every
 game, from fixed lists (every kind of hero order, `THE_HERO_ORDERS`; every padding kind; every drop reason; the casts'
 two; every ability), 0 where none, so the mean keeps every game and a game's figures never hang on which other games
 a run plays (`--only` too). The page half gives the telemetry's
@@ -220,7 +220,7 @@ played, so the abilities' figures are left out of that comparison.
 
 **Reading it.** `npm run balance` prints its answer after the games; the balance report ends with a section, "The
 bots' choices, by alignment and race", from the branch's bot games: its answer in game terms first (the abilities used
-and those never used, by name, the least used of each alignment, the stand-ins and those not countable yet, then
+and those never used, by name, the least used of each alignment, those not countable yet, then
 each realm's orders, drops, idle phases, unused casts and gold), then four tables in folds (each ability, for its
 alignment's realms; the results, below; the other figures by alignment; by race), each column with its games. Their change against the
 base is judged where any slice's is, in "The slices that moved". Its limits:
@@ -231,17 +231,13 @@ base is judged where any slice's is, in "The slices that moved". Its limits:
 
 **The ability check** (`the-check-that-every-alignment-ability-is-used-in-some-game.ts`, B-17e,
 BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
-of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
-(`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
-for the stand-in from the state), or "cannot act" (an Undead realm's zeal, 0%:
+of its alignment, or any for the risen dead's refusal; a set-up ability when the world is made with it), naming it,
+unless it is on the check's list (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): "cannot act" (an Undead realm's zeal, 0%:
 the maintainer's line is its reason, and the check fails if the number changes, or if its row no longer says its
-discoveries add none, R-213). One of these seen used in a game
-fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their
-entries: the zeal by the maintainers' answer of 28 November (BOT-S3, A13), and one ("no scenario yet") by the
-run's tooling choice, a question for a maintainer.
-A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails.
-**"Shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
-games, with its required scenario, held to the same; it passes whether or not the games show it, names no row, and
+discoveries add none, R-213), which fails the run too if a game shows it used, so it only shrinks, meant to empty
+(A2), held by its test to the zeal alone (BOT-S3, A13); or
+**"shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
+games, or none, with its required scenario, which must require the ability's own use in every run; it passes whether or not the games show it, names no row, and
 stays. Not with `--only`, nor with
 `KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
 

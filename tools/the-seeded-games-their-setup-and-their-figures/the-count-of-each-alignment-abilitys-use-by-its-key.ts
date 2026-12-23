@@ -3,24 +3,22 @@
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
-//   the realm whose Terror it is, which their fact names since B-09f; see WhereALineNamesTheRealm);
+//   the realm whose Terror it is, which their fact names since B-09f; see WhereALineNamesTheRealm); one rule counts
+//   for a realm of any alignment (the risen dead's refusal, which only a realm that isn't Undead meets);
 // - by an order that takes effect: each line its order writes when it does, for the realm of its actor (a line the
 //   turn writes when it refuses the order is of another kind, and is no use: A14, a maintainer, 29 November);
 // - by a fact: what a line's fact records (a gold sum, the realm that declared, the heroes who fought);
 // - from the state: the ability's effect as the saved world shows it at the turn's end, or how it moved over the turn;
-// - a stand-in from the state: what the world holds where the ability could act (companies held, beasts led), not its
-//   use: B-17e treats it as not used, by name;
 // - at the set-up: once for each realm the world is made with it;
 // - not countable yet: the events and the state don't show its use (the reason given).
 // A use is an act or the ability's own effect taking place (the run's decision, 28 November). Only the realms of the
-// ability's alignment count (the undead hero in a duel: his own alignment). The count reads the
+// ability's alignment count (the undead hero in a duel: his own alignment; the risen dead's refusal: any realm). The count reads the
 // kinds, the facts and the state, never the words players read (BOT-S6), and it changes nothing: every-realm.ts
 // gathers it beside each game's reports, outside the baselines (the statistics report is B-17d's).
 import { theBarrowsARealmHolds } from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import {
   ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
-  THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { doesTheWoodProvideForACompany } from '../../src/engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
@@ -111,6 +109,8 @@ type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGN
 interface CountedByALinesKind {
   readonly by: "a line's kind";
   readonly lines: readonly { readonly kind: LineFact['kind']; readonly realm: WhereALineNamesTheRealm }[];
+  /** Counted for the realm the line names whatever its alignment, not only for a realm of the ability's. */
+  readonly forARealmOfAnyAlignment?: true;
 }
 /** A line an order writes when it takes effect. */
 interface ALineAnOrderWritesWhenItTakesEffect {
@@ -143,13 +143,6 @@ interface CountedFromTheState {
   /** The realm's uses in the turn. */
   readonly uses: (turn: ATurnAsTheCountReadsIt, realm: number) => number;
 }
-interface AStandInFromTheState {
-  readonly by: 'a stand-in from the state';
-  /** What the world holds where the ability could act, in the turn. */
-  readonly holds: (turn: ATurnAsTheCountReadsIt, realm: number) => number;
-  /** Why it is a stand-in, and what its use would be. */
-  readonly why: string;
-}
 interface CountedAtTheSetUp {
   readonly by: 'the set-up';
   /** What the world is made with. */
@@ -165,7 +158,6 @@ export type HowAnAbilitysUseIsCounted =
   | CountedByAnOrderThatTakesEffect
   | CountedByAFact
   | CountedFromTheState
-  | AStandInFromTheState
   | CountedAtTheSetUp
   | NotCountableYet;
 
@@ -220,12 +212,6 @@ const THE_ZEAL_LINES: CountedByALinesKind = {
     { kind: "the defender's forces fight with fanatical zeal", realm: 'its second target' },
   ],
 };
-
-/** The companies a realm's living heroes lead, with their leaders. */
-const theCompaniesARealmLeads = (world: TheWorldAsTheCountReadsIt, realm: number) =>
-  (world.characters ?? [])
-    .filter((c) => c.player === realm && c.alive === true)
-    .flatMap((hero) => (hero.armies ?? []).map((company) => ({ hero, company })));
 
 /** A duel before a battle: each Undead hero of the two who fight it (the fact's challenger and challenged, found among
  *  the heroes the battle's line lists). Personal combat in a lair or an encounter (no duel before a battle) isn't
@@ -801,13 +787,13 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'war-without-warning-of-an-undead-realm': byAFact('an Evil or Undead realm declares war without warning', (fact) => [
     fact.declarer.seat,
   ]),
+  // the risen dead refuse to follow a hand-over to a living comrade: the line the hand-over writes, for the giver's
+  // realm. Only a realm that isn't Undead meets it (every comrade of an Undead realm serves an Undead realm), so it
+  // counts for a realm of any alignment
   'the-risen-dead-follow-only-the-undead': {
-    by: 'a stand-in from the state',
-    holds: (turn, realm) =>
-      theCompaniesARealmLeads(turn.after, realm).filter(
-        ({ company }) => company.race === THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
-      ).length,
-    why: 'the companies of the risen dead its heroes lead; its use is a hand-over of them, which no line names (the bots record the ones their check strikes out)',
+    by: "a line's kind",
+    lines: [{ kind: 'risen dead refuse to follow a commander who is not Undead', realm: 'its actor' }],
+    forARealmOfAnyAlignment: true,
   },
   'an-undead-hero-is-undead-in-personal-combat': byAFact(
     'a personal duel before the battle begins',
@@ -1267,7 +1253,7 @@ const theHeroALinesFactNames = (line: ALineAsTheCountReadsIt): string | undefine
     ? line.fact.heroName
     : undefined;
 
-/** Counts one turn's uses of every ability, by realm (a stand-in's figure too). */
+/** Counts one turn's uses of every ability, by realm. */
 export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlignmentAbility): void {
   for (const key of THE_KEYS) {
     const rule = howAnAbilitysUseIsCounted(key);
@@ -1279,7 +1265,7 @@ export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlig
           for (const { kind, realm: where } of rule.lines)
             if (line.kind === kind)
               for (const realm of theRealmsALineNames(line, where, turn))
-                if (ofTheAlignment(realm)) add(into, key, realm);
+                if (rule.forARealmOfAnyAlignment || ofTheAlignment(realm)) add(into, key, realm);
         break;
       case 'an order that takes effect': {
         const theHeroesCounted = new Set<string>();
@@ -1303,10 +1289,6 @@ export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlig
         for (const realm of theRealms(turn.before))
           if (ofTheAlignment(realm)) add(into, key, realm, rule.uses(turn, realm));
         break;
-      case 'a stand-in from the state':
-        for (const realm of theRealms(turn.before))
-          if (ofTheAlignment(realm)) add(into, key, realm, rule.holds(turn, realm));
-        break;
       case 'the set-up':
       case 'not countable yet':
         break;
@@ -1314,12 +1296,14 @@ export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlig
   }
 }
 
+/** Whether an ability's uses count for a realm of any alignment, not only for a realm of its own (the risen dead's
+ *  refusal). */
+export function itCountsForARealmOfAnyAlignment(key: AlignmentAbilitySlug): boolean {
+  const rule = howAnAbilitysUseIsCounted(key);
+  return rule.by === "a line's kind" && rule.forARealmOfAnyAlignment === true;
+}
+
 /** The keys not countable yet. */
 export const THE_KEYS_NOT_COUNTABLE_YET = THE_KEYS.filter(
   (key) => howAnAbilitysUseIsCounted(key).by === 'not countable yet',
-);
-
-/** The keys counted by a stand-in from the state: not a use (B-17e treats them as not used). */
-export const THE_KEYS_COUNTED_BY_A_STAND_IN = THE_KEYS.filter(
-  (key) => HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].by === 'a stand-in from the state',
 );

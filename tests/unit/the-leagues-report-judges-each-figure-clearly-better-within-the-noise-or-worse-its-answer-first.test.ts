@@ -5,7 +5,7 @@
 // Level 1 (unit): the report is a pure function of the league's results, so made-up results with a known answer pin
 // it; a verdict on real league games hangs on the seeds, so no test asserts one (balance-paired.test.ts's rule). The
 // mean of several statistics judged as one is paired.ts's, pinned here on the same made-up figures. And the edges: a
-// change at 95% but not 99%, one past 99% but not the raised bar, an ability's use against its stand-in. How sure's words
+// change at 95% but not 99%, one past 99% but not the raised bar, an ability's use against the risen dead's refusal. How sure's words
 // and its chance alone come from the same resampled deals, so they never disagree.
 import { describe, expect, test } from 'vitest';
 import { ALIGNMENTS } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
@@ -184,7 +184,7 @@ describe("the report's edges", () => {
     expect(theLeaguesReportInMarkdown(report)).toContain('None of the 16 headline figures is clearly better or worse');
   });
 
-  test("an ability's use is judged better or worse; its stand-in, what a realm holds, only more or fewer", () => {
+  test("an ability's use is judged better or worse; the risen dead's refusal, which costs the realm, only more or fewer", () => {
     const judged = (key: string, a: number, b: number, figure: string, alignment: string) =>
       theFigure(
         theLeaguesReport(aLeagueWithOneFigureMoved(`${key} | by alignment: ${alignment}`, a, b)).figures,
@@ -198,9 +198,11 @@ describe("the report's edges", () => {
     expect(judged('bots: ability used: perform-rite', 0, 20, 'bots: ability used: perform-rite', 'Pagan')).toBe(
       'worse',
     );
-    const STAND_IN = "bots: an ability's stand-in: the-risen-dead-follow-only-the-undead";
-    expect(judged(STAND_IN, 20, 0, STAND_IN, 'Undead')).toBe('more');
-    expect(judged(STAND_IN, 0, 20, STAND_IN, 'Undead')).toBe('fewer');
+    const REFUSED = 'bots: ability used: the-risen-dead-follow-only-the-undead';
+    expect(judged(REFUSED, 20, 0, REFUSED, 'Undead')).toBe('more');
+    expect(judged(REFUSED, 0, 20, REFUSED, 'Undead')).toBe('fewer');
+    const REFUSED_AT_ALL = 'bots: ability used at all: the-risen-dead-follow-only-the-undead';
+    expect(judged(REFUSED_AT_ALL, 20, 0, REFUSED_AT_ALL, 'Undead')).toBe('more');
   });
 });
 

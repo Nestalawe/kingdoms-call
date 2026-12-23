@@ -1,7 +1,7 @@
 // The count of each alignment ability's use by its key
 // (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 107 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
-// kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
-// place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
+// kind of rule counts for the realm it should and only for a realm of its ability's alignment (the risen dead's refusal:
+// any realm, B-31's sweep): a line's kind, from the place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
 // from the world after the turn; the set-up, once a realm at the world's making. No key is not countable yet (the home
 // of the wild's lines name its side since B-09i). The count over the matrix's 60 games is in the pull request.
@@ -16,7 +16,6 @@ import {
   HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED,
   noUsesYet,
   theTurnAsTheCountReadsIt,
-  THE_KEYS_COUNTED_BY_A_STAND_IN,
   THE_KEYS_NOT_COUNTABLE_YET,
   type ALineAsTheCountReadsIt,
   type ATurnAsTheCountReadsIt,
@@ -85,10 +84,9 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 106 of the 107 keys count a use', () => {
+  test('none is not countable yet: each of the 107 keys counts a use', () => {
     expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(107);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
-    expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
   test("where each line rule reads its realm: each kind's place, as the engine names the realm in it", () => {
     const places = Object.fromEntries(
@@ -197,6 +195,7 @@ describe('the map', () => {
         "an Evil realm's Terror falls where its hero slays a hero: the realm whose Terror it is",
         'terror lingers in a province and its defenders fight demoralised: the realm whose Terror it is',
       ],
+      'the-risen-dead-follow-only-the-undead': ['risen dead refuse to follow a commander who is not Undead: its actor'],
       'a-good-realm-and-its-ally-defend-each-others-land': [
         "a defender rides out to his ally's province under attack: its actor",
         "a defender rides in to meet a host raised in his ally's province: its actor",
@@ -633,8 +632,22 @@ describe('each kind of rule', () => {
     // Quill's two count; Dunne's Sage 5 counts 5 either way; Wenna has no trained level
     expect(theUsesOf('neutral-alignment-skill', aTurn({ before, lines }))).toEqual({ 3: 2 });
   });
-  test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
-    expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });
+  test("by a line's kind, for a realm of any alignment (B-31's sweep): the risen dead refuse a hand-over to a living comrade", () => {
+    const aRefusal = (actor: number) =>
+      aLine({
+        kind: 'risen dead refuse to follow a commander who is not Undead',
+        fact: { kind: 'risen dead refuse to follow a commander who is not Undead', units: [] },
+        actor,
+        targets: [actor],
+      });
+    // the hero who hands them over is of an Evil realm (1) and a Neutral one (3): only a realm that isn't Undead meets
+    // it, since every comrade of an Undead realm serves an Undead realm; the risen dead its heroes lead are no use
+    const turn = aTurn({ lines: [aRefusal(1), aRefusal(1), aRefusal(3)] });
+    expect(theUsesOf('the-risen-dead-follow-only-the-undead', turn), 'each refusal, by its realm').toEqual({
+      1: 2,
+      3: 1,
+    });
+    expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'no refusal, no use').toEqual({});
   });
   test("by a fact: a Good realm's commander whose Tactical a battle between heroes counts a level higher", () => {
     const before: TheWorldAsTheCountReadsIt = {

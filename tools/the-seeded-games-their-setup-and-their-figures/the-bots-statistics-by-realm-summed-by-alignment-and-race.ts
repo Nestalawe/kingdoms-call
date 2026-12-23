@@ -9,9 +9,10 @@
 // - the bots' record of their choices (B-17b, play.ts's botChoices): the orders the hygiene dropped, by reason; the
 //   phases with nothing else to do (every padding order by its kind, and the phases left empty); the casts left
 //   unused (each hero's limit in a school as the hygiene applies it, less the casts he is given);
-// - the count of each alignment ability's use by its key (B-17c, every-realm.ts's abilityUses): a use, or a typed
-//   stand-in, each under a base of its own; an ability not countable yet has none. An ability counts only for the
-//   realms of its alignment: its alignment slice is its own alignment's, and its race slices are of those realms.
+// - the count of each alignment ability's use by its key (B-17c, every-realm.ts's abilityUses): a use, under a base
+//   of its own; an ability not countable yet has none. An ability counts only for the realms of its alignment: its
+//   alignment slice is its own alignment's, and its race slices are of those realms. One counts for a realm of any
+//   alignment (the risen dead's refusal): every realm, each in its own alignment's slice.
 // The page half (play.ts) gives the first two, the vm half (every-realm.ts) the third: run.ts joins them by the game's
 // id and the realm's seat. Both halves seat realm i with the game's alignments[i] and races[i] (by index, mod their
 // length: play.ts's setupGame, tests/lib/matrix-game.ts), and run.ts checks the vm's states are the page's.
@@ -53,7 +54,10 @@ import {
   type TelemetryRow,
   type TheKindOfAStoredLine,
 } from './stats.ts';
-import { howAnAbilitysUseIsCounted } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import {
+  howAnAbilitysUseIsCounted,
+  itCountsForARealmOfAnyAlignment,
+} from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** The start of every base of the bots' statistics. */
 export const THE_BOTS_STATISTICS = 'bots: ';
@@ -64,7 +68,6 @@ export const CASTS_LEFT_UNUSED = 'bots: casts left unused';
 export const ROOM_UNDER_THE_CAST_LIMITS = 'bots: room under the cast limits';
 export const GOLD_UNSPENT = "bots: gold unspent at a turn's end";
 export const ABILITY_USED = 'bots: ability used: ';
-export const ABILITY_STAND_IN = "bots: an ability's stand-in: ";
 /** The wars a realm was in, a count (B-50). */
 export const WARS = 'bots: wars';
 export { THE_TREASURY_ENDED_A_TURN_EMPTY, WARS_WITH_NO_BATTLE };
@@ -383,11 +386,9 @@ export function theBotsStatisticsOfThePageHalf(
   return s;
 }
 
-/** The base an ability's figure goes under: its use, its stand-in, or none (not countable yet). */
+/** The base an ability's figure goes under: its use, or none (not countable yet). */
 export function theBaseOfAnAbilitysFigure(key: AlignmentAbilitySlug): string | null {
-  const how = howAnAbilitysUseIsCounted(key);
-  if (how.by === 'not countable yet') return null;
-  return (how.by === 'a stand-in from the state' ? ABILITY_STAND_IN : ABILITY_USED) + key;
+  return howAnAbilitysUseIsCounted(key).by === 'not countable yet' ? null : ABILITY_USED + key;
 }
 
 /** Every ability key, in the registry's order. */
@@ -395,7 +396,7 @@ export const THE_ABILITY_KEYS: readonly AlignmentAbilitySlug[] = Object.keys(ALI
   (k): k is AlignmentAbilitySlug => k in ALIGNMENT_ABILITIES,
 );
 
-/** The vm half's figures of a game: each ability's uses (or its stand-in), for the bot realms of its alignment. */
+/** The vm half's figures of a game: each ability's uses, for the bot realms of its alignment (or of any). */
 export function theBotsStatisticsOfTheAbilities(
   realms: readonly ABotRealm[],
   abilityUses: Partial<Record<AlignmentAbilitySlug, Record<number, number>>>,
@@ -404,13 +405,13 @@ export function theBotsStatisticsOfTheAbilities(
   for (const key of THE_ABILITY_KEYS) {
     const base = theBaseOfAnAbilitysFigure(key);
     if (!base) continue;
-    const ofItsAlignment = realms.filter((r) => r.alignment === ALIGNMENT_ABILITIES[key].alignment);
+    const ofItsAlignment = itCountsForARealmOfAnyAlignment(key)
+      ? realms
+      : realms.filter((r) => r.alignment === ALIGNMENT_ABILITIES[key].alignment);
     const uses = abilityUses[key] ?? {};
     const perRealm: PerRealm = new Map(ofItsAlignment.map((r) => [r.realm, [uses[r.realm] ?? 0, 1]]));
     sliced(s, base, perRealm, ofItsAlignment);
-    // used at all, a realm (B-17ax): 0 or 1 each, so two realms of one alignment in a game count apart; a stand-in
-    // is no use, so it has none
-    if (base !== ABILITY_USED + key) continue;
+    // used at all, a realm (B-17ax): 0 or 1 each, so two realms of one alignment in a game count apart
     const usedAtAll: PerRealm = new Map(ofItsAlignment.map((r) => [r.realm, [(uses[r.realm] ?? 0) > 0 ? 1 : 0, 1]]));
     slicedWithTheMode(s, ABILITY_USED_AT_ALL + key, usedAtAll, ofItsAlignment);
   }
@@ -489,7 +490,7 @@ export const isOfTheBotsBandsOrBoughtLand = (key: string): boolean =>
 
 /** A statistic of the abilities (the vm half's): left out of a comparison when the vm half isn't played. */
 export const isAnAbilitysFigure = (key: string): boolean =>
-  key.startsWith(ABILITY_USED) || key.startsWith(ABILITY_STAND_IN) || key.startsWith(ABILITY_USED_AT_ALL);
+  key.startsWith(ABILITY_USED) || key.startsWith(ABILITY_USED_AT_ALL);
 
 /** One of the bots' results (B-17ax): a group of its own within the bots' statistics, so the report counts it as a
  *  first appearance where the base has none of it (report.ts's theStatisticsOnlyOneSideHas). */

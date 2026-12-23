@@ -3,7 +3,7 @@
 // that requires figures (P1-15e2b: scenario.ts's `requires`; today a-chase-held-by-an-unresolved-battle and each
 // scenario the ability check's list names), on this site or KC_SITE's, and fails if one misses a requirement: it
 // stages a case the games meet only by luck or never, so the games no longer have to (CASES_A_REQUIRED_SCENARIO_GIVES,
-// the ability check's stand-ins and the abilities it lists as shown by their scenario). Not with --only, nor when a
+// and the abilities the ability check lists as shown by their scenario). Not with --only, nor when a
 // scenario is named.
 // It fails too if an alignment ability is used in none of the set's games and isn't on the ability check's list
 // (B-17e: the-check-that-every-alignment-ability-is-used-in-some-game.ts); not with --only, nor with KC_SITE.
@@ -89,8 +89,7 @@ import { buildSite, forkPool } from '../the-seeded-games-their-setup-and-their-f
 import {
   theAbilitiesTheGamesFailOn,
   THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
-  THE_SCENARIOS_THE_STAND_INS_NAME,
-  whatAStandInsScenarioLacks,
+  whatAnAbilitysScenarioLacks,
 } from '../the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import {
   isAnAbilitysFigure,
@@ -211,7 +210,7 @@ async function theRequiredScenarios(): Promise<{ name: string; scenario: Scenari
 
 /** Part `shard`'s share of the named scenarios with requirements (all of them by default) played, `jobs` runs at a time,
  *  on this site (or KC_SITE's): a line each, and failed if one missed a requirement. Part 1 also checks them as a whole:
- *  failed if a scenario CASES_A_REQUIRED_SCENARIO_GIVES names requires nothing, or a stand-in's scenario lacks. */
+ *  failed if a scenario CASES_A_REQUIRED_SCENARIO_GIVES names requires nothing, or an ability's scenario lacks. */
 async function playTheRequiredScenarios(jobs: number, shard: Shard = { part: 1, of: 1 }): Promise<RequiredScenarios> {
   const required = await theRequiredScenarios();
   const lines: string[] = [];
@@ -222,11 +221,8 @@ async function playTheRequiredScenarios(jobs: number, shard: Shard = { part: 1, 
         lines.push(`The scenario "${name}" is to give a scripted case, but it isn't there or requires nothing.`);
         failed = true;
       }
-    for (const standIn of [
-      ...THE_SCENARIOS_THE_STAND_INS_NAME,
-      ...THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
-    ]) {
-      const lacks = whatAStandInsScenarioLacks(standIn, required.find((s) => s.name === standIn.scenario)?.scenario);
+    for (const shown of THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY) {
+      const lacks = whatAnAbilitysScenarioLacks(shown, required.find((s) => s.name === shown.scenario)?.scenario);
       if (lacks) {
         lines.push(lacks);
         failed = true;
@@ -590,7 +586,7 @@ function theAbilityCheck(games: readonly GameResult[], withTheVmHalf: boolean): 
   console.log(
     fails.length
       ? `The ability check failed: an alignment ability is used in none of the games, or its entry on the list no longer holds:\n  ${fails.join('\n  ')}`
-      : 'The ability check: every alignment ability is used in some game, or is on its list (a stand-in, shown by its scenario, or cannot act).',
+      : 'The ability check: every alignment ability is used in some game, or is on its list (shown by its scenario, or cannot act).',
   );
   return fails.length > 0;
 }

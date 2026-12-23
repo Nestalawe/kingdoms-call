@@ -6,9 +6,10 @@
 //
 // Each figure is judged by the noise rule (paired.ts), paired deal by deal: a deal's two games share their seed and
 // swap the seats' versions, so each deal gives each version one sum, and the resampling draws whole deals. In every
-// figure but the stand-ins, more is better for the bots (a win, a score, a realm still standing, an ability used), so
-// a change the 99% range calls clear is "clearly better" upward and "worse" downward. A stand-in counts what a realm
-// holds where an ability could act, not a use of it, so its clear change is only "more" or "fewer". Anything less than
+// figure but the risen dead's, more is better for the bots (a win, a score, a realm still standing, an ability used),
+// so a change the 99% range calls clear is "clearly better" upward and "worse" downward. The risen dead's use is their
+// refusal to follow a living comrade, which costs the realm those companies, so its clear change is only "more" or
+// "fewer". Anything less than
 // clear is "within the noise" (how sure says whether the 95% range alone leaves out zero); too few cases is "too few to
 // tell".
 //
@@ -34,7 +35,6 @@ import {
   type ALeagueGamesResult,
 } from './the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
-  ABILITY_STAND_IN,
   ABILITY_USED,
   ABILITY_USED_AT_ALL,
   HOLDS_LAND_AT_TURN,
@@ -71,7 +71,11 @@ const THE_RESULTS: readonly string[] = [
   ]),
 ];
 /** BOT-S's figures: each ability's, by the alignment it belongs to. */
-const THE_ABILITIES_BASES: readonly string[] = [ABILITY_USED_AT_ALL, ABILITY_USED, ABILITY_STAND_IN];
+const THE_ABILITIES_BASES: readonly string[] = [ABILITY_USED_AT_ALL, ABILITY_USED];
+/** The figures of the risen dead's refusal, which costs the realm the companies: only more or fewer. */
+const THE_RISEN_DEADS_FIGURES: readonly string[] = [ABILITY_USED_AT_ALL, ABILITY_USED].map(
+  (base) => `${base}the-risen-dead-follow-only-the-undead`,
+);
 /** The headline figures' bases: the answer rests on them. */
 const THE_HEADLINE: readonly string[] = [WON_THE_GAME, THE_RECKONINGS_SCORE];
 
@@ -158,8 +162,8 @@ function howSureOf(c: Change): string {
 
 function theJudgementOf(figure: string, c: Change): AJudgement {
   if (c.verdict === 'too few to tell') return 'too few to tell';
-  // a stand-in is what a realm holds, not a use: more or fewer, never better or worse
-  if (c.verdict === 'clear change' && figure.startsWith(ABILITY_STAND_IN)) return c.diff > 0 ? 'more' : 'fewer';
+  // the risen dead's refusal costs the realm the companies: more or fewer, never better or worse
+  if (c.verdict === 'clear change' && THE_RISEN_DEADS_FIGURES.includes(figure)) return c.diff > 0 ? 'more' : 'fewer';
   if (c.verdict === 'clear change') return c.diff > 0 ? 'clearly better' : 'worse';
   return 'within the noise';
 }
@@ -276,7 +280,7 @@ export function theLeaguesReportInMarkdown(report: ALeaguesReport): string {
     '',
     '## Each figure, a version and a mode apart',
     '',
-    "More is better in every figure but an ability's stand-in, which counts what a realm holds, not a use: it is only" +
+    "More is better in every figure but the risen dead's refusal, which costs a realm the companies: it is only" +
       ' more or fewer. The ranges are of the new version less the old, from resampling whole deals.',
     '',
     '| Figure | Alignment | Mode | Old | New | New less old | 95% range | Judgement | How sure | No winner |',

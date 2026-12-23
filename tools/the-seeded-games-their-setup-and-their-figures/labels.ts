@@ -5,7 +5,6 @@
 // statistic needs its label here.
 import { baseOf } from './stats.ts';
 import {
-  ABILITY_STAND_IN,
   ABILITY_USED,
   ABILITY_USED_AT_ALL,
   HOLDS_LAND_AT_TURN,
@@ -94,9 +93,6 @@ function theBotsBaseLabel(base: string): string | undefined {
     return `Realms still in the game (a province or a living character, not conceded) at turn ${inAt} (or the game's last turn, if sooner)`;
   const used = after(ABILITY_USED);
   if (used) return `Uses of ${anAbilityInWords(used)}, per realm a game`;
-  const standIn = after(ABILITY_STAND_IN);
-  if (standIn)
-    return `What the world holds where ${anAbilityInWords(standIn)} could act (a stand-in, not a use), per realm a game`;
   if (base === ORDERS_THE_HYGIENE_DROPPED) return 'Orders the hygiene dropped, per realm a game';
   const drop = after(ORDERS_THE_HYGIENE_DROPPED + ': ');
   if (drop)
