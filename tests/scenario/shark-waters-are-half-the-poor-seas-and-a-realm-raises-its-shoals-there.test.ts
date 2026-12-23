@@ -1,7 +1,8 @@
 // 2026-10-13 (the maintainers, Creatures and Monsters III): Shark Shoals, the weak sea Monster, and the half-and-half
 // seas.
-//   - three worlds: every poor sea is whale waters or shark waters, and the two are dealt in equal shares (they differ
-//     by at most two in a world: the home coastal guarantee may open one guarded sea); shark waters carry the pool
+//   - three worlds: every poor sea is whale waters or shark waters, and the two are dealt in equal shares (since B-31's
+//     sweep, they differ by at most one, plus one for each home: the home coastal guarantee opens at most one guarded
+//     sea beside each home, whale or shark); shark waters carry the pool
 //     ['Shark Shoals'], the race 'Primal:Shark', Shark Shoals defenders of the Primal race and the poor tax (2–3), and a
 //     name; whale waters are as they were; the prosperous primal seas are untouched (tax 4–6);
 //   - a turn: an Evil king standing in his own shark waters recruits a Shark Shoals company, of the Primal race
@@ -55,7 +56,7 @@ interface World {
 }
 
 /** Each world's seas, as the checks read them. */
-const worlds: { poor: Province[]; whales: Province[]; sharks: Province[]; primal: Province[] }[] = [];
+const worlds: { homes: number; poor: Province[]; whales: Province[]; sharks: Province[]; primal: Province[] }[] = [];
 let shoals: Unit[] = [];
 let kingsLines = '';
 
@@ -68,14 +69,16 @@ beforeAll(async () => {
   const king = (S: World, pi: number) => S.characters.find((c) => c.isKing === true && c.player === pi);
 
   for (let k = 0; k < 3; k++) {
-    // One realm: the sea pass deals each poor sea the one held least so far (half each, to within one), and afterwards the home coastal
-    // guarantee may open ONE guarded sea beside each home into open water, whale or shark.
+    // One realm: the sea pass (S6) deals each poor sea the one held least so far (half each, to within one), and
+    // afterwards the home coastal guarantee (S8) may open ONE guarded sea beside each home into open water, whale or
+    // shark: so the two differ by at most one, plus one for each home.
     // `as`: the engine's world, as the checks read it
     const S = sc.world({ realms: 1, cols: 14, rows: 8, seaPct: 40 }).S as unknown as World;
     const seas = S.world.provinces.filter((p): p is Province => p?.terrain === 'sea');
     const beastOf = (p: Province) => (p.armyTypes ?? [])[0] ?? '';
     const poor = seas.filter((p) => (p.armyTypes ?? []).length > 0 && !RICH.has(beastOf(p)));
     worlds.push({
+      homes: S.players.length,
       poor,
       whales: poor.filter((p) => beastOf(p) === 'Whale Cohort'),
       sharks: poor.filter((p) => beastOf(p) === 'Shark Shoals'),
@@ -120,12 +123,12 @@ describe('the seas of three worlds', () => {
   test('every poor sea is whale waters or shark waters', () => {
     for (const w of worlds) expect(w.poor.length).toBe(w.whales.length + w.sharks.length);
   });
-  test('the poor seas are dealt half and half, less the one sea the home coastal guarantee may open', () => {
+  test('the poor seas are dealt half and half, less the one sea beside each home the guarantee may open', () => {
     for (const w of worlds)
       expect(
         Math.abs(w.whales.length - w.sharks.length),
-        `${String(w.whales.length)} whale, ${String(w.sharks.length)} shark`,
-      ).toBeLessThanOrEqual(2);
+        `${String(w.whales.length)} whale, ${String(w.sharks.length)} shark, ${String(w.homes)} home(s)`,
+      ).toBeLessThanOrEqual(1 + w.homes);
   });
   test('shark waters carry the race Primal:Shark and the pool [Shark Shoals] only', () => {
     for (const w of worlds)
