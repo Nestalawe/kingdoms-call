@@ -4047,11 +4047,11 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       const orders: unknown = fn('botLairPlan')(theInputOf(G, 0), c, [], { budget: 10, upkeep: 0 });
       return JSON.stringify(orders).includes('Cast Invisibility (before the lair)');
     };
-    const company = { type: 'Heavy Infantry', quality: 'Regular', unitName: 'the Grey Shields' };
+    const company = { type: 'Heavy Infantry', quality: 'Average', unitName: 'the Grey Shields' };
     expect({ leadsNone: plan([]), leadsArmies: plan([company]) }).toEqual({ leadsNone: true, leadsArmies: false });
   });
   test('R-481: a computer mage casts Invisibility on his king standing with him, if it would hide the king now; else as before', () => {
-    const company = { type: 'Heavy Infantry', quality: 'Regular', unitName: 'the Grey Shields' };
+    const company = { type: 'Heavy Infantry', quality: 'Average', unitName: 'the Grey Shields' };
     const den = { name: 'Den', monster: {}, discovered: true, cleared: false };
     const seeker = {
       id: 1,
@@ -5042,7 +5042,7 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
   test('the drill and the cast limit: a unit of no known quality, a hero of no units, a world of no characters', () => {
     expect(
       results([
-        () => fn('botDrillUseful')(hero({ armies: [{ type: 'Militia', quality: 'Odd' }] }), 'tactical'),
+        () => fn('botDrillUseful')(hero({ armies: [{ type: 'Militia', quality: 'Unknown' }] }), 'tactical'),
         () => fn('botDrillUseful')(hero({ armies: [{ type: 'Militia', quality: 'Green' }] }), 'tactical'),
         () => fn('botDrillUseful')(hero(), 'naval'),
         () => fn('botCastLimit')(theInputOf({}, 0), hero({ skills: { psychic: 2 } }), 'psychic', 1),

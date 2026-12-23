@@ -406,7 +406,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     // since the last turn ended, realm 1 has raised a garrison there, which the realm's view doesn't list yet
     b.must(G.world.provinces[capital.id], 'the capital').garrisonArmies = [
-      { type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' },
+      { type: 'Militia', quality: 'Average', race: 'Human', unitName: 'Militia #1' },
     ];
     expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).opp, 'a garrison raised since').toContain(
       'capital unguarded',
@@ -745,14 +745,14 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const theTarget = b.must(G.world.provinces[target.id], 'the target');
     const asTheTurnBegan = botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget);
     // since the last turn ended, realm 1 has raised a garrison there, which its view doesn't list yet
-    theTarget.garrisonArmies = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' }];
+    theTarget.garrisonArmies = [{ type: 'Militia', quality: 'Average', race: 'Human', unitName: 'Militia #1' }];
     expect(botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget), 'a garrison raised since').toBe(
       asTheTurnBegan,
     );
     // and one its holder has since left to beasts who guard it: still realm 1's in its view
     theTarget.garrisonArmies = [];
     Reflect.set(theTarget, 'owner', null);
-    theTarget.neutralDefenders = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #2' }];
+    theTarget.neutralDefenders = [{ type: 'Militia', quality: 'Average', race: 'Human', unitName: 'Militia #2' }];
     expect(botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget), 'a holder changed since').toBe(
       asTheTurnBegan,
     );
@@ -938,7 +938,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     b.must(
       G.characters.find((c) => c.id === wanderer.id),
       'the wanderer',
-    ).armies = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #3' }];
+    ).armies = [{ type: 'Militia', quality: 'Average', race: 'Human', unitName: 'Militia #3' }];
     const orders = botMageOrders(
       theInputAComputerRealmPlansFrom(G, 0),
       b.must(

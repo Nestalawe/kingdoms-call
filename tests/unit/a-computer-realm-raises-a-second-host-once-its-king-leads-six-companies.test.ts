@@ -31,7 +31,7 @@ function stage() {
     .forEach((p) => {
       b.own(p, null);
     });
-  const theGuard = { type: 'Garrison', quality: 'Regular', race: 'Human' };
+  const theGuard = { type: 'Garrison', quality: 'Average', race: 'Human' };
   [b.X, ...b.ring1, ...b.ring2].forEach((p) => {
     b.own(p, 0);
     Object.assign(p, { race: 'Human', tax: 12, armyTypes: [] });

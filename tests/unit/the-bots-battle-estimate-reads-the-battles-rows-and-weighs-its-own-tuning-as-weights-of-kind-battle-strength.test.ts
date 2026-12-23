@@ -45,7 +45,7 @@ describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are th
   /** The strength the bots give a Human commander of the skills given, leading one unit of the type given (Human,
    *  Regular) on the ground given, as a share of what the same commander with no skills is given. */
   const theLift = (type: string, terrain: string, skills: Readonly<Record<string, number>>) => {
-    const theUnits = [{ type, quality: 'Regular', race: 'Human' }];
+    const theUnits = [{ type, quality: 'Average', race: 'Human' }];
     const G = aNeutralHumanRealm();
     return (
       botBattleForce(
@@ -106,8 +106,8 @@ describe("botGuessDefence: a defence the bot can't see, by the weights, times th
     const theWalkedOn = b.must(walkedOn, 'the province walked on');
     theWalkedOn['visitedBy'] = [0];
     theWalkedOn.neutralDefenders = [
-      { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'First Watch' },
-      { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Second Watch' },
+      { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'First Watch' },
+      { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Second Watch' },
     ];
     const G: GameState = b.state();
     return each.map((p) => botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[p.id]));
@@ -147,7 +147,7 @@ describe('botMarginFor: the margin an attack wants, by the weights', () => {
   const theMargin = (isKing: boolean, base: number, stall: number, units: number) =>
     botMarginFor(
       theInputAComputerRealmPlansFrom({ players: [{ _botStall: stall }] } as unknown as GameState, 0),
-      { isKing, armies: Array.from({ length: units }, () => ({ type: 'Men-at-Arms', quality: 'Regular' })) } as never,
+      { isKing, armies: Array.from({ length: units }, () => ({ type: 'Men-at-Arms', quality: 'Average' })) } as never,
       { kingAttackMargin: base, heroAttackMargin: base },
     );
 
@@ -176,7 +176,7 @@ describe("a Druid shortfall's step: the rule's row, which the bots read back", (
     const G = aNeutralHumanRealm();
     const theShortfall = (type: string) =>
       botDruidShortfall(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), aHumanCommander({ druid: 0 }), [
-        { type, quality: 'Regular', race: 'Primal' },
+        { type, quality: 'Average', race: 'Primal' },
       ]);
     expect(theShortfall('Great Bears'), 'Great Bears (Druid 4)').toBe(4);
     expect(theShortfall('Elder Dragons'), 'Elder Dragons (Druid 5)').toBe(5);

@@ -857,7 +857,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
     const G = keptThen(b);
     b.must(G.world.provinces[theGuarded.id], 'the first').garrisonArmies = [
-      { type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' },
+      { type: 'Militia', quality: 'Average', race: 'Human', unitName: 'Militia #1' },
     ];
     const orders = botThiefOrders(
       theInputAComputerRealmPlansFrom(G, 0),

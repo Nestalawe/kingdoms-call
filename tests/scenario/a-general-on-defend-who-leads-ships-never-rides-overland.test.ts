@@ -60,7 +60,7 @@ interface Scene {
 }
 
 const army = (type: string, n: number) =>
-  Array.from({ length: n }, (_, i) => ({ type, quality: 'Regular', unitName: `${type} ${String(i + 1)}` }));
+  Array.from({ length: n }, (_, i) => ({ type, quality: 'Average', unitName: `${type} ${String(i + 1)}` }));
 
 /** One turn on the scene, the enemy king in E (`enemyIn` false) or already in L; the admiral Defends in Spring and
  *  Early Summer, and the king (from E) marches on L in Spring. */

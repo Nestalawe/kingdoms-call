@@ -369,7 +369,7 @@ describe('what each leak check allows', () => {
   });
 
   test('R-158: a hero who leads armies at the end of the turn is seen; one who led armies when it began may be named in its lines, though he is in no sighting', () => {
-    const company = { type: 'Heavy Infantry', quality: 'Regular', unitName: 'the Grey Shields' };
+    const company = { type: 'Heavy Infantry', quality: 'Average', unitName: 'the Grey Shields' };
     const shown = (r: RealmReport[]) => (of(r, 0)['visibleChars'] = [{ id: 12, name: 'Corin the Grey' }]);
     const leadsAtTheEnd = (t: Turn) => (char(t.after, 12).armies = [company]);
     expect(leaks(turn((t, r) => (leadsAtTheEnd(t), shown(r))))).toEqual([]);

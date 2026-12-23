@@ -110,7 +110,7 @@ test('a column that leads ships may not step from land to land; it may put to se
 });
 
 const army = (type: string, n: number) =>
-  Array.from({ length: n }, (_, i) => ({ type, quality: 'Regular', unitName: `${type} ${String(i + 1)}` }));
+  Array.from({ length: n }, (_, i) => ({ type, quality: 'Average', unitName: `${type} ${String(i + 1)}` }));
 
 test('a column enters the sea only with ships enough or Part Sea, and land unless every company is a ship', () => {
   const fleet = { armies: army('Galleon Fleet', 2) };

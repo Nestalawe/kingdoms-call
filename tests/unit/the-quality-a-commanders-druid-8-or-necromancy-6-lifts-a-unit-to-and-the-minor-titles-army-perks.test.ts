@@ -89,13 +89,13 @@ describe("Druid 8's and Necromancy 6's lifts of a unit's quality", () => {
       liftedByDruid: true,
       liftedByNecromancy: true,
     });
-    expect(lifted('Thunderbirds', 'Legendary', false, 3, 0)).toEqual({
-      quality: 'Legendary',
+    expect(lifted('Thunderbirds', 'Unknown', false, 3, 0)).toEqual({
+      quality: 'Unknown',
       liftedByDruid: true,
       liftedByNecromancy: false,
     });
-    expect(lifted('Men-at-Arms', 'Legendary', true, 0, 1)).toEqual({
-      quality: 'Legendary',
+    expect(lifted('Men-at-Arms', 'Unknown', true, 0, 1)).toEqual({
+      quality: 'Unknown',
       liftedByDruid: false,
       liftedByNecromancy: true,
     });

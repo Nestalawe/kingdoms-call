@@ -96,7 +96,7 @@ async function aBattle(ground: TheGround, items: { attackersItem?: string; defen
     c.locationName = p.name;
   };
   const companies = (type: string, names: string[]): Unit[] =>
-    names.map((unitName) => ({ type, quality: 'Regular', unitName }));
+    names.map((unitName) => ({ type, quality: 'Average', unitName }));
   const r = sc.turn<Staged, { attacker: Character; battleground: Province }>({
     cols: 10,
     rows: 6,

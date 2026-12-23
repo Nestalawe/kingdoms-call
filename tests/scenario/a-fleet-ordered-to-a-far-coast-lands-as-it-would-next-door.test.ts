@@ -52,7 +52,7 @@ interface Scene {
 }
 
 const army = (type: string, n: number) =>
-  Array.from({ length: n }, (_, i) => ({ type, quality: 'Regular', unitName: `${type} ${String(i + 1)}` }));
+  Array.from({ length: n }, (_, i) => ({ type, quality: 'Average', unitName: `${type} ${String(i + 1)}` }));
 
 test('an admiral leading ships alone, ordered to a coast two seas away, sails beside it and lands', async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });

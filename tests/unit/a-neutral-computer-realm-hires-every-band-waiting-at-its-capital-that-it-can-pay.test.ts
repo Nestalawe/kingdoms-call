@@ -39,7 +39,7 @@ function stage(opts: { gold?: number; tax?: number; creed?: string; elsewhere?: 
   Object.assign(b.X, { tax: opts.tax ?? 24, armyTypes: ['Men-at-Arms'] });
   b.X.garrisonArmies = ['The Gate', 'The Wall'].map((unitName) => ({
     type: 'Men-at-Arms',
-    quality: 'Regular',
+    quality: 'Average',
     race: 'Human',
     unitName,
   }));

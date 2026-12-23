@@ -69,7 +69,7 @@ const setMovePool = theSetMovePoolAsItsModuleExportsIt as unknown as Fn;
 const theIntents = await import('../../src/engine/turn/phase-intents-and-dependency-ordering.ts');
 const { ArmySchema } = await import('../../src/schemas/saved-game-state.ts');
 
-const units = (n: number, type: string, quality = 'Regular'): Unit[] =>
+const units = (n: number, type: string, quality = 'Average'): Unit[] =>
   Array.from({ length: n }, (_, k) => ({ type, quality, race: 'Human', unitName: `${type} d${String(k)}` }));
 /** The move points every realm's hero starts the turn with, as resolveTurn works them out. */
 const startTheTurn = (b: Board) => {

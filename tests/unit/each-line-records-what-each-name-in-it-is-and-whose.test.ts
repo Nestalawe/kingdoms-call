@@ -52,7 +52,7 @@ const aCompany = (heroName: string, type: string, unitName = type): AUnitAsALine
   owner: { heroName, leaderless: false },
   unitName,
   type,
-  quality: 'Regular',
+  quality: 'Average',
 });
 const named = (fact: LineFact) => {
   const words = theWordsOf(fact);
