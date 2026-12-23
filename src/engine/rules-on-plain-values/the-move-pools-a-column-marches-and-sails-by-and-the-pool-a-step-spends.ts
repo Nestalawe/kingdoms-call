@@ -5,14 +5,14 @@ import type { UnitOfAType } from './units-that-fly-sail-or-can-be-carried-throug
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other. The turn's move pools
 // (computeMovePoolMax and refreshMovePool in src/engine/units/movement-pools.ts) and the Move order's own function
-// (src/engine/orders/move-order-marches-voyages-and-battles-on-arrival.ts) ask these. Plan P1-11e5 moved them here,
+// (src/engine/orders/move-order-marches-voyages-and-battles-on-arrival.ts) ask these. They live here,
 // with what the caller reads of the world handed in (the speed table, his March and Naval bonuses from his skills as
-// they count, his realm's discoveries, the move points his minor titles add: since B-06l, T7, the minor titles'
+// they count, his realm's discoveries, the move points his minor titles add: the minor titles'
 // registry's), so the order form's march forecast can ask the same rules.
 
 /** What a column's move pools are worked out from, each read by the caller: the companies that set its pace (the
  *  illusions left out), the speed table, the move points his March adds to a land company that doesn't fly (one rate
- *  for every company, item 14), those his Naval adds to a ship of a base speed, the move points his realm's
+ *  for every company), those his Naval adds to a ship of a base speed, the move points his realm's
  *  discoveries add to a land company of Speed 1–2 (null for a hero of no realm), and the move points his minor titles
  *  add to a pool on land and at sea (the Swift's and the Sea-Wolf's rows: the minor titles' registry). */
 export interface WhatAColumnsMovePoolsAreWorkedOutFrom<U extends UnitOfAType> {
@@ -49,9 +49,9 @@ export function theMovePoolsOfAColumn<U extends UnitOfAType>(
     if (landArmies.length > 0) {
       const landSpeeds = landArmies.map((a) => {
         const base = (ARMY_SPEED_R[a.type] ?? 0) || 3;
-        if (AERIAL_TYPES.has(a.type)) return base; // no flyer (rider or winged beast) is sped by March (item 14)
-        // sd13 Road Network (+1 for speed 1-2 land armies) and Item 5 `move` discoveries (race /
-        // cls filtered), same speed band (the discoveries' registry's since plan P1-19af: "movementCost: a realm's
+        if (AERIAL_TYPES.has(a.type)) return base; // no flyer (rider or winged beast) is sped by March
+        // sd13 Road Network (+1 for speed 1-2 land armies) and the `move` discoveries (race /
+        // cls filtered), same speed band (the discoveries' registry's: "movementCost: a realm's
         // discoveries add to a march").
         let _road = 0;
         if (theColumn.whatHisRealmsDiscoveriesAddTo !== null && base <= 2) {
@@ -79,7 +79,7 @@ export function theMovePoolsOfAColumn<U extends UnitOfAType>(
       seaActive = false;
     }
     // FLYING CARRY. If the humanoid flyers can lift every foot soldier (1 each, nothing grounded
-    // left behind), the column takes to the air: it no longer marches at the infantry's pace but
+    // left behind), the column takes to the air: it marches not at the infantry's pace but
     // at the flyers' own speed, and — like an all-flying host — it crosses sea freely. Only the
     // self-flying units (humanoid flyers + primal winged beasts) set the pace; carried infantry
     // ride along at that speed. March does not speed flight (flyers already ignore March above).
@@ -108,8 +108,8 @@ export function theMovePoolsOfAColumn<U extends UnitOfAType>(
 // • DROPPING a slow unit (newMax > oldMax): the freed reach is handed back — remaining rises by
 // the max increase (still capped at newMax), so shedding a slow unit speeds the column up.
 // • No change (newMax == oldMax): remaining is untouched.
-// This also subsumes the old light-travel discount (a no-army hero's generous 5-move pool
-// dropping to an army pace is just the "added a slower unit" case). Total moves stay capped by
+// A no-army hero's generous 5-move pool dropping to an army pace is just the "added a slower
+// unit" case. Total moves stay capped by
 // the 5-phase turn (one move per phase), so a character can still never exceed 5 provinces in a
 // turn.
 /** The move points a pool has left once its maximum changes from `theOldMaximum` to `theNewMaximum`, given the

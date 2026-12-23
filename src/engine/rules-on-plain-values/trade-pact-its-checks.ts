@@ -1,7 +1,7 @@
-// ── TRADE PACT: ITS CHECKS (B-09l items 2-3, R-395..R-398) ────
+// ── TRADE PACT: ITS CHECKS (R-395..R-398) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). The resolver, the bots and the order form ask the same checks.
+// share them. The resolver, the bots and the order form ask the same checks.
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_HUMANOID_RACES } from '../../content/kingdoms-call-data.ts';
 
@@ -31,7 +31,7 @@ export interface TheFactsATradePactsChecksRead {
   readonly isItAHomeProvince: () => boolean;
   /** Whether a company of the realm that holds it stands there: its garrison, or the host of a hero of it. */
   readonly doTheHoldersCompaniesStandThere: () => boolean;
-  /** Whether a battle there is unresolved (B-09l review): the turn's check; the form and the bots, who can't see it,
+  /** Whether a battle there is unresolved: the turn's check; the form and the bots, who can't see it,
    *  ask none. */
   readonly isABattleUnresolvedThere?: () => boolean;
   readonly theTreasury: () => number;

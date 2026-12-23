@@ -1,9 +1,9 @@
-// The wage a company pays on its realm's own ground under the Shield of the Realm (B-09b): a Good realm's company
+// The wage a company pays on its realm's own ground under the Shield of the Realm: a Good realm's company
 // stationed in a province it owns with no hero leading it (R-472), pays the row's share of its wage, the half golds
 // carried from company to company, never below the row's least wage. One helper, which the alignment abilities'
 // registry's effect (Early Winter's wages, the report's forecast, the bots' upkeep, through its runner) and the order
-// form's ledger reads (through src/shared, on the report's word that the realm's companies there are cut: P1-11a's
-// door). Its numbers are its row's (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts). No die.
+// form's ledger reads (through src/shared, on the report's word that the realm's companies there are cut).
+// Its numbers are its row's (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts). No die.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** A company's wage, and the half golds carried from the realm's companies before it on its own ground. */

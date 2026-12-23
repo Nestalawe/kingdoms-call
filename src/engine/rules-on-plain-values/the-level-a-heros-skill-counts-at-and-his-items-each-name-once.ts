@@ -1,10 +1,10 @@
-// ── The level a hero's skill counts at, and his items counted each name once (plan P1-11e32) ────
+// ── The level a hero's skill counts at, and his items counted each name once ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
-// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). Moved as they were from skillBonusBreakdown (src/engine/heroes/skills-and-hp.ts), which effStat
-// and the report's effective skills ask, so the order form's effMagicLvl can later ask the turn's own: his items each
-// name once, his trained level capped at 5 (9 for Druid), and the bonuses to 9 for the skills whose bonuses stack past 5.
-// The numbers were src/engine/army-tables.ts's, which re-exports them.
+// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can share
+// them. skillBonusBreakdown (src/engine/heroes/skills-and-hp.ts), which effStat and the report's effective skills ask,
+// reads them, so the order form's effMagicLvl can ask the turn's own: his items each name once, his trained level
+// capped at 5 (9 for Druid), and the bonuses to 9 for the skills whose bonuses stack past 5. src/engine/army-tables.ts
+// re-exports the numbers.
 import { KC_ITEM_UNCAPPED_SKILLS } from '../../content/kingdoms-call-data.ts';
 
 // ── SKILLS ────
@@ -23,7 +23,7 @@ export const SKILL_BENEFIT_CAP = 5,
 // (pcCastCombatSpell's `lvlEff`, the action phase's `spellLevelEff`, the Bless ward, Phantasmal
 // Armies). The per-turn cast limit already tops out at 3 from level 4, and the per-fight limit at 2
 // from level 2, so neither moves either. A relic focus therefore makes a master more RELIABLE,
-// never more powerful — which is the distinction Toby asked for.
+// never more powerful — which is the distinction the owner asked for.
 export const ITEM_UNCAPPED_SKILLS = new Set(KC_ITEM_UNCAPPED_SKILLS);
 // Skills whose TRAINED levels 6-9 also count for effect (not just items past 5). 2026-09-24: Druid.
 export const FULL_RANGE_SKILLS = new Set(['druid']);
@@ -52,7 +52,7 @@ export function theTrainedLevelOfAHerosSkillThatCounts(skill: string, theTrained
 }
 
 /** The level a hero's skill counts at: the share of his trained level that counts, plus his items' bonus (each name
- *  once), a Crown of Command's aura, a Curse's cut (negative) and the levels his realm's rules add (B-09b: R-261, as
+ *  once), a Crown of Command's aura, a Curse's cut (negative) and the levels his realm's rules add (R-261, as
  *  an item's bonus, never to his trained level), from 0 to 5, or to 9 for a skill whose bonuses
  *  stack past 5 (melee, archery, the five schools) or whose trained levels count to 9 (Druid). */
 export function theLevelAHerosSkillCountsAt(
@@ -72,7 +72,7 @@ export function theLevelAHerosSkillCountsAt(
   // at all to a Melee 5 one.
   // EVERY OTHER SKILL: the total still stops at 5, so a +2 Tome cannot make a Tactical 5 hero
   // out-general a trained Tactical 9 in the battle maths.
-  // DRUID (2026-09-24, Toby): the whole skill counts — trained levels 6-9 add, and items/aura stack on
+  // DRUID (2026-09-24, the owner): the whole skill counts — trained levels 6-9 add, and items/aura stack on
   // top, to the ceiling of 9. (Druid mastery, primal strikes, the parley roll and the Curse's choice of
   // skill all read this figure.)
   const _trained = theTrainedLevelOfAHerosSkillThatCounts(skill, theTrainedLevel);

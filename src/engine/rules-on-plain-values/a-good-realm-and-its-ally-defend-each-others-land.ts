@@ -1,4 +1,4 @@
-// ── A Good realm and its ally defend each other's land (B-09c2 item 10) ────
+// ── A Good realm and its ally defend each other's land ────
 // R-277 (R-264 widened): a host of a Good realm on the Defend order also rides out to a province of a realm allied with
 // it that an enemy column marches into; and a host of a Good realm or of its ally, standing in the other's province,
 // joins its defence in the battle. Each reads its ability's row (src/content/alignment-abilities-their-keys-names-

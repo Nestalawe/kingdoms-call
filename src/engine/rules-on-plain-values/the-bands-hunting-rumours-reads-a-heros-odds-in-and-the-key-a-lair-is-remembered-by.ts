@@ -1,4 +1,4 @@
-// ── Hunting Rumours: the bands a hero's odds are read in, and the key a lair is remembered by (plan P1-13i) ────
+// ── Hunting Rumours: the bands a hero's odds are read in, and the key a lair is remembered by ────
 // The order that resolves Hunting Rumours (src/engine/orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts)
 // and the words it is told in (src/views/prose/the-words-of-the-explore-and-search-orders-lines.ts) read the same
 // bands, and the engine's lair memory (noteLairRumour, personal-combat/helpers.ts) and the report's Known Lairs card

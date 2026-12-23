@@ -1,4 +1,4 @@
-// ── A hero's companions: the other living heroes of his realm and of its allies in his province (B-09c1, R-268) ────
+// ── A hero's companions: the other living heroes of his realm and of its allies in his province (R-268) ────
 // Fellowship of the Table's four parts (a battle's Tactical, a duel's rescue, a lair's Melee, a Rest's heal) each ask
 // who stands beside a hero, and this is the one answer. On plain values (the heroes and the relations, as a save holds
 // them), so the turn, the report, the portal and the bots read it alike: skillBonusBreakdown's `chars`, the turn's
@@ -24,7 +24,7 @@ export interface AHeroAsACompanionIsSought {
 /** A hero's companions (R-268): the other living heroes standing in his province who serve his realm or a realm allied
  *  to it, in the order the heroes stand. Never himself (the same object, a copy of him by his id, or a forecast's copy
  *  that stands for him); never a hero of
- *  a realm at peace or at war with his, nor a wanderer of no realm, nor a hero held captive (Ransom, B-09l review). A
+ *  a realm at peace or at war with his, nor a wanderer of no realm, nor a hero held captive (Ransom). A
  *  wanderer, a hero standing nowhere and a hero held captive have none.
  *  His own life is not asked: a hero struck down still has those who stood beside him. */
 export function theCompanionsOfAHero<THero extends AHeroAsACompanionIsSought>(

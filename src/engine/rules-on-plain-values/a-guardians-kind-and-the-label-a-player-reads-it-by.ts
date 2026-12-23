@@ -1,13 +1,13 @@
-// ── A guardian's kind and the label a player reads it by (plan P1-13j) ────
+// ── A guardian's kind and the label a player reads it by ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). A guardian's kind (monsterCat) decides which hoard items it may wield (guardianCanUseItem), how a
+// share them. A guardian's kind (monsterCat) decides which hoard items it may wield (guardianCanUseItem), how a
 // fight treats it and how its lair is named; its label is the word the reports print beside its name (the personal
 // combat's and the explore orders' prose, and the realm's view of the world).
 // The category already decided which hoard items a guardian could wield, and White Magic's double
-// damage against the undead and fiends turns on it — but it was never printed, so a player reading
-// "Guardian: Barrow Wight" had to know the bestiary to tell what kind of thing they were sending a
-// hero against. Every player-facing list now prints it beside the name. Display only; no mechanic
+// damage against the undead and fiends turns on it — so every player-facing list prints it beside
+// the name, and a player reading "Guardian: Barrow Wight" need not know the bestiary to tell what
+// kind of thing they are sending a hero against. Display only; no mechanic
 // moves. Shipped on the feature payloads as `monsterCat` and rendered by the player portal.
 
 import { MONSTER_CAT_LABELS } from '../../content/kingdoms-call-data.ts';

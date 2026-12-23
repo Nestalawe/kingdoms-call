@@ -1,5 +1,4 @@
-// Whether a realm has conceded (B-17ct: the rule the Reckoning's claim asks, which the bots also read; it was in
-// src/engine/bots/intel.ts).
+// Whether a realm has conceded (the rule the Reckoning's claim asks, which the bots also read).
 
 /** A realm's record, as far as the rule reads it. */
 type ARealmAsTheConcessionReadsIt = (object & { readonly conceded?: boolean | undefined }) | null | undefined;
@@ -12,7 +11,7 @@ export function botConceded(
   return whetherTheRealmHasConceded((G.players ?? [])[pi]);
 }
 
-/** Whether a realm, by its own record, has conceded (a computer realm asks it of its own record, B-17cg). */
+/** Whether a realm, by its own record, has conceded (a computer realm asks it of its own record). */
 export function whetherTheRealmHasConceded(realm: ARealmAsTheConcessionReadsIt): boolean {
   return !!realm?.conceded;
 }

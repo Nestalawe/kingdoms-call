@@ -1,10 +1,10 @@
-// ── GRAVE GOODS: AN UNDEAD REALM'S GOLD FROM THE BLIGHTED LAND IT HOLDS (B-09h item 6) ──────────────────────────────
+// ── GRAVE GOODS: AN UNDEAD REALM'S GOLD FROM THE BLIGHTED LAND IT HOLDS ──────────────────────────────
 // Each Early Winter, each blighted province (Blight the Land's mark, R-338) a realm of the row's alignment holds pays
 // it the row's gold, beside the province's tax. Read from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the turn's Early Winter and the realm's
 // report ask it, the world's provinces or the realm's view of them. It draws no die. The engine's rules of a hero, an
 // army, an item, a level or a number, never the world, live in this folder: its files import only src/content and
-// each other, so the player portal can share them (P1-11a).
+// each other, so the player portal can share them.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** A province as Grave Goods read it: its id and its holder (none: no realm holds it). */

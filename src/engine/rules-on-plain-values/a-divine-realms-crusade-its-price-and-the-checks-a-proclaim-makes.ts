@@ -1,4 +1,4 @@
-// ── A DIVINE REALM'S CRUSADE: ITS PRICE AND THE CHECKS A PROCLAIM MAKES (B-09d item 8; R-286, R-287) ──
+// ── A DIVINE REALM'S CRUSADE: ITS PRICE AND THE CHECKS A PROCLAIM MAKES (R-286, R-287) ──
 // Proclaim Crusade (a Divine king's order: orders/alignment/proclaim-crusade-and-end-crusade-a-divine-kings-orders-
 // against-a-realm-at-war.ts) names a realm. Its price is a share of the gold the realm collected at its last Early
 // Winter (its taxes and other income, before wages), rounded up; none collected yet, none to pay. Paid when it is

@@ -7,7 +7,7 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other. The Move order's own function
 // (src/engine/orders/move-order-marches-voyages-and-battles-on-arrival.ts) asks all three; the steps a column takes
 // without a Move order (canStepBetween in src/engine/units/movement-pools.ts) and the road a far march follows (the
-// first step of a shortest route, beside this file) ask the ground and ships over land. Plan P1-11e4 moved them here,
+// first step of a shortest route, beside this file) ask the ground and ships over land. They live here,
 // with the world's values handed in, so the order form's march forecast can ask the same rules.
 
 /** A column as the terrain tests read it: its units (a gap passed over where the step's test guards one), and the Part

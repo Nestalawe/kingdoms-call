@@ -1,7 +1,7 @@
-// ── The strength a unit's kin and a rival kin's leader leave it (plan P1-11c5) ────
+// ── The strength a unit's kin and a rival kin's leader leave it ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). The battle's armStr (src/engine/battle/terrain-and-unit-strength.ts) asks it after a Druid
+// share them. The battle's armStr (src/engine/battle/terrain-and-unit-strength.ts) asks it after a Druid
 // shortfall is taken off; the army card on the player's report (renderReportView, src/ui/player/report.ts) asks it
 // through src/shared/, in the same order (R-122).
 import {
@@ -17,7 +17,7 @@ import { theAlignmentARealmReadsAs } from './the-alignment-a-realm-reads-as-its-
  *  constant); no realm at all (a province of no realm's guards) is none handed. */
 export type ARealmAsOpenRanksReadIt = { readonly alignment?: string | null | undefined } | null | undefined;
 
-/** OPEN RANKS (B-09k item 4, R-387, R-388): the factor a humanoid company of the realm fights at, in place of the kin
+/** OPEN RANKS (R-387, R-388): the factor a humanoid company of the realm fights at, in place of the kin
  *  rule, when the alignment it reads as is the row's; else none (and none for no realm). Read from its row here, not
  *  through the registry, since the player portal shares this file (as Beast mastery's). */
 export function theFactorOpenRanksGiveAHumanoidCompany(theRealm: ARealmAsOpenRanksReadIt): number | null {

@@ -1,10 +1,10 @@
-// ── How many spells of one school a hero may cast (plan P1-11a1; the Warlock's extra cast, P1-23s; the Grand
-// Cathedral's free Bless, P1-23ad) ────
+// ── How many spells of one school a hero may cast (with the Warlock's extra cast and the Grand Cathedral's
+// free Bless) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). These are the two casting limits, by the hero's effective level in the school, and the one rule
+// share them. These are the two casting limits, by the hero's effective level in the school, and the one rule
 // of a school's action spells a turn with the Warlock's extra cast (R-123), which the Cast Spell order, the bots' order
-// check and the order form ask (the form through src/shared/; since B-06l, T7, the extra cast is the Warlock's row's,
+// check and the order form ask (the form through src/shared/; the extra cast is the Warlock's row's,
 // and the Cast Spell order asks the minor titles' registry for it); and whether a spell costs its caster no slot at all
 // (R-124), which the spells' registry and the order form ask.
 import { KC_MAGIC_SCHOOLS } from '../../content/kingdoms-call-data.ts';

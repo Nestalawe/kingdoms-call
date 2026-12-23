@@ -1,7 +1,7 @@
-// ── GROW THE WILD: ITS CHECKS (B-09i item 11, R-363, R-364) ────
+// ── GROW THE WILD: ITS CHECKS (R-363, R-364) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). The resolver, the bots and the order form ask the same checks.
+// share them. The resolver, the bots and the order form ask the same checks.
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 const GROW = THE_ALIGNMENT_ORDERS['grow-the-wild'];

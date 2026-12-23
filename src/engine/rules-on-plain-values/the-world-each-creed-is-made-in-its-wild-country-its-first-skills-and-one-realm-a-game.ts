@@ -1,8 +1,8 @@
-// The world each creed is made in: its wild country, its first skills and one realm a game (plan P1-19's alignment
-// abilities family, row P1-19ay1). Each reads its abilities' rows, the sites' table or the ladder
-// (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), not the registry's runner: world creation
-// asks them once, at no stage of a turn, and the player portal shares the last (src/shared/: the join form), and this
-// folder may import only src/content. Their registry entries have no stage (the registry's unit test lists them).
+// The world each creed is made in: its wild country, its first skills and one realm a game. Each reads its abilities'
+// rows, the sites' table or the ladder (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), not the
+// registry's runner: world creation asks them once, at no stage of a turn, and the player portal shares the last
+// (src/shared/: the join form), and this folder may import only src/content. Their registry entries have no stage (the
+// registry's unit test lists them).
 import {
   ALIGNMENT_ABILITIES,
   THE_LADDER_OF_THE_ALIGNMENTS,
@@ -11,7 +11,7 @@ import {
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { KC_SKILLS } from '../../content/kingdoms-call-data.ts';
 
-/** The rows of the list of the alignment (as the old checks' `===`: an alignment no row holds, or none, holds none). */
+/** The rows of the list of the alignment (an alignment no row holds, or none, holds none). */
 const theAbilitiesOfTheListOf = <S extends AlignmentAbilitySlug>(theList: readonly S[], theAlignment: unknown): S[] =>
   theList.filter((slug) => ALIGNMENT_ABILITIES[slug].alignment === theAlignment);
 

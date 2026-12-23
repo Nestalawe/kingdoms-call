@@ -1,11 +1,10 @@
-// ── The quality a commander's Druid 8 or Necromancy 6 lifts a unit to, and the minor titles' army perks (P1-11e35) ──
+// ── The quality a commander's Druid 8 or Necromancy 6 lifts a unit to, and the minor titles' army perks ──
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
-// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). Moved as they were from armStr (src/engine/battle/terrain-and-unit-strength.ts), so the army
-// card can later ask the turn's own: the two mastery lifts of a unit's quality, and the four minor titles whose holder's
-// units fight +5%. The sets of units the Cavalier and the Ironclad lift were src/engine/titles/reckoning.ts's, which
-// counts its titles' holders by them. Since B-06k (T7) each title's perk is its row's (content's MINOR_TITLES), and
-// its step is the effect of the minor titles' registry's stage "strength: the commander's minor titles".
+// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can share
+// them. armStr (src/engine/battle/terrain-and-unit-strength.ts) asks them, so the army card can ask the turn's own: the
+// two mastery lifts of a unit's quality, and the four minor titles whose holder's units fight +5%. Each title's perk is
+// its row's (content's MINOR_TITLES), and its step is the effect of the minor titles' registry's stage "strength: the
+// commander's minor titles".
 import { KC_QUALITY_UP, KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 import {
   MINOR_TITLES,
@@ -28,12 +27,12 @@ export const MINOR_HEAVY = new Set([
   'Whale Cohort',
   'Great Turtles',
   'Siege Towers',
-]); // the ferries count (the turtles since Island Back, 2026-10-13)
+]); // the ferries count (the turtles by Island Back, 2026-10-13)
 
 /** The quality one tier above each (Elite stays Elite); a quality the table doesn't hold has none. */
 const THE_QUALITY_ONE_TIER_UP: Readonly<Record<string, string | undefined>> = { ...KC_QUALITY_UP };
 
-/** A quality the tiers higher (B-09k's the League hires best: a band a Neutral realm hires joins it one higher); Elite
+/** A quality the tiers higher (the League hires best: a band a Neutral realm hires joins it one higher); Elite
  *  stays Elite, and a quality the table doesn't hold stays as it is. */
 export function theQualityTiersHigher(theQuality: string, theTiers: number): string {
   let theQualityNow = theQuality;

@@ -1,4 +1,4 @@
-// The Tribute of Fear (B-09f item 7, R-315): each Early Winter, each province a realm's Terror grips that the realm
+// The Tribute of Fear (R-315): each Early Winter, each province a realm's Terror grips that the realm
 // doesn't hold pays it the row's gold: a province another realm holds costs its holder that gold (never below 0), and
 // the realm gains it even when the holder's treasury is empty; a province no realm holds gives it from nowhere. Read
 // from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the turn's Early Winter and

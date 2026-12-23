@@ -1,7 +1,7 @@
 // ── The race a recruited company takes: its province's, or the wild's ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 import {
   KC_SEA_BEASTS_RAISED_AS_THE_PRIMAL_RACE_WHOEVER_RAISES_THEM,
   THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,

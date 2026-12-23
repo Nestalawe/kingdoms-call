@@ -1,6 +1,6 @@
 // The items a hero wears: each slot's room, the order they are put on in, and what an Equip Items order puts on and
-// takes off, on plain values so the order form's replay can share them (R-446: the form follows the turn). Moved as
-// they were from src/engine/items/equipment.ts (normaliseEquipment, which re-exports it) and the Equip Items order
+// takes off, on plain values so the order form's replay can share them (R-446: the form follows the turn). The turn
+// asks them in src/engine/items/equipment.ts (normaliseEquipment, which re-exports it) and the Equip Items order
 // (src/engine/orders/item-orders-equip-use-and-send-magic-items.ts, which emits its line from the answer).
 import { KC_ITEM_SLOT_CAP } from '../../content/kingdoms-call-data.ts';
 import {
@@ -25,7 +25,7 @@ export interface AHeroAsHisSlotsAreRead<AnItem extends AnItemAsTheSlotsHoldIt> e
 const THE_ROOM_OF_EACH_SLOT: Readonly<Partial<Record<string, number>>> = KC_ITEM_SLOT_CAP;
 
 // Puts a hero's items in order: an item he can't use comes off, and each slot holds as many as it may (those he wears
-// first, then the first others he carries). It writes only a flag that changes (P1-12b2), so on a hero whose items
+// first, then the first others he carries). It writes only a flag that changes, so on a hero whose items
 // are already in order it is only a read: the reports read items through it (activeItems), and building them writes
 // nothing to the world.
 export function normaliseEquipment<AnItem extends AnItemAsTheSlotsHoldIt>(

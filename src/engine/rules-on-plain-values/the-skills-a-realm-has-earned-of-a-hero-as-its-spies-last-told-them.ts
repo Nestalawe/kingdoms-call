@@ -1,6 +1,5 @@
-// The skills a realm has earned of a hero (B-17ct: the rule the roll lines ask, which the bots also read; it was in
-// src/engine/bots/intel.ts). A hero of its own or of no realm as he is; a rival's as its spies last told them, while
-// their figure stays known; else none.
+// The skills a realm has earned of a hero (the rule the roll lines ask, which the bots also read). A hero of its own or
+// of no realm as he is; a rival's as its spies last told them, while their figure stays known; else none.
 
 /** What a realm's spies learned of a hero, as this rule reads it: the turn they told it, and his skills. */
 interface WhatARealmsSpiesLearnedOfAHero {

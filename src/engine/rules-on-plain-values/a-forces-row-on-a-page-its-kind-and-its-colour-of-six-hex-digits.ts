@@ -2,7 +2,7 @@
 // log) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 // A battle's force drawn up is a line whose words are the record the pages draw as the force's rows. A realm's report
 // carries its kind on that line alone, and the GM's log on every line; a page draws a force's rows by that kind alone,
 // and a line without it as its words, whatever they open with. The force's colour is a realm's colour as the game deals

@@ -1,9 +1,9 @@
-// ── The ships and flyers that carry a column across the sea (plan P1-11b4) ────
+// ── The ships and flyers that carry a column across the sea ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). Whether a column can put to sea was getSeaCapability's body (src/engine/units/movement-pools.ts,
-// which keeps it as a wrapper that works out the leader's naval mastery); the player portal's Move notice
-// (poSeaAnalysis) restated it with the figures it explains itself by. Both now ask seaLiftOfAColumn.
+// share them. Whether a column can put to sea: getSeaCapability (src/engine/units/movement-pools.ts, a
+// wrapper that works out the leader's naval mastery) and the player portal's Move notice (poSeaAnalysis, with
+// the figures it explains itself by) both ask seaLiftOfAColumn.
 import {
   KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA,
   KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM,

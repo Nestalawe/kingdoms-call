@@ -7,12 +7,12 @@ import {
 import type { AColumnAsTheTerrainTestsReadIt } from './where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
-// ── The first step of a shortest route a column may take (plan P1-11e7) ────
+// ── The first step of a shortest route a column may take ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other. The road a far march follows
 // (stepTowardPath in src/engine/world/routes-and-distances.ts) asks this with the turn's map, the column, the ground
-// its ships or flyers let it enter (its sea cap) and whether it leads ships. Plan P1-11e7 moved it here, with the map's
-// values handed in, so the order form's march forecast can ask the same rule on the report's map.
+// its ships or flyers let it enter (its sea cap) and whether it leads ships. It lives here, with the map's values
+// handed in, so the order form's march forecast can ask the same rule on the report's map.
 
 /** A province as a route reads it: its id, its ground, and its row and column on the map. */
 export interface AProvinceOnARoute {
@@ -77,8 +77,8 @@ export function theFirstStepOfAShortestRouteAColumnMayTake<P extends AProvinceOn
   return null;
 }
 
-/** Whether a realm's column may pass through a province on its way without starting a fight or being turned back (plan
- *  P1-11e12): its realm's own, an ally's (`theRelation`, asked only of another realm's province), or ground no realm
+/** Whether a realm's column may pass through a province on its way without starting a fight or being turned back: its
+ *  realm's own, an ally's (`theRelation`, asked only of another realm's province), or ground no realm
  *  holds where no armed neutral guard stands (`anArmedNeutralGuardStandsThere`, asked only there) and no host of a realm
  *  his own is merely neutral with (`aNeutralRealmsHostStandsThere`, asked only there: R-250 would turn him back). */
 export function aProvinceIsSafePassageForARealmsColumn(
@@ -94,7 +94,7 @@ export function aProvinceIsSafePassageForARealmsColumn(
   return !anArmedNeutralGuardStandsThere() && !aNeutralRealmsHostStandsThere();
 }
 
-/** The step a column takes toward a far province (plan P1-11e12): the first step of a shortest route (`theRoute`, asked
+/** The step a column takes toward a far province: the first step of a shortest route (`theRoute`, asked
  *  with no filter), but where it serves a realm, of a route over safe passage (`isSafePassage`: the province it makes
  *  for may be any) that is no longer, that one's. Null when no route reaches it. */
 export function theStepAColumnTakesTowardAFarProvince<P extends AProvinceOnARoute>(

@@ -1,4 +1,4 @@
-// ── The strength the League's mark gives a company it hired (B-09k item 6, Condottieri, R-393) ────
+// ── The strength the League's mark gives a company it hired (Condottieri, R-393) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other. A company a Neutral realm
 // hired from a mercenary band carries the League's mark (`hiredByTheLeague`, set by the hire through the registry's

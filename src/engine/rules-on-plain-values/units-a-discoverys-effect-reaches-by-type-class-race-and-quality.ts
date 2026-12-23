@@ -1,6 +1,6 @@
-// The units a discovery's effect reaches: by its type, its class, its race and its quality (moved from
-// src/engine/discoveries.ts by plan P1-19aa, as they were, so that the discoveries' effects in src/engine/rules/ and the
-// engine's own readers ask one rule: the rules there may import only the content and this folder).
+// The units a discovery's effect reaches: by its type, its class, its race and its quality (here so that the
+// discoveries' effects in src/engine/rules/ and the engine's own readers ask one rule: the rules there may import only
+// the content and this folder).
 import { KC_UNIT_CLASS, THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES } from '../../content/kingdoms-call-data.ts';
 import type { TheEffectOfADiscovery } from '../../content/discovery-effects-their-kinds-numbers-and-words.ts';
 import {
@@ -44,7 +44,7 @@ export function discUnitIs(cls: string, ...[army, typeOnly]: AUnitOrItsTypesName
   if (cls === 'creature') return CREATURE_ARMIES.has(t);
   if (cls === 'monster') return MONSTER_ARMIES.has(t);
   if (cls === 'skeletal') return !typeOnly && !!army?._isSkeletal;
-  // 2026-09-27 (Toby item 1): the four HUMANOID RACIAL FLYERS — Eagle Riders, Noble Griffons,
+  // 2026-09-27 (the owner): the four HUMANOID RACIAL FLYERS — Eagle Riders, Noble Griffons,
   // Gnomish Gyrocopters and Wyvern Riders (FLYING_TYPES) — are riders and crews of the playable
   // races, raised in their own race's provinces and carrying that race on `army.race`. They sit in
   // CREATURE_ARMIES / MONSTER_ARMIES for the Druid and Druidic/Evil rules (their MOUNTS are beasts),
@@ -83,6 +83,6 @@ export function discUnitMatch(e: TheEffectOfADiscovery | null | undefined, ...un
   }
   return true;
 }
-// The race of each unit type of the four races: content's (B-06ag).
+// The race of each unit type of the four races: content's.
 export const ARMY_RACE_OF_TYPE: Readonly<Partial<Record<string, string>>> =
   THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES;

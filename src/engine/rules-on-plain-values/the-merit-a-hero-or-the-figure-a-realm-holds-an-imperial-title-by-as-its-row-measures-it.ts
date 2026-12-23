@@ -1,5 +1,4 @@
-// ── The merit a hero holds an Imperial Title by, and the figure a realm holds one by, as its row measures them (B-06n,
-// T7, the rules pulled out: its Reckoning and titles family) ────
+// ── The merit a hero holds an Imperial Title by, and the figure a realm holds one by, as its row measures them ────
 // Each Imperial Title's row (content's TITLE_DEFS) says how its holder is found: a realm by its figure (the Throne its
 // tax base, the Vaultkeeper its treasury), or a hero by his merit (a skill and a count of his deeds, the deeds alone,
 // or the magic schools and the items that raise one; the Cartographer's mapped ground in tens). The standings

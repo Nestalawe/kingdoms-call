@@ -1,4 +1,4 @@
-// ── AN EMBARGO: ITS TURNS, ITS CUT OF THE TAX AND THE PRICE OF A BEAST (B-09k item 9; R-391, R-392) ──
+// ── AN EMBARGO: ITS TURNS, ITS CUT OF THE TAX AND THE PRICE OF A BEAST (R-391, R-392) ──
 // Embargo (a Neutral king's order: orders/alignment/embargo-a-neutral-kings-order-against-a-realm-his-crown-has-met.ts)
 // names a realm his crown has met, for its price. The realm named keeps the last turn whose Early Winter the Embargo
 // covers (`_embargoedUntil`): the turn it is laid and the next ones, its row's turns in all. A new Embargo on the same

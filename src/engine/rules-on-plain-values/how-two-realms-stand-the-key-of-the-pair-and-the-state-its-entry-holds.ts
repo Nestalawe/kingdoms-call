@@ -1,4 +1,4 @@
-// ── How two realms stand: the key of the pair, and the state its entry holds (B-06aq) ────
+// ── How two realms stand: the key of the pair, and the state its entry holds ────
 // A save's relations (G.relations) hold one entry a pair of realms, keyed "lower-higher" by the realms' indices; a
 // pair with no entry, or a blank one, stands Neutral (src/content/the-relations-between-two-realms-…). The key is
 // written here once, and every reader of a pair's entry asks it: relationBetween, areEnemies and areAllied beside the

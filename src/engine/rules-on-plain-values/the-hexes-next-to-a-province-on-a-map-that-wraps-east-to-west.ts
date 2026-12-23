@@ -1,4 +1,4 @@
-// ── The hexes next to a province, on a map that wraps east to west (plan P1-11d5) ────
+// ── The hexes next to a province, on a map that wraps east to west ────
 // The engine's rules of a hero, an army, an item, a level or a number live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other. The map's hex step is one of
 // them: it reads a province's row and column and the map's size, handed in, never the turn's world. The map is a grid
@@ -6,7 +6,7 @@
 // the map's list is its row × `cols` + its column. The columns wrap round (west of the first is the last); past the top
 // and bottom rows lie the icy wastes, where no step goes. The engine's two lookups (`getNeighborsP` and
 // `neighborInDir`, src/engine/world/map-helpers.ts) call this file; src/shared/ hands the player portal the step in a
-// direction, and the views' `playerView` asks it in each direction (B-06by).
+// direction, and the views' `playerView` asks it in each direction.
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
 
 /** A place on the map: its row and column. */

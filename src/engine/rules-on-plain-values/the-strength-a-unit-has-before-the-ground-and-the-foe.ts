@@ -1,5 +1,5 @@
 // The strength of a unit a hero leads before the ground and the foe, on plain values so the army card can show it as
-// the turn counts it (plan P1-11e38, R-135, question 45 (a)): armStr's own steps (src/engine/battle/
+// the turn counts it (R-135): armStr's own steps (src/engine/battle/
 // terrain-and-unit-strength.ts) on no ground, with no foe and nothing of a battle around it, in armStr's order, each
 // the rule it asks. Left out, as the card's label says, is what the ground, the foe and the battle add: the terrain and
 // the sea, the Elves' woods, the Dwarves' and the Standing Stones' defence, Terror, the volleys,
@@ -70,8 +70,9 @@ export function theEffectsOfTheCommandersItemsInTheirOrder(
 
 /** The strength of a unit a hero leads before the ground, the foe and the battle's tactics, in armStr's order, each
  *  step rounded as armStr rounds it: Druid 8 and Necromancy 6 lift its quality; its base strength at that quality; a
- *  Druid shortfall (rounded down); its kin and a rival kin's leader, or its realm's Open ranks (B-09k); the realm's unit-strength discoveries; his items'
- *  steps; his Druid mastery; his minor titles' army perks. With the kin it counted, for the card's tags. */
+ *  Druid shortfall (rounded down); its kin and a rival kin's leader, or its realm's Open ranks; the realm's
+ *  unit-strength discoveries; his items' steps; his Druid mastery; his minor titles' army perks. With the kin it
+ *  counted, for the card's tags. */
 export function theStrengthAUnitHasBeforeTheGroundAndTheFoe(
   unit: AUnitAHeroLeads,
   hero: AHeroAndHisRealmAsAUnitsStrengthReadsThem,

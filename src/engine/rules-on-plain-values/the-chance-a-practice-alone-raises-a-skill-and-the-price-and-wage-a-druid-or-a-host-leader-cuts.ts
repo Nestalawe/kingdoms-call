@@ -1,14 +1,14 @@
-// ── The chance a practice alone raises a skill, and the price and wage a Druid or the Host-Leader cuts (plan P1-11e23) ──
+// ── The chance a practice alone raises a skill, and the price and wage a Druid or the Host-Leader cuts ──
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
-// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). Moved as they were, so the order form's practice note and gold ledger can later ask the turn's
-// own: the chance a Practice Skill order raises a skill when he practises alone (src/engine/orders/research-and-
-// practice-orders-…ts; the report's table of chances reads its levels); a Druid 6 recruiter's half price for a beast
-// (src/engine/orders/recruit-and-hire-orders-…ts); and the wages Early Winter charges after each cut that reads no
-// registry (src/engine/turn/early-winter-…ts, and the report's forecast of them in src/views/turn-report.ts): the
-// companies that draw none, a beast's half wage under a Druid 6 leader or a Druidic Wonder, and the Host-Leader's 1g a
-// company he leads, none of them below 1g (R-172). The upkeep discoveries' cut reads the discoveries' registry, so it stays engine side
-// (discUpkeepWage). Since B-06d the Druid's and the Host-Leader's numbers are their rows in the economy's rules
+// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can share
+// them; the order form's practice note and gold ledger can ask the turn's own: the chance a Practice Skill order raises
+// a skill when he practises alone (src/engine/orders/research-and-practice-orders-…ts; the report's table of chances
+// reads its levels); a Druid 6 recruiter's half price for a beast (src/engine/orders/recruit-and-hire-orders-…ts); and
+// the wages Early Winter charges after each cut that reads no registry (src/engine/turn/early-winter-…ts, and the
+// report's forecast of them in src/views/turn-report.ts): the companies that draw none, a beast's half wage under a
+// Druid 6 leader or a Druidic Wonder, and the Host-Leader's 1g a company he leads, none of them below 1g (R-172). The
+// upkeep discoveries' cut reads the discoveries' registry, so it stays engine side (discUpkeepWage). The Druid's and
+// the Host-Leader's numbers are their rows in the economy's rules
 // (src/content/the-economys-rules-their-keys-names-and-numbers.ts), and Early Winter and the forecast ask these through
 // the economy's registry; the order form's ledger and the army card ask them here.
 import { THE_ECONOMYS_RULES } from '../../content/the-economys-rules-their-keys-names-and-numbers.ts';
@@ -16,7 +16,7 @@ import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../content/the-race-gifts
 import { CREATURE_ARMIES, MONSTER_ARMIES } from './units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
-/** The Druid's half and the Host-Leader's cut: their numbers, from their rows in the economy's rules (B-06d). */
+/** The Druid's half and the Host-Leader's cut: their numbers, from their rows in the economy's rules. */
 const THE_DRUIDS_HALF = THE_ECONOMYS_RULES['a-druid-halves-a-beasts-price-and-wage'].theNumbers;
 const THE_HOST_LEADERS_CUT = THE_ECONOMYS_RULES['the-host-leaders-cut-of-his-companies-wages'].theNumbers;
 
@@ -42,13 +42,13 @@ export function thePerseveranceOfAHeroWhoFailedPracticesThisTurn(thePracticesHeF
   return Math.pow(1.2, thePracticesHeFailedThisTurn);
 }
 
-/** Quick learners: a Human of a Human realm practises at ×1.5 (its row of the race gifts, B-06af). */
+/** Quick learners: a Human of a Human realm practises at ×1.5 (its row of the race gifts). */
 export function theShareAQuickLearnerPractisesAt(isHeAHumanOfAHumanRealm: boolean): number {
   return isHeAHumanOfAHumanRealm ? RACE_GIFTS['quick-learners'].theLearning : 1;
 }
 
 /** Whether a hero is a quick learner: he and his realm are both of Quick learners' race (its row of the race gifts).
- *  The order form's practice note asks it (B-06ak); the turn asks the race gifts' runner
+ *  The order form's practice note asks it; the turn asks the race gifts' runner
  *  (doesAGiftOfHisRealmsRaceQuickenAHerosLearning, src/engine/rules/the-registry-of-the-race-gifts.ts), which reads
  *  the same row. This is a second reader of that row, because the player portal may not import src/engine/rules/; a
  *  unit test holds the two to the same answer over every pair of races. It reads Quick learners' row alone, not the
@@ -97,7 +97,7 @@ export function aLeadersBeastsPayHalfWages(
   return heHoldsDruidSix || hisRealmHasBuiltTheDruidicWonder();
 }
 
-/** Whether The Wood Provides halves a company's wage (B-09i, R-358): a Creature company (never a Monster) in the host of
+/** Whether The Wood Provides halves a company's wage (R-358): a Creature company (never a Monster) in the host of
  *  a hero of a Druidic realm, the host standing in a forest or jungle province as the turn ends (a garrison is no host:
  *  the caller asks it for a hero's companies only). Its half is the Druid's (theWageABeastPaysUnderADruid), never a
  *  second one (R-359): the caller halves a company once, whichever halves it. */

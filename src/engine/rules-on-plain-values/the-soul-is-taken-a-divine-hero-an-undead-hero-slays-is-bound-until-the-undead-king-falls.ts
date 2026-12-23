@@ -1,11 +1,11 @@
-// ── THE SOUL TAKEN: A DIVINE HERO AN UNDEAD HERO SLAYS IS BOUND UNTIL THE UNDEAD KING FALLS (B-09h item 8, R-344-R-348) ──
+// ── THE SOUL TAKEN: A DIVINE HERO AN UNDEAD HERO SLAYS IS BOUND UNTIL THE UNDEAD KING FALLS (R-344-R-348) ──
 // A hero of a realm whose creed returns its fallen (Divine Grace) slain by the blow or spell of a hero of a realm of
 // this row's alignment has his soul bound to the slayer's realm: Divine Grace does not return him and no realm's
 // Resurrect reaches him. Any death of that realm's king frees every soul it bound; they return by Divine Grace as if just
 // fallen in the turn they are freed, at the start of the second turn after it (R-492). A bound king is succeeded;
 // freed, he returns as a hero of his realm. And Divine Grace never reaches a hero slain on blighted land. Read from its row (src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts); the hero's death, the new turn and Resurrect ask it. It draws no die. Its files import only
-// src/content and each other, so the player portal can share them (P1-11a).
+// src/content and each other, so the player portal can share them.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** Whether a hero of a realm of this alignment binds the souls of the Divine heroes he slays: it is the row's. */
