@@ -8,18 +8,18 @@ Built from `src/` and `public/` ([the build from src to site](the-build-from-src
 |---|---|---|
 | `index.html` | small | Landing page; links the player portal and both rulebooks. A stylesheet, no script of its own |
 | `kingdoms-call-gm-portal.html` | ~300 lines; its bundle ~110,000 lines, ~4.5 MB | GM UI, world generation, the whole turn engine (`resolveTurn`, and its shell `runTurn`), bot AI, turn reports, telemetry, Stats tab, Hall-of-Fame builder, "missing from the database" messages |
-| `kingdoms-call-player-portal.html` | ~450 lines; its bundle ~23,000 lines, ~1.1 MB (since P1-06c: without the start-up guard, it holds only the tables it reads) | Sign-in, My Games, order entry, the turn report and Chronicle, the map, Dispatches (player messaging). Calls the engine's rules of a hero, an army, an item or a number through `src/shared/` (it loads no other engine file); still holds client-side projections that mirror engine rules (see [traps.md](../traps.md#a-rule-written-twice-must-change-twice)) |
+| `kingdoms-call-player-portal.html` | ~450 lines; its bundle ~23,000 lines, ~1.1 MB (it holds only the data tables it reads) | Sign-in, My Games, order entry, the turn report and Chronicle, the map, Dispatches (player messaging). Calls the engine's rules of a hero, an army, an item or a number through `src/shared/` (it loads no other engine file); holds client-side projections that mirror engine rules (see [traps.md](../traps.md#a-rule-written-twice-must-change-twice)) |
 | `kingdoms-call-leaderboard.html` | ~120 lines; its bundle ~1,800 | Hall of Fame: leaderboard and achievement records over finished games |
-| `kingdoms-call-overlord.html` | ~110 lines; its bundle ~880 | The Overlord page: accounts (offer, withdraw and revoke GM; suspend, lift and delete: P0-32h), handing games to another GM, every game, every game's reported dispatches. For the Overlord only; not linked from any page. Its sign-in is kept apart from the portals' (its own `storageKey`). No data file |
+| `kingdoms-call-overlord.html` | ~110 lines; its bundle ~880 | The Overlord page: accounts (offer, withdraw and revoke GM; suspend, lift and delete), handing games to another GM, every game, every game's reported dispatches. For the Overlord only; not linked from any page. Its sign-in is kept apart from the portals' (its own `storageKey`). No data file |
 | `kingdoms-call-rules.html`, `kingdoms-call-rules-intro.html` | | The comprehensive and introductory rulebooks (prose); their script opens and closes the table of contents |
-| `assets/<page>-<hash>.js`, `assets/<page>-<hash>.css` | | Each page's bundle and stylesheet, named by a hash of its content. The data file (`src/content/kingdoms-call-data.ts`), `kc-safe.ts` and `kc-db-guard.ts` are inside the bundles of the pages that use them, no longer files of their own. Older ones, which a cached page may still name, are kept for 24 hours after they stop being live ([the build from src to site](the-build-from-src-to-site.md#the-build-src-becomes-site)) |
+| `assets/<page>-<hash>.js`, `assets/<page>-<hash>.css` | | Each page's bundle and stylesheet, named by a hash of its content. The data file (`src/content/kingdoms-call-data.ts`), `kc-safe.ts` and `kc-db-guard.ts` are inside the bundles of the pages that use them, not files of their own. Older ones, which a cached page may still name, are kept for 24 hours after they stop being live ([the build from src to site](the-build-from-src-to-site.md#the-build-src-becomes-site)) |
 | `kc-config.js`, `kc-staging-footer.js` | small | Copied as they are from `public/`: which database this copy talks to (staging writes its own), and staging's footer |
 | `assets/supabase-js-<hash>.js` | ~210 KB | The Supabase library, the npm package's browser build, its licence beside it ([below](#supabase-js-a-copy-served-with-the-site)) |
 | `version.json` | small | Written by the build: the commit and each page's fingerprint, which open pages read ([the database and what it holds](the-database-and-what-it-holds.md#versions)) |
 | `published-files.json` | small | Written by the deploy, not the build: every file of the site and when it stopped being live (`null` while it is). The next deploy reads it to know what to keep: never rename it |
 
-All pages sit in one folder and link each other relatively. Only `site/` is published, so URLs are the
-same as before the cutover and the build. No page loads a script from another site; the only outside requests are
+All pages sit in one folder and link each other relatively. Only `site/` is published, so a page's address is
+the site's address and the page's file name. No page loads a script from another site; the only outside requests are
 Google Fonts.
 
 ### supabase-js: a copy served with the site
@@ -62,18 +62,15 @@ Order inside each portal's page, and why it matters:
    `main.ts`); then `start.ts` (the portals) or `main.ts` (the others) calls `kcDbGuard(thePagesDb, KC_DB_MIN)`: only if the database is at least `KC_DB_MIN` does it call `init()` (the leaderboard:
    `loadAll()`), which hides the spinner. Otherwise the guard raises "The game is being updated" through the
    boot-failure reporter, and nothing is read or written. In the GM portal, a signed-in account is then checked
-   (`gmPortalAllowed`: `is_game_master()` or `is_site_admin()`, P0-32c); anyone else, or a check that fails, sees only
-   "You're not a Game Master" and nothing else loads. The Overlord gets **Master GM mode** (`_kcOverlord`, P0-32g):
+   (`gmPortalAllowed`: `is_game_master()` or `is_site_admin()`); anyone else, or a check that fails, sees only
+   "You're not a Game Master" and nothing else loads. The Overlord gets **Master GM mode** (`_kcOverlord`):
    every game, grouped by GM, with no New Game and no automatic watcher; **Run turn now** on any active game, orders
    in or not; `?game=<id>` (the Overlord page's link) opens a game.
 
-**Nothing is on `window` but what `globals.ts` puts there.** A module's top-level names are its own, so an inline
-`on…="…"` handler or a browser spec's `page.evaluate` can't reach them. Each script page's entry ends with
-`ui/<page>/globals.ts`: two `Object.assign(window, { … })` lists, the names the page's inline handlers call
-and the names its tests reach. A variable the page's files or its tests share is a declared global instead,
-`globalThis.<name> = <value>;` where it is declared (a list's copy of a variable goes stale). `npm test`'s
-`page-globals` keeps the lists exact ([traps.md](../traps.md#nothing-is-on-window-but-globalsts)). The classic scripts
-(`kc-config.js`, the footer, the reporter) still share the browser's one global scope: `KC_CONFIG` is read by name.
+**Nothing is on `window` but what `globals.ts` puts there** ([below](#nothing-is-on-window-but-globalsts)): each script
+page's entry ends with `ui/<page>/globals.ts`, two `Object.assign(window, { … })` lists, the names the page's inline
+handlers call and the names its tests reach. The classic scripts (`kc-config.js`, the footer, the reporter) share the
+browser's one global scope: `KC_CONFIG` is read by name.
 
 ## How a page builds HTML
 
@@ -100,8 +97,8 @@ realm). A
 list of `kcHtml` pieces with a separator between them goes in through the player portal's `kcJoinP(list, sep)`. A
 page whose content is mostly fixed builds elements instead (the Overlord page's `el()`), which is just as safe.
 
-Every page builds its HTML this way. The lint rule `kc/html-is-built-only-through-kc-html` (`tools/eslint-rules/`,
-P1-13d) refuses HTML built any other way, in the editor, in `npm run lint` and in CI, and each page that builds HTML
+Every page builds its HTML this way. The lint rule `kc/html-is-built-only-through-kc-html` (`tools/eslint-rules/`)
+refuses HTML built any other way, in the editor, in `npm run lint` and in CI, and each page that builds HTML
 from data has a hostile-name test. Its reviewed exceptions are `HTML_EXCEPTIONS` in `eslint.config.js`, each with its
 reason; one that matches nothing is itself a finding. Mistakes to avoid: [traps.md](../traps.md#html-is-built-only-through-kchtml).
 
@@ -136,15 +133,14 @@ that in one file, `src/ui/<page>/globals.ts`, the last its entry imports.
 
 ## HTML is built only through `kcHtml`
 
-Every name, message and record on screen was typed by someone, so it goes into a page as text (P0-19,
-[above](#how-a-page-builds-html)). The lint rule `kc/html-is-built-only-through-kc-html`
-(P1-13d; it replaced `html-lint`) catches most mistakes as you write them; these ones it can't, or they cost time:
+Every name, message and record on screen was typed by someone, so it goes into a page as text
+([above](#how-a-page-builds-html)). The lint rule `kc/html-is-built-only-through-kc-html` catches most mistakes as you write them; these ones it can't, or they cost time:
 
 - **Markup in a value is shown as text.** In ``kcHtml`<td>${won?'<span class="pill">won</span>':''}</td>` `` the pill
   comes out as `<span…` on screen. Make the markup `kcHtml` too: ``${won?kcHtml`<span class="pill">won</span>`:''}``.
   The same goes for a helper that returns a plain string of markup, for a table of fixed text with markup in it (the
   player portal's `SKILL_INFO`: write those entries as ``kcHtml`…` ``), and for an entity written in data (`'Hosts &amp;
-  armies'` now shows `&amp;`: write `&`). An attribute put in as a value breaks the same way: in
+  armies'` shows `&amp;`: write `&`). An attribute put in as a value breaks the same way: in
   ``kcHtml`<div${dim?' style="opacity:.8"':''}>` `` the quotes are escaped, so write ``${dim?kcHtml` style="opacity:.8"`:''}``.
   The lint rule can't see either mistake; `same-dom.ts` (below) finds it on the screens a tour visits.
 - **Never join `kcHtml` with `+`, `+=` or `.join('')`.** Each makes a plain string, which the next `kcHtml` escapes,
@@ -162,10 +158,9 @@ Every name, message and record on screen was typed by someone, so it goes into a
   one; the lint rule sees the sink, not what the helper returns.
 - **Markup read back as a string.** Code that searches the markup it built (the Move field finds the option that
   opens selected with a regular expression) reads ``String(kcHtml`…`)``, which is the markup, escaped values and all.
-- **An empty list is still true.** `html||'Nothing yet'` worked while `html` was a string; once it's an array (or
-  `kcHtml`, which is always an object), the fallback never shows. The orders were full of it: `opts?select:input`,
-  `if(!charOpts)`, `if(mercRows)`. Test `html.length`, and return `''` from a helper
-  that has nothing to show.
+- **An empty list is still true.** `html||'Nothing yet'` works on a string; on an array (or `kcHtml`, which is
+  always an object) the fallback never shows; `opts?select:input`, `if(!charOpts)` and `if(mercRows)` fail alike.
+  Test `html.length`, and return `''` from a helper that has nothing to show.
 - **Fixed text with bold that a helper splits.** The player portal's `bulletizeDesc` splits a description into
   sentences, so its tables write bold as `**bold**`, not `<strong>`; it shows the text as text and turns each
   `**…**` into `<strong>`.
@@ -173,10 +168,10 @@ Every name, message and record on screen was typed by someone, so it goes into a
   also put inside the watcher's `kcHtml` banner, so each one is `kcHtml`, even a fixed one: a plain string shows its tags
   there as text.
 - **No `kcEsc` (or an older escaper) inside `kcHtml`.** The value is escaped twice and `&` shows as `&amp;`.
-- **`kcArg` keeps a value's type.** `onclick="f('${id}')"` passed a string; `onclick="f(${kcArg(id)})"` passes `id` as
-  it is, so a numeric id now arrives as a number. Write `kcArg(String(id))` where the handler compares strings.
-- **`kc-safe.ts`'s four helpers are bundled into each page** (since P1-09d), so a page and its helpers are always the
-  same build; since P1-06b the bundle's name follows its content, so a page always gets its own bundle.
+- **`kcArg` keeps a value's type.** `onclick="f('${id}')"` passes a string; `onclick="f(${kcArg(id)})"` passes `id` as
+  it is, so a numeric id arrives as a number. Write `kcArg(String(id))` where the handler compares strings.
+- **`kc-safe.ts`'s four helpers are bundled into each page**, so a page and its helpers are always the same build;
+  the bundle's name follows its content, so a page always gets its own bundle.
 - **A test that runs a slice of a page in `vm`** (the Hall of Fame record tests do) must load `kc-safe.ts` into its
   context first if the slice calls the helpers (`scriptOf('ui/shared/kc-safe.ts')`, `tests/lib/source.ts`).
 - **Show it looks the same.** Converting a page must not change it for ordinary names: run
@@ -187,5 +182,5 @@ Every name, message and record on screen was typed by someone, so it goes into a
   (`allowlistEntries`), so it only shrinks.
 - **A `?:` followed by `+` adds the tail to one branch only.** In `h.innerHTML=!ok?'Why not.':'Who reads it.'+' 12 left.'`
   the tail belongs to the second branch. Converting it to ``kcHtml`${!ok?…:…} 12 left.` `` adds it to both. Keep each branch
-  whole: ``!ok?kcHtml`…`:kcHtml`… 12 left.` ``. `same-dom.ts` finds it when a tour reaches both branches (it did, in the player
-  portal's Dispatches).
+  whole: ``!ok?kcHtml`…`:kcHtml`… 12 left.` ``. `same-dom.ts` finds it when a tour reaches both
+  branches.
