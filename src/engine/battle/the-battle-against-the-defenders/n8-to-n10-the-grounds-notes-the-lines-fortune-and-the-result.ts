@@ -645,7 +645,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // Roll with variance — each side rolls 0 to 70% of the stronger side's POST-multiplier
   // strength. Dice basis unified with the PvP path: both scale the random swing off the FULL
   // effective strength each force brings to the field (all multipliers applied), so luck is
-  // proportional to what the armies are actually worth in this battle. Fortune of battle
+  // proportional to what the armies are actually worth in this battle. Item 9: fortune of battle
   // — one swing, applied as a pair of luck multipliers (see battleFortune).
   const _fort = battleFortune();
   const atkRoll = _fort.atk,

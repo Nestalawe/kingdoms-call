@@ -293,7 +293,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   narrateAll(narrative, [...battleGridLines(defSide, _gD.grid, true), ...battleGridLines(atkSide, _gA.grid, false)]);
   // Dice basis unified with the NPC path: each side rolls 0 to 70% of the stronger side's
   // POST-multiplier strength, so luck scales with what the armies are actually worth in battle.
-  // Fortune of battle — one swing, applied as a pair of luck multipliers (see
+  // Item 9: fortune of battle — one swing, applied as a pair of luck multipliers (see
   // battleFortune).
   const _fortP = battleFortune();
   const atkDice = _fortP.atk,
