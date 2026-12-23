@@ -4,7 +4,7 @@
 `tools/the-seeded-games-their-setup-and-their-figures/`, shared with the league and Claude's tools) plays 60 seeded games in the GM portal and compares them, game by game,
 with the committed baseline in `balance/baseline/`. It answers "did this engine change change anything, and how
 much?". Then it plays them again with every realm's report (below). It isn't part of `npm test` or `npm run check`: it
-takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's report).
+took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page's 60 games, 102 s for every realm's report, about 9 s for each required scenario).
 
 - **The games** (`matrix.ts`): 48 all-bot games (3 to 6 realms, each on its rung of the map ladder ×
   sea 20% or 50% × normal or hostile bots × 3 seeds, races and alignments rotating; up to 30 turns, which almost
