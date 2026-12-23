@@ -149,11 +149,9 @@ Object.entries(PRIMAL_ARMY_DEFS_P).forEach(([t, d]) => {
 // resolution scope. Built from KC_UNIT_CLASS (kingdoms-call-data.ts), like PRIMAL_SEA_TYPES.
 export const PRIMAL_SEA_NAMES = new Set(KC_UNIT_CLASS.primalSea);
 // ════
-// UNIT ABILITIES — single source of truth
+// UNIT ABILITIES are not here: each is one row in src/content/unit-abilities-their-names-numbers-and-words.ts and one
+// entry in the rule registry (src/engine/rules/unit-abilities/; docs/ARCHITECTURE.md, "The rule registry").
 // ════
-// Every humanoid unit has one always-on ability. They hook into four places: armStr (force
-// composition), the pre-battle archery phase, the Flak Screen phase, and the casualty/retreat
-// block. Keep the sets below in sync with UNIT_BASE_STR — there is no separate ability table. ──
 // UNIT QUALITY ── Green is the LOWEST tier; there is no rank below it. A unit forced to drop below
 // Green does not die and does not become mercenaries — it DISBANDS: the men melt back into the
 // population and the unit ceases to exist. Disbanded units are never recorded in battle graves
