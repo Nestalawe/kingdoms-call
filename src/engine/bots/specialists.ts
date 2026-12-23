@@ -162,7 +162,7 @@ function whetherItsRealmHasVisited(input: TheInputAComputerRealmPlansFrom, provI
   return input.view().provinces[provId]?.seen.visited === true;
 }
 
-// Its types (plan P1-10b46): each parameter typed as wide as the body's guards, so each guard stays.
+// Its types: each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
 /** The weights a march reads (the bot's temper): its margins, and what a province's tax and a rival are worth. */
@@ -193,7 +193,7 @@ function theLabelOf(sk: string): string {
   return (labels[sk] ?? '') || sk;
 }
 
-// ── MAGE (2026-09-26, Toby): a specialist who focuses on TWO schools of magic — his strongest, and the next
+// ── MAGE (2026-09-26, a maintainer): a specialist who focuses on TWO schools of magic — his strongest, and the next
 // strongest (a complementary pick when he holds only one: Elemental with White, otherwise White with Elemental).
 // He casts wherever a cast is worth making (botCastPlan already ranks every school's spells by the situation),
 // stands with the general when nothing is, and trains the weaker of his two schools between times.
@@ -264,7 +264,7 @@ function theSkillOfTheRole(role: string): string | undefined {
 /** The roles a hero may hold, in the order the court is filled. */
 type ASpecialistsRole = 'slayer' | 'scout' | 'scholar' | 'spy' | 'thief' | 'mage';
 // SPECIALIST ASSIGNMENT — cached per turn. `excluded` = ids already claimed (companions).
-/** B-17cd (R-043): how many guarded lairs, not yet cleared, realm `pi`'s map shows on land it knows: those it
+/** R-043: how many guarded lairs, not yet cleared, realm `pi`'s map shows on land it knows: those it
  *  discovered and those its exploring revealed, as its view lists them (botKnownFeatures). The court wants a second
  *  slayer once there are enough of them. */
 export function botTheLairsItsMapShows(input: TheInputAComputerRealmPlansFrom): number {
@@ -289,8 +289,8 @@ export function botSpecialistRoles(
   if (held) return held;
   const roles = botRoles(input);
   const p = input.realm();
-  // Sept 2026 (Toby): the court's core is a general, a slayer and a scholar — and the KING may be any of the three.
-  // He is a leader whenever his generalship ranks him one (botRoles); otherwise he takes slayer or scholar here.
+  // Sept 2026 (a maintainer): the court's core is a general, a slayer and a scholar — and the KING may be any of the
+  // three. He is a leader whenever his generalship ranks him one (botRoles); otherwise he takes slayer or scholar here.
   const heroes = input
     .heroes()
     .filter(
@@ -307,7 +307,7 @@ export function botSpecialistRoles(
     met = botHasMetPlayers(input),
     war = botAtWar(input),
     turn = input.turn || 0;
-  // its own land, its land and how far it has explored each, as its view lists them (B-17bp, R-043)
+  // its own land, its land and how far it has explored each, as its view lists them (R-043)
   const unmapped = theProvincesItsViewListsWithGaps(input).filter(
     (x) =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
@@ -331,7 +331,7 @@ export function botSpecialistRoles(
     aTitleTheRealmChasesCountsTheDeedsOfTheRole(titles, theRole) ? theMoreAChasedTitleWants : 0;
   const want = {
     slayer:
-      1 + (lairs >= theCourt.theLairsFromWhichTheCourtWantsASecondSlayer ? 1 : 0) + aChasedTitleWantsMore('slayer'), // Sept 2026 (Toby): EVERY realm trains a guardian-killer from turn 1; a second once enough lairs are known   // Sept 2026 (Toby): guardian-killers, trained for the lairs on the map
+      1 + (lairs >= theCourt.theLairsFromWhichTheCourtWantsASecondSlayer ? 1 : 0) + aChasedTitleWantsMore('slayer'), // Sept 2026 (a maintainer): EVERY realm trains a guardian-killer from turn 1; a second once enough lairs are known   // Sept 2026 (a maintainer): guardian-killers, trained for the lairs on the map
     scout:
       unmapped > 0
         ? Math.min(
@@ -341,7 +341,7 @@ export function botSpecialistRoles(
         : 0,
     scholar:
       (land >= theCourt.theProvincesFromWhichTheCourtWantsASecondScholar ? theCourt.theScholarsALargerCourtWants : 1) +
-      aChasedTitleWantsMore('scholar'), // 2026-09-26 (Toby item 4): a second scholar only in a larger realm — gold and armies come first (12 in the first cut cost a third of the discoveries)
+      aChasedTitleWantsMore('scholar'), // 2026-09-26 (a maintainer's item 4): a second scholar only in a larger realm — gold and armies come first (12 in the first cut cost a third of the discoveries)
     spy:
       (met || turn >= theCourt.theTurnFromWhichTheCourtWantsASpyWithNoRealmMet
         ? war
@@ -353,7 +353,7 @@ export function botSpecialistRoles(
       heroes.some((c) => BOT_SCHOOLS.some((k) => (Number(theSkillsOf(c)[k]) || 0) >= 1)) ||
       turn >= theCourt.theTurnFromWhichTheCourtWantsAMageWithNoHeroKnowingASchool
         ? 1 + (land >= theCourt.theProvincesFromWhichTheCourtWantsASecondMage ? 1 : 0)
-        : 0, // 2026-09-26 (Toby): a mage from the first hero who knows a school
+        : 0, // 2026-09-26 (a maintainer): a mage from the first hero who knows a school
   };
   if (aTitleTheRealmChasesCountsTheDeedsOfTheRole(titles, 'scout')) want.scout += theMoreAChasedTitleWants;
   // keep one hero free to muster / carry troops once there is a realm to feed
@@ -375,11 +375,11 @@ export function botSpecialistRoles(
     'scout',
     'scholar',
     'scout',
-  ]; // 2026-09-26: the mage after the scout   // slayer first (Toby), the scholar straight after (discoveries halved when he came third)
+  ]; // 2026-09-26: the mage after the scout   // slayer first (a maintainer), the scholar straight after (discoveries halved when he came third)
   const apt = (c: Character, role: string) => {
     const s = theSkillsOf(c);
     const k = theSkillOfTheRole(role);
-    if (c.isKing && role !== 'slayer') return -1e9; // Sept 2026 (Toby): a king is the general or the slayer — never scholar, scout, spy or thief
+    if (c.isKing && role !== 'slayer') return -1e9; // Sept 2026 (a maintainer): a king is the general or the slayer — never scholar, scout, spy or thief
     if (role === 'mage')
       return (
         botMageAptitude(c) +
@@ -425,7 +425,7 @@ export function botSpecialistRoles(
     filled[role] = (filled[role] ?? 0) + 1;
     n++;
   }
-  // 2026-09-26 (Toby item 1/3): nobody sits idle. Every free hero the wanted counts did not claim (the one
+  // 2026-09-26 (a maintainer's item 1/3): nobody sits idle. Every free hero the wanted counts did not claim (the one
   // muster reserve excepted) becomes a further scout while ground is unmapped, else a further slayer —
   // both explore and hunt lairs rather than drilling at the capital.
   for (const c of heroes) {
@@ -446,8 +446,8 @@ export function botSpecialistRoles(
     filled[role] = (filled[role] ?? 0) + 1;
     n++;
   }
-  // 2026-09-26 (Toby): every hero also carries a SECONDARY specialist role (c._botRole2) — his next-best aptitude
-  // — used whenever his primary role has no good action this year (botSpecialistOrders / the unarmed leader).
+  // 2026-09-26 (a maintainer): every hero also carries a SECONDARY specialist role (c._botRole2) — his next-best
+  // aptitude — used whenever his primary role has no good action this year (botSpecialistOrders / the unarmed leader).
   const allMine = input.heroes().filter((c): c is Character => c.alive && c.player === pi && !c._isHeir && !c.isKing);
   for (const c of allMine) {
     const prim = (byId[c.id] ?? '') || (c._botRole ?? '') || null;
@@ -497,10 +497,10 @@ export function botTrainOrders(
   const home = botHomeId(input);
   const H = home != null ? theProvincesItsViewLists(input)[home] : null;
   const mv: PhaseOrder[] = [];
-  // 2026-09-26 (Toby): train WITH A MENTOR. The best realm character above the trainee's level in this skill who is
-  // not marching this year and stands within a few hops (own / allied / unowned land) is the rendezvous; the
+  // 2026-09-26 (a maintainer): train WITH A MENTOR. The best realm character above the trainee's level in this skill
+  // who is not marching this year and stands within a few hops (own / allied / unowned land) is the rendezvous; the
   // mentor pass in runBotEconomy then makes his filler phases Practice the same skill, and the engine's mentor
-  // rule makes every such phase an automatic level. Else the capital, as before.
+  // rule makes every such phase an automatic level. Else the capital.
   let dest: number | null = null,
     why2 = '';
   if (P) {
@@ -526,7 +526,7 @@ export function botTrainOrders(
       why2 = ' with ' + best.m.name;
     }
   }
-  if (dest == null && whetherTheProvinceIsItsOwnAsItsViewShows(input, H)) dest = home; // its home still its own from its view (B-17bp)
+  if (dest == null && whetherTheProvinceIsItsOwnAsItsViewShows(input, H)) dest = home; // its home still its own from its view
   if (dest != null && P && c.location !== dest) {
     const D = theProvincesItsViewLists(input)[dest];
     const path =
@@ -544,14 +544,13 @@ export function botTrainOrders(
   return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
 }
 /** The Sage level from which a realm's scholar researches, and below which he trains Sage: the bots' choice, by their
- *  weights (P1-19bb8; the same for every realm since B-09k, when the Neutral scholars, who added to a Research, went). */
+ *  weights (the same for every realm). */
 function theSageLevelFromWhichTheRealmsScholarResearches(input: TheInputAComputerRealmPlansFrom): number {
   return theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', input.realm()?.alignment)
     .theSageLevelFromWhichAnyOtherRealmsScholarResearches;
 }
 /** The Sage a scholar counts when the bots choose his work: his trained level and the levels his realm's alignment adds
- *  to it, asked of the rule's runner (B-09k: a Neutral realm's alignment skill, a Sage 1 counting 2); never his items'
- *  (read as before). */
+ *  to it, asked of the rule's runner (a Neutral realm's alignment skill, a Sage 1 counting 2); never his items'. */
 function theSageAScholarCountsAt(input: TheInputAComputerRealmPlansFrom, c: AHeroOfSkills): number {
   const theTrainedLevel = Number(theSkillsOf(c).sage) || 0;
   return (
@@ -569,8 +568,8 @@ function theSageAScholarCountsAt(input: TheInputAComputerRealmPlansFrom, c: AHer
 }
 /** The Spy or Thief a spy or a thief counts when the bots choose his work: the level the rule counts it at
  *  (theLevelAHerosSkillCountsAt: his trained level and the levels his realm's alignment adds, asked of the rule's
- *  runner, B-09l: Guilds, a Spy 1 counting 2; never past 5, R-261), or his trained level where that is higher (the
- *  masteries read it); never his items' (read as before). */
+ *  runner: Guilds, a Spy 1 counting 2; never past 5, R-261), or his trained level where that is higher (the
+ *  masteries read it); never his items'. */
 function theSkillASpecialistCountsAt(
   input: TheInputAComputerRealmPlansFrom,
   c: AHeroOfSkills,
@@ -598,8 +597,8 @@ export function botScholarOrders(
   const sg = theSageAScholarCountsAt(input, c);
   const working = sg >= theSageLevelFromWhichTheRealmsScholarResearches(input);
   if (!working) {
-    // Sept 2026 (Toby): the scholar studies WITH THE KING (every king starts at Sage 1) — if the king's plan this
-    // year keeps him in one province within a few hops, the scholar goes there; otherwise the capital.
+    // Sept 2026 (a maintainer): the scholar studies WITH THE KING (every king starts at Sage 1) — if the king's plan
+    // this year keeps him in one province within a few hops, the scholar goes there; otherwise the capital.
     const king = input.heroes().find((k) => k.alive && k.isKing && k.player === pi);
     const ko = king && input.door.theOrdersOf(king.id);
     if (
@@ -650,7 +649,7 @@ export function botScholarOrders(
   }
   return out;
 }
-// the same answer as plain true or false, so that a "no" leaves the province's type as it was (B-17bp)
+// the same answer as plain true or false, so that a "no" leaves the province's type as it was
 function whetherItsViewShowsTheProvinceAsItsOwn(
   input: TheInputAComputerRealmPlansFrom,
   X: ProvinceAsSeen | Province,
@@ -668,7 +667,7 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
   const theMap = botMapAsKnown(input, pi);
   for (const X of theProvincesItsViewListsWithGaps(input)) {
     if (!X) continue;
-    // its own land from its view where the turn kept the world (B-17bp), here and in the score below
+    // its own land from its view where the turn kept the world, here and in the score below
     const itsOwn = whetherItsViewShowsTheProvinceAsItsOwn(input, X);
     if (!itsOwn) {
       if (!botKnows(input, X.id)) continue;
@@ -719,7 +718,7 @@ export function botScoutOrders(
     });
   return out;
 }
-// ROAM (2026-09-26, Toby item 5) — a hero sent out to FIND wandering heroes: the nearest known land
+// ROAM (2026-09-26, a maintainer's item 5) — a hero sent out to FIND wandering heroes: the nearest known land
 // province (not an enemy's) that none of the realm's characters has ever stood in, up to a few hops
 // through any land; explore on arrival so the walk maps ground too. Falls back to the scout target.
 export function botRoamOrders(
@@ -731,7 +730,7 @@ export function botRoamOrders(
   const P = theProvincesItsViewLists(input)[c.location];
   if (!P) return null;
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
-  // B-17ca (R-043): the features the realm knows of there, as its view lists them (found, or seen by exploring), not
+  // R-043: the features the realm knows of there, as its view lists them (found, or seen by exploring), not
   // every feature the province holds
   const view = input.view();
   const theFeaturesItKnowsOf = (X: ProvinceAsSeen | Province) => (view.provinces[X.id]?.features ?? []).length;
@@ -779,7 +778,7 @@ export function botCloakPre(
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
-  if (whetherTheProvinceIsItsOwnAsItsViewShows(input, destProv)) return pre; // its own land from its view (B-17bp)
+  if (whetherTheProvinceIsItsOwnAsItsViewShows(input, destProv)) return pre; // its own land from its view
   // R-481: on his king standing with him, where it would hide the king now; else on himself
   const theKing = theKingAComputerMageHidesWithInvisibility(input, c, pre);
   return [
@@ -795,8 +794,8 @@ export function botSpyOrders(
   const pi = input.seat;
   const P = theProvincesItsViewLists(input)[c.location];
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
-  // Sept 2026 (Toby): learn a rival's skills before anyone decides to fight him — a character standing here whose
-  // skills our spies have not reported (generals and kings first) is spied on this phase.
+  // Sept 2026 (a maintainer): learn a rival's skills before anyone decides to fight him — a character standing here
+  // whose skills our spies have not reported (generals and kings first) is spied on this phase.
   {
     const mark = botVisibleCharsIn(input, pi, P)
       .filter(
@@ -952,7 +951,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
   if (!from) return null;
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   let best: AThiefsTarget | null = null;
-  // B-17ca (R-043): a realm's creed as its Diplomacy card shows it; one it never met shows none, so its creed marks
+  // R-043: a realm's creed as its Diplomacy card shows it; one it never met shows none, so its creed marks
   // no hero (war still does)
   const hostile = (j: number | null | undefined) =>
     j != null &&
@@ -960,9 +959,9 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
     (botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
       botAlignFriendlyAsItsCardShows(input, j) === false);
-  // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does
+  // R-043: a rival's things only as its spies' record of him names them, as the report does
   const theThingsItKnowsHeCarries = (e: Character) => theItemsTheBotsKnowARivalsHeroCarries(input, pi, e).length;
-  // the heroes it sees, as its view shows them (B-17cg, R-043)
+  // the heroes it sees, as its view shows them (R-043)
   for (const e of botTheHeroesItSeesAsItsViewShowsThem(input, pi)) {
     if (!(e.player != null && hostile(e.player))) continue;
     const d = e.location === from.id ? 0 : botPathLenAny(input, from, e.location, maxD);
@@ -972,13 +971,13 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
       theThingsItKnowsHeCarries(e) * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
       (whetherAHeroItSeesLeadsCompanies(input, e) ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) - // his host as its report's band shows it (R-043)
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
-      // a rival's capital as its map shows the crown (B-17cb, R-043): seen now, else as last seen
+      // a rival's capital as its map shows the crown (R-043): seen now, else as last seen
       (botTheMapShowsTheCapitalOf(input, e.player, e.location) ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
   for (const X of theProvincesItsViewListsWithGaps(input)) {
     if (!X || X.terrain === 'sea' || !botSees(input, pi, X.id)) continue;
-    // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
+    // in sight: its holder as its map shows it, and its garrison as its view lists the companies (R-043)
     const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(input, X);
     if (!hostile(botTheHolderAsItsMapShows(input, X)) || !garrisoned) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
@@ -1021,7 +1020,7 @@ export function botThiefOrders(
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   // 2026-09-26 (idea 7): GRAND HEIST — a master Thief at war walks (cloaked) into the best enemy capital or Rich
   // province in reach and breaks into its vaults; the attempt is once a turn. A vault weighs its treasury only where
-  // the Vaultkeeper's board tells his realm the treasury (B-17i1).
+  // the Vaultkeeper's board tells his realm the treasury.
   if (
     (Number(theSkillsOf(c).thief) || 0) >= theTheft.theThiefSkillFromWhichAThiefAtWarBreaksIntoAVault &&
     botAtWar(input) &&
@@ -1036,7 +1035,7 @@ export function botThiefOrders(
       if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
       const bo = botBelievedOwner(input, X);
       if (bo == null || bo === pi || botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-      const home = botTheMapShowsTheCapitalOf(input, bo, X.id); // a rival's capital as its map shows the crown (B-17cb)
+      const home = botTheMapShowsTheCapitalOf(input, bo, X.id); // a rival's capital as its map shows the crown
       const b = botBelief(input, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
@@ -1108,11 +1107,11 @@ export function botThiefOrders(
           (lair.d === 0 || path.length === lair.d) &&
           pre.length + path.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
         ) {
-          // 2026-09-29 (Toby, lair study): the robber goes in to STEAL AND RUN. The steal-then-flee plan was set
-          // only for a hero whose PRIMARY role is thief (botSpecialistRoles), but this order also reaches a hero
+          // 2026-09-29 (a maintainer, lair study): the robber goes in to STEAL AND RUN. The steal-then-flee plan was
+          // set only for a hero whose PRIMARY role is thief (botSpecialistRoles), but this order also reaches a hero
           // with a skilled Thief working his secondary role — who then walked into a Moderate guardian with an ordinary
           // melee plan and fought it (40 bot games: every "untrained" Moderate death was one of these). The plan
-          // now travels with the order; the role pass resets `_botTactics` plans next turn as before.
+          // now travels with the order; the role pass resets `_botTactics` plans next turn.
           c.encounterPlan = {
             ...c.encounterPlan,
             tactics: ['ST', 'FL', 'FL', 'FL', 'FL', 'FL'],
@@ -1212,7 +1211,7 @@ function theLairAt(input: TheInputAComputerRealmPlansFrom, X: AProvinceTheBotsNa
   if (f === undefined) throw new TypeError("Cannot read properties of undefined (reading 'monster')");
   return f;
 }
-// ROLE WORK — the orders a role does when it has real work this year, or null (2026-09-26, Toby: primary role,
+// ROLE WORK — the orders a role does when it has real work this year, or null (2026-09-26, a maintainer: primary role,
 // then the SECONDARY role, then the primary's training — nobody trains while another craft has work to do).
 export function botRoleWork(
   input: TheInputAComputerRealmPlansFrom,
@@ -1258,7 +1257,7 @@ export function botRoleWork(
               !!N &&
               theProvinceAsTheRealmSeesItNow(input, pi, N).terrain !== 'sea' &&
               howFarItsRealmHasExplored(input, N.id) < 100 &&
-              // its own land from its view (B-17bp); land no realm holds as its map shows it (B-17cb)
+              // its own land from its view; land no realm holds as its map shows it
               (botTheHolderAsItsMapShows(input, N) === null || whetherTheProvinceIsItsOwnAsItsViewShows(input, N)),
           )
           .sort((a, b) => howFarItsRealmHasExplored(input, a.id) - howFarItsRealmHasExplored(input, b.id))[0];
@@ -1314,7 +1313,7 @@ export function botRoleWork(
           const b = botBelief(input, pi, X);
           const v =
             (Number(b?.tax) || 0) +
-            // a rival's capital as its map shows the crown, seen now or as last seen (B-17cb)
+            // a rival's capital as its map shows the crown, seen now or as last seen
             (botTheMapShowsTheCapitalOf(input, bo, X.id) ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
           if (!best || v > best.v) best = { X, v };
         }
@@ -1388,7 +1387,7 @@ export function botMageOrders(
     const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     let bestW: { readonly h: Character; readonly d: number } | null = null;
     if (heroesNow < botHeroCap(input))
-      // the heroes it sees, as its view shows them (B-17cg, R-043)
+      // the heroes it sees, as its view shows them (R-043)
       for (const h of botTheHeroesItSeesAsItsViewShowsThem(input, pi)) {
         if (!(
           h.player === null &&
@@ -1443,9 +1442,9 @@ export function botMageOrders(
         botRelationRaw(input, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
         continue;
-      // R-043 (B-17k1): he stands where the note placed him unless the realm sees him elsewhere, and lives unless it
+      // R-043: he stands where the note placed him unless the realm sees him elsewhere, and lives unless it
       // has word of his death
-      // B-17cg: seen as its view shows him, named as it knows him (the hexes strike his province, so a general it knows
+      // Seen as its view shows him, named as it knows him (the hexes strike his province, so a general it knows
       // no name for is still hexed, and the order names the province instead)
       if (theRealmHasWordThatTheHeroFell(input, +k)) continue;
       const inSight = botTheHeroAsItsViewShowsHim(input, +k);
@@ -1474,7 +1473,7 @@ export function botMageOrders(
         );
         if (hexes.length) {
           let pre2 = pre;
-          if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, bestG.X)) pre2 = botCloakPre(input, c, pre, bestG.X); // its own land from its view (B-17bp)
+          if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, bestG.X)) pre2 = botCloakPre(input, c, pre, bestG.X); // its own land from its view
           const general = bestG.e;
           const theWords =
             general.name != null
@@ -1508,7 +1507,7 @@ export function botMageOrders(
   }
   // idea 9: a NECROMANCER walks to the nearest known battlefield graves in our own or unowned ground (in reach)
   // and raises them — Skeletal Armies needs him standing on the dead.
-  const theWay = theWayOfAMageToTheDead(input, c, botLedger(input)); // an Undead realm's: a barrow first (B-50m)
+  const theWay = theWayOfAMageToTheDead(input, c, botLedger(input)); // an Undead realm's: a barrow first
   if (theWay && pre.length + theWay.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
     const out = [...pre, ...theWay];
     while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
@@ -1518,8 +1517,8 @@ export function botMageOrders(
     let bestX: { readonly X: ProvinceAsSeen | Province; readonly d: number } | null = null;
     for (const X of theProvincesItsViewListsWithGaps(input)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(input, X.id)) continue;
-      // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
-      // (B-17cb): a holder it never saw is no land it knows to be free
+      // its own land from its view; land no realm holds as its map shows the holder, seen now or as last seen:
+      // a holder it never saw is no land it knows to be free
       if (botTheHolderAsItsMapShows(input, X) !== null && !whetherTheProvinceIsItsOwnAsItsViewShows(input, X)) continue;
       const d = botPathLenAny(input, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
@@ -1552,7 +1551,7 @@ export function botMageOrders(
   // (in reach) and Blesses it and its richest neighbour every year (Bless reaches the adjacent province too).
   if ((Number(sk.white) || 0) >= 1) {
     let bestR: { readonly X: ProvinceAsSeen; readonly d: number; readonly sc: number } | null = null;
-    // its own land, its land and tax, here and beside it, as its view lists them (B-17bp, R-043)
+    // its own land, its land and tax, here and beside it, as its view lists them (R-043)
     const theView = input.view();
     for (const X of theView.provinces) {
       if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || X.terrain === 'sea') continue;
@@ -1717,7 +1716,7 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   const home = botHomeId(input);
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
-  // its own land, its land, tax and levies, as its view lists them (B-17bq, R-043)
+  // its own land, its land, tax and levies, as its view lists them (R-043)
   const owned = input
     .view()
     .provinces.filter((p) => whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && p.terrain !== 'sea');
@@ -1825,7 +1824,7 @@ export function botDefenderOrders(
     for (let i = 0; i < 6; i++) {
       const theNext = botTheNeighbourOnTheMap(input, P, i);
       const N = theNext ? theView.provinces[theNext.id] : undefined;
-      // its own land and its own garrison, as its view lists them (B-17bq, R-043)
+      // its own land and its own garrison, as its view lists them (R-043)
       if (
         !whetherTheProvinceIsItsOwnAsItsViewShows(input, N) ||
         N.terrain === 'sea' ||
@@ -1851,7 +1850,7 @@ export function botDefenderOrders(
     const mo = botMasteryPre(input, c, P, { holding: true, threat: botNearbyThreat(input, c) });
     if (mo) out.push(mo);
   } // review II A7: a Tactical-7 defender lays a Feigned Retreat
-  // its own post from its view (B-17bq)
+  // its own post from its view
   if (
     here.id === P.id &&
     whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
@@ -1912,7 +1911,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
   const H = hid != null ? theProvincesItsViewLists(input)[hid] : null;
   if (!H) return null;
   let best: { readonly force: number; readonly provId: number } | null = null;
-  // only a host it sees, as its view shows it (B-17cg, R-043)
+  // only a host it sees, as its view shows it (R-043)
   for (const e of botTheHeroesItSeesAsItsViewShowsThem(input, pi)) {
     if (!(
       e.player != null &&
@@ -1928,7 +1927,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
-    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows them (B-17bv)
+    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows them
     if (!best || f > best.force) best = { force: f, provId: P.id };
   }
   return best;
@@ -1953,7 +1952,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(input, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
-      // a seen host's companies, their force and count, as the report shows them (B-17bv)
+      // a seen host's companies, their force and count, as the report shows them
       const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
       force += botEffForce(input, e, itsCompanies, pi);
       units += itsCompanies.length;
@@ -1999,8 +1998,8 @@ export function botScanTargets(
     reinforce: { readonly dirIdx: number; readonly need: number } | null = null,
     maxThreat = 0,
     threatDir = -1,
-    theWaitsScore: number | null = null, // the best target it waits for word of (B-50k)
-    theKingIsStronger = false; // word told it of a king beside it whom this host can't beat (B-50k)
+    theWaitsScore: number | null = null, // the best target it waits for word of
+    theKingIsStronger = false; // word told it of a king beside it whom this host can't beat
   const _pins = botPins(input);
   const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
@@ -2015,7 +2014,7 @@ export function botScanTargets(
         e.player !== pi &&
         botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
+        enemyForceInN += botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;
@@ -2066,9 +2065,9 @@ export function botScanTargets(
     targetStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
     let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
     effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units); // 1.5–2× against a general
-    if (theForceThatWasBeatenThereLastTurn(input, N) > 0) effMargin = Math.max(effMargin, 1); // even odds at the least (B-50g)
-    // (its own host smites the holder, where its realm's creed does: B-09d, R-290; and wins the beasts of Creature
-    // country no realm holds over, where its creed does: B-09i, R-353)
+    if (theForceThatWasBeatenThereLastTurn(input, N) > 0) effMargin = Math.max(effMargin, 1); // even odds at the least
+    // (its own host smites the holder, where its realm's creed does: R-290; and wins the beasts of Creature
+    // country no realm holds over, where its creed does: R-353)
     if (
       targetStr > 0 &&
       strIn(terrain) *
@@ -2085,7 +2084,8 @@ export function botScanTargets(
         : 0; // fight where OUR troops stand tallest
     // a winnable enemy HOST is the prize — the bigger the stack we can smash, the better.
     // 2026-09-12: an ally's enemy is the enemy to press — a shared front ends the war sooner.
-    // Sept 2026 (Toby: avoid stronger armies): a province standing beside an enemy host we could not beat is a trap
+    // Sept 2026 (a maintainer: avoid stronger armies): a province standing beside an enemy host we could not beat is a
+    // trap
     let trap = 0;
     if (enemyTarget) {
       for (let j = 0; j < 6; j++) {
@@ -2101,7 +2101,7 @@ export function botScanTargets(
       }
     }
     let score =
-      botTheWealthItKnowsOf(input, N) * T.taxScoreWeight - // as last seen (B-17cb)
+      botTheWealthItKnowsOf(input, N) * T.taxScoreWeight - // as last seen
       targetStr +
       (enemyTarget ? T.rivalBias : 0) +
       ec.value +
@@ -2142,7 +2142,7 @@ export function botScanTargets(
 // CHAINED HOPS — continue a march from a predicted position: attack the next winnable neighbour,
 // else walk toward the frontier. Strength is discounted for each fight fought (losses) and each
 // extra hop that fights demands a stiffer margin; at most three (BOT_MAX_FIGHTS) per turn are chained.
-// The weights of the seat in play, `tuning` (B-17s).
+// The weights of the seat in play, `tuning`.
 export const BOT_MAX_FIGHTS = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround;
 export function botChainHops(
@@ -2180,7 +2180,7 @@ export function botChainHops(
         str *= theMarch.theShareOfAHostsStrengthLeftAfterAFight;
         fought++;
         if (fought >= BOT_MAX_FIGHTS()) str = 0;
-      } // 2026-09-29 (Toby: attack more than one enemy province a year): three fights a year (was two), then only unguarded ground — every hop is used
+      } // 2026-09-29 (a maintainer: attack more than one enemy province a year): three fights a year (was two), then only unguarded ground — every hop is used
       continue;
     }
     const ft = botFrontierTarget(input, cur);
@@ -2277,7 +2277,7 @@ export function botDistantStrike(
               ? (strIn(theLand) / (plainStr * k) - 1) *
                 theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
               : 0;
-          // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+          // its wealth as the realm's picture of it holds it, seen now or as last seen
           const v =
             botTheWealthItKnowsOf(input, X) * T.taxScoreWeight -
             tStr +

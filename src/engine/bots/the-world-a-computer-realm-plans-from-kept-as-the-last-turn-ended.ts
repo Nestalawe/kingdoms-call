@@ -1,12 +1,12 @@
-// ── THE WORLD A COMPUTER REALM PLANS FROM, KEPT AS THE LAST TURN ENDED (B-17bh, BOT-V1) ────
+// ── THE WORLD A COMPUTER REALM PLANS FROM, KEPT AS THE LAST TURN ENDED (BOT-V1) ────
 // R-043: a computer realm plans from the world as the last turn ended, which is the world its last report was built
 // from. By the time the bots plan, the turn's start has acted (a war declared without warning, the spies' sets moved
 // aside, the Clairvoyance cleared, the orders merged), so the turn keeps a copy of the world as it loaded it (through
 // JSON, as it was saved), before it changes anything, and each computer realm's view (playerView) is worked out from
 // that copy, at most once a turn and realm.
 // The copy is held in memory beside the turn's state and never saved. The view is read without the turn's lines: a
-// province or a battle the realm knew of only from a line of its last report counts as unseen (R-043 says so; B-17cc
-// keeps it: a battle is news to a realm only if it fought in it, botHeardBattle).
+// province or a battle the realm knew of only from a line of its last report counts as unseen (R-043 says so;
+// a battle is news to a realm only if it fought in it, botHeardBattle).
 // A world no turn kept aside this turn (a test that calls the bots on a world it staged) has no such view: the realm's
 // input makes one on the spot, from a copy of the world as it stands when first asked (a maintainer's answer of 7
 // December), so the bots read only what the realm sees there too.
@@ -31,7 +31,7 @@ import {
 
 /** The copy kept for one turn's state, and each realm's view of it once read, with the realms its own wars of the turn
  *  laid over it then; and, once the turn's start has kept the declarations, where each realm's own wars of this turn in
- *  force are read from (B-17cd). */
+ *  force are read from. */
 interface TheWorldKeptForATurn {
   readonly turn: number;
   readonly world: GameState;
@@ -185,7 +185,7 @@ export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
   return theViewOfARealm(theCopyOfAWorldTheComputerRealmsPlanFrom(G, pi), pi);
 }
 
-/** Lays each realm's own wars of this turn over the relations of the world its view is worked out from (B-17cd, a
+/** Lays each realm's own wars of this turn over the relations of the world its view is worked out from (a
  *  maintainer's answer of 4 December): a realm knows at once the war it declared without warning, as its player would.
  *  `theOwnWarsOf(realm)` names the realms that realm is at war with by its own declaration this turn, in force at once;
  *  it is asked each time a view is read, since the bots declare after the turn's start keeps the declarations. Only a
@@ -201,7 +201,7 @@ export function layTheRealmsOwnWarsOfTheTurnOverItsView(
 }
 
 /** The realms realm `pi` is at war with by its own declaration this turn, in force at once, among those it has met as
- *  the last turn ended (B-17cd). */
+ *  the last turn ended. */
 function theRealmsOwnWarsOfTheTurnAsItsViewIsRead(kept: TheWorldKeptForATurn, pi: number): readonly number[] {
   if (!kept.theOwnWarsOfTheTurn) return [];
   const met: readonly number[] = kept.world.players[pi]?._encountered ?? [];
@@ -229,7 +229,7 @@ export function theViewAComputerRealmPlansFrom(
   return view;
 }
 
-// ── THE LOREMASTER'S BOARD, AS THE BOTS KEEP IT (B-17av, R-043) ────
+// ── THE LOREMASTER'S BOARD, AS THE BOTS KEEP IT (R-043) ────
 // No report tells a realm another realm's discoveries, but the Loremaster's board (and a Spy's theft): written as the
 // last turn ended, for its holder's realm alone, it lists every discovery each realm his crown has met holds. The bots
 // keep what it listed once a turn, as their diplomacy call begins (theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd,
@@ -269,7 +269,7 @@ export function whatTheLoremastersBoardListedThisTurn(
 /** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
  *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). The duel forecast asks it
- *  for its hunter with the turn's context, where no realm's input is at hand (B-17cg). */
+ *  for its hunter with the turn's context, where no realm's input is at hand. */
 export function aRealmAsTheViewerKnowsItsDiscoveries<
   R extends object & { readonly discoveries?: readonly ({ readonly id: string } | null | undefined)[] | undefined },
 >(
@@ -290,7 +290,7 @@ export function aRealmAsTheViewerKnowsItsDiscoveries<
   return { ...theRealm, discoveries: (theRealm.discoveries ?? []).filter((d) => d != null && listed.has(d.id)) };
 }
 
-// ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
+// ── THE RELATIONS AS THE TURN BEGAN (R-043) ────
 // A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
 // only at the turn's end, from its report. So the bots' diplomacy call, which runs before that war is put in
 // force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, by the
@@ -342,7 +342,7 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
     theCreedsOfTheRealms: (asItsGuardReadsIt(G.players) ?? []).map((p) => p?.alignment),
   };
   theRelationsAsTheTurnBegan.set(theGamesKey, kept);
-  // each realm's own wars of the turn, in force at once, laid over the view it plans from (B-17cd): read from the
+  // each realm's own wars of the turn, in force at once, laid over the view it plans from: read from the
   // turn's declarations each time its view is read, since the computer realms declare theirs after this keep; only
   // its own declarations, never one made on it (R-043)
   layTheRealmsOwnWarsOfTheTurnOverItsView(

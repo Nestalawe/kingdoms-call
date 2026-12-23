@@ -1,4 +1,4 @@
-// A SECOND HOST (B-50i, R-414, a maintainer's answers of 17 December 2026): once a computer realm's king leads six
+// A SECOND HOST (R-414, a maintainer's answers of 17 December 2026): once a computer realm's king leads six
 // companies, its best free commander raises a second host (botRoles names him: theSecondId). Until the two hosts are as
 // large as each other, every new company goes to the smaller: the larger waits (doesHisHostWaitForTheOther). While the
 // capital is threatened the king raises companies as before, and so he does while no hero is free to command, or the

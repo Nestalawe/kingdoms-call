@@ -113,7 +113,7 @@ const theMusters = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyHostsAndMusters;
 const thePractice = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyPractice;
 const theReach = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyReach;
 
-// Its types (plan P1-10b41): each parameter typed as wide as the body's guards, so each guard stays; the ledger's and
+// Its types: each parameter typed as wide as the body's guards, so each guard stays; the ledger's and
 // the roles' shapes are bots/intel.ts', beside the turn's cache that holds them.
 /** A unit as the wages read it: a summoned one is `_temporary` (a mark the schema lacks). */
 type AUnitAsTheWagesReadIt = Army & { readonly _temporary?: boolean | undefined };
@@ -174,14 +174,14 @@ export function botIsBotPlayer(
   return !!(p && ((p._isBot ?? false) || p.isBot));
 }
 // Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
-// passage) as the realm's map shows it (R-043, B-17co): land it has never seen is not passable.
+// passage) as the realm's map shows it (R-043): land it has never seen is not passable.
 export function botPassable(
   input: TheInputAComputerRealmPlansFrom,
   pi: number | null,
   N: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
   if (!N) return false;
-  // B-17cg: a path asked for no realm reads the computer realm's own map
+  // A path asked for no realm reads the computer realm's own map
   const k = botMapAsKnown(input, pi ?? input.seat)[N.id];
   if (k?.terrain == null || k.terrain === 'sea') return false;
   const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(input, pi, N.id, k.owner);
@@ -191,7 +191,7 @@ export function botPassable(
 }
 export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
   const home = input.realm()?.homeProvinceId;
-  // its own land, its wealth and its kind from its view (B-17bo, B-17cg)
+  // its own land, its wealth and its kind from its view
   const view = input.view();
   if (home != null && view.provinces[home]?.id === home && view.sight.owned.has(home)) return home;
   let theRichest: (typeof view.provinces)[number] | null = null;
@@ -215,7 +215,7 @@ function theHopsABotsColumnMayMakeInASeason(
   const companies = [...(asItsGuardReadsIt(c.armies) ?? []), ...(recruits ?? [])].filter(
     (a) => asItsGuardReadsIt(a) && !a._phantom,
   ); // illusions set no pace
-  // the aura of a hero of his own realm beside him: its own heroes (B-17cg); his realm's discoveries: its own record
+  // the aura of a hero of his own realm beside him: its own heroes; his realm's discoveries: its own record
   const heroes = [...input.heroes()];
   const hisRealm = c.player === input.seat ? input.realm() : null;
   // his skills as the turn counts them, his realm's alignment's rules among them (R-260: the realm he serves)
@@ -223,8 +223,8 @@ function theHopsABotsColumnMayMakeInASeason(
   const theBarrows = hisRealm ? theBarrowsARealmHolds(input.view().provinces, c.player) : 0;
   const hisSkill = (theSkill: string) =>
     Number(effSkillOf(c, theSkill, heroes, hisRealm?.alignment, 'any', null, theBarrows)) || 0;
-  // the minor titles as its Titles card lists them, the holders the turn's start works out from the same world
-  // (B-17cg): none before the titles are public
+  // the minor titles as its Titles card lists them, the holders the turn's start works out from the same world:
+  // none before the titles are public
   const theMinorTitles = input.view().titles.minor;
   // the titles he holds, by the holders worked out at the turn's start (a hero of no id holds none)
   const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) =>
@@ -249,7 +249,7 @@ export function botLandReach(input: TheInputAComputerRealmPlansFrom, c: Characte
   return theHopsABotsColumnMayMakeInASeason(input, c, recruits).land;
 }
 /** The hops a bot's hero's column may sail in a season: its slowest ship's pace, as his Naval speeds it (2026-09-28,
- *  Toby: bots never took the sea; a hulls-only column read no land reach and held in harbour). */
+ *  A maintainer: bots never took the sea; a hulls-only column read no land reach and held in harbour). */
 export function botSeaReach(input: TheInputAComputerRealmPlansFrom, c: Character) {
   return theHopsABotsColumnMayMakeInASeason(input, c).sea;
 }
@@ -258,13 +258,13 @@ export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null
   armies = armies ?? [];
   return armies.length > 0 && armies.every((a) => a && BOT_SEA_ALL.has(a.type));
 }
-/** B-17cg (R-043): the land provinces (not sea) the computer realm holds as its view lists them, by id and place. */
+/** R-043: the land provinces (not sea) the computer realm holds as its view lists them, by id and place. */
 function botItsOwnLandAsItsViewListsIt(input: TheInputAComputerRealmPlansFrom): AProvinceTheBotsNameByItsIdAndPlace[] {
   const view = input.view();
   return view.provinces.filter((p) => view.sight.owned.has(p.id) && p.terrain !== 'sea');
 }
 export function botEmpireDiameter(input: TheInputAComputerRealmPlansFrom) {
-  // its own land from its view where the turn kept the world (B-17bo), its kind as its view gives it (B-17cg)
+  // its own land from its view where the turn kept the world, its kind as its view gives it
   const own = botItsOwnLandAsItsViewListsIt(input);
   let d = 0;
   for (const [i, a] of own.entries())
@@ -287,7 +287,7 @@ export function botGeneralship(c: Character) {
   const kin = n ? a.filter((x) => asItsGuardReadsIt(x) && x.race === c.race).length / n : 0;
   const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
   const grudge = n ? a.filter((x) => asItsGuardReadsIt(x) && RIV[x.race] === c.race).length / n : 0;
-  // (The dead fear nothing lifts an Undead host's skeletal companies alike under the king or any hero since B-09g, so a
+  // (The dead fear nothing lifts an Undead host's skeletal companies alike under the king or any hero, so a
   // king gains no worth as a general for leading them.)
   return (
     (Number(s.tactical) || 0) * theGeneralship.whatEachLevelOfTacticalIsWorthInAGeneral +
@@ -304,7 +304,7 @@ export function botGeneralship(c: Character) {
     )
   );
 } // a sticky bonus: handing a host to a marginally better general cost a turn of conquest every time a hero was hired
-/** The hero who commands a realm's second host once its king leads enough companies, or raises it (B-50i, R-414): of
+/** The hero who commands a realm's second host once its king leads enough companies, or raises it (R-414): of
  *  those free to command, the one who leads the most companies, the best general of two who lead as many. The admiral,
  *  the flying general, a defender and a hero whose vow forbids him companies are not free. None before then. */
 function theCommanderOfTheSecondHost(all: readonly Character[]): Character | null {
@@ -329,7 +329,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   if (kept) return kept;
   botUpdateIntel(input); // Sept 2026: refresh the memory of rival generals and heroes first
   const all = input.heroes().filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
-  // Sept 2026 (Toby: bot defence): standing DEFENDERS (c._botRole, set below) sit outside the
+  // Sept 2026 (a maintainer: bot defence): standing DEFENDERS (c._botRole, set below) sit outside the
   // general ranking, so a defender who has raised three units is not pulled off his post as a new
   // field leader.
   const sticky = all.filter((c) => c._botRole === 'defender' && !c.isKing);
@@ -353,17 +353,17 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
     heroCount >= theRoles.theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads && primary?.isKing
       ? theRoles.theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads
       : 1,
-  ); // Sept 2026 (Toby): a HERO general beside a king who leads, once the court has enough heroes
+  ); // Sept 2026 (a maintainer): a HERO general beside a king who leads, once the court has enough heroes
   const leaders = ranked.slice(0, want).map((c) => c.id);
   const theSecond = theCommanderOfTheSecondHost(all);
   if (theSecond && !leaders.includes(theSecond.id)) leaders.push(theSecond.id);
-  // ── ROLE PRIORITY (2026-09-26, Toby item 2/3): General > Slayer > Sage > Explorer > Admiral > Flying
+  // ── ROLE PRIORITY (2026-09-26, a maintainer's item 2/3): General > Slayer > Sage > Explorer > Admiral > Flying
   // General > Defender > Spy > Thief. The first three specialists are filled by botSpecialistRoles from
   // whoever is left; the admiral and the flying general are therefore only wanted once the court has
   // enough non-king heroes (the general's slot may be the king's), and defenders only from the heroes left
   // after those. The one exception: a realm whose land frontier is spent wants its admiral at any size.
-  const _landSpent = !botItsOwnLandAsItsViewListsIt(input).some((p) => botIsEdge(input, p)); // no owned land (its own from its view where the turn kept the world: B-17bo) borders unowned or enemy land
-  // ADMIRAL (Sept 2026, Toby): once there is sea worth taking, the best remaining non-king general (sticky via
+  const _landSpent = !botItsOwnLandAsItsViewListsIt(input).some((p) => botIsEdge(input, p)); // no owned land (its own from its view where the turn kept the world) borders unowned or enemy land
+  // ADMIRAL (Sept 2026, a maintainer): once there is sea worth taking, the best remaining non-king general (sticky via
   // _botRole) is a leader whose front is the water — see botSeaStrike / botFieldRecruitTokens.
   {
     const wantAdm =
@@ -401,9 +401,9 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
       if (!leaders.includes(adm.id)) leaders.push(adm.id);
     }
   }
-  // FLYING GENERAL (2026-09-26, Toby item 8): one per realm, sticky, once a province of ours raises a humanoid
-  // flyer, another crown has been met (or from a set turn) and enough heroes serve. He recruits flyers and the foot
-  // they carry and makes lightning strikes over sea and behind the front — botAirStrike.
+  // FLYING GENERAL (2026-09-26, a maintainer's item 8): one per realm, sticky, once a province of ours raises a
+  // humanoid flyer, another crown has been met (or from a set turn) and enough heroes serve. He recruits flyers and the
+  // foot they carry and makes lightning strikes over sea and behind the front — botAirStrike.
   {
     const wantSky =
       botFlyerPorts(input).length > 0 &&
@@ -509,13 +509,13 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const cache = botTurnCache(input);
   const kept = cache.ledger[pi];
   if (kept) return kept;
-  // its chest from its view (B-17bl)
+  // its chest from its view
   const view = input.view();
   const T = botTuning(input, pi),
     playersGold = view.me.gold;
-  // its income from its own provinces' tax as its view shows them (B-17bl), the gold its woken ritual sites pay it
-  // wherever they lie, as its view knows them (B-09j item 18, R-369: paid with the taxes), and its heroes' Healers' fees
-  // where they stand, as its view shows the province's marks (B-09i item 8: as its report forecasts them)
+  // its income from its own provinces' tax as its view shows them, the gold its woken ritual sites pay it
+  // wherever they lie, as its view knows them (R-369: paid with the taxes), and its heroes' Healers' fees
+  // where they stand, as its view shows the province's marks (as its report forecasts them)
   const theAlignment = input.realm()?.alignment;
   const theHealersFees = view.ownHeroes
     .filter((c) => c.alive && c.player === pi)
@@ -541,7 +541,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
-  // What a gold is worth to this bot version: its weights file's (B-06h), the numbers as they were.
+  // What a gold is worth to this bot version: its weights file's, the numbers as they were.
   const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('gold', input.realm()?.alignment);
   const warFooting = botAtWar(input) || botMaxEnemyStack(input) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
   const effCapFrac = warFooting ? W.theShareOfTheIncomeTheWagesMayTakeOnAWarFooting : T.upkeepCapFrac; // Sept 2026 (review II A1): at war the whole income is wages
@@ -554,7 +554,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
         ),
       )
     : T.goldReserve; // Sept 2026 (R9): at war, a share of the wages stays in the chest so a lost battle does not disband the army
-  // B-50c (a maintainer's answer of 16 December 2026): KEEP THE WAGES UNDER THE TAXES. What the chest holds once the
+  // KEEP THE WAGES UNDER THE TAXES (a maintainer's answer of 16 December 2026). What the chest holds once the
   // year's taxes are in and its wages are paid, the discoveries' tax gold counted; nothing is bought with the last coin
   // of it, so the treasury never ends a year empty by the realm's own choice (botCanAfford, botSpend).
   const theGoldTheWagesLeave =
@@ -586,7 +586,8 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   };
   // The slayers, the hosts in contact and the defenders below read its heroes as they stand: the roles are set this turn
   // (botRoles), after the world was kept.
-  // 2026-09-28 (Toby: slayers must always have the gold to hunt rumours): a set sum a slayer (a few rumours) is set aside BEFORE any muster can spend it; botRumourAffordable / botSpendRumour draw on it first.
+  // 2026-09-28 (a maintainer: slayers must always have the gold to hunt rumours): a set sum a slayer (a few rumours) is
+  // set aside BEFORE any muster can spend it; botRumourAffordable / botSpendRumour draw on it first.
   {
     const nSl = input
       .heroes()
@@ -594,7 +595,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
     L.rumourFund = Math.max(0, Math.min(Math.max(0, budget), nSl * BOT_RUMOUR_FUND_PER_SLAYER()));
     L.budget -= L.rumourFund;
   }
-  // 2026-09-29 (Toby): WAR CHEST — for every host of ours in CONTACT (botInContact) 10g is held back, up to
+  // 2026-09-29 (a maintainer): WAR CHEST — for every host of ours in CONTACT (botInContact) 10g is held back, up to
   // half the free treasury, BEFORE the planner and the economy can spend it; runBotPhaseOne('muster') opens
   // it for those hosts' Spring musters and hands back whatever is left.
   {
@@ -621,30 +622,28 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
     holdersInRecruit: 0,
   }; // Sept 2026 (§99 diagnosis; read by the study through window.__botDiag)
   L.diag = diag;
-  // Sept 2026 (Toby: bot defence): while the realm's DEFENDERS stand under-strength (fewer units each
+  // Sept 2026 (a maintainer: bot defence): while the realm's DEFENDERS stand under-strength (fewer units each
   // than the weights' full strength), a share of the wage ceiling is held back from the field hosts' muster so the posts get
   // troops too — otherwise the leaders, who muster first, spent every coin every year.
   const _defs = botRoles(input)
-    .defenders.map((id) => input.heroes().find((c) => c.id === id)) // its own heroes (B-17cg)
+    .defenders.map((id) => input.heroes().find((c) => c.id === id)) // its own heroes
     .filter((c) => c !== undefined);
   const _defUnits = _defs.reduce((n, c) => n + (asItsGuardReadsIt(c.armies) ?? []).length, 0);
   L.defReserve =
     _defs.length && _defUnits < W.theUnitsEachDefenderLeadsAtFullStrength * _defs.length
       ? Math.floor(L.upkeepCap * W.theShareOfTheWageCeilingHeldBackForTheDefenders)
       : 0;
-  // 2026-09-26 (Toby items 1 / 6 / 8): the same for the NAVY and the AIR — while the admiral has too few
+  // 2026-09-26 (a maintainer's items 1 / 6 / 8): the same for the NAVY and the AIR — while the admiral has too few
   // hulls, or the flying general too few flyers, a share of the ceiling is held back from every
   // other muster (the land general musters first and was spending every coin before the fleet got a hull).
   {
-    // its own living heroes (B-17cg)
+    // its own living heroes
     const adm = input.heroes().find((c) => c._botRole === 'admiral');
     const sky = input.heroes().find((c) => c._botRole === 'skygeneral');
-    // (The admiral's hulls and the flying general's flyers, and whether each stands at a port or an eyrie, were
-    // counted here for the reserves below and read by nothing once the wage caps replaced them: P1-10b41 dropped
-    // the counts, which call nothing that writes.)
+    // (The reserves are 0: the wage caps below take their place.)
     L.navReserve = 0;
-    L.airReserve = 0; // superseded 2026-09-28 by the separate wage caps below
-    // ── NAVY and AIR WAGE CAPS (2026-09-28, Toby): the admiral and the flying general each draw on a wage
+    L.airReserve = 0; // the separate wage caps below take its place
+    // ── NAVY and AIR WAGE CAPS (2026-09-28, a maintainer): the admiral and the flying general each draw on a wage
     // ceiling of their OWN, carved out of the realm's ceiling while they serve — a share for the navy, a share for
     // the air (never less than one unit's wages). Their columns' army wages are billed to their own cap;
     // the land hosts, garrisons and hero wages share what is left. Before this the reserves above only held
@@ -673,7 +672,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   cache.ledger[pi] = L;
   return L;
 }
-// 2026-09-28: see botLedger. Each is the weights of the seat in play, `gold` (B-17s), by name.
+// 2026-09-28: see botLedger. Each is the weights of the seat in play, `gold`, by name.
 export const BOT_NAV_CAP_FRAC = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.gold.theShareOfTheWageCeilingTheAdmiralsFleetMayTake,
   BOT_AIR_CAP_FRAC = (): number =>
@@ -689,7 +688,7 @@ export function botCanAfford(L: ABotRealmsSpending, thePrice: number, theWage: n
     whetherAPurchaseLeavesTheWagesPaid(L, thePrice, theWage)
   );
 }
-/** B-50c: whether a purchase at a price, and the wage it draws this winter, still leaves a coin once the wages are
+/** Whether a purchase at a price, and the wage it draws this winter, still leaves a coin once the wages are
  *  paid. A ledger that doesn't say what the wages leave sets no bound. */
 export function whetherAPurchaseLeavesTheWagesPaid(L: ABotRealmsSpending, thePrice: number, theWage: number) {
   return (
@@ -734,7 +733,7 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
       return false;
     const P = botTheProvinceOnTheMap(input, e.location);
     if (!P) return false;
-    // its own land from its view where the turn kept the world (B-17bo)
+    // its own land from its view where the turn kept the world
     if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) return true;
     for (let i = 0; i < 6; i++) {
       if (whetherTheProvinceIsItsOwnAsItsViewShows(input, botTheNeighbourOnTheMap(input, P, i))) return true;
@@ -746,14 +745,13 @@ export function botGarrisonTarget(
   input: TheInputAComputerRealmPlansFrom,
   prov: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
-  // its own land from its view where the turn kept the world (B-17bo); its land and wealth as its view gives them
+  // its own land from its view where the turn kept the world; its land and wealth as its view gives them
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return 0;
   const now = theProvinceAsTheRealmSeesItNow(input, input.seat, prov);
   if (now.terrain === 'sea') return 0;
-  // B-50a (a maintainer's answer of 16 December 2026): GARRISON WHAT IT HOLDS. Every land province is held, the capital
-  // and holy ground by more, so a rival has to fight for land instead of walking into it (the garrisons were the
-  // capital's alone in peace until then, and the land taken was lost unguarded). Defence proper is the DEFENDER
-  // heroes (botRoles / botDefenderOrders).
+  // GARRISON WHAT IT HOLDS (a maintainer's answer of 16 December 2026). Every land province is held, the capital
+  // and holy ground by more, so a rival has to fight for land instead of walking into it. Defence proper is the
+  // DEFENDER heroes (botRoles / botDefenderOrders).
   const home = prov.id === botHomeId(input);
   if (home)
     return botUnderAttack(input)
@@ -766,7 +764,7 @@ export function botGarrisonTarget(
     : theRecruiting.theUnitsEachOtherLandProvinceGarrisons;
 }
 /** Whether a living company is raised in a province, as the computer realm's view shows it: never on blighted land
- *  (B-09h, R-338), as the Recruit Armies order refuses it. */
+ *  (R-338), as the Recruit Armies order refuses it. */
 function whetherALivingCompanyIsRaisedThereAsItsViewShows(input: TheInputAComputerRealmPlansFrom, id: number) {
   return !input.view().provinces[id]?.blighted;
 }
@@ -779,9 +777,9 @@ export function botGarrisonOrder(
   prov: AProvinceTheBotsNameByItsId,
   L: ABotRealmsLedger,
 ) {
-  // blighted land raises no living company, as the turn refuses it (B-09h, R-338)
+  // blighted land raises no living company, as the turn refuses it (R-338)
   if (!whetherALivingCompanyIsRaisedThereAsItsViewShows(input, prov.id)) return null;
-  // its garrison, levies and name as its view lists them (B-17cg)
+  // its garrison, levies and name as its view lists them
   const tgt = botGarrisonTarget(input, prov),
     have = botTheCompaniesGarrisonedAsItsViewListsThem(input, prov);
   if (have >= tgt) return null;
@@ -809,7 +807,7 @@ export function botGarrisonOrder(
     desc: `Garrison ${String(botTheNameOfAProvinceAsItsViewGivesIt(input, prov.id))} (${String(q)})`,
   };
 }
-/** The cheapest company a land province of the realm raises, put in its garrison and paid for (B-50o): for the wild's land,
+/** The cheapest company a land province of the realm raises, put in its garrison and paid for: for the wild's land,
  *  which raises no garrison of its own. Null when it raises none or the realm can't pay. */
 export function theCheapestCompanyRaisedInto(
   input: TheInputAComputerRealmPlansFrom,
@@ -835,7 +833,7 @@ export function theCheapestCompanyRaisedInto(
 // FIELD RECRUITMENT — one Recruit order packing the strongest affordable, sustainable field units
 // this province offers (more of a type where the tax allows). Navy first when there is a naval reason
 // here.
-// 2026-09-28 (Toby): troops raised for the ADMIRAL or the FLYING GENERAL are paid from their own wage cap
+// 2026-09-28 (a maintainer): troops raised for the ADMIRAL or the FLYING GENERAL are paid from their own wage cap
 // (L.nav / L.air, see botLedger) — the ledger's ceiling is swapped for the pool's while the muster runs.
 export function botRecruitCmdr(input: TheInputAComputerRealmPlansFrom, c: Character) {
   const pi = input.seat;
@@ -864,7 +862,7 @@ export interface AProvinceAsTheMusterReadsIt extends AProvinceTheBotsNameByItsId
   readonly race?: string | null | undefined;
   readonly armyTypes?: readonly string[] | null | undefined;
 }
-/** B-17cg (R-043): province `prov` as the muster reads it, its race and levies as the computer realm's view gives them;
+/** R-043: province `prov` as the muster reads it, its race and levies as the computer realm's view gives them;
  *  null where its view gives no levies. */
 function theProvinceAsTheMusterReadsIt(
   input: TheInputAComputerRealmPlansFrom,
@@ -922,7 +920,7 @@ function theBandsHired(
   }
   return tokens;
 }
-/** B-50e (a maintainer's answer of 16 December 2026): every band waiting at a realm's capital that it can pay, whatever
+/** A maintainer's answer of 16 December 2026: every band waiting at a realm's capital that it can pay, whatever
  *  the levies there are worth: its price from the treasury, with a coin left once the winter's wages are paid, and all
  *  its wages within its taxes (or the ceiling its ledger sets, where that is higher). */
 export function theBandsARealmHiresAtItsCapital(
@@ -939,7 +937,7 @@ export function theBandsARealmHiresAtItsCapital(
       whetherAPurchaseLeavesTheWagesPaid(L, thePrice, theWage),
   );
 }
-/** B-09k item 10: the mercenary bands a bot's hero hires where he stands, each a token of the Recruit order
+/** The mercenary bands a bot's hero hires where he stands, each a token of the Recruit order
  *  (`merc:<id>`). It weighs each land band its view shows in his province as the battle weighs it, at the quality it
  *  joins at (a Neutral realm's tier higher) and with Condottieri's ×1.5 for a band a Neutral realm marks, for the gold
  *  his realm pays for it (its alignment's share, its discoveries' cut), against the best company the province raises
@@ -978,7 +976,7 @@ export function botFieldRecruitTokens(
 ) {
   const cm = botRecruitCmdr(input, c);
   const pool = cm._botRole === 'admiral' ? L.nav : cm._botRole === 'skygeneral' ? L.air : null;
-  // the bands first, where he stands (B-09k item 10): the admiral and the flying general raise for their own columns
+  // the bands first, where he stands: the admiral and the flying general raise for their own columns
   if (!pool)
     return [
       ...theMercenaryBandsABotsHeroHiresWhereHeStands(input, c, prov, L),
@@ -1002,11 +1000,11 @@ export function botFieldRecruitTokensCore(
   provNamed: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   L: ABotRealmsLedger,
 ) {
-  // its own, by its view (B-17bl); its race, levies and wealth as its view gives them (B-17cg)
+  // its own, by its view; its race, levies and wealth as its view gives them
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, provNamed)) return [];
   const prov = theProvinceAsTheMusterReadsIt(input, provNamed);
   if (!prov) return [];
-  // blighted land raises no living company, as the turn refuses it (B-09h, R-338)
+  // blighted land raises no living company, as the turn refuses it (R-338)
   if (!whetherALivingCompanyIsRaisedThereAsItsViewShows(input, prov.id)) return [];
   const theWealthHere = theProvinceAsTheRealmSeesItNow(input, input.seat, prov).tax;
   const done = L.recruitedByProv[prov.id] ?? {};
@@ -1032,8 +1030,8 @@ export function botFieldRecruitTokensCore(
     fleetType &&
     !sky &&
     (adm || botNavalEnemyCoast(input, prov) || (!botIsEdge(input, prov) && botFrontierTarget(input, prov) == null)); // a hull would ground the flying general's column
-  // Sept 2026 (Toby): the ADMIRAL raises hulls at his port until every liftable land unit he leads has a berth
-  // (plus a spare), up to a cap that grows with the realm; other hosts buy one hull for the old reasons.
+  // Sept 2026 (a maintainer): the ADMIRAL raises hulls at his port until every liftable land unit he leads has a berth
+  // (plus a spare), up to a cap that grows with the realm; other hosts buy one hull for their usual reasons.
   // 2026-09-26 (item 1): the cap starts at a few hulls and grows a hull per few land provinces.
   const hullCap = adm
     ? Math.min(
@@ -1094,7 +1092,7 @@ export function botFieldRecruitTokensCore(
     if (landKinds.length) D.noKin = (D.noKin ?? 0) + 1;
     else D.noTypes = (D.noTypes ?? 0) + 1;
   }
-  // 2026-09-26 (Toby item 8): the FLYING GENERAL musters an airborne column — the province's humanoid flyers
+  // 2026-09-26 (a maintainer's item 8): the FLYING GENERAL musters an airborne column — the province's humanoid flyers
   // first (they fly and each carries one foot soldier), then liftable foot up to the number of flyers he
   // will have; nothing that would ground the column (horses, hulls, creatures, monsters).
   if (sky) {
@@ -1173,7 +1171,7 @@ export function botRecruitOrder(tokens: readonly string[], destId: number | null
   };
 }
 /** Whether a realm of this alignment hires its dearest wandering hero for the least any realm's dearest asks: the hire
- *  wage's rule (heroHireWage, by the ladder) asked for a wanderer of each rung, a refusal left out (P1-19bb8). Today
+ *  wage's rule (heroHireWage, by the ladder) asked for a wanderer of each rung, a refusal left out. Today
  *  only a Neutral realm, the ladder's middle, whose wanderers ask 2g to 3g before their skills (the bots' "capped at
  *  3g": KD-464). An alignment the ladder doesn't hold (a realm of none's empty one among them) is not such a realm. */
 function doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(alignment: string | null | undefined): boolean {
@@ -1182,16 +1180,16 @@ function doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(alignment: s
     Math.max(...ALIGNMENTS_P.map((theWanderers) => heroHireWage(theRealms, theWanderers) ?? 0));
   return theDearestWandererOf(alignment) <= Math.min(...ALIGNMENTS_P.map(theDearestWandererOf));
 }
-// B-50c (a maintainer's answer of 16 December 2026): HEROES FOR THE COMPANIES THERE ARE TO LEAD. The first heroes are
+// HEROES FOR THE COMPANIES THERE ARE TO LEAD (a maintainer's answer of 16 December 2026). The first heroes are
 // hired freely, then one more for every few companies its heroes lead (its king's among them, its garrisons not): an
-// idle hero's wage is better spent on a company. Until then each land province and a fat chest wanted more of them.
+// idle hero's wage is better spent on a company.
 export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
   const companies = input
     .view()
     .ownHeroes.filter((c) => c.alive)
     .reduce((n, c) => n + (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !a._phantom).length, 0);
   const pl = input.realm();
-  // a realm whose wanderers ask the narrowest wages wants the widest court (P1-19bb8: the bots' weight)
+  // a realm whose wanderers ask the narrowest wages wants the widest court (the bots' weight)
   const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
     ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', pl?.alignment)
         .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
@@ -1202,8 +1200,8 @@ export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
     theWidestCourtWantsMore
   );
 }
-// 2026-09-28 (Toby, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm has no fighting
-// slayer, a wandering fighter is worth more hops than any other wanderer (seek / broker choices).
+// 2026-09-28 (a maintainer, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm
+// has no fighting slayer, a wandering fighter is worth more hops than any other wanderer (seek / broker choices).
 // BOT_SLAYER_FIGHTERS_ONLY (option 1, strict): true = only a fighter may hold the slayer role at all. Tested
 // 2026-09-28: 2.5× the clears per slayer, but 60% fewer slayers and −14% lairs cleared overall (the trainee
 // slayers grow into hunters and are the group-practice partners), so it ships OFF; the hiring preference stays on.
@@ -1225,7 +1223,7 @@ export function botNeedsSlayer(input: TheInputAComputerRealmPlansFrom) {
     .heroes()
     .some((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer' && botIsFighter(c));
 }
-// B-17bx (R-043): a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
+// R-043: a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
 // stands beside a hero of its own or its spies told it more); one it knows nothing of, not.
 /** A wanderer the realm may hire, as the hire bias reads him: his id, whose he is (none) and where he stands (botKnownSkills
  *  reads his skills as the realm knows them from these). */
@@ -1262,9 +1260,9 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
     .filter((x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
   if (heroes >= botHeroCap(input)) return null;
   const wage = hh.wage;
-  // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep
+  // a hero's wage (1–3g) is paid from the chest and doesn't compete with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
-  // (B-50c: and his first winter's wage with it)
+  // (and his first winter's wage with it)
   if (wage == null || L.budget < wage || !whetherAPurchaseLeavesTheWagesPaid(L, wage, wage)) return null;
   botSpend(L, wage);
   hired.add(hh.id);
@@ -1276,7 +1274,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
 // Defending strength of an ENEMY PLAYER's province (Phase 4): the owner's characters standing there
 // (their armies) plus any standing garrison. An undefended enemy province reads 0 → walked in freely.
 // `viewerPi` is the realm doing the looking. Without sight of the province it gets botGuessDefence: the garrison its
-// order forms list where it has visited the province (B-17cd), else the wealth-band guess.
+// order forms list where it has visited the province, else the wealth-band guess.
 export function botEnemyDefence(
   input: TheInputAComputerRealmPlansFrom,
   prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
@@ -1284,18 +1282,18 @@ export function botEnemyDefence(
   viewerPi: number | null | undefined,
 ) {
   if (!prov) return 0;
-  // the realm looking: the one named, else the realm planning (B-17cg: no bots' caller names none)
+  // the realm looking: the one named, else the realm planning (no bots' caller names none)
   const theViewer = viewerPi ?? input.seat;
   if (!botSees(input, theViewer, prov.id)) return botGuessDefence(input, theViewer, prov) / BOT_DEF_BONUS;
   let s = 0;
-  // a seen host as the viewer's report shows it (B-17bu), on the province's ground as the viewer sees it (R-463: Home
+  // a seen host as the viewer's report shows it, on the province's ground as the viewer sees it (R-463: Home
   // of the Wild)
   const theGround = theProvinceAsTheRealmSeesItNow(input, theViewer, prov).terrain;
   botVisibleCharsIn(input, theViewer, prov).forEach((c) => {
     if (c.alive && c.player === ownerPi)
       s += botEffForce(input, c, theCompaniesOfAHostAsTheRealmSeesThem(input, theViewer, c), theViewer, theGround);
   });
-  // its garrison as the viewer's view lists it (B-17cg)
+  // its garrison as the viewer's view lists it
   botTheGarrisonAsItsViewListsIt(input, prov).forEach((a) => {
     s += unitBaseStrength(a);
   });
@@ -1309,7 +1307,7 @@ export function botIsValuable(
 ) {
   if (!prov) return false;
   const home = input.realm()?.homeProvinceId;
-  // its wealth as the realm knows it (B-17cg)
+  // its wealth as the realm knows it
   return prov.id === home || botTheWealthItKnowsOf(input, prov) >= BOT_TUNING.valuableTax;
 }
 // How under-defended an owned province is RIGHT NOW: (strongest at-war enemy force adjacent to it)
@@ -1320,7 +1318,7 @@ export function botDefenceNeed(
   prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
 ) {
   const pi = input.seat;
-  // its own land from its view where the turn kept the world (B-17bn)
+  // its own land from its view where the turn kept the world
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return 0;
   let threat = 0;
   for (let i = 0; i < 6; i++) {
@@ -1336,12 +1334,12 @@ export function botDefenceNeed(
         e.player !== pi &&
         botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it (B-17bu)
+        s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it
     });
     if (s > threat) threat = s;
   }
   if (threat <= 0) return 0;
-  // its own heroes there and its garrison as its view lists it (B-17cg)
+  // its own heroes there and its garrison as its view lists it
   let def = 0;
   input.heroes().forEach((f) => {
     if (asItsGuardReadsIt(f) && f.alive && f.player === pi && f.location === prov.id) def += botForceStrength(f.armies);
@@ -1372,7 +1370,7 @@ export function botEnemyChars(
       e.player !== pi &&
       botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
-      // his host as the realm's report shows it (B-17bu)
+      // his host as the realm's report shows it
       const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
       force += botEffForce(input, e, itsCompanies, pi);
       value += e.isKing
@@ -1393,7 +1391,7 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
   // the ledger, asked only for a body of another realm or of none, whose wage the realm must find (R-488)
   let theLedger: ABotRealmsLedger | undefined;
   const theRealmsAlignment = theAlignmentARealmReadsAs(p?.alignment);
-  // the fallen it knows of as its report's dead list them (B-17cg, R-043): its own, and any other realm's or none's
+  // the fallen it knows of as its report's dead list them (R-043): its own, and any other realm's or none's
   // (R-485, R-488)
   const theBodies = input
     .view()
@@ -1464,7 +1462,7 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
     effSkillOf(
       pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
       school,
-      [...input.heroes()], // the aura of a hero of his own realm beside him (B-17cg)
+      [...input.heroes()], // the aura of a hero of his own realm beside him
       c.player === input.seat ? input.realm()?.alignment : undefined, // his realm's alignment's rules (R-260)
       'any',
       null,
@@ -1481,7 +1479,7 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
   );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
-/** What the bots count as a march, where the Spring pass's block of orders before a march ends (B-06as: the orders'
+/** What the bots count as a march, where the Spring pass's block of orders before a march ends (the orders'
  *  rows' keys, the bots' own set): a Move, a Pursue, an Encounter, a Forced March and a Lightning Advance. The rule
  *  has a Lightning Advance stay put (a flag on the hero's attacks this turn), so the bots' set differs from it there
  *  (KD-468). */
@@ -1492,7 +1490,7 @@ const whatTheBotsCountAsAMarch: ReadonlySet<string> = new Set([
   THE_HERO_ORDERS.forced_march.key,
   THE_HERO_ORDERS.lightning_advance.key,
 ]);
-// Each number is the weights of the seat in play, `springPass` (B-17s), by name.
+// Each number is the weights of the seat in play, `springPass`, by name.
 export const BOT_P1 = {
   get retreatRatio() {
     return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theStrengthAgainstTheFoeBelowWhichAHostInContactFallsBack;
@@ -1544,7 +1542,7 @@ export function botEnemyHostsIn(
       )
     : [];
 }
-/** B-17cg (R-043): whether a battle stands unresolved in province `provId` and who holds it, as the realm's view shows
+/** R-043: whether a battle stands unresolved in province `provId` and who holds it, as the realm's view shows
  *  them (a province where a hero of its own stands). */
 function botTheProvinceAsTheRealmSeesItHere(input: TheInputAComputerRealmPlansFrom, provId: number) {
   const seen = botTheProvinceAsItsViewListsIt(input, provId);
@@ -1556,7 +1554,7 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
   if (!c || !(asItsGuardReadsIt(c.armies) ?? []).length) return false;
   const P = botTheProvinceOnTheMap(input, c.location);
   if (!P) return false;
-  // the battle and the holder where its own host stands, as its view shows them (B-17cg)
+  // the battle and the holder where its own host stands, as its view shows them
   const here = botTheProvinceAsTheRealmSeesItHere(input, P.id);
   if (here.battleUnresolved || botEnemyHostsIn(input, P).length) return true;
   if (
@@ -1584,7 +1582,7 @@ export function botRecruitableTypes(
   const effOf = (t: string) => {
     const base = (UNIT_BASE_STR[t] ?? 0) || theMusters.theStrengthAUnitOfNoWrittenStrengthIsRankedBy;
     if (!input || !cmdr) return base;
-    // B-17cg (R-043): his realm and the heroes beside him as the computer realm knows them
+    // R-043: his realm and the heroes beside him as the computer realm knows them
     const align = theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, cmdr.player);
     const theRealm = theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(input, cmdr.player);
     const m = druIdPenaltyMult(
@@ -1595,7 +1593,7 @@ export function botRecruitableTypes(
       theHeroesTheDruidCheckReadsForTheComputerRealm(input, cmdr.player),
     );
     // Sept 2026: kinship / grudge for THIS commander (the fury the unit adds to his host: below) — an Orc lord
-    // buying human levies at −20% was paying full price. (The Druidic ×1.25, Wild Ferocity, was retired 2026-10-13.)
+    // buying human levies at −20% was paying full price.
     const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
       input,
       cmdr,
@@ -1607,7 +1605,7 @@ export function botRecruitableTypes(
       cmdr.player,
     );
     // the fury the unit adds to its commander's host, as the battles weigh it once a host (savage fury's row: an
-    // Evil host with any Monster in it, at its factor attacking, B-09f; P1-19bb8): the host's with the unit over its without.
+    // Evil host with any Monster in it, at its factor attacking): the host's with the unit over its without.
     // The bots' default: the host is the companies he leads as he musters, and the factor lifts the unit's own
     // strength, not the whole host's. A host already in fury gains none from another Monster.
     const theHostHeLeads = (asItsGuardReadsIt(cmdr.armies) ?? []).flatMap((a) => (asItsGuardReadsIt(a) ? [a] : []));
@@ -1623,10 +1621,10 @@ export function botRecruitableTypes(
         .reduce((m, s) => m * s.theFactor, 1);
     return (theCompanysStrength * theFervourOf([...theHostHeLeads, { type: t }])) / theFervourOf(theHostHeLeads);
   };
-  // Sept 2026 (Toby): a general raises troops of his own blood and the king's (+20% kinship each) and never
+  // Sept 2026 (a maintainer): a general raises troops of his own blood and the king's (+20% kinship each) and never
   // troops of the grudge race (Elf↔Dwarf, Human↔Orc: −20% under him) while any other muster is possible — a
   // grudge-race province yields nothing to that commander; the feeder pipeline brings him kin instead.
-  // A realm whose creed holds Open ranks (B-09k, R-387) knows no grudge race: its companies fight alike under anyone
+  // A realm whose creed holds Open ranks (R-387) knows no grudge race: its companies fight alike under anyone
   if (
     input &&
     cmdr &&
@@ -1638,7 +1636,7 @@ export function botRecruitableTypes(
     const pr = (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS;
     if (cmdr.race && RIV[pr] === cmdr.race && !isTheRaceTheWildsOrOneOfItsSubRaces(pr)) {
       const pi2 = cmdr.player;
-      // its own land, each province's race and levies as its view gives them (B-17cg)
+      // its own land, each province's race and levies as its view gives them
       const theInput = input;
       const near = (pi2 === theInput.seat ? botItsOwnLandAsItsViewListsIt(theInput) : []).some(
         (x) =>
@@ -1670,22 +1668,22 @@ export function botRecruitableTypes(
   );
   return mobile.length ? mobile : all;
 }
-// The bots' upkeep asks the wage rules where they agree with it (B-06h): a company that draws no wage, and a company's
+// The bots' upkeep asks the wage rules where they agree with it: a company that draws no wage, and a company's
 // wage before its cuts (a skeletal company's flat 1g, else its type's price, or 2g for a type priced at nothing). It
 // leaves out what the turn's wages add (the Druid's half, the war spoils, the upkeep discoveries, the Host-Leader's
-// cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands. Since B-09b it asks the cut its
+// cut: KD-432); its heroes' wages are their pay as it stands. It asks the cut its
 // realm's alignment gives the companies garrisoned in the provinces it holds, no hero leading them (Shield of the
 // Realm's runner, R-472, the half golds carried as the turn carries them); a hero's companies pay in full.
 export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
   let w = 0;
   // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
-  // aside (B-17bl, B-17bn): its books hold those companies whole, as the wage rule reads them
+  // aside: its books hold those companies whole, as the wage rule reads them
   const view = input.view();
   const itsAlignment = input.realm()?.alignment;
   let theHalfGoldsCarried = 0;
   const theWageOf = (a: AUnitAsTheWagesReadIt, onItsOwnGround: boolean, theWoodProvides: boolean) => {
-    // The Wood Provides (B-09i, R-358): a Druidic host's Creatures in forest or jungle draw the Druid's half
+    // The Wood Provides (R-358): a Druidic host's Creatures in forest or jungle draw the Druid's half
     const theWage = theWoodProvides ? theWageABeastPaysUnderADruid(theWageOfACompany(a)) : theWageOfACompany(a);
     if (!onItsOwnGround || a._isSkeletal) return theWage;
     const theCut = theWageOfACompanyOnItsRealmsOwnGround(itsAlignment, { theWage, theHalfGoldsCarried });
@@ -1715,7 +1713,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   }); // hero wages are real wages too
   return w;
 }
-/** B-50c: the wages the realm expects to owe this year: its own sum (botUpkeep), or the bill its last Early Winter
+/** The wages the realm expects to owe this year: its own sum (botUpkeep), or the bill its last Early Winter
  *  charged it where that is less, for the bill has every cut its sum leaves out (KD-432). */
 export function theWagesARealmOwesThisYear(input: TheInputAComputerRealmPlansFrom) {
   const theLastBill = input.view().me._lastWages;
@@ -1727,13 +1725,13 @@ export function theWagesARealmOwesThisYear(input: TheInputAComputerRealmPlansFro
 // down and raise their sustainable army ceiling to build for the fight.
 export function botAtWar(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
-  // a realm's fall as its Diplomacy card shows it (B-17bl, B-17cg); one it never met has no card, so no fall it knows of,
-  // and its pair reads neutral there (B-17bv) unless its own war of the turn on it is in force
+  // a realm's fall as its Diplomacy card shows it; one it never met has no card, so no fall it knows of,
+  // and its pair reads neutral there unless its own war of the turn on it is in force
   const view = input.view();
   return view.realms.some(
     (card, j) =>
       j !== pi &&
-      !(view.me._encountered.includes(j) && card.eliminated) && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
+      !(view.me._encountered.includes(j) && card.eliminated) && // a beaten realm, as its Diplomacy card says (R-043); not its king's life, unseen
       botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }
@@ -1742,7 +1740,7 @@ export function botAtWar(input: TheInputAComputerRealmPlansFrom) {
 export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
   // the biggest host this realm has EYES ON, not the biggest in the world, as its report shows it: where the report
-  // names only a band, the band's reckoning, so the weight is met by band (B-17bv, R-043)
+  // names only a band, the band's reckoning, so the weight is met by band (R-043)
   let mx = 0;
   botTheHeroesItSeesAsItsViewShowsThem(input, pi).forEach((c) => {
     if (
@@ -1760,7 +1758,7 @@ export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
 export function botCoastalFleetType(prov: { readonly armyTypes?: readonly string[] | null | undefined }) {
   return ((asItsGuardReadsIt(prov.armyTypes) ?? []).find((t) => BOT_CARRIER_TYPES.has(t)) ?? '') || null;
 }
-/** B-17cg (R-043): the fleet province `prov` raises, among its levies as the computer realm's view gives them, or
+/** R-043: the fleet province `prov` raises, among its levies as the computer realm's view gives them, or
  *  null. */
 export function botTheFleetAProvinceRaisesAsItsViewShows(
   input: TheInputAComputerRealmPlansFrom,
@@ -1772,7 +1770,7 @@ export function botTheFleetAProvinceRaisesAsItsViewShows(
 // fleet while land remains to conquer).
 export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
-  // the land and sea as the realm's map shows them (B-17cg)
+  // the land and sea as the realm's map shows them
   const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
     const N = botTheNeighbourOnTheMap(input, prov, i);
@@ -1817,7 +1815,7 @@ export function botMagicScore(c: Character) {
   );
 }
 export function botLandCount(input: TheInputAComputerRealmPlansFrom) {
-  // its own land provinces from its view (B-17bl)
+  // its own land provinces from its view
   return input.view().provinces.filter((p) => p.seen.owned && p.terrain !== 'sea').length;
 }
 // DRILL: a commander leading enough land/air units practises Tactical in every spare phase (levels the
@@ -1835,7 +1833,7 @@ export function botDrillOrder(input: TheInputAComputerRealmPlansFrom, c: Charact
     botDruidShortfall(input, c, undefined) > 0
   )
     return { action: 'practice', target: 'druid', extra: '', desc: 'Practice Druid (lead the host cleanly)' };
-  // Sept 2026 (Toby): a general who cannot win a duel trains for one — his best of Melee / Archery / a battle
+  // Sept 2026 (a maintainer): a general who cannot win a duel trains for one — his best of Melee / Archery / a battle
   // school — until it stands high enough; Tactical drill then resumes. He must be able to fight the duel his host invites.
   if (
     (asItsGuardReadsIt(c.armies) ?? []).length &&
@@ -1903,8 +1901,7 @@ export function botHasMetPlayers(input: TheInputAComputerRealmPlansFrom) {
   cache.met = metBefore;
   const known = metBefore[pi];
   if (known != null) return known;
-  // how it stands with each realm, as it knows it (B-17cg; a war declared on it without warning this turn: not yet,
-  // B-17h2)
+  // how it stands with each realm, as it knows it (a war declared on it without warning this turn: not yet)
   let met = input
     .view()
     .realms.some((_, j) => j !== pi && botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.neutral);
@@ -1958,7 +1955,7 @@ export function botPathDirs(
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
   const q: AProvinceTheBotsNameByItsIdAndPlace[] = [from];
-  // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043); no realm: its own map (B-17cg)
+  // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043); no realm: its own map
   const theMap = botMapAsKnown(input, pi ?? input.seat);
   const passable = (N: AProvinceTheBotsNameByItsId) => {
     if (botPassable(input, pi, N)) return true;
@@ -2018,7 +2015,7 @@ export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: AProvinc
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return true;
     if (onTheMap.terrain === 'sea') continue;
-    // its own land as its view lists it, any other holder as its map shows it, as botPassable reads it (B-17co)
+    // its own land as its view lists it, any other holder as its map shows it, as botPassable reads it
     const holder = botTheHolderWithItsOwnLandAsItsViewListsIt(input, pi, N.id, onTheMap.owner);
     if (holder == null || (holder !== pi && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return true;
@@ -2089,16 +2086,16 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
   const I = p._botIntel ?? { generals: {}, heroes: {} };
   p._botIntel = I;
   const turn = input.turn || 0;
-  // R-043 (B-17k1): a note stands until the realm has word of his death (else it lapses with its age)
+  // R-043: a note stands until the realm has word of his death (else it lapses with its age)
   [I.generals, I.heroes].forEach((M) => {
     Object.keys(M).forEach((k) => {
       if (theRealmHasWordThatTheHeroFell(input, Number(k))) delete M[k];
     });
   });
-  // each rival hero it sees, as its view shows him (B-17cg)
+  // each rival hero it sees, as its view shows him
   botTheHeroesItSeesAsItsViewShowsThem(input, pi).forEach((e) => {
     if (e.player == null || e.player === pi) return;
-    // B-17bv (R-043): the note keeps his host as the report showed it, the band's reckoning where it named only a band
+    // R-043: the note keeps his host as the report showed it, the band's reckoning where it named only a band
     const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
     const rec = {
       turn,
@@ -2123,7 +2120,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
       if (turn - rec.turn > theReach.theTurnsANoteOnAnEnemyCharacterIsKept) delete M[k];
     });
   });
-  // R-043 (B-17k3): the notes are the realm's own; an ally's notes on a realm it is at war with are not copied in
+  // R-043: the notes are the realm's own; an ally's notes on a realm it is at war with are not copied in
   return I;
 }
 export function botEnemyIntel(input: TheInputAComputerRealmPlansFrom) {
@@ -2150,28 +2147,28 @@ export function botRumourFor(
   )
     return null;
   return r;
-} // 2026-09-28: stale only if he has WEAKENED since (a level gained no longer voids it)
-// (Its return type is written for a freed caller, Hunting Rumours' note of the odds told; plan P1-10b21.)
-// The weights of the seat in play, `lair` (B-17s).
+} // 2026-09-28: stale only if he has WEAKENED since (a level gained doesn't void it)
+// (Its return type is written for a freed caller, Hunting Rumours' note of the odds told.)
+// The weights of the seat in play, `lair`.
 export const BOT_RUMOUR_FUND_PER_SLAYER = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theGoldSetAsideForEachSlayersRumours;
-// 2026-09-29 tuning knobs (defaults = previous behaviour): BOT_LAIR_GO_BAND_HI is the rumour band that sends a hero
+// 2026-09-29 tuning knobs: BOT_LAIR_GO_BAND_HI is the rumour band that sends a hero
 // into a Moderate-or-higher lair (BOT_LAIR_GO_BAND stays the Weak one); BOT_LAIR_REASK_GAIN > 0 lets a hero re-ask a
 // lair once his rating against a lair (the hunting rumours') has risen that much since he was told (0 = off: he waits
-// out the rumour's turns). Both are the weights of the seat in play, `lair` (B-17r).
+// out the rumour's turns). Both are the weights of the seat in play, `lair`.
 export const BOT_LAIR_GO_BAND_HI = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandThatSendsAHeroIntoAStrongerLair,
   BOT_LAIR_REASK_GAIN = (): ATuningKnob =>
-    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (a maintainer, study C4): re-ask once his rating has risen enough
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
 export function botCoastalPorts(input: TheInputAComputerRealmPlansFrom) {
-  // its own land, from its view (B-17bo), and the fleet each raises as its view gives it (B-17cg)
+  // its own land, from its view, and the fleet each raises as its view gives it
   return theNamedPorts(
     input,
     botItsOwnLandAsItsViewListsIt(input).filter((p) => botTheFleetAProvinceRaisesAsItsViewShows(input, p)),
   );
 }
-// 2026-09-26 (Toby item 1/6): ONE port is enough to want an admiral (was two — most realms never got there).
+// 2026-09-26 (a maintainer's item 1/6): ONE port is enough to want an admiral (was two — most realms never got there).
 export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
   const ports = botCoastalPorts(input);
   if (ports.length < 1) return false;
@@ -2179,8 +2176,8 @@ export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
   return ports.some((p) => {
     for (let i = 0; i < 6; i++) {
       const N = botTheNeighbourOnTheMap(input, p, i);
-      if (!N || theMap[N.id]?.terrain !== 'sea') continue; // the sea as its map shows it (B-17cg)
-      if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, N)) return true; // its own water, from its view (B-17bo)
+      if (!N || theMap[N.id]?.terrain !== 'sea') continue; // the sea as its map shows it
+      if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, N)) return true; // its own water, from its view
     }
     return botNavalEnemyCoast(input, p);
   });
@@ -2189,7 +2186,7 @@ export function botFlyerType(prov: { readonly armyTypes?: readonly string[] | nu
   return ((prov?.armyTypes ?? []).find((t) => BOT_FLYING_TYPES.has(t)) ?? '') || null;
 }
 export function botFlyerPorts(input: TheInputAComputerRealmPlansFrom) {
-  // its own land, from its view (B-17bo), and the flyers each raises as its view gives them (B-17cg)
+  // its own land, from its view, and the flyers each raises as its view gives them
   return theNamedPorts(
     input,
     botItsOwnLandAsItsViewListsIt(input).filter((p) =>
@@ -2197,7 +2194,7 @@ export function botFlyerPorts(input: TheInputAComputerRealmPlansFrom) {
     ),
   );
 }
-/** Each port by its id, place and name as the realm's view gives it (B-17cg), for the orders that name it. */
+/** Each port by its id, place and name as the realm's view gives it, for the orders that name it. */
 function theNamedPorts(input: TheInputAComputerRealmPlansFrom, ports: readonly AProvinceTheBotsNameByItsIdAndPlace[]) {
   return ports.map((p) => ({
     id: p.id,
@@ -2216,11 +2213,11 @@ export function botLiftable(t: string) {
   );
 }
 // A copy of a rival with only what we know of him (for the duel forecast), made from the realm's view and notes, never
-// from his record (B-17cg, R-043): in sight, as its view shows him (botTheHeroAsItsViewShowsHim: his skills as spied,
-// else the assumed profile; the things the spies' record of him names, B-17bw; his host as its report shows it); out of
-// sight, as the realm's note last placed him (B-17k1: alive to the realm, his death unseen, leading no companies in the
+// from his record (R-043): in sight, as its view shows him (botTheHeroAsItsViewShowsHim: his skills as spied,
+// else the assumed profile; the things the spies' record of him names; his host as its report shows it); out of
+// sight, as the realm's note last placed him (alive to the realm, his death unseen, leading no companies in the
 // copy, as the note gives only their count and strength, which no duel reads).
-// B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his fight plan, so the copy is at full health
+// R-043: no report shows a rival hero's hit points, his temper or his fight plan, so the copy is at full health
 // (the bots' assumed figure), of no temper, and fights the automatic plan; nor a curse or a battle mark.
 // R-243: the report shows neither race nor creed for another realm's hero, so the copy carries those of the realm he
 // serves, as far as the computer realm has learned them.
@@ -2241,7 +2238,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: AHeroT
   c.temper = '';
   return c;
 }
-/** B-17cg (R-043): a hero the computer realm doesn't see now, as a hero's record made from its note of him (a general's,
+/** R-043: a hero the computer realm doesn't see now, as a hero's record made from its note of him (a general's,
  *  else a hero's): his name, realm and crown as it gives them and the place it last saw him; with no note, those the
  *  caller names. Alive, leading no companies, of no race, creed or temper, with his skills as its spies told them (else
  *  the assumed profile), the things its spies' record names, and the assumed hit points. */
@@ -2297,7 +2294,7 @@ function aRivalAsTheRealmsNoteGivesHim(
     locationName: botTheNameOfAProvinceAsItsViewGivesIt(input, location) ?? '',
   };
 }
-/** B-17cg (R-043): hero `heroId`, whom the computer realm has a note of but doesn't see now, as its note gives him
+/** R-043: hero `heroId`, whom the computer realm has a note of but doesn't see now, as its note gives him
  *  (aRivalAsTheRealmsNoteGivesHim); undefined without a note that places him on its map. */
 export function botTheRivalAsItsNoteGivesHim(
   input: TheInputAComputerRealmPlansFrom,
@@ -2362,7 +2359,7 @@ export function botIsTeach(o: { readonly action?: string; readonly desc?: string
 // monster-strength gate like the guard gate, so it belongs with Phase 4 combat assessment) and
 // action-phase spells / battle magic (school knowledge, per-turn limits, fizzle, and summon-before-
 // battle timing that ties into Phase 4 — deferred to a dedicated spell pass).
-// ══ BOT HERO ROLES (Sept 2026, Toby: "put heroes to use") ════
+// ══ BOT HERO ROLES (Sept 2026, a maintainer: "put heroes to use") ════
 // Before this every unarmed bot hero fell through seek-wanderer → companion → (at war) hunter/raider →
 // march-to-muster → idle practice, and the idle practice converged on the strongest skill in the room
 // (melee/tactical). A twelve-hero court sat at the capital drilling Melee while nobody explored, spied,
@@ -2376,4 +2373,4 @@ export function botIsTeach(o: { readonly action?: string; readonly desc?: string
 //     by aptitude toward whichever role the realm lacks, sticky via c._botRole. A specialist below the
 //     working level trains its skill at the capital (so the mentor rule fires); at the working level it goes
 //     to work. Fighters (Melee/Archery 3+) additionally travel to any beatable discovered lair in reach.
-// Everything a role reads is gated on what the realm can see (botKnows / botSees / botSeesChar), as before.
+// Everything a role reads is gated on what the realm can see (botKnows / botSees / botSeesChar).

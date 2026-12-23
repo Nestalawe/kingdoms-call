@@ -1,4 +1,4 @@
-// THE PLANS A COMPUTER REALM'S HEROES HAVE WRITTEN, read phase by phase (batch 5, B-50m to B-50r): which phases give way
+// THE PLANS A COMPUTER REALM'S HEROES HAVE WRITTEN, read phase by phase: which phases give way
 // to a job, where a hero stands in each, and which heroes alone have nothing to do. The march (bots/movement.ts), the job
 // of a hero alone and each alignment's own orders ask here, so "to spare" means one thing.
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';

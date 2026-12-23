@@ -1,4 +1,4 @@
-// THE DEAD A COMPUTER UNDEAD REALM RAISES (B-50m, R-417, the maintainer's answers of 17 December 2026). Once the march is
+// THE DEAD A COMPUTER UNDEAD REALM RAISES (R-417, the maintainer's answers of 17 December 2026). Once the march is
 // planned, each of its necromancers, the king too, casts Skeletal Armies in every phase to spare in which he stands at
 // graves his realm knows of on its own land; a barrow his realm holds always counts (it tops its graves up each turn,
 // R-336). One with no companies and nothing to do walks to the dead: to a barrow first, else to a battlefield. Each
@@ -65,7 +65,7 @@ function theDeadHeWalksTo(input: TheInputAComputerRealmPlansFrom, c: Character, 
   return theNearest?.id ?? null;
 }
 
-/** The way of a mage of an Undead realm to the dead, a barrow first (B-50m), while the realm can pay a risen company's
+/** The way of a mage of an Undead realm to the dead, a barrow first, while the realm can pay a risen company's
  *  wage: no step when he stands there, null where none lies within his walk. The march writes his casts once it is planned
  *  (theNecromancersRaiseTheDead). */
 export function theWayOfAMageToTheDead(input: TheInputAComputerRealmPlansFrom, c: Character, L: ABotRealmsLedger) {

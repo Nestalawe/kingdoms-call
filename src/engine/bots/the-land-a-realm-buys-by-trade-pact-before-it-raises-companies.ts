@@ -1,4 +1,4 @@
-// LAND FIRST (B-50d to B-50f, a maintainer's answers of 16 December 2026): what a computer realm whose creed may make a
+// LAND FIRST (a maintainer's answers of 16 December 2026): what a computer realm whose creed may make a
 // Trade Pact does before its hosts plan. Its heroes who lead no companies buy the land no realm holds, the richest the
 // treasury pays for first, as far as each can walk and still buy this turn; only then are companies raised and seas
 // claimed. From a turn of the game on, and not while an enemy host stands in or beside its land: then the hosts' own

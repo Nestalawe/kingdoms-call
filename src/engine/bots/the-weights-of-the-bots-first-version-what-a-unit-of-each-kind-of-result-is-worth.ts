@@ -1,8 +1,7 @@
-// ── The weights of the bots' first version: what a unit of each kind of result is worth to it (B-06h, B-06r) ──
+// ── The weights of the bots' first version: what a unit of each kind of result is worth to it ──
 // One file a bot version. Its shape is the schema's (src/schemas/the-weights-of-a-bot-version-…ts: each kind's names,
 // each with what it weighs), so a name misspelt, missing or more fails to compile. What each kind weighs is written once,
-// in the comment on its schema object; the comment above each kind here names that object. Each number is the one the bots'
-// code wrote before T7, copied exactly; weights tuned by kind come after T7, the old bot played against the new.
+// in the comment on its schema object; the comment above each kind here names that object.
 import type { KC_ALIGNMENTS } from '../../content/kingdoms-call-data.ts';
 import type {
   AKindAnAlignmentsOverlayReaches,
@@ -171,7 +170,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theArcheryTheBotsAssumeOfARivalsHeroByDefault: 2,
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
-    /** B-17i2 (R-043): no report shows a rival hero's hit points, so the bots' copy of him is at full health at this
+    /** R-043: no report shows a rival hero's hit points, so the bots' copy of him is at full health at this
      *  figure, the bots' judgement: above the 15 a fresh hero is made with, so that a bot does not count on an unknown
      *  rival being fresh (the figure a hero's most was taken as when none was written, before R-194 removed it). */
     theHitPointsTheBotsAssumeOfARivalsHero: 20,
@@ -335,7 +334,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   missionsSignatureOrders: {
     theWorthOfEachPointOfHireBiasToABrokersHire: 3,
     theUnitsAHostMustHoldToMakeABloodOffering: 6,
-    theProvincesWithinWhichARivalHostPutsOffAnEmbargo: 2, // B-50l, R-412
+    theProvincesWithinWhichARivalHostPutsOffAnEmbargo: 2, // R-412
   },
   /** What it weighs: the comment on `TheWeightsOfAResearchPickAndTheKitASlayerGetsSchema`. */
   missionsResearchAndKit: {
@@ -428,7 +427,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theRatingAHeroMustHaveOverAFoeToCountAsStrongerWithNoForecast: 1.3,
     theChanceToWinCountedWithNoForecastForOneRatedStronger: 0.7,
     theChanceToWinCountedWithNoForecastForAnyOther: 0.4,
-    theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j, R-413
+    theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // R-413
   },
   /** What it weighs: the comment on `TheWeightsOfEachAlignmentsOwnOrdersSchema`. */
   creedOrders: {
@@ -476,7 +475,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What it weighs: the comment on `TheWeightsOfStrategyRolesSchema`. */
   strategyRoles: {
     theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: 3,
-    theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6, // B-50i, R-414
+    theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6, // R-414
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,
@@ -497,7 +496,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   },
   /** What it weighs: the comment on `TheWeightsOfStrategyRecruitingSchema`. */
   strategyRecruiting: {
-    // the four garrisons: B-50a (a maintainer's answer of 16 December 2026)
+    // the four garrisons (a maintainer's answer of 16 December 2026)
     theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 3,
     theUnitsTheHomeProvinceGarrisonsInPeace: 2,
     theUnitsHolyGroundGarrisons: 2,
@@ -513,9 +512,9 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHullsAnAdmiralsRealmWantsBeforeItsLandGrowsIt: 3,
     theLandProvincesForEachHullAnAdmiralsRealmAddsToItsWant: 3,
     theHullsARealmWithoutAnAdmiralWants: 3,
-    theHeroesACourtWantsBeforeItsCompaniesAddToThem: 4, // this and the next: B-50c (a maintainer's answer of 16 December 2026)
+    theHeroesACourtWantsBeforeItsCompaniesAddToThem: 4, // this and the next (a maintainer's answer of 16 December 2026)
     theCompaniesForEachHeroMoreACourtWants: 3,
-    theGoldARealmKeepsOnceItsWagesArePaid: 1, // B-50c: the treasury never reaches 0
+    theGoldARealmKeepsOnceItsWagesArePaid: 1, // the treasury never reaches 0
     theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter: 2,
     theWorthOfAFightingWandererToARealmWithNoFightingSlayer: 2,
     theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads: 1,
@@ -584,7 +583,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLeastUnitsAHostGivesAwayWhenItSplits: 3,
     theShareOfItsCompaniesAHostLosesInATurnToGoHome: 0.5,
     theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded: 2,
-    theLeastReachFromWhichAGarrisonOrderIsAdded: 1, // B-50a: a host that marches one province a turn garrisons too
+    theLeastReachFromWhichAGarrisonOrderIsAdded: 1, // a host that marches one province a turn garrisons too
     theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn: 4,
     theMostHopsAGeneralSearchesForAProvinceToRaiseAHostIn: 6,
     theWorthLostForEachHopToAProvinceToMusterIn: 2,
@@ -634,8 +633,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   movementLandBought: {
     theTurnFromWhichLandIsBoughtFirst: 2,
     theMostProvincesAHeroWalksToBuyLand: 4,
-    theProvincesWithinWhichARivalHostThreatensLandToBuy: 1, // B-50f
-    theProvincesWithinWhichARivalKingSetsAHostOnGuard: 2, // B-50f
+    theProvincesWithinWhichARivalHostThreatensLandToBuy: 1,
+    theProvincesWithinWhichARivalKingSetsAHostOnGuard: 2,
   },
   /** What it weighs: the comment on `TheWeightsOfWarPowersSchema`. */
   warPowers: {
@@ -653,7 +652,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: 2,
     theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: 3,
     theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: 2,
-    theTurnsOfWagesInTheChestARealmDeclaresWarWith: 1, // this and the next: B-50b (a maintainer's answer of 16 December 2026)
+    theTurnsOfWagesInTheChestARealmDeclaresWarWith: 1, // this and the next (a maintainer's answer of 16 December 2026)
     theTurnsOfMarchWithinWhichAHostReachesARealm: 2,
     theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: 2,
     theMixOfARealmsPlaceInItsFixedLeanTowardsWar: 37,
@@ -788,7 +787,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   },
 } satisfies TheWeightsOfABotVersion;
 
-/** What each alignment changes in the bots' first version's weights (B-17ac, BOT-W3): its shape is the schema's
+/** What each alignment changes in the bots' first version's weights (BOT-W3): its shape is the schema's
  *  (TheOverlayOfAnAlignmentOnABotVersionsWeights), every alignment's entry here, so an alignment's own numbers are
  *  set in data. Every entry is empty: each alignment's weights are the version's own. */
 export const THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS: Readonly<

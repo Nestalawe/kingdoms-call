@@ -1,8 +1,8 @@
-// ── The weights each bot realm's seat plays, read live: the newest when no seat is set (B-17ad1, BOT-L1, A3, A15) ──
+// ── The weights each bot realm's seat plays, read live: the newest when no seat is set (BOT-L1, A3, A15) ──
 // Every weight a bot reads goes through this module. Each pass over the bot realms runs each realm's plan with that
 // realm's seat in play (whileThisRealmsSeatPlays); a read outside any realm's plan, or by a realm with no seat, reads
 // the newest weights. Seats are set only around a turn: resolveTurn's seats, which only the league's set-up hands it
-// (B-17ad2; whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne). A live game sets none, so every realm plays the
+// (whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne). A live game sets none, so every realm plays the
 // newest weights, and nothing here is saved.
 // The slot is an object's property, never a top-level `let` (docs/traps.md, "Dice come from kcRng()": a `let` a module
 // exports is read stale once the module is loaded into the vm). Read a weight here at the moment it is used: a copy
@@ -51,7 +51,7 @@ export function whileTheseSeatsArePlayed<T>(
   return withTheSlotSetTo(seats, false, run);
 }
 
-/** A turn the league seats (B-17ad2): runs `run` with these seats set, and a bot realm that plans with no seat among
+/** A turn the league seats: runs `run` with these seats set, and a bot realm that plans with no seat among
  *  them stops the turn, rather than play the newest weights unseen. With no seats given, nothing is strict: every realm
  *  plays the newest weights, as in a live game. A call into the bots in the middle of a phase plans for no realm: it
  *  reads the newest, and never stops the turn. */
@@ -106,7 +106,7 @@ export function eachBotRealmPlansInItsSeat(realms: ReadonlySet<number>, plan: (p
   });
 }
 
-/** A pass's loop over the computer realms' inputs (B-17cg to B-17cj), by seat in their order: each realm's `plan`,
+/** A pass's loop over the computer realms' inputs, by seat in their order: each realm's `plan`,
  *  handed its input and its seat, one realm at a time, with its seat's weights in play. */
 export function eachComputerRealmPlansFromItsInputInItsSeat<TheInput>(
   theInputs: ReadonlyMap<number, TheInput>,
@@ -213,7 +213,7 @@ function isAnAlignmentsOverlay(handed: unknown): handed is TheOverlayOfAnAlignme
   return whatIsWrongWithAnOverlay(handed) === '';
 }
 
-/** The seats the league hands a turn (B-17ad2), as plain data: a realm's index → its weights file (`weights`) and what
+/** The seats the league hands a turn, as plain data: a realm's index → its weights file (`weights`) and what
  *  each alignment changes in it (`overlays`; none if left out). Each is checked against the newest weights file, whose
  *  shape is the version's schema (TheWeightsOfABotVersionSchema: the file satisfies it): a weights file has every
  *  kind and name, an overlay any of them in a kind the bots read with the alignment

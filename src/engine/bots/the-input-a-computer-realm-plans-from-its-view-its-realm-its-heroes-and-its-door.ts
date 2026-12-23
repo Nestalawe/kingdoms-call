@@ -1,4 +1,4 @@
-// ── THE INPUT A COMPUTER REALM PLANS FROM: ITS VIEW, ITS REALM, ITS HEROES AND ITS DOOR (B-17cf, BOT-V1) ────
+// ── THE INPUT A COMPUTER REALM PLANS FROM: ITS VIEW, ITS REALM, ITS HEROES AND ITS DOOR (BOT-V1) ────
 // R-043: a computer realm may read only what a player in its seat could. This type says what that is:
 // - its view: the world as the last turn ended, as its realm sees it (theViewAComputerRealmPlansFrom); where no turn
 //   kept the world (a test that stages one), the view made on the spot from the world as it stands when first asked
@@ -17,7 +17,7 @@
 // The first four are read when asked, not when the input is made: the passes may replace the turn's orders, so an
 // input made as the plan begins gives what the bots would read at that moment.
 // It holds nothing else: no field gives the saved game, so the passes and the helpers below them read only these
-// (B-17ck; a static test refuses the saved game's type anywhere else in the bots).
+// (a static test refuses the saved game's type anywhere else in the bots).
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { type PlayerView, playerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
@@ -83,7 +83,7 @@ export interface TheInputAComputerRealmPlansFrom {
 }
 
 /** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point, the bots' diplomacy and the turn's
- *  research choice, for a computer realm's pick (R-240), make one (B-17ck makes that a check). */
+ *  research choice, for a computer realm's pick (R-240), make one (a static test checks it). */
 export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): TheInputAComputerRealmPlansFrom {
   const isItsOwnLivingHero = (heroId: number) =>
     (asItsGuardReadsIt(G.characters) ?? []).some(
@@ -103,7 +103,7 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
       (theViewMadeOnTheSpot ??= theViewOfAWorldNoTurnKeptMadeOnTheSpot(G, seat, playerView)),
     realm: () => (asItsGuardReadsIt(G.players) ?? [])[seat] ?? undefined,
     heroes: () =>
-      // (a hero held captive is no hero the bots plan for: Ransom, B-09l item 4)
+      // (a hero held captive is no hero the bots plan for: Ransom)
       (asItsGuardReadsIt(G.characters) ?? []).filter(
         (c) => asItsGuardReadsIt(c) && c.alive && c.player === seat && !isAHeroHeldCaptive(c),
       ),

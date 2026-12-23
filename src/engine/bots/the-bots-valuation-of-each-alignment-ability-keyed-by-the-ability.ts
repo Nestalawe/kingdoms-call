@@ -1,4 +1,4 @@
-// The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
+// The bots' valuation of each alignment ability, keyed by the ability (BOT-V5, the requirements' answer A12):
 // one entry for each row of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
@@ -109,11 +109,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botBattleForce (intel.ts): each skeletal company a commander leads, at its factor, in a host's strength in the " +
       'estimates',
   },
-  // B-09h item 6: the bots' treasury forecasts don't count Grave Goods yet
+  // The bots' treasury forecasts don't count Grave Goods yet
   'grave-goods': NOT_VALUED_YET,
-  // B-09h item 7, R-342, R-343: the new turn raises the king at a barrow by itself; the bots don't guard barrows for it
+  // R-342, R-343: the new turn raises the king at a barrow by itself; the bots don't guard barrows for it
   lichdom: THE_TURN_APPLIES_IT,
-  // B-09h item 8, R-344 to R-348: the hero's death binds the soul by itself; the bots don't yet hunt Divine heroes for it
+  // R-344 to R-348: the hero's death binds the soul by itself; the bots don't yet hunt Divine heroes for it
   'the-soul-is-taken': THE_TURN_APPLIES_IT,
   // batch C item 8, R-489: Resurrect changes the risen hero's creed by itself; the bots read it only for his wage and
   // R-490's bar, and don't yet seek Divine bodies for it
@@ -123,7 +123,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botRaiseTargets (strategy.ts): the creed a body rises in, for the wage he would draw and whether the realm's " +
       'creed bars the raising',
   },
-  // B-09h item 9, R-349: the capture desecrates by itself; the bots don't yet seek holy ground to take for it
+  // R-349: the capture desecrates by itself; the bots don't yet seek holy ground to take for it
   desecrate: THE_TURN_APPLIES_IT,
   // its factor defending (the runner named); its half wages are asked of their own runner,
   // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
@@ -143,32 +143,32 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt:
       "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
   },
-  // B-09d: the turn counts it in every hero's White (effStat: a spell's power, the Bless ward); the bots' casting limit
+  // The turn counts it in every hero's White (effStat: a spell's power, the Bless ward); the bots' casting limit
   // reads it through effSkillOf
   'divine-alignment-skill': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },
-  // B-09g, R-330: the turn counts it in every hero's Necromancy (effStat: Skeletal Armies' count, its cast chance); the
+  // R-330: the turn counts it in every hero's Necromancy (effStat: Skeletal Armies' count, its cast chance); the
   // bots' casting limit reads it through effSkillOf
   'undead-alignment-skill': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },
-  // B-09h, R-341: the turn keeps the skeletons in a barrow or blighted province by itself; the bots don't seek it yet
+  // R-341: the turn keeps the skeletons in a barrow or blighted province by itself; the bots don't seek it yet
   'the-standing-dead': THE_TURN_APPLIES_IT,
-  // B-09h, R-336, R-337: the new turn keeps and fills a barrow's graves; the bots raise them as any graves
+  // R-336, R-337: the new turn keeps and fills a barrow's graves; the bots raise them as any graves
   'the-barrow-dead': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: 'the graves their necromancers raise, as their view shows them',
   },
-  // B-09h, R-335: the turn counts the barrows a realm holds in every hero's Necromancy (effStat, the cast's chance); the
+  // R-335: the turn counts the barrows a realm holds in every hero's Necromancy (effStat, the cast's chance); the
   // bots' strategy pass reads it through effSkillOf, handed the barrows its view shows it holds
   'barrows-strengthen-the-necromancers': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "the strategy pass's skills (strategy.ts), through effSkillOf handed the barrows it holds",
   },
-  // B-09c1: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
+  // The turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
   // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
   // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the
   // field when a companion stands beside him (R-269), which no bot weighs before a duel or a Challenge; and a lair's
@@ -180,7 +180,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt:
       "the battle's own commandScore (best-commander.ts), when a bot's heroes pool their hosts; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
   },
-  // B-09b: each hero's choice set on his plan; the bots' estimates of a battle leave its after-math out
+  // Each hero's choice set on his plan; the bots' estimates of a battle leave its after-math out
   'the-victors-choice': {
     how: 'chosen by a pass of the plan',
     thePass:
@@ -212,17 +212,17 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt:
       'beast command and the battle estimate, through effSkillOf; the recruit price, through its rule',
   },
-  // B-09j, R-385: the turn counts it in every hero's Explorer (effStat: the share an Explore maps, a march's); the bots
+  // R-385: the turn counts it in every hero's Explorer (effStat: the share an Explore maps, a march's); the bots
   // read the level he trained (their scouts' choices)
   'pagan-alignment-skill': THE_TURN_APPLIES_IT,
-  // B-09k item 3: the turn counts it in every hero's Sage (effStat: a Research's chance); the bots' scholars ask it
+  // The turn counts it in every hero's Sage (effStat: a Research's chance); the bots' scholars ask it
   'neutral-alignment-skill': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theLevelsARealmsAlignmentRaisesAHerosSkillBy,
     whereTheBotsWeighIt:
       'theSageAScholarCountsAt (specialists.ts): the Sage from which a scholar researches, is ready and has work',
   },
-  // B-09l item 1 (R-399): the turn counts it in every hero's Spy and Thief (effStat) and doubles their rises; the bots'
+  // R-399: the turn counts it in every hero's Spy and Thief (effStat) and doubles their rises; the bots'
   // spies and thieves ask the levels of it
   guilds: {
     how: "asked of the rule's runner, weighed by its kind",
@@ -230,7 +230,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsWeighIt:
       'theSkillASpecialistCountsAt (specialists.ts): the Spy and Thief from which a spy or a thief is ready and has work',
   },
-  // B-09k item 4: the battles apply it; the bots' estimate asks the kin rule with the owner's creed as it knows it
+  // The battles apply it; the bots' estimate asks the kin rule with the owner's creed as it knows it
   'open-ranks': THE_TURN_APPLIES_IT,
   'beast-friend': THE_TURN_APPLIES_IT,
   'the-wood-provides': {
@@ -243,19 +243,19 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botLedger (strategy.ts): the realm's income counts each of its heroes' fees where he stands, through theHealersFeeAHeroEarns",
   },
   'green-healing': THE_TURN_APPLIES_IT,
-  // B-09j item 2: a computer Pagan hero wakes the ritual site of a province his realm holds when the treasury pays it
+  // A computer Pagan hero wakes the ritual site of a province his realm holds when the treasury pays it
   'the-rite-of-awakening': {
     how: 'chosen by a pass of the plan',
     thePass:
       'itsSitesAreWokenFirst (movement.ts asks it before any host raises a company): each held, unwoken ritual site, by the hero there or the nearest one alone (R-423); theAwakeningABotsHeroGives (missions.ts, through botSignaturePre) gives it',
   },
-  // B-09j item 3: a computer Pagan hero takes over a held site sacred to a realm not its ally when the treasury pays it
+  // A computer Pagan hero takes over a held site sacred to a realm not its ally when the treasury pays it
   'the-rite-of-supplanting': {
     how: 'chosen by a pass of the plan',
     thePass:
       "itsSitesAreWokenFirst (movement.ts asks it before any host raises a company): the realm's held sites another's gods hold, by the hero there or the nearest one alone (R-423); theAwakeningABotsHeroGives (missions.ts, through botSignaturePre) gives it",
   },
-  // B-09j item 9: a computer Pagan hero at a usable site steps to one with a fight he can win beside it, or home when he
+  // A computer Pagan hero at a usable site steps to one with a fight he can win beside it, or home when he
   // and his capital can beat the host that threatens it (R-425)
   'the-rite-of-the-ley': {
     how: 'chosen by a pass of the plan',
@@ -278,18 +278,18 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'botFervourMult (intel.ts): a host or a garrison defending a province of its realm that its view shows holding a ' +
       'ritual site (B-09j, R-374)',
   },
-  // B-09k item 10: a computer hero weighs a band where he stands at the price his realm pays, and the tier it joins at
+  // A computer hero weighs a band where he stands at the price his realm pays, and the tier it joins at
   'the-league-hires-best': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
     whereTheBotsWeighIt:
       'theMercenaryBandsABotsHeroHiresWhereHeStands (strategy.ts, through botFieldRecruitTokens): the gold a band costs his realm, against the best levy of the province; theBandsARealmHiresAtItsCapital (strategy.ts, B-50e): every band at its capital it can pay, whatever its worth',
   },
-  // B-09k item 7: the turn walks the bands to the League's capitals by itself
+  // The turn walks the bands to the League's capitals by itself
   'the-bands-come-to-the-league': THE_TURN_APPLIES_IT,
-  // B-09k item 8: the battles turn the deserters mercenary by themselves
+  // The battles turn the deserters mercenary by themselves
   'deserters-turn-mercenary': THE_TURN_APPLIES_IT,
-  // B-09k item 6: the battles apply it by the company's mark; the estimates weigh a marked company at its factor
+  // The battles apply it by the company's mark; the estimates weigh a marked company at its factor
   condottieri: {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
@@ -359,7 +359,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds, or a realm not his ally holds, buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes), and runBotMovement (movement.ts): a hero who leads no companies, not the king, walks to the richest province no realm holds within four he can reach and buy this turn, and buys again with the orders left, before the hosts raise companies unless an enemy host is near (theLandTheseHeroesBuy, B-50d); none of them buys beside a rival's host that may strike unless a host of his realm can reach it this turn (isItLandItCouldNotCover, B-50f); an ally's land (R-395) either buys only when no province no realm holds can be bought (theStepToAnAllysLandABotsHeroTakes)`,
   },
-  // B-09l item 4: the turn takes the captives by itself (a bot's heroes keep the setting on: R-400)
+  // The turn takes the captives by itself (a bot's heroes keep the setting on: R-400)
   ransom: THE_TURN_APPLIES_IT,
   'perform-rite': {
     how: 'chosen by a pass of the plan',

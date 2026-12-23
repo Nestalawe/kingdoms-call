@@ -1,4 +1,4 @@
-// A BLIGHT COMES AFTER THE COMPANIES (B-50m, R-416, the maintainer's answers of 17 December 2026). Blighted land raises no
+// A BLIGHT COMES AFTER THE COMPANIES (R-416, the maintainer's answers of 17 December 2026). Blighted land raises no
 // living company (R-338), so a computer Undead realm raises the garrison of poor land before a hero blights it, and no
 // hero blights land before the last company any hero of the realm raises there this turn: the turn would refuse them.
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';

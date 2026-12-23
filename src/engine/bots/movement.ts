@@ -219,7 +219,7 @@ const thePreparations = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementPreparations;
 const theColumns = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementReachAndStrength;
 const theUnarmed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementWanderersAndWarRoles;
 
-// Its types (plan P1-10b47): each parameter typed as wide as the body's guards, so each guard stays.
+// Its types: each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
 /** A duel's forecast (`duelSim`): the odds of a kill and of being felled. */
@@ -270,7 +270,7 @@ function theProvinceOfTheThreat(
   return TP;
 }
 
-// ══ RAISE THE FALLEN (2026-09-28, Toby: bots with white mages resurrect their heroes) ════
+// ══ RAISE THE FALLEN (2026-09-28, a maintainer: bots with white mages resurrect their heroes) ════
 // Before any other plan, each body the realm may raise — one of ITS OWN fallen heroes whose death it knows of, any
 // other realm's or a wanderer's whose wage it can afford (R-488: his creed part worked out afresh, doubled if the
 // realm once slew him, R-486; never one its creed bars, R-490), or its most recently fallen MONARCH (the engine lets
@@ -334,7 +334,7 @@ export function botResurrectErrands(
     D.push({ pi, grave: g.id, monarch: !!g._monarch, mage: c.id, hops: best.path.length });
   });
 }
-/** Whether the best target beside the hero's host is a rival king its realm has word of, whom the host can beat (B-50k):
+/** Whether the best target beside the hero's host is a rival king its realm has word of, whom the host can beat:
  *  it isn't kept back to guard the realm's land. */
 function mayItAttackAKingItHasWordOf(
   input: TheInputAComputerRealmPlansFrom,
@@ -357,7 +357,7 @@ function hasHeAFightAhead(
   const theScan = botScanTargets(input, c, P, myStr, T, new Set([P.id]));
   return theScan.best !== null || botDistantStrike(input, c, P, myStr, T, botLandReach(input, c)) !== null;
 }
-/** Whether a host could win land of a realm at war with it beside a province (B-50q). */
+/** Whether a host could win land of a realm at war with it beside a province. */
 function hasHeAFightAtWarFrom(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -379,7 +379,7 @@ function didHeStepAlongTheLeyLastTurnAndFightNoBattle(input: TheInputAComputerRe
     !theBattlesItsHeroesLedIn(realm, lastTurn).some((x) => x.h === c.id)
   );
 }
-/** Whether a host and the garrison of its realm's capital together match a force near it (B-50q). */
+/** Whether a host and the garrison of its realm's capital together match a force near it. */
 function canHeAndItsCapitalMeet(input: TheInputAComputerRealmPlansFrom, c: Character, force: number): boolean {
   const homeId = botHomeId(input);
   const theGarrison = homeId == null ? [] : botTheGarrisonAsItsViewListsIt(input, { id: homeId });
@@ -397,8 +397,8 @@ export function runBotMovement(
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
     const T = botTuning(input, pi); // per-realm overlays (alignment / race)
-    botSetDuelStances(input, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
-    botSetVictorsChoices(input); // B-09b: a Good realm's heroes' Victor's Choice
+    botSetDuelStances(input, hooks.duelSim); // Sept 2026 (a maintainer): duel by judgement, not temper
+    botSetVictorsChoices(input); // a Good realm's heroes' Victor's Choice
     botNoteLand(input); // expansion-pressure bookkeeping (once per turn)
     const L = botLedger(input),
       roles = botRoles(input);
@@ -406,7 +406,7 @@ export function runBotMovement(
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
     const homeThreat = botHomeThreat(input);
-    // WORD OF A KING (B-50k): its brokers' price is set aside, or a lone hero sent to spy, before any attack is planned
+    // WORD OF A KING: its brokers' price is set aside, or a lone hero sent to spy, before any attack is planned
     howItGetsWordOfTheKingsItsHostsCouldReach(
       input,
       all.filter((c) => !roles.leaders.includes(c.id)),
@@ -415,8 +415,8 @@ export function runBotMovement(
       input.door.writeTheOrdersOf(id, theOrders);
       assigned.add(id);
     });
-    const theHosts = chars.filter((c) => !(c.isKing && homeThreat)); // the king's goes home while it is threatened (B-50a)
-    // THE GUARD (B-50f): a realm that buys its land sets one host on Defend by the richest of it near a rival king's host
+    const theHosts = chars.filter((c) => !(c.isKing && homeThreat)); // the king's goes home while it is threatened
+    // THE GUARD: a realm that buys its land sets one host on Defend by the richest of it near a rival king's host
     const theGuard = mayItsHeroesBuyLand(input)
       ? theHostThatGuardsItsLand(
           input,
@@ -426,7 +426,7 @@ export function runBotMovement(
         )
       : null;
     if (theGuard) assigned.add(theGuard.c.id); // his orders below, once the land and the bands are paid for
-    // THE WAY HOME (B-50g): a host that lost half its companies goes home to raise more, before any march is planned; not
+    // THE WAY HOME: a host that lost half its companies goes home to raise more, before any march is planned; not
     // the king's, nor the primary host's, while the capital is threatened
     for (const c of theHosts) {
       if (assigned.has(c.id) || c._botRole === 'admiral' || c._botRole === 'skygeneral') continue;
@@ -448,10 +448,10 @@ export function runBotMovement(
     const leaders = all.filter((c) => roles.leaders.includes(c.id)).sort((a, b) => _rolePri(a) - _rolePri(b));
     const leaderAt = (provId: number) => leaders.find((l) => l.location === provId) ?? null;
     const homeId = botHomeId(input);
-    theWagesOfTheDeadAreKeptBack(input, L); // before a host raises a company (B-50m)
-    thePricesOfTheHolyWarAreKeptBack(input, L); // a Divine realm's (B-50n)
+    theWagesOfTheDeadAreKeptBack(input, L); // before a host raises a company
+    thePricesOfTheHolyWarAreKeptBack(input, L); // a Divine realm's
     itsSitesAreWokenFirst(input, L, roles, assigned).forEach((theOrders, id) => {
-      const c = all.find((x) => x.id === id); // a Pagan realm's ritual sites (B-50q)
+      const c = all.find((x) => x.id === id); // a Pagan realm's ritual sites
       if (c) input.door.writeTheOrdersOf(id, botFillOrders(input, c, theOrders, []));
       assigned.add(id);
     });
@@ -511,8 +511,8 @@ export function runBotMovement(
     const spec = botSpecialistRoles(input, new Set(Object.keys(escortOf).map(Number))); // scholar / scout / spy / thief
     // Feeders and unarmed characters are planned after the leaders so a leader's muster claims the
     // province's recruit slots first.
-    botResurrectErrands(input, all, roles, assigned); // 2026-09-28 (Toby): white mages raise the realm's fallen first
-    // LAND FIRST (B-50d): before a host raises a company, the lone heroes buy land; one who finds a wanderer where he
+    botResurrectErrands(input, all, roles, assigned); // 2026-09-28 (a maintainer): white mages raise the realm's fallen first
+    // LAND FIRST: before a host raises a company, the lone heroes buy land; one who finds a wanderer where he
     // stands hires him before he sets out, with the gold the land leaves
     const theLandIsBoughtBy = (theHeroes: readonly Character[]) => {
       if (!doesLandComeFirstThisTurn(input)) return;
@@ -524,12 +524,12 @@ export function runBotMovement(
         assigned.add(id);
       });
     };
-    // THE BANDS NEXT (B-50e): one hero is kept back for the bands waiting at the capital, and hires them once the land is
+    // THE BANDS NEXT: one hero is kept back for the bands waiting at the capital, and hires them once the land is
     // bought, before any company is raised. A host's leader goes on to plan his march; a lone hero ends his turn there,
     // and where the realm can pay no band he buys land too
     const free = all.filter((c) => !assigned.has(c.id));
     const theHirer = theHeroWhoHiresTheBands(input, free, L);
-    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c && c.id !== roles.theSecondId)); // he raises a host (B-50i)
+    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c && c.id !== roles.theSecondId)); // he raises a host
     const theBandsOrder = theHirer ? theOrderThatHiresTheBands(input, L) : null;
     const theHirerLeadsAHost = theHirer !== null && theUnitsWithGapsOf(theHirer.c).length > 0;
     if (theHirer && !theHirerLeadsAHost) {
@@ -549,7 +549,7 @@ export function runBotMovement(
       if (assigned.has(c.id)) return;
       const P = theProvincesItsViewLists(input)[c.location];
       if (!P) return;
-      // the Wild Hunt's beasts serve one more turn: he who leads them alone marches as a host of his own (B-50q)
+      // the Wild Hunt's beasts serve one more turn: he who leads them alone marches as a host of his own
       const isLeader = roles.leaders.includes(c.id) || leadsAWildHuntAlone(c);
       const armed = theUnitsWithGapsOf(c).length > 0;
       const pre = [];
@@ -569,7 +569,7 @@ export function runBotMovement(
           return;
         }
       }
-      // LAND AFTER THE HOSTS (B-50d): while an enemy host is near, and on the first turn, a lone hero buys land only now,
+      // LAND AFTER THE HOSTS: while an enemy host is near, and on the first turn, a lone hero buys land only now,
       // the hosts' companies raised, and a garrison first where he stands
       if (isAHeroSentToBuyLand(c) && mayItsHeroesBuyLand(input) && !doesLandComeFirstThisTurn(input)) {
         const theGarrison =
@@ -586,17 +586,17 @@ export function runBotMovement(
       }
       // Sept 2026 (review R2): the alignment's signature order, where it applies here and now.
       {
-        const theGarrison = theGarrisonRaisedBeforeABlight(input, P, L); // blighted land raises none (B-50m)
+        const theGarrison = theGarrisonRaisedBeforeABlight(input, P, L); // blighted land raises none
         if (theGarrison) pre.push(theGarrison);
         const sig = botSignaturePre(input, c, P, L);
         if (sig) pre.push(sig);
-        // THE RITE OF THE LEY (B-09j item 9, R-380, R-381): a Pagan hero with no signature order steps along the ley,
+        // THE RITE OF THE LEY (R-380, R-381): a Pagan hero with no signature order steps along the ley,
         // home when a host threatens his capital and the two can beat it, else to a fight he can win where none is ahead
-        // (B-50q, R-425); he marches no further this turn. A host that stepped along it last turn and fought no battle
+        // (R-425); he marches no further this turn. A host that stepped along it last turn and fought no battle
         // found the fight it stepped for not there to win: it stays off the ley this turn (R-462)
         const theLey =
           sig ||
-          !isLeader || // a hero who only brings his companies to a commander fights nothing next turn (B-50q)
+          !isLeader || // a hero who only brings his companies to a commander fights nothing next turn
           didHeStepAlongTheLeyLastTurnAndFightNoBattle(input, c) ||
           (armed && !homeThreat && hasHeAFightAhead(input, c, P, T))
             ? null
@@ -613,7 +613,7 @@ export function runBotMovement(
           assigned.add(c.id);
           return;
         }
-        // THE WILD HUNT OF A HERO WITH NO HOST (B-50q, R-424): when he and the beasts can win land
+        // THE WILD HUNT OF A HERO WITH NO HOST (R-424): when he and the beasts can win land
         const theHunt = sig
           ? null
           : theHuntOfAHeroWithNoHost(input, c, P, T, L, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length);
@@ -622,7 +622,7 @@ export function runBotMovement(
           assigned.add(c.id);
           return;
         }
-        // A STEP TO AN ALLY'S LAND (B-09l, R-395): a Neutral hero who leads no companies and found no unclaimed land to
+        // A STEP TO AN ALLY'S LAND (R-395): a Neutral hero who leads no companies and found no unclaimed land to
         // buy steps into his ally's richest ungarrisoned land beside him the treasury pays for, and buys it there
         const theStep = sig ? null : theStepToAnAllysLandABotsHeroTakes(input, c, P, L);
         if (theStep) {
@@ -658,7 +658,7 @@ export function runBotMovement(
           }
         }
       }
-      // ── DEFENDER: hold a post whose watch covers the most unguarded owned land (Sept 2026, Toby). ──
+      // ── DEFENDER: hold a post whose watch covers the most unguarded owned land (Sept 2026, a maintainer). ──
       if (!isLeader && !c.isKing && roles.defenders.includes(c.id)) {
         const post = botDefenderPost(input, c, defCovered);
         if (post) c._botPost = post.X.id;
@@ -760,9 +760,9 @@ export function runBotMovement(
         }
       }
       // ── MUSTER before marching: anyone leaves the province its garrison (only when the march still keeps enough
-      // hops), before the gold goes on the field (B-50a); then a leader raises field troops where it stands. ──
+      // hops), before the gold goes on the field; then a leader raises field troops where it stands. ──
       let recruitTypes: string[] = [];
-      // its own land from its view where the turn kept the world (B-17bo), here and in the steps below
+      // its own land from its view where the turn kept the world, here and in the steps below
       if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) {
         if (
           THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
@@ -773,7 +773,7 @@ export function runBotMovement(
           const go = botGarrisonOrder(input, P, L);
           if (go) pre.push(go);
         }
-        // ON HOLY GROUND (B-50n): a Divine realm's host with no fight ahead raises its companies there
+        // ON HOLY GROUND: a Divine realm's host with no fight ahead raises its companies there
         const theWay =
           isLeader && armed && !homeThreat && !doesHisHostWaitForTheOther(input, c) && !hasHeAFightAhead(input, c, P, T)
             ? theWayToRecruitOnHolyGround(input, c, P, L, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length)
@@ -787,7 +787,7 @@ export function runBotMovement(
           return;
         }
         if (isLeader) {
-          // the larger of the king's host and the second raises none, but for the other where the two stand together (B-50i)
+          // the larger of the king's host and the second raises none, but for the other where the two stand together
           const itWaits = doesHisHostWaitForTheOther(input, c);
           const theOther = itWaits
             ? leaders.find(
@@ -829,7 +829,7 @@ export function runBotMovement(
       // home to
       // raise a host; a feeder with nothing to do here walks to a free muster province. ──
       if (!armed) {
-        // A SECOND HOST (B-50i): its commander goes to the nearest land that raises companies before any other errand
+        // A SECOND HOST: its commander goes to the nearest land that raises companies before any other errand
         const theWay = theWayToRaiseTheSecondHost(input, c, maxHops);
         if (theWay) {
           input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, theWay));
@@ -851,7 +851,7 @@ export function runBotMovement(
             // his wage as the list of the heroes it sees names it (R-043)
             if (h.wage == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
-            // the gold for him, now and in his first winter (B-50c)
+            // the gold for him, now and in his first winter
             if (L.budget < h.wage || !whetherAPurchaseLeavesTheWagesPaid(L, h.wage, h.wage)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
@@ -876,7 +876,7 @@ export function runBotMovement(
             return;
           }
         }
-        // ── ROAM FOR WANDERERS (2026-09-26, Toby item 5): a court with few heroes sends every hero who is
+        // ── ROAM FOR WANDERERS (2026-09-26, a maintainer's item 5): a court with few heroes sends every hero who is
         // not the general out to find them — no wanderer is in sight, so he walks to the nearest land the
         // realm has never set foot in (wanderers are seen only from where our characters stand) and
         // explores it on arrival. Kings never roam. ──
@@ -893,8 +893,8 @@ export function runBotMovement(
             return;
           }
         }
-        // ── A LEADERLESS HOST (2026-09-26, Toby): a fallen commander's army garrisoned nearby is taken up by the
-        // nearest free hero before anything else he might do this year. ──
+        // ── A LEADERLESS HOST (2026-09-26, a maintainer): a fallen commander's army garrisoned nearby is taken up by
+        // the nearest free hero before anything else he might do this year. ──
         if (!c.isKing && !isLeader && !roles.defenders.includes(c.id)) {
           const oh = botOrphanHostOrders(input, c, pre);
           if (oh) {
@@ -904,7 +904,7 @@ export function runBotMovement(
           }
         }
         // ── An unarmed ADMIRAL walks to the nearest port, an unarmed FLYING GENERAL to the nearest eyrie —
-        // that is where each raises his column (2026-09-26, Toby items 6 / 8). ──
+        // that is where each raises his column (2026-09-26, a maintainer's items 6 / 8). ──
         if (c._botRole === 'admiral' || c._botRole === 'skygeneral') {
           const grounds = c._botRole === 'admiral' ? botCoastalPorts(input) : botFlyerPorts(input);
           const g = botNearestOf(input, c, grounds, true);
@@ -1075,7 +1075,7 @@ export function runBotMovement(
                   if (!N) break;
                   dest = N;
                 }
-                // a rival's holding as its map shows the holder, seen now or as last seen (B-17cb)
+                // a rival's holding as its map shows the holder, seen now or as last seen
                 const destHolder = botTheHolderAsItsMapShows(input, dest);
                 const inEnemy =
                   destHolder != null &&
@@ -1107,7 +1107,7 @@ export function runBotMovement(
               }
             }
             // SPY: the nearest at-war enemy capital within reach — go and rifle its archives. No report tells a realm
-            // another's discoveries, but the Loremaster's board and a Spy's theft (R-043, B-17i1, B-17av): a realm that
+            // another's discoveries, but the Loremaster's board and a Spy's theft (R-043): a realm that
             // holds the Loremaster passes over a capital whose realm the board lists with nothing his realm lacks; for
             // any other, any enemy capital will do.
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
@@ -1117,7 +1117,7 @@ export function runBotMovement(
                 if (j === pi || botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
                 const listed = theDiscoveriesTheLoremastersBoardListedOfARival(input, j);
                 if (listed && ![...listed].some((id) => !mine.has(id))) continue;
-                // the rival's capital as its map shows the crown, seen now or as last seen (B-17cb), still the rival's
+                // the rival's capital as its map shows the crown, seen now or as last seen, still the rival's
                 // as the realm's own map shows its holder (R-043)
                 const hid = botTheCapitalOfAsItsMapShows(input, j);
                 if (hid == null || botMapAsKnown(input, pi)[hid]?.owner !== j) continue;
@@ -1218,7 +1218,8 @@ export function runBotMovement(
             return;
           }
         }
-        // ── SPECIALISTS: scholar / scout / spy / thief (Sept 2026, Toby). Wounded heroes fall through to Rest. ──
+        // ── SPECIALISTS: scholar / scout / spy / thief (Sept 2026, a maintainer) ──
+        // Wounded heroes fall through to Rest.
         if (!isLeader && hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichASpecialistTakesHisOrders) {
           const role = spec.byId[c.id]; // Sept 2026: a non-leading king may be the slayer or the scholar
           if (role) {
@@ -1284,7 +1285,8 @@ export function runBotMovement(
             }
           }
         }
-        // 2026-09-26 (Toby): an unarmed LEADER (or feeder) with no muster to make works his SECONDARY role this year.
+        // 2026-09-26 (a maintainer): an unarmed LEADER (or feeder) with no muster to make works his SECONDARY role this
+        // year.
         if (!c.isKing && c._botRole2 && c._botRole !== 'admiral' && c._botRole !== 'skygeneral') {
           const w2 = botRoleWork(input, c, pre, c._botRole2, L);
           if (w2) {
@@ -1301,7 +1303,7 @@ export function runBotMovement(
       // ── FEEDER with a column: march it to the nearest field army (defenders were handled above). ──
       if (!isLeader && !roles.defenders.includes(c.id)) {
         let bestL: { l: Character; d: number } | null = null;
-        const theSmallerHosts = leaders.filter((l) => !doesHisHostWaitForTheOther(input, l)); // B-50i
+        const theSmallerHosts = leaders.filter((l) => !doesHisHostWaitForTheOther(input, l));
         for (const l of theSmallerHosts) {
           const d = botPathLen(input, pi, P, l.location, false);
           if (d != null && (!bestL || d < bestL.d)) bestL = { l, d };
@@ -1347,8 +1349,8 @@ export function runBotMovement(
         } // hold, drill, watch
       }
       // HOME THREAT: the king's host and the PRIMARY host answer a human host massing within 2 hops of the capital —
-      // march on it if they can win, otherwise fall back to stand on the capital. The king for any such host
-      // (B-50a), another primary host only when the capital would actually fall as it stands.
+      // march on it if they can win, otherwise fall back to stand on the capital. The king for any such host,
+      // another primary host only when the capital would actually fall as it stands.
       if (
         (c.isKing || c.id === roles.primaryId) &&
         homeThreat &&
@@ -1408,7 +1410,7 @@ export function runBotMovement(
         input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, [botMoveOrder(reinforce.dirIdx, 'Reinforce')]));
         return;
       }
-      // WORD OF A KING (B-50k): the host that would attack a king it has no word of Defends where it stands until it has;
+      // WORD OF A KING: the host that would attack a king it has no word of Defends where it stands until it has;
       // told he is stronger, it Defends here on its own land, else on the nearest of it
       if (itWaitsForWordOfAKing || theKingIsStronger) {
         const theOwnLand =
@@ -1432,8 +1434,8 @@ export function runBotMovement(
         input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, []));
         return;
       }
-      // ── ADMIRAL without hulls (2026-09-26, Toby item 6): a fleet is raised at a port, so an admiral leading a
-      // land column elsewhere marches to the nearest port first (his muster order there buys the hulls). ──
+      // ── ADMIRAL without hulls (2026-09-26, a maintainer's item 6): a fleet is raised at a port, so an admiral
+      // leading a land column elsewhere marches to the nearest port first (his muster order there buys the hulls). ──
       if (c._botRole === 'admiral' && !theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
         const g = botNearestOf(input, c, botCoastalPorts(input), false);
         if (g && g.d > 0) {
@@ -1472,8 +1474,8 @@ export function runBotMovement(
         input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, []));
         return;
       }
-      // ── FLYING GENERAL (2026-09-26, Toby item 8): airborne, he strikes over sea and behind the front; grounded
-      // (too few flyers for the foot he leads), he goes to the nearest eyrie and musters flyers there. ──
+      // ── FLYING GENERAL (2026-09-26, a maintainer's item 8): airborne, he strikes over sea and behind the front;
+      // grounded (too few flyers for the foot he leads), he goes to the nearest eyrie and musters flyers there. ──
       if (c._botRole === 'skygeneral') {
         if (getFlyCapability(c.armies)) {
           const as = botAirStrike(
@@ -1521,7 +1523,7 @@ export function runBotMovement(
             }
           }
           if (g?.d === 0) {
-            // 2026-09-28 (Toby: bots never take the sea by air): he usually arrives leading a whole land column
+            // 2026-09-28 (a maintainer: bots never take the sea by air): he usually arrives leading a whole land column
             // and waited years for a flyer per foot soldier. Now the foot his flyers (held + raised this year)
             // cannot carry, and anything that can never fly, is left in the eyrie's garrison — next year the
             // column is airborne.
@@ -1547,7 +1549,7 @@ export function runBotMovement(
           }
         } // at the eyrie: muster flyers (pre) and hold
       }
-      // ── ADMIRAL WITH A FLEET (2026-09-28, Toby: bots never take the sea): the water is his front. He sails
+      // ── ADMIRAL WITH A FLEET (2026-09-28, a maintainer: bots never take the sea): the water is his front. He sails
       // for the best winnable sea / landing FIRST; with nothing to sail for he keeps the fleet in harbour.
       // Before this he fell through to the land general's target, left his hulls in the garrison to march
       // (shedFleet), then walked back to a port to buy new ones — a loop in which the fleet never sailed. ──
@@ -1634,8 +1636,8 @@ export function runBotMovement(
         input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, moves));
         return;
       }
-      // ── JOIN FORCES (2026-09-26, Toby item 7): a general with nothing to attack, standing with the ADMIRAL,
-      // puts his foot soldiers aboard — every liftable unit the hulls have room for — so the fleet carries
+      // ── JOIN FORCES (2026-09-26, a maintainer's item 7): a general with nothing to attack, standing with the
+      // ADMIRAL, puts his foot soldiers aboard — every liftable unit the hulls have room for — so the fleet carries
       // them over the water. He keeps whatever cannot sail and raises a fresh column. ──
       if (isLeader && c._botRole !== 'admiral' && c._botRole !== 'skygeneral') {
         const adm = all.find(
@@ -1696,7 +1698,8 @@ export function runBotMovement(
         input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, ds.moves));
         return;
       }
-      // Sept 2026 (Toby: hire as much as possible): a host with nothing to attack walks to a seen wanderer and hires him.
+      // Sept 2026 (a maintainer: hire as much as possible): a host with nothing to attack walks to a seen wanderer and
+      // hires him.
       {
         const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
         let bestH: { h: AWandererItSees; d: number; de: number } | null = null;
@@ -1735,7 +1738,8 @@ export function runBotMovement(
           }
         }
       }
-      // Sept 2026 (Toby: naval): a sea-capable host with no land target sails — claim the sea, land on an enemy coast.
+      // Sept 2026 (a maintainer: naval): a sea-capable host with no land target sails — claim the sea, land on an enemy
+      // coast.
       {
         const ss =
           c._botRole === 'admiral' || botSeaCap(c.armies, c) !== 'land'
@@ -1752,7 +1756,7 @@ export function runBotMovement(
         }
       }
       // A hero of a Divine realm with holy ground still to claim walks to the richest consecratable province (review
-      // §2; any hero whose White counts enough since B-09d: the province beside the capital or beside holy ground),
+      // §2; any hero whose White counts enough: the province beside the capital or beside holy ground),
       // one consecration a hero a turn, none another hero is set to consecrate, at its price from the ledger.
       if (
         maxHops >= 1 &&
@@ -1813,8 +1817,8 @@ export function runBotMovement(
           return;
         }
       }
-      // ── RAISE ARMIES WHERE THEY CAN BE RAISED (2026-09-26, Toby items 1/7): a leader with nothing to attack and
-      // no frontier does not stand and drill — he marches to the best owned province that recruits field
+      // ── RAISE ARMIES WHERE THEY CAN BE RAISED (2026-09-26, a maintainer's items 1/7): a leader with nothing to
+      // attack and no frontier does not stand and drill — he marches to the best owned province that recruits field
       // troops (a coastal port first when the realm has an admiral to carry him) and musters there. ──
       if (
         isLeader &&
@@ -1863,7 +1867,7 @@ export function runBotMovement(
       // At the edge with nothing winnable: hold, watch and drill (muster orders still apply).
       input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, []));
     });
-    // the Broker's word of a king, where his king's turn was planned before his signature orders were asked (B-50k)
+    // the Broker's word of a king, where his king's turn was planned before his signature orders were asked
     const theKing = all.find((c) => c.isKing);
     const theWord = theKing && theWordOfAKingABotsKingBuys(input, theKing, (L.sig ??= {}));
     if (theWord) {
@@ -1871,11 +1875,11 @@ export function runBotMovement(
       if (!botPutSpring(orders, theWord)) orders.splice(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1, 1, theWord);
       input.door.writeTheOrdersOf(theKing.id, orders);
     }
-    theHolyWarOnceTheMarchIsPlanned(input, L); // B-50n: a Divine realm's crusade and its conquests' consecrations
-    theRitesOnceTheMarchIsPlanned(input, L); // B-50q: a Pagan realm's rites paid for, and its king's mist
+    theHolyWarOnceTheMarchIsPlanned(input, L); // a Divine realm's crusade and its conquests' consecrations
+    theRitesOnceTheMarchIsPlanned(input, L); // a Pagan realm's rites paid for, and its king's mist
     theNightAttackOnceTheMarchIsPlanned(input); // R-464: an Evil king's first step into land he attacks, by night
-    itsLoneHeroesGarrisonItsEmptyLand(input, L); // B-50o: a Good realm's
-    theNecromancersRaiseTheDead(input, L); // B-50m: an Undead realm's, in the phases their plans have to spare
-    botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
+    itsLoneHeroesGarrisonItsEmptyLand(input, L); // a Good realm's
+    theNecromancersRaiseTheDead(input, L); // an Undead realm's, in the phases their plans have to spare
+    botRunSlayerSchool(input, roles); // 2026-09-28 (a maintainer): mentors for the slayer, in their spare phases
   });
 }

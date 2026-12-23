@@ -59,8 +59,8 @@ import type { Army, BotIntelHero, Character } from '../../schemas/saved-game-sta
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRaw, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 
-// Its types (plan P1-10b44): each parameter typed as wide as the body's guards, so each guard stays.
-/** Realm `pi`'s own heroes alive, from its view (B-17bl), in the world's order. */
+// Its types: each parameter typed as wide as the body's guards, so each guard stays.
+/** Realm `pi`'s own heroes alive, from its view, in the world's order. */
 function itsOwnHeroesAlive(input: TheInputAComputerRealmPlansFrom): readonly Character[] {
   return input.view().ownHeroes.filter((c) => c.alive);
 }
@@ -82,8 +82,8 @@ function theTargetedProvince(input: TheInputAComputerRealmPlansFrom, id: number)
   return X;
 }
 
-// ══ WAR ASSESSMENT (2026-09-29, Toby) ══════════════════════════════════════════════════════════════
-// A bot no longer declares war the moment it meets a crown two or more steps away on the alignment
+// ══ WAR ASSESSMENT (2026-09-29, a maintainer) ══════════════════════════════════════════════════════════════
+// A bot doesn't declare war the moment it meets a crown two or more steps away on the alignment
 // wheel. It declares only when it judges the war winnable, from what it KNOWS (hosts seen in the last
 // few turns, the land and wealth it has seen the rival hold, the heroes it has met) — never the true
 // state of an unseen realm:
@@ -98,7 +98,7 @@ function theTargetedProvince(input: TheInputAComputerRealmPlansFrom, id: number)
 //   5 EXPAND FIRST — while free neutral land still borders ours (and we are not stalled on it), the
 //     bar rises: conquest of a rival waits until the easy land is gone.
 //   6 NO DOGPILE — no new war while an existing one is going badly (we are weaker than that foe).
-//   THE MEANS (B-50b) — a turn's wages in the chest, a host in reach of the rival's land, and no other war
+//   THE MEANS — a turn's wages in the chest, a host in reach of the rival's land, and no other war
 //     it or its foe can march to (whetherItHasTheMeansForAWarOn).
 //   7 SUE FOR PEACE — at war for minWarTurns+ and badly outmatched, or losing the battles against
 //     them, the bot offers peace; it accepts a peace the rival offered last turn (an overture its
@@ -109,8 +109,8 @@ function theTargetedProvince(input: TheInputAComputerRealmPlansFrom, id: number)
 // The Aggressive bot-diplomacy setting, a Reckoning claim, the grudge (with its survival exception)
 // and alignment alliances (one step or less; never with a realm allied to one of our enemies) are
 // decided before this is consulted (botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim).
-// Tuning 2026-09-29b (Toby: "I still want bloody games") — chosen over 32 fuzz games of 6 bots × 20 turns
-// against the old war-on-contact rule: realm battles ≈ the same (38 vs 38 a game), realms eliminated
+// Tuning 2026-09-29b (a maintainer: "I still want bloody games") — chosen over 32 fuzz games of 6 bots × 20 turns
+// against a war-on-contact rule: realm battles ≈ the same (38 vs 38 a game), realms eliminated
 // 17 vs 12, ~7 standing wars a game at mid-game. Each number is a weight of the seat in play, by name: `war`, `warPowers`, `warBarAndPrize` and `warAssaults`.
 const thePowers = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warPowers;
 const theBarAndPrize = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warBarAndPrize;
@@ -206,11 +206,11 @@ export const BOT_WAR = {
       .theShareOfTheRivalsStrengthBelowWhichARealmWithNoPrizeInReachAcceptsItsPeace;
   },
 }; // accept a rival's peace below these ratios (and below the bar)
-// News of a battle reaches realm pi only if it fought in it, attacking or defending (B-17cc, R-043). Its report tells
+// News of a battle reaches realm pi only if it fought in it, attacking or defending (R-043). Its report tells
 // a battle's lines to those who fought it; a realm that only watched one reads it through a line alone (a spy's
 // lingering sight, its Clairvoyance), and R-043 counts what a line alone showed as unseen. Whether the realm sees the
 // field now says nothing of what it read then: an ally's battle, or one between two rivals beside its land, is not its
-// news. The bots' own battle notes (B-17bk) keep a battle it fought for the turns the world keeps the news.
+// news. The bots' own battle notes keep a battle it fought for the turns the world keeps the news.
 export function botHeardBattle(pi: number, x: ABattlesNews) {
   return x.a === pi || x.d === pi;
 }
@@ -224,10 +224,10 @@ export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
     heroes++;
     if ((asItsGuardReadsIt(c.armies) ?? []).length) field += botBattleForce(input, c, null, 'plain', { viewerPi: pi });
   });
-  // its own land's wealth and garrisons as its view lists them (B-17cg)
+  // its own land's wealth and garrisons as its view lists them
   botTheProvincesOnTheMap(input).forEach((p) => {
     if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, p)) return;
-    // (blighted land pays the row's tax, as the turn: B-09h, R-339)
+    // (blighted land pays the row's tax, as the turn: R-339)
     inc += theTaxOfAProvinceOnBlightedLand({
       theTax: theProvinceAsTheRealmSeesItNow(input, pi, p).tax || 0,
       isItBlighted: !!input.view().provinces[p.id]?.blighted,
@@ -259,7 +259,7 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
   Object.entries(theSightingsIn(I.heroes)).forEach(([k, r]) => {
     if (r?.player === j && turn - r.turn <= thePowers.theMostTurnsAgoARivalsHeroCountsTowardsItsPower) seen.add(k);
   });
-  // a rival host in sight, as the report shows it (B-17bv, R-043): the band's reckoning where it names only a band
+  // a rival host in sight, as the report shows it (R-043): the band's reckoning where it names only a band
   botTheHeroesItSeesAsItsViewShowsThem(input, pi).forEach((e) => {
     if (e.player !== j || seen.has(String(e.id))) return;
     seen.add(String(e.id));
@@ -349,7 +349,7 @@ export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
 // Free neutral land still on our border (and we are not stalled against it)?
 export function botStillExpanding(input: TheInputAComputerRealmPlansFrom) {
   if (botStallTurns(input) >= BOT_WAR.stallFree) return false;
-  // its own land and its neighbours' land or sea as the realm's map shows them (B-17cg)
+  // its own land and its neighbours' land or sea as the realm's map shows them
   const theMap = botMapAsKnown(input, input.seat);
   return botTheProvincesOnTheMap(input).some((P) => {
     if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, P) || theMap[P.id]?.terrain === 'sea') return false;
@@ -361,7 +361,7 @@ export function botStillExpanding(input: TheInputAComputerRealmPlansFrom) {
     return false;
   });
 }
-/** B-50b: the land provinces realm `holder` holds, as the computer realm's map shows them, seen now or as last seen. */
+/** The land provinces realm `holder` holds, as the computer realm's map shows them, seen now or as last seen. */
 function theLandOfARealmAsItsMapShows(input: TheInputAComputerRealmPlansFrom, holder: number) {
   const theMap = botMapAsKnown(input, input.seat);
   return botTheProvincesOnTheMap(input).filter((X) => {
@@ -372,7 +372,7 @@ function theLandOfARealmAsItsMapShows(input: TheInputAComputerRealmPlansFrom, ho
       : botKnows(input, X.id) && botBelievedOwner(input, X) === holder;
   });
 }
-/** B-50b: whether a host at `from` comes to one of `lands` within the turns of march that count as in reach: over land
+/** Whether a host at `from` comes to one of `lands` within the turns of march that count as in reach: over land
  *  `land` provinces a turn, and, where it flies or sails, `over` a turn as the crow flies. */
 function whetherAHostReachesOneOf(
   input: TheInputAComputerRealmPlansFrom,
@@ -389,7 +389,7 @@ function whetherAHostReachesOneOf(
     return d <= pace.land * turns && botPathLenAny(input, from, X.id, pace.land * turns) != null;
   });
 }
-/** B-50b (a maintainer's answer of 16 December 2026): NO WAR WITHOUT THE MEANS. Whether the realm may declare war on
+/** NO WAR WITHOUT THE MEANS (a maintainer's answer of 16 December 2026). Whether the realm may declare war on
  *  realm `j`: a turn's wages in its chest, a host of its own that reaches j's land, and no other war standing in which
  *  its hosts reach that foe's land, or that foe's hosts its own. A foe's hosts are those its own notes place (R-043),
  *  taken to march as fast as its own fastest, for no report tells a rival's pace. The aggressive setting and a Reckoning
@@ -444,14 +444,14 @@ export function botWarAssess(
   const theirs = botRivalPower(input, j);
   let mine = botOwnPower(input),
     losingElsewhere = false;
-  // a third realm's concession as its Diplomacy card shows it (B-17bv, R-043): one ordered this turn is in force on the
+  // a third realm's concession as its Diplomacy card shows it (R-043): one ordered this turn is in force on the
   // world before the bots' diplomacy, on its card only once the turn ends
   const view = input.view();
-  // the realms as its Diplomacy cards list them (B-17cg)
+  // the realms as its Diplomacy cards list them
   for (const k of view.realms.keys()) {
     // and its fall as its card shows it (R-043): a realm beaten this turn falls on its card once the turn ends
     if (k === pi || k === j || view.realms[k]?.conceded || view.realms[k]?.eliminated) continue;
-    // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
+    // R-043: only the bot's own relations count; the rival's alliances and wars with other realms are not
     // on its realm's Diplomacy card, so the rival is weighed by his own strength
     const rpk = botRelationRaw(input, pi, k);
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.allied) mine += BOT_WAR.allyWeight * botRivalPower(input, k);
@@ -472,7 +472,7 @@ export function botWarAssess(
       botHeardBattle(pi, x),
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
-  // the rival's capital as the realm's map shows its crown, seen now or as last seen (B-17cb, R-043)
+  // the rival's capital as the realm's map shows its crown, seen now or as last seen (R-043)
   const home = botTheCapitalOfAsItsMapShows(input, j),
     H = botTheProvinceOnTheMap(input, home);
   if (H && botKnows(input, H.id)) {
@@ -514,7 +514,7 @@ export function botWarAssess(
   const tempers: Readonly<Partial<Record<string, number>>> = BOT_WAR.temper;
   const dist = alignDistP(botAlignOf(input, pi), botAlignOf(input, j));
   const expanding = botStillExpanding(input);
-  // the dark creeds' lower bar: a realm whose alignment declares war without warning (its rows, P1-19bb9)
+  // the dark creeds' lower bar: a realm whose alignment declares war without warning (its rows)
   let thr =
     BOT_WAR.base +
     (tempers[String(king?.temper)] ?? 0) +
@@ -590,13 +590,13 @@ export function botPlanAssaults(
   const T = botTuning(input, pi);
   const ASSAULT_MARGIN = T.assaultMargin; // combined edge needed (buffers the unify roll)
   const isPinnedOrNeeded = (c: Character, P: AProvinceTheBotsNameByItsIdAndPlace) => {
-    // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game;
-    // a seen rival host as the report shows it (B-17bv)
+    // its own land from its view where the turn kept the world; a garrison's companies stay on the saved game;
+    // a seen rival host as the report shows it
     if (!(whetherTheProvinceIsItsOwnAsItsViewShows(input, P) && botIsValuable(input, P))) {
       /* not on valuable ground */
     } else {
       // would P fall if c left?
-      // its own heroes there and its garrison as its view lists it (B-17cg)
+      // its own heroes there and its garrison as its view lists it
       let remaining = 0;
       input.heroes().forEach((f) => {
         if (f.id !== c.id && f.alive && f.player === pi && f.location === P.id) remaining += botForceStrength(f.armies);
@@ -639,10 +639,10 @@ export function botPlanAssaults(
     if (isPinnedOrNeeded(c, P)) return; // defence first
     for (let i = 0; i < 6; i++) {
       const N = botTheNeighbourOnTheMap(input, P, i);
-      // its land or sea as the realm's map shows it (B-17cg)
+      // its land or sea as the realm's map shows it
       if (!N || botMapAsKnown(input, pi)[N.id]?.terrain === 'sea') continue;
-      if (doesItWaitForWordOfTheKingIn(input, N.id)) continue; // a rival king, and no word of his host yet (B-50k)
-      // the neighbour's holder as the realm's map shows it: seen now, else as last seen (B-17cb, R-043)
+      if (doesItWaitForWordOfTheKingIn(input, N.id)) continue; // a rival king, and no word of his host yet
+      // the neighbour's holder as the realm's map shows it: seen now, else as last seen (R-043)
       const holder = botTheHolderAsItsMapShows(input, N);
       if (holder == null || holder === pi) continue;
       if (botRelationRaw(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
@@ -660,14 +660,14 @@ export function botPlanAssaults(
         X,
         list,
         def,
-        // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+        // its wealth as the realm's picture of it holds it, seen now or as last seen
         score:
           botTheWealthItKnowsOf(input, X) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
       };
     })
     .filter((o) => o.list.length >= theAssaults.theFewestCharactersWhoCombineOnOneAssault)
     .sort((a, b) => b.score - a.score);
-  // a target's land as the realm's view gives it (B-17cg)
+  // a target's land as the realm's view gives it
   const theLandOf = (X: AProvinceTheBotsNameByItsIdAndPlace) =>
     theProvinceAsTheRealmSeesItNow(input, pi, X).terrain ?? '';
   cands.forEach(({ X, list, def }) => {
@@ -716,7 +716,7 @@ export function botLairDir(
   // generated.
   for (let i = 0; i < 6; i++) {
     const N = botTheNeighbourOnTheMap(input, P, i);
-    // its own land, from its view (B-17bo); its land or sea as its map shows it (B-17cg)
+    // its own land, from its view; its land or sea as its map shows it
     if (!N || botMapAsKnown(input, pi)[N.id]?.terrain === 'sea' || !whetherTheProvinceIsItsOwnAsItsViewShows(input, N))
       continue;
     if (

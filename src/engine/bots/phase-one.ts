@@ -70,22 +70,22 @@ import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows 
 import { botAtWar } from './strategy.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-/** A province as the pass names it: by its id and its place on the map, as the realm's view lists it (B-17cg). */
+/** A province as the pass names it: by its id and its place on the map, as the realm's view lists it. */
 type AProvinceOnTheMap = AProvinceTheBotsNameByItsIdAndPlace;
-/** A province's land as the realm sees it now (its view, as the report and its order forms give it: B-17cg), '' where
+/** A province's land as the realm sees it now (its view, as the report and its order forms give it), '' where
  *  its view gives none. */
 function theLandOf(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): string {
   return theProvinceAsTheRealmSeesItNow(input, input.seat, P).terrain ?? '';
 }
-/** A province's name as the realm's view gives it (B-17cg), '' where it gives none. */
+/** A province's name as the realm's view gives it, '' where it gives none. */
 function theNameOf(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): string {
   return botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? '';
 }
-/** Whether the realm's map shows a battle left unresolved in a province (its view: B-17cg). */
+/** Whether the realm's map shows a battle left unresolved in a province (its view). */
 function aBattleStandsUnresolvedIn(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): boolean {
   return Boolean(botTheProvinceAsItsViewListsIt(input, P.id)?.battleUnresolved);
 }
-/** The companies a province raises, as the realm's view gives them (B-17cg). */
+/** The companies a province raises, as the realm's view gives them. */
 function theLeviesOf(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): readonly string[] {
   return theProvinceAsTheRealmSeesItNow(input, input.seat, P).armyTypes;
 }
@@ -94,12 +94,12 @@ const theOrdersAndReach = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassOrdersAndRea
 const theUrgencies = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassUrgency;
 const theSteps = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassSafeStepAndSecondFront;
 
-// Its types (plan P1-10b42): each parameter typed as wide as the body's guards, so each guard stays.
+// Its types: each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the pass reads a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassReadsIt = PhaseOrder | null | undefined;
 /** A unit as the pass reads it: a summoned one is `_temporary` (a mark the schema lacks). */
 type AUnitAsThePassReadsIt = Army & { readonly _temporary?: boolean };
-/** An order's target as words (`String`, as before: a plan another pass wrote may hold its target as a number). */
+/** An order's target as words (`String`: a plan another pass wrote may hold its target as a number). */
 function theTargetAsWords(o: { readonly target: unknown }): string {
   return String(o.target);
 }
@@ -124,7 +124,7 @@ function theAttackAt<Attack>(atk: readonly Attack[], n: number): Attack {
   return a;
 }
 
-// The bots' own sets of the hero orders (B-06as): each a list of the orders' rows' keys, as the pass has always read it.
+// The bots' own sets of the hero orders: each a list of the orders' rows' keys, as the pass has always read it.
 /** The errands that keep an unarmed hero beside an enemy host on purpose, so the evacuation (V) leaves him there: a
  *  Steal, a Spy, an Encounter, a Challenge, a Grand Heist, an Assassinate and a Sabotage. */
 const theErrandsThatKeepAnUnarmedBotHeroBesideAnEnemyHostOnPurpose: readonly string[] = [
@@ -146,7 +146,7 @@ const theErrandsThatKeepABotHeroFromAFeintOrASecondFront: readonly string[] = [
   THE_HERO_ORDERS.hire.key,
 ];
 
-// ══ PHASE-ONE PASS (2026-09-29, Toby: "use phase 1 orders wisely") ═════════════════════════════════
+// ══ PHASE-ONE PASS (2026-09-29, a maintainer: "use phase 1 orders wisely") ═════════════════════════════════
 // Engine facts it relies on: within a phase every NON-MOVING order (recruit, hand-over, cast,
 // challenge…) resolves before anyone's Move, the Defend step sits between the two, a host caught on a
 // war front fights at the END of Spring, a stalled battle resumes at the top of every phase, and a
@@ -194,7 +194,7 @@ export function botIsFiller(o: AnOrderAsThePassReadsIt) {
       !botIsTeach(o))
   );
 }
-// FLOOD PINS (2026-09-29, Toby: flood to slow the enemy, and to lock a host in place while we strike
+// FLOOD PINS (2026-09-29, a maintainer: flood to slow the enemy, and to lock a host in place while we strike
 // elsewhere). Chosen from the start-of-year board, lazily, before the movement planner reads them:
 // every visible at-war enemy host on land not ours, bordering our land or within two hexes of a host
 // of ours, that no host / garrison of ours beside it could meet at BOT_PIN_EDGE, strongest first, each
@@ -218,8 +218,8 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);
   const cands: { X: AProvinceOnTheMap; s: number }[] = [];
-  // its own land from its view (B-17bn); a seen host as its report shows it (B-17bu); each province as its view lists it,
-  // its true land where an illusion fools only the map (P1-23i, B-17cg)
+  // its own land from its view; a seen host as its report shows it; each province as its view lists it,
+  // its true land where an illusion fools only the map
   const itHolds = (P: AProvinceOnTheMap): boolean => whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
   botTheProvincesOnTheMap(input).forEach((X) => {
     if (theLandOf(input, X) === 'sea' || itHolds(X) || !botSees(input, pi, X.id)) return;
@@ -305,13 +305,13 @@ export function botSafeStep(
   awayFrom: AProvinceOnTheMap | null,
 ) {
   const pi = input.seat;
-  // a neighbour as its view lists it, its true land where an illusion fools only the map (P1-23i, B-17cg)
+  // a neighbour as its view lists it, its true land where an illusion fools only the map
   let best: { N: AProvinceOnTheMap; i: number; sc: number } | null = null;
   for (let i = 0; i < 6; i++) {
     const N = botTheNeighbourOnTheMap(input, P, i);
     if (!N || theLandOf(input, N) === 'sea') continue;
-    // its own land from its view where the turn kept the world (B-17bn); an ally's holding as its map shows it (its view,
-    // else as last seen: B-17cb)
+    // its own land from its view where the turn kept the world; an ally's holding as its map shows it (its view,
+    // else as last seen)
     const holder = botTheHolderAsItsMapShows(input, N);
     const own = whetherTheProvinceIsItsOwnAsItsViewShows(input, N),
       ally = holder != null && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
@@ -325,7 +325,7 @@ export function botSafeStep(
     const sc =
       (own ? theSteps.theWorthOfAnOwnProvinceAsASafeStep : 0) +
       (N.id === botHomeId(input) ? theSteps.theWorthOfTheHomeProvinceAsASafeStep : 0) +
-      // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+      // its wealth as the realm's picture of it holds it, seen now or as last seen
       botTheWealthItKnowsOf(input, N) -
       near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +
       (awayFrom
@@ -387,8 +387,8 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     const pins = botPins(input),
       pinCasters = new Set(pins.values());
     const spring = new Set<number>(); // characters whose plans this pass rewrote outright
-    // its own land from its view (B-17bn); another realm's holding as its map shows it, seen now or as last seen
-    // (B-17cb); each province as its view lists it, its true land where an illusion fools only the map (P1-23i, B-17cg)
+    // its own land from its view; another realm's holding as its map shows it, seen now or as last seen;
+    // each province as its view lists it, its true land where an illusion fools only the map
     const itHolds = (P: AProvinceOnTheMap | null | undefined) => whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
     const valuable = (P: AProvinceOnTheMap) => itHolds(P) && botIsValuable(input, P);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
@@ -406,7 +406,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         botVisibleCharsIn(input, pi, P).forEach((x) => {
           if (x.player === pi) mineStr += botBattleForce(input, x, null, theLandOf(input, P), {});
         });
-        // the holder of the province its own hero stands in, as its map shows it (B-17cg)
+        // the holder of the province its own hero stands in, as its map shows it
         const theHolderHere = theProvinceAsTheRealmSeesItNow(input, pi, P).owner;
         const onEnemy =
             theHolderHere != null &&
@@ -418,7 +418,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           let foe = onEnemy ? botTargetDefence(input, P) : 0;
           if (!onEnemy)
             here.forEach((e) => {
-              // each seen host as the realm's report shows it (B-17bu), here and next door
+              // each seen host as the realm's report shows it, here and next door
               foe += botBattleForce(
                 input,
                 e,
@@ -589,7 +589,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const N = botTheNeighbourOnTheMap(input, P, i);
             if (N)
               botEnemyHostsIn(input, N).forEach((e) => {
-                f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it (B-17bu)
+                f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it
               });
           }
           if (f > 0) {
@@ -748,7 +748,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         desc: 'Flood ' + theNameOf(input, X) + ' — strand the enemy host',
       });
     });
-    // T: TACTICS ON THE WRITTEN PLANS (2026-09-29, Toby: "implement all of your other tactics"). Every
+    // T: TACTICS ON THE WRITTEN PLANS (2026-09-29, a maintainer: "implement all of your other tactics"). Every
     // attack a general has written this year is prepared in Spring by whoever of ours can reach it:
     //   T1 SOFTEN — Plague (humanoid units lose a level) and Illusory Terrain (defenders fight disoriented)
     //      over each attack target, cast in Spring by any caster of ours standing in or next to it with a
@@ -800,7 +800,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       .forEach((g) => {
         attacksOf(g).forEach(({ N }) => {
           if (theLandOf(input, N) === 'sea' || pins.has(N.id)) return;
-          // another's holding as its map shows the holder, seen now or as last seen (B-17cb)
+          // another's holding as its map shows the holder, seen now or as last seen
           const holder = botTheHolderAsItsMapShows(input, N);
           const enemyThere = (holder != null && holder !== pi) || botEnemyHostsIn(input, N).length;
           if (!enemyThere) return;
@@ -967,8 +967,8 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const X = botTheNeighbourOnTheMap(input, t1, i);
             if (!X || X.id === S.id || theLandOf(input, X) === 'sea' || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(input, X)) {
-              if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
-              const f = botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
+              if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows
+              const f = botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows
               if (!foe || f > foe.f) foe = { X, e, f };
             }
           }
@@ -995,8 +995,8 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               !N ||
               theLandOf(input, N) === 'sea' ||
               N.id === t1.id ||
-              doesItWaitForWordOfTheKingIn(input, N.id) || // a rival king, and no word of his host yet (B-50k)
-              botTheHolderAsItsMapShows(input, N) !== foe.e.player || // his realm's, as its map shows (B-17cb)
+              doesItWaitForWordOfTheKingIn(input, N.id) || // a rival king, and no word of his host yet
+              botTheHolderAsItsMapShows(input, N) !== foe.e.player || // his realm's, as its map shows
               pins.has(N.id) ||
               entered.has(N.id)
             )
@@ -1047,7 +1047,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           entered.add(A.N.id);
         });
     }
-    // S: SECOND FRONT (2026-09-29, Toby: attack more than one province a year). A general whose host can
+    // S: SECOND FRONT (2026-09-29, a maintainer: attack more than one province a year). A general whose host can
     // spare a detachment strong enough to take ANOTHER province next to where he stands — and still beat
     // his own first target — hands it in Spring to an unarmed hero at his side (never the king, never a
     // pin caster), who marches on that province in the same phase (hand-overs resolve before moves).
@@ -1112,13 +1112,13 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               taken.has(N.id) ||
               pins.has(N.id) ||
               N.id === t1?.id ||
-              doesItWaitForWordOfTheKingIn(input, N.id) // a rival king, and no word of his host yet (B-50k)
+              doesItWaitForWordOfTheKingIn(input, N.id) // a rival king, and no word of his host yet
             )
               continue;
             if (holder != null && botRelationRaw(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
             const d = botTargetDefence(input, N) + botEnemyChars(input, N).force * BOT_DEF_BONUS;
             const sc =
-              // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+              // its wealth as the realm's picture of it holds it, seen now or as last seen
               botTheWealthItKnowsOf(input, N) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
               (holder != null ? theSteps.theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget : 0) -
               d / theSteps.theNumberByWhichADefenceIsDividedInChoosingASecondFrontsTarget;

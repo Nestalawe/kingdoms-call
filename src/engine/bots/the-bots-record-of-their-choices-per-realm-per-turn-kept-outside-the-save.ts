@@ -1,4 +1,4 @@
-// The bots' record of their choices (B-17b, BOT-V7's first part): per bot realm and turn, each order the order hygiene
+// The bots' record of their choices (BOT-V7's first part): per bot realm and turn, each order the order hygiene
 // drops or changes, by its reason; each order a bot pads a hero's free phase with, by its kind; and each hero's cast
 // limit in each school and the casts he is given. It is kept in memory, outside the game's state: nothing of it goes
 // into the save, the telemetry or the GM log, and no choice reads it, so every game plays the same with it and without.
@@ -68,7 +68,7 @@ export interface AHerosPhasesWithNothingElseToDo {
 type WhereTheRecordIsKept = Pick<WhereTheBotsKeepTheirMemoryOfATurn, 'theGamesKeyForTheBotsMemory'>;
 
 /** The record of one bot realm's turn. `phasesLeftEmpty`: the phases a hero is left without an order, which the turn
- *  fills with the engine's Defend. `idle`: each hero's phases padded or left empty (B-17d's casts left unused read
+ *  fills with the engine's Defend. `idle`: each hero's phases padded or left empty (the casts left unused read
  *  them against his room under the cast limits). */
 export interface TheBotsRecordOfARealmsTurn {
   turn: number;

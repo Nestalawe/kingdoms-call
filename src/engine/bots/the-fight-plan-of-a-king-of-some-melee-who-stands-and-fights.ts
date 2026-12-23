@@ -1,4 +1,4 @@
-// A KING'S FIGHT PLAN (B-50j, R-413, a maintainer's answer of 17 December 2026): a computer realm's king of Melee 3 or
+// A KING'S FIGHT PLAN (R-413, a maintainer's answer of 17 December 2026): a computer realm's king of Melee 3 or
 // more has no Flee in his fight plan. Where the plan the game writes a hero with no orders ends in Flee (a wary
 // temper's: autoEncounterPlan), his realm sends that plan with a blow in its place, written anew each turn; any other
 // king keeps the game's own. It holds in every personal combat: a duel, a lair, an ambush. His temper may still break
