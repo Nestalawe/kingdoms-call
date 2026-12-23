@@ -1,6 +1,5 @@
 // The rulings are numbered, filled in, indexed and enforced by tests that run: docs/rulings/ is where the maintainers'
-// rulings live (CLAUDE.md says so), and it stays in step with itself. Moved from the old script tests/rulings.test.js
-// (P1-14z), check for check.
+// rulings live (CLAUDE.md says so), and it stays in step with itself.
 // Level 0 (static): it reads files and nothing runs; a ruling's file has no code to call, so no lower level exists.
 // - Files are R-NNN-short-name.md, numbered 1…N with no gaps or repeats, each titled "# R-NNN: …".
 // - Each gives Decided (a date), Status (Confirmed, Decided, not built, To confirm or Superseded), Source and Enforced

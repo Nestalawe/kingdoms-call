@@ -1,17 +1,16 @@
 // The books say what the wild roster as decided says (tests/lib/primal-decided.ts, the maintainer's decisions of
 // 2026-10-13, Creatures and Monsters I to VI): the rulebook's roster rows for every live beast (family, type, cost,
 // strength, move, Druid, terrain cell), the move-rate table and the Druid ladder; Wild Ferocity on no page; the Evil
-// section's Druid +1, Monster neighbour and Terror's three stacks (its waiver and Reign of Fear gone: B-09f); the
+// section's Druid +1, Monster neighbour and Terror's three stacks (no waiver, no Reign of Fear); the
 // kinds-of-unit rows and the intro's table; the player portal's Evil and Druidic texts and its lists of beasts; Wyvern
 // Riders named as a Monster nowhere; the renamed beasts' old names on no page; the retired multipliers gone from the
-// rows and blurbs. (Call from the Pit and Awaken the Wild were removed on 2026-10-12: their own static test.)
+// rows and blurbs. (Call from the Pit and Awaken the Wild on no page: their own static test.)
 //
 // Level 0 (static): the rulebooks as built (site/, or $KC_SITE's) read as text; the player portal from src/ by its
 // syntax tree (tests/lib/source.ts): its words as the strings it holds, its blurbs and realm texts as entries of their
 // object literals. Words in a book need no lower level, and no page needs to run.
 //
-// Moved from the old script tests/primal-words.test.js (P1-14z): each check kept, with a guard that each table and
-// list was read. The game's own tables are checked against the same roster by
+// Each check has a guard that its table or list was read. The game's own tables are checked against the same roster by
 // tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides.test.ts.
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
@@ -226,11 +225,11 @@ describe('the two crowns', () => {
 
   test("the Evil section: Druid +1, Monsters led by their Druid, no Reign of Fear, Terror's three stacks, a Monster province beside", () => {
     expect(evil, 'the king starts with Druid +1').toMatch(/Druid \+1/);
-    // R-304 (B-09f): an Evil realm's Monsters need their Druid level, as anyone's
+    // R-304: an Evil realm's Monsters need their Druid level, as anyone's
     expect(evil, 'Monsters follow by their Druid').not.toMatch(/no Druid/);
     expect(evil).toMatch(/a Monster needs its Druid level/);
     expect(evil).toMatch(/Monster/);
-    // the Reign of Fear went in B-09f
+    // no Reign of Fear
     expect(evil).not.toMatch(/Reign of Fear/);
     expect(evil).toMatch(/Terror/);
     // Terror stacks up to three times (2026-10-12, item 21)

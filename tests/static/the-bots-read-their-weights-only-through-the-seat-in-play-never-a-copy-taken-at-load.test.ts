@@ -1,4 +1,4 @@
-// The bots read their weights only through the seat in play, never a copy taken at load (B-17ad1, BOT-L1): each bot
+// The bots read their weights only through the seat in play, never a copy taken at load (BOT-L1): each bot
 // realm's plan reads the weights its seat plays (src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-
 // newest-when-no-seat-is-set.ts). Two ways round it would play the newest weights whatever the seat: a bots file that
 // reads the first version's weights itself (THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION, or the first version's

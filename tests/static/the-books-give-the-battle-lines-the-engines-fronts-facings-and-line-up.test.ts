@@ -1,23 +1,21 @@
-// 2026-10-11 (Toby, battle lines I: rows and columns) — the front the ground allows is written in three places: the
-// engine's BATTLE_FRONT_RANGE table and the two rulebooks. In every rulebook sentence about the front, each width
-// claimed for a terrain must be that terrain's range in the engine's table ("6–8 on plains or desert"), every terrain
-// must be claimed somewhere, and the old fixed-width wording (6 / 4 / 3, "four lines", flyers "always ... from the
-// front") must be gone. Battle lines II: every facing multiplier in BATTLE_FACING must appear in the rulebook's "Who
-// faces whom" step. Battle lines III: both rulebooks say the better-explored side lines up second. A rule written
-// twice must change twice (docs/traps.md).
+// The front the ground allows is written in three places: the engine's BATTLE_FRONT_RANGE table and the two
+// rulebooks. In every rulebook sentence about the front, each width claimed for a terrain must be that terrain's range
+// in the engine's table ("6–8 on plains or desert"), every terrain must be claimed somewhere, and a fixed-width wording
+// (6 / 4 / 3, "four lines", flyers "always ... from the front") must be gone. Every facing multiplier in BATTLE_FACING
+// must appear in the rulebook's "Who faces whom" step, and both rulebooks say the better-explored side lines up second.
+// A rule written twice must change twice (docs/traps.md).
 //
 // Level 0 (static): the rulebooks as built (site/), and the engine's tables from their module (src/engine/battle/
-// lines.ts), imported with the whole engine loaded (tests/lib/the-whole-engine.ts); nothing runs. Until plan P1-14b
-// this was tests/battle-lines-words.test.js, which read the tables in the engine's bare vm.
+// lines.ts), imported with the whole engine loaded (tests/lib/the-whole-engine.ts); nothing runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The front the ground allows is written three times and must agree: every width a rulebook (comprehensive and intro)
 // claims for a terrain is that terrain's range in the engine's `BATTLE_FRONT_RANGE`, every terrain is claimed, and the
-// old fixed-width wording (6 / 4 / 3, "four lines", flyers "always … from the front") is gone; every facing multiplier
+// fixed-width wording (6 / 4 / 3, "four lines", flyers "always … from the front") is gone; every facing multiplier
 // in `BATTLE_FACING` appears in the rulebook's "Who faces whom" step and the intro says units fight the enemy opposite;
 // both rulebooks say the better-explored side lines up second and the rulebook's "The line-up" step ties the swaps to
 // Tactical. The engine's values are imported (the tables from `engine/battle/lines.ts`), after
-// `lib/the-whole-engine.ts`; until P1-14b they were read in the bare `vm`
+// `lib/the-whole-engine.ts`
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { BATTLE_FACING, BATTLE_FRONT_RANGE } from '../../src/engine/battle/lines.ts';

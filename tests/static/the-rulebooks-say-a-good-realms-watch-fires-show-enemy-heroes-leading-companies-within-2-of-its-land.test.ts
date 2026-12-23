@@ -1,7 +1,7 @@
-// B-09c1, item 6: the rulebooks and the realm's texts say Watch-fires (R-274): a Good realm sees, as far as 2 provinces
-// from its land and only where it has been before, every hero of a realm at war with it who leads companies, with his
-// host's rough size and his best skill as his fame tells it, but a Druidic king's host on Hidden Paths in the woods (B-09i,
-// R-361) and a host in a Pagan realm's mist (B-09j, R-382). What a realm's view and turn data say is
+// The rulebooks and the realm's texts say Watch-fires (R-274): a Good realm sees, as far as 2 provinces from its land
+// and only where it has been before, every hero of a realm at war with it who leads companies, with his host's rough
+// size and his best skill as his fame tells it, but a Druidic king's host on Hidden Paths in the woods (R-361) and a
+// host in a Pagan realm's mist (R-382). What a realm's view and turn data say is
 // tests/unit/watch-fires-a-good-realm-sees-each-enemy-hero-leading-companies-within-2-of-its-land-where-it-has-been.test.ts.
 //
 // Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single, and the

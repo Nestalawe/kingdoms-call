@@ -1,5 +1,5 @@
-// The kinds of line the spy and Clairvoyance feeds pass over (plan P1-12d36: P1-12d's Decisions of 2026-11-01,
-// Decision 3; src/views/the-kinds-of-line-the-spy-and-scrying-feeds-pass-over.ts) are kept in step with the words the
+// The kinds of line the spy and Clairvoyance feeds pass over
+// (src/views/the-kinds-of-line-the-spy-and-scrying-feeds-pass-over.ts) are kept in step with the words the
 // views write for them (src/views/prose/):
 //   1. the roll lines (THE_KINDS_OF_A_ROLL_LINE) are exactly the kinds whose words open with 📊, and every literal in
 //      the prose that opens with 📊 is such a kind's words (a case of its area's words that returns it);

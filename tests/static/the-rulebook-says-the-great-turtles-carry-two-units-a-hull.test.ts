@@ -1,13 +1,10 @@
-// 2026-10-13 (Toby, Creatures and Monsters VI; R-106): Island Back in the rulebook. Its Naval kinds-of-unit row names
-// the Great Turtles among the ferries, two units a hull; the turtles' own row names Island Back and no longer says they
+// R-106: Island Back in the rulebook. Its Naval kinds-of-unit row names
+// the Great Turtles among the ferries, two units a hull; the turtles' own row names Island Back and doesn't say they
 // carry nothing; and the Sea-beasts row makes the turtles the exception to "they carry nothing". The rule itself, the
 // data file's words and the player portal's blurb are tests/unit/island-back-the-great-turtles-carry-two-units-a-hull.test.ts.
 //
 // Level 0 (static): the rulebook as built (site/), each row read from its markup, its tags stripped, its curly
 // quotes made straight and its white space made single; nothing runs.
-//
-// Until plan P1-14e these were three checks of tests/island-back.test.js, kept as they were but the last, made stricter:
-// it passed on any Sea-beasts row that named the turtles and said they "carry nothing".
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 
@@ -37,8 +34,8 @@ test('the rulebook: the Naval row, the turtles’ row and the Sea-beasts row say
     `the turtle row names Island Back and no longer says they carry nothing — "${turtles.slice(-200)}"`,
   ).toBe(true);
   const beasts = row('Sea-beasts');
-  // stricter than the old script's check, which any row naming the turtles and saying "carry nothing" passed: the
-  // turtles themselves carry (or ferry) two, in one sentence
+  // a row naming the turtles and saying "carry nothing" isn't enough: the turtles themselves carry (or ferry) two,
+  // in one sentence
   expect(
     /turtles[^.;]*?\b(carr(y|ies)|ferr(y|ies)) two\b/i.test(beasts),
     `the Sea-beasts row makes the turtles the exception to 'they carry nothing' — "${beasts.slice(0, 300)}"`,

@@ -1,16 +1,15 @@
-// 2026-10-14 (batch item 13) — the spell texts say what the engine does. The player portal's spell list and the data
-// file's spell descriptions had drifted from personal combat as it is: Hand of Death (40% of max HP on 10% a level, at
-// most 60%), Telekinetic Storm (12% + 3% a level), Invisibility (−10% −4% a level), Psychic Blast (no free attacks; 1
-// round + 1 per two levels), Spiritwrack (1 round + 1 per two levels, not three phases) and Control Undead (since R-247,
-// 1 round + 1 per two levels counted to 5, doubled against a guardian weak to Necromancy). The rulebook said field experience stops at level 5; it carries a skill to 9. Since P1-23e
-// (R-119), Invisibility's texts (the data file, the order form, the rulebook's two lines) say every enemy order and
-// ambush aimed at its caster misses him.
+// The spell texts say what the engine does. The player portal's spell list and the data file's spell descriptions give
+// personal combat as it is: Hand of Death (40% of max HP on 10% a level, at most 60%), Telekinetic Storm (12% + 3% a
+// level), Invisibility (−10% −4% a level), Psychic Blast (no free attacks; 1 round + 1 per two levels), Spiritwrack (1
+// round + 1 per two levels, not three phases) and Control Undead (R-247, 1 round + 1 per two levels counted to 5,
+// doubled against a guardian weak to Necromancy). The rulebook says field experience carries a skill to 9, not that it
+// stops at level 5. Invisibility's texts (R-119; the data file, the order form, the rulebook's two lines) say every
+// enemy order and ambush aimed at its caster misses him.
 //
 // Level 0 (static): the words. The rulebook as built (site/); the player portal's spell hints as the page shows them,
-// imported from their module (since P1-11d13 some read their numbers from the content's rows, so their source isn't
+// imported from their module (some read their numbers from the content's rows, so their source isn't
 // their words); the data file's descriptions from its module, imported with the whole engine loaded
-// (tests/lib/the-whole-engine.ts); nothing runs. Until plan P1-14b this was tests/spell-words.test.js, which read the
-// descriptions in the engine's bare vm.
+// (tests/lib/the-whole-engine.ts); nothing runs.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { SPELL_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
@@ -66,7 +65,7 @@ test.for([
   },
 );
 
-// R-119 (Toby, 2026-10-31): once a hero's Invisibility holds, every enemy order and reaction aimed at him misses him.
+// R-119: once a hero's Invisibility holds, every enemy order and reaction aimed at him misses him.
 test(
   'Invisibility: the data file, the order form and the rulebook’s two lines say an enemy order aimed at you misses you (R-119)',
   timeLimitForTheWork({ everyFileReads: 1 }),
@@ -86,7 +85,7 @@ test(
   },
 );
 
-// R-478 and R-479 (batch D item 13, 2026-12-21): a spell, power or bow shot a fighter bound by Spiritwrack reaches for
+// R-478 and R-479: a spell, power or bow shot a fighter bound by Spiritwrack reaches for
 // waits until the binding ends, and the binding counts his own actions; a scroll's binding still spends the action.
 test(
   'Spiritwrack: the data file, the order form and the rulebook’s two lines say a bound spell waits, counted in its own actions (R-478, R-479)',

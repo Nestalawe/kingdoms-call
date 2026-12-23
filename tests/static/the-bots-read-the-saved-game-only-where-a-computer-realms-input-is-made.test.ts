@@ -1,11 +1,11 @@
-// B-17ck, BOT-V3 made structural (R-043, R-240): a computer realm plans from its input alone, so the bots' code can't
+// BOT-V3 made structural (R-043, R-240): a computer realm plans from its input alone, so the bots' code can't
 // quietly read past its realm's view.
 // - No file of src/engine/bots/ names the saved game's type (`GameState`, or the turn's context `TurnContext`, which
 //   holds it) but the files that make or feed a computer realm's input: the input's own file, the kept world's (the
 //   turn keeps the world as it loads the save), the plan's entry point, the bots' diplomacy (both make the inputs from
 //   the turn's context) and the door the turn sends the computer realms' orders through (it calls the plan).
 // - No file of src/engine/bots/ names the input's field for the saved game (`theSavedGameForTheReadsStillToFix`):
-//   B-17ck deletes it.
+//   the field is gone, and stays gone.
 // - No other file of src/engine/bots/ imports anything from the turn's context module, or anything from the saved
 //   game's schema but the records of one thing a realm holds or sees (a company, a hero, an item, a province, its note
 //   of a rival hero): the shapes the view's copies of them take, never the saved game whole. So an alias or a type

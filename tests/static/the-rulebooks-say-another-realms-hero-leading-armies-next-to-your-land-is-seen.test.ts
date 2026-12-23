@@ -1,4 +1,4 @@
-// B-09a, item 1: the rulebooks say that another realm's hero leading armies in a province next to one you own is always
+// The rulebooks say that another realm's hero leading armies in a province next to one you own is always
 // seen, with his realm and the rough size of his host in five bands (1–2, 3–5, 6–9, 10–15 and 16 or more companies);
 // that a hero travelling alone there is not; and the bordering tier names the exception. R-477: a local chieftain leading
 // his host there is seen the same way (his own test: a-local-chieftain-leading-a-host-next-to-your-land-…). What each realm's turn data

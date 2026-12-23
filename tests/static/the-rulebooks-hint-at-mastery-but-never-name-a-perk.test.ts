@@ -1,17 +1,16 @@
-// 2026-10-15 (Toby, D6; R-114) — the rulebooks may hint that mastery holds more (R-005 keeps the perks secret), but
-// they never name a level 6–9 perk, order or spell outright. A player's review found a few named: the Explorer's
-// lair-spotting, Shimmer, a Trueshot wound, Grand Stratagem and Grand Heist. The two vague hints (Explorer finds that
-// raise a province's tax; deep Druid mastery cutting the cost of beasts) stay.
+// R-114 — the rulebooks may hint that mastery holds more (R-005 keeps the perks secret), but they never name a level
+// 6–9 perk, order or spell outright, among them the Explorer's lair-spotting, Shimmer, a Trueshot wound, Grand
+// Stratagem and Grand Heist. The two vague hints (Explorer finds that raise a province's tax; deep Druid mastery
+// cutting the cost of beasts) stay.
 //
 // Level 0 (static): both rulebooks as built (site/), and the names in MASTERY_UNLOCKS from the data file's module,
-// imported with the whole engine loaded (tests/lib/the-whole-engine.ts); nothing runs. Until plan P1-14b this was
-// tests/mastery-hints-words.test.js, which read the table in the engine's bare vm.
+// imported with the whole engine loaded (tests/lib/the-whole-engine.ts); nothing runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 8 (R-114): neither rulebook names a level 6–9 perk, order or spell (read from MASTERY_UNLOCKS; "Veil" is an
-// ordinary verb), nor gives away the Explorer's lair-spotting; the vague hints at Explorer finds and Druid mastery stay
-// (batch 2026-10-15). The engine's values are imported (`MASTERY_UNLOCKS` from the data file's module), after
-// `lib/the-whole-engine.ts`; until P1-14b they were read in the bare `vm`
+// R-114: neither rulebook names a level 6–9 perk, order or spell (read from MASTERY_UNLOCKS; "Veil" is an
+// ordinary verb), nor gives away the Explorer's lair-spotting; the vague hints at Explorer finds and Druid mastery stay.
+// The engine's values are imported (`MASTERY_UNLOCKS` from the data file's module), after
+// `lib/the-whole-engine.ts`
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { MASTERY_UNLOCKS } from '../../src/content/kingdoms-call-data.ts';

@@ -1,6 +1,5 @@
-// The GM portal carries no SQL for the GM to paste: since P0-17 the database changes only through migrations
-// (supabase/), applied by the deploy pipeline. Moved from the old script tests/sql-banners.test.js (P1-14z), check
-// for check.
+// The GM portal carries no SQL for the GM to paste: the database changes only through migrations
+// (supabase/), applied by the deploy pipeline.
 // Level 0 (static): it reads the page's template and its modules in src/ (tools/the-sites-pages/pages.ts); nothing runs.
 // - No KC_*_SQL string, no "SQL Editor" instruction and no paste box (a read-only textarea that selects itself).
 // A missing table is still reported, as a plain error message (checked in tests/browser/gm-messaging-boot.spec.ts).

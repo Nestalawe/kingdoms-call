@@ -1,15 +1,12 @@
 // The winged riders are soldiers of their race (the maintainer's decision of 2026-10-11): the rulebook's roster gives
 // the Noble Griffons, Eagle Riders and Wyvern Riders their race and no Druid; its Druid ladder and the Druidic creed's
-// Creature list name no rider; the mastery example no longer uses Eagle Riders; the strike sentence says the riders'
+// Creature list name no rider; the mastery example doesn't use Eagle Riders; the strike sentence says the riders'
 // strikes land one time in two; and the player portal's Druidic text, its Creature key and the Griffon and Wyvern
 // blurbs agree.
 //
 // Level 0 (static): the rulebook as built (site/, or $KC_SITE's) read as text; the player portal from src/ by its
 // syntax tree (tests/lib/source.ts): its words as the strings it holds, its blurbs as entries of UNIT_ABILITIES. Words
 // in a book need no lower level, and no page needs to run.
-//
-// Moved from the old script tests/flyers-soldiers-words.test.js (P1-14z): each check kept; where one check joined
-// several conditions, each is its own expect now.
 import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';

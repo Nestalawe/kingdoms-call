@@ -1,6 +1,5 @@
-// The pages load supabase-js from the site itself (P0-18; from npm since P1-17b), never from another site, so no
-// outside party can change the code that holds players' logins. Moved from the old script
-// tests/vendor-supabase.test.js (P1-14z), check for check.
+// The pages load supabase-js from the site itself, taken from npm, never from another site, so
+// no outside party can change the code that holds players' logins.
 // Level 0 (static): it reads files (package.json, the lock, the installed package, the built site and the pages'
 // sources); nothing runs.
 // - No page loads a script from another site (its template or its built page), writes one in with document.write, or

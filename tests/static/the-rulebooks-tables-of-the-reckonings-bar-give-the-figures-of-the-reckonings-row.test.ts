@@ -1,4 +1,4 @@
-// The rulebook's tables of the Reckoning's bar give the figures of the Reckoning's content row (B-06q). The row,
+// The rulebook's tables of the Reckoning's bar give the figures of the Reckoning's content row. The row,
 // KC_THE_RECKONINGS_NUMBERS (src/content/kingdoms-call-data.ts), holds the numbers the engine reads by its RECKONING_*
 // names; the rulebook's "How to Win: The Reckoning" (src/kingdoms-call-rules.html) writes them out three ways:
 // - the base bar's table, by the number of realms in the game (2 to 5, then "6 or more");

@@ -1,4 +1,4 @@
-// The architecture rules refuse what they are for (plan P1-13a, Decisions 2, 3 and 4). dependency-cruiser (npm run
+// The architecture rules refuse what they are for. dependency-cruiser (npm run
 // lint:arch, .dependency-cruiser.mts) passes on this tree with its known violations let through, and finds every one
 // of them still there; on a copy of the repository it refuses one planted import for each of its rules, a cycle
 // through imports that bring code among them, and lets a cycle of type-only imports through; a known violation that
@@ -10,26 +10,26 @@
 // and so has each hook that makes, puts back or removes the copy (tests/lib/time-limits.ts).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The architecture rules (P1-13a, plan P1-13 Decisions 2 to 4). dependency-cruiser (`npm run lint:arch`,
+// The architecture rules. dependency-cruiser (`npm run lint:arch`,
 // `.dependency-cruiser.mts`) passes on this tree with its known violations let through, and finds every one of them
 // still there. On a copy of the repository it refuses one planted import for each of its 17 rules (an engine file
 // reading the GM page's code, a cycle of two engine files through imports that bring code, the content, the rules on
-// plain values, the rule registry (`src/engine/rules/` importing the dice, P1-19a), the views, `src/shared/`, `src/db/`
-// and `ui/shared/` each importing outside what they may, the prose reading the dice and the views an order's file
-// (P1-13l), a schema imported as code and re-exported with `export *`, `src/rulebook/` reading `src/db/`, the player
+// plain values, the rule registry (`src/engine/rules/` importing the dice), the views, `src/shared/`, `src/db/`
+// and `ui/shared/` each importing outside what they may, the prose reading the dice and the views an order's file,
+// a schema imported as code and re-exported with `export *`, `src/rulebook/` reading `src/db/`, the player
 // page reading the GM page's code and the engine, supabase-js outside `src/db/`, a missing file), and nothing else, and
 // `npm run lint:arch` fails there; it lets through a cycle of `import type` only, a schema's type imported or
 // re-exported as a type, the rule registry reading the rules on plain values and the content, the prose reading a facts
 // file's code and a type from `turn/`, the views a type from `turn/`, and the GM page reading the engine. A violation
-// planted and recorded in the list as known (the list holds none since P1-13z), then fixed but left in it, is found,
+// planted and recorded in the list as known (the list holds none), then fixed but left in it, is found,
 // `npm run check`'s import rules refuse it (tools/checking-the-code/check.ts's lintArch, run in the copy), and
 // `npx depcruise src --baseline --baseline-mode shrink-only` takes it out. A package the copy reaches is named as
 // the copy's own `node_modules/…`, whether dependency-cruiser gives a path up the same drive or, with the copy on
 // another drive than the clone (as on GitHub's Windows computer), a full path. knip (`npm run knip`, `knip.ts`) finds
-// a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by each; an export planted
-// in the dice's module and the world's making's is found too. Red
-// with the cycle rule counting type-only imports, with the engine's rule taken out, with either of P1-13l's rules taken
-// out or counting type-only imports, with the prose's counting the facts files, or with knip told to skip unused files.
+// a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by each; an
+// export planted in the dice's module and the world's making's is found too. Red with the cycle rule counting
+// type-only imports, with the engine's rule taken out, with the prose's or the views' rule taken out or counting
+// type-only imports, with the prose's counting the facts files, or with knip told to skip unused files.
 // Level 0: the two tools read the sources of a temporary copy and nothing runs (a few seconds a test). TypeScript, in
 // `static/`
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -146,7 +146,7 @@ interface Cruise {
 
 // A package is found through the copy's link to this repository's node_modules, which dependency-cruiser names by its
 // real path (../../…/node_modules/…, or D:/…/node_modules/… with the copy on another drive): named here as the
-// copy's own node_modules/… (supabase-js, installed since P1-17b).
+// copy's own node_modules/… (supabase-js, installed from npm).
 const packageInTheCopy = (to: string) =>
   to.replace(/^(?:(?:\.\.\/)+|[A-Za-z]:\/)(?:[^/]+\/)*?node_modules\//, 'node_modules/');
 
@@ -238,7 +238,7 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
         'the-rules-on-plain-values-import-only-each-other-and-the-content: src/engine/rules-on-plain-values/planted.ts -> src/engine/rng.ts',
     },
     {
-      // an effect of the rule registry reaches the dice only through its hook (plan P1-19, Decision 6)
+      // an effect of the rule registry reaches the dice only through its hook
       file: 'src/engine/rules/planted.ts',
       code: "import { kcRng } from '../rng.ts';\nexport const planted = kcRng;\n",
       refused:
@@ -256,7 +256,7 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
         'the-views-import-only-the-views-the-engine-and-the-content: src/views/planted.ts -> src/ui/shared/kc-safe.ts',
     },
     {
-      // the prose writes words from the facts (plan P1-13, Decision 1): an engine file outside them is refused…
+      // the prose writes words from the facts: an engine file outside them is refused…
       file: 'src/views/prose/planted-reads-the-dice.ts',
       code: "import { kcRngStream } from '../../engine/rng.ts';\nexport const planted = kcRngStream;\n",
       refused:
@@ -268,7 +268,7 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
       code: "import { theUnitsAsTheLineNamesThem } from '../../engine/battle/the-facts-a-battles-lines-record.ts';\nimport type { TurnOrder } from '../../engine/turn/context.ts';\nexport const planted = theUnitsAsTheLineNamesThem;\nexport type Planted = TurnOrder;\n",
     },
     {
-      // the views may read the engine's world, but not a file that resolves an order (plan P1-13, Open choice 1)…
+      // the views may read the engine's world, but not a file that resolves an order…
       file: 'src/views/planted-reads-an-order-file.ts',
       code: "import { theNameDrawn } from '../engine/orders/recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';\nexport const planted = theNameDrawn;\n",
       refused:
@@ -298,7 +298,7 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
         'the-schemas-are-imported-for-code-by-the-saves-upgrade-alone: src/views/planted-re-exports-a-schema.ts -> src/schemas/ids-of-provinces-heroes-and-realms.ts',
     },
     {
-      // the save's upgrade, whose check at load parses with the schemas (plan P1-15d), may import them for code: let
+      // the save's upgrade, whose check at load parses with the schemas, may import them for code: let
       // through (another engine file's value import is refused, above)
       file: 'src/engine/saves/upgrade-a-saved-game-and-check-it.ts',
       code: "import { ProvinceIdSchema } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';\nexport const planted = ProvinceIdSchema;\n",
@@ -339,12 +339,12 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
       refused: 'only-the-gm-page-imports-the-engine: src/ui/player/planted-reads-the-engine.ts -> src/engine/rng.ts',
     },
     {
-      // the GM page may import the engine (plan P1-13, Decision 3): let through
+      // the GM page may import the engine: let through
       file: 'src/ui/gm/planted-reads-the-engine.ts',
       code: "import { kcRngStream } from '../../engine/rng.ts';\nexport const planted = kcRngStream;\n",
     },
     {
-      // supabase-js is installed (P1-17b): the import resolves to the package's Node build
+      // supabase-js is installed: the import resolves to the package's Node build
       file: 'src/ui/gm/planted-reads-supabase-js.ts',
       code: "import { createClient } from '@supabase/supabase-js';\nexport const planted = createClient;\n",
       refused:
@@ -386,7 +386,7 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
     'finds a known violation that was fixed but left in the list, npm run check refuses it, and the shrink-only command takes it out',
     timeLimitForTheWork({ toolRuns: 7 }),
     async () => {
-      // The list holds no finding since P1-13z, so the test plants one: the prose's import of the engine's item tiers
+      // The list holds no finding, so the test plants one: the prose's import of the engine's item tiers
       // (the last finding the list held), recorded in the list as a known one, then fixed.
       const dir = theCopy;
       const file = 'src/views/prose/the-words-of-the-explore-and-search-orders-lines.ts';

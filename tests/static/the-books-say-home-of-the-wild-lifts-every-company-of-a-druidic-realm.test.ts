@@ -1,6 +1,6 @@
-// R-352 (B-09i): Home of the Wild lifts every company of a Druidic realm in forest and jungle, attacking or defending,
+// R-352: Home of the Wild lifts every company of a Druidic realm in forest and jungle, attacking or defending,
 // a garrison with no hero too; a Druidic hero serving another realm brings nothing (R-193 is replaced). So every place
-// the books and the player page state Home of the Wild says "every company", and none says any longer that a Druidic
+// the books and the player page state Home of the Wild says "every company", and none says that a Druidic
 // hero brings it to the Creatures he leads in any realm: the rulebook (its Druidic section, its orders table's Druidic
 // row, its Creatures class row and its roster's caption), the intro, the turn report (its Druidic summary and its guide
 // to the beasts), the join form, and the ability's row's words for each of the four places it is stated (the content
