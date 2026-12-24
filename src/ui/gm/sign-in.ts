@@ -3,9 +3,9 @@ import type { KcSafeHtml } from '../shared/kc-safe.ts';
 import { thePagesDb } from './config.ts';
 import { thisPagesBuild } from '../shared/a-newer-version-of-this-page.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
-import { theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import type { TheRealmsOfTheGameTheGmHasOpen } from './startup.ts';
 import type { AReportedDispatch } from '../../db/the-db-interface-and-its-areas.ts';
+import { sendTheNewPassword } from '../shared/signing-in-and-changing-the-password.ts';
 
 export function show(id: string) {
   document.querySelectorAll('section').forEach((s) => {
@@ -21,59 +21,9 @@ export async function doSignOut() {
   show('sec-auth');
 }
 
-// ── Change Password (Supabase updateUser — requires the active signed-in session) ──
-export function changePassword() {
-  if (document.getElementById('cp-overlay')) return;
-  const ov = document.createElement('div');
-  ov.id = 'cp-overlay';
-  ov.style.cssText =
-    'position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:99999';
-  ov.innerHTML = `
-    <div style="background:#f5ecd8;color:#1a1208;border:2px solid #c8922a;border-radius:6px;padding:20px;max-width:360px;width:90%">
-      <div style="font-family:'Cinzel',serif;font-size:1rem;margin-bottom:12px;color:#7a1c1c">🔑 Change Password</div>
-      <label style="font-size:.75rem;display:block;margin-bottom:2px">New password</label>
-      <input type="password" id="cp-new" placeholder="At least 6 characters" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #c8922a;border-radius:3px;box-sizing:border-box" onkeydown="if(event.key==='Enter')document.getElementById('cp-new2').focus()">
-      <label style="font-size:.75rem;display:block;margin-bottom:2px">Confirm new password</label>
-      <input type="password" id="cp-new2" placeholder="Repeat password" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #c8922a;border-radius:3px;box-sizing:border-box" onkeydown="if(event.key==='Enter')submitChangePassword()">
-      <div id="cp-msg" style="font-size:.78rem;margin-bottom:10px;min-height:16px"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button onclick="closeChangePassword()" style="padding:7px 14px;border:1px solid #999;background:#eee;border-radius:3px;cursor:pointer">Cancel</button>
-        <button onclick="submitChangePassword()" style="padding:7px 14px;border:none;background:#7a1c1c;color:#fff;border-radius:3px;cursor:pointer">Update Password</button>
-      </div>
-    </div>`;
-  document.body.appendChild(ov);
-  theElementWithTheId('cp-new', HTMLInputElement).focus();
-}
-export function closeChangePassword() {
-  const o = document.getElementById('cp-overlay');
-  if (o) o.remove();
-}
+// ── Change Password: the box is the shared one; its button sends the new password by this page's database ──
 export async function submitChangePassword() {
-  const p1 = theElementWithTheId('cp-new', HTMLInputElement).value;
-  const p2 = theElementWithTheId('cp-new2', HTMLInputElement).value;
-  const msg = theElementWithTheId('cp-msg', HTMLElement);
-  if (!p1 || p1.length < 6) {
-    msg.innerHTML = '<span style="color:#c00">Password must be at least 6 characters.</span>';
-    return;
-  }
-  if (p1 !== p2) {
-    msg.innerHTML = '<span style="color:#c00">Passwords do not match.</span>';
-    return;
-  }
-  msg.innerHTML = '<span style="color:#231e16">Updating…</span>';
-  try {
-    const { error } = await thePagesDb.signingIn.changeThePassword(p1);
-    if (error) {
-      msg.innerHTML = String(kcHtml`<span style="color:#c00">${error.message}</span>`);
-      return;
-    }
-    msg.innerHTML = '<span style="color:#1d5a1d">✓ Password updated.</span>';
-    setTimeout(closeChangePassword, 1200);
-  } catch (e) {
-    msg.innerHTML = String(
-      kcHtml`<span style="color:#c00">${thisOrElse(theField(e, 'message'), 'Update failed.')}</span>`,
-    );
-  }
+  await sendTheNewPassword((password) => thePagesDb.signingIn.changeThePassword(password));
 }
 
 // The GM portal is for Game Masters (an accepted offer) and the Overlord. Anyone else, or a

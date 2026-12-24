@@ -17,15 +17,7 @@ import {
   migrateLegacyUnitNames,
 } from '../../engine/army-tables.ts';
 import { unitAbilityMult } from '../../engine/battle/strength.ts';
-import {
-  changePassword,
-  closeChangePassword,
-  deleteReportedDispatch,
-  doSignOut,
-  loadReportedDispatches,
-  show,
-  submitChangePassword,
-} from './sign-in.ts';
+import { deleteReportedDispatch, doSignOut, loadReportedDispatches, show, submitChangePassword } from './sign-in.ts';
 import {
   closeEditInvites,
   createGame,
@@ -80,6 +72,7 @@ import { primalStrikeChance } from '../../engine/chances-and-lair-grades.ts';
 import { buildTurnReport } from '../../views/turn-report.ts';
 import { playerView } from '../../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { runTurn } from './turn-shell.ts';
+import { changePassword, closeChangePassword } from '../shared/signing-in-and-changing-the-password.ts';
 
 // ── The GM portal's deliberate globals ────
 // The page's scripts are ES modules, so a top-level name belongs to its own file: an inline on…="…" handler, a
@@ -93,8 +86,8 @@ import { runTurn } from './turn-shell.ts';
 // The names its inline handlers call.
 Object.assign(window, {
   backfillGameRecords, // ui/gm/hall-of-fame.ts
-  changePassword, // ui/gm/sign-in.ts
-  closeChangePassword, // ui/gm/sign-in.ts
+  changePassword, // ui/shared/signing-in-and-changing-the-password.ts
+  closeChangePassword, // ui/shared/signing-in-and-changing-the-password.ts
   closeEditInvites, // ui/gm/game-list.ts
   commitTurn0, // ui/gm/turn-zero.ts
   createGame, // ui/gm/game-list.ts

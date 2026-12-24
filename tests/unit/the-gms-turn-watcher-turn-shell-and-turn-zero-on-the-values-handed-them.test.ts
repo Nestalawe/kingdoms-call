@@ -10,6 +10,7 @@
 // stood in (as the game list's unit test does); a page test would boot the whole page and sign in to reach each.
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
+import { fmtDeadline } from '../../src/ui/shared/a-turns-deadline-in-the-readers-own-time.ts';
 
 interface AnAnswer {
   data: unknown;
@@ -67,7 +68,6 @@ const session = new AStorage();
 
 let page: Document;
 let at: typeof import('../../src/ui/gm/auto-turn.ts');
-let tm: typeof import('../../src/ui/gm/turn-mode.ts');
 let ts: typeof import('../../src/ui/gm/turn-shell.ts');
 let tz: typeof import('../../src/ui/gm/turn-zero.ts');
 let signIn: typeof import('../../src/ui/gm/sign-in.ts');
@@ -102,7 +102,7 @@ beforeAll(async () => {
     confirm: () => true,
   });
   at = await import('../../src/ui/gm/auto-turn.ts');
-  tm = await import('../../src/ui/gm/turn-mode.ts');
+  await import('../../src/ui/gm/turn-mode.ts');
   ts = await import('../../src/ui/gm/turn-shell.ts');
   tz = await import('../../src/ui/gm/turn-zero.ts');
   signIn = await import('../../src/ui/gm/sign-in.ts');
@@ -371,7 +371,7 @@ describe("the watcher's tick", () => {
       /Ashfall: Turn 3 — paused after a failed run, retrying .+Brine: another GM tab is running Turn 7$/,
     );
     expect(words('auto-turn-status')).toContain(
-      `retrying ${tm.fmtDeadline(new Date(until).toISOString())}Brine`.replace(/\s+/g, ' '),
+      `retrying ${fmtDeadline(new Date(until).toISOString())}Brine`.replace(/\s+/g, ' '),
     );
     expect(callsTo('theTurnAsTheGameMasterRunsIt.thisGameEveryColumn')).toEqual([]);
   });
