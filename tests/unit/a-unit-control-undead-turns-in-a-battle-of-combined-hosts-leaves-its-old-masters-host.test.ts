@@ -6,7 +6,9 @@
 // it, both heroes holding both companies. A later spell that disbanded the company took it off one list only, and the
 // next turn's save check refused the game. This stages realm 0's king and realm 1's king facing each other on a free
 // plain, fought on copies of each (as a Defend ride-out makes them), with a skeletal company in one host or both, and
-// asks, after the battle, how many of the world's heroes hold each skeletal company.
+// asks, after the battle, how many of the world's heroes hold each skeletal company. Since KD-045 the caster's own
+// record is found by his id: a case swaps his place in the world's list with another hero's, who gained the company
+// before.
 // The dice that decide are fed in order from the moment the first spell is chosen (pickBattleSpell, stood in by
 // vi.spyOn, which calls the real one): the cast roll 0 succeeds and the draw 0 takes the first undead; every other die
 // is a seeded stream's.
@@ -87,7 +89,11 @@ const aCompany = (unitName: string, isSkeletal = false): ArmyInABattle => ({
  *  skeletal, and the Mill Watch), each a Necromancer of 5 who casts Control Undead or nothing, fought on copies of the
  *  two (as a Defend ride-out pools them). What the battle's Control Undead lines turned, and, for each skeletal company,
  *  the world's heroes who hold it after the battle, a hero named once each time he holds it. */
-function aBattleOfCopies(theCasters: 'realm 0 only' | 'both realms', bothHoldUndead: boolean) {
+function aBattleOfCopies(
+  theCasters: 'realm 0 only' | 'both realms',
+  bothHoldUndead: boolean,
+  theCasterIsAtAnotherPlace = false,
+) {
   const G = JSON.parse(THE_WORLD) as World;
   const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
   tc._currentPhase = 1;
@@ -120,6 +126,14 @@ function aBattleOfCopies(theCasters: 'realm 0 only' | 'both realms', bothHoldUnd
     };
   }
   atk['_attackedFrom'] = atk.location;
+  if (theCasterIsAtAnotherPlace) {
+    // realm 0's king at another hero's place in the world's list, and that hero at his: his id is no longer his place
+    const other = G.characters.find((c) => c?.alive && c !== atk && c !== def);
+    if (!other) throw new Error('the world has no third hero');
+    const [hisPlace, othersPlace] = [G.characters.indexOf(atk), G.characters.indexOf(other)];
+    G.characters[hisPlace] = other;
+    G.characters[othersPlace] = atk;
+  }
   const combinedAtk = { ...atk, armies: [...atk.armies] };
   const combinedDef = { ...def, armies: [...def.armies] };
 
@@ -180,5 +194,11 @@ describe('Control Undead in a battle fought on copies of the heroes', () => {
       'the Bone Watch': ["realm 0's king"],
       'the Barrow Guard': ["realm 1's king"],
     });
+  });
+
+  test("the caster's own record is found by his id, not his place in the world's list (KD-045)", () => {
+    const shown = aBattleOfCopies('realm 0 only', false, true);
+    expect(shown.turned).toEqual(['the Bone Watch']);
+    expect(shown.whoHoldsEach).toEqual({ 'the Bone Watch': ["realm 0's king"] });
   });
 });

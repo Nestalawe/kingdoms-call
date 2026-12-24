@@ -367,7 +367,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   } // 2026-09-23e: only a coast attacked from the sea
   // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it here.
   {
-    const _rc: HeroInABattle | undefined = G.characters[c.id];
+    const _rc: HeroInABattle | undefined = G.characters.find((x) => x.id === c.id); // by his id (KD-045)
     if (_rc) delete _rc._phantasmalBonus;
     if (theAttackerAsTheGuardsReadHim) delete c._phantasmalBonus;
   }

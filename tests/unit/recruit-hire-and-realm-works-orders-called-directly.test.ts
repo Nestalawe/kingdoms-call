@@ -664,7 +664,7 @@ describe('Broker, called directly', () => {
       // the board gives every hero it stands a pool; a wanderer has none until he is sworn
       delete (bb.tc as unknown as Record<string, Record<number, number>>)['movePoints']?.[ww.id];
     });
-    play(b, k, o('broker', `hire:${String(b.G.characters.indexOf(w))}`), 1);
+    play(b, k, o('broker', `hire:${String(w.id)}`), 1);
     const pools = b.tc as unknown as Record<string, Record<number, number>>;
     expect({
       player: w.player,
@@ -695,24 +695,33 @@ describe('Broker, called directly', () => {
       realm(bb)['race'] = realmRace;
       ww['race'] = heroRace;
     });
-    play(b, k, o('broker', `hire:${String(b.G.characters.indexOf(w))}`), 1);
+    play(b, k, o('broker', `hire:${String(w.id)}`), 1);
     expect(w.player).toBe(0);
     expect(w.items.flatMap((it) => (it['name'] === 'Mithril Armour' ? [it['name']] : []))).toEqual(suits);
   });
 
   test('a hero brokered in the last season of the turn may act from next turn', () => {
     const { b, k, w } = broker();
-    play(b, k, o('broker', `hire:${String(b.G.characters.indexOf(w))}`), 4);
+    play(b, k, o('broker', `hire:${String(w.id)}`), 4);
     expect(textOf(b, k)).toContain('They may act from next turn onwards, from where they stand.');
   });
 
-  test('no such hero within reach: none at that place in the list, the dead, one already serving, a guard, one just driven from home', () => {
+  test('the hero to hire is found by his id, not his place in the list of heroes (KD-045)', () => {
+    const { b, k, w } = broker((bb, ww) => {
+      // an id that is no place in the list: by place, the brokers found nobody
+      ww.id = bb.G.characters.length + 40;
+    });
+    play(b, k, o('broker', `hire:${String(w.id)}`), 1);
+    expect(w.player).toBe(0);
+  });
+
+  test('no such hero within reach: nobody of that id, the dead, one already serving, a guard, one just driven from home', () => {
     const cases: [string, (b: Board, w: Character) => void, (b: Board, w: Character) => string][] = [
       ['nobody', () => undefined, () => 'hire:999'],
-      ['dead', (_, w) => (w.alive = false), (b, w) => `hire:${String(b.G.characters.indexOf(w))}`],
-      ['serving', (_, w) => (w.player = 1), (b, w) => `hire:${String(b.G.characters.indexOf(w))}`],
-      ['guard', (_, w) => (w._isNeutralGuard = true), (b, w) => `hire:${String(b.G.characters.indexOf(w))}`],
-      ['defeated', (_, w) => (w['_justDefeated'] = true), (b, w) => `hire:${String(b.G.characters.indexOf(w))}`],
+      ['dead', (_, w) => (w.alive = false), (b, w) => `hire:${String(w.id)}`],
+      ['serving', (_, w) => (w.player = 1), (b, w) => `hire:${String(w.id)}`],
+      ['guard', (_, w) => (w._isNeutralGuard = true), (b, w) => `hire:${String(w.id)}`],
+      ['defeated', (_, w) => (w['_justDefeated'] = true), (b, w) => `hire:${String(w.id)}`],
     ];
     for (const [why, stage, target] of cases) {
       const { b, k, w } = broker(stage);

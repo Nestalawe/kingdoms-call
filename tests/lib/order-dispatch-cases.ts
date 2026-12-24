@@ -838,7 +838,7 @@ export const BATTLE_LOCK_CASES: OrderDispatchCase[] = [
         there: b.X,
         orders: [
           one(h, order('move', ring1(b, 3).id)),
-          one(g, order('leave_army', 'all', String(b.G.characters.indexOf(h)))),
+          one(g, order('leave_army', 'all', String(h.id))),
           one(e, order('move', b.X.id)),
         ],
       };

@@ -307,7 +307,7 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
             armies.push(unit);
             // the hero of the world gains it too, where his host is another list than the one the battle fights with (a
             // battle's copy of him holds its own), never twice
-            const rc = G.characters[c.id];
+            const rc = G.characters.find((x) => x.id === c.id); // by his id, not his place in the list (KD-045)
             if (rc && rc.armies !== armies) {
               rc.armies = asItsGuardReadsIt(rc.armies) ?? [];
               rc.armies.push(unit);

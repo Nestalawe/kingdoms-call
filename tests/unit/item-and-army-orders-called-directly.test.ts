@@ -147,7 +147,13 @@ const at = (b: Board, s: Partial<HeroSpec> = {}) => {
   return h;
 };
 const o = (action: string, target = '', extra = ''): Order => ({ action, target, extra, desc: '' });
-const place = (b: Board, c: Character) => String(b.G.characters.indexOf(c));
+const place = (_b: Board, c: Character) => String(c.id); // as the order form names him (KD-045)
+/** Gives `c` an id that is no place in the list of heroes (the list's length and more), and returns it as an order
+ *  names him. */
+const idNotItsPlace = (b: Board, c: Character) => {
+  c.id = b.G.characters.length + 40;
+  return String(c.id);
+};
 const ring1 = (b: Board, i: number) => must(b.ring1[i], 'a neighbour of the middle');
 const druid = (n: number) => ({ melee: 2, tactical: 2, march: 1, spy: 0, druid: n });
 const names = (us: { unitName?: unknown }[] | undefined) => (us ?? []).map((u) => String(u.unitName));
@@ -518,6 +524,16 @@ describe('Leave/Transfer Army, called directly', () => {
     expect(p).toEqual(pace(b, h));
   });
 
+  test('the recipient is found by his id, not his place in the list of heroes (KD-045)', () => {
+    const b = fresh();
+    const h = at(b, { king: true, troops: 2 });
+    const r = at(b);
+    // a hero whose id is no place in the list: by place, the order would find nobody (or another hero)
+    const theId = idNotItsPlace(b, r);
+    play(b, h, o('leave_army', 'all', theId));
+    expect({ led: h.armies.length, his: r.armies.length }).toEqual({ led: 0, his: 2 });
+  });
+
   test('a hand-over works out both heroes’ points afresh', () => {
     const b = fresh();
     const h = at(b, { king: true, troops: 2 });
@@ -859,6 +875,15 @@ describe('Pick Up Army, called directly', () => {
     const h = at(b, { king: true });
     const comrade = at(b, { troops: 1 });
     play(b, h, o('pickup_army', place(b, comrade)));
+    expect({ led: h.armies.length, his: comrade.armies.length }).toEqual({ led: 1, his: 0 });
+  });
+
+  test('a comrade named by an old order is found by his id, not his place in the list of heroes (KD-045)', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    const h = at(b, { king: true });
+    const comrade = at(b, { troops: 1 });
+    play(b, h, o('pickup_army', idNotItsPlace(b, comrade)));
     expect({ led: h.armies.length, his: comrade.armies.length }).toEqual({ led: 1, his: 0 });
   });
 
