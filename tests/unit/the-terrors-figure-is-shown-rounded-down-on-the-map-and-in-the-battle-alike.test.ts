@@ -1,4 +1,4 @@
-// The Terror's figure a player is shown (KD-077): one function (theTerrorsFigureShown, on plain values) gives it, rounded
+// The Terror's figure a player is shown: one function (theTerrorsFigureShown, on plain values) gives it, rounded
 // down as every number shown is, and both the report's reading (terrorReadingOf, the map and the province list) and the
 // battle's lines (spreadTerror's share a stack, the demoralised defenders' share) ask it. The report rounded to the
 // nearest before; today's shares (a tenth a stack, a quarter with Reign of Terror) give the same figure either way, at

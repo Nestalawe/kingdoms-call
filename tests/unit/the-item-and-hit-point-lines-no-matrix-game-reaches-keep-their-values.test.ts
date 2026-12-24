@@ -427,7 +427,7 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
     expect(computeMaxHp({ ...hero, player: 0 }, [hides])).toBe(17);
   });
 
-  test("an item changing hands syncs his maximum on the realms handed in, his realm's Thick Hides with them (KD-056)", () => {
+  test("an item changing hands syncs his maximum on the realms handed in, his realm's Thick Hides with them", () => {
     const hides = { race: 'Orcish', discoveries: [{ id: 'ro08' }] };
     const hero = () => ({ player: 0, items: [], skills: {}, hpEarned: 0, maxHp: 15, hp: 15 });
     const ofAHidesRealm = hero();

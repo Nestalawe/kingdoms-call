@@ -1,4 +1,4 @@
-// The cast chance's base and the mastery's rise, and the battle spells each school casts, are content rows (KD-479):
+// The cast chance's base and the mastery's rise, and the battle spells each school casts, are content rows:
 // the engine reads them (SPELL_CAST_BASE, magicL8CastBonus, BATTLE_SPELLS_BY_SCHOOL) and so do the player portal's
 // copies: the order form's cast-chance note (castChanceNote: the base, the rise a level, the most and its cap's words),
 // and the two sea notes (poSeaAnalysis and the army card's: Naval 8 as its mastery's row's tier, the doubling and each

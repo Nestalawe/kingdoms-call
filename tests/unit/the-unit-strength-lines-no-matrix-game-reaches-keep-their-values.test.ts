@@ -203,7 +203,7 @@ describe("a unit's strength in the lines the matrix doesn't feed", () => {
     expect(labels(unit('Men-at-Arms'), pagan, 'forest', { force: [], isAttacker: true })).not.toContain(stones);
     expect(labels(unit('Men-at-Arms'), pagan, 'forest', { force: [] })).not.toContain(stones);
   });
-  test("the Standing Stones' line writes the factor its reason carries, its row's (KD-070)", () => {
+  test("the Standing Stones' line writes the factor its reason carries, its row's", () => {
     const trace: AModifierOfAUnitInTheLadder[] = [];
     const pagan = hero({ player: 0, alignment: 'Pagan' });
     armStr(turn, unit('Men-at-Arms'), pagan, 'Pagan', 'forest', {
