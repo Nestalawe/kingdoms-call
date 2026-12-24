@@ -30,7 +30,7 @@
 // mapped or of no terrain, its list of visitors kept; no graveyard, a grave whose hero is gone or that records no turn,
 // a hero of 1 HP; a world with no roll of heroes; a hero at home with no companies list; a body measured from its
 // grave; a king with no ground left, or no longer marked king; a living hero with a stale grave of the turn before
-// ("raised": Parked); graves on a missing realm's ground, a grave-keeping effect with no rate; bands and wanderers
+// (left as he is since KD-055); graves on a missing realm's ground, a grave-keeping effect with no rate; bands and wanderers
 // standing nowhere, no mercenary list; the repair counts (the retired discoveries' on the turn's context, as the save's
 // upgrade found them); graves with no place; provinces with no list; guards bare, on a realm's land,
 // holding, fallen. Properties (fast-check): the Academy drills exactly the companies at home that may rise and whose
@@ -685,21 +685,26 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect(texts(b)).toEqual([risesIn(k, home(b), 10, true)]);
   });
 
-  test('a living Divine hero with a grave of the turn before is “raised” all the same: stripped, moved, the ground spent (today’s rule; Parked)', () => {
+  test('a living Divine hero with a grave of the turn before is left as he is: not raised, the ground kept (KD-055)', () => {
+    // before KD-055 he was "raised" all the same: stripped of his companies, moved home at 10 HP, the ground spent
     const b = fresh();
     b.G.turn = 3;
     const h = leads(standing(b, 0, b.X), [unit('A', 'Men-at-Arms')]);
     ghostGrave(b, h, 2);
     consecrated(b, 0, home(b));
+    const hisHp = h.hp;
     after(b);
     expect([h.alive, h.hp, h.armies.length, h.location, realm(b, 0)['consecratedProvIds']]).toEqual([
       true,
-      10,
-      0,
-      home(b).id,
-      [],
+      hisHp,
+      1,
+      b.X.id,
+      [home(b).id],
     ]);
-    expect(texts(b)).toEqual([risesIn(h, home(b), 10)]);
+    // the reconcile after takes the stale grave away, as it did
+    expect(texts(b)).toEqual([
+      `[Integrity] Hero ${String(h.id)} was listed in the graveyard while alive — the stale grave has been removed.`,
+    ]);
   });
 
   test('graves roll one die each, in turn: each rots at or under its ground’s rate', () => {
