@@ -1,8 +1,8 @@
 // What `npm run league` exits with (tools/the-league/league-run.ts asks theLeaguesExitCode, in the competence bar's
 // file): 0 when the bar passes or is only reported, 1 only when the full league's new version fails the bar, 2 when the
 // league is refused before it plays or reads a game (an option it doesn't take, a file that isn't a league's, a report
-// already kept where its report would go), and 3 when it fails once begun. A refused `--from` read used to exit 1, as a
-// failing bar does (KD-610), so a script couldn't tell them apart.
+// already kept where its report would go), and 3 when it fails once begun, so a
+// script can tell a refusal from a failing bar.
 // Level 1 (unit): the choice is a pure function of how the league ended. That league-run.ts returns it is read in its
 // code: a test importing league-run.ts reaches the engine's vm loader, and a level-3 test would play or keep a whole
 // league for one exit code.
