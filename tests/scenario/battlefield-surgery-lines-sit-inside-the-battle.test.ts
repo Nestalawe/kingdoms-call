@@ -2,7 +2,9 @@
 // single combat before a battle and is saved by the surgeons reads "falls in the duel — at death's door, but not
 // slain", with the surgery line straight after it, both inside that battle's report, not ahead of it, and the duel
 // doesn't say "is slain". A hero the surgeons cannot save reads "is slain
-// in the duel!", then "too late", in his own realm's report only.
+// in the duel!", then "too late", in his own realm's report only: when he falls to a hero of realm 1, at war with his
+// realm, holding a province of realm 1's (so realm 1 fights in that battle), realm 1's report has the duel's "is slain"
+// line and not "too late".
 //
 // Level 2 (scenario): the duel and the death happen only inside a turn, played on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts), on a world made from KC_SEED. The call sites of the
@@ -22,9 +24,9 @@
 // from `KC_SEED`) a hero who loses the duel before a battle to the chieftain the staging chose and set, and is saved,
 // reads "falls in the duel — at death's door, but not slain" with the surgery line straight after it, both inside that
 // battle's report (not ahead of it) and no "slain" line; one the surgeons cannot save reads "is slain in the duel!"
-// then "too late", in his own realm's built report only, its line's `targets` his realm alone (no other realm fights in
-// that battle, so the reports alone can't show it shared with the other side). Certain on every world: the hero (1 HP,
-// temper `None`) has no second wind and no urge to break off. The surgery roll is fixed by `vi.spyOn` on
+// then "too late", in his own realm's built report only; and, against a hero of realm 1 in a province of his realm,
+// realm 1, which fights in that battle, reads the duel but not "too late" (KD-383). Certain on every world: the hero
+// (1 HP, temper `None`) has no second wind and no urge to break off. The surgery roll is fixed by `vi.spyOn` on
 // `handleHeroDeath` and `d100`. Level 2 because the duel lives inside `resolveTurn`
 import { describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan, type Line } from '../lib/a-staged-turn-on-the-engines-modules.ts';
@@ -61,6 +63,7 @@ interface Staged {
   turn: number;
   characters: Character[];
   players: { discoveries?: unknown[] }[];
+  relations: Record<string, string>;
   world: { cols: number; rows: number; provinces: Province[] };
 }
 interface Discovery {
@@ -70,8 +73,9 @@ interface Discovery {
   desc: string;
 }
 
-/** One turn in which the hero loses the duel before a battle and dies, the surgery roll being `surgeryRoll`. */
-async function aDuelLostToAChieftain(surgeryRoll: number) {
+/** One turn in which the hero loses the duel before a battle and dies, the surgery roll being `surgeryRoll`: to a
+ *  neutral chieftain, or to a hero of realm 1 holding a province of his realm (realm 1 then fights in that battle). */
+async function aDuelLostToAChieftain(surgeryRoll: number, foe: 'a chieftain' | 'a hero of realm 1' = 'a chieftain') {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
   const dice = await import('../../src/engine/dice-and-army-names.ts');
   const deaths = await import('../../src/engine/heroes/hero-death-and-leaderless-hosts.ts');
@@ -110,6 +114,36 @@ async function aDuelLostToAChieftain(surgeryRoll: number) {
     c.location = p.id;
     c.locationName = p.name;
   };
+  /** The foe: a hero of realm 1, at war with realm 0, in a province of his realm beside a land province not his
+   *  realm's, where the hero is put; neither holds a garrison, a guard or anyone else. */
+  const aHeroOfRealm1 = (S: Staged, H: Character) => {
+    const holt = S.characters.find((c) => c.alive && c.player === 1 && !c.isKing);
+    let N: Province | undefined, P: Province | undefined;
+    for (const q of S.world.provinces) {
+      if (q.terrain === 'sea' || q.owner !== 1) continue;
+      const p = neighbours(S, q).find((y) => y.terrain !== 'sea' && y.id !== q.id && y.owner !== 1);
+      if (!p) continue;
+      N = q;
+      P = p;
+      break;
+    }
+    if (!holt || !N || !P)
+      throw new Error("could not stage: no hero of realm 1, or no province of realm 1's beside other land");
+    const there = new Set([N.id, P.id]);
+    S.relations = { ...S.relations, '0-1': 'enemy' };
+    S.characters = S.characters.filter((c) => c === holt || c === H || c.location == null || !there.has(c.location));
+    [N, P].forEach((q) => {
+      q.characters = (q.characters ?? []).filter((id) => S.characters.some((c) => c.id === id));
+      Object.assign(q, { neutralDefenders: [], npcArmies: 0, garrisonArmies: [], features: [] });
+    });
+    place(S, holt, N);
+    holt.armies = Array.from({ length: 6 }, (_, k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Elite',
+      unitName: `the Fernwick Guard ${String(k + 1)}`,
+    }));
+    return { chieftain: holt, N, P };
+  };
   const r = sc.turn<Staged, { H: Character; N: Province; chieftain: Character }>({
     cols: 10,
     rows: 6,
@@ -117,20 +151,23 @@ async function aDuelLostToAChieftain(surgeryRoll: number) {
     prepare(S) {
       if (!surgery) throw new Error('Battlefield Surgery is not in the discovery table');
       const H = S.characters.find((c) => c.alive && c.player === 0 && !c.isKing);
-      // The chieftain: a neutral guard alone in a free land province, beside a land province, where the hero is put.
+      // The chieftain: a neutral guard alone in a free land province, beside a land province, where the hero is put
+      // (or, against a hero of realm 1, that hero, in a province of his realm).
       let chieftain: Character | undefined, N: Province | undefined, P: Province | undefined;
-      for (const g of S.characters.filter(
-        (c) => c.player == null && c.alive && c._isNeutralGuard && c.armies?.length,
-      )) {
-        const q = g.location == null ? undefined : S.world.provinces[g.location];
-        if (!q || q.terrain === 'sea' || q.owner != null || (q.characters ?? []).some((id) => id !== g.id)) continue;
-        const p = neighbours(S, q).find((y) => y.terrain !== 'sea' && y.id !== q.id);
-        if (!p) continue;
-        chieftain = g;
-        N = q;
-        P = p;
-        break;
-      }
+      if (foe === 'a hero of realm 1' && H) ({ chieftain, N, P } = aHeroOfRealm1(S, H));
+      else
+        for (const g of S.characters.filter(
+          (c) => c.player == null && c.alive && c._isNeutralGuard && c.armies?.length,
+        )) {
+          const q = g.location == null ? undefined : S.world.provinces[g.location];
+          if (!q || q.terrain === 'sea' || q.owner != null || (q.characters ?? []).some((id) => id !== g.id)) continue;
+          const p = neighbours(S, q).find((y) => y.terrain !== 'sea' && y.id !== q.id);
+          if (!p) continue;
+          chieftain = g;
+          N = q;
+          P = p;
+          break;
+        }
       if (!H || !chieftain || !N || !P) throw new Error('could not stage: no hero, or no chieftain to stage');
       S.players[0] = {
         ...S.players[0],
@@ -227,10 +264,24 @@ describe("Battlefield Surgery's lines sit inside the battle", () => {
       expect(reportLines(reports[realm]).length, `realm ${String(realm)}'s report has lines`).toBeGreaterThan(0);
       expect(reportLines(reports[realm]), `realm ${String(realm)} doesn't read it`).not.toContain(line);
     }
-    // No other realm fights in this battle, so the reports can't show the line left shared with the battle's other
-    // side: the line itself says it is the hero's realm's alone, until a case with another
-    // realm in the battle replaces this.
-    expect(L[tooLate]?.['targets'], "…its line is for the hero's realm alone").toEqual([0]);
-    expect(L[tooLate]?.['public'], '…and not public').toBeFalsy();
+    // No other realm fights in this battle; the case below has realm 1 fight in it, and its report shows the line
+    // isn't shared with the battle's other side.
+  });
+
+  test('a realm that fights in that battle reads the duel, but not "too late" (KD-383)', async () => {
+    const { H, chieftain, log: L, reports } = await aDuelLostToAChieftain(100, 'a hero of realm 1');
+    expect(chieftain.player, 'the hero duels a hero of realm 1').toBe(1);
+    const slain = L.findIndex((e) => textOf(e).includes(`${H.name} is slain in the duel!`));
+    const tooLate = L.findIndex(
+      (e) => /Battlefield Surgery: the surgeons reach .* too late/.test(textOf(e)) && textOf(e).includes(H.name),
+    );
+    expect(slain, 'the hero is slain in the duel').toBeGreaterThanOrEqual(0);
+    expect(tooLate, '"too late" comes straight after').toBe(slain + 1);
+    expect(L[tooLate]?.['battleId'], "…inside the battle's report").toBe(L[slain]?.['battleId']);
+    expect(reportLines(reports[0]), "the hero's own realm reads it").toContain(textOf(L[tooLate] ?? {}));
+    expect(reportLines(reports[1]), 'realm 1 fights in that battle: it reads the duel').toContain(
+      textOf(L[slain] ?? {}),
+    );
+    expect(reportLines(reports[1]), 'realm 1 does not read "too late"').not.toContain(textOf(L[tooLate] ?? {}));
   });
 });
