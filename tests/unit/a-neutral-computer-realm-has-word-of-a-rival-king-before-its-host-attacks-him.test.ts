@@ -149,7 +149,8 @@ describe('a rival king beside its host', () => {
   test('told so on land that is not its own, it goes to the nearest that is, and Defends there', () => {
     const s = stage({ word: true, theirs: 16, abroad: true });
     const { general } = s.orders();
-    // with the gold its report forecasts, it first buys by Trade Pact the land no realm holds where it stands
+    // with the gold its report forecasts, it first buys by Trade Pact the land no realm holds where it stands, then
+    // marches off it the same turn: a known defect, KD-894
     expect(general.slice(0, 3).map((o) => o?.action)).toEqual(['trade_pact', 'move', 'defend']);
     const to = s.b.nbrs(s.abroad)[BOT_HEX_DIRS.indexOf(String(general[1]?.target).slice('dir:'.length))];
     expect(to?.owner).toBe(0);
