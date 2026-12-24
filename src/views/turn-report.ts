@@ -67,7 +67,7 @@ import {
 } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
-import { activeItems, effTemper, normaliseEquipment } from '../engine/items/equipment.ts';
+import { activeItems, effTemper } from '../engine/items/equipment.ts';
 import { theSpysItemsMakeHisSpySure } from '../engine/rules/the-registry-of-magic-item-effects.ts';
 import { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -756,11 +756,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         });
         return out;
       })(),
-      items:
-        (normaliseEquipment(c),
-        (asItsGuardReadsIt(c.items) ?? []).map((it: Item | null | undefined) =>
-          it ? { ...it, slot: itemSlot(it), lore: itemLore(it), acquiredThisTurn: itemAcquiredThisTurn(c, it) } : it,
-        )),
+      // his items as the turn left them, read as they stand: the turn has put every pack in order (normaliseEquipment),
+      // and a view never writes to the world
+      items: (asItsGuardReadsIt(c.items) ?? []).map((it: Item | null | undefined) =>
+        it ? { ...it, slot: itemSlot(it), lore: itemLore(it), acquiredThisTurn: itemAcquiredThisTurn(c, it) } : it,
+      ),
       // the share of a province the items he wears add as he marches into it, as the Move order asks the items'
       // registry: the order form's march-in share reads it
       theShareHisWornItemsAddToAMarchIn: theExplorationTheMoversItemsAdd(activeItems(c)),

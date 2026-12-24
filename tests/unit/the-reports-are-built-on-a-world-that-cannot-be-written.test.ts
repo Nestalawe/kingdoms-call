@@ -1,8 +1,9 @@
 // Views never write: building the reports reads the world and the GM's log, and writes to neither. The Spy-stealth
 // rolls and the Invisibility re-stamp are an engine step of their own (spyStealthAndInvisibilityStampedForTheReports,
 // src/engine/run-turn.ts) that the shell calls after the save, before the reports. The battle flags are cleared by the
-// next turn's start, not after the reports, and a hero's items are read without a write (normaliseEquipment writes
-// only a flag that changes, and at report time none does). The reports are the views' (buildReports,
+// next turn's start, not after the reports, and a hero's items are read as they stand (the report's list of them puts
+// nothing in order; the items he wears are read through activeItems, whose normaliseEquipment writes only a flag that
+// changes, and at report time none does). The reports are the views' (buildReports,
 // src/views/every-realms-report-and-the-lines-each-realm-reads.ts), built from what the turn hands over for them
 // (whatTheReportsRead), and are lent none of the turn's dice: they draw none.
 // One turn, staged so it reaches every one of the six things a report could write to, by construction: on
