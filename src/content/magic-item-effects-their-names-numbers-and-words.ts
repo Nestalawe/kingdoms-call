@@ -42,7 +42,7 @@ export interface ANumberOfAnItemsEffect {
 }
 
 /** The effects a held copy carries on the item itself, beside its `effect` (Parked: one key per effect, later). */
-export type AnItemsOwnField = 'fleetStr' | 'landFullAtSea' | 'exploreMove' | 'emberTwo' | 'primalStrike';
+export type AnItemsOwnField = 'fleetStr' | 'landFullAtSea' | 'exploreMove' | 'emberTwo' | 'primalStrike' | 'drumTierUp';
 
 /** The riders a held copy carries for personal combat (its `effect.pc`), beside a ward: each carried when above 0. */
 export type ARiderAnItemCarries = 'aura' | 'burn' | 'drain' | 'hitBonus' | 'dmgBonus';
@@ -225,6 +225,11 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
   'strike-chance-bonus': { name: 'Totem of the Thunderhead', carriedAs: { stat: 'primalStrike' }, numbers: {} },
   // The same, by a field of the copy's own (an item that carries another effect too: the Druid's, beside it).
   'strike-chance-field': { name: "Beastcaller's Warhorn", carriedAs: { field: 'primalStrike' }, numbers: {} },
+  // ── A commander's items and his units' quality (strength, as a battle is set up, where each unit he leads may be
+  // lifted a quality tier for the battle) ──
+  // Each unit he leads fights a quality tier higher at the War Drum's chance (the battle's table's number,
+  // KC_THE_CHANCE_EACH_UNIT_FIGHTS_A_QUALITY_TIER_HIGHER_IN_A_BATTLE, beside Tactical 6's).
+  'war-drum': { name: 'War Drum of the Ancients', carriedAs: { field: 'drumTierUp' }, numbers: {} },
   // ── The commander's items at sea (strength, in armStr, where the sea's penalty would cut a land unit he leads):
   // the penalty is waived, as for a commander of Naval's eighth level. ──
   'land-units-at-full-strength-at-sea': {

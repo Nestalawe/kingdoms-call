@@ -2,7 +2,6 @@ import {
   ALL_MAGIC_ITEMS_P,
   KC_THE_PRICE_OF_A_WILD_HUNT_WHOSE_BEAST_THE_TABLE_DOES_NOT_PRICE,
   KC_THE_TAX_THAT_MAKES_A_PROVINCE_RICH_ENOUGH_FOR_A_GRAND_HEIST,
-  _ITEM_NAME_ALTS,
 } from '../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { ARMY_COST_MASTER } from '../army-tables.ts';
@@ -10,14 +9,14 @@ import { MONSTER_CAT_ITEM_USE, _TRINKET_SLOTS } from '../names.ts';
 import { monsterCat } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
 import { MITHRIL_ARMOUR } from '../heroes/fame-and-consecration.ts';
 import { itemSlot } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
-import { anItemIsACombatItem, anItemIsTheMithrilSuit } from '../rules/the-registry-of-magic-item-effects.ts';
+import { anItemIsTheMithrilSuit } from '../rules/the-registry-of-magic-item-effects.ts';
 import { theTurnsARealmsDiscoveriesLengthenTheWildHuntBy } from '../rules/the-registry-of-discovery-effects.ts';
 import type { ItemOfTheseRules } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import type { Item } from '../../schemas/saved-game-state.ts';
 
 // Its types: each parameter typed as wide as the body's guards, so each guard
 // stays. A table read by any name is read through a typed local inside its function.
-/** A magic item of the game's treasury (ALL_MAGIC_ITEMS_P, with the clones below). */
+/** A magic item of the game's treasury (ALL_MAGIC_ITEMS_P, as equipment.ts's load pass builds it). */
 type AMagicItem = (typeof ALL_MAGIC_ITEMS_P)[number];
 /** An item as its lore is read: held, in a hoard, or in an older save (which may lack the lore). */
 type AnItemAsItsLoreIsRead = Pick<Item, 'name'> &
@@ -145,42 +144,18 @@ export const FEATURE_POOLS_P = {
   ],
 };
 
-(function _tripleLowerTierItems() {
-  const extra: AMagicItem[] = [];
-  // the table read by any item's name
-  const altNames: Readonly<Partial<Record<string, readonly string[]>>> = _ITEM_NAME_ALTS;
-  // an item under another name, its effect copied: typed as the item it copies (a spread of the treasury's union of
-  // items would pair each item with any item's effect)
-  const underAnotherName = <AnItem extends { readonly effect: object }>(it: AnItem, nm: string): AnItem => ({
-    ...it,
-    effect: { ...it.effect },
-    name: nm,
-  });
-  ALL_MAGIC_ITEMS_P.forEach((it) => {
-    if (it.tier !== 1 && it.tier !== 2) return;
-    if (anItemIsACombatItem(it)) return; // ONE version of each combat item — no clones (their alt names stay in _ITEM_ALT_BASE so items already in saves still resolve)
-    (altNames[it.name] ?? []).forEach((nm) => {
-      extra.push(underAnotherName(it, nm)); // same effect/desc/tier, new name
-    });
-  });
-  extra.forEach((it) => ALL_MAGIC_ITEMS_P.push(it));
-})();
-
 export const ITEM_TIER_OF_POWER = { Weak: 1, Moderate: 2, Powerful: 3, Legendary: 4 };
+// The treasury's two tables, each filled once, as the treasury is built (in one place: the load pass of
+// src/engine/items/equipment.ts, which copies, re-tiers, drops and mints the items of ALL_MAGIC_ITEMS_P), and read only
+// once the engine has loaded.
+/** The treasury's items by tier, in the treasury's order (the item draws read it). */
 export const ITEMS_BY_TIER: Record<1 | 2 | 3 | 4, AMagicItem[]> = { 1: [], 2: [], 3: [], 4: [] };
-ALL_MAGIC_ITEMS_P.forEach((it) => {
-  // the table read by any tier
-  const byTier: Readonly<Partial<Record<number, AMagicItem[]>>> = ITEMS_BY_TIER;
-  (byTier[it.tier || 1] ?? ITEMS_BY_TIER[1]).push(it);
-});
 // ── Item lore ── every base item carries `lore`: a short narrative that also states the effect in
-// plain words. Clones inherit it by the spread above. Items already sitting in saves or lair hoards
+// plain words. Clones inherit it by the spread. Items already sitting in saves or lair hoards
 // predate the field, so lookups go BY NAME (falling back to the terse desc) — see itemLore (the lore line of an item
-// won from a lair is written by the prose, from the lore itemLore finds as the line is told).
+// won from a lair is written by the prose, from the lore itemLore finds as the line is told). It holds the lore of every
+// name the treasury held as it was built, a name dropped from it too.
 export const ITEM_LORE_BY_NAME: Partial<Record<string, string>> = {};
-ALL_MAGIC_ITEMS_P.forEach((it) => {
-  if (it.lore) ITEM_LORE_BY_NAME[it.name] = it.lore;
-});
 export function itemLore(it: AnItemAsItsLoreIsRead | null | undefined) {
   if (!it) return '';
   return (
@@ -198,7 +173,7 @@ export function itemLore(it: AnItemAsItsLoreIsRead | null | undefined) {
 // named versions, exhaustion is rare even on the biggest maps.
 // ── EFFECT-LEVEL UNIQUENESS (2026-09-26) ──────────────────────────────────────────────────
 // Name uniqueness alone is not enough. Every tier-1 and tier-2 design exists under three names
-// (_tripleLowerTierItems) plus any minted versions, so 288 tier-1 NAMES sit on only 107 distinct
+// (_tripleLowerTierItems, in equipment.ts) plus any minted versions, so 288 tier-1 NAMES sit on only 107 distinct
 // tier-1 EFFECTS. Two lairs could hand out "Blade of Fury" and "Sword of Wrath" — different names,
 // the same Melee +2 — and a player reasonably reads that as the game repeating itself. The roll
 // PREFERS an effect nothing else on the map carries, and only re-uses one when the tier has no

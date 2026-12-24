@@ -108,7 +108,7 @@ How a turn runs, and what `resolveTurn` calls in order: [the turn engine](the-tu
   `battle/`'s code are structure (a percentage, a rounding, a midpoint, a tiny margin, a list's length). Battle rules
   written outside `battle/` read the same rows (a hero's and a guard's cast chance, the sea lift, a hero who escapes
   death), and the battles' count holds each such function it lists at 0 (`THE_BATTLES_FUNCTIONS_OUTSIDE_ITS_FILES`);
-  what is left (the cast base and mastery, the portal's copies, the battle spells by school) is KD-479's. A
+  the cast base and its mastery, and the battle spells by school, are rows too, which the portal reads. A
   personal combat's figures are rows there too (to-hit, a blow, a hit taken, courage, the duels, speed, the plans, a
   flight, an arrow, a guardian's hidden traits and powers, a lair's fight, a spell's cast, the initiative and mercy);
   the numbers left in `personal-combat/`'s code are structure (a percentage, the figures a power's words name, the

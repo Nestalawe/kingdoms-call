@@ -20,7 +20,8 @@ import type { KC_ALIGNMENTS, KC_GRAND_DESIGNS, KC_QUALITY_TIERS, KC_SKILLS } fro
 
 /** How the books write a number of an ability: as it is (2 as `2`), as a word (2 as `two`), the turns something lasts
  *  beyond this one as the turn it lasts until (1 as `the following turn`, 2 as `the turn after next`), a share as a percentage (20 as `20%`), a
- *  factor as a multiplier (1.25 as `×1.25`), how many times as a multiple (2 as `double`), or a share as a fraction
+ *  factor as a multiplier (1.25 as `×1.25`), or as a multiplier to two decimals (1.3 as `×1.30`), how many times as a
+ *  multiple (2 as `double`), or a share as a fraction
  *  (0.5 as `half`); a grade as its name. */
 export type HowTheBooksWriteAnAlignmentAbilitysNumber =
   | 'as it is'
@@ -28,6 +29,7 @@ export type HowTheBooksWriteAnAlignmentAbilitysNumber =
   | 'as the turn it lasts until'
   | 'as a percentage'
   | 'as a multiplier'
+  | 'as a multiplier to two decimals'
   | 'as a multiple'
   | 'as a fraction';
 
@@ -271,8 +273,8 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Divine — zeal {N}' },
       theStrengthOfZeal: {
         value: 1.3,
-        writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'zeal = your force fights at {N}0 for that battle',
+        writtenAs: 'as a multiplier to two decimals',
+        inItsCreedsSection: 'zeal = your force fights at {N} for that battle',
       },
     },
   },

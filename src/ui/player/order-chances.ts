@@ -1,6 +1,11 @@
 import { kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 
-import { KC_ITEM_UNCAPPED_SKILLS, KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
+import {
+  KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES,
+  KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST,
+  KC_ITEM_UNCAPPED_SKILLS,
+  KC_UNIT_CLASS,
+} from '../../content/kingdoms-call-data.ts';
 import {
   dispFloor,
   everySpellBySchool,
@@ -53,13 +58,21 @@ export function castChanceNote(
     return kcHtml`<div style="font-size:.72rem;color:var(--crimson);margin-top:2px">🎲 No ${(theSkillsNames[school] ?? '') || school} skill yet — this cast will fail unless a Practice order earlier this turn raises it.</div>`;
   if (school === 'necromancy' && c?.necroAutoReady)
     return kcHtml`<div style="font-size:.72rem;color:var(--forest);margin-top:2px">🎲 Cast chance: <strong>100%</strong> — your Wailing Phylactery makes this turn's first Necromancy spell certain.</div>`;
-  const chance = rec ? rec.chance : Math.min(95, 30 + Number(lvl) * 10); // base 30 everywhere
+  // the base every cast starts from, the rise a level of its school gives, at most the most (their rows)
+  const theRise = KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST;
+  const chance = rec
+    ? rec.chance
+    : Math.min(
+        theRise.theMost,
+        KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES.theBase +
+          Number(lvl) * theRise.theRiseEachSchoolLevelGives,
+      );
   // Name what lifted it above the base, so the number is explainable.
   const bits = [`${(theSkillsNames[school] ?? '') || school} ${String(lvl)}`];
   if (rec?.arcane) bits.push(`+${String(rec.arcane)}% Arcane Codex`);
   if (rec?.mastery) bits.push(`+${String(rec.mastery)}% school mastery`);
   if (rec?.discovery) bits.push(`+${String(rec.discovery)}% discoveries`);
-  const capped = Number(chance) >= 95 ? ' — the 95% cap' : '';
+  const capped = Number(chance) >= theRise.theMost ? ` — the ${String(theRise.theMost)}% cap` : '';
   return kcHtml`<div style="font-size:.72rem;color:var(--forest);margin-top:2px">🎲 Cast chance: <strong>${chance}%</strong> (${bits.join(', ')}${capped}). A failed cast is spent — the spell fizzles and the phase is used.</div>`;
 }
 

@@ -14574,6 +14574,8 @@ export const SAGE_DISCOVERIES_P = [
 
 // ── SPELL DEFINITIONS ────
 // Each spell: {school, name, target, castChance(level), encounter, phase, desc, effect}
+// desc: the spell's blurb, which the spells' words test reads against its row and the rulebook; no page shows it (the
+// order form shows the hint, SPELL_HINTS in src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts)
 // target: 'province'|'character'|'self'|'army'|'none'
 // encounter: true = available in CA encounter tactic phase: true = available as a Cast Spell phase
 // order
@@ -15550,12 +15552,30 @@ export const KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE = {
   aRaidOnTheCoastStormingAshore: 1.25,
   aFeignedRetreat: 1.25,
 } as const;
-// A spell's cast chance (beside the engine's SPELL_CAST_BASE, the discoveries and the mastery's bonus): this much a
+// A spell's cast chance (beside its base and the mastery's rise, the row below, and the discoveries): this much a
 // level of its school, and at most this much, as percentages. Both battles read it, and so do a hero's cast chance
 // (castChanceFor) and a province's guard's (guardCastChance), in chances-and-lair-grades.ts.
 export const KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST = {
   theRiseEachSchoolLevelGives: 10,
   theMost: 95,
+} as const;
+// A spell's cast chance: the base every cast starts from, and the mastery's rise, this much more for each magic school
+// the caster has trained to this level, as percentages. Every cast reads them: the action phase's (castChanceFor), a
+// province's guard's, both battles' pre-battle magic and personal combat (chances-and-lair-grades.ts), and the order
+// form's cast-chance note.
+export const KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES = {
+  theBase: 30,
+  theTrainedLevelOfAMasteredSchool: 8,
+  theRiseEachMasteredSchoolGives: 10,
+} as const;
+// The battle spells a commander may cast before an army battle when his Encounter Plan names a school, by school, each
+// school's in the order the draw reads them (pickBattleSpell draws one of those with something to strike, by its place
+// in this list).
+export const KC_THE_BATTLE_SPELLS_EACH_SCHOOL_CASTS_IN_THE_ORDER_THE_DRAW_READS_THEM = {
+  white: ['Holy Symbol', 'Spiritwrack'],
+  elemental: ['Fireball', 'Lightning Bolt'],
+  psychic: ['Psychic Blast', 'Telekinetic Storm'],
+  necromancy: ['Curse', 'Control Undead'],
 } as const;
 // The factor on a unit's chance to gain experience in a battle, by its quality tier in KC_QUALITY_TIERS' order (Green,
 // Average, Veteran, Crack, Elite): the higher the tier, the harder it is to improve.
@@ -15871,7 +15891,7 @@ export const KC_A_LAIR_GUARDIANS_FIGHT = {
   theFightsTheRumourOfALairsOddsStages: 300,
 } as const;
 // A combat spell cast in personal combat (pcCastCombatSpell): its effects count the caster's school to this level (the
-// chance to cast counts it whole); the chance is the cast base (SPELL_CAST_BASE), more this a level, the mastery's
+// chance to cast counts it whole); the chance is the cast base (its row's), more this a level, the mastery's
 // bonus and the realm's discoveries, at most this; against a guardian weak to the school it is this.
 export const KC_A_COMBAT_SPELL_CAST_IN_PERSONAL_COMBAT = {
   theLevelItsEffectsCountTo: 5,

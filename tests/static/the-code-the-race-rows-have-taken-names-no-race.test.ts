@@ -53,7 +53,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "B-06ac, a Wild Hunt's beasts in a province of no race are of the wild's race, from content",
   ],
   [
-    'src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts',
+    'src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts',
     'resolveAwakenGroveOrder',
     "B-06ac, Awaken Grove in a province of the wild's race, from content's race and its helper",
   ],

@@ -51,6 +51,7 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
 import {
+  theCommandersItemsLiftAUnitAQualityTier,
   theDefendersFortificationsAfterTheCommandersItems,
   theItemThatLiftsTheHomeDefence,
 } from '../../rules/the-registry-of-magic-item-effects.ts';
@@ -112,9 +113,6 @@ import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../../army
 import type { TurnContext } from '../../turn/context.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 
-/** An item as the War Drum's test reads it: its flag, if it has one (only the War Drum does). */
-type AnItemAsTheWarDrumReadsIt = object & { readonly drumTierUp?: unknown };
-
 /** The battle's state: what its stages share by reference, each field written by one stage and read by a later one
  *  (the table above). The titles' merit tally: the units each side has lost, counted once a unit (`_tallyLost`). */
 export interface TheStateTheStagesOfTheBattleBetweenHeroesShare {
@@ -160,14 +158,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   [atk, def].forEach((_ld: HeroInABattle | null | undefined) => {
     if (_ld && Array.isArray(_ld.armies)) {
       const _tac = perkTier(_ld, 'tactical') > 0,
-        _drum = activeItems(_ld).some((it: AnItemAsTheWarDrumReadsIt | null | undefined) => it?.drumTierUp);
+        _hisItems = activeItems(_ld);
       _ld.armies.forEach((a: ArmyInABattle | null | undefined) => {
         if (a) {
           a._tacUp =
             _tac &&
             kcRng() < KC_THE_CHANCE_EACH_UNIT_FIGHTS_A_QUALITY_TIER_HIGHER_IN_A_BATTLE.underACommanderWithTactical6;
-          a._drumUp =
-            _drum && kcRng() < KC_THE_CHANCE_EACH_UNIT_FIGHTS_A_QUALITY_TIER_HIGHER_IN_A_BATTLE.underTheWarDrum;
+          // the items' registry (the War Drum): its die drawn from the dice, as the battle drew it
+          a._drumUp = theCommandersItemsLiftAUnitAQualityTier(_hisItems, kcRng);
         }
       });
     }

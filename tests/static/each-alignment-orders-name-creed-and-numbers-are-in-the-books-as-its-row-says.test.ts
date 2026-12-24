@@ -20,7 +20,12 @@
 // one alone turns this red (the hire wage's spectrum, ALIGNMENTS_P, is the rungs: B-31's sweep); and its numbers (the
 // wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and on hiring, and
 // its entry on the Cowardly, in the words the table gives. An order's numbers are held in its row of the rulebook's
-// orders table too, where its row says the table states them.
+// orders table too, where its row says the table states them. A multiplier the books write to two decimals (zeal's
+// ×1.30) is written so from its row's number, so a changed strength reads as the books would write it (×1.35, never
+// ×1.350). The wages worked out from the ladder are held too, each worked out from the table: the rulebook's "(so 2g at
+// 0–1 steps, …)", each creed's "Hiring:" entry (by the dearest who serve it, "cost up to 4g/turn", or by the rungs
+// within half the gulf, "2–3g/turn", as the entry words it), the join form's Neutral "2–3g whatever their alignment",
+// and the order form's "kindred outlook" up to the steps at the base wage (its source read).
 // Level 0 (static): the content's rows imported (plain data), both books read as written in src/, the page's texts and
 // the GM's labels read by their syntax trees (tests/lib/source.ts); nothing runs.
 import fs from 'node:fs';
@@ -87,6 +92,8 @@ function written(n: ANumberOfAnAlignmentAbility | ANumberOfTheLadder): string {
   if (n.writtenAs === 'as it is') return String(n.value);
   if (n.writtenAs === 'as a percentage') return `${String(n.value)}%`;
   if (n.writtenAs === 'as a multiplier') return `×${String(n.value)}`;
+  if (n.writtenAs === 'as a multiplier to two decimals')
+    return typeof n.value === 'number' ? `×${n.value.toFixed(2)}` : `×${n.value}, which is not a number`;
   if (n.writtenAs === 'as a multiple') {
     const m = typeof n.value === 'number' ? THE_MULTIPLES[n.value] : undefined;
     if (m === undefined) throw new Error(`no words for ${String(n.value)} as a multiple`);
@@ -748,6 +755,25 @@ test("planted, an ability's number in its row alone, or in each place that state
   ]);
 });
 
+// Planted: zeal's strength is written to two decimals from its row (`×1.30`), not with a 0 after the number,
+// so a strength of 1.35 in its row alone is found, and one in its row and the books both is not (it reads "×1.35",
+// never "×1.350").
+test("planted, zeal's strength at 1.35 in its row alone is found, and in its row and the books both is not", () => {
+  const zeal = ALIGNMENT_ABILITIES['zeal-of-a-divine-realm'];
+  const n = zeal.theNumbers.theStrengthOfZeal;
+  const at135 = { ...zeal, theNumbers: { ...zeal.theNumbers, theStrengthOfZeal: { ...n, value: 1.35 } } };
+  expect(written(n), 'its strength as the books write it').toBe('×1.30');
+  expect(whatAnAbilitysRowBreaks(at135, BOOKS, TEXTS)).toEqual([
+    `its creed's section's theStrengthOfZeal: "zeal = your force fights at ×1.35 for that battle"`,
+  ]);
+  expect(RULEBOOK.split('fights at ×1.30 for that battle')).toHaveLength(2);
+  const theBooksAt135 = {
+    ...BOOKS,
+    rulebook: RULEBOOK.replace('fights at ×1.30 for that battle', 'fights at ×1.35 for that battle'),
+  };
+  expect(whatAnAbilitysRowBreaks(at135, theBooksAt135, TEXTS)).toEqual([]);
+});
+
 // Planted: the consecrated ground's 30% (Tithes, R-289) changed in its row alone, or in each of the six places alone
 // (the rulebook's creed section and orders table, the intro, the report's summary, the join form); each is found where
 // planted.
@@ -907,5 +933,138 @@ test('planted, a number of the ladder in the table alone, or in the rulebook alo
     `the Cowardly's entry's Divine's mercy: "spared 75% of the time by a Good, Divine or Druidic foe"`,
     `the Cowardly's entry's Good's mercy: "spared 75% of the time by a Good, Divine or Druidic foe"`,
     `the Cowardly's entry's Druidic's mercy: "spared 75% of the time by a Good, Divine or Druidic foe"`,
+  ]);
+});
+
+// The wages worked out from the ladder: the books state, besides the ladder's own numbers, figures worked out
+// from them, and each is worked out here from the table and read where it stands. A hero `steps` rungs from his hirer
+// asks the wage at no distance, and a gold more for each `theStepsForEachGoldMore`, and refuses at the full gulf.
+/** A wandering hero's wage, worked out from the ladder, for a hirer and a hero that many steps apart; none at the gulf. */
+const theWageAtSteps = (ladder: TheLadderOfTheAlignments, steps: number): number | null => {
+  const { theWageOfAHeroAtNoDistance, theStepsForEachGoldMore, theStepsOfTheGulf } = ladder.theNumbers;
+  return steps >= theStepsOfTheGulf.value
+    ? null
+    : theWageOfAHeroAtNoDistance.value + Math.floor(steps / theStepsForEachGoldMore.value);
+};
+/** The wages a realm of `creed` pays the heroes of the rungs within `within` steps of its own who serve it. */
+const theWagesACreedPays = (ladder: TheLadderOfTheAlignments, creed: string, within = Infinity): number[] => {
+  const at = ladder.theRungs.findIndex((rung) => rung.alignment === creed);
+  return ladder.theRungs.flatMap((_, i) => {
+    const wage = Math.abs(i - at) <= within ? theWageAtSteps(ladder, Math.abs(i - at)) : null;
+    return wage === null ? [] : [wage];
+  });
+};
+/** The wages in "(so 2g at 0–1 steps, 3g at 2–3, 4g at 4–5)": each wage with the steps that ask it, up to the gulf. */
+function theWagesByTheirSteps(ladder: TheLadderOfTheAlignments): string {
+  const groups: { wage: number; from: number; to: number }[] = [];
+  for (let steps = 0; theWageAtSteps(ladder, steps) !== null; steps++) {
+    const wage = theWageAtSteps(ladder, steps) ?? 0;
+    const last = groups.at(-1);
+    if (last?.wage === wage) last.to = steps;
+    else groups.push({ wage, from: steps, to: steps });
+  }
+  const theSteps = (g: { from: number; to: number }) =>
+    g.from === g.to ? String(g.from) : `${String(g.from)}\u2013${String(g.to)}`;
+  return `(so ${groups.map((g, i) => `${String(g.wage)}g at ${theSteps(g)}${i === 0 ? ' steps' : ''}`).join(', ')})`;
+}
+/** How each creed's "Hiring:" entry in the rulebook words its wages (the Neutral's wage is in the join form): by the
+ *  dearest heroes who serve it ("dark heroes cost up to 4g/turn"), or by most heroes, those of the rungs within half
+ *  the gulf ("most heroes 2–3g/turn"). The words are the books'; the figures are worked out from the ladder. */
+const HOW_EACH_CREEDS_HIRING_ENTRY_WORDS_ITS_WAGES = {
+  Divine: 'by the dearest',
+  Good: 'by most heroes',
+  Druidic: 'by most heroes',
+  Pagan: 'by most heroes',
+  Evil: 'by the dearest',
+  Undead: 'by the dearest',
+} as const;
+type ACreedWithAHiringEntry = keyof typeof HOW_EACH_CREEDS_HIRING_ENTRY_WORDS_ITS_WAGES;
+/** The creeds whose section in the rulebook has a "Hiring:" entry. */
+const THE_CREEDS_WITH_A_HIRING_ENTRY = Object.keys(
+  HOW_EACH_CREEDS_HIRING_ENTRY_WORDS_ITS_WAGES,
+) as readonly ACreedWithAHiringEntry[];
+/** What a creed's "Hiring:" entry says of its wages, worked out from the ladder: "cost up to 4g/turn", or "2–3g/turn". */
+function whatACreedsHiringSays(ladder: TheLadderOfTheAlignments, creed: ACreedWithAHiringEntry): string {
+  const all = theWagesACreedPays(ladder, creed);
+  const most = theWagesACreedPays(ladder, creed, Math.floor(ladder.theNumbers.theStepsOfTheGulf.value / 2));
+  return HOW_EACH_CREEDS_HIRING_ENTRY_WORDS_ITS_WAGES[creed] === 'by the dearest'
+    ? `cost up to ${String(Math.max(...all))}g/turn`
+    : `${String(Math.min(...most))}\u2013${String(Math.max(...most))}g/turn`;
+}
+/** The steps a hero's wage stays at no distance's: the order form's "kindred outlook — base rate". */
+const theStepsAtTheBaseWage = (ladder: TheLadderOfTheAlignments) => ladder.theNumbers.theStepsForEachGoldMore.value - 1;
+const THE_ORDER_FORMS_TARGETS = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'player', 'order-targets.ts'), 'utf8');
+
+/** What the worked-out wages break: each place a figure worked out from the ladder isn't in the words it stands in. */
+function whatTheWorkedOutWagesBreak(
+  ladder: TheLadderOfTheAlignments,
+  b: TheBooks,
+  texts: ThePagesTexts,
+  theOrderForm: string,
+): string[] {
+  const broken: string[] = [];
+  const onTheAlignments = asAReaderSeesIt(thePartOf(b.rulebook, '<p>Alignment sets your battle fervour', '</p>'));
+  const bySteps = theWagesByTheirSteps(ladder);
+  if (!onTheAlignments.includes(bySteps)) broken.push(`the paragraph on the alignments: "${bySteps}"`);
+  for (const creed of THE_CREEDS_WITH_A_HIRING_ENTRY) {
+    const says = whatACreedsHiringSays(ladder, creed);
+    const hiring = theEntriesOfItsCreedsSection(b, creed).filter((entry) => entry.startsWith('Hiring:'));
+    if (hiring.length !== 1 || !(hiring[0] ?? '').includes(says)) broken.push(`${creed}'s Hiring entry: "${says}"`);
+  }
+  const neutral = theWagesACreedPays(ladder, 'Neutral');
+  const neutralSays = `${String(Math.min(...neutral))}\u2013${String(Math.max(...neutral))}g whatever their alignment`;
+  const descriptions = texts.theJoinFormsStrings.filter((s) => s.includes('**Neutral:**'));
+  if (descriptions.length !== 1 || !asAReaderSeesThePagesText(descriptions[0] ?? '').includes(neutralSays))
+    broken.push(`the join form's Neutral description: "${neutralSays}"`);
+  const kindred = `d <= ${String(theStepsAtTheBaseWage(ladder))} ? '(kindred outlook'`;
+  if (!theOrderForm.includes(kindred)) broken.push(`the order form's hire list: ${kindred}`);
+  return broken;
+}
+
+test('the wages worked out from the ladder are in the rulebook, the join form and the order form', () => {
+  expect(whatTheWorkedOutWagesBreak(THE_LADDER_OF_THE_ALIGNMENTS, BOOKS, TEXTS, THE_ORDER_FORMS_TARGETS)).toEqual([]);
+  expect(theWagesByTheirSteps(THE_LADDER_OF_THE_ALIGNMENTS)).toBe(
+    '(so 2g at 0\u20131 steps, 3g at 2\u20133, 4g at 4\u20135)',
+  );
+  expect(
+    THE_CREEDS_WITH_A_HIRING_ENTRY.map((creed) => whatACreedsHiringSays(THE_LADDER_OF_THE_ALIGNMENTS, creed)),
+  ).toEqual([
+    'cost up to 4g/turn',
+    '2\u20133g/turn',
+    '2\u20133g/turn',
+    '2\u20133g/turn',
+    'cost up to 4g/turn',
+    'cost up to 4g/turn',
+  ]);
+});
+
+// Planted: the ladder's wage or its steps changed in the table alone; each worked-out figure is found where it stands.
+test('planted, the wage or the steps for each gold more in the ladder alone, the worked-out wages are found', () => {
+  const ladder = THE_LADDER_OF_THE_ALIGNMENTS;
+  const { theNumbers } = ladder;
+  const withTheWageAt3 = {
+    ...ladder,
+    theNumbers: { ...theNumbers, theWageOfAHeroAtNoDistance: { ...theNumbers.theWageOfAHeroAtNoDistance, value: 3 } },
+  };
+  expect(whatTheWorkedOutWagesBreak(withTheWageAt3, BOOKS, TEXTS, THE_ORDER_FORMS_TARGETS)).toEqual([
+    'the paragraph on the alignments: "(so 3g at 0\u20131 steps, 4g at 2\u20133, 5g at 4\u20135)"',
+    `Divine's Hiring entry: "cost up to 5g/turn"`,
+    `Good's Hiring entry: "3\u20134g/turn"`,
+    `Druidic's Hiring entry: "3\u20134g/turn"`,
+    `Pagan's Hiring entry: "3\u20134g/turn"`,
+    `Evil's Hiring entry: "cost up to 5g/turn"`,
+    `Undead's Hiring entry: "cost up to 5g/turn"`,
+    `the join form's Neutral description: "3\u20134g whatever their alignment"`,
+  ]);
+  const withThreeStepsAGold = {
+    ...ladder,
+    theNumbers: { ...theNumbers, theStepsForEachGoldMore: { ...theNumbers.theStepsForEachGoldMore, value: 3 } },
+  };
+  expect(whatTheWorkedOutWagesBreak(withThreeStepsAGold, BOOKS, TEXTS, THE_ORDER_FORMS_TARGETS)).toEqual([
+    'the paragraph on the alignments: "(so 2g at 0\u20132 steps, 3g at 3\u20135)"',
+    `Divine's Hiring entry: "cost up to 3g/turn"`,
+    `Evil's Hiring entry: "cost up to 3g/turn"`,
+    `Undead's Hiring entry: "cost up to 3g/turn"`,
+    `the order form's hire list: d <= 2 ? '(kindred outlook'`,
   ]);
 });

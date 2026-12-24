@@ -149,7 +149,9 @@ A **magic item's effect** is one row in
   stage's order, each rounded as it goes (the ladder records their sum). Effects and product are on plain values
   (`rules-on-plain-values/the-strength-a-unit-has-after-the-steps-of-its-commanders-items.ts`): the runner
   hands in those carried. And **a land unit at sea, led** (`magic-items/the-commanders-items-in-a-battle.ts`; the
-  Tide-Caller's Horn waives the sea's penalty on the land units the bearer leads, as Naval 8 does).
+  Tide-Caller's Horn waives the sea's penalty on the land units the bearer leads, as Naval 8 does). And **a
+  commander's items lift a unit he leads a quality tier** (`magic-items/a-commanders-items-and-his-units-quality-in-a-battle.ts`;
+  the War Drum: both battles' set-ups ask it once for each unit, after Tactical 6's draw, handing the dice it draws from).
 - **The battles' stages** (`magic-items/the-commanders-items-at-the-walls-the-volley-and-the-rout.ts`):
   `strength`'s **the defenders' fortifications** (both battles, after the province's and the realm's own bonuses):
   handed the side whose commander carries the item and whether the defenders fight at their home, and the bonus so far,

@@ -3,14 +3,7 @@ import { gameMetaOf } from '../../shared/the-engines-rules-the-player-portal-sha
 import { thePagesDb } from './startup.ts';
 import { SIGNED_OUT_MID_LOAD, theSignInScreenSaying } from './init.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
-import {
-  isAList,
-  theDateOf,
-  theField,
-  theListToSearch,
-  thisOrElse,
-} from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
-import { inWords } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
+import { isAList, theDateOf, theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { _msgArr, _msgNum, msgChannelKeyOf, _activeSectionId, fetchGameSlots } from './dispatches.ts';
 import type {
   ADatabaseAnswer,
@@ -21,6 +14,8 @@ import type {
   ARealmForItsGameCard,
   ARealmsSlot,
 } from '../../db/the-db-interface-and-its-areas.ts';
+import { fmtDeadline } from '../shared/a-turns-deadline-in-the-readers-own-time.ts';
+import { realmExemptInTheRow } from '../shared/the-realms-a-turn-waits-on-for-no-orders.ts';
 
 /** A game's state parsed from its JSON text: any value. */
 export function theStateParsed(text: string): unknown {
@@ -355,21 +350,8 @@ export async function fetchGamesLite(ids: readonly string[]) {
   if (r.error && /meta/i.test(r.error.message || '')) r = await thePagesDb.thePlayersGames.theseGamesEveryColumn(ids);
   return r;
 }
-export function realmExemptFromOrdersP(G: unknown, idx: number) {
-  const pl = theField(thisOrElse(G ? theField(G, 'players') : G, []), idx);
-  if (!pl) return false;
-  if (theField(pl, 'conceded') || theField(pl, '_eliminated')) return true;
-  const hasProv = Number(theField(thisOrElse(theField(pl, 'provinces'), []), 'length')) > 0;
-  const hasChar = theListToSearch(thisOrElse(G ? theField(G, 'characters') : G, [])).some(
-    (c) => Boolean(c) && Boolean(theField(c, 'alive')) && theField(c, 'player') === idx,
-  );
-  return !hasProv && !hasChar;
-}
 export function realmExemptInP(g: { readonly meta?: unknown; readonly game_state?: unknown }, idx: number) {
-  const m = gameMetaOf(g);
-  const exempt = m ? m['exempt'] : undefined;
-  if (isAList(exempt)) return exempt.includes(idx);
-  return realmExemptFromOrdersP(parseGameStateP(g), idx);
+  return realmExemptInTheRow(gameMetaOf(g), () => parseGameStateP(g), idx);
 }
 export function ordersInTextP(
   g: { readonly status?: string | null; readonly meta?: unknown; readonly game_state?: unknown } | null | undefined,
@@ -409,20 +391,6 @@ export function turnModeOfGame(g: { readonly meta?: unknown; readonly game_state
     nextDeadlineAt: thisOrElse(Reflect.get(tm, 'nextDeadlineAt'), null),
   };
 }
-export function fmtDeadlineP(iso: unknown) {
-  if (!iso) return '';
-  try {
-    return theDateOf(iso).toLocaleString(undefined, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return inWords(iso);
-  }
-}
 export function turnDeadlineText(
   g:
     | {
@@ -440,7 +408,7 @@ export function turnDeadlineText(
     return kcHtml`⚙️ Turn ${g.turn} resolves automatically as soon as every realm has sent its orders.`;
   if (tm.mode === 'deadline' && tm.nextDeadlineAt) {
     const late = Date.now() >= theDateOf(tm.nextDeadlineAt).getTime();
-    return kcHtml`⏱ Turn ${g.turn} deadline: <strong>${fmtDeadlineP(tm.nextDeadlineAt)}</strong> (your local time)${late ? ' — passed; the turn is being resolved' : ''}. It resolves at that time, or sooner if every realm has sent its orders. Orders not in by then hold (Defend).`;
+    return kcHtml`⏱ Turn ${g.turn} deadline: <strong>${fmtDeadline(tm.nextDeadlineAt)}</strong> (your local time)${late ? ' — passed; the turn is being resolved' : ''}. It resolves at that time, or sooner if every realm has sent its orders. Orders not in by then hold (Defend).`;
   }
   return '';
 }

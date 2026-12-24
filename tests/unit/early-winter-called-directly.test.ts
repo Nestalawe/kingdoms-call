@@ -163,7 +163,9 @@ function standIn(b: Board, names: string[], body: () => void, returns: Record<st
   }
   return calls;
 }
-const CAUSE = 'too few hulls left to carry the whole column';
+/** The safety net after the wages, as Early Winter hands it (a flag, the prose's words "too few hulls
+ *  left to carry the whole column"). */
+const AFTER_THE_WAGES = true;
 
 describe('Early Winter: what it calls', () => {
   test('a charmed hero going home has his movement worked out afresh under his own lord; one already home does not', () => {
@@ -190,7 +192,7 @@ describe('Early Winter: what it calls', () => {
     holdsOnly(b, 0, [b.X, 0]);
     b.X.garrisonArmies = [unit('Raw', 'Human Garrison', 'Green')];
     const calls = standIn(b, ['settleStrandedAtSea'], () => settle(b, 0));
-    expect(calls.map((c) => [c.fn, ...c.args])).toEqual([['settleStrandedAtSea', b.tc, 4, CAUSE]]);
+    expect(calls.map((c) => [c.fn, ...c.args])).toEqual([['settleStrandedAtSea', b.tc, 4, AFTER_THE_WAGES]]);
     expect(calls[0]?.before).toBe(b.lines().length);
     expect(b.lines().at(-1)?.text).toBe(drills(b.X, 'Raw (Human Garrison) Green → **Average**'));
   });

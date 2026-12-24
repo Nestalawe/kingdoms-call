@@ -10,6 +10,7 @@
 // stood in (as the game list's unit test does); a page test would boot the whole page and sign in to reach each.
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
+import { fmtDeadline } from '../../src/ui/shared/a-turns-deadline-in-the-readers-own-time.ts';
 
 interface AnAnswer {
   data: unknown;
@@ -67,7 +68,6 @@ const session = new AStorage();
 
 let page: Document;
 let at: typeof import('../../src/ui/gm/auto-turn.ts');
-let tm: typeof import('../../src/ui/gm/turn-mode.ts');
 let ts: typeof import('../../src/ui/gm/turn-shell.ts');
 let tz: typeof import('../../src/ui/gm/turn-zero.ts');
 let signIn: typeof import('../../src/ui/gm/sign-in.ts');
@@ -102,7 +102,7 @@ beforeAll(async () => {
     confirm: () => true,
   });
   at = await import('../../src/ui/gm/auto-turn.ts');
-  tm = await import('../../src/ui/gm/turn-mode.ts');
+  await import('../../src/ui/gm/turn-mode.ts');
   ts = await import('../../src/ui/gm/turn-shell.ts');
   tz = await import('../../src/ui/gm/turn-zero.ts');
   signIn = await import('../../src/ui/gm/sign-in.ts');
@@ -326,12 +326,12 @@ describe("the watcher's tick", () => {
     expect(G['_autoRunBusy']).toBe(false);
     expect(logged).toEqual([]);
   });
-  test('no meta column: every column is read; a tick while one runs, or signed out, reads nothing', async () => {
+  test('no meta column: the light list is still read; a tick while one runs, or signed out, reads nothing', async () => {
     await withTheMetaColumn(false);
     calls.length = 0;
-    answers['theGameMastersGames.theActiveGamesThisGameMasterRunsEveryColumn'] = { data: [], error: null };
+    answers['theGameMastersGames.theActiveGamesThisGameMasterRuns'] = { data: [], error: null };
     await at.autoTurnTick();
-    expect(calls.map(([n]) => n)).toEqual(['theGameMastersGames.theActiveGamesThisGameMasterRunsEveryColumn']);
+    expect(calls.map(([n]) => n)).toEqual(['theGameMastersGames.theActiveGamesThisGameMasterRuns']);
     G['_autoRunBusy'] = true;
     await at.autoTurnTick();
     G['_autoRunBusy'] = false;
@@ -371,7 +371,7 @@ describe("the watcher's tick", () => {
       /Ashfall: Turn 3 — paused after a failed run, retrying .+Brine: another GM tab is running Turn 7$/,
     );
     expect(words('auto-turn-status')).toContain(
-      `retrying ${tm.fmtDeadline(new Date(until).toISOString())}Brine`.replace(/\s+/g, ' '),
+      `retrying ${fmtDeadline(new Date(until).toISOString())}Brine`.replace(/\s+/g, ' '),
     );
     expect(callsTo('theTurnAsTheGameMasterRunsIt.thisGameEveryColumn')).toEqual([]);
   });
@@ -415,13 +415,13 @@ describe("the watcher's tick", () => {
       game_state: 'the old world',
     });
   });
-  test("every column read: the open game takes the list's world, and keeps its meta where the list has none", async () => {
+  test("a listed game with a world and no meta: the open game takes the list's world, and keeps its meta", async () => {
     await withTheMetaColumn(false);
     G['currentGame'] = { id: 'G1', turn: 2, meta: { old: true }, game_state: 'the old world' };
     const listed: Record<string, unknown> = { ...aListedGame({ game_state: 'the new world' }) };
     Reflect.deleteProperty(listed, 'meta');
     listed['game_state'] = JSON.stringify({ turnMode: { mode: 'auto' } });
-    answers['theGameMastersGames.theActiveGamesThisGameMasterRunsEveryColumn'] = { data: [listed], error: null };
+    answers['theGameMastersGames.theActiveGamesThisGameMasterRuns'] = { data: [listed], error: null };
     answers['theTurnAsTheGameMasterRunsIt.thisGameEveryColumn'] = { data: null, error: { message: 'gone' } };
     await at.autoTurnTick();
     expect(G['currentGame']).toEqual({

@@ -77,7 +77,8 @@ function isTheRealmsLivingHero(report: Record<string, unknown>, id: string): boo
  *  fallen, or his id now another man's) gives no order: one who is still the realm's Defends in every phase, keeping
  *  the plan for a fight the recording sent; any other is left out with his plan and an heir's points. The orders the
  *  form takes are sent as recorded. A hero hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is
- *  sent as recorded: the turn's merge judges his orders when he lands. */
+ *  judged as the form judges his card: a phase it refuses (no order this turn hires, raises or charms him, or an order
+ *  his card doesn't offer) is sent as Defend, as any hero's is. */
 export async function aRecordedTurnAsTheChangedGameAllowsIt(
   form: {
     judge: (
@@ -91,16 +92,12 @@ export async function aRecordedTurnAsTheChangedGameAllowsIt(
 ): Promise<ARecordedTurnAsTheChangedGameAllowsIt> {
   const { chose, turn } = recorded;
   const sent = structuredClone(recorded.sent) as OrdersARealmSubmits;
-  const heroes = theHeroesRefused(report, chose).filter((r) => !/^(hired|resurrect|charm)_/.test(r.hero));
+  const heroes = theHeroesRefused(report, chose);
   const out = new Set(heroes.map((r) => r.hero));
-  const asked = Object.fromEntries(
-    Object.entries(chose.orders).filter(([id]) => !out.has(id) && !/^(hired|resurrect|charm)_/.test(id)),
-  );
+  const asked = Object.fromEntries(Object.entries(chose.orders).filter(([id]) => !out.has(id)));
   const verdicts = await form.judge(report, turn, asked);
   // only what the form refuses: an order it takes is sent as recorded
-  const phases = thePhasesRefused(chose, verdicts).filter(
-    (r) => r.phase !== undefined && verdicts[r.hero]?.[r.phase] !== 'taken',
-  );
+  const phases = thePhasesRefused(chose, verdicts);
   const gone = new Set([...out].filter((id) => !isTheRealmsLivingHero(report, id)));
   const without = <T>(rec: Record<string, T>) =>
     Object.fromEntries(Object.entries(rec).filter(([id]) => !gone.has(id)));

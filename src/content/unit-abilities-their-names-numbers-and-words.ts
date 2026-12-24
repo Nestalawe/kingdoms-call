@@ -15,7 +15,8 @@ import type { UnitType } from './kingdoms-call-data.ts';
  *  (0.3, with the books' minus sign, U+2212); a chance as `30%` (0.3);
  *  full strength (×1, where others fight at less) as `no penalty`, or as `full strength` (a unit's place in the line);
  *  a unit's base strength as `base strength 6`; a share of a unit's strength as `55%` (0.55); ×2 as `double` and ×0.5
- *  as `half`; a count as a word (`two`). A number the
+ *  as `half`, and ×0.5 that halves a figure (the winner's own losses) as `halve`, the verb, or `half casualties`; a count
+ *  as a word (`two`). A number the
  *  books leave out (Driven Before Them's cap, which the units beside them never reach) says so, and the words test
  *  checks that they still do. */
 export type HowTheBooksWriteANumber =
@@ -29,6 +30,7 @@ export type HowTheBooksWriteANumber =
   | 'a share'
   | 'double'
   | 'half'
+  | 'halve'
   | 'a count in words'
   | 'a fraction the books leave out';
 
@@ -469,14 +471,14 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
   },
   // When at least half the winning force are Warg Riders, each beaten unit is 15% more likely to be destroyed, on any
   // ground; against neutral guards, who never retreat, they halve the winner's own losses instead (the rulebook writes
-  // "halve"). A guard's own Warg Riders run a beaten hero down as a winner's do between heroes (R-166).
+  // "halve", the blurb "half casualties": its own way of writing a number, apart from the gate's "half"). A guard's own Warg Riders run a beaten hero down as a winner's do between heroes (R-166).
   'run-them-down': {
     unit: 'Warg Riders',
     name: 'Run Them Down',
     numbers: {
       theWinningForceAtLeast: { value: 0.5, theBooksWriteIt: 'half' },
       eachBeatenUnitMoreLikelyToBeDestroyed: { value: 0.15, theBooksWriteIt: 'a chance' },
-      theWinnersOwnLossesAgainstNeutralGuards: { value: 0.5, theBooksWriteIt: 'half' },
+      theWinnersOwnLossesAgainstNeutralGuards: { value: 0.5, theBooksWriteIt: 'halve' },
     },
   },
   // When at least half the winning force are Shark Shoals, a foe beaten at sea takes +15% rout losses.

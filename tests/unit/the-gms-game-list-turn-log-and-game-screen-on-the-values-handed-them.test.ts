@@ -201,13 +201,13 @@ const anOpenGame = (extra: Record<string, unknown> = {}) => ({
 
 describe("the GM's list of games", () => {
   test('a list of archived games only: the active half says there are none, with the switch to the archive', async () => {
-    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn'] = {
+    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirst'] = {
       data: [aListedGame('g-1', { game_state: JSON.stringify({ archived: true }) })],
       error: null,
     };
     await gl.loadGames();
     expect(words('games-list')).toBe('🗄 Archived games (1) No active games. Click "+ New Game" to start one.');
-    expect(callsTo('theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn')).toEqual([['gm-1']]);
+    expect(callsTo('theGameMastersGames.theGamesThisGameMasterRunsNewestFirst')).toEqual([['gm-1']]);
   });
   test('the meta column there: the light list is read; no rows reads as none; the archive switch reloads it', async () => {
     await withTheMetaColumn(true);
@@ -226,7 +226,7 @@ describe("the GM's list of games", () => {
     await settle();
   });
   test("a card's realms missing, and none signed in", async () => {
-    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn'] = {
+    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirst'] = {
       data: [aListedGame('g-1', { status: 'setup', game_players: undefined, created_at: undefined })],
       error: null,
     };
@@ -239,7 +239,7 @@ describe("the GM's list of games", () => {
     G['currentUser'] = { id: 'gm-1' };
     page.getElementById('games-list')?.remove();
     await expect(gl.loadGames()).rejects.toThrow(TypeError);
-    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn'] = {
+    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirst'] = {
       data: null,
       error: { message: 'no' },
     };
@@ -247,7 +247,7 @@ describe("the GM's list of games", () => {
   });
   test("the Overlord's list: every page read, grouped by the GMs' names, a GM with no name and none, the filter", async () => {
     await signedInAs(true);
-    answers['theGameMastersGames.everyGameNewestFirstFromRowToRowEveryColumn'] = {
+    answers['theGameMastersGames.everyGameNewestFirstFromRowToRow'] = {
       data: [
         aListedGame('g-1', { gm_user_id: 'gm-a' }),
         aListedGame('g-2', { gm_user_id: 'gm-b' }),
@@ -280,13 +280,13 @@ describe("the GM's list of games", () => {
     expect([...$('games-list').querySelectorAll('.gm-group')].map((g) => g.getAttribute('data-gm'))).toEqual([
       '(unknown GM)',
     ]);
-    answers['theGameMastersGames.everyGameNewestFirstFromRowToRowEveryColumn'] = { data: [], error: null };
+    answers['theGameMastersGames.everyGameNewestFirstFromRowToRow'] = { data: [], error: null };
     await gl.loadGames();
     expect(words('games-list')).toBe('No games yet.');
-    answers['theGameMastersGames.everyGameNewestFirstFromRowToRowEveryColumn'] = { data: null, error: null };
+    answers['theGameMastersGames.everyGameNewestFirstFromRowToRow'] = { data: null, error: null };
     await gl.loadGames();
     expect(words('games-list')).toBe('No games yet.');
-    answers['theGameMastersGames.everyGameNewestFirstFromRowToRowEveryColumn'] = {
+    answers['theGameMastersGames.everyGameNewestFirstFromRowToRow'] = {
       data: [aListedGame('g-1', { gm_user_id: 'gm-a', game_state: JSON.stringify({ archived: true }) })],
       error: null,
     };
@@ -294,7 +294,7 @@ describe("the GM's list of games", () => {
     await gl.loadGames();
     expect(words('games-list')).toBe('🗄 Archived games (1) No active games.');
     expect(gl._gmNames).toEqual({});
-    answers['theGameMastersGames.everyGameNewestFirstFromRowToRowEveryColumn'] = {
+    answers['theGameMastersGames.everyGameNewestFirstFromRowToRow'] = {
       data: null,
       error: { message: 'refused' },
     };
@@ -302,7 +302,7 @@ describe("the GM's list of games", () => {
     expect(words('games-list')).toBe('refused');
   });
   test('an active card: the orders in, a realm with no account and a bot, the turn mode, the last run', async () => {
-    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn'] = {
+    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirst'] = {
       data: [
         aListedGame('g-1', {
           game_state: JSON.stringify({ turnMode: { mode: 'auto', turnRanAt: 'not a time' } }),
@@ -318,7 +318,7 @@ describe("the GM's list of games", () => {
     expect(words('games-list')).toBe(
       'Game g-1Turn 3 — 1/1 orders in ✓ ⚙️ Auto (all orders in) 4 player slots · Sea 35% · Created 10/1/2026 · Last turn run not recorded ›',
     );
-    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn'] = {
+    answers['theGameMastersGames.theGamesThisGameMasterRunsNewestFirst'] = {
       data: [aListedGame('g-2', { game_players: undefined })],
       error: null,
     };
@@ -896,7 +896,7 @@ describe('a game deleted', () => {
       'theDeletionOfAGame.removeThisGamesHallOfFameEntry(g-1)',
       'theDeletionOfAGame.removeThisGamesRealms(g-1)',
       'theDeletionOfAGame.removeThisGame(g-1)',
-      'theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn(gm-1)',
+      'theGameMastersGames.theGamesThisGameMasterRunsNewestFirst(gm-1)',
     ]);
     expect(warn.mock.calls.map(([w]): unknown => w)).toEqual([
       'dispatch cleanup:',

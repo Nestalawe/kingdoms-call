@@ -1,5 +1,6 @@
 import { kcArg, kcHtml } from '../shared/kc-safe.ts';
 import { theRefusalAsThrown } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
+import { theWordsOfWhatWasThrown } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import type { Json } from '../../db/database.types.ts';
 import type { ADispatch } from '../../db/the-db-interface-and-its-areas.ts';
 import { thePagesDb } from './startup.ts';
@@ -133,15 +134,6 @@ export function _msgArr(v: unknown): readonly unknown[];
 export function _msgArr(v: unknown): readonly unknown[] {
   return Array.isArray(v) ? v : [];
 }
-// What was thrown (a database's refusal, or an error), in words: its message, else itself.
-function theWordsOfWhatTheDispatchesMet(e: unknown): string {
-  let words: unknown = e;
-  if (e) {
-    const message: unknown = Reflect.get(Object(e), 'message');
-    if (message) words = message;
-  }
-  return String(words);
-}
 // The turn the page marks on its seat or report (`_liveTurn`), or the holder itself where it has none.
 function theLiveTurnHeldBy(holder: unknown): unknown {
   return holder && Reflect.get(Object(holder), '_liveTurn');
@@ -223,7 +215,7 @@ export async function loadMessageRoster(
       if (!s.is_bot) humans.add(i);
     });
   } catch (e) {
-    _msgErr = 'Could not read the realm roster: ' + theWordsOfWhatTheDispatchesMet(e);
+    _msgErr = 'Could not read the realm roster: ' + theWordsOfWhatWasThrown(e);
   }
   _msgRealms = {};
   Object.values(known).forEach((k) => {
@@ -359,7 +351,7 @@ export async function probeMessagesTable() {
     if (error) _msgErr = error.message;
   } catch (e) {
     _msgTableOk = false;
-    _msgErr = theWordsOfWhatTheDispatchesMet(e);
+    _msgErr = theWordsOfWhatWasThrown(e);
   }
   return _msgTableOk;
 }
@@ -468,7 +460,7 @@ export async function refreshMessages(force: boolean) {
     }
     updateMsgBadges();
   } catch (e) {
-    _msgErr = theWordsOfWhatTheDispatchesMet(e);
+    _msgErr = theWordsOfWhatWasThrown(e);
     renderMessageThread();
   } finally {
     _msgBusy = false;
@@ -508,7 +500,7 @@ export async function loadOlderMessages() {
     _msgMoreOlder = page.length >= MSG_PAGE;
     _msgAbsorb(page.slice().reverse());
   } catch (e) {
-    _msgErr = theWordsOfWhatTheDispatchesMet(e);
+    _msgErr = theWordsOfWhatWasThrown(e);
   } finally {
     _msgLoadingOlder = false;
     renderMessageChannels();
@@ -740,7 +732,7 @@ export async function reportMessage(id: unknown) {
     reason: why.trim().slice(0, 500) || null,
   });
   if (error && Reflect.get(error, 'code') !== '23505') {
-    _msgErr = 'Report not sent: ' + theWordsOfWhatTheDispatchesMet(error);
+    _msgErr = 'Report not sent: ' + theWordsOfWhatWasThrown(error);
     updateMsgComposer();
     return;
   }
@@ -828,7 +820,7 @@ export async function sendMessage() {
   } catch (e) {
     // The database's limits. Its rate refusals (10 a minute, 300 a day) are written for players, so they
     // show as they are; its length check is reworded. The dispatch stays in the box either way.
-    const m = theWordsOfWhatTheDispatchesMet(e);
+    const m = theWordsOfWhatWasThrown(e);
     _msgErr =
       e && Reflect.get(Object(e), 'hint') === 'kc_dispatch_rate'
         ? m

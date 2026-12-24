@@ -79,8 +79,6 @@ const {
   await import('../../src/engine/turn/after-the-phases-stand-offs-the-dead-graves-couriers-mass-healing-cowards-and-location-names.ts');
 const afterThePhases =
   theAfterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNamesAsItsModuleExportsIt as unknown as Fn;
-/** The realms the maximum-HP helpers fall back on when handed none, read from the module that holds them. */
-const { maxHpPlayers } = await import('../../src/engine/heroes/skills-and-hp.ts');
 const { THE_PHASE_THE_LINE_IS_WRITTEN_IN } = await import('../../src/engine/turn/events-and-their-audiences.ts');
 const { theWordsOf } = await import('../../src/views/prose/the-words-of-each-line.ts');
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -336,14 +334,15 @@ describe('After the phases: what it calls', () => {
     const calls = standIn(b, ['progressNeutralHeroes'], () => after(b));
     const emit = must(calls[0]?.args[1] as Fn | undefined, 'the emitter');
     const before = b.lines().length;
-    emit('📜 Someone hones their craft.', b.X);
-    emit('📜 Someone else hones theirs.', null);
+    // (the lesson handed as values, its words the prose's)
+    emit({ heroName: 'Someone', provinceName: null, skill: 'melee', level: 3, teacher: null }, b.X);
+    emit({ heroName: 'Someone else', provinceName: 'Karnholt', skill: 'sage', level: 2, teacher: null }, null);
     const ls = b.lines().slice(before);
     expect(
       ls.map((l) => [l.text, l.type, l.actor, l.targets, l.provinceId, l['system'], l['public'], l.phase]),
     ).toEqual([
-      ['📜 Someone hones their craft.', 'system', null, [], b.X.id, true, false, 99],
-      ['📜 Someone else hones theirs.', 'system', null, [], null, true, false, 99],
+      ['📜 Someone hones their craft — Melee rises to 3.', 'system', null, [], b.X.id, true, false, 99],
+      ['📜 Someone else in Karnholt hones their craft — Sage rises to 2.', 'system', null, [], null, true, false, 99],
     ]);
   });
 
@@ -369,19 +368,12 @@ describe('After the phases: what it calls', () => {
     expect(calls.map((c) => c.fn)).toEqual(['resolveAllPendingSkillGains', 'writeDeferredSkillLines']);
   });
 
-  test('the maximum HP is resynced after the earned-HP notes are told, with the realms the stage set for every helper', () => {
+  test('the maximum HP is resynced after the earned-HP notes are told', () => {
     const b = fresh();
     const h = at(b);
     found(b).heroesCarriedOverToTheEarnedHpPool = [{ charId: h.id, player: 0, old: 80, nu: 60 }];
-    const players = () => maxHpPlayers.players;
-    let seen: unknown = null;
-    maxHpPlayers.players = null;
-    const calls = standIn(b, ['syncAllMaxHp'], () => after(b), {
-      syncAllMaxHp: () => {
-        seen = players();
-      },
-    });
-    expect(seen).toBe(b.G.players);
+    const calls = standIn(b, ['syncAllMaxHp'], () => after(b));
+    expect(calls.map((c) => c.fn)).toEqual(['syncAllMaxHp']);
     expect(
       texts(b)
         .slice(0, calls[0]?.before ?? 0)

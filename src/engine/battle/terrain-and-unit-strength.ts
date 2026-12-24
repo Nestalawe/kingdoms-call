@@ -546,8 +546,9 @@ export function armStr(
       ctx?.isAttacker === false &&
       (terrain === 'forest' || terrain === 'jungle' || terrain === 'mountain')
     ) {
-      str = Math.round(str * KC_THE_WONDERS_FIGURES_IN_A_BATTLE.theStandingStonesOnTheDefendersForestJungleOrMountain);
-      if (_tr) _tr.push({ reason: { kind: 'the standing stones' } });
+      const theFactor = KC_THE_WONDERS_FIGURES_IN_A_BATTLE.theStandingStonesOnTheDefendersForestJungleOrMountain;
+      str = Math.round(str * theFactor);
+      if (_tr) _tr.push({ reason: { kind: 'the standing stones', multiplier: theFactor } });
     }
   }
   // race / alignment `unitStr` discoveries (per unit; owner = leader's realm, or the garrison's

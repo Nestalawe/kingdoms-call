@@ -133,7 +133,7 @@ describe('Woodland Skirmish', () => {
 });
 
 describe('Wild Calling', () => {
-  const resolver = read('src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts')
+  const resolver = read('src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts')
     .split('export function resolveWildCallingOrder')[1]
     ?.split('\nexport function ')[0];
   test("the order rolls the named chance, and takes a hero's beasts only from a realm at war with the caller", () => {

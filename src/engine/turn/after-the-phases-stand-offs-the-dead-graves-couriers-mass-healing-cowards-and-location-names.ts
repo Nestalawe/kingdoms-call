@@ -13,7 +13,7 @@ import { theTendingASwornHerosVowGivesHisProvince } from '../rules/the-registry-
 import { theHpGreenHealingGivesAHero } from '../rules-on-plain-values/green-healing-a-druidic-hero-regains-half-his-most-health-in-forest-and-jungle.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { settleTheItemsAHeroGained } from '../items/equipment.ts';
-import { maxHpPlayers, theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { applyItemMaxHp } from '../personal-combat/helpers.ts';
 import { perkTier } from '../titles/perks.ts';
 import { progressNeutralHeroes } from '../heroes/charms-and-neutrals.ts';
@@ -182,10 +182,10 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // in the peer's best skill falls back to the alone rule rather than wasting the roll. Implemented
   // in progressNeutralHeroes (module scope) so the harness can drive it directly.
   // 25% a turn, and never past level 5 by this route (NEUTRAL_PROG_CAP): a maintainer's decision of 23 September 2026.
-  progressNeutralHeroes(G, (txt, pv) => {
+  progressNeutralHeroes(G, (lesson, pv) => {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: 'a neutral hero learns a skill', words: txt },
+      fact: { kind: 'a neutral hero learns a skill', lesson },
       audience: { realms: [] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
@@ -275,7 +275,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       reached.items = hisItems;
       d.items.forEach((item) => {
         hisItems.push(item);
-        applyItemMaxHp(reached, item); /* item 6 */
+        applyItemMaxHp(reached, item, turnContext.G.players); /* item 6 */
       });
       emit(turnContext, {
         type: 'hire',
@@ -522,7 +522,6 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // discoveries) at the close of the turn and any change is announced in their Chronicle. Combat
   // wins announce their own gain at the moment of victory (rollHpGain); this catches item/discovery
   // moves.
-  maxHpPlayers.players = G.players;
   turnContext.whatTheSavesUpgradeFound.heroesCarriedOverToTheEarnedHpPool.forEach((r) => {
     // one-time note for saves migrated to the earned-HP pool (the save's upgrade found them: engine/saves/): his own
     // realm alone is told, as of every other change to his maximum HP (R-179)

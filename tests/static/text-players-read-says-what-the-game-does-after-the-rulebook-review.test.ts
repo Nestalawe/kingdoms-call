@@ -22,6 +22,7 @@ import '../lib/the-whole-engine.ts';
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
+  KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES,
   KC_UNIT_CLASS,
   MASTERY_UNLOCKS,
   SAGE_DISCOVERIES_P,
@@ -131,7 +132,10 @@ describe('the rulebooks after the review: each sentence says what the game does'
     'cast chance: the base is 30%, and training stops at 80% at level 5',
     timeLimitForTheWork({ everyFileReads: 1 }),
     () => {
-      expect(num('SPELL_CAST_BASE'), "the engine's cast base is 30%").toBe(30);
+      expect(
+        KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES.theBase,
+        "the cast base's row, which every cast reads, is 30%",
+      ).toBe(30);
       expect(RW, 'not 90% at 7').not.toContain('80% at 5, 90% at 7');
       expect(RW, 'not 95% from 7').not.toContain('95% from 7');
     },

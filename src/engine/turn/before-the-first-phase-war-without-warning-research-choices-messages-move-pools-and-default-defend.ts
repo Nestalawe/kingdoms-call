@@ -15,7 +15,7 @@ import {
   type TheInputAComputerRealmPlansFrom,
 } from '../bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { whileThisRealmsSeatPlays } from '../bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { TITLES_PUBLIC_FROM_TURN, TITLE_PERKS_ENABLED } from '../titles/perks.ts';
+import { TITLES_PUBLIC_FROM_TURN, theTitlePerksAreOn } from '../titles/perks.ts';
 import { computeMinorTitles, computeStandings } from '../titles/reckoning.ts';
 import { telOrdersFor } from './log-line-helpers.ts';
 import { DISC_BY_ID, discMayBeOffered, theWonderServesTheRealm } from '../discoveries.ts';
@@ -43,6 +43,7 @@ import {
   mayRealmsOfTheseAlignmentsBeAllied,
 } from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import type { TurnContext } from './context.ts';
+import type { ALineTheOrderMergeHeld } from './the-facts-the-lines-before-the-first-phase-record.ts';
 import {
   THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN,
   THE_STATES_TWO_REALMS_STAND_IN,
@@ -89,10 +90,6 @@ type ARealmsPendingChoice = NonNullable<Realm['pendingDiscoveryChoices']>[number
 function theLeadPursued(d: ADiscoverysRow | undefined): ADiscoverysRow {
   if (d === undefined) throw new TypeError("Cannot read properties of undefined (reading 'id')");
   return d;
-}
-/** Whether the title perks are live (a rule's switch, on today), read as a flag. */
-function theTitlePerksAreOn(): boolean {
-  return TITLE_PERKS_ENABLED;
 }
 /** A hero's empty phase as the default reads it: as it is where it holds an order, else a Defend. */
 function itOrADefend(o: unknown): unknown {
@@ -479,7 +476,8 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // the province watch missed. Never persisted to a report except through the title line, so it
   // cannot leak to a realm that does not hold the title.
   G._espionageLedger = [];
-  (asItsGuardReadsIt(G.players) ?? []).forEach((p) => {
+  theRealmsOf(G).forEach((p) => {
+    if (!p) return; // a gap in the realms' list (only a direct call hands one)
     p._spiedProvincesLastTurn = (p._spiedProvincesThisTurn ?? []).slice();
     p._spiedProvincesThisTurn = [];
     p._clairCharThisTurn = null;
@@ -572,12 +570,15 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
 /** The lines the order merge held until the turn's log was ready, logged in the order held: to the GM alone, but a
  *  concession's (🏳), which the world sees. Called once the log is ready, and by the computer realms' door for
  *  what the merge set aside from their orders. */
-export function theLinesTheOrderMergeHeldLogged(turnContext: TurnContext, lines: readonly string[]): void {
-  lines.forEach((w) => {
+export function theLinesTheOrderMergeHeldLogged(
+  turnContext: TurnContext,
+  lines: readonly ALineTheOrderMergeHeld[],
+): void {
+  lines.forEach((line) => {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: "a line the order merge held until the turn's log was ready", words: w },
-      audience: { actor: -1, realms: [], seen: w.startsWith('\u{1F3F3}') ? 'world' : undefined },
+      fact: { kind: "a line the order merge held until the turn's log was ready", line },
+      audience: { actor: -1, realms: [], seen: line.kind === 'a realm concedes the game' ? 'world' : undefined },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       system: true,
@@ -595,7 +596,11 @@ export function missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheS
     .forEach((c) => {
       const herosId = c.id;
       turnOrders[herosId] ??= [null, null, null, null, null];
-      turnOrders[herosId] = turnOrders[herosId].map((o) => itOrADefend(o));
+      // a phase of the turn he was sent no order for (fewer than five sent) is a Defend too
+      const hisOrders = turnOrders[herosId];
+      turnOrders[herosId] = Array.from({ length: Math.max(KC_SEASONS.length, hisOrders.length) }, (_, ph) =>
+        itOrADefend(hisOrders[ph]),
+      );
     });
   // TELEMETRY: the orders as they stand now — every realm's, humans' as submitted and bots' as
   // planned — before a single one resolves (the resolution rewrites slots: pins, unifications).

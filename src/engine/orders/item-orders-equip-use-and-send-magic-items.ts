@@ -172,7 +172,7 @@ export function resolveUseItemOrder(
     // every item roll checks) so no lair can ever yield another.
     const _stoneName = it.name;
     c.items = (asItsGuardReadsIt(c.items) ?? []).filter((x) => x !== it && String(x.id) !== String(it.id));
-    syncMaxHp(c, undefined); // an item leaving the pack can change derived stats; re-sync to be safe
+    syncMaxHp(c, turnContext.G.players); // an item leaving the pack can change derived stats; re-sync to be safe
     if (!Array.isArray(G._awardedItems)) G._awardedItems = [];
     if (!G._awardedItems.includes(_stoneName)) G._awardedItems.push(_stoneName);
     // Lair hoards are decided at world generation, so an unfound copy could still be lying in
@@ -375,14 +375,14 @@ export function resolveSendItemOrder(
   uniq.forEach((i) => {
     given.push(...c.items.splice(i, 1));
   });
-  applyItemMaxHp(c, null);
+  applyItemMaxHp(c, null, turnContext.G.players);
   const _sameProv = recip.location === c.location;
   if (_sameProv) {
     // Hand over now.
     recip.items = asItsGuardReadsIt(recip.items) ?? [];
     given.forEach((item) => {
       recip.items.push(item);
-      applyItemMaxHp(recip, item);
+      applyItemMaxHp(recip, item, turnContext.G.players);
     });
     emit(turnContext, {
       type: 'hire',

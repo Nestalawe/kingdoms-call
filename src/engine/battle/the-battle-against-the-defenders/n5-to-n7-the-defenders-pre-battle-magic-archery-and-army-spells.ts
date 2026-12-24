@@ -269,7 +269,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
               defenders.push(unit);
               defHero.armies = asItsGuardReadsIt(defHero.armies) ?? [];
               if (defHero.armies !== defenders) defHero.armies.push(unit);
-              const rc = G.characters[defHero.id];
+              const rc = G.characters.find((x) => x.id === defHero.id); // by his id, not his place
               if (rc && rc.armies !== defHero.armies && rc.armies !== defenders) {
                 rc.armies = asItsGuardReadsIt(rc.armies) ?? [];
                 rc.armies.push(unit);

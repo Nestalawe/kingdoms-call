@@ -7,9 +7,9 @@
 // way home. Each kind holds plain values: a hero's, a realm's, a province's, an item's or a company's name as the world
 // holds it (null where the line falls back: the prose writes "the realm", "safety"), counts and hit points, the
 // companies that crumbled (each a record of where: under a hero, or left to garrison a province), and a flag for each
-// clause the line chooses, and how the hero a parcel reaches carries each item (a record, TheItemsAHeroGained). One
-// field holds words still: a neutral hero's lesson, written by heroes/charms-and-neutrals.ts (progressNeutralHeroes
-// hands its words to the turn through a parameter, and a case pins them: Parked).
+// clause the line chooses, and how the hero a parcel reaches carries each item (a record, TheItemsAHeroGained), and a
+// neutral hero's lesson (a record, ANeutralHerosLesson, which heroes/charms-and-neutrals.ts's progressNeutralHeroes
+// hands the turn through a parameter).
 // The prose writes every other word (src/views/prose/the-words-of-the-lines-after-the-phases.ts). Each is filed on its
 // own, with the audience its event names (its event's): no audience changes.
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -32,6 +32,24 @@ export type SkeletalCompaniesThatCrumbled =
       provinceName: string;
     };
 
+/** A neutral hero's lesson, as the line tells it ("📜 Ilsa in Karnholt learns from Bram — Sage rises to 3."): his name
+ *  and his teacher's as the line names them (without a "(wandering)" mark; "" for a hero of no name), the province he
+ *  stands in (null where the world has none there: the line names none), the skill raised (its slug) and its new level,
+ *  and the teacher (none for a hero who hones his own craft): whether he rode out to him in a province beside his own,
+ *  and the province the teacher stands in (null where the world has none there; the line names it only where the
+ *  hero rode out to him). */
+export interface ANeutralHerosLesson {
+  readonly heroName: string;
+  readonly provinceName: string | null;
+  readonly skill: string;
+  readonly level: number;
+  readonly teacher: {
+    readonly name: string;
+    readonly provinceName: string | null;
+    readonly nearby: boolean;
+  } | null;
+}
+
 /** What a line after the phases records. */
 export type TheFactOfALineAfterThePhases =
   | {
@@ -46,9 +64,8 @@ export type TheFactOfALineAfterThePhases =
     }
   | {
       kind: 'a neutral hero learns a skill';
-      /** The lesson's words, as progressNeutralHeroes writes them (heroes/charms-and-neutrals.ts: words handed in
-       *  through a parameter, Parked). */
-      words: string;
+      /** The lesson (progressNeutralHeroes, heroes/charms-and-neutrals.ts, hands it in through a parameter). */
+      lesson: ANeutralHerosLesson;
     }
   | {
       kind: 'a consecration is broken as its province passes from the realm';

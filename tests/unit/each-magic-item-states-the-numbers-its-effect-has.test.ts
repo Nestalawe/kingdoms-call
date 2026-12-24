@@ -48,6 +48,7 @@ const ROWS_WITH_NO_NUMBER: Partial<Record<MagicItemEffectSlug, string>> = {
   'land-units-at-full-strength-at-sea': "a waiver of the sea's penalty",
   'strike-chance-bonus': "the percentage points each copy carries itself (its effect's bonus)",
   'strike-chance-field': 'the percentage points each copy carries itself (its primalStrike)',
+  'war-drum': "a step up a quality tier at the battle's chance, from the tables",
   'war-horn-of-the-plains': "a pursuit on any ground (Ride Them Down's share is the unit ability's)",
   'shield-wall-rune': 'a refusal to retreat, beaten by neutral guards (R-151)',
   'army-bonus': "the strength each copy carries itself (its effect's bonus; of two banners, the stronger: R-148)",

@@ -21,6 +21,8 @@
 //   (KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM);
 // - a beaten host's worth of a province: 1000 a gold of its tax, 400 its realm's own ground, 200 its home, 100 a
 //   garrison there (KC_THE_WORTH_A_BEATEN_HOST_SETS_ON_THE_GROUND_IT_FALLS_BACK_TO).
+// And a fault inside a company's strength reaches the best commander's caller: the score swallowed it as the
+// unit's base strength before.
 //
 // Level 1 (unit): the engine's functions called directly on hand-made units, heroes and provinces (a hero staged with
 // the fields these read, his type given by assertion, as the other unit cases on these files give it), and the best
@@ -231,6 +233,15 @@ describe("the best commander's score", () => {
     const cursed = theScoreOf({ naval: 4 }, 'naval', 'sea', host);
     expect(cursed / whole).toBeCloseTo(1.4 / 1.8, 6);
   });
+  test("a fault in a company's strength reaches the caller: the score no longer swallows it as the unit's base strength", () => {
+    // armStr throws nothing of its own; a company whose War Drum mark can't be read stands in for a fault inside it
+    const broken = Object.defineProperty(unit('Men-at-Arms', 'Veteran'), '_drumUp', {
+      get: () => {
+        throw new Error('a fault in the strength');
+      },
+    });
+    expect(() => theScoreOf({ tactical: 5 }, null, 'plain', [broken])).toThrow('a fault in the strength');
+  });
 });
 
 describe("the ground's note", () => {
@@ -256,6 +267,18 @@ describe('the sea lift and a retreat', () => {
     expect(seaLiftShortfall(column, null)).toBe(4000);
     expect(seaLiftShortfall(column, { skills: { naval: 7 } })).toBe(4000);
     expect(seaLiftShortfall(column, { skills: { naval: 8 } })).toBe(2000);
+  });
+  test('the same column with two Shieldwall Levies and an Eagle Riders: 4 half-berths short, and one levy beyond the flyer', () => {
+    const column = [
+      unit('Galleon Fleet'),
+      unit('Free Lances'),
+      unit('Free Lances'),
+      unit('Free Lances'),
+      unit('Shieldwall Levies'),
+      unit('Shieldwall Levies'),
+      unit('Eagle Riders'),
+    ];
+    expect(seaLiftShortfall(column, null)).toBe(4001);
   });
   test('two galleons carry a Free Lances and two of three Shieldwall Levies (1 half-berth each): one levy short', () => {
     const column = [

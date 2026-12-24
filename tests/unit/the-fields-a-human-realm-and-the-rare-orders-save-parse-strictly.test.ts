@@ -266,7 +266,7 @@ const fieldsTheRareOrdersSave: [string, string, (s: Obj) => void][] = [
   ],
   [
     "the Grand Design: the Wonder's province and name on the realm, and on its discovery",
-    'src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts (resolveGrandDesignOrder)',
+    'src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts (resolveGrandDesignOrder)',
     (s) => {
       const realm = theRealm(s);
       const prov = first(world(s), 'provinces', (p) => p['owner'] === realmIndex);
@@ -317,7 +317,7 @@ const fieldsTheRareOrdersSave: [string, string, (s: Obj) => void][] = [
   ],
   [
     "Wild Calling: a primal province's beasts answer and fall in behind the caller, each company marked",
-    'src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts',
+    'src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts',
     (s) => {
       const hero = aHeroOfTheRealm(s);
       const company = objectsIn(s, 'characters').flatMap((c) => objectsIn(c, 'armies'))[0];

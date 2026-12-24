@@ -31,6 +31,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [THE_SIGHT_RULES, 'enemyCharVisibleTo', "sight's row 0: no number written there, held at 0 from the start"],
   [THE_SIGHT_RULES, 'nearSpiedProvIds', "sight's row 0: no number written there, held at 0 from the start"],
   [THE_SIGHT_RULES, 'armySizeBand', 'B-06bv: its bands read from content'],
+  [THE_SIGHT_RULES, 'theBandOfAnArmysSize', "armySizeBand's bands, by their keys"],
   [
     'src/engine/heroes/fame-and-consecration.ts',
     'spotEnemyInOwnedProvince',

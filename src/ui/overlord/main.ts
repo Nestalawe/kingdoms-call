@@ -702,10 +702,9 @@ export function renderGames(): void {
 }
 
 // ── REPORTED DISPATCHES ───────────────────────────────────────────────────────────────────────
-/** A reported dispatch, its turn and its realms as the dispatches' table holds them (the database function's generated
- *  type makes both sure; the column may hold none). */
-type AReportedDispatchAsItsTablesHoldIt = Omit<AReportedDispatch, 'turn' | 'to_indexes'> & {
-  readonly turn: number | null;
+/** A reported dispatch, its realms read as none where the row holds none (the column takes none, but the page has
+ *  always read a list it lacks as empty). */
+type AReportedDispatchAsTheListReadsIt = Omit<AReportedDispatch, 'to_indexes'> & {
   readonly to_indexes: readonly number[] | null;
 };
 export function renderReports(): void {
@@ -717,7 +716,7 @@ export function renderReports(): void {
   const realm = (gid: string, i: number): string => (REALMS[gid]?.[i] ?? '') || 'Realm ' + String(i + 1);
   fill(
     'reports',
-    REPORTS.map((r: AReportedDispatchAsItsTablesHoldIt) =>
+    REPORTS.map((r: AReportedDispatchAsTheListReadsIt) =>
       el(
         'div',
         { class: 'report', 'data-message': r.message_id },

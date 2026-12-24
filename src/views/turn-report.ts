@@ -67,8 +67,11 @@ import {
 } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
-import { activeItems, effTemper, normaliseEquipment } from '../engine/items/equipment.ts';
-import { theSpysItemsMakeHisSpySure } from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import { activeItems, effTemper } from '../engine/items/equipment.ts';
+import {
+  theSpysItemsMakeHisSpySure,
+  theTaxTheHeroesItemsAdd,
+} from '../engine/rules/the-registry-of-magic-item-effects.ts';
 import { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { effSkillOf, skillBonusBreakdown } from '../engine/heroes/skills-and-hp.ts';
@@ -85,6 +88,7 @@ import {
   itemAcquiredThisTurn,
   perkTier,
   theDruidMasteryTierOf,
+  theTitlePerksAreOn,
   theTrainedLevelAMasteryReads,
 } from '../engine/titles/perks.ts';
 import {
@@ -147,7 +151,9 @@ import {
   aHerosTitlesCutHisRealmsCompanyWages,
   heHoldsAMinorTitleThatGivesHisRealmTheGold,
   theLevelsAHerosTitlesAddToHisSageInResearch,
+  theMovePointsAHerosTitlesAddToHisPool,
 } from '../engine/rules/the-registry-of-the-minor-titles-perks.ts';
+import { theMovePoolsOfAColumn } from '../engine/rules-on-plain-values/the-move-pools-a-column-marches-and-sails-by-and-the-pool-a-step-spends.ts';
 import {
   THE_REPORTS_ODDS_NAME_NO_PROVINCE,
   THE_REPORTS_PRACTICE_NAMES_NO_SKILL,
@@ -156,6 +162,7 @@ import {
 import {
   TERROR_MAX_STACKS,
   TERROR_PCT_PER_STACK,
+  theTerrorsFigureShown,
 } from '../engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
 import {
   aLevelAboveNothing,
@@ -384,13 +391,14 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 
 // ── EVIL TERROR: the reading ── The constants (−10% a stack, at most three stacks) are on plain values
 // (src/engine/rules-on-plain-values/), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
-// report (an Evil realm sees each province's Terror on the map and in its report) read the same figures.
+// report (an Evil realm sees each province's Terror on the map and in its report) read the same figures, and show the
+// share one way, rounded down (theTerrorsFigureShown), as the battle's lines do.
 // terrorReadingOf(p, viewer) → {pct, stacks, byYou} or null when no Terror grips the province.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
   const n = Math.min(TERROR_MAX_STACKS, Number(p?._terrorStacks) | 0);
   if (!(n > 0) || p?._terrorTurn === undefined) return null;
   const per = typeof p._terrorPct === 'number' && p._terrorPct > 0 ? p._terrorPct : TERROR_PCT_PER_STACK;
-  return { pct: Math.round(per * n * 100), stacks: n, byYou: p._terrorisedBy === viewer };
+  return { pct: theTerrorsFigureShown(per * n), stacks: n, byYou: p._terrorisedBy === viewer };
 }
 export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheReport | null = null) {
   const playerIndex = view.realm;
@@ -483,37 +491,29 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     const SEA_UNIT_TYPES = new Set(KC_UNIT_CLASS.sea);
     // Winged units cross sea without a fleet (matches AERIAL_TYPES in the engine).
     const AERIAL_UNIT_TYPES = new Set(KC_UNIT_CLASS.aerial);
-    const landArmiesRep = armies.filter((a) => !SEA_UNIT_TYPES.has(a.type));
-    const seaArmiesRep = armies.filter((a) => SEA_UNIT_TYPES.has(a.type));
-    const trueLandRep = armies.filter((a) => !SEA_UNIT_TYPES.has(a.type) && !AERIAL_UNIT_TYPES.has(a.type));
-    let effSpd =
-      armies.length === 0 ? 5 : landArmiesRep.length > 0 ? Math.min(...landArmiesRep.map((a) => repSpd(a))) : 0;
-    // Sea speed: use fleets if present; else all-flying/empty forces cross by air at their land
-    // speed. The squadron sails at its SLOWEST ship and a lone hero takes passage at a
-    // flat 5 — both as the engine does.
-    let effSeaSpd =
-      seaArmiesRep.length > 0
-        ? Math.min(...seaArmiesRep.map((a) => repSpd(a)))
-        : armies.length === 0
-          ? 5
-          : trueLandRep.length === 0
-            ? landArmiesRep.length > 0
-              ? Math.min(...landArmiesRep.map((a) => repSpd(a)))
-              : 5
-            : 0;
-    // ── FLYING CARRY (getFlyCapability, engine/rules-on-plain-values/) ── If the humanoid flyers can lift every
-    // foot soldier in the force (1 each, nothing grounded left behind), the column takes to the
-    // air: it moves at the flyers' pace (carried infantry do not slow it) and crosses sea
-    // freely. (A column all of whose units fly is not carried: it gets the flyers' pace below.)
+    // (the titles he holds, by this turn's holders, R-446)
+    const heHoldsTheTitle = (theTitle: string) => _minT[theTitle]?.charId === c.id;
+    // the column's pace on land and at sea: the turn's move pools (theMovePoolsOfAColumn, which computeMovePoolMax
+    // asks), handed the speed table, his March and Naval as they count, his realm's road discoveries, and the move
+    // points his minor titles add (the Swift's on land, the Sea-Wolf's at sea: the minor titles' registry's). A column
+    // whose flyers lift every foot soldier takes to the air: it moves at the flyers' pace and crosses sea freely.
+    const thePools = theMovePoolsOfAColumn({
+      companies: armies,
+      theSpeedOfEachType: ARMY_SPEED_P,
+      whatHisMarchAddsOnLand: Number(marchSpeedBonus(marchLvl)),
+      whatHisNavalAddsToAShipOfTheSpeed: (base) => Number(navalSpeedBonus(base, navalLvl)),
+      // (the rule reads a skeletal company by the engine's mark, `_isSkeletal`; the report's own unit carries
+      // `skeletal`: handed over as the rule reads it, so Tireless March counts for the skeletal dead)
+      whatHisRealmsDiscoveriesAddTo: _repPl
+        ? (a) => whatARealmsDiscoveriesAddToAMarch(_repPl, { theUnit: { ...a, _isSkeletal: a.skeletal } })
+        : null,
+      theMovePointsHisTitlesAddOnLand: theMovePointsAHerosTitlesAddToHisPool('land', heHoldsTheTitle),
+      theMovePointsHisTitlesAddAtSea: theMovePointsAHerosTitlesAddToHisPool('sea', heHoldsTheTitle),
+    });
+    const effSpd = thePools.land,
+      effSeaSpd = thePools.sea;
     {
       const canFlyRep = getFlyCapability(armies) && !armies.every((a) => AERIAL_UNIT_TYPES.has(a.type));
-      if (canFlyRep) {
-        const flyerSpeeds = armies.filter((a) => AERIAL_UNIT_TYPES.has(a.type)).map((a) => repSpd(a));
-        if (flyerSpeeds.length) {
-          effSpd = Math.min(...flyerSpeeds);
-          effSeaSpd = effSpd;
-        }
-      }
       // the force's FLYING pace for the army summary line — the slowest flyer when the whole column
       // takes to the air (all winged, or the flyers carry every foot soldier); 0 when anything is
       // left on the ground.
@@ -539,10 +539,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         a.moveRate = repSpd(a) + (_sea ? (_seawolf ? 1 : 0) : _swift ? 1 : 0);
         a.moveKind = _sea ? 'sea' : AERIAL_UNIT_TYPES.has(a.type) ? 'air' : 'land';
       });
-      // the column pace quoted in the orders header must match computeMovePoolMax, which adds the
-      // Swift / Sea-Wolf +1 to the land / sea pool (whenever that pool exists).
-      if (_swift && effSpd > 0) effSpd += 1;
-      if (_seawolf && effSeaSpd > 0) effSeaSpd += 1;
     }
     return {
       id: c.id,
@@ -756,11 +752,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         });
         return out;
       })(),
-      items:
-        (normaliseEquipment(c),
-        (asItsGuardReadsIt(c.items) ?? []).map((it: Item | null | undefined) =>
-          it ? { ...it, slot: itemSlot(it), lore: itemLore(it), acquiredThisTurn: itemAcquiredThisTurn(c, it) } : it,
-        )),
+      // his items as the turn left them, read as they stand: the turn has put every pack in order (normaliseEquipment),
+      // and a view never writes to the world
+      items: (asItsGuardReadsIt(c.items) ?? []).map((it: Item | null | undefined) =>
+        it ? { ...it, slot: itemSlot(it), lore: itemLore(it), acquiredThisTurn: itemAcquiredThisTurn(c, it) } : it,
+      ),
       // the share of a province the items he wears add as he marches into it, as the Move order asks the items'
       // registry: the order form's march-in share reads it
       theShareHisWornItemsAddToAMarchIn: theExplorationTheMoversItemsAdd(activeItems(c)),
@@ -1277,22 +1273,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     return s + t;
   }, 0);
   const _pChars = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
-  const _itemStat = (st: string) =>
-    _pChars.reduce(
-      (s, c) =>
-        s +
-        activeItems(c).reduce(
-          (a, it: AnItemItsEffectGuarded) => a + (it.effect?.stat === st ? Number(it.effect.bonus) : 0),
-          0,
-        ),
-      0,
-    );
-  // item tax gold (Ring of Wealth & co, Merchant's Ledger) — together capped at 5% of base tax
-  const _taxBonusRaw = _pChars.reduce((s, c) => s + (c.taxBonus || 0), 0) + _itemStat('taxBonus');
-  const ledgers = _pChars.some((c) =>
-    activeItems(c).some((it: AnItemItsEffectGuarded) => it.effect?.stat === 'taxPerProv'),
-  );
-  const _perProvRaw = ledgers ? view.books.provincesItHoldsByTheirRecord : 0; // Merchant's Ledger
+  // item tax gold (Ring of Wealth & co, Merchant's Ledger) — together capped at 5% of base tax. Which items pay, and
+  // how much: the items' registry, as Early Winter asks it (the Ledger's gold a province is its row's)
+  const theHeroesItems = theTaxTheHeroesItemsAdd(_pChars.map((c) => activeItems(c)));
+  const _taxBonusRaw = _pChars.reduce((s, c) => s + (c.taxBonus || 0), 0) + theHeroesItems.theGold;
+  const _perProvRaw = theHeroesItems.theGoldForEachProvince
+    ? view.books.provincesItHoldsByTheirRecord * theHeroesItems.theGoldForEachProvince
+    : 0;
   const _itemTaxR = capItemTaxGold(_taxBonusRaw, _perProvRaw, _taxCapR);
   const taxBonus = _itemTaxR.taxBonus,
     perProvBonus = _itemTaxR.perProvBonus;
@@ -1316,7 +1303,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     castellanG = 0,
     _hostLeaderChar: Character | null = null;
   try {
-    if (!_titlesPublic) throw new Error('titles-hidden'); // Item: title perks (incl. their tax gold) take effect only once Titles are revealed at turn 5 — matching the gated end-of-turn collection.
+    if (!_titlesPublic) throw new Error('titles-hidden');
+    // nor while the title perks are switched off, as the turn gives no holder then
+    if (!theTitlePerksAreOn()) throw new Error('title-perks-off'); // Item: title perks (incl. their tax gold) take effect only once Titles are revealed at turn 5 — matching the gated end-of-turn collection.
     const _std = view.titles.holders ?? {};
     const _min = view.titles.minor ?? {};
     const _holdsTitle = (key: string) => _std[key]?.playerIndex === playerIndex;

@@ -14,10 +14,12 @@
 // Beside FILE it writes the league's report (the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
 // FILE-report.md for a pull request, its answer first in game terms, and FILE-report.json (FILE's `.json` dropped).
 // The report ends with the competence bar (the-competence-bar-each-alignments-bots-held-to-the-maintainers-
-// figures.ts): the full league judges it, and a full league whose new version fails the bar exits 1; the quick league
+// figures.ts): the full league judges it, and a full league whose new version fails the bar exits 1 (each exit code:
+// theLeaguesExitCode, and the tool's README); the quick league
 // only reports it. `npm run league -- --from FILE [--out OUT]` writes the report and the bar of a league already played
 // (FILE, the league's JSON), and plays no game: where --out OUT puts a played league's report, or beside FILE without
-// --out. It never overwrites a report already kept there: it refuses, naming --out.
+// --out. Neither a league played nor one read again overwrites a report already kept there: it refuses before any game
+// is played or read, naming --out.
 //
 // --outside SEAT (the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts; may be given more than
 // once): `scripted` seats the matrix's scripted realm at realm 0 of every deal; "recording FILE" adds a recorded game's
@@ -69,12 +71,13 @@ import type { ALeagueJob, ALeagueReply } from './league-worker.ts';
 import {
   theLeaguesReport,
   theLeaguesReportInMarkdown,
-  theReportsFileBeside,
+  whereAPlayedLeaguesReportGoes,
   whereTheReportOfALeagueReadAgainGoes,
 } from './the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
 import {
   theCompetenceBar,
   theCompetenceBarInMarkdown,
+  theLeaguesExitCode,
 } from './the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import {
   isAnAbilitysFigure,
@@ -173,6 +176,10 @@ export async function playTheLeaguesGamesInTheVm(
   return { ok: true, results: games.flatMap((g) => done.get(g.id) ?? []) };
 }
 
+/** Set once the league's games start: a throw before then is a refusal (a weights file or a seat it won't take, a file
+ *  that isn't a league's), and one after it a failure (theLeaguesExitCode). */
+let theLeagueHasBegun = false;
+
 async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
@@ -192,7 +199,7 @@ async function main(): Promise<number> {
     const where = whereTheReportOfALeagueReadAgainGoes(values.from, values.out, fs.existsSync);
     if (!where.ok) {
       console.log(where.refused);
-      return 1;
+      return theLeaguesExitCode('refused');
     }
     const checked = ALeaguesFileSchema.safeParse(JSON.parse(fs.readFileSync(values.from, 'utf8')));
     if (!checked.success) {
@@ -202,29 +209,36 @@ async function main(): Promise<number> {
           .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
           .join('; ')}`,
       );
-      return 1;
+      return theLeaguesExitCode('refused');
     }
+    theLeagueHasBegun = true;
     const results: ALeagueGamesResult[] = checked.data.eachGame;
     const { theReportsFile, bar } = writeTheReport(results, checked.data.league.size, where.theReportsFile);
     console.log(`The report and the competence bar: ${theReportsFile}.md (Markdown) and ${theReportsFile}.json.`);
-    return bar.verdict === 'fails' ? 1 : 0;
+    return theLeaguesExitCode(bar.verdict);
   }
   if (!values.old || !values.new || !values.out) {
     console.log(
       'npm run league -- --old FILE --new FILE [--outside scripted] [--outside "recording FILE"] [--quick | --full] [--rounds N] [--jobs N] --out FILE\n' +
         'npm run league -- --from FILE [--out FILE] (the report and the competence bar of a league already played)',
     );
-    return 1;
+    return theLeaguesExitCode('refused');
   }
   if (values.quick && values.full) {
     console.log('--quick or --full, not both.');
-    return 1;
+    return theLeaguesExitCode('refused');
+  }
+  // a report already kept beside --out is never written over: refused before any game is played
+  const where = whereAPlayedLeaguesReportGoes(values.out, fs.existsSync);
+  if (!where.ok) {
+    console.log(where.refused);
+    return theLeaguesExitCode('refused');
   }
   const size: TheLeaguesSize = values.full ? 'full' : 'quick';
   const rounds = values.rounds === undefined ? THE_FULL_LEAGUES_ROUNDS : Number(values.rounds);
   if (!Number.isInteger(rounds) || rounds < 1) {
     console.log(`--rounds takes a whole number of rounds, 1 or more, not "${values.rounds ?? ''}".`);
-    return 1;
+    return theLeaguesExitCode('refused');
   }
   const jobs = Number(values.jobs) || os.availableParallelism();
   const versions: Record<ABotVersion, ABotVersionsWeights> = {
@@ -238,7 +252,7 @@ async function main(): Promise<number> {
   for (const seat of outside) {
     if (seat.kind === 'a bot version') {
       console.log(`--outside takes scripted or "recording FILE", not a bot version ("${seat.named}").`);
-      return 1;
+      return theLeaguesExitCode('refused');
     }
     if (seat.kind !== 'recording' || seat.file in recordings) continue;
     const recording = theRecordingIn(seat.file);
@@ -247,17 +261,18 @@ async function main(): Promise<number> {
       console.log(
         `${seat.file} holds realm ${String(recording.realm)} of ${recording.game}: a recording seat holds the realm a person plays, realm 0 of a scripted game.`,
       );
-      return 1;
+      return theLeaguesExitCode('refused');
     }
     recordings[seat.file] = { realm: recording.realm, turns: recording.turns };
     games = [...games, ...theDealOfARecording(spec, recording.realm, seat.file, Object.keys(recordings).length)];
   }
   const t0 = performance.now();
+  theLeagueHasBegun = true;
   const played = await playTheLeaguesGamesInTheVm(games, versions, MAX_TURNS, jobs, recordings);
   const minutes = (performance.now() - t0) / 60_000;
   if (!played.ok) {
     console.log(`${String(played.errors.length)} league game(s) failed:\n${played.errors.join('\n')}`);
-    return 1;
+    return theLeaguesExitCode('failed');
   }
   const results = played.results;
   const brief = theLeaguesGamesInBrief(results);
@@ -275,7 +290,7 @@ async function main(): Promise<number> {
     eachGame: results,
   };
   fs.writeFileSync(values.out, JSON.stringify(out, null, 1) + '\n');
-  const { theReportsFile, markdown, bar } = writeTheReport(results, size, theReportsFileBeside(values.out));
+  const { theReportsFile, markdown, bar } = writeTheReport(results, size, where.theReportsFile);
   console.log(
     [
       `The league (${size}): ${String(results.length)} games in ${minutes.toFixed(1)} min, ${String(Math.min(jobs, games.length))} at a time; old ${values.old}, new ${values.new}.`,
@@ -288,7 +303,7 @@ async function main(): Promise<number> {
       `The report, every figure judged by the noise rule: ${theReportsFile}.md (Markdown) and ${theReportsFile}.json.`,
     ].join('\n'),
   );
-  return bar.verdict === 'fails' ? 1 : 0;
+  return theLeaguesExitCode(bar.verdict);
 }
 
 /** The league's report and its competence bar, written to `theReportsFile` (.md and .json); the bar's
@@ -339,7 +354,7 @@ if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {
     (code) => (process.exitCode = code),
     (e: unknown) => {
       console.error(e);
-      process.exitCode = 1;
+      process.exitCode = theLeaguesExitCode(theLeagueHasBegun ? 'failed' : 'refused');
     },
   );
 }

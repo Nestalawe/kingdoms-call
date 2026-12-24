@@ -11,7 +11,8 @@
 //   in, and a guardian taking up its lair's hoard (its maximum HP at full health, its combat items, its armour, the
 //   Warbringer Gauntlets and the blow they drive home);
 // - and the plea granted after a harm that is no blow: a
-//   hero felled by a lingering burn is let go by his foe, a hero, who is named by his name, and staggers off at 1 HP.
+//   hero felled by a lingering burn is let go by his foe, a hero, who is named by his name, and staggers off at 1 HP;
+// - and a healing over time of no amount or rounds tells what it heals.
 // Level 1 (unit): each is a plain function on a staged fighter and item, called on the engine's modules (tests/lib/
 // personal-combat.ts, for the turn's context), the dice pinned with kcRng.use (pc.pinned); a static check can't run
 // them, and no game reaches these lines.
@@ -198,6 +199,15 @@ describe('a combat item used', () => {
     const h = at(5);
     use(h, fighter(), made({ use: 'secondwind' }));
     expect(h.hp).toBe(15);
+  });
+  test('a healing over time of no amount or rounds: its line tells the 3 HP a round for 3 rounds it heals', () => {
+    // without the fix, the line's fact held the item's own amount and rounds: "undefined HP a round for undefined rounds"
+    const theLine = use(at(5), fighter(), made({ use: 'hot' })).find(
+      (l) => typeof l !== 'string' && l.kind === 'warmth spreads through a fighter each round',
+    );
+    expect(theLine === undefined ? null : theWordsOf(theLine)).toBe(
+      '  Warmth spreads through Made-up Mole — 3 HP a round for 3 rounds.',
+    );
   });
   test('a blow: once where it has no count or 0; twice where it says so; no range throws, a short one is no number', () => {
     const struck = (effect: Staged) => {

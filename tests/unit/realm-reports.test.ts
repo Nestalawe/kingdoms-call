@@ -36,7 +36,7 @@
 // Over whole turns, the balance matrix's every-realm half and the tests (simulation/every-realms-report-…, concede) cover it.
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
-import { afterAll, describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test, vi } from 'vitest';
 import {
   aFreshTurnsContextOnTheWorld,
   botWorld,
@@ -59,7 +59,10 @@ const { playerEvents: playerEventsAsItsModuleExportsIt } =
 const { playerView: playerViewAsItsModuleExportsIt } =
   await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
 const { buildTurnReport: buildTurnReportAsItsModuleExportsIt } = await import('../../src/views/turn-report.ts');
-const { TITLES_PUBLIC_FROM_TURN } = await import('../../src/engine/titles/perks.ts');
+const thePerks = await import('../../src/engine/titles/perks.ts');
+const { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS } =
+  await import('../../src/content/magic-item-effects-their-names-numbers-and-words.ts');
+const { TITLES_PUBLIC_FROM_TURN } = thePerks;
 const { theWordsOfWhatASpyLearnsLine } = await import('../../src/views/prose/the-words-of-what-a-spy-learns-lines.ts');
 const { fmtRoll } = await import('../../src/views/prose/the-words-of-a-roll-a-host-and-a-skill-shown.ts');
 const REALMS = 3;
@@ -863,6 +866,39 @@ describe("one realm's report on a world staged for it", () => {
     expect(gold({ castellan: mine }, 5)).toEqual([0, 0, 1, 0]);
     expect(gold({ cutpurse: theirs, champion: theirs, castellan: theirs }, 14)).toEqual([0, 0, 0, 0]);
     expect(gold({ cutpurse: mine, champion: mine, castellan: mine }, 14, false)).toEqual([0, 0, 0, 0]);
+  });
+  test("the minor titles' gold in the forecast: none while the title perks are switched off, as the turn collects none", () => {
+    // without the fix, the forecast gave the titles' gold whatever the switch said
+    const S = world();
+    const mine = kingOf(S, 0).id;
+    const theSwitch = vi.spyOn(thePerks, 'theTitlePerksAreOn').mockReturnValue(false);
+    try {
+      expect(
+        theGoldBeyondTheTax({ cutpurse: mine, champion: mine, castellan: mine }, 14, true, () => undefined, S),
+      ).toEqual([0, 0, 0, 0]);
+    } finally {
+      theSwitch.mockRestore();
+    }
+  });
+  test("the Merchant's Ledger in the forecast: its row's gold for each province, as Early Winter reads it", () => {
+    // without the fix, the forecast gave 1 gold a province whatever the row said
+    const S = world();
+    const king = kingOf(S, 0) as Hero & { items: unknown[] };
+    king.items = [
+      { name: 'A Test Ledger', desc: '', lore: '', effect: { stat: 'taxPerProv', bonus: 1 }, equipped: true },
+    ];
+    const view = playerView(S, 0) as View & { books: { provincesItHoldsByTheirRecord: number; baseTax: number } };
+    view.books.provincesItHoldsByTheirRecord = 6;
+    view.books.baseTax = 2000; // a ceiling of 5% (100 gold) the Ledger's gold stays under
+    const theNumber = MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS['tax-per-province'].numbers.goldForEachProvince;
+    const was = theNumber.value;
+    Reflect.set(theNumber, 'value', 2);
+    try {
+      const k = buildTurnReport(view).kingdom as Report['kingdom'] & { perProvBonus: number };
+      expect(k.perProvBonus).toBe(12);
+    } finally {
+      Reflect.set(theNumber, 'value', was);
+    }
   });
   test('the Thief network in the forecast: 5 gold for each hero of the realm at Thief 6 or above, none below', () => {
     const atThief = (levels: readonly number[]) => (S: World) => {

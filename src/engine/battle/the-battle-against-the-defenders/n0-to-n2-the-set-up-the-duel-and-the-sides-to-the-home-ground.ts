@@ -21,7 +21,10 @@ import {
   KC_UNIT_CLASS,
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
-import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
+import {
+  theCommandersItemsLiftAUnitAQualityTier,
+  theDefendersFortificationsAfterTheCommandersItems,
+} from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
@@ -63,8 +66,6 @@ import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../../army
  *  hull a whale cohort sinks before the lines join (either side's, R-163), and a defender who falls though his side holds the
  *  ground (each cleared before the battle returns, or the unit spliced out). */
 export type AUnitInTheBattleAgainstTheDefenders = ArmyInABattle & { _sunk?: boolean; _defDied?: boolean };
-/** An item as the War Drum's test reads it: its flag, if it has one (only the War Drum does). */
-type AnItemAsTheWarDrumReadsIt = object & { readonly drumTierUp?: unknown };
 
 /** The first stage of the battle against a province's defenders: the set-up, the duel and the sides, to the home
  *  ground and the commander's Archery and Naval. It returns what the later stages read, each final here. */
@@ -109,13 +110,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // tier higher this battle.
   if (theAttackerAsTheGuardsReadHim && Array.isArray(c.armies)) {
     const _tac = perkTier(c, 'tactical') > 0,
-      _drum = activeItems(c).some((it: AnItemAsTheWarDrumReadsIt | null | undefined) => it?.drumTierUp);
+      _hisItems = activeItems(c);
     c.armies.forEach((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => {
       if (a) {
         a._tacUp =
           _tac &&
           kcRng() < KC_THE_CHANCE_EACH_UNIT_FIGHTS_A_QUALITY_TIER_HIGHER_IN_A_BATTLE.underACommanderWithTactical6;
-        a._drumUp = _drum && kcRng() < KC_THE_CHANCE_EACH_UNIT_FIGHTS_A_QUALITY_TIER_HIGHER_IN_A_BATTLE.underTheWarDrum;
+        // the items' registry (the War Drum): its die drawn from the dice, as the battle drew it
+        a._drumUp = theCommandersItemsLiftAUnitAQualityTier(_hisItems, kcRng);
       }
     });
   }

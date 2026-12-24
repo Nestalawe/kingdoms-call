@@ -9,73 +9,37 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from './database.types.ts';
 
 type TheGeneratedTables = Database['public']['Tables'];
+/** A reported dispatch as the generated types write gm_reported_messages()'s answer: every column sure. */
+type TheGeneratedReportedDispatch = Database['public']['Functions']['gm_reported_messages']['Returns'][number];
+/** A realm's slot as the generated types write get_game_slots()'s answer: every column sure. */
+type TheGeneratedRealmsSlot = Database['public']['Functions']['get_game_slots']['Returns'][number];
 /** A dispatch as the Dispatches panel sends it: its sender's account `null` when no account is signed in (the database
  *  then refuses it, as the column takes none). */
 type ANewDispatch = Omit<TheGeneratedTables['game_messages']['Insert'], 'from_user_id'> & {
   from_user_id?: string | null;
 };
 
-/** A game's change as the GM page sends it: its meta any value (the summary built from the world as parsed, which
- *  supabase-js writes as JSON). */
-type AGamesChange = Omit<TheGeneratedTables['games']['Update'], 'meta'> & { meta?: unknown };
-/** A new game as the GM page makes it: its meta any value, as for a change (`AGamesChange`). */
-type ANewGame = Omit<TheGeneratedTables['games']['Insert'], 'meta'> & { meta?: unknown };
-
-/** A row the GM page writes to the Hall of Fame, the statistics or the turns' logs: its JSON
- *  columns, and a bot's difficulty, any value (built from the world and the statistics as read, as a save of any age holds them), which
- *  supabase-js sends as JSON. */
-type AsTheGmPageWritesIt<
-  T extends 'game_records' | 'game_results' | 'turn_events' | 'turn_logs',
-  Columns extends keyof TheGeneratedTables[T]['Insert'],
-> = Omit<TheGeneratedTables[T]['Insert'], Columns> & Partial<Record<Columns, unknown>>;
-/** A Hall of Fame entry as the GM page builds and writes it. */
-export type AHallOfFameEntryAsTheGmPageWritesIt = AsTheGmPageWritesIt<
-  'game_records',
-  'setup' | 'standings' | 'records' | 'totals'
->;
-/** A realm's result in a finished game as the GM page writes it. */
-export type AResultAsTheGmPageWritesIt = AsTheGmPageWritesIt<'game_results', 'setup' | 'final' | 'bot_difficulty'>;
-/** A realm's turn record as the GM page writes it. */
-export type ATurnRecordAsTheGmPageWritesIt = AsTheGmPageWritesIt<
-  'turn_events',
-  'orders' | 'pre' | 'post' | 'outcomes' | 'bot_difficulty'
->;
-
-/** A turn's log as the GM page writes it: a realm's report kept for its turn, or the GM's whole log, as the page built
- *  them. */
-type ALogAsTheGmPageWritesIt = AsTheGmPageWritesIt<'turn_logs', 'entries'>;
+/** A row as the GM page writes it to the table `T`: the generated insert. Its JSON columns (a game's meta, the Hall of
+ *  Fame's, the statistics' and the turns' logs') are built through the one reader that types a value as JSON
+ *  (`theValueAsJsonWritesIt`, src/db/a-value-as-json-writes-it.ts). */
+export type ARowAsTheGmPageWritesIt<T extends 'game_records' | 'game_results' | 'turn_events' | 'turn_logs'> =
+  TheGeneratedTables[T]['Insert'];
 
 /** The generated types, but for a database function's argument that takes null on purpose (the generator writes every
  *  argument as never null): account_suspend's p_until (null: until the suspension is lifted), gm_reported_messages'
  *  p_game (null: every game's) and submit_orders' p_submitted (null: kept as saved; its p_orders, any JSON, takes
- *  null as it is: the orders kept); a dispatch's sender, which the page may send as null (`ANewDispatch`); and a
- *  game's meta, which the GM page sends as it built it (`AGamesChange`, `ANewGame`); and the Hall of Fame's, the statistics' and
- *  the turns' logs' rows the GM page writes (`AsTheGmPageWritesIt`). */
+ *  null as it is: the orders kept); a database function's answered column that can hold none (the generator writes
+ *  every answered column as never null): gm_reported_messages' turn and reason (their columns take null) and
+ *  get_game_slots' alignment (null for a game past setup, or a realm that has chosen none); and a dispatch's sender,
+ *  which the page may send as null (`ANewDispatch`). */
 export type TheDatabase = Omit<Database, 'public'> & {
   readonly public: Omit<Database['public'], 'Functions' | 'Tables'> & {
-    readonly Tables: Omit<
-      TheGeneratedTables,
-      'game_messages' | 'games' | 'game_records' | 'game_results' | 'turn_events' | 'turn_logs'
-    > & {
+    readonly Tables: Omit<TheGeneratedTables, 'game_messages'> & {
       readonly game_messages: Omit<TheGeneratedTables['game_messages'], 'Insert'> & { Insert: ANewDispatch };
-      readonly games: Omit<TheGeneratedTables['games'], 'Insert' | 'Update'> & {
-        Insert: ANewGame;
-        Update: AGamesChange;
-      };
-      readonly game_records: Omit<TheGeneratedTables['game_records'], 'Insert'> & {
-        Insert: AHallOfFameEntryAsTheGmPageWritesIt;
-      };
-      readonly game_results: Omit<TheGeneratedTables['game_results'], 'Insert'> & {
-        Insert: AResultAsTheGmPageWritesIt;
-      };
-      readonly turn_events: Omit<TheGeneratedTables['turn_events'], 'Insert'> & {
-        Insert: ATurnRecordAsTheGmPageWritesIt;
-      };
-      readonly turn_logs: Omit<TheGeneratedTables['turn_logs'], 'Insert'> & { Insert: ALogAsTheGmPageWritesIt };
     };
     readonly Functions: Omit<
       Database['public']['Functions'],
-      'account_suspend' | 'gm_reported_messages' | 'submit_orders'
+      'account_suspend' | 'get_game_slots' | 'gm_reported_messages' | 'submit_orders'
     > & {
       readonly account_suspend: { Args: { p_user: string; p_until: string | null }; Returns: undefined };
       readonly submit_orders: {
@@ -84,7 +48,14 @@ export type TheDatabase = Omit<Database, 'public'> & {
       };
       readonly gm_reported_messages: {
         Args: { p_game: string | null };
-        Returns: Database['public']['Functions']['gm_reported_messages']['Returns'];
+        Returns: (Omit<TheGeneratedReportedDispatch, 'turn' | 'reason'> & {
+          turn: number | null;
+          reason: string | null;
+        })[];
+      };
+      readonly get_game_slots: {
+        Args: Database['public']['Functions']['get_game_slots']['Args'];
+        Returns: (Omit<TheGeneratedRealmsSlot, 'alignment'> & { alignment: string | null })[];
       };
     };
   };
@@ -252,13 +223,13 @@ export type ADispatchsGameAndRealms = Pick<
 export type ARealmsReadMarks = Pick<ARow<'game_message_reads'>, 'game_id' | 'player_index' | 'reads'>;
 
 /** A reported dispatch, as gm_reported_messages() answers it: the dispatch, its report and its reporter. */
-export type AReportedDispatch = Database['public']['Functions']['gm_reported_messages']['Returns'][number];
+export type AReportedDispatch = TheDatabase['public']['Functions']['gm_reported_messages']['Returns'][number];
 
 /** A realm (game_players: one row a realm a game), every column, as its own player or the game's GM reads it. */
 export type ARealm = ARow<'game_players'>;
 
 /** A realm's slot in its game, as get_game_slots() answers it to anyone who may see the game: never its player. */
-export type ARealmsSlot = Database['public']['Functions']['get_game_slots']['Returns'][number];
+export type ARealmsSlot = TheDatabase['public']['Functions']['get_game_slots']['Returns'][number];
 
 /** A game (games), every column, its world (game_state) among them. */
 export type AGame = ARow<'games'>;
@@ -448,7 +419,7 @@ export interface Db {
     ) => PromiseLike<ADatabaseAnswer<AHallOfFameEntrysGameMasterNotes>>;
     /** The entries `entries` written, each over its game's entry if there is one. */
     readonly writeTheseEntries: (
-      entries: readonly AHallOfFameEntryAsTheGmPageWritesIt[],
+      entries: readonly ARowAsTheGmPageWritesIt<'game_records'>[],
     ) => PromiseLike<ADatabaseAnswer<null>>;
     /** The game `game`'s entry changed by `change`. */
     readonly changeThisGamesEntry: (
@@ -498,9 +469,13 @@ export interface Db {
     /** The turn records of the games `games` deleted. */
     readonly deleteTheseGamesTurnRecords: (games: readonly string[]) => PromiseLike<ADatabaseAnswer<null>>;
     /** The results `results` of a finished game written, each over its realm's in that game if there is one. */
-    readonly writeTheseResults: (results: AResultAsTheGmPageWritesIt[]) => PromiseLike<ADatabaseAnswer<null>>;
+    readonly writeTheseResults: (
+      results: ARowAsTheGmPageWritesIt<'game_results'>[],
+    ) => PromiseLike<ADatabaseAnswer<null>>;
     /** The turn records `records` written, each over its realm's in that game and turn if there is one. */
-    readonly writeTheseTurnRecords: (records: ATurnRecordAsTheGmPageWritesIt[]) => PromiseLike<ADatabaseAnswer<null>>;
+    readonly writeTheseTurnRecords: (
+      records: ARowAsTheGmPageWritesIt<'turn_events'>[],
+    ) => PromiseLike<ADatabaseAnswer<null>>;
     /** The games of the results of the games `games`. */
     readonly theGamesOfTheseGamesResults: (
       games: readonly string[],
@@ -681,32 +656,21 @@ export interface Db {
     readonly theGamesThisGameMasterRunsNewestFirst: (
       gameMaster: string,
     ) => PromiseLike<ADatabaseAnswer<AGameInTheGameMastersList[]>>;
-    /** The same, every column (for a database without the meta column). */
-    readonly theGamesThisGameMasterRunsNewestFirstEveryColumn: (
-      gameMaster: string,
-    ) => PromiseLike<ADatabaseAnswer<AGameWithItsRealms[]>>;
     /** Every game, newest first, from the row `from` to the row `to`: their light columns and their realms'. */
     readonly everyGameNewestFirstFromRowToRow: (
       from: number,
       to: number,
     ) => PromiseLike<ADatabaseAnswer<AGameInTheGameMastersList[]>>;
-    /** The same, every column (for a database without the meta column). */
-    readonly everyGameNewestFirstFromRowToRowEveryColumn: (
-      from: number,
-      to: number,
-    ) => PromiseLike<ADatabaseAnswer<AGameWithItsRealms[]>>;
     /** The active games the Game Master `gameMaster` runs: their light columns and their realms'. */
     readonly theActiveGamesThisGameMasterRuns: (
       gameMaster: string,
     ) => PromiseLike<ADatabaseAnswer<AGameInTheGameMastersList[]>>;
-    /** The same, every column (for a database without the meta column). */
-    readonly theActiveGamesThisGameMasterRunsEveryColumn: (
-      gameMaster: string,
-    ) => PromiseLike<ADatabaseAnswer<AGameWithItsRealms[]>>;
     /** The game `game`, with its realms: every column the GM page reads. */
     readonly thisGameWithItsRealms: (game: string) => PromiseLike<ADatabaseAnswer<TheGameTheGmHasOpenWithItsRealms>>;
     /** Makes the game `game`, and answers its id, as the database made it. */
-    readonly makeThisGame: (game: ANewGame) => PromiseLike<ADatabaseAnswer<Pick<AGame, 'id'>>>;
+    readonly makeThisGame: (
+      game: TheGeneratedTables['games']['Insert'],
+    ) => PromiseLike<ADatabaseAnswer<Pick<AGame, 'id'>>>;
     /** The game `game`'s turn and world (archiving reads them). */
     readonly thisGamesTurnAndWorld: (
       game: string,
@@ -787,7 +751,7 @@ export interface Db {
     /** Gives the realm `realm` its turn report `report` (one JSON text). */
     readonly giveThisRealmItsTurnReport: (realm: string, report: string) => PromiseLike<ADatabaseAnswer<null>>;
     /** Writes the log `log` (a realm's report kept for its turn, or the GM's whole log: realm -1). */
-    readonly writeThisLog: (log: ALogAsTheGmPageWritesIt) => PromiseLike<ADatabaseAnswer<null>>;
+    readonly writeThisLog: (log: ARowAsTheGmPageWritesIt<'turn_logs'>) => PromiseLike<ADatabaseAnswer<null>>;
     /** The turn the game `game` is on, if it is there (none if not). */
     readonly theTurnOfThisGameIfItIsThere: (game: string) => PromiseLike<ADatabaseAnswer<Pick<AGame, 'turn'> | null>>;
     /** Puts back the orders `orders` of the realm `realm`, submitted or not as `submitted` says. */
@@ -811,18 +775,16 @@ export interface Db {
     /** Gives the realm `realm` its first report `report` (one JSON text), with no orders and none submitted. */
     readonly giveThisRealmItsFirstReport: (realm: string, report: string) => PromiseLike<ADatabaseAnswer<null>>;
     /** Writes the log `log` (a realm's first report, kept for turn 0). */
-    readonly writeThisLog: (log: ALogAsTheGmPageWritesIt) => PromiseLike<ADatabaseAnswer<null>>;
+    readonly writeThisLog: (log: ARowAsTheGmPageWritesIt<'turn_logs'>) => PromiseLike<ADatabaseAnswer<null>>;
     /** The game `game`, with its realms: every column the GM page reads (an error when there is none). */
     readonly thisGameWithItsRealms: (game: string) => PromiseLike<ADatabaseAnswer<TheGameTheGmHasOpenWithItsRealms>>;
   };
 }
 
-// The GM page's list's columns: with the
-// games.meta column, the light columns and the realms'; without it, every column of both, so a list read on a database
-// without that column loses nothing. A list of columns held in a constant isn't read by the column rule (Parked).
+// The GM page's list's columns: the light columns and the realms'. A list of columns held in a constant isn't read by
+// the column rule (Parked).
 const A_GAME_IN_THE_GAME_MASTERS_LIST =
   'id,name,gm_user_id,status,turn,max_players,max_turns,created_at,meta, game_players(id,game_id,user_id,player_index,display_name,orders_submitted)';
-const EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST = '*, game_players(*)';
 
 /** The page's Db, on its own client: each function sends one query on that client. */
 export function makeTheDbFromItsClient(client: TheDatabaseClient): Db {
@@ -1067,34 +1029,16 @@ export function makeTheDbFromItsClient(client: TheDatabaseClient): Db {
           .select(A_GAME_IN_THE_GAME_MASTERS_LIST)
           .eq('gm_user_id', gameMaster)
           .order('created_at', { ascending: false }),
-      theGamesThisGameMasterRunsNewestFirstEveryColumn: (gameMaster) =>
-        client
-          .from('games')
-          .select(EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST)
-          .eq('gm_user_id', gameMaster)
-          .order('created_at', { ascending: false }),
       everyGameNewestFirstFromRowToRow: (from, to) =>
         client
           .from('games')
           .select(A_GAME_IN_THE_GAME_MASTERS_LIST)
           .order('created_at', { ascending: false })
           .range(from, to),
-      everyGameNewestFirstFromRowToRowEveryColumn: (from, to) =>
-        client
-          .from('games')
-          .select(EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST)
-          .order('created_at', { ascending: false })
-          .range(from, to),
       theActiveGamesThisGameMasterRuns: (gameMaster) =>
         client
           .from('games')
           .select(A_GAME_IN_THE_GAME_MASTERS_LIST)
-          .eq('gm_user_id', gameMaster)
-          .eq('status', 'active'),
-      theActiveGamesThisGameMasterRunsEveryColumn: (gameMaster) =>
-        client
-          .from('games')
-          .select(EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST)
           .eq('gm_user_id', gameMaster)
           .eq('status', 'active'),
       thisGameWithItsRealms: (game) =>

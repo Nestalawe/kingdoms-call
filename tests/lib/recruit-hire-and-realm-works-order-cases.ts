@@ -1340,7 +1340,7 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
         other,
         here: b.X,
         there,
-        orders: plan(order('broker', `hire:${String(b.G.characters.indexOf(other))}`)),
+        orders: plan(order('broker', `hire:${String(other.id)}`)),
       };
     },
     check(o, { other, there }) {
@@ -1376,7 +1376,7 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
         other,
         here: b.X,
         there,
-        orders: plan(order('broker', `hire:${String(b.G.characters.indexOf(other))}`)),
+        orders: plan(order('broker', `hire:${String(other.id)}`)),
       };
     },
     check(o) {
@@ -1399,7 +1399,7 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
         other,
         here: b.X,
         there,
-        orders: plan(order('broker', `hire:${String(b.G.characters.indexOf(other))}`)),
+        orders: plan(order('broker', `hire:${String(other.id)}`)),
       };
     },
     check(o, { other }) {
@@ -1424,7 +1424,7 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
         hero: h,
         other,
         here: b.X,
-        orders: plan(order('broker', `hire:${String(b.G.characters.indexOf(other))}`)),
+        orders: plan(order('broker', `hire:${String(other.id)}`)),
       };
     },
     check(o, { other }) {
@@ -1449,7 +1449,7 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
         hero: h,
         other,
         here: b.X,
-        orders: plan(order('broker', `hire:${String(b.G.characters.indexOf(other))}`)),
+        orders: plan(order('broker', `hire:${String(other.id)}`)),
       };
     },
     check(o, { other }) {

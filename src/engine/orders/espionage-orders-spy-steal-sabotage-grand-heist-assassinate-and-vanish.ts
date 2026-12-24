@@ -273,10 +273,10 @@ export function liftRandomItem(
     }
   }
   items.splice(items.indexOf(it), 1);
-  applyItemMaxHp(victim, it);
+  applyItemMaxHp(victim, it, turnContext.G.players);
   thief.items = asItsGuardReadsIt(thief.items) ?? [];
   thief.items.push(it);
-  applyItemMaxHp(thief, it);
+  applyItemMaxHp(thief, it, turnContext.G.players);
   it._stolenTurn = G.turn; // a charmed hero's automatic Send Item hands over this turn's loot first
   return it;
 }
@@ -1142,7 +1142,7 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
       const _it = theOneTakenOut(_p.items, Math.floor(kcRng() * _p.items.length));
       c.items = asItsGuardReadsIt(c.items) ?? [];
       c.items.push(_it);
-      applyItemMaxHp(c, _it);
+      applyItemMaxHp(c, _it, turnContext.G.players);
       _heistItem = _it;
       const _dest = (asItsGuardReadsIt(G.characters) ?? []).find(
         (ch: Character | null | undefined) => ch?.id === _p.toId,

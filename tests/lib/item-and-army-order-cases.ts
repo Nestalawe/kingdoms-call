@@ -151,9 +151,9 @@ const openSea = (b: Board) => {
   p.terrain = 'sea';
   return p;
 };
-/** `c`'s place in the list of heroes: Leave/Transfer Army's recipient and Pick Up Army's old "from a comrade" form name
- *  a hero by it (the order form sends his id; in a game they are the same, on this board they differ). */
-const place = (b: Board, c: Character) => String(b.G.characters.indexOf(c));
+/** `c`'s id: Leave/Transfer Army's recipient and Pick Up Army's old "from a comrade" form name a hero by it, as the
+ *  order form sends it (by his id, not his place in the list: in a game they are the same, on this board they differ). */
+const place = (_b: Board, c: Character) => String(c.id);
 /** A synthetic id for `c`, as the order form writes it for a hero on a hire card. */
 const hiredRef = (c: Character, by: Character) => `hired_${String(c.id)}_via_${String(by.id)}_ph0`;
 

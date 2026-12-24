@@ -1,5 +1,6 @@
 import { kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import {
+  KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA,
   KC_HUMANOID_RACES,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
   KC_UNIT_CLASS,
@@ -20,11 +21,11 @@ import {
   isTheRaceTheWildsOrOneOfItsSubRaces,
   seaLiftOfAColumn,
   strengthLeftByADruidShortfall,
-  takesHalfAHullAboard,
   theDruidAMasteryReads,
   theDruidMasteryLiftsAUnitOfThisType,
   theItemsAHeroUses,
   theMasteryTierATrainedLevelGives,
+  theShareOfAHullALandUnitTakesAboard,
   theStrengthAUnitHasBeforeTheGroundAndTheFoe,
   doOpenRanksLeadACompanyOfThisRaceWithNoDruid,
   theHostLeadersCut,
@@ -486,11 +487,14 @@ export function theArmyCardsAirAndSeaNotesOfAColumn(
   // getSeaCapability and the Move note ask too: R-135): its hulls (each carries double under a trained Naval
   // of 8 or more, R-125) and its humanoid flyers pool their lift. The figures explain it: the hulls its land
   // units need (light foot half a hull, the rest a whole one), the berths it has, the units left ashore.
-  const _naval8 = (c.skills?.['naval'] ?? 0) >= 8;
+  const theNavalMastery = KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA;
+  const _naval8 =
+    theMasteryTierATrainedLevelGives(c.skills?.['naval'] ?? 0) >=
+    theNavalMastery.theMasteryTierOfNavalThatWaivesTheSeasPenaltyAndDoublesHisBerths;
   const _lift = seaLiftOfAColumn(arr, _naval8);
   const _landUnits = arr.filter((a) => !_AER_UI2.has(a.type) && !_SEA_UI2.has(a.type));
-  let _hullNeed = _landUnits.reduce((n, a) => n + (takesHalfAHullAboard(a) ? 0.5 : 1), 0);
-  if (_naval8) _hullNeed /= 2;
+  let _hullNeed = _landUnits.reduce((n, a) => n + theShareOfAHullALandUnitTakesAboard(a), 0);
+  if (_naval8) _hullNeed /= theNavalMastery.theTimesNavalsMasteryRaisesWhatEachBerthCarries;
   const _hullNeedShown = Math.ceil(_hullNeed);
   const _hullHave = _lift.berths; // berths: a turtle's Island Back offers two
   const _ashore = _lift.unitsLeftAshore.length;

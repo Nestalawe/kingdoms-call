@@ -25,11 +25,11 @@
 // missing force, leader, state, world or province, a gap in a force, and a leader whose race is `''` (the airborne
 // test, kinship's line, read as its kind and its words, a coastal province, a hero's kinship); a unit of
 // a quality the tables don't hold (no step up under Oratory or Tactical mastery, the multiplier's fallback), a Pagan
-// Wonder's Standing Stones defending in the woods and only defending (their ×1.25 rounded), Phantasmal Armies'
-// bonus, a hero with no list of items or an item with no effect, the Kraken Figurehead's step up a tier (none past
-// Elite, none for a unit that isn't a fleet); a ladder row with no command multipliers, a gap among them or one of ×1,
-// and a side with no force multipliers, no options or no ground. `armStr`'s trace holds each modifier's reason: its
-// labels are read through the prose (`theWordsOfAUnitsModifier`).
+// Wonder's Standing Stones defending in the woods and only defending (their ×1.25 rounded; their line writes the factor
+// its reason carries, the row's), Phantasmal Armies' bonus, a hero with no list of items or an item with no effect, the
+// Kraken Figurehead's step up a tier (none past Elite, none for a unit that isn't a fleet); a ladder row with no
+// command multipliers, a gap among them or one of ×1, and a side with no force multipliers, no options or no ground.
+// `armStr`'s trace holds each modifier's reason: its labels are read through the prose (`theWordsOfAUnitsModifier`).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
@@ -202,6 +202,21 @@ describe("a unit's strength in the lines the matrix doesn't feed", () => {
     expect(labels(unit('Men-at-Arms'), pagan, 'forest', { force: [], isAttacker: false })).toContain(stones);
     expect(labels(unit('Men-at-Arms'), pagan, 'forest', { force: [], isAttacker: true })).not.toContain(stones);
     expect(labels(unit('Men-at-Arms'), pagan, 'forest', { force: [] })).not.toContain(stones);
+  });
+  test("the Standing Stones' line writes the factor its reason carries, its row's", () => {
+    const trace: AModifierOfAUnitInTheLadder[] = [];
+    const pagan = hero({ player: 0, alignment: 'Pagan' });
+    armStr(turn, unit('Men-at-Arms'), pagan, 'Pagan', 'forest', {
+      enemyForce: [],
+      force: [],
+      isAttacker: false,
+      trace,
+    });
+    expect(trace.map((t) => t.reason)).toContainEqual({
+      kind: 'the standing stones',
+      multiplier: KC_THE_WONDERS_FIGURES_IN_A_BATTLE.theStandingStonesOnTheDefendersForestJungleOrMountain,
+    });
+    expect(theWordsOfAUnitsModifier({ kind: 'the standing stones', multiplier: 1.3 })).toBe('Standing Stones ×1.3');
   });
   test("the Standing Stones' ×1.25 is rounded, a half point and more going up, less going down", () => {
     const pagan = hero({ player: 0, alignment: 'Pagan' });

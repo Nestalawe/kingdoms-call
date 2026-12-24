@@ -304,11 +304,8 @@ export function makeAFakeDb(versions: readonly [TheFakeVersionAnswer, ...TheFake
     theGameMastersGames: {
       oneGamesMeta: answering('from:games', none),
       theGamesThisGameMasterRunsNewestFirst: answering('from:games', none),
-      theGamesThisGameMasterRunsNewestFirstEveryColumn: answering('from:games', none),
       everyGameNewestFirstFromRowToRow: answering('from:games', none),
-      everyGameNewestFirstFromRowToRowEveryColumn: answering('from:games', none),
       theActiveGamesThisGameMasterRuns: answering('from:games', none),
-      theActiveGamesThisGameMasterRunsEveryColumn: answering('from:games', none),
       thisGameWithItsRealms: answering('from:games', noSuchRow),
       makeThisGame: answering('from:games', () => refusedByTheAccessRules('games')),
       thisGamesTurnAndWorld: answering('from:games', noSuchRow),
@@ -1025,9 +1022,8 @@ export function makeAFakeDbHoldingThePlayersWorld(version: string, world: ThePla
               player_index: r.player_index,
               is_bot: r.user_id === null,
               orders_submitted: r.orders_submitted,
-              // the database answers null where the fake answers '': the generated types write a function's
-              // columns as never null, and the page reads the alignment only through filter(Boolean)
-              alignment: (gameOf(r.game_id)?.status === 'setup' ? alignmentInSetup(r) : null) ?? '',
+              // null for a game past setup, or a realm that has chosen none, as the database answers
+              alignment: gameOf(r.game_id)?.status === 'setup' ? alignmentInSetup(r) : null,
             })),
         ),
       ),
@@ -2060,13 +2056,6 @@ export function makeAFakeDbHoldingTheGameMastersWorld(version: string, world: Th
         filters: [eq('gm_user_id', gameMaster)],
         order: newestFirst,
       })),
-      theGamesThisGameMasterRunsNewestFirstEveryColumn: query('from:games', (gameMaster: string) => ({
-        table: 'games',
-        op: 'select',
-        columns: '*, game_players(*)',
-        filters: [eq('gm_user_id', gameMaster)],
-        order: newestFirst,
-      })),
       everyGameNewestFirstFromRowToRow: query('from:games', (from: number, to: number) => ({
         table: 'games',
         op: 'select',
@@ -2074,23 +2063,10 @@ export function makeAFakeDbHoldingTheGameMastersWorld(version: string, world: Th
         order: newestFirst,
         range: [from, to],
       })),
-      everyGameNewestFirstFromRowToRowEveryColumn: query('from:games', (from: number, to: number) => ({
-        table: 'games',
-        op: 'select',
-        columns: '*, game_players(*)',
-        order: newestFirst,
-        range: [from, to],
-      })),
       theActiveGamesThisGameMasterRuns: query('from:games', (gameMaster: string) => ({
         table: 'games',
         op: 'select',
         columns: A_GAME_IN_THE_LIST,
-        filters: [eq('gm_user_id', gameMaster), eq('status', 'active')],
-      })),
-      theActiveGamesThisGameMasterRunsEveryColumn: query('from:games', (gameMaster: string) => ({
-        table: 'games',
-        op: 'select',
-        columns: '*, game_players(*)',
         filters: [eq('gm_user_id', gameMaster), eq('status', 'active')],
       })),
       thisGameWithItsRealms: query('from:games', (game: string) => ({

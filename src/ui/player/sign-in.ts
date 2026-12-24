@@ -7,6 +7,10 @@ import { startUpdatePolling, loadAllGames, theSignedInAccountsId } from './game-
 import { thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { openReport } from './report.ts';
 import { saveMessageReads, stopMessagePolling } from './dispatches.ts';
+import {
+  sendTheNewPassword,
+  signInWithTheFormsAddressAndPassword,
+} from '../shared/signing-in-and-changing-the-password.ts';
 
 /** What was thrown's message: an error's message, a value's `message`; nothing thrown (`null`, `undefined`) has none. */
 function theWordsOf(err: unknown): unknown {
@@ -28,24 +32,15 @@ export function setAuthTab(tab: unknown) {
 }
 
 export async function doSignIn() {
-  const email = theElementWithTheId('si-email', HTMLInputElement).value.trim();
-  const pwd = theElementWithTheId('si-password', HTMLInputElement).value;
-  const msg = theElementWithTheId('auth-msg', HTMLElement);
-  if (!email || !pwd) {
-    msg.innerHTML = '<div class="msg-error">Please enter your email and password.</div>';
-    return;
-  }
-  msg.innerHTML = '<div class="msg-info">Signing in…</div>';
-  const { data, error } = await thePagesDb.signingIn.signInWithEmailAndPassword(email, pwd);
-  if (error) {
-    let m = error.message;
-    if (m.includes('Email not confirmed'))
-      m = 'Account not confirmed yet. Ask your GM, or check your email for a confirmation link.';
-    if (m.includes('Invalid login')) m = 'Email or password incorrect. Check your details and try again.';
-    msg.innerHTML = String(kcHtml`<div class="msg-error">${m}</div>`);
-    return;
-  }
-  currentUser = data.user;
+  const signedIn = await signInWithTheFormsAddressAndPassword(
+    (email, password) => thePagesDb.signingIn.signInWithEmailAndPassword(email, password),
+    {
+      notConfirmed: 'Account not confirmed yet. Ask your GM, or check your email for a confirmation link.',
+      incorrect: 'Email or password incorrect. Check your details and try again.',
+    },
+  );
+  if (!signedIn) return;
+  currentUser = signedIn.user;
   await onSignedIn();
 }
 
@@ -166,57 +161,9 @@ export async function submitDisplayName() {
   }
 }
 
-// ── Change Password (Supabase updateUser — requires the active signed-in session) ──
-export function changePassword() {
-  if (document.getElementById('cp-overlay')) return;
-  const ov = document.createElement('div');
-  ov.id = 'cp-overlay';
-  ov.style.cssText =
-    'position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:99999';
-  ov.innerHTML = `
-    <div style="background:#f5ecd8;color:#1a1208;border:2px solid #c8922a;border-radius:6px;padding:20px;max-width:360px;width:90%">
-      <div style="font-family:'Cinzel',serif;font-size:1rem;margin-bottom:12px;color:#7a1c1c">🔑 Change Password</div>
-      <label style="font-size:.75rem;display:block;margin-bottom:2px">New password</label>
-      <input type="password" id="cp-new" placeholder="At least 6 characters" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #c8922a;border-radius:3px;box-sizing:border-box" onkeydown="if(event.key==='Enter')document.getElementById('cp-new2').focus()">
-      <label style="font-size:.75rem;display:block;margin-bottom:2px">Confirm new password</label>
-      <input type="password" id="cp-new2" placeholder="Repeat password" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #c8922a;border-radius:3px;box-sizing:border-box" onkeydown="if(event.key==='Enter')submitChangePassword()">
-      <div id="cp-msg" style="font-size:.78rem;margin-bottom:10px;min-height:16px"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button onclick="closeChangePassword()" style="padding:7px 14px;border:1px solid #999;background:#eee;border-radius:3px;cursor:pointer">Cancel</button>
-        <button onclick="submitChangePassword()" style="padding:7px 14px;border:none;background:#7a1c1c;color:#fff;border-radius:3px;cursor:pointer">Update Password</button>
-      </div>
-    </div>`;
-  document.body.appendChild(ov);
-  theElementWithTheId('cp-new', HTMLElement).focus();
-}
-export function closeChangePassword() {
-  const o = document.getElementById('cp-overlay');
-  if (o) o.remove();
-}
+// ── Change Password: the box is the shared one; its button sends the new password by this page's database ──
 export async function submitChangePassword() {
-  const p1 = theElementWithTheId('cp-new', HTMLInputElement).value;
-  const p2 = theElementWithTheId('cp-new2', HTMLInputElement).value;
-  const msg = theElementWithTheId('cp-msg', HTMLElement);
-  if (!p1 || p1.length < 6) {
-    msg.innerHTML = '<span style="color:#c00">Password must be at least 6 characters.</span>';
-    return;
-  }
-  if (p1 !== p2) {
-    msg.innerHTML = '<span style="color:#c00">Passwords do not match.</span>';
-    return;
-  }
-  msg.innerHTML = '<span style="color:#231e16">Updating…</span>';
-  try {
-    const { error } = await thePagesDb.signingIn.changeThePassword(p1);
-    if (error) {
-      msg.innerHTML = String(kcHtml`<span style="color:#c00">${error.message}</span>`);
-      return;
-    }
-    msg.innerHTML = '<span style="color:#1d5a1d">✓ Password updated.</span>';
-    setTimeout(closeChangePassword, 1200);
-  } catch (e) {
-    msg.innerHTML = String(kcHtml`<span style="color:#c00">${thisOrElse(theWordsOf(e), 'Update failed.')}</span>`);
-  }
+  await sendTheNewPassword((password) => thePagesDb.signingIn.changeThePassword(password));
 }
 
 /** The account signed in as it stands now: a sign-out in another tab may have cleared it while the page waited. */

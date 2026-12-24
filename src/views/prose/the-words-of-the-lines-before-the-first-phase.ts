@@ -3,12 +3,51 @@
 // before-the-first-phase-record.ts), in the same words the engine wrote before (turn/before-the-first-phase-war-without-
 // warning-research-choices-messages-move-pools-and-default-defend.ts): a realm with no name by its seat ("Realm 2" in a
 // war without warning, "Player 2" in a dispatch), a finder with none "a scholar", the leads set aside joined with
-// commas, and the plurals from the counts. A kind with no words here is a compile error (the `never` below).
+// commas, and the plurals from the counts; a line the order merge held as the merge wrote it (a realm with no name "a
+// player", the heroes it set aside joined with commas). A kind with no words here is a compile error (the `never`
+// below).
 import type {
+  ALineTheOrderMergeHeld,
   ARealmAsALineBeforeTheFirstPhaseNamesIt,
   TheFactOfALineBeforeTheFirstPhase,
 } from '../../engine/turn/the-facts-the-lines-before-the-first-phase-record.ts';
 import { theCreedsThatMayNotAlly } from './the-words-of-diplomacy-and-victorys-lines.ts';
+
+/** The heroes a realm sent orders for that are not in its service, as the line names them: "Aldric, Bram, and 2 more
+ *  that name no hero in the game", or "1 that names no hero in the game". */
+function theHeroesNamedAndTheRestCounted(heroNames: readonly string[], theRest: number): string {
+  if (theRest === 0) return heroNames.join(', ');
+  const nameOrNames = theRest === 1 ? 'names' : 'name';
+  const theRestCounted = heroNames.length
+    ? `and ${String(theRest)} more that ${nameOrNames} no hero in the game`
+    : `${String(theRest)} that ${nameOrNames} no hero in the game`;
+  return [...heroNames, theRestCounted].join(', ');
+}
+
+/** The words of a line the order merge held until the turn's log was ready: "🏳 Eastmarch has CONCEDED the game. …",
+ *  "⚠ Ignoring stale orders from a player — submitted for Turn 4, not Turn 5.", or "⚠ Set aside from Eastmarch's
+ *  orders: …". */
+export function theWordsOfALineTheOrderMergeHeld(line: ALineTheOrderMergeHeld): string {
+  const realmName = line.realmName ?? 'a player';
+  switch (line.kind) {
+    case 'a realm concedes the game':
+      return `\u{1F3F3} ${line.realmName} has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.`;
+    case 'orders stamped for another turn are ignored':
+      return `⚠ Ignoring stale orders from ${realmName} — submitted for Turn ${String(line.stampedFor)}, not Turn ${String(line.turn)}.`;
+    case "skills sent for a realm's heir beyond his points are set aside":
+      return `⚠ Set aside from ${realmName}'s orders: skills for its heir ${line.heirName} that are not his crowned skills plus at most ${String(line.points)} points (no more than 2 in one skill); he keeps his crowned skills.`;
+    case "orders sent for heroes not in the realm's service are set aside":
+      return `⚠ Set aside from ${realmName}'s orders: what it sent for heroes not in its service (${theHeroesNamedAndTheRestCounted(line.heroNames, line.theRest)}).`;
+    case 'orders not in a form the game uses are set aside':
+      return `⚠ Set aside from ${realmName}'s orders: orders not in a form the game uses, for heroes ${line.heroKeys.join(', ')}; each Defends in that phase instead.`;
+    case 'parts of encounter plans the game does not offer are set aside':
+      return `⚠ Set aside from ${realmName}'s orders: parts of encounter plans that are not among what the game offers, for heroes ${line.heroKeys.join(', ')}; each keeps the rest of his plan.`;
+    default: {
+      const aKindWithNoWords: never = line;
+      throw new Error(`a line the order merge held has no words for ${JSON.stringify(aKindWithNoWords)}`);
+    }
+  }
+}
 
 /** A realm's name, else "Realm N" by its seat (a war without warning). */
 function theRealmsNameOrItsNumber(realm: ARealmAsALineBeforeTheFirstPhaseNamesIt): string {
@@ -34,7 +73,7 @@ export function theWordsOfALineBeforeTheFirstPhase(fact: TheFactOfALineBeforeThe
     case "a realm's diplomacy is set aside before the Safe Start ends":
       return `🕊 Safe Start: no Treat or declaration of war may be made before the orders for Turn ${String(fact.safeStartTurn)}. Your diplomacy this turn was set aside — relations are unchanged.`;
     case "a line the order merge held until the turn's log was ready":
-      return fact.words;
+      return theWordsOfALineTheOrderMergeHeld(fact.line);
     case 'a realm the GM removed withdraws and concedes':
       return `\u{1F3F3} ${fact.realmName} has withdrawn from the game and CONCEDES. Its heroes lay down their ambitions and will only defend what they hold from now on.`;
     case 'a dispatch reaches a realm':

@@ -9,7 +9,7 @@ import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../saves/the-saved
 import { renameLairsThematicP } from '../../names.ts';
 import { ITEMS_BY_TIER } from '../../items/tiers-and-hoards.ts';
 import { ensureAllLairHoards } from '../../items/lair-items.ts';
-import { GUARDIAN_TABLE_VER, computeMaxHp, maxHpPlayers } from '../../heroes/skills-and-hp.ts';
+import { GUARDIAN_TABLE_VER, computeMaxHp } from '../../heroes/skills-and-hp.ts';
 import { grantMithrilToDwarves } from '../../personal-combat/helpers.ts';
 import { assignLairGrades } from '../../chances-and-lair-grades.ts';
 import { kcRng } from '../../rng.ts';
@@ -131,7 +131,6 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   );
   // 2026-09-10 revert: earned HP — every starting character opens with an empty pool (15 HP; 18 for
   // an Orc of an Orcish realm), at full health.
-  maxHpPlayers.players = players;
   allChars.forEach((c) => {
     c.hpEarned = 0;
     c.maxHp = computeMaxHp(c, players);

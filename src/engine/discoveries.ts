@@ -88,7 +88,9 @@ export const HIDDEN_DISCOVERY_CAP_PCT = 10;
 export function discBlockedIds(pl: ARealmAsTheDiscoveriesReadIt | null | undefined) {
   const s = new Set((pl?.forgottenDiscoveries ?? []).map(String));
   (pl?.pendingDiscoveryChoices ?? []).forEach((p) => {
-    (p?.options ?? []).forEach((id) => s.add(String(id)));
+    // leads that are text, not a list, block none (only a damaged save holds them)
+    const theLeads = p?.options;
+    if (Array.isArray(theLeads)) theLeads.forEach((id) => s.add(String(id)));
   });
   return s;
 }

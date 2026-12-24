@@ -76,7 +76,12 @@ export function resolveLeaveOrTransferArmyOrder(
   }
   theProvinceIsHanded(prov);
   // ── Validate the recipient BEFORE moving any troops ──
-  const recip2 = _synRecip ? orderCharRef(G, extra) : recipId >= 0 ? G.characters[recipId] : null;
+  // found by his id, not his place in the list
+  const recip2 = _synRecip
+    ? orderCharRef(G, extra)
+    : recipId >= 0
+      ? (G.characters.find((x) => x.id === recipId) ?? null)
+      : null;
   if (recipId >= 0 || _synRecip) {
     // Transfer to another character: must be one of THIS player's own living characters,
     // standing in the same province. Never a neutral hero or another player's character.
@@ -684,7 +689,7 @@ export function resolvePickUpArmyOrder(
     // orders.
     const srcId = parseInt(String(target));
     if (srcId >= 0) {
-      const src = G.characters[srcId];
+      const src = G.characters.find((x) => x.id === srcId); // by his id, not his place in the list
       // `!src.alive`: without it a stale saved order would strip the armies off a comrade
       // who fell EARLIER THIS TURN — the one order besides Resurrect that could reach a
       // dead character. A fallen commander's troops are handled by the death routine (they

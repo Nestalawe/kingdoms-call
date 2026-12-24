@@ -26,6 +26,8 @@ import type {
 import type { telOrdersFor, telRealmSnapshot } from './log-line-helpers.ts';
 import type { WhatTheSavesUpgradeFound } from '../saves/upgrade-a-saved-game-and-check-it.ts';
 import type { AHerosMaximumHpInItsParts } from '../heroes/skills-and-hp.ts';
+import type { TheBandOfAnArmysSize } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
+import type { ALineTheOrderMergeHeld } from './the-facts-the-lines-before-the-first-phase-record.ts';
 import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { isBotRow } from '../bots/setup.ts';
@@ -220,8 +222,8 @@ export interface IntrusionSighting {
   provName: string;
   provId: number;
   phases: number[];
-  /** The force's rough size in each phase it was seen. */
-  forceByPhase: Record<number, string>;
+  /** The force's rough size in each phase it was seen (its band's key). */
+  forceByPhase: Record<number, TheBandOfAnArmysSize>;
 }
 
 /** An Elven unit that slipped the field, delivered home at the end of the turn (graves.ts, flushElvenEscapes). Its
@@ -327,8 +329,8 @@ export interface TurnContext {
   reckoningCalls: Set<number>;
   /** The ransoms each realm sent with its orders this turn (Pay the Ransom: its captives' ids), by realm (Ransom, R-407). */
   ransomsToPay: Map<number, number[]>;
-  /** Lines held until the turn's log is ready: stale orders refused, a realm's concession. */
-  staleOrderWarnings: string[];
+  /** Lines held until the turn's log is ready: stale orders refused, a realm's concession, what was set aside. */
+  staleOrderWarnings: ALineTheOrderMergeHeld[];
   /** The realms whose declarations the Safe Start refused this turn. */
   safeStartRefused: number[];
   /** Each realm's research choices (the pending pair's key → the lead kept), by realm. */

@@ -1377,7 +1377,7 @@ export function battleNumbersInTheBots(codeFiles: readonly (readonly [file: stri
 // The sight rules' numbers written in the engine's code (from #811; the ratchet's paragraph
 // of docs/architecture/the-toolchain-the-checks-and-the-harness.md): economyNumbersByFunction's rule (each number
 // other than 0, not a literal type nor an element's index) in the sight functions THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE
-// lists (armySizeBand, enemyCharVisibleTo and nearSpiedProvIds in src/engine/sight/, spotEnemyInOwnedProvince and
+// lists (armySizeBand, theBandOfAnArmysSize, enemyCharVisibleTo and nearSpiedProvIds in src/engine/sight/, spotEnemyInOwnedProvince and
 // applySpySuccess), counted by syntax tree. The sight rules' sets of provinces and heroes are not numbers, so no count
 // reads them. The family's rows move the numbers into content's rows, so the count only falls. A listed function a
 // row empties stays in the list at 0, so a number moved out of the list can't hide:
@@ -1387,6 +1387,7 @@ export function battleNumbersInTheBots(codeFiles: readonly (readonly [file: stri
 /** The engine's sight functions sightNumbersInEngine counts. */
 export const THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE: readonly (readonly [file: string, fn: string])[] = [
   ['src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts', 'armySizeBand'],
+  ['src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts', 'theBandOfAnArmysSize'],
   ['src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts', 'enemyCharVisibleTo'],
   ['src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts', 'nearSpiedProvIds'],
   ['src/engine/heroes/fame-and-consecration.ts', 'spotEnemyInOwnedProvince'],

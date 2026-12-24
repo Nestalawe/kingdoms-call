@@ -1,22 +1,22 @@
 import { kcHtml } from '../shared/kc-safe.ts';
 import { kcRng } from '../../engine/rng.ts';
 import { thePagesDb } from './config.ts';
-import { _kcHasMeta, gameArchived, probeGameMeta, probeMessaging, probeTelemetry } from './startup.ts';
-import { autoTurnReady, fmtDeadline, turnModeOf } from './turn-mode.ts';
+import { gameArchived, probeGameMeta, probeMessaging, probeTelemetry } from './startup.ts';
+import { autoTurnReady, turnModeOf } from './turn-mode.ts';
 import { runTurn } from './turn-shell.ts';
 import { checkForANewerVersion } from '../shared/a-newer-version-of-this-page.ts';
 import { _kcOverlord, gmPortalAllowed, setAutoTurnStatus, show } from './sign-in.ts';
 import { backfillGameResults, probeLeaderboard } from './hall-of-fame.ts';
 import { backfillGameMeta, loadGames } from './game-list.ts';
 import { openGame } from './game-detail.ts';
-import { theElementFound } from './game-list.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import { theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { asItsGuardReadsIt } from '../../engine/rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { AGame, AGameInTheGameMastersList } from '../../db/the-db-interface-and-its-areas.ts';
+import { signInWithTheFormsAddressAndPassword } from '../shared/signing-in-and-changing-the-password.ts';
+import { fmtDeadline } from '../shared/a-turns-deadline-in-the-readers-own-time.ts';
 
-/** A game as the watcher reads it: its light columns and its realms' (its world too, on a database without the light
- *  `games.meta` column, where the list reads every column). */
+/** A game as the watcher reads it: its light columns and its realms'. */
 type AGameAsTheWatcherReadsIt = AGameInTheGameMastersList & Partial<Pick<AGame, 'game_state'>>;
 /** A game as the reload before its due turn reads it: its id, its turn and its name. */
 type AGameAsTheReloadReadsIt = Pick<AGame, 'id' | 'turn' | 'name'>;
@@ -95,9 +95,9 @@ export async function autoTurnTick() {
   try {
     // Disk-IO (2026-09-25): light columns only — this runs once a minute for as long as the tab is
     // open. runTurn loads the full world itself when a turn is actually due.
-    const { data: theGamesRead, error } = _kcHasMeta
-      ? await thePagesDb.theGameMastersGames.theActiveGamesThisGameMasterRuns(currentUser.id)
-      : await thePagesDb.theGameMastersGames.theActiveGamesThisGameMasterRunsEveryColumn(currentUser.id);
+    const { data: theGamesRead, error } = await thePagesDb.theGameMastersGames.theActiveGamesThisGameMasterRuns(
+      currentUser.id,
+    );
     if (error || !theGamesRead) return;
     const data: readonly AGameAsTheWatcherReadsIt[] = theGamesRead;
     // An ARCHIVED game is put away, so the watcher leaves it alone (2026-09-27 item 1).
@@ -184,25 +184,16 @@ export async function init() {
 
 // ── AUTH ────
 export async function doSignIn() {
-  const email = theElementWithTheId('si-email', HTMLInputElement).value.trim();
-  const pwd = theElementWithTheId('si-password', HTMLInputElement).value;
-  const msg = document.getElementById('auth-msg');
-  if (!email || !pwd) {
-    theElementFound(msg).innerHTML = '<div class="msg-error">Please enter your email and password.</div>';
-    return;
-  }
-  theElementFound(msg).innerHTML = '<div class="msg-info">Signing in…</div>';
-  const { data, error } = await thePagesDb.signingIn.signInWithEmailAndPassword(email, pwd);
-  if (error) {
-    let m = error.message;
-    if (m.includes('Email not confirmed'))
-      m =
-        'Email not confirmed. In Supabase → Authentication → Providers → Email, turn off "Confirm email", then try again. Or confirm your account in Supabase → Authentication → Users.';
-    if (m.includes('Invalid login')) m = 'Email or password incorrect.';
-    theElementFound(msg).innerHTML = String(kcHtml`<div class="msg-error">${m}</div>`);
-    return;
-  }
-  currentUser = data.user;
+  const signedIn = await signInWithTheFormsAddressAndPassword(
+    (email, password) => thePagesDb.signingIn.signInWithEmailAndPassword(email, password),
+    {
+      notConfirmed:
+        'Email not confirmed. In Supabase → Authentication → Providers → Email, turn off "Confirm email", then try again. Or confirm your account in Supabase → Authentication → Users.',
+      incorrect: 'Email or password incorrect.',
+    },
+  );
+  if (!signedIn) return;
+  currentUser = signedIn.user;
   void onSignedIn();
 }
 

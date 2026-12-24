@@ -4,12 +4,14 @@
 // couriers-mass-healing-cowards-and-location-names.ts): the companies that crumbled joined with semicolons, a parcel's
 // items and the Elven companies joined with commas, a realm with no name "the realm", a province with none "safety", the
 // healer's own wounds "them" and "their", and the plurals from the counts ("They crumble" for two or more companies in
-// all, R-234). A neutral hero's lesson and a parcel's equip
-// note are written as they were handed in. A kind with no words here is a compile error (the `never` below).
+// all, R-234), a neutral hero's lesson from its record (a skill's label from SKILL_LABELS, else its slug), and a parcel's
+// equip note from its record. A kind with no words here is a compile error (the `never` below).
 import type {
+  ANeutralHerosLesson,
   SkeletalCompaniesThatCrumbled,
   TheFactOfALineAfterThePhases,
 } from '../../engine/turn/the-facts-the-lines-after-the-phases-record.ts';
+import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theWordsOfTheItemsAHeroGained } from './the-words-of-the-items-a-hero-gained.ts';
 
@@ -28,6 +30,19 @@ function theCompaniesThatCrumbled(crumbled: SkeletalCompaniesThatCrumbled): stri
   }
 }
 
+/** A neutral hero's lesson: "📜 Ilsa in Karnholt rides out to Bram in Runedrift to learn — Sage rises to 1.", "… learns
+ *  from Bram — …", or "… hones their craft — …". */
+function theWordsOfANeutralHerosLesson(lesson: ANeutralHerosLesson): string {
+  const labelOfASkill: Readonly<Partial<Record<string, string>>> = SKILL_LABELS; // read by any skill's name
+  const hero = `📜 ${lesson.heroName}${lesson.provinceName !== null ? ` in ${lesson.provinceName}` : ''}`;
+  const rises = `${labelOfASkill[lesson.skill] ?? lesson.skill} rises to ${String(lesson.level)}.`;
+  const { teacher } = lesson;
+  if (teacher === null) return `${hero} hones their craft — ${rises}`;
+  return teacher.nearby
+    ? `${hero} rides out to ${teacher.name}${teacher.provinceName !== null ? ` in ${teacher.provinceName}` : ''} to learn — ${rises}`
+    : `${hero} learns from ${teacher.name} — ${rises}`;
+}
+
 /** The words of one fact of the lines after the phases. */
 export function theWordsOfALineAfterThePhases(fact: TheFactOfALineAfterThePhases): string {
   switch (fact.kind) {
@@ -36,7 +51,7 @@ export function theWordsOfALineAfterThePhases(fact: TheFactOfALineAfterThePhases
     case 'a necromancer senses graves underfoot':
       return `💀 ${fact.heroName} feels the dead of ${fact.provinceName} stirring underfoot — battlefield graves lie in this province, though nothing tells how many or what they hold.`;
     case 'a neutral hero learns a skill':
-      return fact.words;
+      return theWordsOfANeutralHerosLesson(fact.lesson);
     case 'a consecration is broken as its province passes from the realm':
       return `✨ The consecration of ${fact.provinceName} is broken — it has passed from ${fact.realmName}'s hands, and the hallowed light departs. The crown may sanctify new ground in its place.`;
     case "a courier's parcel finds no one left to receive it":

@@ -351,7 +351,7 @@ describe("the Overlord's reported dispatches", () => {
     ];
     reports = [
       aReport(1, {}),
-      aReport(2, { game_id: 'G9', turn: null as unknown as number, scope: 'public' }),
+      aReport(2, { game_id: 'G9', turn: null, scope: 'public' }),
       aReport(3, { to_indexes: null as unknown as number[], reporter_index: 2 }),
     ];
     await page.loadGames();

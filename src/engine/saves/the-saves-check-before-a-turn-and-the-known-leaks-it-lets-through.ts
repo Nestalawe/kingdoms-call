@@ -46,7 +46,11 @@ export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCh
     place: new RegExp(A_GARRISON_COMPANYS + '_archeryRed$'),
     parked: AN_OLDER_SAVES_STRENGTH_CUTS,
   },
-  { place: new RegExp(A_GARRISON_COMPANYS + '_died$'), parked: 'A garrison company can keep `_died` in the save' },
+  {
+    place: new RegExp(A_GARRISON_COMPANYS + '_died$'),
+    parked:
+      "A save written before the new turn dropped a garrison's fallen companies may hold one: its next turn drops it",
+  },
   {
     place: new RegExp(A_GARRISON_COMPANYS + '_fromGarrison$'),
     parked:

@@ -42,7 +42,8 @@
 // Druidic realm's whole force in forest or jungle (R-352), each to its creed alone; consecrated ground gives an
 // attacker no factor. Its runner of the prices gives a Neutral realm a mercenary band at half its price and a tier
 // higher, and any other realm, or a realm of none, neither. Its runner of who may give an alignment order refuses as
-// each resolver's own checks do: Broker the creed first, then the king; Consecrate and Perform Rite the creed alone.
+// each resolver's own checks do: Broker the creed first, then the king; Consecrate and Perform Rite the creed alone; it
+// throws on a row its stage holds no entry for.
 // Its runners of Divine grace and the Blood Harvest give each creed what the engine's checks give: Divine its fallen
 // hero back at the turn after next's start, a king at the next turn's start, at half health (R-491); Pagan 2g a foe
 // destroyed and an even chance a company rises (R-375); Evil its Terror after a victory; null or false for every
@@ -1330,6 +1331,17 @@ test('the runner of "who may give an alignment order" refuses as each resolver\'
           `${slug}, ${String(theAlignmentOfHisRealm)}, king ${String(isHeTheKing)}`,
         ).toBe(theOldRefusal);
       }
+});
+
+test('the runner of "who may give an alignment order" throws on a row its stage holds no entry for, and answers every row it does', () => {
+  const facts = { isHeTheKing: true, theAlignmentOfHisRealm: 'Neutral' };
+  for (const theRow of Object.values(THE_ALIGNMENT_ORDERS))
+    expect(() => theCheckAnAlignmentOrderRefusesAHeroOn(theRow, facts), theRow.name).not.toThrow();
+  // a copy of Broker's row is no row of the stage: the check throws on it
+  const theCopy = { ...THE_ALIGNMENT_ORDERS.broker };
+  expect(() =>
+    theCheckAnAlignmentOrderRefusesAHeroOn(theCopy, { isHeTheKing: false, theAlignmentOfHisRealm: 'Good' }),
+  ).toThrow(/Broker/);
 });
 
 const ECONOMY_ENTRIES: Entries = THE_REGISTRY_OF_THE_ECONOMYS_RULES;

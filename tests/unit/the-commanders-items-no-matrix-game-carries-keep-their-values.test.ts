@@ -15,7 +15,11 @@
 // proviso: a cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two
 // levels short, ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does
 // (R-159): his Druid 4, his Titan Warbeasts ×0.8.
-// Level 1 (unit): armStr called directly on the engine's modules, with no turn played; no die is drawn.
+// And the War Drum of the Ancients, which no matrix game's commander carries into a battle: the items' registry lifts
+// each unit its bearer leads a quality tier on a die under its 20%, one die a unit however many Drums he carries, and
+// draws none for a commander without one (its runner handed dice that count their draws).
+// Level 1 (unit): armStr called directly on the engine's modules, with no turn played; no die is drawn but the War
+// Drum's, from the dice handed.
 // The matrix meets none of the five, so no lower level and no game sees them (the Standard +3 and the
 // Spyglass +1 planted change 0 of 60 games). The items are the content's copies, after the engine's load-time pass.
 // A hero is staged with the fields armStr reads, so his type is given by assertion, as in the unit-strength cases.
@@ -25,6 +29,7 @@ import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { armStr } from '../../src/engine/battle/terrain-and-unit-strength.ts';
 import { druidShortfallLine } from '../../src/engine/battle/battle-report-lines-and-force-markers.ts';
 import { effStat } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
+import { theCommandersItemsLiftAUnitAQualityTier } from '../../src/engine/rules/the-registry-of-magic-item-effects.ts';
 import { getDruidLevel } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import type { AModifierOfAUnitInTheLadder } from '../../src/engine/battle/the-facts-a-battles-lines-record.ts';
 import type { ArmyInABattle, HeroInABattle } from '../../src/engine/army-tables.ts';
@@ -87,6 +92,34 @@ describe("the commander's items no matrix game carries", () => {
     const plain = led('Free Lances', []);
     expect(led('Free Lances', ['Golden Spur', 'Battle Standard'])).toBe(Math.round((plain + 4) * 1.25));
     expect(led('Free Lances', ['Battle Standard', 'Golden Spur'])).toBe(Math.round((plain + 4) * 1.25));
+  });
+});
+
+// ── The War Drum of the Ancients: each unit its bearer leads fights a quality tier higher at its chance ──
+// Both battles' set-ups ask the items' registry ("strength: a commander's items lift a unit he leads a quality tier")
+// once for each unit, handing the dice; no matrix game's commander carries the Drum into a battle.
+describe('the War Drum of the Ancients no matrix game carries into a battle', () => {
+  /** Dice that give the numbers handed, in turn, and count the dice drawn. */
+  const dice = (...numbers: number[]) => {
+    const theDice = { drawn: 0, roll: (): number => numbers[theDice.drawn++] ?? 0 };
+    return theDice;
+  };
+  test('a unit its bearer leads is lifted a tier on a die under 20%, one die a unit', () => {
+    const lifted = dice(0.19);
+    expect(theCommandersItemsLiftAUnitAQualityTier([worn('War Drum of the Ancients')], lifted.roll)).toBe(true);
+    expect(lifted.drawn).toBe(1);
+    const notLifted = dice(0.2);
+    expect(theCommandersItemsLiftAUnitAQualityTier([worn('War Drum of the Ancients')], notLifted.roll)).toBe(false);
+    expect(notLifted.drawn).toBe(1);
+  });
+  test('two Drums draw one die; a commander with no Drum draws none and lifts none', () => {
+    const two = dice(0.1, 0.1);
+    const drums = [worn('War Drum of the Ancients'), worn('War Drum of the Ancients')];
+    expect(theCommandersItemsLiftAUnitAQualityTier(drums, two.roll)).toBe(true);
+    expect(two.drawn).toBe(1);
+    const none = dice(0);
+    expect(theCommandersItemsLiftAUnitAQualityTier([worn('Battle Standard')], none.roll)).toBe(false);
+    expect(none.drawn).toBe(0);
   });
 });
 

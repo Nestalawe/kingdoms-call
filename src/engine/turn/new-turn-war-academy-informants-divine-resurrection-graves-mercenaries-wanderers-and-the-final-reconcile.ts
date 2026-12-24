@@ -279,7 +279,8 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       if (theReturn === null) return;
       if (G.turn < theTurnDivineGraceReturnsHim(G, grave, theReturn)) return; // not yet due
       const hero = G.characters.find((h) => h.id === grave.id);
-      if (!hero) return;
+      // a living hero with a stale grave is not raised again
+      if (!hero || hero.alive) return;
       const _wasKing = !!grave._monarch && !!hero._divineReturn; // Divine kings return the same way
       const _aFreedKing = !!grave._monarch && !_wasKing; // a freed king, his heir crowned meanwhile (R-348)
       // The fallen return ONLY to consecrated ground — the nearest consecrated province the realm

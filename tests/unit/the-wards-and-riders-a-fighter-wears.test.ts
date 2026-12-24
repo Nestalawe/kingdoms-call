@@ -612,7 +612,7 @@ describe('the Mithril suit and a max-HP item', () => {
 
   test('a max-HP item of no effect: the hero’s maximum is worked out again', () => {
     const hero = { ...aHero(), maxHp: 999, hp: 999 };
-    applyItemMaxHp(hero, { effect: null });
+    applyItemMaxHp(hero, { effect: null }, []);
     expect(hero.maxHp).toBeLessThan(999);
   });
 });

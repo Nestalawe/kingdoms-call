@@ -1,4 +1,7 @@
-import { armySizeBand, enemyCharVisibleTo } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import {
+  enemyCharVisibleTo,
+  theBandOfAnArmysSize,
+} from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { theSightContextOfARealmAsTheTurnRuns } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
@@ -45,7 +48,7 @@ export function generateIntrusionNotifications(turnContext: TurnContext, ph: num
         if (!inKnownProv) return; // target doesn't know about this province
 
         // the same rough size the map gives, whatever the watcher's Spy (a maintainer's decision of 15 October 2026)
-        const forceDesc = armySizeBand((asItsGuardReadsIt(ac.armies) ?? []).length);
+        const forceDesc = theBandOfAnArmysSize((asItsGuardReadsIt(ac.armies) ?? []).length);
 
         // Accumulate the sighting; a single consolidated line per (target, hero, province) is
         // emitted after the turn resolves (see flushIntrusionNotifications). actor is left null

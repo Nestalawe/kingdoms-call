@@ -67,6 +67,7 @@ import {
   imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy,
   titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn,
 } from './titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts';
+import { theWordsOfWhatWasThrown } from './rules-on-plain-values/the-words-of-what-was-thrown-its-message-else-itself.ts';
 
 // ── THE TURN ITSELF ────
 // resolveTurn works out one turn: it brings the save up to date, merges the players' orders, has the bots plan,
@@ -288,17 +289,6 @@ export function resolveTurn(
       whereTheSaveDiffersFromThisBuildsSchema: whatTheSavesUpgradeFound.whereTheSaveDiffersFromThisBuildsSchema,
     };
   });
-}
-
-/** The words of what a read of the save threw, as `${(e && e.message) || e}` wrote them: its message, else itself (an
- *  error of another realm's class too: a test's engine runs in a vm). */
-function theWordsOfWhatWasThrown(e: unknown): string {
-  let words: unknown = e;
-  if (e) {
-    const message: unknown = Reflect.get(Object(e), 'message');
-    if (message) words = message;
-  }
-  return String(words);
 }
 
 // ── THE SPY STEALTH, ROLLED AFTER THE SAVE ────

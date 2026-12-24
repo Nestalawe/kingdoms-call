@@ -26,6 +26,7 @@ import { ARMY_COST_MASTER } from '../../src/engine/army-tables.ts';
 import { ARMY_UNIT_NAMES } from '../../src/content/kingdoms-call-data.ts';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
+import type { TheBandOfAnArmysSize } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { theTurnsLinesInWords } from '../../src/views/prose/the-words-of-each-line.ts';
 import {
   MITHRIL_ARMOUR,
@@ -316,7 +317,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
           provName: 'Wendmeadow',
           provId: 2,
           phases: [1],
-          forceByPhase: { 1: 'no armies' },
+          forceByPhase: { 1: 'none' },
         },
         {
           targetPi: 1,
@@ -326,7 +327,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
           provName: 'Wendmeadow',
           provId: 2,
           phases: [1],
-          forceByPhase: { 1: 'no armies' },
+          forceByPhase: { 1: 'none' },
         },
       ]);
       const none = aTurn({ ...G, characters: undefined });
@@ -345,12 +346,12 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       const tc = aTurn(G);
       generateIntrusionNotifications(tc, 0);
       expect([...tc._intrusionAcc.values()].map((r) => [r.targetPi, r.branch, r.forceByPhase])).toEqual([
-        [0, 'own', { 0: 'no armies' }],
+        [0, 'own', { 0: 'none' }],
       ]);
     });
 
     test('a sighting with no phase, a phase of no name, a phase with no force recorded: the line leaves out what it does not know', () => {
-      const sighting = (branch: string, phases: number[], forceByPhase: Record<number, string>) => ({
+      const sighting = (branch: string, phases: number[], forceByPhase: Record<number, TheBandOfAnArmysSize>) => ({
         targetPi: 0,
         branch,
         actingName: 'Varn',
@@ -363,7 +364,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       const tc = aTurn({ turn: 4, characters: [] });
       tc._intrusionAcc.set('a', sighting('own', [], {}));
       tc._intrusionAcc.set('b', sighting('known', [7], {}));
-      tc._intrusionAcc.set('c', sighting('own', [3, 1], { 1: 'a modest band' }));
+      tc._intrusionAcc.set('c', sighting('own', [3, 1], { 1: 'aModestBand' }));
       flushIntrusionNotifications(tc);
       // the lines in words, as the views write them and the GM's log stores them: what
       // the line doesn't know (no phase, a phase of no name, no force) left out

@@ -8,10 +8,10 @@
 // realm's, a hero's or a discovery's name as the world or the content holds it (a realm's name null where the line
 // falls back, with its seat: the prose writes "Realm 2" or "Player 2"), a discovery's category and description as the
 // content holds them, the names of the leads set aside (copied as the line is told: the prose joins them), a count, a
-// flag for each clause the line chooses, and a dispatch's text as its sender wrote it. One field holds words still: a
-// line the order merge held (turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts writes it into
-// staleOrderWarnings, words handed in through the turn's context: making them values changes what the merge's tests
-// pin, Parked). The prose writes every other word (src/views/prose/the-words-of-the-lines-before-the-first-phase.ts).
+// flag for each clause the line chooses, a dispatch's text as its sender wrote it, and a line the order merge held (a
+// record, ALineTheOrderMergeHeld, which turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts
+// writes into the turn's context's staleOrderWarnings). The prose writes every word
+// (src/views/prose/the-words-of-the-lines-before-the-first-phase.ts).
 // Each is filed on its own, with the audience its event names (its event's): no audience changes.
 import type { TheAudienceOfAKindOfLine } from './events-and-their-audiences.ts';
 
@@ -21,6 +21,49 @@ export interface ARealmAsALineBeforeTheFirstPhaseNamesIt {
   realmName: string | null;
   seat: number;
 }
+
+/** A line the order merge held until the turn's log was ready (the merge's one-realm step writes it into the turn's
+ *  context): a realm's concession (the world sees it), and what the merge refused or set aside from a realm's orders
+ *  (the GM alone sees those). A realm's name is as the world holds it; null where the line says "a player". */
+export type ALineTheOrderMergeHeld =
+  | {
+      kind: 'a realm concedes the game';
+      realmName: string;
+    }
+  | {
+      kind: 'orders stamped for another turn are ignored';
+      realmName: string | null;
+      /** The turn the orders name, as the payload gave it (a number, words or any other value). */
+      stampedFor: unknown;
+      /** The turn being run. */
+      turn: number;
+    }
+  | {
+      kind: "skills sent for a realm's heir beyond his points are set aside";
+      realmName: string | null;
+      heirName: string;
+      /** The points he may add to his crowned skills. */
+      points: number;
+    }
+  | {
+      kind: "orders sent for heroes not in the realm's service are set aside";
+      realmName: string | null;
+      /** The heroes named, by name, in the order sent (the prose joins them). */
+      heroNames: string[];
+      /** How many of the keys sent name no hero in the game. */
+      theRest: number;
+    }
+  | {
+      kind: 'orders not in a form the game uses are set aside';
+      realmName: string | null;
+      /** The heroes' keys, as the orders sent them (the prose joins them). */
+      heroKeys: string[];
+    }
+  | {
+      kind: 'parts of encounter plans the game does not offer are set aside';
+      realmName: string | null;
+      heroKeys: string[];
+    };
 
 /** What a line before the first phase records. */
 export type TheFactOfALineBeforeTheFirstPhase =
@@ -61,8 +104,7 @@ export type TheFactOfALineBeforeTheFirstPhase =
     }
   | {
       kind: "a line the order merge held until the turn's log was ready";
-      /** The line's words, as the merge wrote them into the turn's context (words handed in: Parked). */
-      words: string;
+      line: ALineTheOrderMergeHeld;
     }
   | {
       kind: 'a realm the GM removed withdraws and concedes';

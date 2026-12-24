@@ -3,11 +3,12 @@
 // (turn/intrusion-warnings.ts, flushIntrusionNotifications): one line for each hero, province and branch, gathering the
 // phases he was seen in. Each kind holds plain values: the hero's, his realm's and the province's names as the world
 // holds them, the phases he was seen in (in order) with each phase's name as the turn names its seasons, and the rough
-// size of his force: each size seen (in the order first seen) and the last, each as the map names it (armySizeBand,
-// src/engine/sight/: a band, as a label). The prose writes every word (src/views/prose/the-words-of-the-intrusion-
+// size of his force: each size seen (in the order first seen) and the last, each its band's key (theBandOfAnArmysSize,
+// src/engine/sight/; the prose names it as the map does). The prose writes every word (src/views/prose/the-words-of-the-intrusion-
 // warnings-lines.ts), each line opening "[Intelligence] ". Each is filed on its own, with the audience its
 // event names (its event's): no audience changes.
 import type { TheAudienceOfAKindOfLine } from './events-and-their-audiences.ts';
+import type { TheBandOfAnArmysSize } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 
 /** What an intrusion warning's line records (both kinds alike). */
 interface AHeroSeenAsAWarningTellsIt {
@@ -19,8 +20,8 @@ interface AHeroSeenAsAWarningTellsIt {
   phases: number[];
   seasonNames: (string | undefined)[];
   /** The rough size of his force: each seen, in the order first seen, and in the last phase he was seen. */
-  sizesSeen: (string | undefined)[];
-  lastSize: string | undefined;
+  sizesSeen: (TheBandOfAnArmysSize | undefined)[];
+  lastSize: TheBandOfAnArmysSize | undefined;
 }
 
 /** What a line of the intrusion warnings records. */

@@ -1066,6 +1066,21 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
     },
   },
   {
+    // without the fix, the fallen company stayed in the garrison, its mark in the save
+    name: 'a garrison company a battle marked fallen (`_died`) leaves the garrison between turns',
+    stage(b) {
+      holdsOnly(b, 0, [seatOf(b, 0), 10], [b.X, 0]);
+      b.X.garrisonArmies = [{ ...unit('Fallen', 'Men-at-Arms'), _died: true }, unit('Guard', 'Men-at-Arms')];
+      return { there: b.X, orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: { garrison: province(o, there(s)).garrisonArmies.map((u) => u.unitName) },
+        want: { garrison: ['Guard'] },
+      };
+    },
+  },
+  {
     name: 'a province’s one-turn marks end with the turn',
     stage(b) {
       const p = ring2(b, 4);

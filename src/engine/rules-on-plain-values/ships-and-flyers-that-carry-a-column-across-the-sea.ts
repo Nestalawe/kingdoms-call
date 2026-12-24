@@ -42,6 +42,12 @@ const THE_SHARE_OF_A_HULL_ANY_OTHER_LAND_UNIT_TAKES =
 export function takesHalfAHullAboard(a: UnitOfAType): boolean {
   return LIGHT_ARMIES.has(a.type);
 }
+/** The share of a hull a land unit takes aboard ship: a half for light foot, a whole for any other (the row's). */
+export function theShareOfAHullALandUnitTakesAboard(a: UnitOfAType): number {
+  return takesHalfAHullAboard(a)
+    ? THE_SHARE_OF_A_HULL_A_LIGHT_FOOT_UNIT_TAKES
+    : THE_SHARE_OF_A_HULL_ANY_OTHER_LAND_UNIT_TAKES;
+}
 
 /** Whether a column can put to sea: 'all' (nothing to carry: no unit, or every one sails or flies on its own), 'sea'
  *  (its hulls and flyers lift every land unit), 'land' (it can't). */

@@ -560,14 +560,16 @@ export function pcArmourOf(
   });
   return a;
 }
-// Legacy name kept for the item-grant call sites: granting (or losing) a max-HP item just resyncs.
+// Legacy name kept for the item-grant call sites: granting (or losing) a max-HP item just resyncs, on the realms handed
+// in (his realm's race and discoveries count toward his maximum).
 export function applyItemMaxHp(
   ch: Parameters<typeof syncMaxHp>[0],
   item: { readonly effect?: { readonly stat?: string | undefined } | null | undefined } | null | undefined,
+  players: Parameters<typeof syncMaxHp>[1],
 ) {
   if (!ch) return;
   if (item?.effect && !anItemChangesAHerosMaximumHp(item)) return; // the items' registry
-  syncMaxHp(ch, undefined); // no realms: syncMaxHp reads maxHpPlayers' (its second argument was left out)
+  syncMaxHp(ch, players);
 }
 export function grantMithrilTo(
   ch: AHeroAsMithrilIsGrantedHim | null | undefined,
@@ -651,7 +653,7 @@ export function grantMithrilToDwarves(gs: TheStateAsTheMithrilPassesReadIt | nul
         }
         return false;
       });
-      if (ch.items.length !== before) applyItemMaxHp(ch, null);
+      if (ch.items.length !== before) applyItemMaxHp(ch, null, gs.players);
     }
     if (ok) grantMithrilTo(ch, gs);
   });

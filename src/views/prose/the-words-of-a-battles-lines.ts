@@ -755,7 +755,7 @@ export function theWordsOfAUnitsModifier(reason: AUnitsModifierInTheLadder): str
     case 'the dwarven bulwark':
       return 'Dwarven Bulwark ×1.5';
     case 'the standing stones':
-      return 'Standing Stones ×1.25';
+      return `Standing Stones ${ladderFm(reason.multiplier)}`;
     case "the realm's unit discoveries":
       return `realm unit discoveries ${ladderFm(reason.multiplier)}`;
     case 'terror':

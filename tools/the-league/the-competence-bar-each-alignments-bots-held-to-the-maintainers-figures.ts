@@ -164,6 +164,17 @@ export interface AnAbilityOnTheBar {
 }
 
 export type TheBarsVerdict = 'passes' | 'fails' | 'reported only';
+
+/** What `npm run league` exits with (league-run.ts; the tool's README lists them): 0 when the bar passes or the quick
+ *  league only reports it, 1 only when the bar fails, 2 when the league is refused before it plays or reads a game (an
+ *  option it doesn't take, a file that isn't a league's, a report already kept where its report would go), and 3 when
+ *  it fails once it has begun (a league game that fails, a report it cannot write). */
+export function theLeaguesExitCode(howItEnded: TheBarsVerdict | 'refused' | 'failed'): 0 | 1 | 2 | 3 {
+  if (howItEnded === 'fails') return 1;
+  if (howItEnded === 'refused') return 2;
+  if (howItEnded === 'failed') return 3;
+  return 0;
+}
 export interface TheCompetenceBar {
   verdict: TheBarsVerdict;
   size: TheLeaguesSize;

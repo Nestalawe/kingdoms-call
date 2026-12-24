@@ -30,7 +30,7 @@
 // realm's own ground under the Shield of the Realm: the treasury ledger and the army card count it; whether a sworn
 // hero's vow forbids him to lead companies: the order list and the recruit's Muster to; whether it forbids a skill of
 // his to rise: the Practice Skill field; the skeletal companies Bind the Bones raises: its field's forecast; Blight the
-// Land's checks: its field's forecast).
+// Land's checks: its field's forecast; the words of what was thrown: the Dispatches' error lines).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export { whyAHeroMayNotBlightAProvince } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
@@ -100,6 +100,7 @@ export { theStrengthAUnitHasBeforeTheGroundAndTheFoe } from '../engine/rules-on-
 export {
   seaLiftOfAColumn,
   takesHalfAHullAboard,
+  theShareOfAHullALandUnitTakesAboard,
 } from '../engine/rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
 export {
   ALL_SKILLS,
@@ -253,3 +254,4 @@ export {
   type WhatANameIs,
   type WhoseANameIs,
 } from '../engine/rules-on-plain-values/a-name-a-line-records-and-where-it-stands-in-its-words.ts';
+export { theWordsOfWhatWasThrown } from '../engine/rules-on-plain-values/the-words-of-what-was-thrown-its-message-else-itself.ts';

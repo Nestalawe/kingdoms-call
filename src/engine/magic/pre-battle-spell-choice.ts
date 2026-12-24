@@ -1,4 +1,7 @@
-import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
+import {
+  KC_THE_BATTLE_SPELLS_EACH_SCHOOL_CASTS_IN_THE_ORDER_THE_DRAW_READS_THEM,
+  SPELL_DEFS_P,
+} from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import { BATTLE_MAGIC_SPELL_NAMES } from '../army-tables.ts';
 import { MISSILE_ARMIES_MASTER } from '../battle/ladder.ts';
@@ -24,12 +27,8 @@ type TheEnemysUnitsAsTheSpellChoiceReadsThem =
 // Players choose a magic SCHOOL in their Encounter Plan (tactic 'CS:<school>'); during the
 // pre-battle magic phase a RANDOM battle spell the commander can cast from that school is chosen.
 // Legacy 'CA:<spell>' tactics still cast that exact spell.
-export const BATTLE_SPELLS_BY_SCHOOL = {
-  white: ['Holy Symbol', 'Spiritwrack'],
-  elemental: ['Fireball', 'Lightning Bolt'],
-  psychic: ['Psychic Blast', 'Telekinetic Storm'],
-  necromancy: ['Curse', 'Control Undead'],
-};
+// (the battle spells by school, each school's in the draw's order: content's row)
+export const BATTLE_SPELLS_BY_SCHOOL = KC_THE_BATTLE_SPELLS_EACH_SCHOOL_CASTS_IN_THE_ORDER_THE_DRAW_READS_THEM;
 export const BATTLE_MAGIC_SPELL_SET = new Set(BATTLE_MAGIC_SPELL_NAMES);
 // A battle spell is only worth choosing if the field offers it a valid target/effect: the spells' registry says what
 // each needs (src/engine/rules/spells/battle-magic-cast-before-an-army-battle.ts). Handed here: the enemy

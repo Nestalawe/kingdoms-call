@@ -6,6 +6,8 @@
 // and sign in to reach each of them.
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
+import { fmtDeadline } from '../../src/ui/shared/a-turns-deadline-in-the-readers-own-time.ts';
+import { realmExemptFromOrders } from '../../src/ui/shared/the-realms-a-turn-waits-on-for-no-orders.ts';
 
 interface AnAnswer {
   data: unknown;
@@ -81,6 +83,8 @@ beforeEach(() => {
 });
 /** The text of the page's element with the id `id`. */
 const textOf = (id: string): string => page.getElementById(id)?.textContent ?? '';
+/** A meta built as JSON, read as an object for its keys (any other value as an object of none). */
+const anObjectsFields = (json: unknown): object => (typeof json === 'object' && json !== null ? json : {});
 /** Runs `f` with the console's warnings quiet. */
 async function quietly<T>(f: () => Promise<T>): Promise<T> {
   const warn = console.warn;
@@ -424,11 +428,11 @@ describe('the turn modes (turn-mode.ts)', () => {
     expect(typeof turnMode.computeNextDeadline({ time: '09:00' }, '')).toBe('string');
   });
   test('fmtDeadline, fmtLastRun, asDate and fmtAgo: none, a bad value, and a time', () => {
-    expect(turnMode.fmtDeadline('')).toBe('—');
+    expect(fmtDeadline('')).toBe('—');
     const sym = Symbol('x');
-    expect(turnMode.fmtDeadline(sym)).toBe('Symbol(x)');
+    expect(fmtDeadline(sym)).toBe('Symbol(x)');
     const opts = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } as const;
-    expect(turnMode.fmtDeadline(0 + 1)).toBe(new Date(1).toLocaleString(undefined, opts));
+    expect(fmtDeadline(0 + 1)).toBe(new Date(1).toLocaleString(undefined, opts));
     expect(turnMode.asDate('junk')).toBe(null);
     expect(turnMode.asDate({})).toBe(null);
     expect(turnMode.fmtLastRun(null)).toBe('');
@@ -446,7 +450,7 @@ describe('the turn modes (turn-mode.ts)', () => {
       players: [{ provinces: [1] }, { conceded: true }, { provinces: [] }, null, { _eliminated: 1, provinces: [2] }],
       characters: [null, { alive: true, player: 2 }],
     };
-    expect([0, 1, 2, 3, 4, 5].map((i) => turnMode.realmExemptFromOrders(world, i))).toEqual([
+    expect([0, 1, 2, 3, 4, 5].map((i) => realmExemptFromOrders(world, i))).toEqual([
       false,
       true,
       false,
@@ -454,9 +458,9 @@ describe('the turn modes (turn-mode.ts)', () => {
       true,
       false,
     ]);
-    expect(turnMode.realmExemptFromOrders({ players: [{}] }, 0)).toBe(true);
-    expect(turnMode.realmExemptFromOrders(null, 0)).toBe(false);
-    expect(() => turnMode.realmExemptFromOrders({ players: [{}], characters: 'none' }, 0)).toThrow(TypeError);
+    expect(realmExemptFromOrders({ players: [{}] }, 0)).toBe(true);
+    expect(realmExemptFromOrders(null, 0)).toBe(false);
+    expect(() => realmExemptFromOrders({ players: [{}], characters: 'none' }, 0)).toThrow(TypeError);
     expect(turnMode.realmExemptIn({ meta: { v: 1, exempt: [2] }, game_state: world }, 2)).toBe(true);
     expect(turnMode.realmExemptIn({ meta: { v: 1, exempt: 'x' }, game_state: world }, 1)).toBe(true);
     expect(turnMode.realmConcededIn({ game_state: world }, 1)).toBe(true);
@@ -594,7 +598,7 @@ describe('the turn modes (turn-mode.ts)', () => {
       world: { seaPct: 0 },
       players: [{ provinces: [1] }, { conceded: true }],
     });
-    expect(Object.keys(m)).toEqual([
+    expect(Object.keys(anObjectsFields(m))).toEqual([
       'v',
       'turnMode',
       'botCount',
@@ -611,6 +615,6 @@ describe('the turn modes (turn-mode.ts)', () => {
       archived: true,
     });
     expect(turnMode.buildGameMeta('words')).toEqual(turnMode.buildGameMeta({}));
-    expect(Object.keys(turnMode.buildGameMeta({ world: null }))).toEqual(['v', 'turnMode']);
+    expect(Object.keys(anObjectsFields(turnMode.buildGameMeta({ world: null })))).toEqual(['v', 'turnMode']);
   });
 });

@@ -4,8 +4,6 @@ import { setMobileView, locateOnMap } from './layout.ts';
 import {
   acceptGmOffer,
   changeDisplayName,
-  changePassword,
-  closeChangePassword,
   closeDisplayName,
   declineGmOffer,
   doSignIn,
@@ -109,6 +107,7 @@ import {
 } from './dispatches.ts';
 import { getDruidLevel, unitTypeOf } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { computeOrderLedgerP } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
+import { changePassword, closeChangePassword } from '../shared/signing-in-and-changing-the-password.ts';
 
 // ── The player portal's deliberate globals ────
 // The page's scripts are ES modules, so a top-level name belongs to its own file: an inline on…="…" handler, a
@@ -128,9 +127,9 @@ Object.assign(window, {
   allocateHeirSkill, // ui/player/orders-form.ts
   cancelSubmit, // ui/player/briefing-and-submit.ts
   changeDisplayName, // ui/player/sign-in.ts
-  changePassword, // ui/player/sign-in.ts
+  changePassword, // ui/shared/signing-in-and-changing-the-password.ts
   clearPreSchool, // ui/player/orders-form.ts
-  closeChangePassword, // ui/player/sign-in.ts
+  closeChangePassword, // ui/shared/signing-in-and-changing-the-password.ts
   closeDisplayName, // ui/player/sign-in.ts
   collapseAllChronicle, // ui/player/report.ts
   collapseAllSections, // ui/player/report.ts

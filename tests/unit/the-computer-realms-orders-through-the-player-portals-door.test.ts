@@ -4,7 +4,7 @@
 // call; a dead hero and a hero with one phase written), then the door called as the turn calls it, after the bots' plan. Its payload, field by field; it parses
 // strictly as the portal's payload plus the bots' extension; the merged orders and plans equal the plan; no plan sent
 // for the auto plan; a conceded computer realm sends nothing and makes no realm hold; what the merge sets aside is
-// logged for the GM; a player's orders don't keep the bots' marks. Why level 1: each case is one call on a staged
+// logged for the GM; a player's orders don't keep the bots' marks, nor the engine's own. Why level 1: each case is one call on a staged
 // world; a whole game reaches only some of them, by luck of the dice. Planted faults: in the PR.
 import { describe, expect, test } from 'vitest';
 import { strictIssues } from '../lib/strict-schema.ts';
@@ -196,4 +196,14 @@ test("a player's orders and plans don't keep the bots' marks", () => {
   expect(JSON.stringify(k1['encounterPlan'])).toBe(
     JSON.stringify({ tactics: A_THIEFS_PLAN.tactics, notes: 'Grab and run', duelStance: 'refuse' }),
   );
+});
+
+test("a player's orders don't keep the engine's own marks: a unified march, a pinned hero, a cast that didn't work", () => {
+  // without the fix, each was kept, and skipped or softened that hero's own order
+  const { b, k1 } = staged();
+  tc(b)['_botPlayerIdx'] = new Set([0, 2]);
+  const marked = { ...MARCH, _unifiedWith: 4, _pinned: true, _castNotWorked: true };
+  const payload = { orders: { [String(k1.id)]: [marked, MARCH] }, encounterPlans: {} };
+  mergeOneRealm(b.tc, 1, JSON.stringify({ ...payload, forTurn: b.G.turn }));
+  expect(ordersOf(b, k1)).toEqual([MARCH, MARCH]);
 });

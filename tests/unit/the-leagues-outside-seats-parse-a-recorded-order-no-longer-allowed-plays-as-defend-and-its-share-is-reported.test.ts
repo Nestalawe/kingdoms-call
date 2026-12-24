@@ -112,7 +112,7 @@ const RECORDED: { turn: number; chose: AnOrdersFile; sent: unknown } = {
       '2': [order('Rest'), null, null, null, null],
       '4': [order('Rest'), order('Rest'), null, null, null],
       '7': [order('Explore'), null, null, null, null],
-      // a hero Aldric hires this turn, by the form's card id: the turn's merge judges his orders when he lands
+      // a hero Aldric hires this turn, by the form's card id: the form judges his card as it judges a hero
       hired_9_via_1_ph0: [null, order('Explore'), null, null, null],
     },
     plans: {},
@@ -154,20 +154,37 @@ describe('a recorded order the changed game no longer allows', () => {
       },
     };
     const played = await aRecordedTurnAsTheChangedGameAllowsIt(form, REPORT, RECORDED);
-    // only the heroes still the realm's, alive and so named are asked of the form
-    expect(asked).toEqual(['turn 3: 1']);
+    // only the heroes still the realm's, alive and so named are asked of the form, and the hero hired this turn
+    expect(asked).toEqual(['turn 3: 1,hired_9_via_1_ph0']);
     expect(played.sent.orders['1']).toEqual([sent('Move', '12'), DEFEND, DEFEND, DEFEND, DEFEND]);
     // Bertram has fallen, and hero 7 is not the realm's: neither is sent, nor Bertram's plan
     expect(Object.keys(played.sent.orders).sort()).toEqual(['1', '4', 'hired_9_via_1_ph0']);
     // hero 4 is now Corwin, not the recorded Dunstan: his id is another man's, so he Defends, keeping the plan sent
     expect(played.sent.orders['4']).toEqual([DEFEND, DEFEND, DEFEND, DEFEND, DEFEND]);
     expect(played.sent.encounterPlans).toEqual({ '4': { tactics: ['FI'], notes: '', duelStance: 'refuse' } });
-    // the hero hired this turn is neither asked of the form nor refused: his orders go as recorded
+    // the form takes the hired hero's order here: it goes as recorded
     expect(played.sent.orders['hired_9_via_1_ph0']).toEqual([DEFEND, sent('Explore'), DEFEND, DEFEND, DEFEND]);
     // 7 orders recorded: Aldric's Explore, Bertram's Rest, Dunstan's two and Edric's Explore refused
     expect([played.orders, played.refusedOrders, played.refused.length]).toEqual([7, 5, 4]);
     // the recording itself is left as it was
     expect((RECORDED.sent as { orders: Record<string, unknown> }).orders['7']).toBeDefined();
+  });
+  test("a hired hero's order the form refuses (no order this turn hires him) is played as Defend, and counted", async () => {
+    const form = {
+      judge: (_r: Record<string, unknown>, _turn: number, orders: AnOrdersFile['orders']) => {
+        const verdicts: Record<string, TheFormsVerdict[]> = {};
+        for (const id of Object.keys(orders))
+          verdicts[id] = id.startsWith('hired_')
+            ? ['taken', 'no card in the form', 'taken', 'taken', 'taken']
+            : ['taken', 'taken', 'taken', 'taken', 'taken'];
+        return Promise.resolve(verdicts);
+      },
+    };
+    const played = await aRecordedTurnAsTheChangedGameAllowsIt(form, REPORT, RECORDED);
+    expect(played.sent.orders['hired_9_via_1_ph0']).toEqual([DEFEND, DEFEND, DEFEND, DEFEND, DEFEND]);
+    expect(played.refused.at(-1)).toMatchObject({ hero: 'hired_9_via_1_ph0', phase: 1 });
+    // Bertram's Rest, Dunstan's two and Edric's Explore refused whole, and the hired hero's Explore
+    expect([played.orders, played.refusedOrders, played.refused.length]).toEqual([7, 5, 4]);
   });
   test('past its last turn the recorded realm Defends with each living hero', () => {
     expect(theOrdersPastARecordingsLastTurn(REPORT, 9)).toEqual({

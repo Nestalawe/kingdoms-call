@@ -294,7 +294,28 @@ export function theLeaguesReportInMarkdown(report: ALeaguesReport): string {
 }
 
 /** The report's file beside the league's: `league.json` gives `league-report` (.md and .json). */
-export const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
+const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
+
+/** The report's file beside `out`, or the file of a report already kept there (its .md or its .json). */
+function theReportsFileOrTheOneKept(out: string, isKept: (file: string) => boolean) {
+  const theReportsFile = theReportsFileBeside(out);
+  return { theReportsFile, theKeptFile: [`${theReportsFile}.md`, `${theReportsFile}.json`].find(isKept) };
+}
+
+/** Where the report of a league played (`--out OUT`) goes: beside OUT. A report already kept there is never
+ *  overwritten: the league is refused before it plays, its message naming `--out`. `isKept` says whether a file is on
+ *  the disk already (league-run.ts passes the disk's own). */
+export function whereAPlayedLeaguesReportGoes(
+  out: string,
+  isKept: (file: string) => boolean,
+): { ok: true; theReportsFile: string } | { ok: false; refused: string } {
+  const { theReportsFile, theKeptFile } = theReportsFileOrTheOneKept(out, isKept);
+  if (theKeptFile === undefined) return { ok: true, theReportsFile };
+  return {
+    ok: false,
+    refused: `${theKeptFile} is a report already kept where --out ${out} puts the report, and a league never overwrites one: give --out another file.`,
+  };
+}
 
 /** Where the report of a league read again (`--from FILE`) goes: where `--out OUT` would put a played
  *  league's report, or beside FILE without `--out`. A report already kept there (its .md or its .json) is never
@@ -305,8 +326,7 @@ export function whereTheReportOfALeagueReadAgainGoes(
   out: string | undefined,
   isKept: (file: string) => boolean,
 ): { ok: true; theReportsFile: string } | { ok: false; refused: string } {
-  const theReportsFile = theReportsFileBeside(out ?? from);
-  const theKeptFile = [`${theReportsFile}.md`, `${theReportsFile}.json`].find(isKept);
+  const { theReportsFile, theKeptFile } = theReportsFileOrTheOneKept(out ?? from, isKept);
   if (theKeptFile === undefined) return { ok: true, theReportsFile };
   return {
     ok: false,

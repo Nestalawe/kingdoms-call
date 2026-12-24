@@ -1,7 +1,8 @@
 import { kcRng } from '../rng.ts';
-import { SKILL_LABELS, SKILL_MAX } from '../army-tables.ts';
+import { SKILL_MAX } from '../army-tables.ts';
 import { ALL_SKILLS } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
+import type { ANeutralHerosLesson } from '../turn/the-facts-the-lines-after-the-phases-record.ts';
 
 // What an order names a hero by: his id, or a pre-order card's synthetic id (below), as the order carries it.
 type AHeroAsAnOrderNamesHim = string | number | null | undefined;
@@ -157,7 +158,8 @@ interface ANeutralHerosGain {
 }
 export function progressNeutralHeroes(
   gs: GameStateAsTheseRead | null | undefined,
-  tellANeutralHerosLesson?: ((line: string, where: AProvinceAsTheseRead | null | undefined) => void) | null,
+  tellANeutralHerosLesson?:
+    ((lesson: ANeutralHerosLesson, where: AProvinceAsTheseRead | null | undefined) => void) | null,
   rng?: (() => number) | null,
 ): ANeutralHerosGain[] {
   const theDice = rng ?? kcRng;
@@ -233,17 +235,23 @@ export function progressNeutralHeroes(
     gains.push({ id: c.id, skill, from, to, teacher: teacher ? teacher.id : null, nearby });
     if (tellANeutralHerosLesson) {
       const pv = gs?.world?.provinces ? gs.world.provinces[c.location] : null;
+      // each name as the line names him: his name without its "(wandering)" mark
       const nm = (c.name ?? '').replace(/\s*\(wandering\)/i, '');
-      const labelOfASkill: Readonly<Record<string, string | undefined>> = SKILL_LABELS; // read by any skill's name
-      const lbl = labelOfASkill[skill] ?? skill;
-      const tn = teacher ? (teacher.name ?? '').replace(/\s*\(wandering\)/i, '') : '';
       const tpv = teacher ? (provs[teacher.location] ?? null) : null;
       tellANeutralHerosLesson(
-        teacher
-          ? nearby
-            ? `📜 ${nm}${pv ? ` in ${pv.name}` : ''} rides out to ${tn}${tpv ? ` in ${tpv.name}` : ''} to learn — ${lbl} rises to ${String(to)}.`
-            : `📜 ${nm}${pv ? ` in ${pv.name}` : ''} learns from ${tn} — ${lbl} rises to ${String(to)}.`
-          : `📜 ${nm}${pv ? ` in ${pv.name}` : ''} hones their craft — ${lbl} rises to ${String(to)}.`,
+        {
+          heroName: nm,
+          provinceName: pv ? pv.name : null,
+          skill,
+          level: to,
+          teacher: teacher
+            ? {
+                name: (teacher.name ?? '').replace(/\s*\(wandering\)/i, ''),
+                provinceName: tpv ? tpv.name : null,
+                nearby,
+              }
+            : null,
+        },
         pv,
       );
     }

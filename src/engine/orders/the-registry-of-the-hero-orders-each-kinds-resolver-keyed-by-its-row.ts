@@ -28,7 +28,7 @@ import {
   resolveRemovedCallToArmsOrder,
   resolveRemovedHarvestTheFieldOrder,
   resolveWildCallingOrder,
-} from './realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts';
+} from './realm-works-orders-the-wild-and-grand-design.ts';
 import { resolveConsecrateOrder } from './alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts';
 import { resolveBrokerOrder } from './alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 import { resolveEmbargoOrder } from './alignment/embargo-a-neutral-kings-order-against-a-realm-his-crown-has-met.ts';

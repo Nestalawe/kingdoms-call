@@ -917,11 +917,7 @@ export const ORDERS_IN_TWO_TIERS_CASES: PhaseStageCase[] = [
         mark: foe,
         there: b.X,
         places: [next],
-        orders: [
-          one(h, defend()),
-          one(g, order('leave_army', 'all', String(b.G.characters.indexOf(h)))),
-          one(foe, order('move', next.id)),
-        ],
+        orders: [one(h, defend()), one(g, order('leave_army', 'all', String(h.id))), one(foe, order('move', next.id))],
       };
     },
     check(o, s) {

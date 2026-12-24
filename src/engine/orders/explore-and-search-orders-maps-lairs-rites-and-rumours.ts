@@ -751,7 +751,7 @@ export function resolveSearchLairOrder(
           _hiAll.splice(_hiAll.indexOf(_it), 1);
           c.items = asItsGuardReadsIt(c.items) ?? [];
           c.items.push(_it);
-          applyItemMaxHp(c, _it);
+          applyItemMaxHp(c, _it, turnContext.G.players);
           f._stolenItems = (f._stolenItems ?? []).concat(_it.name);
           emit(turnContext, {
             type: 'explore',
@@ -893,7 +893,7 @@ export function resolveSearchLairOrder(
     c.items = asItsGuardReadsIt(c.items) ?? [];
     drops.forEach((it) => {
       c.items.push(it);
-      applyItemMaxHp(c, it);
+      applyItemMaxHp(c, it, turnContext.G.players);
       noteItemFound(G, c.player, it);
     }); // tally what this realm has found, by category
     // Narrate the magic actually won here, so an item won never falls through to the "no magic
@@ -942,7 +942,7 @@ export function resolveSearchLairOrder(
       const _recovered = _leftByTheFallen.slice();
       _recovered.forEach((it) => {
         c.items.push(it);
-        applyItemMaxHp(c, it);
+        applyItemMaxHp(c, it, turnContext.G.players);
       });
       f.lairItems = [];
       emit(turnContext, {

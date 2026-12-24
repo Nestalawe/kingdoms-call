@@ -1,4 +1,5 @@
 import {
+  KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES,
   KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST,
   KC_A_SPELL_WORKED_FROM_AN_ITEM_ITS_CAST_CHANCE_AND_THE_LEAST_LEVEL_IT_COUNTS_AS,
   KC_MAGIC_SCHOOLS,
@@ -330,7 +331,7 @@ export const MAGIC_L8_SCHOOLS = KC_MAGIC_SCHOOLS.slice();
 // `chars` is the character list used to resolve the Crown of Command aura (see
 // skillBonusBreakdown). EVERY spell roll — action phase, pre-battle magic (NPC and PvP)
 // and personal combat — is 30 + school level × 10 (+ discoveries / L8 mastery), capped 95.
-export const SPELL_CAST_BASE = 30;
+export const SPELL_CAST_BASE = KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES.theBase;
 export function castChanceFor(
   c: AHeroAsTheCastChanceReadsHim,
   school: string,
@@ -398,7 +399,12 @@ export function guardCastChance(
   );
 }
 export function magicL8CastBonus(c: Parameters<typeof skillLevel>[0]) {
-  return 10 * MAGIC_L8_SCHOOLS.filter((sc) => theTrainedLevelAMasteryReads(c, sc) >= 8).length;
+  const theMastery = KC_A_SPELLS_CAST_CHANCE_ITS_BASE_AND_THE_RISE_EACH_MASTERED_SCHOOL_GIVES;
+  return (
+    theMastery.theRiseEachMasteredSchoolGives *
+    MAGIC_L8_SCHOOLS.filter((sc) => theTrainedLevelAMasteryReads(c, sc) >= theMastery.theTrainedLevelOfAMasteredSchool)
+      .length
+  );
 }
 
 // ── LAIR GUARDIANS HEAL BETWEEN TURNS ── It takes the turn's context first

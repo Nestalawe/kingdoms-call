@@ -3,8 +3,8 @@
 // against `ItemSchema` (src/schemas/saved-game-state.ts), at any depth (its `effect` and a rider's `pc` too). An item a
 // hero holds is saved with his other fields, and the save's check at load refuses a field the schema doesn't
 // name, so a row with one would put a `[Save check]` line in the GM's turn message once a hero gains it. The engine's
-// copies of a row under another name (`_tripleLowerTierItems`) hold the row's fields, so the rows are enough. Red on its
-// base by design: the War Drum of the Ancients carried `drumTierUp`, which the schema didn't name.
+// copies of a row under another name (`_tripleLowerTierItems`, in equipment.ts) hold the row's fields, so the rows are
+// enough. Red on its base by design: the War Drum of the Ancients carried `drumTierUp`, which the schema didn't name.
 // Level 0 (static): the content's tables as written and the schema; nothing of the game runs.
 import { expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P, LEGENDARY_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';

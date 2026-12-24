@@ -7,13 +7,11 @@ import { gameMetaOf } from '../../engine/rules-on-plain-values/a-games-settings-
 import { normSeaPct } from '../../engine/world/generate.ts';
 import { _kcHasMeta } from './startup.ts';
 import type { AGamesRowAsItsSettingsAreRead, ATurnMode } from './startup.ts';
-import {
-  isAList,
-  theDateOf,
-  theField,
-  theListToSearch,
-  thisOrElse,
-} from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
+import { theValueAsJsonWritesIt } from '../../db/a-value-as-json-writes-it.ts';
+import type { Json } from '../../db/database.types.ts';
+import { isAList, theDateOf, theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
+import { fmtDeadline } from '../shared/a-turns-deadline-in-the-readers-own-time.ts';
+import { realmExemptFromOrders, realmExemptInTheRow } from '../shared/the-realms-a-turn-waits-on-for-no-orders.ts';
 
 /** A games row as the turn-mode panel and the watcher read it: its settings, status, turn and dispatch switch. */
 type AGamesRowAsTheTurnModeReadsIt = AGamesRowAsItsSettingsAreRead & {
@@ -55,21 +53,6 @@ export function computeNextDeadline(tm: unknown, from: Date | string | number | 
   const d = new Date(base.getFullYear(), base.getMonth(), base.getDate(), Number(hh), Number(mm), 0, 0);
   if (d.getTime() <= base.getTime()) d.setDate(d.getDate() + 1);
   return d.toISOString();
-}
-export function fmtDeadline(iso: unknown) {
-  if (!iso) return '—';
-  try {
-    return theDateOf(iso).toLocaleString(undefined, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    const shown: unknown = iso;
-    return String(shown);
-  }
 }
 // Absolute date+time of a past event, for the games list. Unlike fmtDeadline (which looks forward
 // and omits the year), this includes the year, because the list can hold games months old.
@@ -114,22 +97,9 @@ export function fmtAgo(iso: unknown) {
 }
 // Human slots the turn is still waiting on. `rows` = game_players; G = parsed active state (may be
 // {}).
-export function realmExemptFromOrders(G: unknown, idx: number) {
-  const pl = theField(thisOrElse(G ? theField(G, 'players') : G, []), idx);
-  if (!pl) return false;
-  if (theField(pl, 'conceded') || theField(pl, '_eliminated')) return true;
-  const hasProv = Number(theField(thisOrElse(theField(pl, 'provinces'), []), 'length')) > 0;
-  const hasChar = theListToSearch(thisOrElse(G ? theField(G, 'characters') : G, [])).some(
-    (c) => c && theField(c, 'alive') && theField(c, 'player') === idx,
-  );
-  return !hasProv && !hasChar;
-}
 // The same test from a games ROW: meta.exempt when the row carries meta, else the parsed state.
 export function realmExemptIn(game: AGamesRowAsItsSettingsAreRead | null | undefined, idx: number) {
-  const m = gameMetaOf(game);
-  const exempt = m ? m['exempt'] : undefined;
-  if (isAList(exempt)) return exempt.includes(idx);
-  return realmExemptFromOrders(parseGameState(game), idx);
+  return realmExemptInTheRow(gameMetaOf(game), () => parseGameState(game), idx);
 }
 export function ordersWaitingOn(
   rows: readonly ARealmsRowAsTheWatcherReadsIt[] | null | undefined,
@@ -333,7 +303,7 @@ export async function saveBotDiplomacy() {
 }
 
 // gs = the parsed game_state (setup cfg before Turn 0, the world G after it).
-export function buildGameMeta(state: unknown) {
+export function buildGameMeta(state: unknown): Json {
   const gs: object = state && typeof state === 'object' ? state : {};
   const m: Record<string, unknown> = { v: 1, turnMode: normalizeTurnMode(Reflect.get(gs, 'turnMode')) };
   [
@@ -364,7 +334,7 @@ export function buildGameMeta(state: unknown) {
     m['realms'] = players.length;
     m['exempt'] = players.map((_pl, i) => (realmExemptFromOrders(gs, i) ? i : -1)).filter((i) => i >= 0);
   }
-  return m;
+  return theValueAsJsonWritesIt(m);
 }
 /** The sea share a game's setup or world holds, as `gs.seaPct != null ? gs.seaPct : gs.world && gs.world.seaPct != null
  *  ? gs.world.seaPct : null` read it. */
