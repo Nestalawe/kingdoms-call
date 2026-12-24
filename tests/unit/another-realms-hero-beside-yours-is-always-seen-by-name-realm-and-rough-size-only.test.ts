@@ -359,8 +359,8 @@ test("the warnings of a hero beside yours or in your land give his force's rough
       .map((r) => [r.acName, r.branch, r.forceByPhase[1]]);
   };
   const expected = [
-    ['Thorn', 'known', 'a modest band'],
-    ['Bryn', 'own', 'a sizeable host'],
+    ['Thorn', 'known', 'aModestBand'],
+    ['Bryn', 'own', 'aSizeableHost'],
   ];
   expect(sizes(0), 'the warnings give the rough size to a watcher of no Spy').toEqual(expected);
   expect(sizes(10), '…and the same to a master spy').toEqual(expected);

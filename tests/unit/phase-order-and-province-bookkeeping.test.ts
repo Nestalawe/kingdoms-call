@@ -889,14 +889,14 @@ describe('province bookkeeping', () => {
       branch: 'own',
       targetPi: 1,
       phases: make([2, 1, 3]),
-      forceByPhase: { 1: 'a host', 2: 'a host', 3: 'a host' },
+      forceByPhase: { 1: 'aModestBand', 2: 'aModestBand', 3: 'aModestBand' },
     });
     acc.set('b', {
       ...sighting,
       branch: 'shared',
       targetPi: 2,
       phases: make([0, 2]),
-      forceByPhase: { 0: 'a host', 2: 'a great host' },
+      forceByPhase: { 0: 'aModestBand', 2: 'aLargeHost' },
     });
     flushIntrusionNotifications(tc);
     expect(lines(tc).map((l) => [l.type, l.targets, l.provinceId, l.public, l.text])).toEqual([
@@ -905,14 +905,14 @@ describe('province bookkeeping', () => {
         [1],
         4,
         false,
-        '[Intelligence] Hero 1 of Realm A was spotted in your province of Highmere during Early Summer–Fall. They appear to be leading a host.',
+        '[Intelligence] Hero 1 of Realm A was spotted in your province of Highmere during Early Summer–Fall. They appear to be leading a modest band.',
       ],
       [
         'system',
         [2],
         4,
         false,
-        '[Intelligence] A hero of Realm A (Hero 1) shared Highmere with your forces during Spring, Late Summer. Their strength shifted — most recently (Late Summer) leading a great host.',
+        '[Intelligence] A hero of Realm A (Hero 1) shared Highmere with your forces during Spring, Late Summer. Their strength shifted — most recently (Late Summer) leading a large host.',
       ],
     ]);
   });

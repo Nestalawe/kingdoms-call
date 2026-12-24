@@ -11,6 +11,8 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 import {
   THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES,
   THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH,
+  THE_WORDS_OF_EACH_BAND_OF_AN_ARMYS_SIZE,
+  type TheBandOfAnArmysSize,
 } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { relOfReport, spotEnemyInOwnedProvince } from '../heroes/fame-and-consecration.ts';
 import { activeItems } from '../items/equipment.ts';
@@ -137,20 +139,24 @@ export function theWatchFiresShowHim(gs: GameState, viewerPi: number, c: Charact
 }
 // How big a force a hero you have not spied leads, as a glance across the field
 // gives it — never the exact count. One wording for the map, the hero sightings and the intrusion alerts.
-// Its bands' figures are content's row (THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES).
-export function armySizeBand(n: number) {
+// Its bands' figures and words are content's rows (THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES,
+// THE_WORDS_OF_EACH_BAND_OF_AN_ARMYS_SIZE); theBandOfAnArmysSize gives the band's key, armySizeBand its words.
+export function theBandOfAnArmysSize(n: number): TheBandOfAnArmysSize {
   const band = THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES;
   return n <= 0
-    ? 'no armies'
+    ? 'none'
     : n <= band.aSmallEscort
-      ? 'a small escort (a few units)'
+      ? 'aSmallEscort'
       : n <= band.aModestBand
-        ? 'a modest band'
+        ? 'aModestBand'
         : n <= band.aSizeableHost
-          ? 'a sizeable host'
+          ? 'aSizeableHost'
           : n <= band.aLargeHost
-            ? 'a large host'
-            : 'a vast host';
+            ? 'aLargeHost'
+            : 'aVastHost';
+}
+export function armySizeBand(n: number) {
+  return THE_WORDS_OF_EACH_BAND_OF_AN_ARMYS_SIZE[theBandOfAnArmysSize(n)];
 }
 /** Whether realm `viewerPi` sees hero `c` where he stands, by its own sight (`ctx`) or by an ally's it shares
  *  (R-276: theSightOfItsAllyShowsHim). */

@@ -26,6 +26,7 @@ import type {
 import type { telOrdersFor, telRealmSnapshot } from './log-line-helpers.ts';
 import type { WhatTheSavesUpgradeFound } from '../saves/upgrade-a-saved-game-and-check-it.ts';
 import type { AHerosMaximumHpInItsParts } from '../heroes/skills-and-hp.ts';
+import type { TheBandOfAnArmysSize } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import type { ALineTheOrderMergeHeld } from './the-facts-the-lines-before-the-first-phase-record.ts';
 import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -221,8 +222,8 @@ export interface IntrusionSighting {
   provName: string;
   provId: number;
   phases: number[];
-  /** The force's rough size in each phase it was seen. */
-  forceByPhase: Record<number, string>;
+  /** The force's rough size in each phase it was seen (its band's key). */
+  forceByPhase: Record<number, TheBandOfAnArmysSize>;
 }
 
 /** An Elven unit that slipped the field, delivered home at the end of the turn (graves.ts, flushElvenEscapes). Its

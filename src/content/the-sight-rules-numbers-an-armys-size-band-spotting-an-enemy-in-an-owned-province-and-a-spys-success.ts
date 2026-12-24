@@ -10,6 +10,19 @@ export const THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES = {
   aLargeHost: 15,
 } as const;
 
+/** An army's size band, as the map, the hero sightings and the intrusion warnings name it, by the band's key (the keys
+ *  of the row above, with none and more than the last band's most). */
+export const THE_WORDS_OF_EACH_BAND_OF_AN_ARMYS_SIZE = {
+  none: 'no armies',
+  aSmallEscort: 'a small escort (a few units)',
+  aModestBand: 'a modest band',
+  aSizeableHost: 'a sizeable host',
+  aLargeHost: 'a large host',
+  aVastHost: 'a vast host',
+} as const;
+/** A band of an army's size, by its key. */
+export type TheBandOfAnArmysSize = keyof typeof THE_WORDS_OF_EACH_BAND_OF_AN_ARMYS_SIZE;
+
 /** Watch-fires (R-274): how many provinces from the land a realm holds its watch-fires reach (1: those next to
  *  it). A realm reads it where its view's part 'the-watch-fires' says (THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ). */
 export const THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH = 2;

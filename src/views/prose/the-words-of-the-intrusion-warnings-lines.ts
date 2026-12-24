@@ -6,6 +6,7 @@
 // out. A kind with no words here is a compile error
 // (the `never` below).
 import type { TheFactOfAnIntrusionWarningsLine } from '../../engine/turn/the-facts-the-intrusion-warnings-lines-record.ts';
+import { THE_WORDS_OF_EACH_BAND_OF_AN_ARMYS_SIZE as THE_WORDS_OF_EACH_BAND } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 
 /** The phases a hero was seen in, as the warning names them: one season, a run of them, or a list; a phase of no
  *  name left out, and none known: none (the line says nothing of when). */
@@ -29,10 +30,12 @@ function during(fact: TheFactOfAnIntrusionWarningsLine): string {
 /** His force, as the warning tells it: its one size, or how it shifted; what isn't known left out. */
 function theForceSeen(fact: TheFactOfAnIntrusionWarningsLine): string {
   if (!fact.sizesSeen.some((x) => x !== undefined)) return '';
-  if (fact.sizesSeen.length === 1) return ` They appear to be leading ${String(fact.sizesSeen[0])}.`;
+  const theOneSize = fact.sizesSeen[0];
+  if (fact.sizesSeen.length === 1)
+    return ` They appear to be leading ${theOneSize === undefined ? 'undefined' : THE_WORDS_OF_EACH_BAND[theOneSize]}.`;
   if (fact.lastSize === undefined) return ' Their strength shifted.';
   const lastSeason = fact.seasonNames[fact.seasonNames.length - 1];
-  return ` Their strength shifted — most recently${lastSeason === undefined ? '' : ` (${lastSeason})`} leading ${fact.lastSize}.`;
+  return ` Their strength shifted — most recently${lastSeason === undefined ? '' : ` (${lastSeason})`} leading ${THE_WORDS_OF_EACH_BAND[fact.lastSize]}.`;
 }
 
 /** The words of one fact of the intrusion warnings' lines. */
