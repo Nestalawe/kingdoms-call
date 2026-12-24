@@ -839,6 +839,32 @@ test("the chronicle: the king first among heroes of words' ids; a realm the stat
   expect(words('detail-log')).toBe('👑 Player 0 👑 Aldo End of Turn a ⚔ Bryn End of Turn b');
 });
 
+test('the chronicle: the king first among heroes of number ids, then the others as the state lists them', async () => {
+  G['currentGame'] = anOpenGame({
+    game_state: JSON.stringify({
+      characters: [
+        { id: 5, name: 'Bryn', player: 0 },
+        { id: 12, name: 'Aldo', player: 0, isKing: true },
+        { id: 2, name: 'Cade', player: 0 },
+      ],
+    }),
+  });
+  answers['theGameMastersTurnLogs.theWholeLogOfThisGameInThisTurn'] = {
+    data: [
+      {
+        entries: [
+          { text: 'c', charId: 2 },
+          { text: 'b', charId: 5 },
+          { text: 'a', charId: 12 },
+        ],
+      },
+    ],
+    error: null,
+  };
+  await tl.loadTurnLog('g-1', 2);
+  expect(words('detail-log')).toBe('👑 Player 0 👑 Aldo End of Turn a ⚔ Bryn End of Turn b ⚔ Cade End of Turn c');
+});
+
 describe('a game deleted', () => {
   test('the GM saying no; every table cleared, by the game id as given; a cleanup that throws; the refusal; the list reloaded', async () => {
     confirmAnswer = false;

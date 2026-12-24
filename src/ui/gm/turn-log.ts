@@ -132,11 +132,15 @@ export async function loadTurnLog(gameId: string, turn: number) {
   const intelByPhase: Record<number, ALineOfTheGmsLog[]> = { 0: [], 1: [], 2: [], 3: [], 4: [], 99: [] };
   allChars.map((c) => theField(c, 'id')); // the set of ids made of this went unread: a gap among the heroes still throws here
 
-  // Build char groups keyed by charId, king first
+  // Build char groups keyed by charId, king first. The order is kept in a list of its own: an object lists keys that
+  // are whole numbers (a hero's id is one) by their value, not in the order they were written.
+  const theSectionsOrder: string[] = [];
   [...allChars]
     .sort((a, b) => (theField(b, 'isKing') ? 1 : 0) - (theField(a, 'isKing') ? 1 : 0))
     .forEach((c) => {
-      charGroups[inWords(theField(c, 'id'))] = {
+      const key = inWords(theField(c, 'id'));
+      if (!Object.hasOwn(charGroups, key)) theSectionsOrder.push(key);
+      charGroups[key] = {
         id: theField(c, 'id'),
         name: theField(c, 'name'),
         isKing: theField(c, 'isKing'),
@@ -172,10 +176,12 @@ export async function loadTurnLog(gameId: string, turn: number) {
 
   // Group characters by player for GM view
   const playerGroups: Record<string, AHerosSectionOfTheGmsLog[]> = {};
-  Object.values(charGroups).forEach((cg) => {
-    const pi = cg.player ?? 'unowned';
-    (playerGroups[inWords(pi)] ??= []).push(cg);
-  });
+  theSectionsOrder
+    .map((key) => theHerosSection(charGroups, key))
+    .forEach((cg) => {
+      const pi = cg.player ?? 'unowned';
+      (playerGroups[inWords(pi)] ??= []).push(cg);
+    });
 
   Object.entries(playerGroups).forEach(([pi, chars]) => {
     const player = thisOrElse(theField(allPlayers, pi), { name: `Player ${pi}` });
