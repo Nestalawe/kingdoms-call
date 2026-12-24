@@ -1,4 +1,4 @@
-// ── THE WORDS OF A BOT'S CONCESSION LINE (plan P1-12d17: P1-12's Decisions of 2026-10-30, Decision 2) ──
+// ── THE WORDS OF A BOT'S CONCESSION LINE ──
 // The views write the words of the fact a bot's concession line records (src/engine/bots/the-facts-a-bots-concession-
 // line-records.ts), in the same words the engine wrote before (bots/missions.ts, runBotConcessions).
 import type { TheFactOfABotsConcessionLine } from '../../engine/bots/the-facts-a-bots-concession-line-records.ts';

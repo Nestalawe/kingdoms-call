@@ -9,12 +9,12 @@ import { makeThePagesDatabase } from '../../db/the-pages-database-client.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
-// KINGDOMS CALL — THE OVERLORD PAGE (plan step P0-32f, ruling R-097)
+// KINGDOMS CALL — THE OVERLORD PAGE (ruling R-097)
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // For the Overlord only: every account (overlord_accounts), offering, withdrawing and revoking Game Master, handing a
 // game to another Game Master (reassign_game, which revoking needs first), suspending, lifting a suspension and deleting
-// an account (P0-32h), every game, and the reported dispatches of every game. Every action is a database function or rule that checks the Overlord itself (P0-32b, P0-32e), so this
-// page grants nothing: anyone else is told "This page is for the Overlord" and nothing is read.
+// an account, every game, and the reported dispatches of every game. Every action is a database function or rule
+// that checks the Overlord itself, so this page grants nothing: anyone else is told "This page is for the Overlord" and nothing is read.
 // Not linked from any public page; the Overlord bookmarks it.
 // Everything shown that an account or a player wrote (names, emails, game names, dispatches, reasons) goes in as text
 // (el() below), never as markup.
@@ -25,8 +25,9 @@ const thePagesDatabase = makeThePagesDatabase(KC_CONFIG.supabaseUrl, KC_CONFIG.s
   auth: { storageKey: 'kc-overlord-auth' },
 });
 export const thePagesDb = thePagesDatabase.db;
-// The oldest database this page works with (P0-34): P0-32h's, which added suspending and deleting accounts (and
-// suspended_until) on top of P0-32e's reassign_game and the Overlord's rights on every game. The page can't work without it.
+// The oldest database this page works with: the migration that adds suspending and deleting accounts (and
+// suspended_until), on top of the earlier reassign_game and the Overlord's rights on every game. The page can't work
+// without it.
 export const KC_DB_MIN = '20261015051826';
 
 export let ME: TheSignedInAccount | null = null; // the signed-in account
@@ -417,7 +418,7 @@ export function revokePanel(a: AnAccountAsTheOverlordSeesIt): HTMLDivElement {
     ),
   );
 }
-// ── SUSPEND AND DELETE (P0-32h, R-097) ───────────────────────────────────────────────────────
+// ── SUSPEND AND DELETE (R-097) ───────────────────────────────────────────────────────
 // A suspension "until lifted" is stored a hundred years ahead (account_suspend), so anything past fifty reads as that.
 export const label = (a: AnAccountAsTheOverlordSeesIt): string => (a.name ?? '') || (a.email ?? '') || '(no name)';
 export function suspendedText(a: AnAccountAsTheOverlordSeesIt): string {

@@ -1,5 +1,4 @@
-// ── THE WORDS OF THE LINES OF THE PLAGUE AND THE BLESS WARD (plan P1-12d17: P1-12's Decisions of 2026-10-30,
-// Decision 2) ──
+// ── THE WORDS OF THE LINES OF THE PLAGUE AND THE BLESS WARD ──
 // The views write the words of the facts the lines of the Plague and the Bless ward record (src/engine/magic/the-
 // facts-plague-and-bless-ward-lines-record.ts), in the same words the engine wrote before (magic/plague-and-bless-
 // ward.ts): the fallback for a caster not named, the units sickened joined, and the plural from the count.

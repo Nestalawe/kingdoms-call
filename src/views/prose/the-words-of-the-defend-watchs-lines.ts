@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE DEFEND WATCH'S LINES (plan P1-12d14: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF THE DEFEND WATCH'S LINES ──
 // The views write the words of each fact the Defend watch's lines record (src/engine/units/the-facts-the-defend-
 // watchs-lines-record.ts), in the same words the engine wrote before (units/defend-ride-outs-ambushes-and-
 // reinforcements.ts). The heroes a column marches with are joined with "and"; the ambush's mark is fmtRoll's, on the chance and the roll alone. A kind with no words here is a compile error (the

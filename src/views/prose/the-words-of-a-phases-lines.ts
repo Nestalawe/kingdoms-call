@@ -1,4 +1,4 @@
-// ── THE WORDS OF A PHASE'S LINES (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF A PHASE'S LINES ──
 // The views write the words of each fact a phase's stages and intents record (src/engine/turn/the-facts-a-phases-lines-
 // record.ts), in the same words the engine wrote before (turn/phase-stages-start-intents-and-reactions-orders-in-two-
 // tiers-and-end.ts, turn/phase-intents-and-dependency-ordering.ts): a province with no name "the province". A kind with

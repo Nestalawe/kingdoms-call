@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE WANDERER'S ESCAPE (plan P1-12d5: P1-12's Decisions of 2026-10-26, Decisions 4 and 6) ──
+// ── THE WORDS OF THE WANDERER'S ESCAPE ──
 // The views write the words of the fact the wanderer's escape records (src/engine/the-facts-the-wanderers-escape-line-
 // records.ts), in the same words the engine wrote before: the sentence the die picked, after his name. The sentences
 // moved here from src/engine/names.ts (_GARRETH_ESCAPES); the die that picks one stays there, in its place.

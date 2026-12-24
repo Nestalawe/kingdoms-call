@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE WAR MASTERY ORDERS' LINES (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 6 and 7) ──
+// ── THE WORDS OF THE WAR MASTERY ORDERS' LINES ──
 // The views write the words of each fact the war mastery orders' lines record (src/engine/orders/the-facts-the-war-
 // mastery-orders-lines-record.ts), in the same words the engine wrote before (orders/war-mastery-orders-challenge-
 // rampage-volleys-tactics-blockade-and-coast-raids.ts). A kind with no words here is a compile error (the `never`

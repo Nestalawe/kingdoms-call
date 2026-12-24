@@ -64,11 +64,10 @@ export async function openGame(gameId: string) {
   }
   currentGame = game;
   if (game === null) throw new TypeError("Cannot read properties of null (reading 'game_players')");
-  // 2026-09-25: the legacy unit-name rewrite used to be called here on the raw game_state, which is
-  // a JSON string — a silent no-op. It now runs inside runTurn on the parsed state (where the
-  // rewritten names are actually used and saved).
+  // The legacy unit-name rewrite (migrateLegacyUnitNames) runs with the save's upgrade inside runTurn, on the parsed
+  // state where the rewritten names are used and saved; here game_state is still a JSON string.
   currentGamePlayers = asItsGuardReadsIt(game.game_players) ?? [];
-  void loadReportedDispatches(game); // P0-24; fills its own card when it answers
+  void loadReportedDispatches(game); // the reported dispatches; fills its own card when it answers
 
   theElementWithTheId('detail-game-name', HTMLElement).textContent = game.name;
   const maxP = game.max_players || 4;
@@ -117,7 +116,7 @@ export async function openGame(gameId: string) {
       : p.user_id
         ? kcHtml`<span class="pill pill-green">Joined</span>`
         : kcHtml`<span class="pill pill-amber">Waiting</span>`;
-    // Remove-player control (2026-09-26, Toby item 4). Available at EVERY stage: in setup the slot
+    // Remove-player control (a maintainer's decision of 26 September). Available at EVERY stage: in setup the slot
     // simply reopens; in a live game the realm concedes and plays no further part.
     const _con = game.status !== 'setup' && realmConcededIn(game, p.player_index);
     const _rmLabel = game.status === 'setup' ? 'Remove player' : 'Remove player (realm concedes)';
@@ -245,7 +244,7 @@ export function renderOrdersStatus(game: AGamesRowAsItsSettingsAreRead) {
     </div>`);
   theElementWithTheId('detail-orders-status', HTMLElement).innerHTML = theOrdersStatus;
 
-  // Master GM mode (P0-32g): the Overlord may run any game's turn now, in any turn mode, orders in or not (to rescue
+  // Master GM mode: the Overlord may run any game's turn at once, in any turn mode, orders in or not (to rescue
   // a game whose GM is away). If the game's own GM tab resolves the same turn, the conditional save lets only one win.
   theElementWithTheId('detail-run-turn-btn', HTMLElement).innerHTML = _kcOverlord
     ? '⚡ Run turn now'
@@ -289,7 +288,7 @@ export async function saveEditInvites() {
   closeEditInvites();
   void openGame(theGame.id); // re-render the detail with the updated invite list
 }
-// ── GM: REMOVE A PLAYER FROM A GAME (2026-09-26, Toby item 4) ────
+// ── GM: REMOVE A PLAYER FROM A GAME ────
 // Available at every stage. In SETUP the row is simply deleted and the slot reopens (join assigns
 // the lowest free player_index, so the gap is filled by the next player to sign up). In a LIVE game
 // the realm CONCEDES first — the engine's existing concession machinery then holds every one of its

@@ -1,4 +1,4 @@
-// ── THE WORDS OF A STRANDING AT SEA'S LINES (plan P1-12d14: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF A STRANDING AT SEA'S LINES ──
 // The views write the words of each fact a stranding at sea's lines record (src/engine/units/the-facts-a-stranding-at-
 // seas-lines-record.ts), in the same words the engine wrote before (units/sea-lift-stranding-and-retreats.ts,
 // settleStrandedAtSea). strandLabel (the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts) names

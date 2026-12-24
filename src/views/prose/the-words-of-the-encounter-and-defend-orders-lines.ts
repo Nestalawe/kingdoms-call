@@ -1,5 +1,4 @@
-// ── THE WORDS OF THE ENCOUNTER AND DEFEND ORDERS' LINES (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 6
-// and 7) ──
+// ── THE WORDS OF THE ENCOUNTER AND DEFEND ORDERS' LINES ──
 // The views write the words of each fact the Encounter Character and Defend orders' lines record
 // (src/engine/orders/the-facts-the-encounter-and-defend-orders-lines-record.ts), in the same words the engine wrote
 // before (orders/encounter-and-defend-orders-chasing-a-hero-down-and-keeping-watch.ts). A kind with no words here is a

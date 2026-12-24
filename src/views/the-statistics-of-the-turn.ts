@@ -1,4 +1,4 @@
-// ── THE STATISTICS OF THE TURN, AS THE WRITER READS THEM (plan P1-12d33: P1-12d's last slice, Decision 1) ────
+// ── THE STATISTICS OF THE TURN, AS THE WRITER READS THEM ────
 // The turn files what its statistics record as facts of their own, in the turn's order (recordForTheStatistics,
 // src/engine/turn/events-and-their-audiences.ts), beside each realm's two snapshots (pre and orders). This builds what
 // ui/gm/hall-of-fame.ts's writeTurnTelemetry reads (buildReports hands it to the shell): the two snapshots as they were

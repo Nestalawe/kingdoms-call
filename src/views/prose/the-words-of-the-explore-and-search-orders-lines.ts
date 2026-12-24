@@ -1,9 +1,8 @@
-// ── THE WORDS OF THE EXPLORE AND SEARCH ORDERS' LINES (plan P1-12d8: P1-12's Decisions of 2026-10-26, Decisions 6 and
-// 7) ──
+// ── THE WORDS OF THE EXPLORE AND SEARCH ORDERS' LINES ──
 // The views write the words of each fact the explore and search orders' lines record (src/engine/orders/the-facts-the-
 // explore-and-search-orders-lines-record.ts), in the same words the engine wrote before (orders/explore-and-search-
 // orders-maps-lairs-rites-and-rumours.ts). An item's lore is found by the engine as the line is told (itemLore, held in the
-// fact since plan P1-13z), a guardian's kind (monsterCatLabel), the odds' bands (rumourOddsBand) and whether an item is
+// fact), a guardian's kind (monsterCatLabel), the odds' bands (rumourOddsBand) and whether an item is
 // legendary (isLegendaryItem) are on plain values, and fmtRoll and a list of items (itemNameList) the prose's, on the
 // values a fact holds. A kind with no words here is a compile error (the `never` below).
 import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';

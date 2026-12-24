@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE LINES BEFORE THE FIRST PHASE (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF THE LINES BEFORE THE FIRST PHASE ──
 // The views write the words of each fact the lines before the first phase record (src/engine/turn/the-facts-the-lines-
 // before-the-first-phase-record.ts), in the same words the engine wrote before (turn/before-the-first-phase-war-without-
 // warning-research-choices-messages-move-pools-and-default-defend.ts): a realm with no name by its seat ("Realm 2" in a

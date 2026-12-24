@@ -44,8 +44,8 @@ import {
   thePhilosophersStoneFindsACompanyToRaise,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
-// The order form's forecasts (plan P1-11e3): where a hero will stand, what he will carry and what he will lead, and what a
-// province's garrison will hold, after the orders the form holds for the phases before. Since P1-11e41 they read only
+// The order form's forecasts: where a hero will stand, what he will carry and what he will lead, and what a
+// province's garrison will hold, after the orders the form holds for the phases before. They read only
 // what they are handed: the report, and the orders the form holds (`orders`, the page's snapshot of its fields as a
 // forecast is asked: the-orders-the-form-holds-handed-to-its-forecasts.ts). They read no field of the page.
 
@@ -75,7 +75,7 @@ export type TheEffectiveLevelsBySkill = Readonly<
         readonly total?: unknown;
         readonly items?: number | undefined;
         readonly aura?: number | undefined;
-        /** The levels his realm's alignment's rules add (B-09b, R-261); none in a report from before them. */
+        /** The levels his realm's alignment's rules add (R-261); none in a report from before them. */
         readonly rules?: number | undefined;
       }
     >
@@ -143,7 +143,7 @@ interface ARealmTheReportKnows {
   readonly relation?: string | null | undefined;
 }
 /** A province's part of the report's order data, as the forecasts read it. */
-/** A wild province a Wild Hunt at a ritual site may bind from (B-09j, R-379), as the report lists it: its id and name,
+/** A wild province a Wild Hunt at a ritual site may bind from (R-379), as the report lists it: its id and name,
  *  the beast it gives and the price of one. */
 export interface AWildHuntSourceTheReportLists {
   readonly id: number;
@@ -215,7 +215,7 @@ interface ACompanysWayToAComrade {
 
 /** A field's value as the page holds it, read for its words where the code splits or trims it, or hands it to a rule
  *  that does: words (an input's or a select's value is), handed back as they are; any other value throws the TypeError
- *  the old `.split`, `.trim` or `.startsWith` on it threw. */
+ *  `.split`, `.trim` or `.startsWith` throws on it. */
 export function theWordsAFieldHolds(value: unknown): string {
   if (typeof value === 'string') return value;
   throw new TypeError(`an order's field holds ${typeof value}, not words`);
@@ -249,7 +249,7 @@ function theColumnTheReplayGivesHim(
 /** The numbers the form reads of an alignment order's row (`order`, ALIGN_ACTIONS' or theAlignmentOrdersByTheNameTheFormWrites'
  *  by its name), each read as it is asked: no row throws the TypeError reading its numbers threw, and a number the row
  *  doesn't state, or states as words, throws a TypeError (every row the form reads states it as a number); the Wild
- *  Hunt's grade, which the row states as words, throws one where the row states it as a number (P1-19ba1). */
+ *  Hunt's grade, which the row states as words, throws one where the row states it as a number. */
 export function theNumbersOfTheRow(
   order: ReturnType<typeof theAlignmentOrdersByTheNameTheFormWrites>[string] | undefined,
 ): {
@@ -316,18 +316,16 @@ function theRecruitBoxesOf(
 // the army list a character is LEADING at the start of a given phase, projected from the report by
 // replaying every earlier-phase order that adds or removes armies — Recruit and Pick Up
 // (add), Leave/Transfer and Disband (remove). This is what the Leave/Transfer and Disband forms show,
-// so an army handed off or disbanded in an earlier phase no longer appears, and one recruited or
+// so an army handed off or disbanded in an earlier phase does not appear, and one recruited or
 // picked up earlier does. (predictedLocation already accounts for earlier moves / conquests, so the
 // recipient and garrison-eligibility lists reflect where the character will actually be.) Armies
 // TRANSFERRED to this character by ANOTHER of yours earlier this turn — a Leave/Transfer handed over, or
-// a Recruit mustered "to:<this id>" — ARE projected in, through chains of any length (2026-09-24; the
-// comment that used to stand here still called that a known limitation long after it was implemented,
-// and a _depth<2 cap meant it was true again past two hops. Both fixed — see projectedLedArmies).
+// a Recruit mustered "to:<this id>" — ARE projected in, through chains of any length (see projectedLedArmies).
 // The units a Recruit order actually produces, in the ORDER the engine creates them: mercenary
 // bands first (hired from the province's roaming bands, keeping their own name and quality), then
 // native recruits at Average. Blood Offering, Leave/Transfer and Disband all address units by INDEX
-// into the character's army list, so a projection that skipped mercenaries — as this one did until
-// 2026-09-09 — both hid a band hired earlier in the turn and shifted every index after it.
+// into the character's army list, so a projection that skipped mercenaries would both hide a band
+// hired earlier in the turn and shift every index after it.
 export const GARRISON_UNIT_TYPES_P = new Set(KC_UNIT_CLASS.garrison);
 export function _projRecruitUnits(
   report: TheReportAsTheFormsForecastsReadIt | null | undefined,
@@ -363,7 +361,7 @@ export function _projRecruitUnits(
   return out;
 }
 
-// ── THE COMPANIES A RECRUIT, A HAND-OVER AND A PICK UP MOVE (R-129, plan P1-11e19) ────
+// ── THE COMPANIES A RECRUIT, A HAND-OVER AND A PICK UP MOVE (R-129) ────
 // Where each goes is the turn's own rule (src/shared/), asked on the companies as the report shows them: their marks
 // (skeletal, temporary, wildHunt: the names the rules read) carried with them through the replay.
 const asTheReportShowsIt = (a: ACompanyAsTheFormCarriesIt) => a;
@@ -451,7 +449,7 @@ function whereTheCompaniesARecruitRaisesMuster(
 }
 // Where the companies the Recruit Armies order `ticks` of the hero `o` in the phase `ph` raises muster, as the turn
 // musters them, each column as the replay gives it: the treasury ledger counts a company's wage by the column it joins
-// (R-134, P1-11e29).
+// (R-134).
 export function whereTheCompaniesAHerosRecruitRaisesMusterOnTheseOrders(
   report: TheReportAsTheFormsForecastsReadIt | null | undefined,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -539,12 +537,12 @@ function aHandOverTheTurnRefusesOnOpenWater(
   );
 }
 
-// ── A MARCH THE TURN REFUSES (R-128, plan P1-11e10) ────
+// ── A MARCH THE TURN REFUSES (R-128) ────
 // The turn turns a march back before it takes a step, and the hero stays where he is for his later orders (and his
 // Search Lair names the lair where he stands: doSubmitOrders sends predictedLocation's province). Asked here in the
 // turn's order, by the engine's own rules (src/shared/), on the column the Move note counts (projectedMoveHost: the
 // companies he will lead as the march sets out, this phase's hand-overs among them):
-//   0. his pace (P1-11e11): the turn checks his move pools first. They are the paces the report gives (his land and sea
+//   0. his pace: the turn checks his move pools first. They are the paces the report gives (his land and sea
 //      pace: the turn's pools as the turn begins), and each step spends one point of the pool the turn's rule names
 //      (theMovePoolAStepSpends: the sea pool to put to sea or land from it, the land pool from land to land); a step
 //      whose pool is spent is refused;
@@ -554,7 +552,7 @@ function aHandOverTheTurnRefusesOnOpenWater(
 //      the turn's step before the first phase; R-305), every other declaration from next turn;
 //   2. the sea, with too little lift to put to sea (hulls and flyers: the note's sea lift);
 //   3. ships over land: a column leading any fleet or sea-beast steps from land only to the sea.
-// Forecast limits (plan P1-11's Decision 3), left to the turn: an owner the report can't show (a province he hasn't
+// Forecast limits, left to the turn: an owner the report can't show (a province he hasn't
 // seen: no border is forecast), a terrain an Illusory Terrain hides, a war a rival declares, a blockade, a flood, and
 // his pools as the turn changes them: companies he takes up, hands over or loses, a skill he
 // rises in, a lone leg not charged to companies he takes up after it, a battle's win point; a hero who joins this
@@ -573,7 +571,7 @@ function theRelationAMarchMeetsAtTheBorderOf(
   const known = (report.diplomacy?.known ?? []).find((k) => k?.index === owner);
   const now = (known?.relation ?? '') || 'neutral';
   const declared: unknown = known && orders.declarations ? Reflect.get(Object(orders.declarations), owner) : null;
-  // the turn's start's rule (P1-19ax2, R-305): a war without warning, on a realm no ally of his
+  // the turn's start's rule (R-305): a war without warning, on a realm no ally of his
   const atOnce = doesADeclarationOfWarStandFromTheFirstPhase(report.kingdom?.alignment, now);
   return declared === 'enemy' && atOnce ? 'enemy' : now;
 }
@@ -595,7 +593,7 @@ function theRelationsWithTheHostsTheReportShowsIn(
 }
 /** Whether the turn turns his column back at the border of the province it steps into, as a march's (the engine's two
  *  border rules): a realm his own is neutral with holds it, or such a realm's host stands there. The Rite of the Ley's
- *  step asks this alone (B-09j item 9, R-381); a march asks the ground and the sea after it. */
+ *  step asks this alone (R-381); a march asks the ground and the sea after it. */
 function aStepIsTurnedBackAtABorder(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -635,7 +633,7 @@ function aMarchTheTurnRefuses(
   const leadsShips = theColumnAsItsGuardReadsIt.some((a) => a && PO_SEA_TYPES.has(a.type));
   return aColumnLeadingShipsMayNotStepFromLandToLand(leadsShips, from.terrain, to.terrain);
 }
-// ── ONE STEP TOWARD A FAR PROVINCE (R-128, plan P1-11e12) ────
+// ── ONE STEP TOWARD A FAR PROVINCE (R-128) ────
 // The turn marches a column ordered to a province not next door one step toward it, and the step is then a march like
 // any other (his pace, a border, the sea, ships over land: aMarchTheTurnRefuses). The step is the turn's own (src/shared/):
 // the first step of a shortest route the column may take (the ground its lift lets it enter; ships never from land to
@@ -704,7 +702,7 @@ export function theFirstStepOfAMarchTowardAFarProvince(
   const from = loc ? worldMeta.provinces.find((x) => x.id === loc.id) : undefined;
   return from ? theStepTowardAFarProvinceTheTurnTakes(report, orders, char, ph, from, toId) : null;
 }
-// ── ONE ANSWER A REFRESH (plan P1-11e10) ────
+// ── ONE ANSWER A REFRESH ────
 // A march's refusal reads the column he will lead, and that column reads where he and his comrades stand in the
 // phases before (projectedMoveHost, projectedLedArmies), so every phase's answer would be worked out again for each
 // later one. Each answer is kept while what it was worked out from stands: the report and every order field the
@@ -764,7 +762,7 @@ export function whereAHeroStandsAfterTheOrdersBefore(
       // follow a Move. Both read their target as the turn does (R-128: the engine's whatAMarchsOrderNames, through
       // src/shared/): `dir:<compass>` a step that way, `prov:<id>` or the province's bare number (as the Forced March's
       // field writes it) a province.
-      // The RITE OF THE LEY (B-09j item 9, R-380, R-381): the hero steps to the province it names, however far, unless
+      // The RITE OF THE LEY (R-380, R-381): the hero steps to the province it names, however far, unless
       // a march's border turns his column back; he marches no further this turn. (The rest, the sites the ley reaches,
       // is the form's choice: it offers only those; a rite the turn refuses at the site is the turn's to tell.)
       const theTarget = theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', charId, ph)?.value));
@@ -796,7 +794,7 @@ export function whereAHeroStandsAfterTheOrdersBefore(
         locId = toId;
         continue;
       }
-      // a province next door, or one step toward a far one (P1-11e12): the step the turn may refuse
+      // a province next door, or one step toward a far one: the step the turn may refuse
       const nextDoor = KC_HEX_DIRS.some(
         (d) => theHexNextToAProvinceInADirection(curProv, d, worldMeta.cols, worldMeta.rows) === toId,
       );
@@ -818,12 +816,12 @@ export function whereAHeroStandsAfterTheOrdersBefore(
   return answer;
 }
 
-// ══ MOVE ANALYSIS (2026-09-26, Toby item 1) ═══════════════════════════════════════════════════
+// ══ MOVE ANALYSIS ════════════════════════════════════════════════════════════════════════════
 // Before a Move order is submitted, tell the player what KIND of move it is — a land march, a
 // voyage, or a flight — and warn them when they are ordering a column into the sea that their
 // hulls and flyers cannot carry. Whether the hulls and flyers can carry the column, and the figures the note explains
 // itself by (its berths, its land units, the units left ashore), are the engine's own seaLiftOfAColumn (src/shared/;
-// plan P1-11b4: the engine's getSeaCapability asks it too). The sets below only sort the column for the note's words.
+// the engine's getSeaCapability asks it too). The sets below only sort the column for the note's words.
 export const PO_SEA_TYPES = new Set(KC_UNIT_CLASS.sea);
 export const PO_CARRIER_TYPES = new Set(KC_UNIT_CLASS.carrier);
 export const PO_AERIAL_TYPES = new Set(KC_UNIT_CLASS.aerial);
@@ -861,10 +859,10 @@ export function poSeaAnalysis(
     shortNames: lift.unitsLeftAshore.map((a) => (a.unitName ?? '') || a.type),
   };
 }
-// ── THE HOST AS IT WILL STAND AT THIS PHASE (2026-09-26) ────
-// The notice below used to read the units the hero leads RIGHT NOW, so a column that recruits three
-// hulls in Spring and sails in Early Summer was told it had no lift. It now reads the host the hero
-// will actually be leading when the move resolves.
+// ── THE HOST AS IT WILL STAND AT THIS PHASE ────
+// The notice below reads the host the hero will actually be leading when the move resolves, not the
+// units he leads RIGHT NOW, so a column that recruits three hulls in Spring and sails in Early Summer
+// has its lift.
 // projectedLedArmies already folds in every order that hands units about — this hero's own Recruit,
 // Pick Up, Leave/Transfer and Disband, AND other characters' Recruit "mustered to" this hero and
 // Leave/Transfer handed to this hero, each resolved at the phase it fires. On top of that, the
@@ -915,12 +913,12 @@ export function theColumnAHeroMarchesWithInAPhase(
     out.armies.push(a);
     out.gained++;
   };
-  // ── SAME-PHASE HAND-OVERS (2026-09-28, Toby item 5) ────
+  // ── SAME-PHASE HAND-OVERS ────
   // The engine resolves every non-moving order of a phase (Leave/Transfer, Recruit, casting …) BEFORE
   // any Move in that phase, and a transfer to a hero who is about to march is ordered ahead of his
   // move. So troops another of your characters hands to this hero — or recruits straight into his
   // column — in the SAME phase as the move really do march with him. projectedLedArmies only counts
-  // other characters' orders from strictly earlier phases, so those are added here: since R-446 the replay's own walk
+  // other characters' orders from strictly earlier phases, so those are added here: the replay's own walk (R-446)
   // of the phase, its heroes in the turn's order, each giver's column as he acts (a comrade hands on what he was handed
   // first), each company where the turn's rules send it (R-129). Both sides must be standing in the same province at the
   // start of the phase (the engine refuses the hand-over otherwise).
@@ -970,10 +968,10 @@ export function theColumnAHeroMarchesWithInAPhase(
             add({ type: wt, quality: theGrade, unitName: `${wt} (bound by the Wild Hunt)`, _projected: true });
         } else out.uncounted.push('the Wild Hunt');
       } else if (tgt === 'Awakening' || tgt === 'Supplanting' || doesTheOrderNameTheRiteOfTheLey(tgt)) {
-        // the Rites of Awakening, Supplanting and the Ley (B-09j items 2, 3 and 9) change no company the hero leads
+        // the Rites of Awakening, Supplanting and the Ley change no company the hero leads
       } else {
         // Blood Offering — the sacrificed units are gone by the time the column marches: those the turn gives (its own
-        // rule: with a side left empty, the first company it may take; R-133, plan P1-11e27).
+        // rule: with a side left empty, the first company it may take; R-133).
         const ex = String(theFieldOrNoWords(theOrderField(orders, 'extra', charId, p)?.value));
         const atThen = whatAHeroLeadsAsAPhaseBegins(report, orders, charId, p);
         const offered = theCompaniesABloodOfferingGivesAndRaises(atThen, ex, asTheReportShowsIt);
@@ -1029,13 +1027,13 @@ export function effSkillP(c: AHerosSkillsAsTheFormReadsThem | null | undefined, 
   return (levels[k] ?? 0) || 0;
 }
 
-// ── The forecasts' replay (plan P1-11e17) ────────────────────────────────────────────────────────────────────────────
+// ── The forecasts' replay ────────────────────────────────────────────────────────────────────────────
 // What each hero will carry and lead, and what each province's garrison will hold unled, as a phase begins: ONE forward
 // replay of the realm's orders, a phase at a time from the report (each phase: the items handed over, hero by hero in
-// the turn's order of the phase's heroes since P1-11e20; then what the phase's orders add to each garrison, from what each
+// the turn's order of the phase's heroes; then what the phase's orders add to each garrison, from what each
 // hero leads as he acts, and what each hero will lead, in one walk of the phase's heroes in the turn's order (R-446);
 // then what the phase's Pick Ups take from each garrison). predictedItems, projectedLedArmies and projectedGarrison each
-// read it; they used to replay the phases each on its own (the last two calling each other through a shared cache).
+// read it.
 // The replay is worked out afresh for each call, from the fields as they stand, so it never serves an answer the
 // player has since changed.
 function theFormsReplayOfThePhasesBefore(
@@ -1048,30 +1046,22 @@ function theFormsReplayOfThePhasesBefore(
   garrisons: Map<unknown, ACompanyAsTheFormCarriesIt[]>;
 } {
   const characters = report.characters ?? [];
-  // ── 2026-09-24 (Toby): keyed by String(id) throughout ──────────────────────────────────────────
-  // predictedItems used to open with
-  //     const cid=typeof charId==='string'?parseInt(charId):charId;
-  // and read the recipient with `parseInt(...)` as well. Both are NaN for a PRE-ORDER card's
-  // synthetic id ('hired_77_via_1_ph0', 'charm_88_via_1_ph0', 'resurrect_…'), so an item SENT to a
-  // hero being hired, raised or charmed this turn never entered their predicted pack, and the
-  // lookup for the card itself never found their own row either.
-  // The GM resolves the send correctly — `orderCharRef` maps the synthetic id to the real hero and
-  // same-province delivery is immediate — so the item genuinely WAS in that hero's hands from the
-  // phase after the hand-over. Only the order form could not see it, which left the player unable
-  // to order the hero to equip or use the very thing they had just been handed, and made the
-  // "what they carry is not yours to see" notice (§150) permanent even for gear the player had
-  // supplied themselves.
+  // ── keyed by String(id) throughout ──────────────────────────────────────────────────────
+  // `parseInt` is NaN for a PRE-ORDER card's synthetic id ('hired_77_via_1_ph0', 'charm_88_via_1_ph0',
+  // 'resurrect_…'), so a numeric key would lose an item SENT to a hero being hired, raised or charmed
+  // this turn, and the card's own row. The GM resolves the send — `orderCharRef` maps the synthetic
+  // id to the real hero and same-province delivery is immediate — so the item is in that hero's hands
+  // from the phase after the hand-over, and the form lets the player order him to equip or use it.
   // The Map is local to the replay, so re-keying it is contained; `predictedLocation` still needs
   // the character's REAL id (it compares with ===), hence the byKey lookup rather than passing the
-  // select's string value straight through — that was how the old code got away with parseInt for
-  // ordinary numeric recipients.
+  // select's string value straight through.
   const items = new Map<string, AnItemAHeroCarries[]>();
   const byKey = new Map<string, AHeroAsTheFormsForecastsReadHim>();
   characters.forEach((x) => {
     items.set(String(x.id), [...(x.items ?? [])]);
     byKey.set(String(x.id), x);
   });
-  // the companies each hero leads, by his card (with the marks the report gives them: R-129, P1-11e19)
+  // the companies each hero leads, by his card (with the marks the report gives them: R-129)
   let armies = new Map<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]>();
   characters.forEach((x) => {
     armies.set(
@@ -1106,7 +1096,7 @@ function theFormsReplayOfThePhasesBefore(
   return { items, armies, garrisons };
 }
 
-// The realm's heroes who act in the phase `p`, in the order the turn has them act (R-129, plan P1-11e20): the turn's
+// The realm's heroes who act in the phase `p`, in the order the turn has them act (R-129): the turn's
 // own rules (src/shared/), on each hero's order of the phase as the form holds it (its kind as the turn reads its name),
 // his skills as the report gives them, where he stands as the phase begins and where his march takes him. Initiative in
 // tiers (an order that stays put, then a march, then a Defend), and who must act first: a hero handing an item or
@@ -1183,7 +1173,7 @@ function theHeroesInTheOrderTheTurnHasThemActInAPhase(
 // Each character's item list through the phase `p`, by replaying its Give Item orders exactly as the GM engine resolves
 // them (splice from giver, push to recipient — so item INDICES stay aligned with what the engine will see at resolution
 // time). This lets a character who RECEIVES an item in an earlier phase pass it on in a later one. The heroes hand over
-// in the turn's order (P1-11e20), so a comrade who acts before the giver stands where the phase leaves him: a comrade
+// in the turn's order, so a comrade who acts before the giver stands where the phase leaves him: a comrade
 // marching in to take it has arrived, and is handed it at once.
 function theItemsAPhasesOrdersHandOver(
   report: TheReportAsTheFormsForecastsReadIt,
@@ -1262,7 +1252,7 @@ function theItemsAHeroHandsOver(
   p: number,
   whereHeStandsAsTheGiverActs: (x: AHeroAsTheFormsForecastsReadHim) => WhereAHeroStands | null,
 ): void {
-  // a Give Item order can now hand over MULTIPLE items (comma-separated indices, or
+  // a Give Item order can hand over MULTIPLE items (comma-separated indices, or
   // "all"). Splice high→low so earlier removals don't shift the indices still to be moved.
   const recipKey = String(theFieldOrNoWords(theOrderField(orders, 'extra', x.id, p)?.value)).trim();
   const arr = items.get(String(x.id)) ?? [];
@@ -1358,7 +1348,7 @@ function theGarrisonsAfterAPhase(
       const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, o.id, ph);
       if (!loc || !aPickUpTakesTheGarrisonOf(report, loc.id)) return;
       const tgt = theFieldOrNoWords(theOrderField(orders, 'target', o.id, ph)?.value);
-      // the places the turn takes ("all", or each `g:N`), the last first (R-129, P1-11e19)
+      // the places the turn takes ("all", or each `g:N`), the last first (R-129)
       const garr = garrisonOf(loc.id);
       // (its target, `|| ''`: words, or a value String reads as the rule's toString does)
       theGarrisonPlacesAPickUpTakes(String(tgt), garr.length).forEach((i) => garr.splice(i, 1));
@@ -1369,26 +1359,23 @@ function theGarrisonsAfterAPhase(
   });
 }
 
-// ── 2026-09-24 (Toby): TRANSFER CHAINS ──────────────────────────────────────────────────────────
-// projectedLedArmies used to take a `_depth` counter and refuse to recurse past `_depth<2`, added to stop "mutual
-// transfers recursing forever". That worry was unfounded: a transfer always read the giver's companies with a STRICTLY
-// SMALLER phase bound, so no cycle was possible. What the guard actually did was silently truncate legitimate chains —
-// hand a company king → Bryn in Spring and Bryn → Cara in Early Summer and it projected; add Cara → Dain in Late Summer
-// and the company VANISHED from every later form, so Dain could not be ordered to do anything with troops he would
-// really be leading. The replay carries each column from phase to phase, so a chain of any length projects; and since
-// P1-11z1 (R-129) a chain within one phase too, as below.
+// ── TRANSFER CHAINS ─────────────────────────────────────────────────────────────────────────
+// A transfer reads the giver's companies with a STRICTLY SMALLER phase bound, so no cycle is possible and no depth
+// cap is needed: king → Bryn in Spring, Bryn → Cara in Early Summer and Cara → Dain in Late Summer all project, and
+// Dain can be ordered to act with the troops he will be leading. The replay carries each column from phase to phase,
+// so a chain of any length projects; and a chain within one phase too (R-129), as below.
 // The army list each character is LEADING once the phase `prevPh` is over, from what each hero led as it began
 // (`armies`): every order that adds or removes armies — Recruit and Pick Up (add), Leave/Transfer and Disband (remove).
-// This is what the Leave/Transfer and Disband forms show, so an army handed off or disbanded in an earlier phase no
-// longer appears, and one recruited or picked up earlier does. (predictedLocation already accounts for earlier moves /
+// This is what the Leave/Transfer and Disband forms show, so an army handed off or disbanded in an earlier phase does
+// not appear, and one recruited or picked up earlier does. (predictedLocation already accounts for earlier moves /
 // conquests, so the recipient and garrison-eligibility lists reflect where the character will actually be.) Armies
 // TRANSFERRED to a character by ANOTHER of yours earlier this turn — a Leave/Transfer handed over, or a Recruit
-// mustered "to:<this id>" — ARE projected in, through chains of any length (2026-09-24).
-// The heroes act in the turn's order of the phase (R-129, P1-11z1: theHeroesInTheOrderTheTurnHasThemActInAPhase, as
+// mustered "to:<this id>" — ARE projected in, through chains of any length.
+// The heroes act in the turn's order of the phase (R-129: theHeroesInTheOrderTheTurnHasThemActInAPhase, as
 // the items hand over), each on the columns as the heroes before him have left them: a comrade handed companies hands
 // them on in the same phase, and a beast command's room is counted on the column as he acts. A hero the turn's order
 // doesn't name (one who joins this turn, until the phase after, or has fallen) gives no order, as in the turn.
-// Each company moves where the turn's rules send it (R-129, P1-11e19): a recruit, a hand-over and a Pick Up's beasts
+// Each company moves where the turn's rules send it (R-129): a recruit, a hand-over and a Pick Up's beasts
 // past a beast command, a garrison company or band, risen dead; the beasts his Pick Up can't take go into `goBack`.
 // What the phase's orders add to each garrison (`added`, by the province's id: each hero who adds any and what he adds)
 // is worked out in the same walk, from each column as its hero acts (R-446: a comrade leaves what he was handed, and a
@@ -1545,7 +1532,7 @@ function theCompaniesAHeroMovesAsHeActs(
         .filter(Boolean)
         .forEach((val) => {
           val = val.trim();
-          // (by its type or its name, as the turn takes it: R-129, P1-11z1, R-170)
+          // (by its type or its name, as the turn takes it: R-129, R-170)
           const idx = theCompanyANameOfAHandOverOrADisbandTakes(led, val);
           if (idx >= 0) removed.push(...led.splice(idx, 1));
         });

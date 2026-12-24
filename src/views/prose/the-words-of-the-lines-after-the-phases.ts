@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE LINES AFTER THE PHASES (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF THE LINES AFTER THE PHASES ──
 // The views write the words of each fact the lines after the phases record (src/engine/turn/the-facts-the-lines-after-
 // the-phases-record.ts), in the same words the engine wrote before (turn/after-the-phases-stand-offs-the-dead-graves-
 // couriers-mass-healing-cowards-and-location-names.ts): the companies that crumbled joined with semicolons, a parcel's

@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE LINES OF RELATIONS AND CAPTURES (plan P1-12d17: P1-12's Decisions of 2026-10-30, Decision 2) ──
+// ── THE WORDS OF THE LINES OF RELATIONS AND CAPTURES ──
 // The views write the words of the facts the lines of relations and captures record (src/engine/realms/the-facts-
 // relations-and-captures-lines-record.ts), in the same words the engine wrote before (realms/relations-and-
 // captures.ts): the fallbacks for a conqueror or a realm not named, the units that rose joined, and the plurals from

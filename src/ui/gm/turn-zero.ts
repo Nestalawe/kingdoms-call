@@ -91,7 +91,7 @@ function theRowIdOf(setup: { readonly gamePlayerId?: string | undefined }): stri
 // Embeds the core map/character generation from kingdoms-call-gm.html so the GM portal is fully
 // self-contained. Holds the prepared Turn-0 plan (human + bot setups) between the roster preview
 // and confirmation.
-// A declared global (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// A declared global: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis._pendingTurn0 = null;
 
 export async function runTurn0() {
@@ -346,12 +346,12 @@ export async function commitTurn0() {
       .sort((a, b) => a.id - b.id);
 
     // 3. Generate the world.
-    // (the world is made at once; the await of its value is kept, so what follows runs on the same tick as before)
+    // (the world is made at once; its value is still awaited, so what follows runs after the await, not on this tick)
     const gameState: unknown = await Promise.resolve(generateNewGame(setupPlayers, sz, maxTurns, { seaPct }));
     refuseASaveThatIsNotAGameInPlay(gameState); // a world just made holds its provinces, realms and heroes: never throws
-    if (safeStart) gameState.safeStart = true; // 2026-09-29 (Toby): Safe Start — no diplomacy before Turn SAFE_START_TURN
-    gameState.botDiplomacy = botDiplomacy === 'hostile' ? 'hostile' : 'normal'; // 2026-09-26b (Toby item 10): 'hostile' = bots always at war with humans, never allied
-    gameState.botDifficulty = 'hard'; // 2026-09-26 (Toby item 9): every bot game plays at the one strength (Easy / Normal retired); the saved cfg value is ignored
+    if (safeStart) gameState.safeStart = true; // Safe Start (a maintainer's decision of 29 September) — no diplomacy before Turn SAFE_START_TURN
+    gameState.botDiplomacy = botDiplomacy === 'hostile' ? 'hostile' : 'normal'; // a maintainer's decision of 26 September: 'hostile' = bots always at war with humans, never allied
+    gameState.botDifficulty = 'hard'; // every bot game plays at the one strength (a maintainer's decision of 26 September); the saved cfg value is ignored
     // Turn-running mode carries over from the setup config; a deadline clock starts now (Turn 0 =
     // the first "run").
     {

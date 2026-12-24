@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE LINES OF WHAT A SPY LEARNS (plan P1-12d17: P1-12's Decisions of 2026-10-30, Decision 2) ──
+// ── THE WORDS OF THE LINES OF WHAT A SPY LEARNS ──
 // The views write the words of the facts the lines of what a spy learns record (src/engine/espionage/the-facts-what-a-
 // spy-learns-lines-record.ts), in the same words the engine wrote before (espionage/what-a-spy-learns.ts,
 // applySpySuccess): the fallbacks for a realm with no name, the defenders joined, the plurals from the counts, and the

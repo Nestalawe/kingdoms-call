@@ -214,9 +214,9 @@ type TheRealmAsTheRealmCardReadsIt = NonNullable<TheReportTheFormHolds['kingdom'
     readonly hostLeaderG?: number | undefined;
     readonly orcSpoilsG?: number | undefined;
     readonly heroWageDisc?: number | undefined;
-    /** A Pagan realm's Favour of the Old Gods (B-09j, R-372), as its view knows its ritual sites; none for another creed. */
+    /** A Pagan realm's Favour of the Old Gods (R-372), as its view knows its ritual sites; none for another creed. */
     readonly theFavourOfTheOldGods?: number | undefined;
-    /** The last turn whose Early Winter an Embargo on the realm covers, while one holds it (B-09k item 9). */
+    /** The last turn whose Early Winter an Embargo on the realm covers, while one holds it. */
     readonly embargoedUntil?: number | undefined;
   };
 /** The tax ledger's lines the realm card reads by name. */
@@ -257,7 +257,7 @@ export interface TheReportAsTheReportScreenReadsIt extends TheReportTheFormHolds
   readonly kingdom?: TheRealmAsTheRealmCardReadsIt | null | undefined;
   readonly ownedProvinces?: readonly AProvinceAsTheProvinceListReadsIt[] | null | undefined;
   readonly heroSightings?: readonly AHeroSightedAsTheListsReadHim[] | null | undefined;
-  /** The heroes its own hold captive (Ransom, B-09l review), each by his captor's id. */
+  /** The heroes its own hold captive (Ransom), each by his captor's id. */
   readonly captivesItHolds?:
     | readonly {
         readonly id: number;
@@ -484,9 +484,9 @@ async function theReportOpened(gamePlayerId: string) {
     return;
   }
   const gp: TheSeatAsTheReportScreenHoldsIt = theRowAnswered(gpAnswered, 'seat');
-  // Fetch game separately to avoid RLS join issue. Disk-IO (2026-09-25): the report screen reads
+  // Fetch game separately to avoid RLS join issue. The report screen reads
   // only name / turn / status off the game row — never its world. block_eliminated_msgs is the GM's Dispatches
-  // switch (P0-25, R-075).
+  // switch (R-075).
   const { data: gAnswered, error: gErr } = await thePagesDb.thePlayersGames.thisGameForItsReport(gp.game_id);
   if (gErr) {
     theElementWithTheId('report-title', HTMLElement).textContent = 'Error loading game: ' + gErr.message;
@@ -625,7 +625,7 @@ async function theReportOpened(gamePlayerId: string) {
 
   theElementWithTheId('orders-card', HTMLElement).style.display = 'block';
   refreshOrdersVisibility(true); // live turn — orders available; on desktop the desk tab decides display
-  // (so Orders no longer overrides applyDeskViews and stacks over Report)
+  // (so Orders never overrides applyDeskViews and stacks over Report)
 
   // Orders form (current turn only). Built here, before the shared read-only view renders; it lives
   // in its own container (orders-column), so building it first is harmless. Past-turn views hide
@@ -720,7 +720,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
       ${playerAlignment === theFury.alignment ? kcHtml`<br><span style="color:#701010;font-weight:600">[M] Monsters:</span> Cave Trolls, Manticore Pride, Basilisk Brood, Sea Giants, Eldritch Kraken, Elder Dragons, Titan Warbeasts, Dread Hydras, Shark Shoals` : ''}
     </div>`
       : '';
-  // Favour of the Old Gods (B-09j, R-372, R-373): a Pagan realm's Favour and the factor every company of it fights at
+  // Favour of the Old Gods (R-372, R-373): a Pagan realm's Favour and the factor every company of it fights at
   const theFavour = kingdom.theFavourOfTheOldGods;
   const favourLine =
     theFavour == null
@@ -780,7 +780,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         ];
         const eqLine = eq > 0 ? row(`−${String(eq)}g lost to earthquake damage`, '#c00') : '';
         const ensLine = ens > 0 ? row(`−${String(ens)}g enslaved provinces seethe`, '#c00') : '';
-        // B-09k item 9: an Embargo on the realm (R-391)
+        // an Embargo on the realm (R-391)
         const embLine =
           emb > 0
             ? row(
@@ -824,20 +824,20 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
           <span style="color:var(--forest)" title="1 province per phase used to move, +1 per province conquered"><strong>Move:</strong> ${effSpd} province${effSpd !== 1 ? 's' : ''}/turn</span>
           ${!c.isKing ? kcHtml`<span><strong>Pay:</strong> ${aHerosPriceThenHisWage(Number(thisOrElse(c.pay, 1)), c.wageATurn)}</span>` : ''}
           ${(() => {
-            // the vow he swore (B-09b: Swear a Vow), kept until he dies
+            // the vow he swore (Swear a Vow), kept until he dies
             const hisVow = theVowAHeroHolds(c);
             return hisVow === null
               ? ''
               : kcHtml`<span style="color:var(--forest)" title="Sworn with Swear a Vow, and kept until ${c.name} dies"><strong>Vow:</strong> ${THE_NAME_OF_EACH_VOW[hisVow]}</span>`;
           })()}
           ${
-            // held captive (B-09l, Ransom): by whom, since when; he gives no orders and draws no wage
+            // held captive (Ransom): by whom, since when; he gives no orders and draws no wage
             c.captive
               ? kcHtml`<span style="flex-basis:100%;width:100%;color:#701010">⛓ <strong>Held captive</strong> by ${c.captive.realmName} since turn ${c.captive.turn}: he gives no orders and draws no wage.${c.captive.price === undefined || c.captive.lastTurn === undefined ? '' : kcHtml` His ransom is ${c.captive.price}g, payable on your orders until turn ${c.captive.lastTurn}; unpaid, he is released then.`}</span>`
               : ''
           }
           ${
-            // the heroes he holds captive (B-09l review, Ransom): each one's realm, ransom and the last turn to pay it
+            // the heroes he holds captive (Ransom): each one's realm, ransom and the last turn to pay it
             (report.captivesItHolds ?? [])
               .filter((x) => x.captor === c.id)
               .map(
@@ -903,7 +903,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
                 kingRaceMatch || leadRaceMatch
                   ? kcHtml` <span style="color:#1d5a1d;font-size:.66rem">+${kingRaceMatch && leadRaceMatch ? 44 : 20}% kin</span>`
                   : '';
-              // Open ranks (B-09k, R-387, R-388): a Neutral realm's humanoid company, in place of its kin
+              // Open ranks (R-387, R-388): a Neutral realm's humanoid company, in place of its kin
               const openRanksTag = openRanks
                 ? kcHtml` <span style="color:#1d5a1d;font-size:.66rem">+${Math.round((ALIGNMENT_ABILITIES['open-ranks'].theNumbers.theStrengthOfAHumanoidCompany.value - 1) * 100)}% open ranks</span>`
                 : '';
@@ -922,7 +922,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
               druidUnits > 0
                 ? kcHtml` · 🌿 ${druidUnits} unit${druidUnits !== 1 ? 's' : ''} need Druid ${druidShort > 0 ? kcHtml`<span style="color:var(--crimson)">(${druidShort} under-led — losing strength)</span>` : kcHtml`<span style="color:#1d5a1d">(${theNameToSplit(c.name).split(' ')[0]} qualifies)</span>`}`
                 : '';
-            // Favour of the Old Gods (B-09j, R-373): every company of a Pagan realm, as the battles weigh it
+            // Favour of the Old Gods (R-373): every company of a Pagan realm, as the battles weigh it
             const favourNote =
               (kingdom.theFavourOfTheOldGods ?? 0) > 0
                 ? kcHtml` · \u{1F319} ×${theFactorFavourLiftsACompanyBy(kingdom.theFavourOfTheOldGods ?? 0)} with the Old Gods' favour`
@@ -944,8 +944,8 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
             const _paceBits = [kcHtml`🏃 Land <strong>${effSpd2}</strong>`];
             if (_airSpd > 0) _paceBits.push(kcHtml`🦅 Flying <strong>${_airSpd}</strong>`);
             if (_seaSpd > 0) _paceBits.push(kcHtml`⚓ Sea <strong>${_seaSpd}</strong>`);
-            // Item 24 (2026-10-12): a hero leads at most as many Creature and Monster units as his Druid level (an Evil
-            // or Druidic realm's hero 2 more from Druid 1: Beast-masters, B-09f; Beast-friend, B-09i).
+            // A hero leads at most as many Creature and Monster units as his Druid level (an Evil or Druidic realm's
+            // hero 2 more from Druid 1: Beast-masters; Beast-friend).
             const _bLed = arr.filter(countsAgainstBeastCommand).length;
             const _bMost = theMostBeastsALeaderLeads(druLevel, report.kingdom?.alignment);
             const _bNote =
@@ -1276,9 +1276,6 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
     });
   }
 
-  // (Removed) The "Turn Intelligence — by Phase" block duplicated the earlier Intelligence Reports
-  // section, so it no longer renders here.
-
   // Known features
   if (knownFeatures.length > 0) {
     lairsHtml.push(
@@ -1363,7 +1360,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         .map((prov) => {
           const feats = theGroupFiled(featuresByProvince[prov], 'map');
           const cards = feats.map(featureCard);
-          // 2026-09-24 (Toby item 4): province headings bold and in a darker ink than the gold they wore.
+          // Province headings: bold, in a dark ink.
           return kcHtml`<div style="font-family:'Cinzel',serif;font-size:.76rem;color:#3a2a10;font-weight:700;margin:8px 0 2px;letter-spacing:.03em">📍 ${prov} <span style="color:var(--stone);font-weight:normal;font-size:.68rem">(${feats.length} lair${feats.length !== 1 ? 's' : ''})</span></div>${cards}`;
         }),
     );
@@ -1488,7 +1485,7 @@ export function _setSecCollapsed(sec: Element, collapse: boolean) {
     b.setAttribute('aria-expanded', collapse ? 'false' : 'true');
   }
 }
-// 2026-09-23d (Toby item 1): a battle in the Chronicle shows its SHORT account by default; the side
+// A battle in the Chronicle shows its SHORT account by default; the side
 // button swaps it for the full report (and back). The two views sit side by side in one .battle-fold.
 export function toggleBattleFold(btn: Element | null | undefined) {
   const box = btn?.closest('.battle-fold');

@@ -59,18 +59,18 @@ export function setMobileView(view: string) {
 
 // ── DESKTOP TWO-COLUMN LAYOUT ────
 // Left panel switches Map ↔ Report ↔ Dispatches; right panel switches Report ↔ Orders.
-// 2026-09-27 (Toby): the left-hand Report tab is back, between Map and Dispatches, so a player can
+// The left-hand Report tab, between Map and Dispatches, lets a player
 // read the report on the left while the orders form stays open on the right. There is only ONE
 // report column in the document, so it is MOVED into whichever panel is showing it — the left tab
 // wins, and choosing Report on one side pushes the other side to its alternative (Orders on the
 // right, Map on the left). Torn down below the desktop breakpoint so the mobile tab bar keeps
-// working unchanged.
+// working.
 //
 // _msgEnabled is declared HERE, above the layout functions that read it, rather than in the DISPATCHES
 // block at the end of the script: a top-level `let` is hoisted but sits in its temporal dead zone until
 // its declaration executes, and setupDeskLayout / setMobileView can be reached from a hash-restored
 // report before the tail of the script has run. (The ITEMS_BY_TIER hang is the same trap.)
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/player/globals.ts says why).
 globalThis._msgEnabled = false;
 globalThis._deskLeftView = 'map';
 export function setupDeskLayout() {
@@ -114,11 +114,9 @@ export function setupDeskLayout() {
   applyDeskViews();
   fitDeskPanels();
 }
-// 2026-10-08 (Toby item 11): the two panels end at the foot of the WINDOW. They were a fixed
-// calc(100vh - 120px) tall, but they start lower than 120px down the page (masthead + game bar ≈
-// 220px), so their last 100px sat below the fold until the page itself was scrolled — and with them
-// the orders column's sticky Save Draft / Submit bar. Measured from where the panels really start,
-// and re-measured whenever something above them (the game bar, the new-turn banner) changes size.
+// The two panels end at the foot of the WINDOW, with the orders column's sticky Save Draft / Submit bar: their
+// height is measured from where the panels really start (masthead + game bar ≈ 220px down the page), and
+// re-measured whenever something above them (the game bar, the new-turn banner) changes size.
 export let _deskFitObs: ResizeObserver | null = null;
 export function fitDeskPanels() {
   const l = document.getElementById('desk-left'),

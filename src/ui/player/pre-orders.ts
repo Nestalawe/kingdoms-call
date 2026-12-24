@@ -93,8 +93,8 @@ export interface TheReportAsThePreOrderCardsHoldIt extends TheReportAsTheTargetF
     Readonly<Partial<Record<string, AProvincesOrderDataAsTheHireCardReadsIt>>> | null | undefined;
 }
 
-// ── ONCE-PER-TURN ORDERS (2026-09-24, Toby) ── The engine refuses a second use in one turn of any
-// L7/L9 mastery order (GM MASTERY_ORDER_KEYS — exactly the L79_ORDERS set: both are the content's rows, P1-11d10)
+// ── ONCE-PER-TURN ORDERS ── The engine refuses a second use in one turn of any
+// L7/L9 mastery order (GM MASTERY_ORDER_KEYS — exactly the L79_ORDERS set: both are the content's rows)
 // and of each kind of king's order (R-256: Broker and Lend the King's Arm, by their rows). Once a
 // character has one of them in a phase, every LATER phase's action dropdown stops offering it. Each
 // select remembers its full option list (data-all-opts) so an option comes back the moment the earlier
@@ -300,7 +300,7 @@ export function _fillSyntheticOrderCard(fakeId: unknown, savedPhases: unknown, s
   try {
     refreshOncePerTurnOptions(fakeId);
   } catch {
-    // 2026-09-24: the card's dropdowns stay as drawn
+    // the card's dropdowns stay as drawn
   }
   if (!savedEP) return;
   const allTac = theTacticsOf(savedEP).map(String);
@@ -421,15 +421,14 @@ export function syncHiredHeroCard(charId: unknown, ph: number): void {
 // ── RESURRECTION PRE-ORDERS ────
 // A hero raised by Resurrect in phase PH is alive and under your command for phases PH+1..4, and
 // the engine will act on orders for them (actingThisPhase() tests c.alive at the time each phase
-// runs, not at the start of the turn). Until now there was no way to WRITE those orders: the form
-// only ever renders characters with alive!==false, so a raised hero idled away the rest of the
-// turn. This mirrors the hired-hero card exactly, including the synthetic id, which the GM engine
+// runs, not at the start of the turn). The form only renders characters with alive!==false, so this
+// card is how a player WRITES those orders. It mirrors the hired-hero card exactly, including the synthetic id, which the GM engine
 // parses.
 //
 // The id encodes the caster and the cast phase because a corpse can be targeted by more than one
 // player in the same turn. The GM holds these as PENDING orders and only honours them inside a
 // SUCCESSFUL white_resurrect cast by this caster, so losing the race to raise a body cannot hand
-// you control of a hero someone else raised. 2026-09-12: ONE order card per fallen hero. Now every
+// you control of a hero someone else raised. ONE order card per fallen hero: every
 // Resurrect order on a body (any caster, any phase) shares a single card, anchored under the
 // earliest caster; the GM applies it whichever of your casters actually raises the hero. The card
 // is also rebuilt when a saved draft is reopened.
@@ -964,7 +963,7 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
   if (!/^\d+$/.test(String(heroId))) return;
 
   const report: TheReportAsThePreOrderCardsHoldIt = currentReport ?? {};
-  // A newly hired hero acts from the phase AFTER the hire (sd34 Mounted Couriers retired 2026-09-21).
+  // A newly hired hero acts from the phase AFTER the hire.
   const firstActable = ph + 1;
   const theHeroFound: { hero: AHeroForHireAsTheHireCardReadsHim | null } = { hero: null };
   Object.values(report.provinceOrderData ?? {}).forEach((pd) => {
@@ -1009,7 +1008,7 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
     race: heroData.race,
     alignment: heroData.alignment,
     temper: heroData.temper,
-    // 2026-09-24 (Toby item 8): a wandering hero's skills are NOT known at hire — only their fame
+    // A wandering hero's skills are NOT known at hire — only their fame
     // (best skill). The placeholder carries no levels, and _unknownSkills tells every order field
     // to offer the full choice (all base spells, every skill, no percentages), so a player cannot
     // read the hero's training off the dropdowns before they have joined.
@@ -1152,9 +1151,9 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
 
 // read the Blood Offering per-unit Sacrifice/Empower selectors into the hidden extra field
 // ("S:i,j|E:a,b"), show the block only for the Blood Offering rite, and say what the turn gives and raises
-// (theBloodOfferingsHint: a side left empty or the counts unmatched too; R-133, plan P1-11e27).
+// (theBloodOfferingsHint: a side left empty or the counts unmatched too; R-133).
 export function updateBloodOffering(charId: unknown, ph: number): void {
-  onMoveEdited(charId, ph); // a Rite of the Ley (B-09j item 9) changes where his later Moves set out from
+  onMoveEdited(charId, ph); // a Rite of the Ley changes where his later Moves set out from
   const rite = theFieldOrNoWords(theValueOfThePagesField(`po-target-${String(charId)}-${String(ph)}`));
   const block = document.getElementById(`bo-block-${String(charId)}-${String(ph)}`);
   const extra = document.getElementById(`po-extra-${String(charId)}-${String(ph)}`);
@@ -1250,14 +1249,12 @@ export function setHeirTemper(charId: unknown, value: unknown): void {
   c.temper = value;
   void doSaveOrders(); // temper doesn't change order options, so no rebuild needed
 }
-/** The element `el` looked up by the id `id`, read where the old code read it unguarded: none throws the TypeError
- *  that read threw. */
+/** The element `el` looked up by the id `id`: none throws the TypeError an unguarded read throws. */
 function theElementFound<T extends Element>(el: T | null, id: string): T {
   if (!el) throw new TypeError(`the page holds no element with the id "${id}"`);
   return el;
 }
-/** The report's heroes, read where the old code read `.find` on them unguarded: none throws the TypeError that read
- *  threw. */
+/** The report's heroes, read for `.find`: none throws the TypeError an unguarded `.find` throws. */
 function theHeroesOf(report: TheReportAsThePreOrderCardsHoldIt): readonly AHeroAsThePreOrderCardsHoldHim[] {
   const heroes = report.characters;
   if (!heroes) throw new TypeError('the report lists no heroes');

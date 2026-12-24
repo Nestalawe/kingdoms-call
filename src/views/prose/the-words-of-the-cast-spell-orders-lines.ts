@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE CAST SPELL ORDER'S LINES (plan P1-12d9: P1-12's Decisions of 2026-10-26, Decisions 6 and 7) ──
+// ── THE WORDS OF THE CAST SPELL ORDER'S LINES ──
 // The views write the words of each fact the Cast Spell order's lines record (src/engine/orders/the-facts-the-cast-
 // spell-orders-lines-record.ts), in the same words the engine wrote before (orders/cast-spell-order-white-psychic-
 // illusory-elemental-and-necromancy-spells.ts): why a charmed mind turns on its enchanter, the companies a Telekinetic
@@ -30,7 +30,7 @@ function theSkillsName(skill: string): string {
 }
 
 /** What lifts a cast above his trained level, as its roll's line names it: " — 1 trained, +1 from Divine alignment",
- *  the levels his realm's alignment adds named as the report's breakdown names them (B-09d, R-280), the rest the item's
+ *  the levels his realm's alignment adds named as the report's breakdown names them (R-280), the rest the item's
  *  or his items'; none when he casts at his trained level. */
 function whatLiftsACastAboveHisTrainedLevel(fact: {
   readonly spellLevel: number;

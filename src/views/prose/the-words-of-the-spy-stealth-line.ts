@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE SPY STEALTH'S LINE (plan P1-12d17: P1-12's Decisions of 2026-10-30, Decision 2) ──
+// ── THE WORDS OF THE SPY STEALTH'S LINE ──
 // The views write the words of the fact the Spy stealth's line records (src/engine/turn/the-facts-the-spy-stealth-line-
 // records.ts), in the same words the engine wrote before (run-turn.ts, spyStealthAndInvisibilityStampedForTheReports).
 // The report's filters read its "[Intelligence] " opening.

@@ -30,18 +30,18 @@ import {
 //
 // GM MODE. Opened from the GM portal the link carries ?gm=1. Edit controls appear only for the signed-in
 // account's own games' entries (it owns at least one row in `games`), or every entry for the Overlord, who
-// alone renames players (P0-22, rulings D-09, D-11). The database enforces the same, so ?gm=1 by itself
+// alone renames players (rulings D-09, D-11). The database enforces the same, so ?gm=1 by itself
 // grants nothing.
 //
-// TYPES (plan P1-16j). Each entry's four JSON columns are read once, when the page loads them, into the views of
+// TYPES. Each entry's four JSON columns are read once, when the page loads them, into the views of
 // ./a-game-in-the-hall-of-fame-as-the-board-reads-it.ts: their fields are values of any kind, so a sum goes through
-// theSumAsJavaScriptMakesIt and a `||` through thisOrElse, each giving the value the untyped page gave.
+// theSumAsJavaScriptMakesIt and a `||` through thisOrElse, each giving the value JavaScript gives untyped.
 if (typeof KC_CONFIG === 'undefined') throw new Error('kc-config.js did not load: reload the page.');
 export const SUPABASE_URL = KC_CONFIG.supabaseUrl;
 export const SUPABASE_ANON_KEY = KC_CONFIG.supabaseKey;
 const thePagesDatabase = makeThePagesDatabase(SUPABASE_URL, SUPABASE_ANON_KEY);
 export const thePagesDb = thePagesDatabase.db;
-// The oldest database this page works with (P0-34): a migration's version. kcDbGuard checks it before the
+// The oldest database this page works with: a migration's version. kcDbGuard checks it before the
 // first read. Raise it when this page needs a newer database change (docs/traps.md, "A site change that needs
 // a database change").
 export const KC_DB_MIN = '20261012064100';
@@ -55,14 +55,14 @@ interface AnEntryOfAGame extends AnEntryAsTheBoardReadsIt {
   readonly g: AGameAsTheBoardHoldsIt;
 }
 
-// A declared global (plan P1-09b): one binding the page's files and its tests share (ui/leaderboard/globals.ts says why).
+// A declared global: one binding the page's files and its tests share (ui/leaderboard/globals.ts says why).
 globalThis.GAMES = [];
 export let TAB = 'champions',
   GM = false,
   OVERLORD = false,
   ME: { readonly id: string } | null = null,
   PEOPLE: Partial<Record<string, string>> = {};
-// May the signed-in account edit this entry? Its GM, or the Overlord (the database's rule, P0-22).
+// May the signed-in account edit this entry? Its GM, or the Overlord (the database's rule).
 export const canEdit = (g: AGameAsTheBoardHoldsIt): boolean =>
   OVERLORD || (ME?.id !== undefined && g.gm_user_id === ME.id);
 // ── REALM ≠ PLAYER ────────────────────────────────────────────────────────────────────────────
@@ -669,7 +669,7 @@ export function pctBar(n: number, d: number): ShownHtml {
 
 // —— CHAMPIONS ————————————————————————————————————————————————————————————————————————————————
 /** One person's line on the Champions table, as the standings add it up (a score or a rank held as words adds as
- *  words, as before). */
+ *  words). */
 interface AChampionsLine {
   readonly key: unknown;
   readonly uid: unknown;
@@ -820,7 +820,7 @@ export function renderChampions(G: readonly AGameAsTheBoardHoldsIt[]): ShownHtml
 }
 
 // —— ACHIEVEMENTS ——————————————————————————————————————————————————————————————————————————————
-// 2026-10-09 (Toby item 5): a game row holds every realm's best for each record ({key: [entries]};
+// A game row holds every realm's best for each record ({key: [entries]};
 // rows built before lb3 hold one {entry}: the game's best — both are read). When the search box names
 // a realm or a player, each game that has them contributes only THEIR entries, so a player can find
 // every feat of theirs, not only the ones that make the top eight.
@@ -1110,7 +1110,7 @@ export async function setHidden(id: string, hide: boolean): Promise<void> {
   render();
 }
 // ── The Overlord: correct a player's name ─────────────────────────────────────────────────────
-// rename_player (P0-22, ruling D-11) writes `profiles.name`, the one place a person's name lives, and nothing
+// rename_player (ruling D-11) writes `profiles.name`, the one place a person's name lives, and nothing
 // else; the Overlord only. Nothing in game_records is rewritten: the board reads names live, so the change shows
 // on every past game at once.
 export async function renamePlayer(uid: string): Promise<void> {

@@ -1,4 +1,4 @@
-// ── THE WORDS OF DIPLOMACY'S AND VICTORY'S LINES (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF DIPLOMACY'S AND VICTORY'S LINES ──
 // The views write the words of each fact the lines of diplomacy and victory record (src/engine/turn/the-facts-diplomacy-
 // and-victorys-lines-record.ts), in the same words the engine wrote before (turn/diplomacy-resolution-and-victory-the-
 // reckoning-elimination-concession-and-the-announcement.ts): a realm with no name by its seat ("Realm 2"), or "A king",

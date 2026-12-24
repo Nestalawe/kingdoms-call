@@ -21,12 +21,12 @@ export interface AGamesRowAsItsSettingsAreRead {
   readonly game_state?: unknown;
 }
 
-// The oldest database this page works with (P0-34): a migration's version. kcDbGuard checks it before the
+// The oldest database this page works with: a migration's version. kcDbGuard checks it before the
 // first read. Raise it when this page needs a newer database change (docs/traps.md, "A site change that needs
-// a database change"). Now P0-25's: the game screen's switch saves games.block_eliminated_msgs. (Since P0-32e,
-// Master GM mode (P0-32g) has needed the Overlord's rights on every game.)
+// a database change"). It is the migration that adds games.block_eliminated_msgs, which the game screen's switch
+// saves; Master GM mode needs the Overlord's rights on every game, from an earlier migration.
 export const KC_DB_MIN = '20261015062128';
-// This build: the commit the page was built from, 7 characters, from its kc-build meta (tools/building-the-site/build.ts, plan P1-06).
+// This build: the commit the page was built from, 7 characters, from its kc-build meta (tools/building-the-site/build.ts).
 // Telemetry rows, Hall of Fame records and the Stats export carry it; "unknown" on a page built without git.
 export const KC_BUILD_STAMP = thisPagesBuild() ?? 'unknown';
 
@@ -102,9 +102,9 @@ export function normalizeTurnMode(tm: unknown): ATurnMode {
 // parsing game_state, so a row that predates the column still works; backfillGameMeta stamps
 // those once. The column is in the database's migrations (supabase/); if it's ever missing,
 // probeGameMeta() leaves _kcHasMeta=false, no write mentions the column (an unknown column would
-// fail the whole turn save) and the heavy selects are used as before, with a message on the game list.
+// fail the whole turn save) and the heavy selects are used, with a message on the game list.
 export let _kcHasMeta = false;
-// The plain "missing from the database" message every probe below shows. Since P0-17 the database changes
+// The plain "missing from the database" message every probe below shows. The database changes
 // only through migrations, applied by the deploy before the site goes live, so there is no SQL to paste:
 // seeing this means the database is behind this copy of the site.
 export function kcMissingMsg(title: string, what: unknown, effect: string) {
@@ -132,7 +132,7 @@ export async function probeGameMeta() {
   return _kcHasMeta;
 }
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// ARCHIVE A GAME (2026-09-27, Toby item 1)
+// ARCHIVE A GAME (a maintainer's decision of 27 September)
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 // Deleting a game destroys it. Archiving puts it away: the row, its world, its players, its turn
 // logs, its dispatches, its telemetry and its Hall-of-Fame record are ALL kept exactly as they are —
@@ -178,7 +178,7 @@ export function gameArchivedAt(game: AGamesRowAsItsSettingsAreRead | null | unde
 // are usually deleted to tidy the list, and their data is the whole point. The Stats tab has a
 // "forget deleted games" button for when that is NOT wanted.
 export const KC_TEL_V = 1; // bump when the row shape changes (rows carry it in build)
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis._kcHasTel = false;
 globalThis._kcTelLastErr = null;
 export async function probeTelemetry() {
@@ -234,7 +234,7 @@ export function renderTelemetryBanner() {
 // game_id is TEXT and casts the other side (gp.game_id::text) so it does not matter whether the games
 // table's key is uuid or text, and the rows outlive the game row itself. The tables and their policies
 // are in supabase/schemas/, with their tests in supabase/tests/.
-// A declared global (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// A declared global: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis._kcHasMsg = false;
 export async function probeMessaging() {
   try {

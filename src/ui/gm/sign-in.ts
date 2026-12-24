@@ -76,10 +76,10 @@ export async function submitChangePassword() {
   }
 }
 
-// P0-32c: the GM portal is for Game Masters (an accepted offer, P0-32b) and the Overlord. Anyone else, or a
+// The GM portal is for Game Masters (an accepted offer) and the Overlord. Anyone else, or a
 // check that fails, gets the "not a Game Master" page and nothing else: no game list, no watcher, no probes.
-// Master GM mode (P0-32g): true while the Overlord is signed in. The database lets the Overlord do every GM action on
-// any game (P0-32e); this switches the list to every game, hides New Game and keeps the watcher off.
+// Master GM mode: true while the Overlord is signed in. The database lets the Overlord do every GM action on
+// any game; this switches the list to every game, hides New Game and keeps the watcher off.
 export let _kcOverlord = false;
 export async function gmPortalAllowed() {
   const [gm, ov] = await Promise.all([
@@ -103,7 +103,7 @@ export async function gmPortalAllowed() {
   return false;
 }
 
-// ── REPORTED DISPATCHES (P0-24, rulings D-01 and D-13g) ────
+// ── REPORTED DISPATCHES (rulings D-01 and D-13g) ────
 // A player reports a dispatch they received; the game's GM sees it here (gm_reported_messages), with the reporter
 // and their reason, and may delete it. A GM who plays a realm in the game sees none: its reports go to the Overlord.
 // Every player-written string is shown as text (kcHtml).
@@ -177,7 +177,7 @@ export function setAutoTurnStatus(html: KcSafeHtml | string | null | undefined) 
 // A GM tab left open for days keeps running the engine it loaded, however many newer builds have
 // been uploaded since. So the moment an automatic turn is DUE — and BEFORE it is resolved, so the
 // new engine is the one that resolves it — the watcher asks whether a newer GM page is ready
-// (ui/shared/a-newer-version-of-this-page.ts, plan P1-06): version.json, read afresh, names another
+// (ui/shared/a-newer-version-of-this-page.ts): version.json, read afresh, names another
 // fingerprint for this page, first seen at least 10 minutes ago (GitHub's cache can hand out the old
 // page for 10 minutes after a deploy). If so it reloads the tab. After the reload the GM is still
 // signed in (Supabase keeps the session), onSignedIn restarts the watcher, and its first tick runs

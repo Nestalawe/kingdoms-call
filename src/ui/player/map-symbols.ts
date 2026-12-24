@@ -37,7 +37,7 @@ interface ARealmTheDiplomacyShows {
   readonly concededTurn?: number | null | undefined;
   readonly eliminated?: unknown;
   readonly offeredUs?: unknown;
-  /** The last turn an Embargo on it covers, while one holds it (B-09k item 9). */
+  /** The last turn an Embargo on it covers, while one holds it. */
   readonly embargoedUntil?: number | null | undefined;
 }
 /** A reading of a province's graves (graveIntel): the turn it was taken, and the dead it names. */
@@ -262,7 +262,7 @@ export function makeTerrainIcon(svgNS: string, cx: number, cy: number, terrain: 
 // alignment description as a scannable bullet list instead of one dense paragraph. Splits on a
 // period followed by whitespace, so decimals (×1.5), ranges (2–5) and mid-clause em-dashes stay
 // intact (their period isn't followed by a space). Curated wording is preserved verbatim; only the
-// presentation changes. `text` is shown as text, and each **bold** run becomes <strong> (P0-19).
+// presentation changes. `text` is shown as text, and each **bold** run becomes <strong>.
 export function bulletizeDesc(text: unknown) {
   if (!text) return '';
   const bold = (s: string) => s.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? kcHtml`<strong>${x}</strong>` : x));
@@ -286,8 +286,8 @@ export function neutralCharLabel(
 }
 // the map tooltip has a very dark background, so a dark realm colour (e.g. navy) would be hard to
 // read. Lighten only low-luminance colours (mix toward white); bright ones pass through.
-// ── TEXT COLOUR BY BACKGROUND (2026-09-20, Toby) ── One rule: on a DARK background (the map popup)
-// a colour is lightened until it reads; on a LIGHT background (the parchment turn report, order
+// ── TEXT COLOUR BY BACKGROUND (a maintainer's decision of 20 September) ── One rule: on a DARK background
+// (the map popup) a colour is lightened until it reads; on a LIGHT background (the parchment turn report, order
 // forms, standings) it is darkened until it reads. Both keep the hue — a realm stays recognisably
 // its own colour — and move only as far as a contrast ratio needs (WCAG: 4.5 on the parchment,
 // 6 on the near-black popup). Map BORDERS and hex fills use the raw realm colour, untouched.
@@ -332,7 +332,7 @@ export function _shiftForContrast<Colour>(hex: Colour, bgHex: string, target: nu
   return _toHex(rgb.map(() => toward));
 }
 // text on the dark map popup (#1a1208)
-// 2026-09-26b (Toby item 6): the map popup's "Owned by …" line shows the owning realm's name in the
+// The map popup's "Owned by …" line shows the owning realm's name in the
 // realm's own colour (lifted for the dark tooltip) followed by the player's standing with it —
 // Neutral, Allied or Enemy — read from report.diplomacy.known (matched by owner index, else by name).
 export function _ownerLineP(pd: AProvinceThePopupReads | null | undefined) {
@@ -387,7 +387,7 @@ export function reportColour<Colour>(hex: Colour) {
 // text:false → colour emoji, pinned with VS16; `fill` is ignored by the renderer, so these use
 // opacity or nothing to carry meaning (the Wonder's gold/grey, per 107.7).
 // fill:null → the colour is dynamic (a realm's own colour); `legend` gives the swatch a stand-in.
-// the graves cross is no longer a FONT glyph at all. ✝ (U+271D) has no text-style glyph in the
+// the graves cross is not a FONT glyph at all. ✝ (U+271D) has no text-style glyph in the
 // symbol fonts most phones ship, so even with VS15 pinned the emoji font answered and drew its own
 // picture in its own colour — different from the desktop's Segoe/Apple Symbols cross. A marker with
 // `path` is drawn as SVG geometry (box×box units, centred on 0,0) by BOTH renderers, so it is
@@ -573,9 +573,8 @@ export function mapRaceBadgeHtml(race: unknown) {
 // difficulty (Weak→green, Moderate→gold, Powerful→orange, Legendary→crimson).
 export function _lairStar(f: AProvincesFeature) {
   // use the SAME difficulty palette as the Known Lairs card and the Chronicle
-  // (POWER_COLORS) — the old star used a different orange/red set — and tint the lair name too.
-  // province feature data carries `monsterPower` (not `power`) — every popup lair was falling
-  // through to the default brown. Difficulty now colours the map popup as everywhere else.
+  // (POWER_COLORS), and tint the lair name too. Province feature data carries `monsterPower` (not
+  // `power`), so difficulty colours the map popup as everywhere else.
   const _pw = (f.monsterPower ?? '') || f.power;
   const col = _tintForDarkTooltip(theGuardiansColours[String(_pw)] ?? '#7a5510'); // lightened for the dark popup
   const _tag = _pw ? kcHtml` <span style="font-size:.68rem;opacity:.8">(${_pw})</span>` : '';
@@ -624,7 +623,7 @@ export function _rebuildGraveIntelIndex(report: TheReportAsTheMapsPopupsReadIt |
 // A province whose standing garrison the player can see — their own (owned tier) or one they have a
 // character standing in right now (live tier; the GM ships garrisonArmies on that tier) — reports
 // how many units are garrisoned and what they are, tinted in the owner's colour. On border or remembered ground the
-// report carries a garrison only where an ally whose sight the realm shares sees it (B-09c2, R-276): the note says so.
+// report carries a garrison only where an ally whose sight the realm shares sees it (R-276): the note says so.
 // The report never carries a garrison the player cannot see.
 export function _garrisonNote(pd: AProvinceThePopupReads | null | undefined) {
   const itsAllySeesIt = pd?.tier === 'border' || pd?.tier === 'remembered';
@@ -670,7 +669,7 @@ export function _lairName(f: AProvincesFeature | null | undefined) {
 // GRAND DESIGN: a Wonder of the age is no secret — anyone who can see the province sees the Wonder
 // standing in it, and who raised it. Its powers, though, serve only the realm that built it, and
 // only while that realm holds the ground: a Wonder in enemy hands is dormant stonework.
-// EVIL TERROR (2026-10-12, Toby item 23): an Evil realm's report carries each province's Terror ({pct, stacks,
+// EVIL TERROR: an Evil realm's report carries each province's Terror ({pct, stacks,
 // byYou} on the map's records and its own provinces); the popup and the Your Provinces entry print it. `light`: the
 // report's pale page rather than the dark popup. No reading (any other crown, or no Terror there) → nothing.
 export function terrorNoteP(pd: AProvinceThePopupReads | null | undefined, light?: unknown) {
@@ -684,11 +683,10 @@ export function _grandDesignNote(pd: AProvinceThePopupReads | null | undefined) 
   if (!gd) return '';
   return kcHtml`<br><span style="color:#d8a63a;font-weight:600">\u{1F3DB} ${gd.name}</span><span style="opacity:.85"> \u2014 a Grand Design raised by <strong>${(gd.ownerName ?? '') || 'a fallen realm'}</strong>${gd.active ? '.' : ', dormant while another crown holds this ground.'}</span>`;
 }
-// \u2500\u2500 GRAND DESIGN in YOUR PROVINCES (2026-09-27, Toby item 2) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-// The map popup has named the Wonder standing in a province for a while, but the Your Provinces list
-// said nothing \u2014 a realm could raise its one Grand Design and never see it again on the report. The
-// province entry now carries it, with what it actually does. The effect text is read from the shared
-// KC_GRAND_DESIGNS table by name (the report payload carries the Wonder's name, its builder and
+// \u2500\u2500 GRAND DESIGN in YOUR PROVINCES \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// The map popup names the Wonder standing in a province, and so does the Your Provinces entry, with what it
+// actually does, so a realm that raises its one Grand Design sees it on the report. The effect text is read from
+// the shared KC_GRAND_DESIGNS table by name (the report payload carries the Wonder's name, its builder and
 // whether it is active, not its alignment), so the wording can never drift from the engine's.
 // (Built lazily, never as a top-level IIFE: a throw at script top level stops the whole portal
 // booting — the standing ITEMS_BY_TIER lesson.)
@@ -731,7 +729,7 @@ export function leadsArmiesP(
 ) {
   return x?.leadsArmies != null ? Boolean(x.leadsArmies) : (x?.armies ?? 0) > 0;
 }
-// 2026-10-15 (Toby, D2/D9): what a Spy on the hero read besides their skills — the magic items they
+// What a Spy on the hero read besides their skills — the magic items they
 // carried and the army units they led, as of that spy. Empty for a hero never spied on.
 export function spiedExtraP(
   s:
@@ -813,7 +811,7 @@ export function popupKnownChars(
   ); // chieftains in their marker brown
   // dead heroes whose bodies lie here — labelled '(dead)', mirroring the '(wandering)' tag.
   // 2026-09-17: the map's own ☠ in the map's own crimson, not a purple \u{1F480}.
-  // 2026-09-27 (Toby item 10): name the realm the body served when it fell (or say it served none),
+  // Name the realm the body served when it fell (or say it served none),
   // so a player reading the map can tell at a glance whose dead they are looking at — Resurrect
   // may raise any fallen hero but a king (R-485).
   if (dead.length) {
@@ -848,22 +846,20 @@ export function heroFameTextP(
 // read as a black border at map scale. Fill + glyph only, so `stroke` is deliberately absent from
 // every entry (the draw code sets stroke:'none').
 // ── MAP GLYPHS THAT MOBILE CAN ACTUALLY DRAW ────
-// The map's overlay symbols split into two families, and only one of them was safe on a phone.
+// The map's overlay symbols split into two families, and each needs its own care on a phone.
 //
 // TEXT-PRESENTATION symbols — ♛ ⚑ ☠ ⚔ — are coloured by the SVG `fill` (realm colour, player
-// colour, battle state). Desktop has Segoe UI Symbol / Apple Symbols, which carry them, so they
-// drew correctly. The SVG asked for 'Cinzel,serif' — a Latin-only display face — so on a phone the
-// request fell through to the platform serif, which carries none of them: either a tofu box, or
-// the EMOJI font stepped in and drew a full-colour picture that ignores `fill` entirely. That is
-// the "boxes or the wrong symbol" Toby saw. Fixed by naming a symbol-capable stack that exists on
-// Android and iOS, and appending U+FE0E (variation selector-15) to pin TEXT presentation so the
-// emoji font can never hijack the glyph again.
+// colour, battle state). Desktop has Segoe UI Symbol / Apple Symbols, which carry them. A Latin-only display
+// face such as 'Cinzel,serif' sends a phone to the platform serif, which carries none of them: either a tofu box,
+// or the EMOJI font steps in and draws a full-colour picture that ignores `fill` entirely. So the SVG names a
+// symbol-capable stack that exists on Android and iOS, and appends U+FE0E (variation selector-15) to pin TEXT
+// presentation so the emoji font can never hijack the glyph.
 //
 // EMOJI symbols — 🛡 🏛 ✨ 🌙 — are the reverse case: forcing text presentation on these is what
 // risks tofu, because the mono forms are rare. They get U+FE0F (VS16) instead, so every platform
 // draws the colour emoji. Their `fill` is then ignored by the renderer, which costs nothing for
 // the garrison shield (navy was decoration) — but the Wonder's gold/grey DID carry meaning, so
-// active vs dormant is now shown by OPACITY, which emoji honour on every platform.
+// active vs dormant is shown by OPACITY, which emoji honour on every platform.
 export const MAP_SYMBOL_FONT =
   "'Noto Sans Symbols 2','Noto Sans Symbols','Segoe UI Symbol','Apple Symbols','Symbola','DejaVu Sans',sans-serif";
 // set the glyph WITHOUT wiping child elements \u2014 callers append a <title> tooltip before
@@ -896,7 +892,7 @@ const theRaceBadgesByKey: Readonly<
   Partial<Record<string, { readonly glyph: string; readonly fill: string; readonly text: string }>>
 > = MAP_RACE_BADGE;
 export const CHIEFTAIN_MARKER_COLOR = '#8f6a38'; // darkened from #b08a5a — luminance 111 stays just above the tooltip's 110 lightening threshold so the popup shows the same brown
-// ── LOCATE A PROVINCE ON THE MAP (2026-09-20, Toby) ── A province name in the report can be
+// ── LOCATE A PROVINCE ON THE MAP ── A province name in the report can be
 // hovered to light up its hex on the map (desktop: the map sits beside the report), and clicked or
 // tapped to bring the map into view and light it up for a few seconds (phones: switches to the Map
 // tab). Every drawn hex group carries data-prov=<id>; the highlight is a pulsing outline laid over
@@ -910,7 +906,7 @@ export function realmOptStyleP(playerIdx: unknown, report?: TheReportAsThePagesL
   const k = realmOfP(playerIdx, report);
   return k?.color ? kcHtml` style="color:${reportColour(k.color)};font-weight:600"` : '';
 }
-// ── WHOSE HERO WAS THIS? (2026-09-27, Toby item 10) ────
+// ── WHOSE HERO WAS THIS? ────
 // Resurrect will raise only your OWN fallen and true wanderers — a body that ever served another
 // crown is refused — so every place a dead hero is shown must say which realm held them when they
 // fell. `player` is null for a hero who never served anyone. `opts.dark` tints for the map tooltip's
@@ -983,7 +979,7 @@ export function _renderDiplomacyInto(
       !(warOnly && withControls) ||
       (warMayBeDeclaredOnARealmThatIsOutOrIn(k) && k.relation !== THE_STATES_TWO_REALMS_STAND_IN.atWar),
   );
-  // 2026-09-29 (Toby): SAFE START — no Treat or declaration of war until the orders for Turn N
+  // SAFE START (a maintainer's decision of 29 September) — no Treat or declaration of war until the orders for Turn N
   // (safeStartUntil, 6). The engine discards any sent earlier; here the controls are withdrawn.
   const _ssUntil = Number(report?.diplomacy?.safeStartUntil) || 0;
   const _ssLive = Number(report ? (report._liveTurn ?? 0) || report.turn : report) || 1;
@@ -1036,10 +1032,10 @@ export function _renderDiplomacyInto(
           Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
         const pending = theDiplomaticChoices()[String(k.index)];
         let controls: KcSafeHtml | string;
-        // 2026-09-27 (Toby item 7): a realm that has CONCEDED (or been extinguished) has left the game.
+        // A realm that has CONCEDED (or been extinguished) has left the game.
         // There is nobody left to treat with, so the entry says so and no Treat is offered — and a
         // declaration already pending against them that the turn would drop is dropped here.
-        // The fix (a maintainer, 19 December): war may still be declared on a realm that has conceded, to take
+        // A maintainer's decision of 19 December: war may still be declared on a realm that has conceded, to take
         // its land, and on no realm that is extinguished: the rule the turn asks, asked here.
         if (k.conceded || k.eliminated) {
           const warMayBeDeclared =

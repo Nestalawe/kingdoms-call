@@ -170,7 +170,7 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   /** The realm holds it. */
   readonly isOwned?: unknown;
   readonly canRecruit?: unknown;
-  /** Blighted for good (B-09h, R-338): it raises no living company; none where it isn't. */
+  /** Blighted for good (R-338): it raises no living company; none where it isn't. */
   readonly blighted?: unknown;
   readonly armyTypes?:
     | readonly ({
@@ -220,9 +220,9 @@ export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDraws
         readonly crusades?: readonly { readonly against: number; readonly since: number }[] | null | undefined;
         readonly theTurnsAWildHuntServesBeyondThisOne?: number | null | undefined;
         readonly itsGrandCathedralStands?: unknown;
-        /** A Pagan realm's: whether a woken ritual site its report knows is sacred to it (B-09j, R-377). */
+        /** A Pagan realm's: whether a woken ritual site its report knows is sacred to it (R-377). */
         readonly theRitesAreOpen?: boolean | undefined;
-        /** A Pagan realm's: the provinces whose ritual sites the Rite of the Ley reaches (B-09j, R-380). */
+        /** A Pagan realm's: the provinces whose ritual sites the Rite of the Ley reaches (R-380). */
         readonly theRitualSitesTheLeyReaches?:
           readonly { readonly id: number; readonly name?: string | undefined }[] | null | undefined;
       })
@@ -268,7 +268,7 @@ function itOrElse(a: unknown, b: unknown): unknown {
   return b;
 }
 /** A value the code splits, trims or tests the start of: words, handed back as they are; any other value throws the
- *  TypeError the old `.split` on it threw. */
+ *  TypeError `.split` throws on it. */
 function theWordsToSplit(value: unknown): string {
   if (typeof value === 'string') return value;
   throw new TypeError(`${typeof value} has no split: not words`);
@@ -300,15 +300,15 @@ function theValueOfTheField(id: string): unknown {
 }
 
 // projected exploration gain for ONE Explore order: the engine's own rule (theShareOfAProvinceAnExploreOrderMaps, through
-// src/shared/ since plan P1-11d14), fed what the report gives: the hero's Explorer (skillEff), his Trailblazer title and
+// src/shared/), fed what the report gives: the hero's Explorer (skillEff), his Trailblazer title and
 // his realm's explore discoveries' factor on the ground. R-125: the Loremaster adds nothing, as in the turn.
 export function exploreGainFor(c: AHeroAsTheTargetFieldsReadHim, terr: string | null): number {
   const report = currentReport ?? {};
   const disc = report.discoveries ?? [];
   const explorerSkill = effSkillP(c, 'explorer');
-  // 2026-09-21: the GM ships the realm's per-terrain explore multiplier (every `explore` discovery,
-  // terrain-scoped ones included), for every ground. A report built before it holds none, and falls back to the old
-  // desc parse: kept while a game's latest report may be one of those (a game not played since cannot be ruled out here).
+  // The GM ships the realm's per-terrain explore multiplier (every `explore` discovery, terrain-scoped ones
+  // included), for every ground. A report built before it holds none, and falls back to reading the discoveries'
+  // words: kept while a game's latest report may be one of those (a game not played since cannot be ruled out here).
   let discMult = 1;
   const theMultOnTheGround = report.exploreDiscMult?.[String(terr)];
   if (theMultOnTheGround != null) discMult = theMultOnTheGround;
@@ -350,7 +350,7 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
   return sum;
 }
 // Exploration a character gains simply by MARCHING INTO a province: the turn grants it on every move in, before any
-// Explore order resolves. Since P1-11e13 (R-128) the forecast asks the turn's own rules (src/shared/): 10%, 5% a level
+// Explore order resolves. The forecast (R-128) asks the turn's own rules (src/shared/): 10%, 5% a level
 // of his Explorer as it counts (to 5), the share the items he wears as he marches add (every Traveller's Cloak by its
 // effect: his items as the phase begins, after an Equip Items order earlier in the turn, R-446), and at March 6 or more
 // 2% a company he leads (those he leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
@@ -431,8 +431,8 @@ export function exploreProjectionNote(c: AHeroAsTheTargetFieldsReadHim, ph: numb
   const wm = loc ? (report.worldMeta?.provinces ?? []).find((x) => x.id === loc.id) : null;
   const terr = loc ? theGroundTheExploreNoteReads(loc.id) : null;
   if (!loc) return kcHtml`🧭 Explores the province ${c.name} stands in.`;
-  // 2026-09-24 (Toby): was _unknownSkills only, so a CHARMED hero fell through to the real note below
-  // and its figure — computed from Explorer 0 — told the charmer exactly what the hero has not got.
+  // skillsUnseenP covers a CHARMED hero too, not only an unjoined one: the real note below, computed from
+  // Explorer 0, would tell the charmer exactly what the hero has not got.
   if (skillsUnseenP(c))
     return kcHtml`🧭 Explores ${loc.name}. The gain depends on an Explorer level ${c._unknownSkills ? `not known until ${String(c.name)} has joined` : `hidden from you`}.`;
   if (!terr)
@@ -525,10 +525,10 @@ export function getAlreadyRecruitedThisTurn(
 // predicted to be in that phase (mirrors the engine's co-trainer rule: same realm, same province,
 // same phase). Reads the live order form, so it reflects what the player has entered so far. If
 // several companions drill different skills, the most common one wins (first seen on a tie).
-// 2026-09-11 (items 7 & 12): ONE way to read what any character is ordered to do in any phase. The
+// ONE way to read what any character is ordered to do in any phase. The
 // live form (DOM) wins; before the form exists — the very first paint — the saved draft is
 // consulted, so "default to what a companion is doing" works on load as well as after a change.
-// A declared global (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// A declared global: one binding the page's files and its tests share (ui/player/globals.ts says why).
 globalThis._draftOrdersSnapshot = {};
 export function draftOrderAt(charId: unknown, ph: number): { action: unknown; target: unknown } {
   const actEl = document.getElementById(`po-action-${String(charId)}-${String(ph)}`);
@@ -628,14 +628,10 @@ export function defaultResearchField(c: AHeroAsTheTargetFieldsReadHim, ph: numbe
   }
   return '';
 }
-// both Practice Skill defaults now go through `draftOrderAt`, the same way the Search Lair and
-// Research defaults have since 2026-09-11. The companion lookup therefore always came back empty on
-// first paint and the default never fired; it appeared to work only while the player was clicking
-// dropdowns, and vanished the moment they reloaded or reopened the report. `draftOrderAt` reads the
-// live form when there is one and falls back to `_draftOrdersSnapshot` (this turn's saved draft)
-// when there is not, so the group-drill default now survives a first paint. This reverses the
-// earlier "no other orders get this system" call — Practice Skill was the one order that visibly
-// needed it.
+// Both Practice Skill defaults go through `draftOrderAt`, as the Search Lair and Research defaults
+// do. `draftOrderAt` reads the live form when there is one and falls back to `_draftOrdersSnapshot`
+// (this turn's saved draft) when there is not, so the group-drill default survives a first paint,
+// a reload and a reopened report.
 export function practiceCompanionSkill(c: AHeroAsTheTargetFieldsReadHim, ph: number): string {
   const report = currentReport ?? {};
   const here = predictedLocation(c.id, ph);
@@ -669,7 +665,7 @@ export function practiceOwnEarlierSkill(c: Pick<AHeroAsTheTargetFieldsReadHim, '
   }
   return '';
 }
-// ── THE BLOOD OFFERING'S HINT (R-133, plan P1-11e27) ────
+// ── THE BLOOD OFFERING'S HINT (R-133) ────
 // The words under a Blood Offering's rows, and their colour: what the turn gives and raises from the companies `army`
 // the hero leads that phase, marked to sacrifice (`sac`) and to empower (`ben`) by their places in the column. The
 // companies are the turn's own answer (src/shared/): with a side left empty it ignores the marks, gives the first
@@ -733,7 +729,7 @@ export function theMoveFieldsDirectionsFromWhereAHeroStandsInAPhase(
   let blockedNorth = false,
     blockedSouth = false;
   // With nothing saved for this phase, open on the direction this character last moved in earlier
-  // this turn instead of always North West (2026-09-26, Toby item 2).
+  // this turn instead of always North West.
   const _defaultDir = action === 'Move' && !target ? lastMoveDirOf(c.id, ph) : null;
   const dirOpts = Object.entries(DIRECTIONS)
     .map(([v, l]) => {
@@ -781,7 +777,7 @@ export function theSpellsTheCastSpellFieldOffersAHeroInAPhase(
   // Also include schools being practised in an earlier phase this turn. The practice may or may
   // not succeed, but the player should be able to pre-order a cast in case it does. If the
   // skill is still 0 when the phase resolves, the cast will simply fail with a clear message.
-  // 2026-10-13 (item 2, Toby): each earlier Practice order on a school is assumed to succeed, so
+  // Each earlier Practice order on a school is assumed to succeed, so
   // the casting limit quoted (and enforced in the dropdown) is the one the hero may have reached
   // by this phase. The engine counts the limit from the level at the moment of casting, so a
   // practice that lands does raise it.
@@ -817,15 +813,11 @@ export function theSpellsTheCastSpellFieldOffersAHeroInAPhase(
     if (prevSchool) schoolCastCount[prevSchool] = (schoolCastCount[prevSchool] ?? 0) + 1;
   }
 
-  // ── 2026-09-21: THE DROPDOWN AND THE TARGET FIELD ARE DECIDED FROM ONE LIST ──
-  // They used to be worked out separately: the <option> markup here, and `selSpell` (which
-  // picks the secondary target field — province vs character) from a second pass over the same
-  // tables. When nothing was saved yet, `selSpell` took the FIRST spell in that list while the
-  // BROWSER, per the HTML spec, selects the first NON-DISABLED option. Those are different
-  // spells the moment an earlier phase has spent a school's casting limit, so a hero who had
-  // already cast his one Psychic spell this turn opened the form showing "Earthquake" over a
-  // "— Target character —" box built for Charm. The same drift hit any saved spell whose option
-  // is no longer offered (a level lost, a mastery spell gated). Now the rows are built ONCE as
+  // ── THE DROPDOWN AND THE TARGET FIELD ARE DECIDED FROM ONE LIST ──
+  // The <option> markup and the secondary target field (province vs character) must name the same
+  // spell. The BROWSER, per the HTML spec, selects the first NON-DISABLED option, and an earlier
+  // phase may have spent a school's casting limit, or a saved spell may not be offered (a level
+  // lost, a mastery spell gated). So the rows are built ONCE as
   // data, the selection is resolved against them (saved spell if it is still offered and
   // castable, else the first castable one), and that single answer both marks `selected` and
   // builds the target field — so the two cannot disagree.
@@ -1032,7 +1024,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // editing THIS move changes where the character stands for every later phase, so onMoveEdited
       // re-renders the character's later Move orders (their direction labels update relative to the
       // new path) and flags each with an "update me" note to re-check.
-      // ── MOVE ANALYSIS (2026-09-26, Toby item 1) ── the notice under the dropdown says whether this
+      // ── MOVE ANALYSIS ── the notice under the dropdown says whether this
       // is a land march, a voyage or a flight, and warns when the column is being sent to sea with
       // too little lift. Built here for whichever option opens selected, and recomputed by
       // refreshMoveModeNote whenever the player changes it.
@@ -1054,7 +1046,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div id="po-move-note-${c.id}-${ph}" style="display:none;font-size:.72rem;color:#8a4a00;background:#fff3e0;border:1px solid #e0b070;border-radius:2px;padding:3px 6px;margin-top:3px"></div>`;
     }
 
-    // ── EVIL: NIGHT ATTACK (B-09f, R-314) ── the king's host marches by night into a neighbouring province, as a Move
+    // ── EVIL: NIGHT ATTACK (R-314) ── the king's host marches by night into a neighbouring province, as a Move
     case 'Night Attack': {
       const theOrder = ALIGNMENT_ABILITIES['night-attack'];
       if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
@@ -1065,7 +1057,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
     }
 
-    // ── UNDEAD: BLIGHT THE LAND (B-09h, R-338) ── the turn's checks on the report's facts where the hero will stand, and
+    // ── UNDEAD: BLIGHT THE LAND (R-338) ── the turn's checks on the report's facts where the hero will stand, and
     // the treasury as the turn begins (the form can't know what the phases before change: a forecast limit, R-134)
     case 'Blight the Land': {
       const theOrder = ALIGNMENT_ABILITIES['blight-the-land'];
@@ -1102,7 +1094,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; a province of a people you hold, never a capital.</div>`;
     }
 
-    // ── DRUIDIC: HIDDEN PATHS (B-09i; R-361, R-362) ── the king's host is hidden in forest and jungle from the sight of
+    // ── DRUIDIC: HIDDEN PATHS (R-361, R-362) ── the king's host is hidden in forest and jungle from the sight of
     // a realm's border and from the watch-fires, until the next turn's orders; free, once a turn
     case 'Hidden Paths': {
       const theOrder = ALIGNMENT_ABILITIES['hidden-paths'];
@@ -1114,7 +1106,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌿 Until the next turn's orders, whenever your king's host stands in forest or jungle, no realm sees it from its border or by its watch-fires. A realm still sees it in a province it holds, beside its own hero, or by a spell. Free; once a turn.</div>`;
     }
 
-    // ── PAGAN: CALL THE MIST (B-09j; R-382, R-383) ── every host and garrison at and beside the ritual sites sacred to the realm is
+    // ── PAGAN: CALL THE MIST (R-382, R-383) ── every host and garrison at and beside the ritual sites sacred to the realm is
     // hidden from realms not its allies, and their Defend doesn't ride out there, to the turn's end; free, once a turn
     case 'Call the Mist': {
       const theOrder = ALIGNMENT_ABILITIES['call-the-mist'];
@@ -1126,7 +1118,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">\u{1F32B} From this order to the turn's end, a mist lies over each woken ritual site sacred to your realm's gods, whoever holds it, and the provinces beside it. Every hero, host and garrison there is hidden from realms that are not your allies, even from a hero or a Spy of theirs there and from the sight their allies share, though Clairvoyance still sees through and each still sees its own land; and their Defend does not ride out there. Free; once a turn.</div>`;
     }
 
-    // ── NEUTRAL: TRADE PACT (B-09l; R-398) ── no target: the province he will stand in; the forecast is the turn's checks
+    // ── NEUTRAL: TRADE PACT (R-398) ── no target: the province he will stand in; the forecast is the turn's checks
     // on the report's facts there, and the treasury as the turn begins (the form can't know what the phases before
     // change: a forecast limit, R-134)
     case 'Trade Pact': {
@@ -1171,7 +1163,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">⚖ ${c.name} buys the province he stands in, if its people are Human, Elven, Dwarven or Orcish, for ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfUnclaimedLand.value)}g for each point of its tax, or ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfHeldLand.value)}g if another realm holds it (that realm gets ${aShareInWords(theOrder.theNumbers.theShareTheHolderGets.value)}, and none of its companies may stand there; never a realm's home province; an ally's too, and no war starts). No battle: a chieftain wanders there, and his companies become mercenary bands there. Any hero of yours, the king too.</div>`;
     }
 
-    // ── DRUIDIC: GROW THE WILD (B-09i; R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
+    // ── DRUIDIC: GROW THE WILD (R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
     // the turn's checks on the report's facts where the hero will stand, and the treasury as the turn begins (the form
     // can't know what the phases before change: a forecast limit, R-134)
     case 'Grow the Wild': {
@@ -1214,7 +1206,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌿 The plains or desert province ${c.name} stands in, which you hold, becomes forest or jungle, as you choose, for good, for ${String(thePrice)}g. Any hero of yours with Druid ${String(theOrder.theNumbers.theLeastDruid.value)} or more, the king too. Only the ground changes.</div>`;
     }
 
-    // ── UNDEAD: BIND THE BONES (B-09g, R-327) ── the skeletal companies with the king rise a tier each, strongest first
+    // ── UNDEAD: BIND THE BONES (R-327) ── the skeletal companies with the king rise a tier each, strongest first
     // while the gold lasts; the forecast reads the companies the report shows where he stands, as the turn begins (the
     // form can't know what the phases before change: a forecast limit, R-134)
     case 'Bind the Bones': {
@@ -1245,7 +1237,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Each skeletal company with your king (his host, your garrison there, your other heroes' hosts there) rises one quality tier, up to ${theOrder.theNumbers.theHighestTier.value}, for ${String(thePrice)}g a company; the strongest first while the gold lasts. Refused, and not spent, when none can rise. Once a turn.</div>`;
     }
 
-    // ── EXPLORE ── show how much of the province this order will map Item 10: the projection now
+    // ── EXPLORE ── show how much of the province this order will map: the projection
     // also counts every EARLIER Explore order in the same
     // province — this hero's own earlier phases and other heroes' orders — so the "→ after" figure is
     // the province's exploration once this order resolves. Recomputed live by
@@ -1258,7 +1250,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
 
     // ── SPY / REST ──
     case 'Spy': {
-      // spy on the PROVINCE (as before, target '') or on a non-own CHARACTER you can see standing
+      // spy on the PROVINCE (target '') or on a non-own CHARACTER you can see standing
       // in the same province (target 'char:<id>').
       const here = predictedLocation(c.id, ph);
       const hereId = here ? here.id : c.locationId;
@@ -1290,9 +1282,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         !onTheCoast && whereHeSpies?.terrain !== 'sea' && (!whereHeSpies || theGroundsBesideIt.some((t) => t == null));
       const { pct: charPct, theDiscoveriesAdd } = theChanceIfItsCoastIs(onTheCoast);
       const atLeast = theCoastIsUnknown && theChanceIfItsCoastIs(true).pct > charPct;
-      // 2026-09-24 (Toby): item 8 covered the Spy NOTE but not these option labels, which quote
-      // 25% +10% per Spy level — so a hired hero's card read "~25%" and gave away that he has no Spy
-      // training. Drop the figure until he has joined; the note below carries the formula.
+      // These option labels quote 25% +10% per Spy level, so a hired hero's card would read "~25%" and
+      // give away that he has no Spy training. Drop the figure until he has joined; the note below carries
+      // the formula.
       const _spHide = skillsUnseenP(c);
       // R-167: a Master Spy or the Crystal Orb makes a Spy on a hero certain, as on a province (the report's own figure)
       const _spSure = whatMakesHisSpyCertain(c);
@@ -1321,9 +1313,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           <div style="font-size:.72rem;color:var(--forest)">🗡 Lies in wait around ${curProv_ ? curProv_.name : 'the province they stand in'} and its neighbours.</div>
           <div style="font-size:.7rem;color:var(--stone);margin-top:3px">With no column at their back they cannot bar a road, but they will try to <em>ambush</em> any enemy character who marches into their province or one adjacent — springing a personal battle. Their <strong>Spy</strong> skill decides the odds of catching them (harder against a commander leading an army). A crowned king cannot be ambushed this way unless the ambusher is also a king. Done once an ambush is sprung (a Defend order in a later season sets a new watch); cancelled by a later Move or Encounter order.</div>`;
       }
-      // Defend no longer takes a target — it always guards the province the character stands in.
+      // Defend takes no target — it always guards the province the character stands in.
       // The engine reads no target for Defend; a hidden field keeps the order shape consistent.
-      // Shield of the Realm (B-09b, R-264): the reach of a host whose realm's creed lengthens the ride-out, from its row
+      // Shield of the Realm (R-264): the reach of a host whose realm's creed lengthens the ride-out, from its row
       const theCreed = theAlignmentARealmReadsAs(report.kingdom?.alignment);
       const theReach = theProvincesAHostOnDefendRidesOutAcrossByItsCreed(theCreed);
       // R-277: a Good realm's host answers its ally's land as its own
@@ -1348,7 +1340,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // exactly these). only a king may run down an enemy king, so a common hero never sees enemy
       // kings here
       // (the engine enforces the same rule server-side). Own-side characters are never in this list.
-      // Items 1 & 12: the list is now exactly what the map shows. A hero you can SEE but cannot
+      // The list is exactly what the map shows. A hero you can SEE but cannot
       // hunt is still listed — greyed out with the reason — so the dropdown never silently
       // disagrees with the map.
       const allSeen = (report.encounterTargets ?? []).filter((x) => x.id !== c.id);
@@ -1385,7 +1377,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const loc = predictedLocation(c.id, ph);
       // only characters standing where the thief will BE this phase are offered. The engine (`case
       // 'steal'`) requires `victim.location===c.location` and never chases — a target in another
-      // province was accepted by the form, then wasted the phase with "finds no suitable target".
+      // province would waste the phase with "finds no suitable target".
       const _allVisEnemy = (report.visibleChars ?? []).filter((x) => x.player !== null && x.player !== c.player);
       const visibleEnemyChars = loc ? _allVisEnemy.filter((x) => x.locationId === loc.id) : [];
       const _elsewhere = _allVisEnemy.length - visibleEnemyChars.length;
@@ -1394,9 +1386,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (visibleEnemyChars.length === 0 && garrN === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Nothing to steal from in ${loc ? loc.name : 'this province'}${_elsewhere > 0 ? ` (${String(_elsewhere)} rival${_elsewhere !== 1 ? 's' : ''} in sight elsewhere — a thief must stand in the same province; move there first)` : ' — you need a rival character or an enemy garrison'}" disabled>`;
       const base = 50 + 10 * Math.min(thiefLvl, 5);
-      // 2026-09-24 (Toby): the per-target "~N% chance" is 50% +10% per Thief level, so a hired
-      // hero's placeholder card (skills:{} → thiefLvl 0) quoted a flat ~50% and told the player the
-      // hero has no Thief training. Print the formula instead until they have joined. Same treatment
+      // The per-target "~N% chance" is 50% +10% per Thief level, so a hired hero's placeholder card
+      // (skills:{} → thiefLvl 0) would quote a flat ~50% and tell the player the hero has no Thief
+      // training. Print the formula instead until they have joined. Same treatment
       // as the Spy / Research / Explore notes.
       const _stHide = skillsUnseenP(c);
       const _stPct = (halved: boolean) =>
@@ -1446,10 +1438,10 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         : kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No known lairs in current province" disabled>`;
     }
 
-    // ── HUNTING RUMOURS (2026-09-17 (late), Toby item 3) ── Tick any of the known lairs in the
+    // ── HUNTING RUMOURS ── Tick any of the known lairs in the
     // province the character will stand in; target = comma-separated feature idx (the same idx
     // Search Lair uses). Each lair costs gold by grade — Weak 1, Moderate 2, Powerful 3, Legendary
-    // 4 — and for each one paid for, three facts are learned (2026-09-23d: no roll): the guardian's
+    // 4 — and for each one paid for, three facts are learned (no roll): the guardian's
     // weakness, its hoard, and this hero's own odds of beating it (measured by the engine fighting
     // the lair in the background).
     case 'Hunting Rumours': {
@@ -1488,10 +1480,10 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const held = predictedItems(c.id, ph).filter((it): it is AnItem =>
         Boolean(it && itemSlot(it) && itemUsableBy(it, c)),
       ); // bound items you can't use aren't offered
-      // 2026-09-24 (Toby): a card whose sheet you cannot read carries `items:[]` — an ABSENCE of
-      // information, not an empty pack. The old placeholder read it as fact and announced "Nothing to
-      // wear or wield", which tells the player something definite about a pack they have no right to
-      // see (and is very likely false — a wandering hero of any standing is carrying something).
+      // A card whose sheet you cannot read carries `items:[]` — an ABSENCE of information, not an
+      // empty pack. Read as fact, "Nothing to wear or wield" would tell the player something definite
+      // about a pack they have no right to see (and is very likely false — a wandering hero of any
+      // standing is carrying something).
       if (held.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${skillsUnseenP(c) ? `What ${String(c.name)} carries is not yours to see — they wear and wield their own gear as they see fit` : 'Nothing to wear or wield (no weapon, armour, shield, cloak, helm, ring, amulet or combat items)'}" disabled>`;
       const chosen = theWordsToSplit(itOrElse(target, ''))
@@ -1556,7 +1548,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const wmP = report.worldMeta?.provinces ?? [];
       const curP = loc ? wmP.find((p) => p.id === loc.id) : null;
       const ownedHere = curP?.tier === 'owned';
-      // the turn's checks (whyAHeroMayNotConsecrateAProvince, B-09d; R-131), on the report's facts: the realm's capital
+      // the turn's checks (whyAHeroMayNotConsecrateAProvince; R-131), on the report's facts: the realm's capital
       // (its founding capital, while the map shows it the realm's own: R-283), its own consecrated provinces, his White
       // Magic as the report counts it (his items and his realm's alignment skill: effSkillP), and the treasury as the
       // turn begins (the form can't know what the phases before spend: a forecast limit, R-134). A report older than
@@ -1630,18 +1622,15 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         );
       if (!hireOpts.length && !spyOpts.length)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Your brokers have nothing within reach" disabled>`;
-      // BROKER BUG. The select had no placeholder and no onchange, so (a) the browser silently
-      // pre-selected the FIRST hire option the moment Broker was chosen, which popped that hero's
-      // future-orders card unasked, and (b) changing the choice — to another hero, or to a Spy
-      // purchase — never told syncHiredHeroCard, so the stale card sat there for the rest of the
-      // session. Both fixed the way Hire Hero already does it: an explicit "choose" placeholder,
-      // and the card re-synced on change.
+      // An explicit "choose" placeholder, so the browser does not silently pre-select the FIRST hire
+      // option (popping that hero's future-orders card unasked), and the card re-synced on change, to
+      // another hero or to a Spy purchase, as Hire Hero does.
       const _bHasPick = typeof target === 'string' && (target.startsWith('hire:') || target.startsWith('spy:'));
       const _bPh = kcHtml`<option value="" ${_bHasPick ? '' : 'selected'}>— choose what the brokers are to buy —</option>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="syncHiredHeroCard(${kcArg(String(c.id))},${kcArg(ph)})">${_bPh}${hireOpts}${spyOpts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Money moves what armies cannot: hire any wandering hero the realm can see (they stay where they are and act next phase), or buy a guaranteed Spy report on any province the realm has seen — ${thePriceOfWord}g.</div>`;
     }
-    // ── GOOD: SWEAR A VOW (B-09b) ── one of the five vows, of those no other living hero of the realm holds; sworn in a
+    // ── GOOD: SWEAR A VOW ── one of the five vows, of those no other living hero of the realm holds; sworn in a
     // province the realm holds, kept until he dies
     case 'Swear a Vow': {
       const theOrder = ALIGNMENT_ABILITIES['swear-a-vow'];
@@ -1655,7 +1644,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       </select>
       <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sworn in a province your realm holds, and kept until ${c.name ?? 'he'} dies. Its boon is what the vow grants him; its bond is what it forbids, and the turn refuses an order that breaks it.</div>`;
     }
-    // ── NEUTRAL: EMBARGO (B-09k item 9; R-391, R-392) ── the king names a realm his crown has met (the report's known
+    // ── NEUTRAL: EMBARGO (R-391, R-392) ── the king names a realm his crown has met (the report's known
     // realms), not his own, for its row's price
     case 'Embargo': {
       const theOrder = ALIGNMENT_ABILITIES.embargo;
@@ -1674,7 +1663,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       return kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${String(n.thePrice.value)}g. For ${String(n.theTurns.value)} turns (this turn's Early Winter and the next ${String(n.theTurns.value - 1)}) the realm collects ${String(n.theShareOfTheTax.value)}% less of its province tax, and its Creature and Monster companies cost ×${String(n.theFactorOnABeastsPrice.value)} to recruit (not their wages). A new Embargo on a realm already under one starts the turns again; two never add up. It is your king's order this phase, and he gives it once a turn.</div>`;
     }
-    // ── GOOD: LEND THE KING'S ARM (B-09c1; R-272, R-473) ── the king names a hero of his realm and a skill he holds a
+    // ── GOOD: LEND THE KING'S ARM (R-272, R-473) ── the king names a hero of his realm and a skill he holds a
     // level in: to the turn's end the hero counts the king's trained level in it, and the king counts none
     case "Lend the King's Arm": {
       const theOrder = ALIGNMENT_ABILITIES['lend-the-kings-arm'];
@@ -1702,7 +1691,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <select id="po-extra-${c.id}-${ph}" style="margin-top:4px">${skillOpts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Free, but it is your king's order this phase, and he gives it once a turn. From this phase to the turn's end the hero counts your king's trained level in the skill in place of his own, even if his own is higher, and your king counts none. Neither learns or loses a level, so it opens no mastery.</div>`;
     }
-    // ── DIVINE: PROCLAIM CRUSADE and END CRUSADE (B-09d; R-285 to R-287) ── the king names a realm: one his realm is at
+    // ── DIVINE: PROCLAIM CRUSADE and END CRUSADE (R-285 to R-287) ── the king names a realm: one his realm is at
     // war with and doesn't crusade against yet, for its price (the report's, as the turn takes it); or one it crusades
     // against, to end it
     case 'Proclaim Crusade':
@@ -1744,7 +1733,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const site = (pd?.features ?? []).find((f) => f.ritualSite);
       if (!site)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No known ritual site in ${String(loc.name)} — Explore to find one` : 'Province unknown'}" disabled>`;
-      // The Wild Hunt (B-09j, R-376 to R-379): offered while a woken ritual site is sacred to the realm (its report's),
+      // The Wild Hunt (R-376 to R-379): offered while a woken ritual site is sacred to the realm (its report's),
       // at a site woken and sacred to it or to an ally, once for each wild province it may bind from (the site's own,
       // then those next to it). The report names the beast the engine will bind and its price (the cost of ONE beast,
       // however many answer), so this form never re-derives it. The turn checks the rest (a realm holds the province,
@@ -1762,7 +1751,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         : undefined;
       const theRitesRow = theAlignmentOrdersRow('Perform Rite'); // its row's: the beasts the Wild Hunt binds and their grade, the tiers a Blood Offering raises
       // the turns its beasts serve beyond this one as the turn counts them (The Long Hunt's too: the report's), else
-      // its row's (plan P1-11e26, R-132)
+      // its row's (R-132)
       const huntTurns =
         report.kingdom?.theTurnsAWildHuntServesBeyondThisOne ?? theRowsNumber(theRitesRow, 'theWildHuntsTurnsMore');
       const huntUntil =
@@ -1793,7 +1782,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         }
       }
       // a company the rite never takes (the turn's rule: bound by the Wild Hunt, summoned or charmed, risen dead) is
-      // shown and locked, its saved mark dropped as the turn drops it (R-133, plan P1-11e27)
+      // shown and locked, its saved mark dropped as the turn drops it (R-133)
       const _boLocked = (i: number) => !aBloodOfferingMayTakeTheCompany(thereOrTheTypeError(_boArmy[i], "'temporary'"));
       const _boMarked = (side: 'S' | 'E') =>
         _boArmy.map((a, i) => i).filter((i) => !_boLocked(i) && _boSaved[side].has(i));
@@ -1815,15 +1804,15 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             </select></div>`,
           )
         : kcHtml`<div style="font-size:.72rem;color:var(--stone)">This character leads no army units to offer.</div>`;
-      // the Rite of Awakening (B-09j item 2, R-367, R-368): offered at a site not yet woken in a province the realm holds
+      // the Rite of Awakening (R-367, R-368): offered at a site not yet woken in a province the realm holds
       const canWake = !!pd?.isOwned && site.sacredTo == null;
       const theWakingPrice = ALIGNMENT_ABILITIES['the-rite-of-awakening'].theNumbers.thePrice.value; // its row's
-      // the Rite of Supplanting (B-09j item 3, R-371): offered at a site sacred to another realm, not an ally, in a
+      // the Rite of Supplanting (R-371): offered at a site sacred to another realm, not an ally, in a
       // province the realm holds
       const theirs = site.sacredTo;
       const canSupplant = !!pd?.isOwned && theirs != null && theirs !== report.playerIndex && !isAnAlly(theirs);
       const theSupplantingPrice = ALIGNMENT_ABILITIES['the-rite-of-supplanting'].theNumbers.thePrice.value; // its row's
-      // the Rite of the Ley (B-09j item 9, R-380, R-381): free, from a usable site to each other usable site the report
+      // the Rite of the Ley (R-380, R-381): free, from a usable site to each other usable site the report
       // lists, whoever holds it; the turn turns his column back where a march would be
       const theLeysEnds = theRitesAreUsableHere
         ? (report.kingdom.theRitualSitesTheLeyReaches ?? []).filter((e) => e.id !== loc?.id)
@@ -1849,7 +1838,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     }
     case 'Cast Spell': {
       // a charmed hero's schools and levels are hidden — offer every core phase spell without
-      // levels. 2026-09-18: every BASE spell (levels 1-5) that can be a phase order is listed,
+      // levels. Every BASE spell (levels 1-5) that can be a phase order is listed,
       // whatever the school; L7/L9 mastery spells (SPELL_REQ_LEVEL) are not. Combat-only spells
       // (Lightning Bolt, Fireball, Spiritwrack, Mirror Image, Hand of Death) are never phase orders.
       // Holy Symbol has an action form (cleanses the caster's province of its graves). A spell the hero has not learned simply fails.
@@ -1914,7 +1903,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // training week takes one click per phase.
       let defaultSk = target;
       if (defaultSk === '') defaultSk = practiceCompanionSkill(c, ph) || practiceOwnEarlierSkill(c, ph) || '';
-      // the Vow of the Lore's bond (B-09b): a skill his vow lets no rise is not offered, as the turn refuses its practice
+      // the Vow of the Lore's bond: a skill his vow lets no rise is not offered, as the turn refuses its practice
       const skillOpts = ALL_SKILLS.filter((sk) => theVowWhoseBondForbidsASkillToRise(c, sk) === null).map(
         (sk) =>
           kcHtml`<option value="${sk}" ${defaultSk === sk ? 'selected' : ''}>${theSkillsLabels[sk]}${skillsUnseenP(c) ? '' : ` (Lv ${String(Number(c.skills?.[sk]) || 0)})`}</option>`,
@@ -1965,11 +1954,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // here. The GM engine still enforces that you actually took control before the recruit
       // resolves; if you didn't, the order is skipped at resolution. a recruit order can be ENTERED
       // for any seen-but-not-yet-owned province whose recruitable units you already know
-      // (owned/visited/adjacent), so you can PLAN a muster you intend to take. No longer gated on a
+      // (owned/visited/adjacent), so you can PLAN a muster you intend to take. Not gated on a
       // pre-planned move-in — the GM engine re-checks that you actually control the province
       // (prov.owner===player) when the order resolves; if you don't, the recruit is simply skipped.
       // A ⚑ notice makes the conditional nature clear.
-      // (blighted land raises no living company, for anyone, held or taken: B-09h, R-338)
+      // (blighted land raises no living company, for anyone, held or taken: R-338)
       const conditionalRecruit = !!(pd && !pd.canRecruit && !pd.blighted && (pd.armyTypes ?? []).length > 0 && loc);
       // Mercenary bands answer to gold, not to borders: they can be hired in ANY province this
       // character occupies, owned or not, and are never subject to the native per-turn recruit cap.
@@ -1993,7 +1982,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _destAllies = orderTargetCharsP(report, ph).filter(
         (x) => x.id !== c.id && (predictedLocation(x.id, ph)?.id ?? x.locationId) === (loc ? loc.id : loc),
       );
-      // the Vow of Mercy's bond (B-09b): a hero whose vow forbids him to lead companies musters none to himself, as the
+      // the Vow of Mercy's bond: a hero whose vow forbids him to lead companies musters none to himself, as the
       // turn refuses; he may still muster them into the garrison or for a comrade beside him
       const _leadsNone = theVowWhoseBondForbidsAHeroToLeadCompanies(c) !== null;
       const _destRow = (
@@ -2014,7 +2003,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
       </div>`;
       if (pd?.blighted) {
-        // blighted land raises no living company (B-09h, R-338), as the turn refuses it; its mercenaries are hired
+        // blighted land raises no living company (R-338), as the turn refuses it; its mercenaries are hired
         const theName = String(thereOrTheTypeError(loc, "'name'").name);
         if (mercRows.length)
           return mercWrap(
@@ -2070,10 +2059,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           if (remaining <= 0) return [];
           const costEach = (at.cost ?? 0) || 2;
           const mv = theMoveTheRecruitListWrites(at);
-          // 2026-09-07 batch 3: every checkbox is ONE unit, so every token is `type|1`. The old
-          // `type|<slot>` values were read by the GM engine (and by projectedLedArmies) as a
-          // QUANTITY —
-          // ticking the 1st and 2nd garrison boxes sent `Garrison|1,Garrison|2` = three units. The k-th
+          // Every checkbox is ONE unit, so every token is `type|1`: the GM engine (and projectedLedArmies)
+          // reads the number after `|` as a QUANTITY. The k-th
           // box is checked when the saved order holds at least k tokens of this type (legacy
           // `type|n` tokens count as one each).
           // (a split always gives a first part)
@@ -2116,7 +2103,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         const wage = heroHireWageOfP(h, report);
         if (wage == null)
           return kcHtml`<option value="" disabled>${h.name} (${h.race}/${h.alignment}) — will NOT serve a ${kAlign} crown</option>`;
-        // (an alignment the report doesn't give, as its words: no alignment's name, as before)
+        // (an alignment the report doesn't give, as its words: no alignment's name)
         const d = alignDistP(kAlign, String(h.alignment));
         const _base = heroHireWage(kAlign, String(h.alignment)),
           _prem = _base != null && wage > _base ? wage - _base : 0;
@@ -2137,11 +2124,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     // ── GIVE ITEM ──
     case 'Send Item':
     case 'Give Item': {
-      // 2026-09-24 (Toby): the CHARMED-hero branch that used to live here — one engine-chosen item a
-      // turn, recipient only, no list — is gone with the rule it served. A charmed hero sends nothing
-      // at all now, so `actionsFor` no longer offers them Send Item and this case is unreachable for
-      // them; the engine refuses it outright as well. Nothing else fell out of that branch: its
-      // "already ordered in <season>" once-a-turn guard existed only for that one allowance.
+      // A charmed hero sends nothing: `actionsFor` does not offer them Send Item, so this case is
+      // unreachable for them, and the engine refuses it outright as well.
       // Predicted item list: starts from the report, then applies every earlier phase's Give Item
       // orders — so an item HANDED TO this character in an earlier phase can be given onward here,
       // and an item already given away no longer appears. Indices match GM resolution order. hand
@@ -2150,17 +2134,16 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // po-target field (reusing the shared checkbox helpers).
       const items = predictedItems(c.id, ph);
       const startNames = new Set((c.items ?? []).map((it) => (it ? it.name : it)));
-      // 2026-09-24 (Toby): a HIRED hero reaches this branch (only _hiddenSkills takes the auto-pick
-      // path above) with predictedItems → [], and the old text announced "none held" — a claim about a
-      // pack the player has not seen. A charmed hero never gets here.
+      // A HIRED hero reaches this branch with predictedItems → [], and "none held" would be a claim
+      // about a pack the player has not seen. A charmed hero never gets here.
       if (items.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${skillsUnseenP(c) ? `What ${String(c.name)} carries is not known to you until they have joined — you can only send on something you handed them yourself this turn` : 'No items to give (none held, or all given away earlier this turn)'}" disabled>`;
-      // ── 2026-09-24 (Toby): ADDRESS BY NAME WHEN POSITION CANNOT BE TRUSTED ──────────────────────
+      // ── ADDRESS BY NAME WHEN POSITION CANNOT BE TRUSTED ──────────────────────
       // The tick values are normally indices into the engine's own item list, which is only safe while
       // this form's list and the engine's `c.items` are the same list in the same order. For a hero
       // being HIRED they are not: `predictedItems` can only show what the player handed them this turn,
       // while at resolution that sits at the end of a real pack the player has never seen — so index 0
-      // here is a different item there. Those cards tick item NAMES instead (the engine's give_item now
+      // here is a different item there. Those cards tick item NAMES instead (the engine's give_item
       // resolves an id-or-name token), and lose the "All items" box, which would otherwise sweep up the
       // hidden pack the player cannot see and never chose.
       const _giByName = skillsUnseenP(c);
@@ -2194,11 +2177,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ${_giBoxes}
         <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
       </div>`;
-      // Send Item can now reach ANY of your living characters, wherever they stand. A recipient in
+      // Send Item can reach ANY of your living characters, wherever they stand. A recipient in
       // the SAME province gets the item at once (usable later this turn); one ELSEWHERE receives it
       // at the END of the turn — a courier carries it — ready to use from next turn.
       const loc4 = predictedLocation(c.id, ph);
-      // 2026-09-24 (Toby): a CHARMED hero is not a valid recipient — you may not hand items to a mind
+      // A CHARMED hero is not a valid recipient — you may not hand items to a mind
       // you have merely borrowed. (`_hiddenSkills` is the charm placeholder; the engine refuses the
       // real hero as a recipient too, so a stale draft naming one cannot slip an item across.)
       const chars = orderTargetCharsP(report, ph).filter(
@@ -2208,7 +2191,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`${_giWrap}
         <input id="po-extra-${c.id}-${ph}" type="text" value="" placeholder="No other characters to send to" disabled>`;
       const recipOpts = chars.map((x) => {
-        // 2026-09-24 (Toby): name the province each recipient is in at this phase (projected from
+        // Name the province each recipient is in at this phase (projected from
         // earlier-phase moves) instead of a bare "elsewhere".
         const _xl = predictedLocation(x.id, ph),
           _xn = (_xl?.name ?? '') || 'unknown province';
@@ -2352,7 +2335,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // another of your characters move via Leave/Transfer Army.
       const loc2 = predictedLocation(c.id, ph);
       // the garrison as it will stand at THIS phase — armies left to the garrison in an earlier
-      // phase (or by another of your characters in this very phase) are now offered for pick-up.
+      // phase (or by another of your characters in this very phase) are offered for pick-up.
       // R-180: only the garrison of a province his realm holds, as the turn takes up none other
       if (loc2 && !aPickUpTakesTheGarrisonOf(report, loc2.id))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Pick Up Army takes only the garrison of a province your realm holds, and your realm does not hold ${loc2.name}" disabled>`;

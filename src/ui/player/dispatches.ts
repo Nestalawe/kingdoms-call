@@ -7,10 +7,9 @@ import { _tintForDarkTooltip } from './map-symbols.ts';
 import { renderPlayerMap } from './map.ts';
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════════
-// DISPATCHES — realm-to-realm messaging (2026-09-27, Toby)
+// DISPATCHES — realm-to-realm messaging
 // ════════════════════════════════════════════════════════════════════════════════════════════════════
-// This is the column that replaced the left desktop panel's duplicate Report tab. What it is, and
-// what it deliberately is not:
+// What the Dispatches column is, and what it deliberately is not:
 //
 //  * It is NOT part of the turn report. A dispatch is written straight to public.game_messages and
 //    read back by a short poll, so it arrives within seconds — no waiting for the GM to resolve the
@@ -46,10 +45,10 @@ import { renderPlayerMap } from './map.ts';
 // still cannot READ anything not addressed to them) and is recorded in DEV_LOG as a known limit.
 export const MSG_POLL_MS = 8000; // tick length while the Dispatches view is open
 export const MSG_SLOW_EVERY = 4; // … and one tick in four when it is not (≈32s, for the unread badge)
-export const MSG_MAX_LEN = 500; // the database refuses longer (P0-23, ruling D-05)
+export const MSG_MAX_LEN = 500; // the database refuses longer (ruling D-05)
 export const MSG_PAGE = 400; // most recent dispatches loaded on entry; later ones arrive by id, and
 // anything older is fetched a page at a time by loadOlderMessages()
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/player/globals.ts says why).
 /** A dispatch, as the panel holds it (`_msgRows`): as the database answers it. */
 export type TheDispatchAsThePanelHoldsIt = ADispatch;
 /** A realm the panel knows (`_msgRealms`): a met realm, named from the report, and this realm itself. */
@@ -104,9 +103,9 @@ export let _msgIds = new Set<number>(),
   _msgMinId = 0;
 globalThis._msgMoreOlder = false;
 globalThis._msgLoadingOlder = false;
-export let _msgReported = new Set<string>(); // ids of dispatches this player has reported (P0-24), as strings
+export let _msgReported = new Set<string>(); // ids of dispatches this player has reported, as strings
 export let _msgReads: Record<string, Json | undefined> = {}; // channelKey -> highest message id this realm has seen
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/player/globals.ts says why).
 globalThis._msgRealms = {}; // realm index -> {index,name,color,human,met,conceded,eliminated}
 globalThis._msgChannel = 'public';
 export let _msgExtraGroups: string[] = []; // conference channels opened this session that carry no messages yet
@@ -114,12 +113,12 @@ export let _msgTimer: ReturnType<typeof setInterval> | null = null,
   _msgTick = 0,
   _msgBusy = false,
   _msgSending = false;
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/player/globals.ts says why).
 globalThis._msgTableOk = null; // null = not probed, false = the SQL has not been run
 globalThis._msgErr = null;
 export let _msgReadsDirty = false,
   _msgReadSaveTimer: ReturnType<typeof setTimeout> | null = null;
-// R-075 (P0-25): what this realm may send. _msgOut: null, 'conceded' or 'eliminated' (its dynasty extinguished), from
+// R-075: what this realm may send. _msgOut: null, 'conceded' or 'eliminated' (its dynasty extinguished), from
 // its own turn report. _msgGameOver: the game has ended. _msgBlockOut: the GM's switch (games.block_eliminated_msgs).
 globalThis._msgOut = null;
 export let _msgGameOver = false;
@@ -210,7 +209,7 @@ export async function loadMessageRoster(
       relation: (k.relation ?? '') || 'neutral',
     };
   });
-  // Which slots are human comes from get_game_slots (P0-20): it never gives names, so a met realm is named
+  // Which slots are human comes from get_game_slots: it never gives names, so a met realm is named
   // from the report (or "Realm N").
   const humans = new Set<number>();
   let total = 0;
@@ -266,7 +265,7 @@ export function msgChannelOpen(key: string) {
     return r?.human && (_msgGameOver || (!r.conceded && !r.eliminated));
   });
 }
-// R-075 (P0-25): until the game is over, a realm that has conceded or been extinguished sends no private dispatches,
+// R-075: until the game is over, a realm that has conceded or been extinguished sends no private dispatches,
 // and none at all while the GM's switch is on. Returns the reason the composer shows, or null when it may send.
 // Enforced on this screen only: the database can't yet tell who is out (that lives in the world), until P2-04.
 export function msgOutReason(key: string) {
@@ -349,7 +348,7 @@ export async function initMessaging(
   _msgBindComposerKeys();
   renderMessageChannels();
   renderMessageThread();
-  await loadMyReports(); // which dispatches this player has reported (P0-24)
+  await loadMyReports(); // which dispatches this player has reported
   await refreshMessages(true);
   startMessagePolling();
 }
@@ -412,10 +411,10 @@ export function startMessagePolling() {
     void refreshMessages(false);
   }, MSG_POLL_MS);
 }
-// 2026-10-09 (Toby item 2): the unread count on the ✉ Dispatches tab. Off the Dispatches view the poll
+// The unread count on the ✉ Dispatches tab. Off the Dispatches view the poll
 // runs only one tick in four (≈32s), so a dispatch that arrived while the player read the report or
 // the map could take half a minute to show — long enough to look like no count at all. Any switch of
-// view, and coming back to the browser tab, now asks for new dispatches at once (one small query for
+// view, and coming back to the browser tab, asks for new dispatches at once (one small query for
 // ids above the newest held). try/catch: a view switch can run before the tail of the script has
 // declared the messaging state (see _msgEnabled above).
 export function refreshMsgBadgeSoon() {
@@ -716,7 +715,7 @@ export function onMessagesShown() {
   void refreshMessages(true);
 }
 
-// ── REPORT (P0-24, rulings D-01 and D-13g) ── a player shows a dispatch they received to the game's GM, or to the
+// ── REPORT (rulings D-01 and D-13g) ── a player shows a dispatch they received to the game's GM, or to the
 // Overlord when the GM plays in the game (gm_reported_messages decides). One report per dispatch; the player sees
 // their own reports (message_reports' read rule), so a reported dispatch stays marked after a reload.
 export async function loadMyReports() {
@@ -827,7 +826,7 @@ export async function sendMessage() {
     if (th) th.scrollTop = th.scrollHeight;
     markChannelRead(key);
   } catch (e) {
-    // P0-23: the database's limits. Its rate refusals (10 a minute, 300 a day) are written for players, so they
+    // The database's limits. Its rate refusals (10 a minute, 300 a day) are written for players, so they
     // show as they are; its length check is reworded. The dispatch stays in the box either way.
     const m = theWordsOfWhatTheDispatchesMet(e);
     _msgErr =
@@ -907,7 +906,7 @@ export function _activeSectionId() {
   return s ? s.id : null;
 }
 
-// ── OTHER REALMS' SLOTS (P0-20) ────
+// ── OTHER REALMS' SLOTS ────
 // The portal sees other realms only through get_game_slots: each slot's game_id, player_index, is_bot,
 // orders_submitted, and alignment while the game is in setup. It never reads another realm's game_players row
 // (the database answers those only for their own player and the game's GM: Unit B). Games the account may not
@@ -993,7 +992,7 @@ export function applyDeskViews() {
 }
 // Set whether the Orders view is available (live turn vs past/Turn-0) and re-assert the layout. On
 // desktop the right-panel tab governs the orders column (via applyDeskViews); on mobile we still
-// toggle the column's display directly, exactly as before, since the mobile view-switcher owns that
+// toggle the column's display directly, since the mobile view-switcher owns that
 // panel.
 export function refreshOrdersVisibility(available: unknown) {
   _ordersAvailable = !!available;

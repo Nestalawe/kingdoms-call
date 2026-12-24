@@ -1,8 +1,7 @@
 // A value of any kind (a game's state as parsed from JSON, a row's column the page holds as it came) read as JavaScript
 // reads it: a field, `a || b`, whether it is a list, a list searched, a date made of it. The pages' typed code reads
 // such values through these, not through a `!` or an `as` (lint refuses both in `src/`), so each read gives the value,
-// or throws the error, the untyped read gave. The player page and the GM page both read them (plan P1-16p moved them
-// here from `ui/player/game-lists.ts`). The forms:
+// or throws the error, JavaScript's own read gives. The player page and the GM page both read them. The forms:
 // docs/architecture/the-forms-that-keep-a-value-guards-parameters-and-types.md.
 
 /** `value[key]` as JavaScript reads it (a game's state as parsed from JSON): for none, the TypeError that read throws. */
@@ -52,7 +51,7 @@ function aSideAsAPlusReadsIt(side: unknown): unknown {
 }
 /** A database's refusal (its message, code and hint: not an Error), thrown as it is for the catch that reads it (lint's
  *  `only-throw-error` refuses an object of a known type that isn't an Error, and wrapping it would lose its hint). Both
- *  pages throw it (plan P1-16r moved it here from `ui/player/dispatches.ts`). */
+ *  pages throw it. */
 export function theRefusalAsThrown(error: unknown): unknown {
   return error;
 }

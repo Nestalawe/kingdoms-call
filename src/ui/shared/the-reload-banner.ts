@@ -1,4 +1,4 @@
-// The reload banner (plan P1-06, Decision 11): when the game has been updated while this page is open, a bar at the
+// The reload banner: when the game has been updated while this page is open, a bar at the
 // top says so, with a Reload button. It never reloads by itself: a player may be writing orders or a dispatch.
 // Each of the four pages that read the database (the GM portal, the player portal, the Hall of Fame, the Overlord
 // page) imports this file from its entry (page.ts), which starts the watch as the page loads. The rulebooks and the

@@ -1,5 +1,4 @@
-// ── THE WORDS OF THE LINES OF A RALLIED GARRISON AND WRAITH'S TOUCH (plan P1-12d17: P1-12's Decisions of 2026-10-30,
-// Decision 2) ──
+// ── THE WORDS OF THE LINES OF A RALLIED GARRISON AND WRAITH'S TOUCH ──
 // The views write the words of the facts the lines of src/engine/world/ record (src/engine/world/the-facts-rallied-
 // garrisons-and-wraiths-touch-lines-record.ts), in the same words the engine wrote before (world/province-bookkeeping-
 // and-rallied-garrisons.ts, world/map-helpers.ts): the plural from the count, and Wraith's Touch indented as a

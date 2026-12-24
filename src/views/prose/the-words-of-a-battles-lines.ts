@@ -1,4 +1,4 @@
-// ── THE WORDS OF A BATTLE'S LINES (plan P1-12c3, c5 and c6: P1-12's Decisions of 2026-10-24, Decisions 2 and 5) ──
+// ── THE WORDS OF A BATTLE'S LINES ──
 // The views write the words of each fact a battle's lines record (src/engine/battle/the-facts-a-battles-lines-record.ts),
 // after the engine, in the same words the engine wrote before. A kind with no words here is a compile error (the
 // `never` below) and, from an untyped caller, a throw in play.
@@ -63,25 +63,25 @@ import {
 } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { AnAbilityAsTheLadderNamesIt } from '../../engine/rules/the-registry-of-content-effects.ts';
 
-// ── THE WORDS THE ENGINE WROTE INTO A BATTLE'S FACTS, WRITTEN HERE (plan P1-12d3: P1-12's Decisions of 2026-10-26,
-// Decisions 2 to 5) ── each the same words, from the values the fact now holds; the word helpers below moved here
-// from the engine with their last engine callers (aAn from battle/ladder.ts, n0 from army-tables.ts, curseSkillLabel
-// from battle/terrain-and-unit-strength.ts, fortuneNarrative and its two edge helpers from battle/fortune.ts), and the
-// table of a victory's verbs from battle/battles-against-province-defenders.ts.
+// ── THE WORDS THE ENGINE WROTE INTO A BATTLE'S FACTS, WRITTEN HERE ── each the same words, from the values the fact
+// holds; the word helpers below moved here from the engine with their last engine callers (aAn from battle/ladder.ts,
+// n0 from army-tables.ts, curseSkillLabel from battle/terrain-and-unit-strength.ts, fortuneNarrative and its two edge
+// helpers from battle/fortune.ts), and the table of a victory's verbs from
+// battle/battles-against-province-defenders.ts.
 
-/** Savage fury's strength more, as a percentage (B-06bt; B-09f: the factor its line holds, its row's attacking or
- *  defending): ×1.5 written as 50, as the lines write it. */
+/** Savage fury's strength more, as a percentage (the factor its line holds, its row's attacking or defending): ×1.5
+ *  written as 50, as the lines write it. */
 function theSavageFurysStrengthMoreAsAPercentage(theFactor: number): string {
   return String(Math.round((theFactor - 1) * 100));
 }
 
-/** Shield of the Realm's strength defending (B-09b): its row's factor, as the lines write it after "×". */
+/** Shield of the Realm's strength defending: its row's factor, as the lines write it after "×". */
 function theShieldOfTheRealmsStrengthDefending(): string {
   return String(ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theStrengthDefending.value);
 }
 
-/** The strength a host of a Good realm or its ally fights at defending the other's province (B-09c2 item 11): its
- *  row's factor, as the lines write it after "×". */
+/** The strength a host of a Good realm or its ally fights at defending the other's province: its row's factor, as the
+ *  lines write it after "×". */
 function theStrengthDefendingTheAllysLand(): string {
   return String(
     ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-fight-harder-defending-each-others-land'].theNumbers
@@ -89,13 +89,13 @@ function theStrengthDefendingTheAllysLand(): string {
   );
 }
 
-/** The strength a Divine realm's defenders of its consecrated ground fight at (B-09d's Holy defence, R-284): its row's
+/** The strength a Divine realm's defenders of its consecrated ground fight at (Holy defence, R-284): its row's
  *  factor, as the lines write it after "×". */
 function theStrengthOfHolyDefence(): string {
   return String(ALIGNMENT_ABILITIES['holy-defence'].theNumbers.theStrengthDefending.value);
 }
 
-/** The strength a Good realm's host fights at in a just war (B-09c2 item 13, R-279): its row's factor, as the lines
+/** The strength a Good realm's host fights at in a just war (R-279): its row's factor, as the lines
  *  write it after "×". */
 function theStrengthInAJustWar(): string {
   return String(
@@ -109,12 +109,10 @@ function theNameOfTheAbility(slug: UnitAbilitySlug): string {
   return UNIT_ABILITIES_THE_REGISTRY_HOLDS[slug].name;
 }
 
-/** A side of a battle, as its label names it (plan P1-12d22; since P1-12d23 a hero's side against a province's
- *  defenders too; since P1-12d24 a host in a stalled battle and a hero's newly gathered host; since P1-12d32 the sea
- *  lift's beaten side, the-words-of-the-sea-lifts-battle-lines.ts): its commander's name, or "<name>'s leaderless host"
- *  when he fell before the lines joined (the engine wrote it so: battles-between-heroes.ts,
- *  battles-against-province-defenders.ts, stalled-battles-and-beaten-guards.ts' forceLabel, which P1-12d32 took out
- *  with its last engine caller, hosts-gained-in-a-province.ts). */
+/** A side of a battle, as its label names it (a hero's side in a battle between heroes or against a province's
+ *  defenders, a host in a stalled battle, a hero's newly gathered host, and the sea lift's beaten side,
+ *  the-words-of-the-sea-lifts-battle-lines.ts): its commander's name, or "<name>'s leaderless host" when he fell
+ *  before the lines joined. */
 export function theLabelOfASide(side: ASideOfABattle): string {
   return side.leaderless ? `${side.heroName}'s leaderless host` : side.heroName;
 }
@@ -131,10 +129,10 @@ function theSidesOrTheDefendersOwn(side: ASideOfABattle | TheDefendersOfAProvinc
   return 'kind' in side ? `${thePossessiveOfASide(side)} ${what}` : theSidesOwn(side, what);
 }
 
-/** The defenders of a province, as a battle against them names them (plan P1-12d23): their guard's name, with the
- *  words the line follows it with ("and their forces", "and the local defenders"), or the defenders with no guard to
- *  lead them, or the realm that holds the province (the engine wrote it so: battles-against-province-defenders.ts; since
- *  P1-12d24 stalled-battles-and-beaten-guards.ts and hosts-gained-in-a-province.ts' beaten guard). */
+/** The defenders of a province, as a battle against them names them: their guard's name, with the words the line
+ *  follows it with ("and their forces", "and the local defenders"), or the defenders with no guard to lead them, or the
+ *  realm that holds the province (a battle against a province's defenders, a stalled battle, and the beaten guard of
+ *  hosts-gained-in-a-province.ts). */
 function theLabelOfTheDefenders(defenders: TheDefendersOfAProvince, afterTheGuardsName = ''): string {
   switch (defenders.kind) {
     case 'the defenders led by their guard':
@@ -161,9 +159,8 @@ export function theLabelOfASideOrTheDefenders(defenders: ASideOfABattle | TheDef
   return 'kind' in defenders ? theLabelOfTheDefenders(defenders) : theLabelOfASide(defenders);
 }
 
-/** A side as a battle's report lines name it (plan P1-12d30; the engine wrote it so: battles-between-heroes.ts and
- *  battles-against-province-defenders.ts handed ladderLines, kinNarrative, battleGridLines, battleScoutLine,
- *  battleMovesLine and druidShortfallLine the label, and since P1-12d31 applyFlakScreen and eyesOfTheForestLine): a side
+/** A side as a battle's report lines name it (both kinds of battle hand ladderLines, kinNarrative, battleGridLines,
+ *  battleScoutLine, battleMovesLine, druidShortfallLine, applyFlakScreen and eyesOfTheForestLine the side): a side
  *  or a province's defenders as their labels name them, "<name>'s host", "the defenders of <province>" whoever leads
  *  them, "Guards", or "The defenders". */
 function theLabelOfASideAsTheReportLinesNameIt(side: ASideAsABattlesReportLinesNameIt): string {
@@ -240,12 +237,11 @@ function thePossessiveOfASide(side: ASideAsABattlesReportLinesNameIt): string {
   return theLabelOfASideAsTheReportLinesNameIt(side) + (theLabelEndsInAPluralNoun(side) ? "'" : "'s");
 }
 
-/** The name a force's header gives (plan P1-12d29; the engine wrote it so: battles-between-heroes.ts and
- *  battles-against-province-defenders.ts, the realm's brackets only for a hero who serves one since P1-23a, and
- *  forceMarker the leaderless host): the hero and his realm, the guard, a realm's garrison at the province, or the
- *  province's defenders, " (wandering)" cut; "<his name>'s leaderless host" in place of the fallen commander's name
- *  where forceMarker found one. forceMarker's leaderless check reads a copy of these words
- *  (theNameAForcesHeaderIsCheckedBy). */
+/** The name a force's header gives (as battles-between-heroes.ts and battles-against-province-defenders.ts record it,
+ *  the realm's brackets only for a hero who serves one, and forceMarker the leaderless host): the hero and his realm,
+ *  the guard, a realm's garrison at the province, or the province's defenders, " (wandering)" cut; "<his name>'s
+ *  leaderless host" in place of the fallen commander's name where forceMarker found one. forceMarker's leaderless check
+ *  reads a copy of these words (theNameAForcesHeaderIsCheckedBy). */
 function theNameOfTheForceAHeaderNames(
   theForce: TheForceABattlesHeaderNames,
   fallenCommandersName: string | null,
@@ -271,7 +267,7 @@ function theNameOfTheForceAHeaderNames(
     : `${fallenCommandersName}'s leaderless host` + name.slice(fallenCommandersName.length);
 }
 
-/** A unit as a line names it (plan P1-12d25): its owner's label, then unitRef's form, ownedUnitName's, or its name or
+/** A unit as a line names it: its owner's label, then unitRef's form, ownedUnitName's, or its name or
  *  type alone (the engine wrote it so: battles-between-heroes.ts, battles-against-province-defenders.ts,
  *  hosts-gained-in-a-province.ts' beaten guard). */
 function theLabelOfAUnit(unit: AUnitAsALineNamesIt): string {
@@ -308,8 +304,7 @@ function theVerbAVictoryIsToldWith(index: number, theBeatenLostACompany: boolean
 }
 
 /** The verbs an attack on a province is told with in its force's header: the engine draws which against a province's
- *  defenders (verbIndex), as many as it counts; a hero's host attacking another's is told with "attacks" (P1-12d20:
- *  the table moved here from battle/battles-against-province-defenders.ts, ATK_VERBS). */
+ *  defenders (verbIndex), as many as it counts; a hero's host attacking another's is told with "attacks". */
 const THE_VERBS_AN_ATTACK_IS_TOLD_WITH = [
   'advances on',
   'charges into',
@@ -319,8 +314,8 @@ const THE_VERBS_AN_ATTACK_IS_TOLD_WITH = [
   'drives into',
 ] as const satisfies { length: typeof THE_NUMBER_OF_VERBS_AN_ATTACK_IS_TOLD_WITH };
 
-/** The verbs a defence is told with in its force's header (P1-12d20: the table moved here, DEF_VERBS): a hero holds the
- *  line in a province, a province's own defenders stand firm in it. */
+/** The verbs a defence is told with in its force's header: a hero holds the line in a province, a province's own
+ *  defenders stand firm in it. */
 const THE_VERBS_A_DEFENCE_IS_TOLD_WITH = [
   'holds the line in',
   'stands firm in',
@@ -339,7 +334,7 @@ function theWordsOfHowAForceComesOn(how: HowAForceComesOnInItsHeader): string {
   return `${verbs[how.verbIndex] ?? ''} ${how.provName}${tactical} — army strength ${String(how.armyStrength)}, with`;
 }
 
-/** The words of a battle's severity, by its margin band's slug (P1-12d20: the band's label was the word). */
+/** The words of a battle's severity, by its margin band's slug. */
 const THE_WORDS_OF_A_BATTLES_SEVERITY: Readonly<Record<TheSeverityOfABattle, string>> = {
   pyrrhic: 'pyrrhic',
   narrow: 'narrow',
@@ -376,7 +371,7 @@ function curseSkillLabel(stat: string | null | undefined) {
   return stat === 'naval' ? 'Naval command' : stat === 'druid' ? 'Druid mastery' : 'Tactical command';
 }
 
-// ── FORTUNE NARRATIVE ── the report no longer prints "strength × fortune 0.50 = …" per side
+// ── FORTUNE NARRATIVE ── the report never prints "strength × fortune 0.50 = …" per side
 // (players read that as their army being weakened). Strengths are shown untouched; fortune is
 // described as what it did to the EDGE: the pre-fortune ratio and win chance, which side luck ran
 // with and how rare the roll was, and the post-fortune edge.
@@ -485,7 +480,7 @@ function aUnitOfTheGarrison(a: {
   return a.unitName ? a.unitName + ' (' + a.type + ', ' + a.quality + ')' : a.quality + ' ' + a.type;
 }
 
-/** Kinship's counts in words, joined (P1-12c6's kinNarrative wrote them so). */
+/** Kinship's counts in words, joined. */
 function theWordsOfKinship(both: number, kingOnly: number, leadOnly: number): string {
   const parts: string[] = [];
   if (both)
@@ -498,7 +493,7 @@ function theWordsOfKinship(both: number, kingOnly: number, leadOnly: number): st
 }
 
 /** Why the scouting side scouts: it has explored more of the ground, else neither has and the defender's claim stands
- *  (2026-10-13, Toby, item 17: which side, never the figures). */
+ *  (a maintainer's decision of 13 October: which side, never the figures). */
 function whyItScouts(itsSideHasExploredMore: boolean, scoutName: string, otherSideName: string, many: boolean): string {
   const knows = inItsNumber(many, 'knows', 'know');
   return itsSideHasExploredMore
@@ -527,13 +522,13 @@ function theShiftsOfALine(k: number, many: boolean): string {
         : `${shifts} the line ${String(k)} times`;
 }
 
-// ── THE WORDS OF THE STRENGTH LADDER AND THE BATTLE GRID (plan P1-12d4: P1-12's Decisions of 2026-10-26, Decisions 2,
-// 3, 5 and 8, Choice 2) ── written here from what the ladder's and the grid's lines record: each modifier's words (the
-// labels armStr, the battles and the ladder composed), each unit's short code, the ground's words, each place and
-// facing, and each ability's name from its content row. The word helpers below moved here from the engine with their
-// last engine callers (ladderFm from battle/a-multiplier-written-as-the-strength-ladder-shows-it.ts; UNIT_SHORT,
-// shortUnit, GROUND_WORDS, battleGridStage and battleFacingStage from battle/lines.ts), and the ladder's grouping of
-// its modifiers from battle/ladder.ts, which grouped them by their words.
+// ── THE WORDS OF THE STRENGTH LADDER AND THE BATTLE GRID ── written here from what the ladder's and the grid's lines
+// record: each modifier's words (the labels armStr, the battles and the ladder compose), each unit's short code, the
+// ground's words, each place and facing, and each ability's name from its content row. The word helpers below moved
+// here from the engine with their last engine callers (ladderFm from
+// battle/a-multiplier-written-as-the-strength-ladder-shows-it.ts; UNIT_SHORT, shortUnit, GROUND_WORDS, battleGridStage
+// and battleFacingStage from battle/lines.ts), and the ladder's grouping of its modifiers from battle/ladder.ts, which
+// grouped them by their words.
 
 // A multiplier written as the strength ladder shows it (×1.4, ×1.375).
 export function ladderFm(v: number) {
@@ -839,7 +834,7 @@ function theWordsOfTheCommand(
   });
   const cmd = [...cagg.values()].map((g) => `${g.label} on ${pl(g.n, g.key === 'tac' ? 'land/air unit' : 'unit')}`);
   // Tactical never lifts fleets or sea-beasts (they take Naval) — say so whenever it leaves units
-  // out. Since 2026-09-23c it lifts flyers exactly as it lifts land units (Toby).
+  // out. It lifts flyers exactly as it lifts land units (a maintainer's decision of 23 September).
   if (tact && tact.mult > 1) {
     const tg = [...cagg.values()].find((g) => g.key === 'tac');
     const left = nUnits - (tg ? tg.n : 0);
@@ -883,7 +878,7 @@ function theSideAsTheGridShowsIt(side: ASideAsABattlesReportLinesNameIt | null |
 }
 
 /** The clause a fate's line carries of whom a unit faced (battleFacedClauses). A word helper on plain values, moved here
- *  from battle/lines.ts with its last engine caller (disbandLine, plan P1-12d5). */
+ *  from battle/lines.ts with its last engine caller (disbandLine). */
 export function theClauseOfWhomAUnitFaced(w: WhomAUnitFaced): string {
   switch (w.kind) {
     case 'an enemy unit':
@@ -927,7 +922,7 @@ function theClauseOfHowAUnitMetAnEnemyUnit(
   }
 }
 /** A unit's line when it has had enough and disbands: its owner and its name or type, whom it faced (a clause, after the
- *  name), and its fate. Moved here from army-tables.ts with its last engine callers (plan P1-12d5). */
+ *  name), and its fate. Moved here from army-tables.ts with its last engine callers. */
 export function disbandLine(
   owner: string | null | undefined,
   a: { readonly type: string; readonly unitName?: string | null | undefined },
@@ -950,7 +945,7 @@ function aDisbandingLine(
       : `${owners}${a.unitName ? a.unitName + ' (' + a.type + ')' : a.type}`;
   return `— ${_core}${clause ? `, ${clause},` : ''} have had enough — the survivors slip away to their villages and the unit disbands for good.`;
 }
-/** A unit as its fate's line names it: its reference (its label: since plan P1-12d28 the line holds its record), then
+/** A unit as its fate's line names it: its reference (its label: the line holds its record), then
  *  whom it faced, between commas. */
 function aUnitAndWhomItFaced(reference: AUnitAsALineNamesIt, whomItFaced: WhomAUnitFaced | null): string {
   return theLabelOfAUnit(reference) + (whomItFaced ? `, ${theClauseOfWhomAUnitFaced(whomItFaced)},` : '');
@@ -979,7 +974,7 @@ function theGroundAndItsVerb(terrain: string): readonly [string, string] {
   return GROUND_WORDS[terrain] ?? [terrain || 'ground', 'allows'];
 }
 
-/** Why a commander's force is demoralised, in words (P1-12d11: the words preBattleDuel handed in before). */
+/** Why a commander's force is demoralised, in words. */
 const THE_WORDS_OF_WHY_A_FORCE_IS_DEMORALISED: Readonly<Record<WhyACommandersForceIsDemoralised, string>> = {
   'he refused the challenge': 'their commander refused the challenge',
   'he was driven from the field': 'their commander was driven from the field',
@@ -987,7 +982,7 @@ const THE_WORDS_OF_WHY_A_FORCE_IS_DEMORALISED: Readonly<Record<WhyACommandersFor
   'he broke off the duel': 'their commander broke off the duel',
 };
 
-/** The words of a battle decided, as the fight's narrative tells it (plan P1-12d26): one sentence for each battle, winner
+/** The words of a battle decided, as the fight's narrative tells it: one sentence for each battle, winner
  *  and what becomes of the province, the same nine sentences its nine kinds had. */
 function theWordsOfABattleDecided(fact: ABattleIsDecided): string {
   switch (fact.whatBecomesOfTheProvince) {
@@ -1012,7 +1007,7 @@ function theWordsOfABattleDecided(fact: ABattleIsDecided): string {
   }
 }
 
-/** The words of a province still held when a contest for it is decided (plan P1-12d26): by whom, after which contest. */
+/** The words of a province still held when a contest for it is decided: by whom, after which contest. */
 function theWordsOfAProvinceStillHeld(
   fact: Extract<AContestForAProvinceIsDecided, { whatBecomesOfTheProvince: 'still held' }>,
 ): string {
@@ -1032,7 +1027,7 @@ function theWordsOfAProvinceStillHeld(
   }
 }
 
-/** The words of a contest for a province decided, as a line filed on its own tells it (plan P1-12d26): one sentence for
+/** The words of a contest for a province decided, as a line filed on its own tells it: one sentence for
  *  each contest and what becomes of the province, the same thirteen sentences its thirteen kinds had. */
 function theWordsOfAContestForAProvinceDecided(fact: AContestForAProvinceIsDecided): string {
   switch (fact.whatBecomesOfTheProvince) {
@@ -1075,7 +1070,7 @@ function theWordsOfWhereACompanyReturns(
   }
 }
 
-/** The words of a unit's fate in the battle, as the fight's narrative tells it (plan P1-12d27): one sentence for each
+/** The words of a unit's fate in the battle, as the fight's narrative tells it: one sentence for each
  *  fate, its side's role and its flags, the same sentences its twelve kinds had. */
 function theWordsOfAUnitsFateInTheBattle(fact: AUnitsFateInTheBattle): string {
   switch (fact.fate) {
@@ -1106,7 +1101,7 @@ function theWordsOfAUnitsFateInTheBattle(fact: AUnitsFateInTheBattle): string {
   }
 }
 
-/** The words of a beaten guard's surviving unit's fate, as a line filed on its own tells it (plan P1-12d27): one
+/** The words of a beaten guard's surviving unit's fate, as a line filed on its own tells it: one
  *  sentence for each fate, the same sentences its three kinds and the disbanding had. */
 function theWordsOfABeatenGuardsSurvivingUnitsFate(fact: ABeatenGuardsSurvivingUnitsFate): string {
   switch (fact.fate) {
@@ -1140,7 +1135,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return theWordsOfABeatenGuardsSurvivingUnitsFate(fact);
     case 'a force drawn up for battle': {
       // The header's machine form, its keys in this order: the player page and the GM page read it back
-      // (join-and-chronicle.ts, turn-log.ts); the battle's tiers and its tally read its fact (P1-12d34, P1-12d35).
+      // (join-and-chronicle.ts, turn-log.ts); the battle's tiers and its tally read its fact.
       const { color, neutral, guard, role, howItComesOn, armies } = fact;
       const name = theNameOfTheForceAHeaderNames(fact.theForce, fact.fallenCommandersName);
       const verb = howItComesOn ? theWordsOfHowAForceComesOn(howItComesOn) : '';

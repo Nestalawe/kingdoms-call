@@ -86,7 +86,7 @@ import {
   type AVictorsChoice,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
-/** The Victor's Choice's options on the form (B-09b), each with its words; the numbers are its row's. */
+/** The Victor's Choice's options on the form, each with its words; the numbers are its row's. */
 const THE_VICTORS_CHOICE_OPTIONS: readonly { readonly code: AVictorsChoice; readonly label: string }[] = [
   {
     code: 'mercy',
@@ -105,7 +105,7 @@ import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts'
 import { inWords } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import type { AHeroAsThePreOrderCardsHoldHim, TheReportAsThePreOrderCardsHoldIt } from './pre-orders.ts';
 
-/** A hero as the order form builds his block and the heir's points write his skills (P1-16h). */
+/** A hero as the order form builds his block and the heir's points write his skills. */
 export interface AHeroAsTheOrderFormBuildsHim extends AHeroAsThePreOrderCardsHoldHim {
   readonly hiredInPhase?: number | null | undefined;
   readonly effectiveSpeed?: number | null | undefined;
@@ -176,7 +176,7 @@ function thereForItsField<T>(value: T | null | undefined, what: string): T {
   return value;
 }
 
-// ── TREASURY LEDGER (2026-09-23, Toby item 6) ────
+// ── TREASURY LEDGER ────
 export function renderOrderLedgerP(): void {
   const el = document.getElementById('orders-ledger');
   if (!el) return;
@@ -271,13 +271,12 @@ function theOrdersFormBuilt(
   // openReport, silently blanked the map too). Use the module-level currentReport, as every other
   // helper in this file does. Do not reintroduce a bare `report` reference in this function.
   const report: TheReportAsTheOrderFormHoldsIt = currentReport ?? {};
-  // ── PRE-ORDER PLACEHOLDERS NEVER RENDER AS HEROES (2026-09-23, Toby item 4) ── A hire / Broker /
+  // ── PRE-ORDER PLACEHOLDERS NEVER RENDER AS HEROES ── A hire / Broker /
   // resurrect / charm card registers a placeholder (hired_… / resurrect_… / charm_…) in
-  // currentReport.characters so the order fields can look it up. Those placeholders outlived the
-  // card: after Submit, the read-only view (and then Revise Orders, or any other rebuild of this
-  // form without a page reload) was handed a character list still holding them, so the hero was
-  // drawn TWICE — once as an ordinary hero block (with the placeholder's DOM ids) and once as the
-  // re-injected pre-order card. Strip them here; the card sync below re-registers the ones still
+  // currentReport.characters so the order fields can look it up. A placeholder can outlive its
+  // card (after Submit, the read-only view, Revise Orders, or any other rebuild of this form
+  // without a page reload), and would draw the hero TWICE — once as an ordinary hero block (with
+  // the placeholder's DOM ids) and once as the re-injected pre-order card. Strip them here; the card sync below re-registers the ones still
   // wanted.
   let chars = (charsHanded ?? []).filter((c) => !(asItsGuardReadsIt(c) && isPreOrderIdP(c.id)));
   if (currentReport && Array.isArray(currentReport.characters))
@@ -454,12 +453,10 @@ function theOrdersFormBuilt(
   // realm-level controls FIRST — the diplomacy declarations (moved here from the report's Diplomacy
   // card, which keeps the information) and the Concede control (moved up from the sticky submit
   // block, where it was easy to miss on a phone).
-  // 2026-09-27 (Toby item 4): the old turn-bound dispatch composer that used to head this block is
-  // GONE. It let you queue one message per turn, delivered with the next report; the ✉ Dispatches
-  // tab supersedes it completely — messages there are written and delivered at once, threaded, and
-  // read without waiting for a turn. Nothing else changes: the engine still understands an
+  // No dispatch composer heads this block: messages are written in the ✉ Dispatches tab, delivered
+  // at once, threaded, and read without waiting for a turn. The engine still understands an
   // `orders.messages` payload, and dispatch lines already written into past turn reports still
-  // render in the Chronicle, so no history is lost.
+  // render in the Chronicle.
   // R-255: in a game begun with three realms or fewer the only declaration is war, so the form offers "Declare war"
   // beside the Reckoning and Concede, with no section of diplomacy
   const theDiplomacysHeading = theGameMayOnlyDeclareWar(report)
@@ -499,7 +496,7 @@ function theOrdersFormBuilt(
             notes: '',
           }),
         );
-        // B-09b: a vow whose bond holds him to a stance (the Vow of the Banner's Challenge) leaves him that one only (the
+        // A vow whose bond holds him to a stance (the Vow of the Banner's Challenge) leaves him that one only (the
         // others shown, greyed)
         const theStanceHisVowHoldsHimTo = theDuelStanceAVowsBondHoldsAHeroTo(c);
         const currentTactics = theSavedList(
@@ -536,8 +533,7 @@ function theOrdersFormBuilt(
           const armies = c.armies ?? [];
           if (armies.length === 0) return kcHtml`<span style="color:#aaa">No armies</span>`;
           return armies.map((a) => {
-            // 2026-09-27: this copy ignored the Druidic, Dragon Taming and skeleton waivers and lacked
-            // level 1, so it showed penalties the engine never applies (and missed one it does).
+            // druidNeedP is the engine's own rule (src/shared/), its waivers and the same-race Druid 1 included.
             const { req, effDru, shortfall } = druidNeedP(a, c);
             const penalty =
               shortfall > 0
@@ -552,7 +548,7 @@ function theOrdersFormBuilt(
         })}
       </div>
       ${
-        // Pay the Ransom (B-09l, R-407): a captive of this realm's, while his realm may pay (the orders' turn is his last at
+        // Pay the Ransom (R-407): a captive of this realm's, while his realm may pay (the orders' turn is his last at
         // most); ticked, the ransom is paid as the turn starts
         c.captive?.price !== undefined && c.captive.lastTurn !== undefined && (report.turn ?? 0) <= c.captive.lastTurn
           ? kcHtml`<label style="display:block;margin:4px 0 6px;font-size:.8rem;color:#701010"><input type="checkbox" id="ransom-pay-${c.id}"${theRansomsSaved.includes(String(c.id)) ? ' checked' : ''}> ⛓ <strong>Pay the Ransom</strong>: ${c.captive.price}g to ${c.captive.realmName}, as this turn starts (payable until turn ${c.captive.lastTurn}). He then stands in your home province, and gives orders again the turn after.</label>`
@@ -676,9 +672,8 @@ function theOrdersFormBuilt(
   );
   theElementWithTheId('orders-form', HTMLElement).innerHTML = theForm;
 
-  // (The turn-bound dispatch composer that used to be restored here was retired 2026-09-27 — see
-  // collectMessages. A saved draft in `rawSaved.messages` is simply ignored; the ✉ Dispatches tab
-  // is where realm-to-realm messages are written now.)
+  // (A saved draft's `rawSaved.messages` is ignored — see collectMessages; the ✉ Dispatches tab
+  // is where realm-to-realm messages are written.)
   renderDiplomacy(report); // the declaration buttons live in #orders-diplomacy
   renderConcede();
 
@@ -792,9 +787,8 @@ export function openPreSchoolPicker(charId: unknown): void {
       if (prevTarget && MAGIC_SCHOOLS_CS.has(prevTarget)) practisingCS.add(prevTarget);
     }
   }
-  // 2026-09-24 (Toby): a hero being hired this turn (skills:{}, _unknownSkills) matched no school,
-  // so this alert declared they "know no battle-magic school" — a claim the player has no business
-  // being told — and barred them from setting pre-battle magic at all. Offer all four with no level
+  // A hero being hired this turn (skills:{}, _unknownSkills) matches no school, and "knows no
+  // battle-magic school" is a claim the player has no business being told. Offer all four with no level
   // shown; the engine finds nothing to cast if they never learned the school.
   const _csUnknown = skillsUnseenP(char);
   const options = BATTLE_SCHOOLS.map(([key, label]) => {
@@ -880,9 +874,8 @@ export function addEncounterTactic(charId: unknown, code: string): void {
       if (school) epSchoolCount[school] = ((epSchoolCount[school] ?? 0) || 0) + 1;
     });
 
-    // 2026-09-24 (Toby): a hero being hired this turn has skills:{} and _unknownSkills, so this
-    // filter left NOTHING available and the alert below claimed "no magic skills" — and the option
-    // labels print "(School N)", which would have read out their levels had any shipped. Offer every
+    // A hero being hired this turn has skills:{} and _unknownSkills, so the level filter would leave
+    // NOTHING available, and the option labels' "(School N)" would read out his levels. Offer every
     // encounter-valid spell, unlabelled by level, at the level-1 combat limit (one per school); the
     // engine refuses a school they never learned at resolution, as it does for a charmed hero.
     const _epUnknown = skillsUnseenP(char);
@@ -998,9 +991,9 @@ export function addEncounterTactic(charId: unknown, code: string): void {
   if (code === 'ST') {
     const char = (currentReport?.characters ?? []).find((c) => String(c.id) === String(charId));
     const thiefLvl = effSkillP(char, 'thief');
-    // 2026-09-24 (Toby): a hired hero's placeholder carries skills:{}, so this gate always fired and
-    // the alert announced "no Thief skill" for a hero whose training is not known yet — and it took
-    // the tactic off the table for a thief who may well have it. The +ST button is already offered
+    // A hired hero's placeholder carries skills:{}, so this gate would announce "no Thief skill" for
+    // a hero whose training is not known yet, and take the tactic off the table for a thief who may
+    // well have it. The +ST button is already offered
     // for such a card (see the noThief guard in the order form); let it through and let the engine
     // judge at resolution, exactly as the phase-order Steal does.
     if (thiefLvl < 1 && !skillsUnseenP(char)) {
@@ -1043,9 +1036,9 @@ export function confirmEPSpell(
 
   // Enforce: per-school combat spell limit (1 at level 1, 2 at level 2+). A school being PRACTISED
   // this turn (raw level 0) ends the turn at level 1, so it still gets a limit of 1 — the guard
-  // must fire at used>=limit for it too, hence no "level>0" escape hatch. 2026-10-13 (item 16): the
+  // must fire at used>=limit for it too, hence no "level>0" escape hatch. The
   // limit is the one the picker showed, which counts a practice of this school this turn as a
-  // success; the hero's current level alone refused a second spell the picker had offered.
+  // success, so the check never refuses a spell the picker offered.
   const limit =
     limitShown != null && isFinite(limitShown) ? limitShown : combatSpellsAllowedPerSchoolEachFight(level ?? 0);
   const used = current.filter((t) => t.startsWith('CA:') && SPELL_TO_SCHOOL[t.slice(3)] === school).length;

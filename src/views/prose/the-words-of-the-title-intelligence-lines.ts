@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE TITLE INTELLIGENCE LINES (plan P1-12d13: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF THE TITLE INTELLIGENCE LINES ──
 // The views write the words of each fact the title intelligence lines record (src/engine/titles/the-facts-the-title-
 // intelligence-lines-record.ts), in the same words the engine wrote before (titles/title-intel-for-each-holder-and-the-
 // titles-won-and-lost-this-turn.ts). Each line opens with its title's bracketed name ("[The Throne] "): the player page

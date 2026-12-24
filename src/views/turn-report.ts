@@ -256,7 +256,7 @@ type AHeroSighting =
       type: 'enemy';
       kingdom: string;
       kingdomColor: string | null;
-      /** His best skill, where the realm's watch-fires show him (B-09c1, R-274): told as its fame band. */
+      /** His best skill, where the realm's watch-fires show him (R-274): told as its fame band. */
       topSkill?: OtherHeroAsSeen['topSkill'];
     });
 /** A unit a hero leads, as the report reads it: a summoned unit's mark, which the saved state doesn't list, too. */
@@ -293,8 +293,8 @@ function whatTheViewHandsWhereItSeesIt<Part>(part: Part | null | undefined, what
   if (part === undefined || part === null) throw new TypeError(`the view hands no ${what} where the realm sees it so`);
   return part;
 }
-/** The garrison the view hands where the realm sees it so: none where a Pagan realm's mist hides what stands there (B-09j,
- *  R-382), as the mist hides the heroes there; else the view's, checked. */
+/** The garrison the view hands where the realm sees it so: none where a Pagan realm's mist hides what stands there
+ *  (R-382), as the mist hides the heroes there; else the view's, checked. */
 function theGarrisonTheViewHands(p: {
   readonly seen: { readonly theMistHidesWhatStandsHere?: true };
   readonly garrison?: readonly ArmyAsSeen[] | undefined;
@@ -349,7 +349,7 @@ interface TheReportAsItsLinesFillIt {
   lastTurnLog: WhatItsLinesShowTheReport['lastTurnLog'];
   provinceEvents?: unknown[];
 }
-/** A hero the realm's province intelligence lists (P1-12b4): his name, whose he is, the rough size of his force for
+/** A hero the realm's province intelligence lists: his name, whose he is, the rough size of his force for
  *  anyone not its own, his units where it may see them, and what a Spy has read of him. */
 interface AHeroInTheProvinceIntelligence {
   name: HeroAsSeen['name'];
@@ -382,8 +382,8 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
   return holders;
 }
 
-// ── EVIL TERROR: the reading (2026-10-12, Toby items 21 and 23) ── The constants (−10% a stack, at most three stacks)
-// are on plain values (src/engine/rules-on-plain-values/, plan P1-13i), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
+// ── EVIL TERROR: the reading ── The constants (−10% a stack, at most three stacks) are on plain values
+// (src/engine/rules-on-plain-values/), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
 // report (an Evil realm sees each province's Terror on the map and in its report) read the same figures.
 // terrorReadingOf(p, viewer) → {pct, stacks, byYou} or null when no Terror grips the province.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
@@ -455,9 +455,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       theCompanyEachShownIs.set(shown, a);
       return shown;
     });
-    // 2026-09-09e: these were read RAW, so an item granting March or Naval was left out of the
-    // speed the player was shown while the engine moved them at the higher rate. Same stack as
-    // setMovePool.
+    // The EFFECTIVE skills, so an item granting March or Naval counts in the speed the player is shown, as the
+    // engine moves them. Same stack as setMovePool.
     // (the Crown of Command's bearer is one of the realm's own heroes beside him: its own heroes are enough to find him)
     const marchLvl = effSkillOf(c, 'march', view.ownHeroes, player.alignment);
     const navalLvl = effSkillOf(c, 'naval', view.ownHeroes, player.alignment);
@@ -466,13 +465,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       const base = a.speed || 3;
       const SEA_T = new Set(KC_UNIT_CLASS.sea);
       const FLY_T = new Set(KC_UNIT_CLASS.aerial); // every flyer, riders and winged beasts (item 14)
-      if (SEA_T.has(a.type)) return base + Number(navalSpeedBonus(base, navalLvl)); // the engine's naval table (was +navalLvl)
+      if (SEA_T.has(a.type)) return base + Number(navalSpeedBonus(base, navalLvl)); // the engine's naval table
       if (FLY_T.has(a.type)) return base;
       // Road Network (sd13) and the race/alignment `move` discoveries (Toll Roads, Caravan Roads…)
-      // add to Speed 1–2 land units in the engine (computeMovePoolMax) but were missing here, so
-      // the order form showed a Road-Network Dwarven Guard column at 2 while it actually marched at
-      // 3.
-      // sd13 Road Network is now a `move` effect (the discoveries' registry's since plan P1-19af: "movementCost: a
+      // add to Speed 1–2 land units, as the engine's computeMovePoolMax adds them, so the order form shows the
+      // speed the unit marches at.
+      // sd13 Road Network is a `move` effect (the discoveries' registry's: "movementCost: a
       // realm's discoveries add to a march", handed the report's unit as the speeds read it)
       let _road = 0;
       if (base <= 2 && _repPl) {
@@ -491,7 +489,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     let effSpd =
       armies.length === 0 ? 5 : landArmiesRep.length > 0 ? Math.min(...landArmiesRep.map((a) => repSpd(a))) : 0;
     // Sea speed: use fleets if present; else all-flying/empty forces cross by air at their land
-    // speed. 2026-09-12: the squadron sails at its SLOWEST ship and a lone hero takes passage at a
+    // speed. The squadron sails at its SLOWEST ship and a lone hero takes passage at a
     // flat 5 — both as the engine does.
     let effSeaSpd =
       seaArmiesRep.length > 0
@@ -505,7 +503,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             : 0;
     // ── FLYING CARRY (getFlyCapability, engine/rules-on-plain-values/) ── If the humanoid flyers can lift every
     // foot soldier in the force (1 each, nothing grounded left behind), the column takes to the
-    // air: it moves at the flyers' pace (carried infantry no longer slow it) and crosses sea
+    // air: it moves at the flyers' pace (carried infantry do not slow it) and crosses sea
     // freely. (A column all of whose units fly is not carried: it gets the flyers' pace below.)
     {
       const canFlyRep = getFlyCapability(armies) && !armies.every((a) => AERIAL_UNIT_TYPES.has(a.type));
@@ -525,7 +523,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         if (_fs.length) _effAirSpd = Math.min(..._fs);
       }
     }
-    // ── PER-UNIT MOVEMENT RATE (2026-09-23, Toby item 7) ── each led unit's OWN rate, exactly as
+    // ── PER-UNIT MOVEMENT RATE ── each led unit's OWN rate, exactly as
     // computeMovePoolMax prices it: base speed + the March table (one rate for all) + Road
     // / race `move` discoveries (speed 1–2 land units) for land units; base + the Naval table for
     // sea units; flyers (riders and winged beasts) are untouched by March. Items that raise March / Naval count (repSpd reads
@@ -542,8 +540,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         a.moveKind = _sea ? 'sea' : AERIAL_UNIT_TYPES.has(a.type) ? 'air' : 'land';
       });
       // the column pace quoted in the orders header must match computeMovePoolMax, which adds the
-      // Swift / Sea-Wolf +1 to the land / sea pool (whenever that pool exists). The report left
-      // both out, so a Swift holder was shown one province slower than he actually marched.
+      // Swift / Sea-Wolf +1 to the land / sea pool (whenever that pool exists).
       if (_swift && effSpd > 0) effSpd += 1;
       if (_seawolf && effSeaSpd > 0) effSeaSpd += 1;
     }
@@ -551,8 +548,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       id: c.id,
       name: c.name,
       isKing: c.isKing,
-      vow: theVowAHeroHolds(c), // the vow he swore (B-09b: Swear a Vow), or null
-      // held captive (B-09l, Ransom): the realm holding him, by its seat and name, and the turn he was taken; or null
+      vow: theVowAHeroHolds(c), // the vow he swore (Swear a Vow), or null
+      // held captive (Ransom): the realm holding him, by its seat and name, and the turn he was taken; or null
       captive: c.captive
         ? {
             realm: c.captive.realm,
@@ -572,7 +569,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       skills: asItsGuardReadsIt(c.skills) ?? {},
       aptitude: asItsGuardReadsIt(c.aptitude) ?? {},
       armies,
-      // 2026-09-09e: the EFFECTIVE skill of each ability and where the difference comes from,
+      // The EFFECTIVE skill of each ability and where the difference comes from,
       // computed
       // by skillBonusBreakdown — the very function the engine's effStat uses — so the player's own
       // character card can show exactly the numbers the turn will be resolved with.
@@ -679,8 +676,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               whatARealmsDiscoveriesAddToASpysChance(pl, THE_REPORTS_ODDS_NAME_NO_PROVINCE)) *
               100,
           ),
-        }; // unscoped spy discoveries only (terrain/coastal ones depend on the target; the discoveries' registry's since
-        // plan P1-19ad: "orderOutcome: a realm's discoveries add to a spy's chance", the rule the Spy order reads)
+        }; // unscoped spy discoveries only (terrain/coastal ones depend on the target; the discoveries' registry's:
+        // "orderOutcome: a realm's discoveries add to a spy's chance", the rule the Spy order reads)
         // RESEARCH — Sage level x 5%, + the levels his titles add (the Loreseeker: the minor titles' registry, as the turn
         // asks it), + what the realm's discoveries add; the order form quotes this figure (R-446).
         {
@@ -691,7 +688,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             chance:
               Number(eff('sage')) * per +
               theLevelsAHerosTitlesAddToHisSageInResearch((theTitle) => _minT[theTitle]?.charId === c.id) * per +
-              whatARealmsDiscoveriesAddToResearch(pl, THE_REPORTS_RESEARCH_NAMES_NO_FIELD), // (the registry's, P1-19ad)
+              whatARealmsDiscoveriesAddToResearch(pl, THE_REPORTS_RESEARCH_NAMES_NO_FIELD), // (the registry's)
           };
         }
         // ASSASSINATE (Spy 9) — 25% + 6% per RAW Spy level, cap 80, less 25 against a king.
@@ -720,7 +717,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             });
             return m;
           })(),
-          // the factor his realm's alignment multiplies each skill's practice chance by, where it isn't 1 (B-09l: Guilds,
+          // the factor his realm's alignment multiplies each skill's practice chance by, where it isn't 1 (Guilds,
           // R-399), asked of the rule's runner as the order asks it
           factorBySkill: Object.fromEntries(
             ABILITIES_P.flatMap((theSkill) => {
@@ -730,8 +727,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               return theFactor === 1 ? [] : [[theSkill, theFactor]];
             }),
           ),
-        }; // sd26 is now a `practice` effect; skill-scoped practice discoveries itemised per skill (the discoveries'
-        // registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to practice", as the order reads it)
+        }; // sd26 is a `practice` effect; skill-scoped practice discoveries itemised per skill (the discoveries'
+        // registry's: "orderOutcome: a realm's discoveries add to practice", as the order reads it)
         // BLOCKADE (Naval 7) — the blockade forms half the time.
         out.blockade = { chance: 50 };
         return out;
@@ -740,9 +737,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         !c._necroAutoUsed && activeItems(c).some((it: AnItemItsEffectGuarded) => it.effect?.stat === 'necroAuto'),
       // EVERY bonus that is not already folded into the skill itself — minor titles and the Veteran
       // Training discovery — with the `kind` that colours it and the `scope` that says when it
-      // bites. Single source: extraSkillBonuses at module level. This replaces the old hand-rolled
-      // list, which knew only the four personal-combat titles and so left The Strategist's +1
-      // Tactical, The Swift, The Sea-Wolf and The Loreseeker invisible.
+      // bites. Single source: extraSkillBonuses at module level, so The Strategist's +1 Tactical, The Swift,
+      // The Sea-Wolf and The Loreseeker show beside the four personal-combat titles.
       // This turn's holders, as the turn reads them (R-446): none before the titles are public (the view works them
       // out).
       skillExtra: view.extraSkillBonusesOfItsHeroes[c.id],
@@ -766,7 +762,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           it ? { ...it, slot: itemSlot(it), lore: itemLore(it), acquiredThisTurn: itemAcquiredThisTurn(c, it) } : it,
         )),
       // the share of a province the items he wears add as he marches into it, as the Move order asks the items'
-      // registry (plan P1-11e8): the order form's march-in share reads it
+      // registry: the order form's march-in share reads it
       theShareHisWornItemsAddToAMarchIn: theExplorationTheMoversItemsAdd(activeItems(c)),
       pay: c.pay || 0,
       wageATurn: theWageEachHeroDrawsATurn.get(c.id) ?? (c.pay || 0),
@@ -780,7 +776,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       encounterPlan: c.encounterPlan ?? { tactics: ['ME'], notes: '' },
       alive: asItsGuardReadsIt(c.alive) !== false,
       killedThisTurn: !!c.killedThisTurn, // so the report can show a fallen hero's own section
-      // the King's Arm lent him this turn (B-09c1): the mastery card adds it to his own level for his perks (R-474)
+      // the King's Arm lent him this turn: the mastery card adds it to his own level for his perks (R-474)
       theKingsArmLentHim: c._theKingsArm ? { skill: c._theKingsArm.skill, level: c._theKingsArm.level } : null,
       _isHeir: !!c._isHeir,
       _pendingSkillAllocation: Number(c._pendingSkillAllocation) || 0, // royal succession skill choice
@@ -805,12 +801,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   });
 
   // Enemy/wandering characters visible to this player (in same province as one of our chars)
-  // 2026-10-15 (Toby, D1): the one sight rule decides who is listed (Invisibility and the wanderers'
+  // The one sight rule decides who is listed (Invisibility and the wanderers'
   // cloak hide them here too), and another realm's hero gives away only name, realm and the rough size
   // of their army (leadsArmies says whether there is one, for Charm and Telekinetic Storm). A wandering
   // hero's race, alignment and the rest stay public, as the Hire list shows them. (The view applies the rule:
   // heroesBesideItsOwn.)
-  // (a hero held captive is listed for no order: Ransom, B-09l review; the Encounter list names him and says why)
+  // (a hero held captive is listed for no order: Ransom; the Encounter list names him and says why)
   const visibleChars = view.heroesBesideItsOwn
     .filter((c) => c.heldCaptive !== true)
     .map((c) => ({
@@ -872,7 +868,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
 
   // Helper: get the single most notable skill for display (highest level; random if tie)
   // A hero who is not yours is known by reputation, not by an exact skill level. Three bands across levels 1–9:
-  // skillFameLabelM (engine/rules-on-plain-values/), which the player portal shares (P1-11a4 retired its own copy),
+  // skillFameLabelM (engine/rules-on-plain-values/), which the player portal shares,
   // so the Intelligence report, the Hire dropdown and the Broker dropdown cannot describe the same hero differently.
   function skillFameLabel(level: Parameters<typeof skillFameLabelM>[0]) {
     return skillFameLabelM(level);
@@ -970,7 +966,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       locationId: g.location,
       isOwn: g.player === playerIndex,
       isKing: !!g.isKing,
-      // 2026-09-27 (a maintainer, item 10): the realm that held this hero WHEN THEY FELL (null = neutral) reaches the
+      // The realm that held this hero WHEN THEY FELL (null = neutral) reaches the
       // map tooltip and the Fallen Heroes card through `player`; and whether this realm's hero ever slew him, so raised
       // by it he serves at double wages (R-486). Another realm's kills are never shown.
       slainByYourRealm: g.slainByItsRealm,
@@ -980,11 +976,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       inVisibleProv: visibleProvIds.has(g.location),
       ...(g.divineReturn ? { divineReturn: g.divineReturn } : {}), // R-493: its own fallen alone
     }));
-  // Dead heroes this player knows of (for Resurrect targeting). 2026-09-12: the list and the MAP
-  // must never disagree again. Anything the map shows as a body (visibleDeadHeroes) is listed here
+  // Dead heroes this player knows of (for Resurrect targeting). The list and the MAP
+  // must never disagree. Anything the map shows as a body (visibleDeadHeroes) is listed here
   // too; entries the rules forbid raising carry raisable:false and a plain-language `whyNot`, and
-  // the portal renders them greyed with the reason. Silently omitting them is what produced "I can
-  // see him but he isn't in the dropdown". Inclusion = the map's rule (own / witnessed / body in a
+  // the portal renders them greyed with the reason, so no body on the map is missing from the dropdown.
+  // Inclusion = the map's rule (own / witnessed / body in a
   // province you own or stand in) PLUS every grave you have ever known of, since the engine
   // (`_graveKnown`) still lets you march back to it.
   const _mapVisibleIds = new Set(visibleDeadHeroes.map((g) => g.id));
@@ -1053,7 +1049,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       unitName: merc.unitName,
       race: (merc.race ?? '') || null,
       // Hire price, so the Recruit Armies order form can list mercenaries beside native units.
-      // A Neutral realm pays half (B-09k's the League hires best; min 1g: B-06f's one price of a band), as the hire
+      // A Neutral realm pays half (the League hires best; min 1g: one price of a band), as the hire
       // takes it: the rule the hire reads.
       cost: thePriceOfAMercenaryBand({
         itsTypesPrice: thePriceOfACompanyOfAType(String(merc.type)),
@@ -1061,7 +1057,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         whatTheRealmsDiscoveriesAdd: whatARealmsDiscoveriesAddToAMercenaryBandsPrice(player, {
           theUnitsType: theTypeEveryBandHolds(merc.type),
         }),
-      }), // + merc discoveries (the discoveries' registry's since plan P1-19ae: the rule the hire reads)
+      }), // + merc discoveries (the discoveries' registry's: the rule the hire reads)
       location: (p2?.name ?? '') || 'unknown',
       locationId: merc.location,
       isSea: merc.isSea,
@@ -1138,7 +1134,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // sd31 waiver, if the realm holds it, is applied at the real hire). Guards keep their beast
       // label; a defeated guard now wandering (player===null, not a guard) shows a proper race (see
       // runTurn normaliser).
-      const _wWage = c.isNeutralGuard ? null : c.hireWage; // 2026-10-08 item 12: sd31 waives the gulf, exactly as the hire does (the view's heroHireWage)
+      const _wWage = c.isNeutralGuard ? null : c.hireWage; // sd31 waives the gulf, exactly as the hire does (the view's heroHireWage)
       const _wWageATurn =
         _wWage == null
           ? null
@@ -1174,12 +1170,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         text: `Wandering hero ${String(c.name)} (${String(c.race)}, ${String(c.alignment)}) is in ${String(prov.name)}. ${skillSentence}.${_wHireTxt}`,
       });
     } else {
-      // Another realm's hero. 2026-10-15 (Toby, D1): without a Spy you learn only the name, the
+      // Another realm's hero. Without a Spy you learn only the name, the
       // realm and the rough size of the army they lead, wherever they stand (your own land too): no
       // race, alignment or renown. What a Spy has read (spiedSkills) is still shown.
       const enemyKingdom = (c.realmName ?? '') || 'unknown realm';
       const _band = _armyBand(c.armyBand);
-      // where its watch-fires show him (B-09c1, R-274), his best skill too, as its fame band
+      // where its watch-fires show him (R-274), his best skill too, as its fame band
       const _fame = c.topSkill ? ` ${skillSentence}.` : '';
       heroSightings.push({
         type: 'enemy',
@@ -1224,12 +1220,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     _consecG = 0,
     _sdRecords = 0;
   let _rawTaxBase = 0;
-  // 2026-09-09. The box is a NEXT-turn projection and had drifted from the collector: it ignored
-  // the Enslave resentment (1g less tax this turn and the next 3, persistent) and every heritage / creed `tax` and
-  // `interest` discovery. Any base difference shifts the floor(base x 20%) Neutral bonus by a gold
-  // too. All of those are persistent, so they belong in the forecast; the deliberate omissions are
-  // still only the SAME-TURN transients (Bless, Consecrate, Earthquake no-tax, Sabotage). Keep this
-  // loop and the end-of-turn collector in step.
+  // The box is a NEXT-turn projection, so it counts what the collector counts: the Enslave resentment (1g less
+  // tax this turn and the next 3, persistent) and every heritage / creed `tax` and `interest` discovery. Any base
+  // difference shifts the floor(base x 20%) Neutral bonus by a gold too. All of those are persistent, so they belong
+  // in the forecast; the deliberate omissions are only the SAME-TURN transients (Bless, Consecrate, Earthquake
+  // no-tax, Sabotage). Keep this loop and the end-of-turn collector in step.
   // the 5%-of-base ceiling every tax-gold source shares. Base = the bare province tax of the land
   // held now, before any bonus or penalty — computed up front so the loop below can cap as it goes.
   // (the base and each province's discovery gold are worked out from the world: the view's books)
@@ -1256,11 +1251,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         itStillResentsItsEnslavement: theEnslavedProvinceStillPaysLess(pv, _nextTurn),
       });
       _enslaveReduction += _e0 - t;
-    } // EVIL — Enslave resentment (the collector's runner since B-06c: "turnEnd: a province's tax while a mark lasts")
+    } // EVIL — Enslave resentment (the collector's runner: "turnEnd: a province's tax while a mark lasts")
     const _t0 = t;
     if (pv._earthquakeTax) t = Math.max(0, t - (pv._earthquakeTax || 0)); // lingering earthquake damage
     _eqReduction += _t0 - t; // gold lost to earthquakes (positive)
-    // every province-tax discovery (Advanced Agriculture, Mining, Aqueducts … heritage & creed) now
+    // every province-tax discovery (Advanced Agriculture, Mining, Aqueducts … heritage & creed)
     // runs through discTaxAdd, capped exactly as the collector caps it.
     {
       const _dt = view.books.discoveryTaxGoldOfEachOfItsProvinces[_i];
@@ -1276,8 +1271,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       });
       _sdGrand += t - _w0;
     } // GRAND DESIGN — Good: +2 tax per garrisoned province (only while the Wonder's province is held) (the collector's
-    // runner since B-06c: "turnEnd: a province's tax from the realm's Wonder")
-    // blighted land pays the row's tax, whatever would add to it (B-09h, R-339), as the collector
+    // runner: "turnEnd: a province's tax from the realm's Wonder")
+    // blighted land pays the row's tax, whatever would add to it (R-339), as the collector
     t = theTaxOfAProvinceOnBlightedLand({ theTax: t, isItBlighted: !!pv.blighted });
     return s + t;
   }, 0);
@@ -1301,25 +1296,21 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   const _itemTaxR = capItemTaxGold(_taxBonusRaw, _perProvRaw, _taxCapR);
   const taxBonus = _itemTaxR.taxBonus,
     perProvBonus = _itemTaxR.perProvBonus;
-  // Merchant Guilds + creed interest discoveries (as collected: the discoveries' registry's since plan P1-19ag, "turnEnd:
+  // Merchant Guilds + creed interest discoveries (as collected: the discoveries' registry's, "turnEnd:
   // a realm's discoveries earn interest", the collector's rule)
   const interestBonus = whatARealmsDiscoveriesEarnInInterest(player, {
     theTreasury: player.gold || 0,
     theCeiling: _taxCapR,
   });
-  // sd14 Taxation Records — keep in step with the collector (whether the realm holds it: the registry's since P1-19ag)
+  // sd14 Taxation Records — keep in step with the collector (whether the realm holds it: the registry's)
   _sdRecords = doARealmsDiscoveriesAddToTheRealmsTax(player) ? taxRecordsGold(provTaxIncome, _taxCapR) : 0;
   const neutralTradeBonus = neutralTradeGold(player, provTaxIncome);
-  // B-09k item 9 (Embargo, R-391): the collector's cut, while an Embargo holds the realm at the Early Winter forecast
+  // Embargo (R-391): the collector's cut, while an Embargo holds the realm at the Early Winter forecast
   const embargoReduction = isARealmUnderAnEmbargo(player, _nextTurn) ? theTaxAnEmbargoCuts(provTaxIncome) : 0;
   // title perks that add tax-season gold (mirrors the end-of-turn collection). computeStandings /
   // computeMinorTitles are module-level and already used above, so the report builder can read the
   // live holders without runTurn's G-scoped helpers. Each perk is tracked separately for
-  // itemisation. 2026-09-17: `throneG` / `vaultG` REMOVED. The Throne and the Vaultkeeper once paid
-  // tax-season gold; when they became pure intel titles the payout was dropped but the two
-  // variables were left behind, declared at 0 and never assigned. They were still summed into
-  // titlePerkGold, still shipped in the report, and still itemised by the player portal — two
-  // income lines that could never print. Gone, along with their report fields.
+  // itemisation. The Throne and the Vaultkeeper are intel titles and pay no gold.
   let cutpurseG = 0,
     championG = 0,
     castellanG = 0,
@@ -1333,9 +1324,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       const h = _min[key];
       return !!(h && _pChars.some((c) => c.id === h.charId));
     };
-    // (how much each gives: the collector's runner since B-06c, "turnEnd: a realm's gold beyond its tax from a hero's
+    // (how much each gives: the collector's runner, "turnEnd: a realm's gold beyond its tax from a hero's
     // minor title", handed the realm's heroes as one, since one hero holds a title; which title gives it: the minor
-    // titles' registry's since B-06m, the collector's runner; whether one holds it, as before)
+    // titles' registry's, the collector's runner; whether one holds it: _charHasMinor)
     const _titlesGold = new Map(
       theGoldAHerosMinorTitlesAddBeyondTheTax({
         heHoldsATitleThatGivesIt: (theGold) => heHoldsAMinorTitleThatGivesHisRealmTheGold(theGold, _charHasMinor),
@@ -1345,19 +1336,19 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     cutpurseG = _titlesGold.get('the-cutpurses-gold') ?? 0;
     championG = _titlesGold.get('the-champion-of-the-peoples-gold') ?? 0;
     castellanG = _titlesGold.get('the-castellans-gold') ?? 0;
-    // wage forecast mirror (which title cuts the wages: the minor titles' registry's since B-06m, the collector's runner)
+    // wage forecast mirror (which title cuts the wages: the minor titles' registry's, the collector's runner)
     _hostLeaderChar =
       _pChars.find((c) => aHerosTitlesCutHisRealmsCompanyWages((theTitle) => _min[theTitle]?.charId === c.id)) ?? null;
   } catch {}
   const titlePerkGold = cutpurseG + championG + castellanG;
   const baseTaxIncome = provTaxIncome; // province tax after persistent modifiers (before the flat bonuses)
-  // THIEF L6: +5g income per Thief-6 character (the collector's runner since B-06c: "turnEnd: a realm's gold beyond its
+  // THIEF L6: +5g income per Thief-6 character (the collector's runner: "turnEnd: a realm's gold beyond its
   // tax from a hero's mastery")
   const thiefStipend = _pChars.reduce(
     (sm, ch) => sm + theGoldAHerosMasteriesAddBeyondTheTax({ heHoldsTheThiefNetwork: perkTier(ch, 'thief') > 0 }),
     0,
   );
-  // R-278 (B-09c2 item 12), the collector's mirror: next turn's gifts of friendship, from each ally of an alliance with
+  // R-278, the collector's mirror: next turn's gifts of friendship, from each ally of an alliance with
   // a Good realm, as the realm's view records its first allied turn (neither realm eliminated)
   const giftsOfFriendshipG = player._eliminated
     ? 0
@@ -1368,7 +1359,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         if (!doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship(player.alignment, r.alignment)) return theGifts;
         return theGifts + theGiftOfFriendshipInTheTurn(view.turn, r.theFirstTurnOfItsAlliance);
       }, 0);
-  // B-09f (R-315), the collector's mirror: next turn's Tribute of Fear, from each province the realm's Terror grips that
+  // R-315, the collector's mirror: next turn's Tribute of Fear, from each province the realm's Terror grips that
   // it doesn't hold, as its view shows the Terror (an Evil realm sees it on every province); the realm gains it whatever
   // the holder's treasury holds
   const tributeOfFearG =
@@ -1383,7 +1374,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             owner: pv.seen.owned ? playerIndex : null,
           })),
         ).theGold;
-  // B-09h item 6, the collector's mirror: next turn's Grave Goods, from each blighted province the realm holds, as its
+  // The collector's mirror: next turn's Grave Goods, from each blighted province the realm holds, as its
   // view shows the blight
   const graveGoodsG = player._eliminated
     ? 0
@@ -1393,7 +1384,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         view.provinces.map((pv) => ({ id: pv.id, owner: pv.seen.owned ? playerIndex : null })),
         (id) => !!view.provinces[id]?.blighted,
       ).theGold;
-  // B-09i item 8, the collector's mirror: next turn's Healers' fees, a fee for each hero of the realm in a humanoid
+  // The collector's mirror: next turn's Healers' fees, a fee for each hero of the realm in a humanoid
   // province, as its view shows the province's marks (where it stands now)
   const healersFeesG = player._eliminated
     ? 0
@@ -1415,7 +1406,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               : 0)
           );
         }, 0);
-  // B-09j item 2, the collector's mirror (R-369): next turn's gold from the woken ritual sites sacred to the realm, as its
+  // The collector's mirror (R-369): next turn's gold from the woken ritual sites sacred to the realm, as its
   // view knows them, wherever they are
   const ritualSitesG = player._eliminated
     ? 0
@@ -1463,13 +1454,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
         if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWageR.add(a);
       });
-    // THE WOOD PROVIDES (B-09i, R-358, report mirror): one half at most (R-359)
+    // THE WOOD PROVIDES (R-358, report mirror): one half at most (R-359)
     const theGroundHeStandsOn = view.provinces[ch.location]?.terrain;
     (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
       if (doesTheWoodProvideForACompany(player.alignment, theGroundHeStandsOn, a.type)) _druidHalfWageR.add(a);
     });
   }); // DRUID L6 + GRAND DESIGN Druidic (report mirror)
-  // SHIELD OF THE REALM (B-09b, R-472, report mirror): the companies stationed in a province the realm owns with no
+  // SHIELD OF THE REALM (R-472, report mirror): the companies stationed in a province the realm owns with no
   // hero leading them (its garrisons) pay the cut its alignment gives, the half golds carried from company to company
   // in the collector's order; the carry left is handed to the order form's ledger
   const _onItsOwnGroundR = new Set<unknown>(garrisonArmiesForWages);
@@ -1487,7 +1478,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       return s + theWageOfACompany(a);
     }
     let w = thePriceOfACompanyOfAType(a.type);
-    w = theWageOfACompanyUnderItsLeader({ theWage: w, itIsABeastADruidHalves: _druidHalfWageR.has(a) }); // the collector's runner since B-06d
+    w = theWageOfACompanyUnderItsLeader({ theWage: w, itIsABeastADruidHalves: _druidHalfWageR.has(a) }); // the collector's runner
     if (_onItsOwnGroundR.has(a)) {
       const theCut = theWageOfACompanyOnItsRealmsOwnGround(player.alignment, {
         theWage: w,
@@ -1495,7 +1486,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       });
       w = theCut.theWage;
       _shieldFracR = theCut.theHalfGoldsCarried;
-    } // the collector's runner since B-09b
+    } // the collector's runner
     {
       const _w0 = w;
       w = discUpkeepWage(player, a, w, _upkAccR, _taxCapR);
@@ -1511,17 +1502,17 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     if (theWage !== undefined) shown.theWageItPays = theWage;
   });
   // each upkeep discovery's cut on a unit of each type and its room left under its cap, once the roster's wages above
-  // have drawn on it (plan P1-11e24): the treasury ledger counts a new company's wage with them
+  // have drawn on it: the treasury ledger counts a new company's wage with them
   const theUpkeepDiscoveriesCutsAndTheirRoom = theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom(
     player,
     Object.keys(ARMY_COST_MASTER),
     _upkAccR,
     _taxCapR,
   );
-  // 2026-09-09. The forecast skipped three PERSISTENT discounts the collector applies — the
+  // The forecast counts three PERSISTENT discounts the collector applies — the
   // Host-Leader minor title (−1g per unit he leads, none below 1g: R-172), Granaries sd17 (−1g per
   // hero) and every heritage/creed `heroWage` discovery (−Ng per hero), all with the collector's
-  // max(1,…) floor. The only wage effect still left out on purpose is the same-turn Orc war-spoils
+  // max(1,…) floor. The only wage effect left out on purpose is the same-turn Orc war-spoils
   // half-wage (depends on a battle not yet fought). Keep in step with ~17220.
   let hostLeaderG = 0;
   if (_hostLeaderChar) {
@@ -1532,7 +1523,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     const theCut = theCompanyWagesUnderTheHostLeader({
       theCompanyWages: armyWages,
       theWagesOfTheCompaniesHeSavesOn: led,
-    }); // the collector's runner since B-06d
+    }); // the collector's runner
     hostLeaderG = theCut.theGoldSaved;
     armyWages = theCut.theWagesLeft;
   }
@@ -1547,14 +1538,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       return s + w;
     }, 0);
   // each hero-wage discovery's cut on a hero of each alignment, or its ceiling, and its room left under its cap, once
-  // the heroes' wages above have drawn on it (plan P1-11e30): the treasury ledger counts a hired hero's wage with them
+  // the heroes' wages above have drawn on it: the treasury ledger counts a hired hero's wage with them
   const theHeroWageDiscoveriesCutsCeilingsAndRoom = theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(
     player,
     KC_ALIGNMENTS,
     _hwAccR,
     _taxCapR,
   );
-  // 2026-09-10 item 3: when this report follows a resolved turn, "Your Realm" shows the wages the
+  // When this report follows a resolved turn, "Your Realm" shows the wages the
   // collector ACTUALLY charged (stamped in p._lastWages) — identical to the Realm Events line by
   // construction. The roster-based figures computed above become a "next turn" note only when they
   // differ (e.g. units disbanded for non-payment, escaped units returning, skeleton rises, a new
@@ -1609,7 +1600,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       enslaveReduction: _enslaveReduction,
       earthquakeReduction: _eqReduction,
       embargoReduction,
-      // B-09k item 9: the last turn whose Early Winter an Embargo on the realm covers, while one holds it (else none)
+      // the last turn whose Early Winter an Embargo on the realm covers, while one holds it (else none)
       embargoedUntil: isARealmUnderAnEmbargo(player, _nextTurn) ? player._embargoedUntil : undefined,
       cutpurseG,
       championG,
@@ -1627,7 +1618,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       color: player.color,
       // R-124: while its Grand Cathedral stands (as the turn counts it), the order form counts Bless Province as free
       ...(view.books.wonderBlesses.Divine ? { itsGrandCathedralStands: true } : {}),
-      // Favour of the Old Gods (B-09j, R-372): a Pagan realm's, from the ritual sites its view shows it found in its own
+      // Favour of the Old Gods (R-372): a Pagan realm's, from the ritual sites its view shows it found in its own
       // land
       ...(player.alignment === ALIGNMENT_ABILITIES['favour-of-the-old-gods'].alignment
         ? {
@@ -1647,27 +1638,26 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             ).map((id) => ({ id, name: view.provinces[id]?.name ?? '' })),
           }
         : {}),
-      // the realm's own facts the order form's creed notes and ledger read (plan P1-11e24), each as the turn counts it:
+      // the realm's own facts the order form's creed notes and ledger read, each as the turn counts it:
       // its home province (its founding capital, held or lost: Consecrate's holy ground grows beside it while held),
       // the turns a Wild Hunt's beasts serve beyond the turn they are bound, whether its Druidic Wonder halves its
-      // beasts' wages, and each upkeep discovery's cut and room (the consecrations its king might hold went in B-09d,
-      // with their limit)
+      // beasts' wages, and each upkeep discovery's cut and room
       homeProvinceId: view.homeProvinceId,
-      // its crusades (B-09d): each the realm it is against and the turn it was proclaimed in
+      // its crusades: each the realm it is against and the turn it was proclaimed in
       crusades: (player.crusades ?? []).map((x) => ({ against: x.against, since: x.since })),
       theTurnsAWildHuntServesBeyondThisOne: theTurnsAWildHuntServesBeyondThisOne(player),
       itsDruidicWonderHalvesItsBeastsWages: view.books.wonderBlesses.Druidic,
-      // the half golds Shield of the Realm carries past its companies on its own ground (B-09b), for the ledger's new
+      // the half golds Shield of the Realm carries past its companies on its own ground, for the ledger's new
       // companies there; none where its alignment cuts no such wage
       theHalfGoldsCarriedOnItsOwnGround: doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(player.alignment)
         ? _shieldFracR
         : null,
       theUpkeepDiscoveriesCutsAndTheirRoom,
-      // and each hero-wage discovery's cut or ceiling and room (plan P1-11e30)
+      // and each hero-wage discovery's cut or ceiling and room
       theHeroWageDiscoveriesCutsAndTheirRoom: theHeroWageDiscoveriesCutsCeilingsAndRoom.theCuts,
       theHeroWageDiscoveriesCeilingsAndTheirRoom: theHeroWageDiscoveriesCutsCeilingsAndRoom.theCeilings,
       // and the unit-strength effects its own discoveries carry, in the order it holds them, for the army card's
-      // strength (plan P1-11z2, R-135): never another realm's, each a copy (not the discoveries' table's own rows)
+      // strength (R-135): never another realm's, each a copy (not the discoveries' table's own rows)
       theUnitStrengthEffectsOfItsDiscoveries: aCopyMadeThroughJson(
         theEffectsARealmsDiscoveriesStrengthenAUnitWith(player),
       ),
@@ -1763,7 +1753,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     heroSightings,
     visibleChars,
     encounterTargets,
-    // the heroes its own hold captive (Ransom, B-09l review): each card of a captor lists his
+    // the heroes its own hold captive (Ransom): each card of a captor lists his
     captivesItHolds: view.captivesItHolds,
     everSeenChars,
     mercIntel,
@@ -1803,10 +1793,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             name: (view.realms[o]?.name ?? '') || 'Realm ' + String(o + 1),
             color: (view.realms[o]?.color ?? '') || null,
             alignment: (view.realms[o]?.alignment ?? '') || null,
-            // 2026-09-27 (Toby item 7): a realm that has quit the game is no longer a party anyone can
+            // A realm that has quit the game is not a party anyone can
             // treat with. The portal shows the state and withdraws every diplomacy control against it.
             conceded: !!view.realms[o]?.conceded,
-            // 2026-10-08 (Toby item 3c): 'peace' / 'alliance' when this realm sent us an overture last
+            // 'peace' / 'alliance' when this realm sent us an overture last
             // turn (see 6d in runTurn), so the card can show it beside the realm's name.
             offeredUs:
               ((player._overturesIn ?? []).find(
@@ -1817,7 +1807,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             concededTurn: (view.realms[o]?.concededTurn ?? 0) || null,
             eliminated: !!view.realms[o]?.eliminated,
             relation: relOf(o),
-            // B-09k item 9: the last turn an Embargo on it covers, while one holds it at the coming Early Winter
+            // the last turn an Embargo on it covers, while one holds it at the coming Early Winter
             embargoedUntil: isARealmUnderAnEmbargo({ _embargoedUntil: view.realms[o]?.embargoedUntil }, view.turn)
               ? view.realms[o]?.embargoedUntil
               : null,
@@ -1837,12 +1827,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         over = view.gameOver ?? null;
       const isPublic = turn >= TITLES_PUBLIC_FROM_TURN || !!over;
       const _race = isPublic ? whatTheViewHandsOnceTheTitlesArePublic(view.titles.race) : {}; // this realm's best contender per title, as percentages only
-      // ── UNMET REALMS STAY NAMELESS (2026-09-27, Toby item 3) ────────────────────────────────────
-      // The Titles & Victory card listed every realm in the world by name — standings board, title
-      // holders, minor titles, a title lost to a rival, the Reckoning claimant — which handed a
-      // player the name of every crown in the game on the turn the titles went public, long before
-      // their scouts had found any of them. The title INTEL lines have respected `_encountered`
-      // since 2026-09-24 (see the `met` helper on the intel sweep); the payload did not.
+      // ── UNMET REALMS STAY NAMELESS (a maintainer's decision of 27 September) ────────────────────
+      // The Titles & Victory card names realms — standings board, title holders, minor titles, a title lost to a
+      // rival, the Reckoning claimant — and the titles go public long before a player's scouts may have found them.
+      // The title INTEL lines read `_encountered` too (see the `met` helper on the intel sweep).
       // A realm is named only once this player has met it — the same list that gates Treat /
       // Declare War, and the same list the Dispatches tab uses. An unmet realm is still counted in
       // the standings (its score and its titles are public knowledge); only its name, its
@@ -1975,12 +1963,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     // Which GM build wrote this report. The player portal shows it when a feature the report should
     // carry is missing (e.g. the title-race percentages, added in v2026.09.20-0153), so a stale
     // uploaded GM portal is visible at a glance instead of looking like a player-portal bug. The page
-    // fills it in, here in its place (P1-18d): the turn shell (src/ui/gm/turn-shell.ts) and Turn 0.
+    // fills it in, here in its place: the turn shell (src/ui/gm/turn-shell.ts) and Turn 0.
     engineStamp: null,
-    // 2026-09-23 (Toby item 6): prices the orders-column spending tracker needs and the player portal
+    // Prices the orders-column spending tracker needs and the player portal
     // has no table for — each unit type's per-turn WAGE (its recruit price after this realm's
-    // `upkeep` discoveries; skeletal units are a flat 1g), as the engine charges them. (The Awaken the Wild surcharge
-    // went with the order, 2026-10-12; Harvest the Field's price with it, in B-09g.)
+    // `upkeep` discoveries; skeletal units are a flat 1g), as the engine charges them.
     orderPrices: (() => {
       const unitWage: Partial<Record<string, number>> = {};
       Object.keys(ARMY_COST_MASTER).forEach((t) => {
@@ -1990,7 +1977,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         unitWage,
         unitCost: { ...ARMY_COST_MASTER },
         brokerSpy: THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value,
-        // a crusade's price, as Proclaim Crusade takes it and each Early Winter after (B-09d, R-287)
+        // a crusade's price, as Proclaim Crusade takes it and each Early Winter after (R-287)
         crusade: thePriceOfACrusadeForARealm(player._goldCollectedAtTheLastEarlyWinter),
       };
     })(),
@@ -2000,10 +1987,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   return report;
 }
 
-// ── THE MAP AND THE PROVINCES (plan P1-12b4: P1-12's Decision 11, part 1) ────
+// ── THE MAP AND THE PROVINCES ────
 // The report's sections of the map and the provinces, each built only from what the realm may see of the world: its
-// view (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts), never the world itself. Each statement is as
-// it was in buildTurnReport, reading the view's province (and the realm, view.me) where it read the world; the sight
+// view (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts), never the world itself. Each statement
+// reads the view's province (and the realm, view.me), never the world's; the sight
 // rules and the engine's helpers that read the whole world are the view's. view.realm is the realm reading.
 
 // The realm's own provinces, in full (with the heroes it sees in them, as its map does).
@@ -2065,7 +2052,7 @@ function ownedProvincesOf(view: PlayerView) {
         skeletal: !!a._isSkeletal,
         wildHunt: a._wildHuntUntilTurn != null,
         wildHuntUntil: a._wildHuntUntilTurn ?? null,
-        // 2026-09-23 (item 7): an unled unit's own pace — base speed plus the realm's Road / `move`
+        // An unled unit's own pace — base speed plus the realm's Road / `move`
         // discoveries for a speed-1/2 land unit (no commander, so no March, Naval or title bonus).
         ...a.movement,
       })),
@@ -2081,13 +2068,10 @@ function ownedProvincesOf(view: PlayerView) {
       characters: whatTheViewHandsWhereItSeesIt(p.heroesItSeesInItsOwnProvince, 'heroes in its own province')
         .map((c) => {
           // A fallen character is shown ONLY by the ☠ marker (from visibleDeadHeroes), never as a
-          // living character circle. This owned-province list omitted the c.alive filter that
-          // liveChars() applies, so a corpse lying in your own province drew a second, colourless
-          // (grey) character icon on top of its skull. Filter the dead out here to match liveChars().
-          // 2026-09-09: carry the SAME fields as the worldMeta liveChars() list (owner name/colour,
-          // wanderer/chieftain flags, army count). The portal now keeps the worldMeta list; this is
+          // living character circle, so this list holds the living only, as liveChars() does (the view's list).
+          // It carries the SAME fields as the worldMeta liveChars() list (owner name/colour,
+          // wanderer/chieftain flags, army count). The portal keeps the worldMeta list; this is
           // belt-and-braces.
-          // (the view's list holds the living only: the dead are shown by the ☠ marker alone, as before)
           const _own = c.player === playerIndex;
           return {
             id: c.id,
@@ -2215,7 +2199,7 @@ function worldMetaOf(view: PlayerView) {
       // the hero lists and the Encounter target list all use the ONE rule in enemyCharVisibleTo (line of
       // sight, Invisibility, Spy pierce, Spy-contest in owned land, flat unspotted cloak elsewhere): the
       // view applies it (heroesOnTheMap).
-      // the garrison its ally sees here (B-09c2, R-276), of a realm both are at war with and have met: on the border and
+      // the garrison its ally sees here (R-276), of a realm both are at war with and have met: on the border and
       // remembered tiers, as the live tier shows a garrison (type and quality only)
       const theGarrisonItsAllySees = () =>
         p.seen.itsAllySeesTheGarrison
@@ -2242,7 +2226,7 @@ function worldMetaOf(view: PlayerView) {
               // label them correctly — they are otherwise indistinguishable client-side.
               isNeutralGuard: c.isNeutralGuard,
               ownerName: c.player != null && !isOwn ? (c.realmName ?? '') || null : null,
-              // 2026-10-15 (Toby, D1): your own hero's exact count; anyone else's rough size only
+              // Your own hero's exact count; anyone else's rough size only
               ...(isOwn ? { armyCount: c.armyCount } : { armyBand: c.armyBand }),
               ownerColor: c.player !== null ? c.realmColor : null,
             };
@@ -2281,8 +2265,8 @@ function worldMetaOf(view: PlayerView) {
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           ownArmyHere: _ownArmyHere,
           consecrated: isConsecrated(view.me, p.id), // DIVINE — Consecrate: mark the realm's holy ground so the player can confirm it is active
-          blighted: !!p.blighted, // UNDEAD — Blight the Land: blighted land, seen by anyone who sees the province (B-09h)
-          desecrated: !!p.desecrated, // UNDEAD — Desecrate: never holy again (B-09h, R-349)
+          blighted: !!p.blighted, // UNDEAD — Blight the Land: blighted land, seen by anyone who sees the province
+          desecrated: !!p.desecrated, // UNDEAD — Desecrate: never holy again (R-349)
           hadBattle: !!p.hadBattleThisTurn,
           hadCombat: p.thisRealmFoughtHere,
           battleUnresolved: !!p.battleUnresolved /* item 14 */,
@@ -2327,8 +2311,8 @@ function worldMetaOf(view: PlayerView) {
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // Grand Heist eligibility
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
-          blighted: !!p.blighted, // blighted land too (B-09h)
-          desecrated: !!p.desecrated, // and desecrated land (B-09h, R-349)
+          blighted: !!p.blighted, // blighted land too
+          desecrated: !!p.desecrated, // and desecrated land (R-349)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,
@@ -2368,7 +2352,7 @@ function worldMetaOf(view: PlayerView) {
         };
       } else if (isBorder) {
         // Adjacent to your land: current core info + CURRENT ownership; no enemy units, and of the characters, another
-        // realm's hero leading armies here (B-09a), with his host's rough size, besides those next to a spied province.
+        // realm's hero leading armies here, with his host's rough size, besides those next to a spied province.
         return {
           id: p.id,
           row: p.row,
@@ -2380,8 +2364,8 @@ function worldMetaOf(view: PlayerView) {
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // crown marker
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
-          blighted: !!p.blighted, // blighted land too (B-09h)
-          desecrated: !!p.desecrated, // and desecrated land (B-09h, R-349)
+          blighted: !!p.blighted, // blighted land too
+          desecrated: !!p.desecrated, // and desecrated land (R-349)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,
@@ -2442,10 +2426,10 @@ function worldMetaOf(view: PlayerView) {
           seenTurn: memo.turn,
           isHomeCapitalOfOwner: !!asItsGuardReadsIt(memo.isHomeCapitalOfOwner), // crown marker, as it stood when last observed
           // hadCombat is NOT sent on the remembered tier. All three sword markers — red (battle),
-          // orange (battle still raging) and purple (personal combat) — now share exactly one
+          // orange (battle still raging) and purple (personal combat) — share exactly one
           // visibility rule: owned, live or border.
           features: asItsGuardReadsIt(memo.features) ?? [],
-          // within its watch-fires (B-09c1, R-274) or its allies' sight (B-09c2, R-276): the heroes of realms at war
+          // within its watch-fires (R-274) or its allies' sight (R-276): the heroes of realms at war
           // with it that these show here, as the view passes them, besides the one its Clairvoyance watches
           characters: p.seen.nextToSpied
             ? liveChars()
@@ -2460,8 +2444,8 @@ function worldMetaOf(view: PlayerView) {
         };
       } else {
         // Unknown — just the grid position so we can draw an empty hex.
-        // 2026-10-15 (D2): next to a spied province, the characters there are seen as if a hero stood
-        // there, so the hex is drawn as the Clairvoyant's is, with the ground as it now stands.
+        // A maintainer's decision of 15 October: next to a spied province, the characters there are seen as if a
+        // hero stood there, so the hex is drawn as the Clairvoyant's is, with the ground as it now stands.
         const _nearChars = p.seen.nextToSpied ? liveChars() : [];
         if (_nearChars.length) {
           return {
@@ -2534,12 +2518,10 @@ function availableHeroesByProvOf(view: PlayerView) {
         alignment: h.alignment,
         temper: h.temper,
         topSkill: h.topSkill,
-        pay: (h.pay ?? 0) || 1, // 2026-09-24 (Toby item 8): fame only — the full skill list no longer ships, so the order form cannot leak it
-        // 2026-10-08 (Toby item 12): what hiring this hero will actually cost THIS realm — alignment
+        pay: (h.pay ?? 0) || 1, // fame only — the full skill list does not ship, so the order form cannot leak it
+        // What hiring this hero will actually cost THIS realm — alignment
         // distance AND the skill premium, with sd31's waiver — the same figure the Wandering Heroes
-        // report quotes and the hire charges. null: will not serve this crown. The order form used to
-        // work the price out from alignment alone, so it quoted less than the report for any hero
-        // who had grown while wandering.
+        // report quotes and the hire charges. null: will not serve this crown.
         hireWage: h.hireWage,
         locationId: p.id,
         locationName: p.name,
@@ -2561,27 +2543,26 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
       const isOwned = p.seen.owned;
       const isVisited = p.seen.visited;
       const isAdjacent = p.seen.nextToOwnedOrVisited;
-      const isHome = isOwned && p.foundedByThisRealm; // 2026-09-24 (Toby item 10): the FOUNDER's own capital, still held — a captured rival seat is not 'home'
+      const isHome = isOwned && p.foundedByThisRealm; // the FOUNDER's own capital, still held — a captured rival seat is not 'home'
       provinceOrderData[p.id] = {
         name: p.name,
         terrain: p.terrain,
         race: p.race,
         tax: p.tax,
-        // the realm that holds it, as the map shows it (Trade Pact's forecast, B-09l; Grow the Wild's reads it too)
+        // the realm that holds it, as the map shows it (Trade Pact's forecast; Grow the Wild's reads it too)
         owner: p.owner,
-        // a realm's home province, whoever holds it: no Trade Pact buys it (B-09l, R-397)
+        // a realm's home province, whoever holds it: no Trade Pact buys it (R-397)
         ...(p.isAFoundingCapital ? { isAFoundingCapital: true } : {}),
         isOwned,
         isVisited,
         isAdjacent,
         isHome,
-        // the Explore order note reads pd.explored, but this builder never emitted it — so the orders
-        // section always showed "0% mapped" while the map pop-up
-        // (worldMeta, which DOES carry it) showed the true figure. Same per-player source as the map:
+        // the Explore order note reads pd.explored, as the map pop-up (worldMeta) reads it, so both show the
+        // same figure. Same per-player source as the map:
         // exploredBy[playerIndex], never the legacy shared p.explored (that holds whichever player
         // explored the province most recently, so it leaks/misreports across realms).
         explored: Number(p.explored) || 0,
-        // Rite of the Wild Hunt (B-09j, R-379): the wild provinces a hunt at a ritual site here may bind from (its own,
+        // Rite of the Wild Hunt (R-379): the wild provinces a hunt at a ritual site here may bind from (its own,
         // then those next to it, as the engine's rule lists them), each with the beast the ENGINE will bind and its
         // price (the cost of ONE beast), so the order form shows exactly what will be charged. Only where a ritual site
         // stands.
@@ -2598,7 +2579,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
               })),
             }
           : {}),
-        // blighted land raises no living company, for anyone (B-09h, R-338): its mercenaries are hired as anywhere
+        // blighted land raises no living company, for anyone (R-338): its mercenaries are hired as anywhere
         canRecruit: isOwned && !p.blighted,
         ...(p.blighted ? { blighted: true } : {}),
         // Primal sea beasts are only offered where they can actually be summoned: at sea.
@@ -2606,7 +2587,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           .filter((at) => !(PRIMAL_SEA_NAMES.has(at) && p.terrain !== 'sea'))
           .map((at) => ({
             type: at,
-            // realm discounts shown in the preview, and an Embargo's doubled beasts (B-09k item 9)
+            // realm discounts shown in the preview, and an Embargo's doubled beasts
             cost: isARealmUnderAnEmbargo(view.me, view.turn)
               ? thePriceOfACompanyUnderAnEmbargo(realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), at)
               : realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)),
@@ -2661,7 +2642,7 @@ function theTerrorAnEvilRealmSees(
   intel: string[],
 ) {
   const playerIndex = view.realm;
-  // EVIL sees the Terror (2026-10-12, Toby item 23): every province of the map that Terror grips carries its
+  // EVIL sees the Terror: every province of the map that Terror grips carries its
   // reading, the realm's own provinces in the report's list too, and a province it has visited but does not hold
   // gets an intel line. No other crown is told.
   if (doesARealmOfTheAlignmentReadThePart('a-provinces-terror', view.me.alignment)) {
@@ -2688,7 +2669,7 @@ function theTerrorAnEvilRealmSees(
   }
 }
 
-// ── WHAT THE REALM'S LINES SHOW (plan P1-12b5: out of buildReports) ────
+// ── WHAT THE REALM'S LINES SHOW ────
 // A report built after a turn (buildReports, src/views/every-realms-report-and-the-lines-each-realm-reads.ts) gets the
 // realm's lines of the turn (playerEvents' result) beside its view: its battle markers, its province intelligence, its
 // spy activity, its chronicle and its province events, each named from the view. A report built with no turn (Turn 0,
@@ -2706,10 +2687,8 @@ function withWhatItsLinesShow(
     const _witnessed = !!_seenHere?.seen.witnessedABattle;
     const realBattle = !!_seenHere?.hadBattleThisTurn;
     pv.hadBattle = realBattle && _witnessed;
-    // the ORANGE ongoing-battle marker (battleUnresolved) was set unconditionally in
-    // buildTurnReport and never visibility-gated, so a carry-on fight anywhere on the map lit up
-    // for every player. Restrict it to a battle this player can actually witness, exactly like
-    // the crossed-swords marker above.
+    // the ORANGE ongoing-battle marker (battleUnresolved) shows only a battle this player can actually witness,
+    // exactly like the crossed-swords marker above.
     if (pv.battleUnresolved) pv.battleUnresolved = _witnessed;
   });
 
@@ -2727,8 +2706,8 @@ function withWhatItsLinesShow(
   });
 }
 
-// ── Province character intel (Intelligence → Province Reports) ── (plan P1-12b4: out of buildReports, reading only the
-// realm's view, src/engine/sight/what-each-realm-may-see-of-the-world.ts; P1-12b5: here, with the rest of the report)
+// ── Province character intel (Intelligence → Province Reports) ── (reading only the realm's view,
+// src/engine/sight/what-each-realm-may-see-of-the-world.ts)
 // For each province the player has visibility into (a character present at end of turn, or a
 // Spy action there this turn), list the characters they can see (own / neutral / enemy) with
 // the NUMBER of army units each leads. Actual unit types/qualities are only revealed for a
@@ -2745,8 +2724,8 @@ function provinceCharIntelOf(view: PlayerView) {
     const spied = p.seen.spiedByItsLines;
     const hasPresence = p.seen.heroThere;
     if (!hasPresence && !spied) return; // no line of sight and not spied → no intel
-    // 2026-10-15 (D1): the one sight rule, as the map and the hero sightings use it (Invisibility,
-    // a Spy piercing stealth, another realm's hero always seen beside yours, the wanderers' cloak):
+    // The one sight rule (a maintainer's decision of 15 October), as the map and the hero sightings use it
+    // (Invisibility, a Spy piercing stealth, another realm's hero always seen beside yours, the wanderers' cloak):
     // the view applies it (heroesInItsProvinceIntelligence).
     const visible = whatTheViewHandsWhereItSeesIt(p.heroesInItsProvinceIntelligence, 'heroes in its intelligence');
     if (visible.length === 0) return;

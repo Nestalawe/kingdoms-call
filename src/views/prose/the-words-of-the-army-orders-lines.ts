@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE ARMY ORDERS' LINES (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 3, 6 and 7) ──
+// ── THE WORDS OF THE ARMY ORDERS' LINES ──
 // The views write the words of each fact the army orders' lines record (src/engine/orders/the-facts-the-army-orders-
 // lines-record.ts), in the same words the engine wrote before (orders/army-orders-hand-over-garrison-disband-and-pick-
 // up-companies-and-release-a-hero.ts). The words of a commander's beast command moved here from the engine

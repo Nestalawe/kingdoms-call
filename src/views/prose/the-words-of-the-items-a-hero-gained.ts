@@ -1,10 +1,10 @@
-// ── THE WORDS OF THE ITEMS A HERO GAINED (plan P1-12d21: P1-12d's battle slice, Decision 5) ─────────────────────
-// Item 10 (Toby, 2026-10-13): every time a hero gains an item, the report says whether he puts it on at once, has no
-// room for it (and what the slot already holds), needs no slot for it, or cannot use it. The engine settles the slots
-// and records how he carries each (settleTheItemsAHeroGained, src/engine/items/equipment.ts); the views write the
-// note here, in the same words the engine wrote before (gainedItemNote). Six kinds of line hold the record: a fight's
-// (personal combat), a hero handed items, a thief's take, a lair's finder, a fallen foe's possessions, a courier's
-// parcel.
+// ── THE WORDS OF THE ITEMS A HERO GAINED ─────────────────────
+// A maintainer's decision of 13 October: every time a hero gains an item, the report says whether he puts it on at
+// once, has no room for it (and what the slot already holds), needs no slot for it, or cannot use it. The engine
+// settles the slots and records how he carries each (settleTheItemsAHeroGained, src/engine/items/equipment.ts); the
+// views write the note here, in the same words the engine wrote before (gainedItemNote). Six kinds of line hold the
+// record: a fight's (personal combat), a hero handed items, a thief's take, a lair's finder, a fallen foe's
+// possessions, a courier's parcel.
 import type { TheItemsAHeroGained } from '../../engine/items/equipment.ts';
 
 /** Each slot's words, as the note names it when it is full. */

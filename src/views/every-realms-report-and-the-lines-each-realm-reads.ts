@@ -34,10 +34,10 @@ interface WhatTheReportsRead extends Pick<TurnContext, 'freshPlayers' | 'G' | 't
   readonly sight: TheTurnsSight;
 }
 
-// ── THE LINES EACH REALM READS (plan P1-12b3: P1-12's Decision 10, out of buildReports) ────
+// ── THE LINES EACH REALM READS ────
 // playerEvents works out, from the turn's events (the GM's log, as emit stores them), which of them one realm reads,
 // in their order, each taken from the gate (theLinesOfTheTurnTheRealmReads, the-gate-that-says-which-lines-of-the-turn-
-// each-realm-reads-and-how-each-reaches-it.ts, B-18a): its own deeds, the lines sent to it or about its heroes, the
+// each-realm-reads-and-how-each-reaches-it.ts): its own deeds, the lines sent to it or about its heroes, the
 // world's announcements and what happened where it had eyes at the time (its own ground, a hero of its own standing
 // there that phase, a spy on it that phase or earlier); unmet realms left nameless in them; its spies' lingering sight
 // (R-118: a rival's deeds and what anyone there could see, never his realm's news); and its Clairvoyance feed. The
@@ -47,17 +47,17 @@ interface WhatTheReportsRead extends Pick<TurnContext, 'freshPlayers' | 'G' | 't
 // world (G: the realm's provinces, heroes, discoveries and meetings, the watched hero's place) and the turn's sight
 // (presenceByPhase, battleCommanders, clairWatch, hiddenByInvisibilityByPhase, which resolveTurn recorded), and writes
 // nothing.
-//   turnLog  the turn's lines, as the GM's log stores them: each with its words (theTurnsLinesInWords, P1-12c3)
+//   turnLog  the turn's lines, as the GM's log stores them: each with its words (theTurnsLinesInWords)
 //   G        the world after the turn, with the Spy stealth's stamps
 //   pi       the realm reading
 //   sight    { presenceByPhase, battleCommanders, clairWatch, hiddenByInvisibilityByPhase }: the turn's sight facts
 //            (whatTheReportsRead)
 //   theKindOfEachLine  each line's kind, in turnLog's order (null: no fact), as the words pass hands it beside the log
-//                      (theTurnsLinesInWords' theKindOfEachStoredLine; P1-12d36): the spy and
+//                      (theTurnsLinesInWords' theKindOfEachStoredLine): the spy and
 //                      Clairvoyance feeds pass over a line by its kind (the-kinds-of-line-the-spy-and-scrying-feeds-
 //                      pass-over.ts)
 //   theAudienceOfEachLine  each line's whole audience, in turnLog's order, as the words pass hands it beside the log
-//                          (theAudienceOfEachStoredLine): the gate reads who may read each line from it (B-18f)
+//                          (theAudienceOfEachStoredLine): the gate reads who may read each line from it
 //   theNamesOfEachLine  the names each line records, in turnLog's order (null: none), as the words pass hands them
 //                       (theNamesOfEachStoredLine; R-251): each line of the chronicle carries the names its words still
 //                       write, whose each is kept only where the realm may know it (a hidden face's realm for his own
@@ -88,8 +88,8 @@ export function playerEvents(
   (asItsGuardReadsIt(G.characters) ?? [])
     .filter((c) => c.player === pi && c.alive)
     .forEach((c) => playerVisitedProvs.add(c.location));
-  // Messenger Birds: receive intel from provinces 2 steps from owned provinces (the discoveries' registry's since plan
-  // P1-19ah: "visibility: a realm's discoveries widen the warnings it hears"). Nothing below reads it; retired: R-140
+  // Messenger Birds: receive intel from provinces 2 steps from owned provinces (the discoveries' registry's
+  // "visibility: a realm's discoveries widen the warnings it hears"). Nothing below reads it; retired: R-140
   if (doARealmsDiscoveriesWidenTheWarningsItHears(G.players[pi])) {
     const offEven: readonly (readonly [number, number])[] = [
       [-1, -1],
@@ -134,18 +134,16 @@ export function playerEvents(
   // turn — an actual battle occurred (_hadBattleThisTurn) AND the player has a visible line OF
   // THAT BATTLE (participated, or saw it from a character standing in the province).
   //
-  // 2026-09-26 (Toby item 5) — ROOT CAUSE of "I can see a battle icon in a province I have never
-  // set foot in". This counted EVERY entry of type 'combat' that reached the player's filtered
-  // log, and 'combat' is the engine's catch-all type for far more than battle narrative: a
+  // Counting every entry of type 'combat' would not do: 'combat' is the engine's catch-all type for far more than
+  // battle narrative: a
   // defender falling back carries the id of the province he RETREATED INTO (and is written to the
   // attacker as well), Plague / Earthquake / Flood / warded-spell lines are logged as 'combat'
   // with `env:true` on a province the caster merely reached, a hero's death notice carries
   // wherever the body lies, and so on. Any one of those on a province that separately saw an army
-  // battle lit the crossed swords for a player who never witnessed the fighting — most visibly
-  // one province away from their own hero.
+  // battle would light the crossed swords for a player who never witnessed the fighting.
   //
   // Only emitBattle writes actual battle narrative, and it stamps every one of its lines
-  // (including the onlookers' one-line summary) with a `battleId`. That stamp is now the test, so
+  // (including the onlookers' one-line summary) with a `battleId`. That stamp is the test, so
   // the marker can only follow a battle report the player genuinely received, and the environment
   // lines are excluded outright.
   const _visibleBattleProvs = new Set(
@@ -193,11 +191,10 @@ export function playerEvents(
     }
     return null;
   };
-  // ── UNMET REALMS STAY NAMELESS in broadcast lines (2026-09-27, Toby item 3) ──────────────────
+  // ── UNMET REALMS STAY NAMELESS in broadcast lines (a maintainer's decision of 27 September) ──────────────────
   // A handful of announcements go to EVERY realm — a concession, the Reckoning called or broken,
-  // a province claimed "for <realm>" — and they printed the realm's name to readers whose scouts
-  // had never found it. For a line this realm is NOT a party to (not its actor, not addressed to
-  // it), every realm it has not met is rewritten as "an unknown realm". Lines it is a party to are
+  // a province claimed "for <realm>" — and some readers' scouts have never found the realm they name. For a
+  // line this realm is NOT a party to (not its actor, not addressed to it), every realm it has not met is rewritten as "an unknown realm". Lines it is a party to are
   // left alone (a battle you fought names your foe — you have met them by fighting). Longest names
   // first, so "The Outriders II" is not half-replaced by "The Outriders". Once the game is over the
   // whole field is revealed, as on the Titles card. The ✉ Dispatches tab is unaffected.
@@ -250,7 +247,7 @@ export function playerEvents(
   const isAPartyTo = (e: LogLine) => e.actor === pi || (asItsGuardReadsIt(e.targets) ?? []).includes(pi);
   // ── Spy Activity — for each province this player SPIED, what OTHER realms' characters did
   // there in the phases AFTER the spy arrived (the agent's lingering line of sight): the gate's (R-118). A force drawn up
-  // for battle is passed over, by its kind (P1-12d36), and a line read twice in a phase once. Each names a realm as the
+  // for battle is passed over, by its kind, and a line read twice in a phase once. Each names a realm as the
   // chronicle's lines do (_maskText, R-046).
   const spyActivity: { provId: number; provName: string; sincePhase: number; lines: ALineTheSpySees[] }[] = [];
   theLinesItReads.spysLingeringSight.forEach(({ province: pid, afterPhase: afterPh, lines: theLinesItSees }) => {
@@ -300,7 +297,7 @@ export function playerEvents(
   // did (or that befell them) from the cast phase onward (the gate's) — filed into KINGDOM EVENTS (charId
   // null, not env), prefixed so it reads as scried intelligence. Deduped against what the player
   // already sees. A force drawn up for battle and the roll lines (too noisy for a scry feed) are passed over, by their
-  // kind (P1-12d36).
+  // kind.
   {
     const _watch: { readonly charId: number | null | undefined; readonly fromPhase: number } | undefined =
       clairWatch[pi];
@@ -361,18 +358,19 @@ export function playerEvents(
   };
 }
 
-// ── EVERY REALM'S REPORT, BUILT AFTER THE SAVE (plan P1-08d: lifted out of resolveTurn; P1-12b3: into the views) ────
+// ── EVERY REALM'S REPORT, BUILT AFTER THE SAVE ────
 // buildReports builds each realm's report: buildTurnReport's (src/views/turn-report.ts), on what the realm may see of
-// the world (its view: playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts, plan P1-12b4), with the lines it
+// the world (its view: playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts), with the lines it
 // reads (playerEvents, above), its battle markers, its province intelligence (provinceCharIntelOf, below) and its
 // province events named, each read from the view. It writes nothing to the world or the log
-// (P1-12b2; tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts), and draws no dice. The shell
+// (tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts), and draws no dice. The shell
 // (src/ui/gm/turn-shell.ts) calls it once the turn is saved and the Spy stealth rolled, with what resolveTurn hands
 // over for it (whatTheReportsRead, src/engine/run-turn.ts): the slot rows, the world after the turn (the working
 // copy), the turn's log, the turn's sight and the telemetry (_tel: the realms' snapshots and the facts for the
-// statistics). It writes every line's words first (theTurnsLinesInWords, src/views/prose/: P1-12c3), and every realm's
-// lines are picked from the lines in words, each line's kind (P1-12d36) and its whole audience (B-18f) beside them. Returns {reports, tel, gmLog}, where reports is [{gp, report}] (gp: the
-// slot row it is for), tel what telemetry reads (its lists built from the facts: theStatisticsOfTheTurn, P1-12d33)
+// statistics). It writes every line's words first (theTurnsLinesInWords, src/views/prose/), and every realm's
+// lines are picked from the lines in words, each line's kind and its whole audience beside them. Returns
+// {reports, tel, gmLog}, where reports is [{gp, report}] (gp: the slot row it is for), tel what telemetry reads (its
+// lists built from the facts: theStatisticsOfTheTurn)
 // and gmLog the GM's log of the turn in words, in its stored form, which the shell saves.
 export function buildReports(whatTheReportsRead: WhatTheReportsRead) {
   const { freshPlayers, G, sight, _tel } = whatTheReportsRead;

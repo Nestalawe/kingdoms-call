@@ -47,13 +47,13 @@ import type { TheStatisticsOfTheTurn } from '../../views/the-statistics-of-the-t
 // does not know is still shown, under "Other records", with the key prettified — so adding a record
 // here can never break the board, it only loses a nice label until the catalogue catches up.
 //
-// ITS TYPES (plan P1-16q). The statistics a record is built from (a realm's snapshot, a turn's outcomes, a result's
+// ITS TYPES. The statistics a record is built from (a realm's snapshot, a turn's outcomes, a result's
 // setup) are JSON written by any older build, so each is read as JavaScript reads it: an object through `_lbObj`, its
 // fields values of any kind (`unknown`), and a `+`, a `||` or a comparison on them through the readers in
 // ../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts, so each gives the value it gave untyped. The forms:
 // docs/architecture/the-forms-that-keep-a-value-numbers-words-and-lists.md.
 export const KC_LB_V = 3; // bump when the row shape changes (rows carry it in build) · 3: records hold every realm's best
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis._kcHasLb = false;
 globalThis._kcLbLastErr = null;
 export async function probeLeaderboard() {
@@ -133,8 +133,8 @@ export interface ARecordsContext {
 export type ARecordsEntry = { readonly v: number; readonly d: 'min' | 'max' } & ARecordsContext;
 // put(key, value, ctx, dir): keeps the best value of EACH REALM in this game (ctx.pi; the whole-game
 // records, pi null, keep one). dir 'min' for records where small wins (an upset, an early
-// elimination, a long-shot spell). 2026-10-09 (Toby item 5): it kept only the game's single best, so
-// a realm whose best battle was beaten by another realm in the same game had nothing on the board.
+// elimination, a long-shot spell). Keeping each realm's best means a realm whose best battle was beaten
+// by another realm in the same game still has its entry on the board.
 // A "most" record of zero is no feat and is not kept. finish() returns {key: [entries, best first]}.
 export function lbRecorder() {
   const R: Record<string, ARecordsEntry[]> = {};
@@ -488,7 +488,7 @@ export function buildGameRecords(
     put('str_gain_turn', dl['str'], C());
 
     // characters — the per-hero hosts, skills, baggage. A hero who fell this turn is counted too
-    // (post.fallen, 2026-10-09): a peak reached in the turn he died used to be lost with him.
+    // (post.fallen), so a peak reached in the turn he died is not lost with him.
     _lbArr(post['characters'])
       .concat(_lbArr(post['fallen']))
       .forEach((c) => {
@@ -835,10 +835,10 @@ export async function writeGameRecord(gameId: unknown, opts?: WhatAGamesRecordIs
     const gid = String(gameId);
     const { data: results, error: rErr } = await thePagesDb.theStatistics.theResultsOfThisGame(gid);
     if (rErr || !results?.length) return false;
-    // 2026-10-09 (Toby item 5): ordered by turn AND realm. There is one row per realm per turn, so
-    // ordering by turn alone left the order within a turn to the database, which may differ from one
-    // page query to the next: rows at a page edge were skipped or read twice. A page that fails now
-    // stops the build, rather than saving a record from part of the game over a complete one.
+    // Ordered by turn AND realm. There is one row per realm per turn, so ordering by turn alone would
+    // leave the order within a turn to the database, which may differ from one page query to the next:
+    // rows at a page edge would be skipped or read twice. A page that fails stops the build, rather
+    // than saving a record from part of the game over a complete one.
     const events: ARealmsTurnAsItsRecordReadsIt[] = [];
     for (let from = 0; ; from += 500) {
       const { data, error } = await thePagesDb.theStatistics.thisGamesTurnRecordsForItsEntryFromRowToRow(
@@ -1180,7 +1180,7 @@ export async function writeTurnTelemetry(
     if (!pl) return;
     const post: ARealmsSnapshotWithItsScoreAndTitles | null = telRealmSnapshot(gs, pi);
     if (post) post._score = (standings.standings[pi]?.score ?? 0) || 0;
-    // the Imperial Titles this realm holds now (2026-10-09, Toby item 5) — the Hall of Fame keeps the
+    // the Imperial Titles this realm holds at this turn — the Hall of Fame keeps the
     // highest rating each holder reached, not only the holders at the end of the game
     if (post) {
       const held: { key: string; merit: number; who: string | null }[] = [];

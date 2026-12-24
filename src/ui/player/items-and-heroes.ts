@@ -48,7 +48,7 @@ interface ALead {
 }
 /** The report as the page's lists, the Wonder's hint, the research choice, the concession and the army card read it:
  *  the order form's report, every realm's name, the pairs of leads, whether the realm has conceded, and the
- *  unit-strength effects of its discoveries (none on a report stored before it carried them: plan P1-11z2). */
+ *  unit-strength effects of its discoveries (none on a report stored before it carried them). */
 export interface TheReportAsThePagesListsReadIt extends TheReportAsTheOrderFormReadsIt {
   readonly allKingdoms?: readonly (ARealmEveryReportNames | null | undefined)[] | null | undefined;
   readonly pendingDiscoveryChoices?: readonly (APairOfLeads | null | undefined)[] | null | undefined;
@@ -95,7 +95,7 @@ export const ITEM_SLOT_ORDER_P = ['weapon', 'armour', 'shield', 'cloak', 'helm',
 // recipients must therefore filter them out: a corpse cannot be handed an item, take command of
 // armies, be mustered fresh recruits, or be the target of a spell. Resurrect is the one exception,
 // and it works off knownDeadHeroes / the graveyard, never off this list.
-// 2026-09-23 (Toby item 3): heroes on a PRE-ORDER card (hired_/resurrect_/charm_ placeholders) are
+// Heroes on a PRE-ORDER card (hired_/resurrect_/charm_ placeholders) are
 // in report.characters too. They may be named as a recipient (Send Item, Transfer Army, Muster to,
 // Oratory…) only for a phase AFTER the one in which they join — before that they are not yet yours
 // — and an ENEMY hero seized by Charm (who goes home at turn's end) never receives items or troops
@@ -176,9 +176,8 @@ export function itemsForDisplayP(
 // holds exactly one item, of its own guardian's tier, so the tier a player is shown is the danger
 // they beat for it. Only a legendary relic scores a point.
 export const ITEM_TIER_NAME_P = { 1: 'Weak', 2: 'Moderate', 3: 'Powerful', 4: 'Legendary' };
-// 2026-09-27 (Toby item 5): darkened for readability on parchment — the old tier pills (mid-green,
-// tan, #b8860b goldenrod) and the gold item name sat at ~2.3:1 against #f2e8d0 and were hard to
-// read. Every tier now clears 5:1, and the item name/description use --item-ink / --item-desc.
+// Dark enough to read on parchment: every tier clears 5:1 against #f2e8d0, and the item name/description use
+// --item-ink / --item-desc.
 export const ITEM_TIER_COLOUR_P = { 1: 'var(--stone)', 2: '#2c4a1e', 3: '#6a3d08', 4: '#7a5806' };
 // The small pill shown beside an item name wherever a pack is listed.
 export function itemTierTagP(it: { readonly tier?: number | undefined } | null | undefined): KcSafeHtml {
@@ -293,7 +292,7 @@ function theGrandDesignsHint(): string {
   return theOrder.hint;
 }
 
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/player/globals.ts says why).
 globalThis.currentUser = null;
 globalThis.currentProfile = null;
 globalThis.joiningGame = null;

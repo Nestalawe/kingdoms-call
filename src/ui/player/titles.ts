@@ -202,11 +202,8 @@ type ATitlesRow = (string | number)[] & { _i?: number };
 // to level 6 or beyond (reachable only through hard experience), list what that mastery grants —
 // the passives that deepen and any new orders/spells unlocked — cumulatively from level 6 up to
 // their current level.
-// 2026-09-27 (Toby: collapse to one source): this was a hand-kept mirror of MASTERY_UNLOCKS and had
-// drifted on TEN entries — it told players that Melee, Archery and the magic schools at level 6/8
-// grant nothing, while the engine gives Parry, Counterattack, Impalement, Trueshot, Words of Awe,
-// Shimmer, Elemental Armour and the Necromantic Arts. It now reads the engine's own table from
-// kingdoms-call-data.ts, so the two cannot disagree again.
+// One source (a maintainer's decision of 27 September): the card reads the engine's own table, MASTERY_UNLOCKS from
+// kingdoms-call-data.ts, never a hand-kept mirror, so the two cannot disagree.
 export const MASTERY_EFFECTS = MASTERY_UNLOCKS;
 export function renderMastery(report: {
   readonly characters?: readonly (AHeroTheMasteryCardReads | null | undefined)[] | null | undefined;
@@ -374,9 +371,9 @@ export function renderTitles(report: TheReportAsTheTitlesReadIt | null | undefin
   }
 
   // ── Standings board ──
-  // 2026-09-27 (Toby item 3): a realm this crown has not yet MET arrives from the engine already
+  // A realm this crown has not yet MET arrives from the engine already
   // nameless ("An unknown realm") with no colour. Its score and its titles are public knowledge and
-  // are still shown; only its identity is withheld. Rendered in grey italics so it is plainly a
+  // are shown; only its identity is withheld. Rendered in grey italics so it is plainly a
   // blank on the map rather than a realm someone has oddly named.
   const _unmetStyle = 'color:#5a5348;font-style:italic';
   const board = (t.standings ?? [])
@@ -391,7 +388,7 @@ export function renderTitles(report: TheReportAsTheTitlesReadIt | null | undefin
   const holders = t.holders ?? {};
   // _TITLE_ORDER fixes the order of the original nine; every other title the engine ships (the
   // Spymaster, Cartographer, Beastlord, Wildwarden and any added later) follows, named and priced
-  // from the payload — the list can no longer fall behind TITLE_DEFS.
+  // from the payload — the list cannot fall behind TITLE_DEFS.
   const _titleRows: ATitlesRow[] = _TITLE_ORDER
     .map((r): (string | number)[] => r.slice())
     .concat(
@@ -666,7 +663,7 @@ export function spellSecondaryHtml(
   } else if (NEEDS_CHAR.has(selSpell)) {
     const casterLoc = predictedLocation(c.id, ph)?.id ?? c.locationId;
     // The six lists below that look for the mark in the caster's province ask the Cast Spell order's own check, which
-    // reads the spell's row (plan P1-11c4): a hero may be its mark where he stands if the spell needs none, or if he
+    // reads the spell's row: a hero may be its mark where he stands if the spell needs none, or if he
     // stands in the caster's province. (Resurrect's bodies and Clairvoyance's sightings follow their own rules.)
     const theMarkMustStandHere = theMarkOfThisSpellMustStandInTheCastersProvince(selSpell);
     const standsWhereTheMarkMust = (whereHeStands: unknown) => !theMarkMustStandHere || whereHeStands === casterLoc;
@@ -718,7 +715,7 @@ export function spellSecondaryHtml(
       // reach.
       // (The engine enforces all of this — this list simply matches it.)
       // A hero charmed last turn is closed to Charm for the whole of this one.
-      // Loyal hearts (B-09b, R-260): a hero serving a realm whose creed keeps its heroes from a Charm is left out, the
+      // Loyal hearts (R-260): a hero serving a realm whose creed keeps its heroes from a Charm is left out, the
       // creed read from the realm as the report's diplomacy knows it (a realm not yet met: the turn still refuses).
       const theCreedOfTheRealm = (whoseRealm: unknown): string | null | undefined =>
         (report.diplomacy?.known ?? []).find((k) => k.index === whoseRealm)?.alignment;

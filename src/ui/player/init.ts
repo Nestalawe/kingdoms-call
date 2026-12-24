@@ -3,23 +3,19 @@ import { ensureMobileDefault, setupDeskLayout, teardownDeskLayout } from './layo
 import { _closeMapTip } from './map.ts';
 import { saveMessageReads, stopMessagePolling } from './dispatches.ts';
 
-// ── PLAYER-TO-PLAYER DISPATCHES (compose) — RETIRED 2026-09-27 (Toby item 4) ────
-// This was the turn-bound composer at the head of the Orders column: you queued up to one message
-// per recipient per turn and the GM engine delivered it into their next report. The ✉ Dispatches
-// tab replaces it outright — real threads, sent and read at once, no waiting for a turn to resolve.
-// The composer UI is gone from the orders form.
+// ── PLAYER-TO-PLAYER DISPATCHES (compose) ────
+// Realms write to each other in the ✉ Dispatches tab: real threads, sent and read at once, no waiting for a turn
+// to resolve. The orders form has no message composer.
 //
 // What is deliberately KEPT:
-//  · `collectMessages()` still exists and now always returns [], so the submit payload shape is
-//    unchanged and an older GM build reading `orders.messages` still parses it.
-//  · The engine's delivery code and the Chronicle's "Dispatches" section are untouched, so dispatch
-//    lines already written into past turn reports still render when a player browses their history.
-// To restore the old composer, put the `<div id="dispatch-compose"></div>` back in _realmTop and
-// re-add the render/sync helpers — nothing else was removed.
+//  · `collectMessages()` always returns [], so the submit payload keeps its shape and a GM build reading
+//    `orders.messages` still parses it.
+//  · The engine's delivery code and the Chronicle's "Dispatches" section, so dispatch lines written into past
+//    turn reports still render when a player browses their history.
 export function collectMessages() {
   return [];
 }
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/player/globals.ts says why).
 globalThis.currentGamePlayerId = null; // last game_player row opened — lets UI actions re-render the report
 // The report currently shown on the map (current turn, or a past-turn snapshot when browsing
 // history)
@@ -31,13 +27,11 @@ globalThis.viewedTurn = null;
 // viewed (if any) is a LIGHTER crimson; all others are the plain outlined style. Buttons carry
 // their turn number in data-turn and the navigator stores the resolved turn in data-resolved, so
 // this can be re-run on its own whenever the viewed turn changes without rebuilding the buttons.
-// ── TURN NUMBERING, PLAYER-FACING (2026-09-27, Toby) ──────────────────────────────────────────
+// ── TURN NUMBERING, PLAYER-FACING (a maintainer's decision of 27 September) ──────────────────────
 // ONE number everywhere: the turn the realm is living through — games.turn. That is what the GM
-// portal, the player's game list, the turn-mode/deadline line and the Orders card all show.
-// The report header used to name the most recent RESOLVED turn instead (games.turn − 1), and the
-// history buttons were numbered the same way, so a realm on Turn 13 read "Turn 12" in exactly
-// those two places and 13 everywhere else. Both now read the live turn.
-// The per-turn snapshots in turn_logs are still KEYED by the resolved turn (turn_logs.turn =
+// portal, the player's game list, the turn-mode/deadline line, the Orders card, the report header and the
+// history buttons all show.
+// The per-turn snapshots in turn_logs are KEYED by the resolved turn (turn_logs.turn =
 // games.turn − 1 at the moment the row was written). That key lives in the database and is NOT
 // renumbered — snapshotTurnLabel() converts it to the turn the player knew it as: the report
 // written when turn N finished is the briefing acted on during turn N+1, and the founding

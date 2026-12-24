@@ -112,7 +112,7 @@ export const BONUS_KIND_P = {
   title: { c: '#6a4a9a', bg: '#ece5f6', label: 'Title' },
   perk: { c: '#1f6f6f', bg: '#dcefef', label: 'Perk' },
   discovery: { c: '#2a5a8a', bg: '#dde9f5', label: 'Discovery' },
-  // a level his realm's alignment's rules add (B-09b: Good's Tactical)
+  // a level his realm's alignment's rules add (Good's Tactical)
   alignment: { c: '#2d6a2d', bg: '#e1efe1', label: 'Alignment' },
   // was a hardcoded #8b1a1a — an off-palette near-miss for the portal's own --crimson, and it
   // disagreed with the no-sources fallback a few lines below, which already paints a negative delta
@@ -303,15 +303,15 @@ export function capitalise(s: string | null | undefined): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 }
 // Every primal sub-race is either a Creature or a Monster (the engine's CREATURE_ARMIES / MONSTER_ARMIES sets, which
-// src/shared/ hands the portal since P1-11d12 — Druidic favours Creatures, Evil favours Monsters): PRIMAL_SUBRACE_CLASS
-// reads each sub-race's class from its unit's (B-06ak). "Primal" is an internal engine term; players only ever see
+// src/shared/ hands the portal — Druidic favours Creatures, Evil favours Monsters): PRIMAL_SUBRACE_CLASS reads each
+// sub-race's class from its unit's. "Primal" is an internal engine term; players only ever see
 // Creature or Monster. Where only the unit type is known (race stored as a bare 'Primal'), formatRace reads the unit's
 // class from those sets.
 export const HUMANOID_RACES_UI = new Set(KC_HUMANOID_RACES);
 const theHumanoidRaces: ReadonlySet<string> = HUMANOID_RACES_UI;
 // ── DRUID: WHAT DOES THIS COMMANDER NEED TO LEAD THIS UNIT? (2026-09-27) ────────────────────────
-// The order form's Druid line and the army card ask this. The rule is the engine's own, shared through src/shared/
-// (plan P1-11b3): the Druid a unit needs with its waivers (druidLevelALeaderNeeds, which reads KC_DRUID_LEVELS, the
+// The order form's Druid line and the army card ask this. The rule is the engine's own, shared through src/shared/:
+// the Druid a unit needs with its waivers (druidLevelALeaderNeeds, which reads KC_DRUID_LEVELS, the
 // one table), the same-race Druid 1 (druidALeaderBringsToAUnit) and the shortfall (druidShortfall). What stays the
 // portal's is the commander's Druid it feeds in: the report's effective level (effSkillP), which counts a Crown of
 // Command's +1 as the battle's druIdPenaltyMult does (R-120).
@@ -335,7 +335,7 @@ export function druidNeedP(
   const effDru = druidALeaderBringsToAUnit(druLevel, sameRace);
   // a beast the Wild Hunt binds needs no Druid (R-214): no shortfall, and it isn't counted among those that need it;
   // its need stays, which the mastery counts from (R-239); nor does a humanoid company of a realm with Open ranks
-  // (B-09k, R-387: druIdPenaltyMult's own rule)
+  // (R-387: druIdPenaltyMult's own rule)
   if (a.wildHunt || doOpenRanksLeadACompanyOfThisRaceWithNoDruid({ alignment: rep.kingdom?.alignment }, a.race, a.type))
     return { req, effDru, shortfall: 0, counts: false };
   return { req, effDru, shortfall: druidShortfall(req, effDru), counts: req > 0 && !(sameRace && req <= 1) };
@@ -362,7 +362,7 @@ export function theArmyCardsFiguresOfAColumn(
     theDruidAMasteryReads(rawSkillLvl(c, 'druid'), kingdom.alignment) >= 6,
     () => !!kingdom.itsDruidicWonderHalvesItsBeastsWages,
   );
-  // (Shield of the Realm's half, B-09b: never a hero's companies, wherever he stands: R-472)
+  // (Shield of the Realm's half: never a hero's companies, wherever he stands: R-472)
   // the ground he stands on, as the report's order data gives it (The Wood Provides)
   const theGroundHeStandsOn =
     c.locationId != null ? report.provinceOrderData?.[String(c.locationId)]?.terrain : undefined;
@@ -400,7 +400,7 @@ export function theArmyCardsFiguresOfAColumn(
     // In armStr's order: Druid 8 and Necromancy 6 lift its quality (his trained levels; Druid as a mastery reads it, R-356); its base strength at
     // that quality; the shortfall, rounded down; its kin (+20% your king's, +20% its leader's: +44% both) and
     // a rival kin's leader (−20%); the unit-strength effects of the realm's discoveries its report carries (none on
-    // a report stored before it carried them: plan P1-11z2); the items he uses; the Druid mastery; his minor titles
+    // a report stored before it carried them); the items he uses; the Druid mastery; his minor titles
     // (those the report names). What the ground, the foe, a battle or a spell of the turn adds is left out.
     const _str = theStrengthAUnitHasBeforeTheGroundAndTheFoe(
       { unitType: a.type, quality: a.quality, isSkeletal: !!a.skeletal, race: a.race },
@@ -532,7 +532,7 @@ const THE_WILDS_UNIT_TYPES_AND_THEIR_SUB_RACES: readonly (readonly [theType: str
   ]),
 ];
 /** Each primal sub-race's class as players read it (`Stone Giant` a Creature, `Cave Troll` a Monster), from its unit's
- *  class in content (B-06ak); and two names an older report holds, before the renames of 2026-10-13 (the Giant Eagles
+ *  class in content; and two names an older report holds, before the renames of 2026-10-13 (the Giant Eagles
  *  became Thunderbirds, the Leviathans' waters the Kraken's: an old save's upgrade renames them). */
 export const PRIMAL_SUBRACE_CLASS: Readonly<Partial<Record<string, string>>> = {
   ...Object.fromEntries(
@@ -586,7 +586,7 @@ export function armyLabel(
   const _humanoidRace = !!(a.race && theHumanoidRaces.has(a.race));
   const lead = _humanoidRace ? (primalWord ? `${String(race)} (${primalWord})` : race) : (primalWord ?? race);
   const str = unitBaseStrength(a);
-  // 2026-09-23 (Toby item 7): the unit's own movement rate after its strength — computed by the GM
+  // The unit's own movement rate after its strength — computed by the GM
   // report with every bonus the engine applies (March / Naval incl. items, Road & race `move`
   // discoveries, the Swift / Sea-Wolf titles). Shown only where the report supplies it (your led
   // units and garrisons); a column still moves at its slowest unit.

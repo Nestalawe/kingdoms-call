@@ -1,5 +1,4 @@
-// ── THE WORDS OF THE RESEARCH AND PRACTICE ORDERS' LINES (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 6
-// and 7) ──
+// ── THE WORDS OF THE RESEARCH AND PRACTICE ORDERS' LINES ──
 // The views write the words of each fact the research and practice orders' lines record (src/engine/orders/the-facts-
 // the-research-and-practice-orders-lines-record.ts), in the same words the engine wrote before (orders/research-and-
 // practice-orders-discoveries-skill-drills-and-rest.ts): the reason for a practice's chance and the comrades a hero
