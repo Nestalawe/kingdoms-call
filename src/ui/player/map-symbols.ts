@@ -1,5 +1,6 @@
 import { kcArg, kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import { KC_TERRAIN_COLORS } from '../../content/kingdoms-call-data.ts';
+import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import {
   THE_NAME_THE_MAP_GIVES_EACH_STATE_TWO_REALMS_STAND_IN,
   THE_STATES_TWO_REALMS_STAND_IN,
@@ -1105,7 +1106,7 @@ export function _renderDiplomacyInto(
         <strong style="color:${(reportColour(k.color) ?? '') || '#333'}">${k.name}</strong>
         <span style="font-size:.72rem;color:#332c20">${k.alignment ?? ''}</span>
         ${k.conceded || k.eliminated ? kcHtml`<span class="pill" style="background:#e6ded0;color:#3a2e18">${k.eliminated && !k.conceded ? '\u2620 Extinguished' : '\u{1F3F3} Conceded'}${k.conceded && k.concededTurn ? ` (turn ${String(k.concededTurn)})` : ''}</span>` : relBadge(k.relation)}
-        ${!k.conceded && !k.eliminated && k.offeredUs ? kcHtml`<span class="pill" style="background:#e3eefa;color:#1c3e6a" title="They proposed this last turn. Propose it back this turn to seal it.">🕊 Offered ${k.offeredUs === 'peace' ? 'peace' : 'an alliance'} last turn</span>` : ''}
+        ${!k.conceded && !k.eliminated && k.offeredUs ? kcHtml`<span class="pill" style="background:#e3eefa;color:#1c3e6a" title="They proposed this last turn. Propose it back this turn to seal it.">🕊 Offered ${k.offeredUs === THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace ? 'peace' : 'an alliance'} last turn</span>` : ''}
       </div>
       <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${controls}</div>${theBondsOfTheAlliance(k)}
     </div>`;
