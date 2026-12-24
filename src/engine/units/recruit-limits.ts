@@ -1,5 +1,5 @@
 import { homeFounderOf } from '../grand-design.ts';
-import { twoATurn } from '../world/tables.ts';
+import { theMostOfATypeAProvinceRaisesInATurn } from '../world/tables.ts';
 import type { Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
@@ -13,10 +13,13 @@ export function getRecruitLimit(
   playerIndex: number | null,
 ) {
   const { G } = turnContext;
-  if (twoATurn(armyType)) return 2; // garrisons; a shipyard's two hulls a season; Goblin Hordes (2026-10-11)
-  // 2026-09-24 (a maintainer's decision): two a season only in the realm's ORIGINAL home province, and only
-  // while its founder still holds it — a captured rival capital (or any other tax-10 seat) is 1.
-  return prov.owner === playerIndex && homeFounderOf(G, prov.id) === playerIndex ? 2 : 1;
+  // two of garrisons, a shipyard's hulls and Goblin Hordes (2026-10-11); two of anything only in the realm's ORIGINAL
+  // home province, and only while its founder still holds it (2026-09-24, a maintainer's decision) — a captured rival
+  // capital (or any other tax-10 seat) is 1
+  return theMostOfATypeAProvinceRaisesInATurn(
+    armyType,
+    prov.owner === playerIndex && homeFounderOf(G, prov.id) === playerIndex,
+  );
 }
 export function canRecruit(
   turnContext: TurnContext,

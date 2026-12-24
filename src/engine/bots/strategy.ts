@@ -37,7 +37,8 @@ import {
   theWageABeastPaysUnderADruid,
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
-import { druIdPenaltyMult } from '../world/tables.ts';
+import { beastCommandRoom, druIdPenaltyMult, theMostOfATypeAProvinceRaisesInATurn } from '../world/tables.ts';
+import { countsAgainstBeastCommand } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import { isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
@@ -1016,12 +1017,32 @@ export function botFieldRecruitTokensCore(
           L.budget >= theRecruiting.theBudgetFromWhichARealmBuysTheMiddleNumberOfAKind
         ? theRecruiting.theMiddleNumberOfUnitsOfAKindAProvinceBuysInOneSeason
         : theRecruiting.theLeastUnitsOfAKindAProvinceBuysInOneSeason; // Sept 2026 (§99): the ledger showed 17g of unused wage ceiling per turn with few holders in recruit provinces — a wide ceiling buys the most of a kind
+  // no more of a kind than the turn raises here (KD-162): getRecruitLimit's gate, the province as its view shows it
+  const itsFoundersCapital = !!input.view().provinces[prov.id]?.foundedByThisRealm;
+  const theMostTheTurnRaises = (t: string) => theMostOfATypeAProvinceRaisesInATurn(t, itsFoundersCapital);
+  const theMostOf = (t: string) => Math.min(perTypeLimit, theMostTheTurnRaises(t));
   const tokens = [];
   const fleetType = botTheFleetAProvinceRaisesAsItsViewShows(input, prov);
   // Sept 2026: a fleet pins a mixed host to the coast (it cannot march overland while leading
   // ships), so hulls are bought only for a real naval reason — an at-war enemy coast across the
   // water — or once the realm has no land frontier left to expand into.
   const cmdr = botRecruitCmdr(input, c); // who will lead these recruits (the admiral / flying general raise for themselves)
+  // the room his beast command leaves (KD-162): a beast past it musters into the garrison, not his column, as the
+  // Recruit order sends it (whereARecruitedCompanyMusters)
+  let theBeastsHeHasRoomFor = beastCommandRoom(
+    cmdr,
+    theHeroesTheDruidCheckReadsForTheComputerRealm(input, cmdr.player),
+    theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, cmdr.player),
+  );
+  const theMostOfAKindHeTakes = (t: string, theMostHeWants: number = theMostOf(t)) =>
+    Math.min(
+      theMostHeWants,
+      theMostTheTurnRaises(t),
+      countsAgainstBeastCommand({ type: t }) ? theBeastsHeHasRoomFor : Infinity,
+    );
+  const heTakesOne = (t: string) => {
+    if (countsAgainstBeastCommand({ type: t })) theBeastsHeHasRoomFor--;
+  };
   const adm = cmdr._botRole === 'admiral';
   const sky = cmdr._botRole === 'skygeneral';
   const D = L.diag ?? {};
@@ -1058,7 +1079,8 @@ export function botFieldRecruitTokensCore(
           ),
         )
       : theRecruiting.theHullsAHostOtherThanTheAdmiralsBuysInOneSeason;
-    while (q < wantHulls && botCanAfford(L, thePrice, theWage)) {
+    const theMostHulls = theMostOfAKindHeTakes(fleetType, wantHulls);
+    while (q < theMostHulls && botCanAfford(L, thePrice, theWage)) {
       q++;
       botSpend(L, thePrice, theWage);
     }
@@ -1107,9 +1129,11 @@ export function botFieldRecruitTokensCore(
         theRecruiting.theLeastFlyersAFlyingGeneralRaisesInOneSeason,
         Math.min(perTypeLimit, foot + theRecruiting.theFlyersMoreThanHisFootSoldiersAFlyingGeneralRaises - flyers),
       );
-      while (q < wantF && canAff(thePrice, theWage)) {
+      const theMostFlyers = theMostOfAKindHeTakes(ft, wantF);
+      while (q < theMostFlyers && canAff(thePrice, theWage)) {
         q++;
         botSpend(L, thePrice, theWage);
+        heTakesOne(ft);
         flyers++;
       }
       if (q > 0) {
@@ -1124,9 +1148,11 @@ export function botFieldRecruitTokensCore(
       if (!canAff(1)) break;
       const { thePrice, theWage } = botRecruitPriceAndWage(input, c, t);
       let q = 0;
-      while (q < perTypeLimit && foot < flyers && canAff(thePrice, theWage)) {
+      const theMost = theMostOfAKindHeTakes(t);
+      while (q < theMost && foot < flyers && canAff(thePrice, theWage)) {
         q++;
         botSpend(L, thePrice, theWage);
+        heTakesOne(t);
         foot++;
       }
       if (q > 0) {
@@ -1147,9 +1173,11 @@ export function botFieldRecruitTokensCore(
     if (adm && (!botLiftable(t) || berths <= 0)) continue;
     const { thePrice, theWage } = botRecruitPriceAndWage(input, c, t);
     let q = 0;
-    while (q < perTypeLimit && canAff(thePrice, theWage) && (!adm || berths > 0)) {
+    const theMost = theMostOfAKindHeTakes(t);
+    while (q < theMost && canAff(thePrice, theWage) && (!adm || berths > 0)) {
       q++;
       botSpend(L, thePrice, theWage);
+      heTakesOne(t);
       if (adm) berths--;
     }
     if (q > 0) {

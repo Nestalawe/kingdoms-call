@@ -1,0 +1,59 @@
+// A computer realm's purse plans what the turn will really do. Its muster plans no more of a kind than the turn raises
+// in a province (one, or two of a garrison, a fleet or Goblin Hordes, or of anything at its founder's own capital:
+// getRecruitLimit, units/recruit-limits.ts), and no more beasts for a column than its leader's beast command leaves
+// room for (beastCommandRoom, world/tables.ts): a beast past it would muster into the garrison, so the gold kept back
+// for it went on a company the column never gets (KD-162).
+// Level 1 (unit): the muster (botFieldRecruitTokensCore, bots/strategy.ts) called directly on the middle of a bot world
+// (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the muster reads the realm's view of the
+// province (whether its founder's capital) and of its hero, and the bots' ledger.
+import { describe, expect, test } from 'vitest';
+import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import { botFieldRecruitTokensCore, botLedger } from '../../src/engine/bots/strategy.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+
+/** Realm 0 (Good, Human) holds the middle province, of the levies given, its home or not; its king (of the Druid given)
+ *  stands there; its ledger has gold and wage room for anything. The king's muster there: its tokens. */
+function theMuster(opts: { levies: string[]; itsHome: boolean; druid?: number }) {
+  const b = aBotBoard(SEED);
+  const theRealm = b.must(b.G.players[0], 'realm 0');
+  Object.assign(theRealm, { alignment: 'Good', race: 'Human', gold: 500 });
+  b.own(b.X, 0);
+  Object.assign(b.X, { race: 'Human', tax: 10, armyTypes: opts.levies });
+  if (opts.itsHome) theRealm['homeProvinceId'] = b.X.id;
+  const king = b.hero({
+    player: 0,
+    at: b.X,
+    king: true,
+    skills: { melee: 1, tactical: 1, march: 1, spy: 0, druid: opts.druid ?? 0 },
+  });
+  const G = b.state();
+  const input = theInputAComputerRealmPlansFrom(G, 0);
+  const L = botLedger(input);
+  Object.assign(L, {
+    budget: 500,
+    upkeep: 0,
+    upkeepCap: 999,
+    theGoldTheWagesLeave: 999,
+    defReserve: 0,
+    navReserve: 0,
+    airReserve: 0,
+  });
+  const theKing = G.characters.find((h) => h.id === king.id);
+  if (!theKing) throw new Error('the staged king is not in the world');
+  return botFieldRecruitTokensCore(input, theKing, b.X, L);
+}
+
+describe('KD-162: the muster plans what the turn raises', () => {
+  test('one of a kind in a province that is not its founder’s capital', () => {
+    expect(theMuster({ levies: ['Men-at-Arms'], itsHome: false })).toEqual(['Men-at-Arms|1']);
+  });
+  test('two of a kind at its founder’s own capital', () => {
+    expect(theMuster({ levies: ['Men-at-Arms'], itsHome: true })).toEqual(['Men-at-Arms|2']);
+  });
+  test('no beast past its leader’s beast command: none for a king of Druid 0, one for Druid 1', () => {
+    expect(theMuster({ levies: ['Great Bears'], itsHome: true, druid: 0 })).toEqual([]);
+    expect(theMuster({ levies: ['Great Bears'], itsHome: true, druid: 1 })).toEqual(['Great Bears|1']);
+  });
+});
