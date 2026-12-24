@@ -703,8 +703,8 @@ export type TheFactOfAPersonalCombatsLine =
   | {
       kind: 'warmth spreads through a fighter each round';
       actorName: AValueInALinesWords;
-      eAmt: AValueInALinesWords | undefined;
-      eRounds: AValueInALinesWords | undefined;
+      eAmt: AValueInALinesWords;
+      eRounds: AValueInALinesWords;
     }
   | {
       kind: 'a fighter recovers hit points and every lingering affliction lifts';

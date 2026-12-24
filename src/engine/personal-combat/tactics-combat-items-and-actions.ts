@@ -243,8 +243,8 @@ export function pcUseCombatItem(
       narrate(narrative, {
         kind: 'warmth spreads through a fighter each round',
         actorName: actor.name,
-        eAmt: e.amt,
-        eRounds: e.rounds,
+        eAmt: does.theHp,
+        eRounds: does.theRounds,
       });
       break;
     }
