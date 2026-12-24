@@ -1605,7 +1605,7 @@ function theDruidFactorsOfACompanyAsTheBotsWeighThem(
     : 1;
   return { theShortfall, theMastery };
 }
-/** A commander's Tactical and Naval as the battle counts them before its magic (KD-477, commandScore's levels): each as
+/** A commander's Tactical and Naval as the battle counts them before its magic (commandScore's levels): each as
  *  effSkillOf counts it for the commander as the viewer knows him (his training, his things, an aura beside him, his
  *  realm's rules; Tactical as a battle reads it, his companions with it), and the levels his titles add to his
  *  Tactical, the holders as the Titles card names them. A Curse and a Telekinetic Storm are cast in the battle, and a
@@ -1827,7 +1827,7 @@ export function botBattleForce(
   const width = battleFrontWidth(terrain);
   // A5: a rival's skills only as our spies reported them (a chieftain's too), and his things only as they named them
   const asKnown = c ? aCommanderAsTheViewerKnowsHim(input, c, viewerPi) : null;
-  // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; and so are his levels (KD-477)
+  // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; and so are his levels
   const theBattlesRows = KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE;
   const { hisTactical, hisNaval } =
     c && asKnown
@@ -1914,7 +1914,7 @@ export function botBattleForce(
           theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theDefendingRealm),
         ) ?? 1)
       : 1;
-  // Zeal (R-506, KD-465), a roll, weighed by what it adds on average: the side's chance of zeal (its creed's as the
+  // Zeal (R-506), a roll, weighed by what it adds on average: the side's chance of zeal (its creed's as the
   // computer realm knows it, and the share its realm's discoveries add, as it knows them; none for an Undead realm's,
   // R-213) times the strength zeal adds. A side of a realm rolls it, a hero's host or a realm's garrison (R-164); a
   // province's neutral defenders never

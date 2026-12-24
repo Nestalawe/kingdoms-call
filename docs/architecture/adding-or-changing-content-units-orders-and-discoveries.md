@@ -163,8 +163,8 @@ The bots name a temper only as the keys of their two tables by temper (the duel 
 to `KC_TEMPERS`.
 
 - **What the rules say:** what a temper does in a fight is its row of `TEMPER_TRAITS`. The bots' duel rating
-  (`botDuelRating`, `bots/spellcraft.ts`) reads the hero's own temper, not the one his items give him (`effTemper`):
-  the bot's figure, kept in T7 (KD-467). The war bar (`botWarAssess`, `bots/war.ts`) reads the king's temper in
+  (`botDuelRating`, `bots/spellcraft.ts`) reads the temper his items give him where they give one, as he fights
+  (`effTemper`), else his own. The war bar (`botWarAssess`, `bots/war.ts`) reads the king's temper in
   `BOT_WAR.temper`.
 - **What the bot says:** the `temper` kind of the first version's weights, one weight a temper each (answer 135: one
   kind; weights by kind come after T7): a hero's worth in a duel (Berserk 6, Brave 4, Cautious 5, Cowardly 0) and what

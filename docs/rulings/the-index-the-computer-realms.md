@@ -44,4 +44,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-488](R-488-the-computer-realms-raise-any-body-they-can-afford.md) | The computer realms raise any body they can afford | 2026-12-21 | Confirmed |
 | [R-494](R-494-a-computer-realms-name-comes-from-the-list-for-its-creed-and-race.md) | A computer realm's name comes from the list for its creed and race | 2026-12-21 | Confirmed |
 | [R-495](R-495-computer-realms-and-kings-keep-clear-of-the-players-names.md) | Computer realms and kings keep clear of the players' names | 2026-12-21 | Confirmed |
-| [R-506](R-506-bots-weigh-zeal-by-its-average.md) | Computer realms weigh zeal by its average | 2026-12-24 | Decided, not built |
+| [R-506](R-506-bots-weigh-zeal-by-its-average.md) | Computer realms weigh zeal by its average | 2026-12-24 | Confirmed |

@@ -402,7 +402,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (!P || !theUnitsOf(c).length || aBattleStandsUnresolvedIn(input, P)) return;
         const first = o[0];
         if (first?.action === THE_HERO_ORDERS.move.key && !(first.desc || '').startsWith('Advance')) return; // already marching somewhere on purpose
-        // its own hosts here, each defending the province where it is the realm's own (KD-578: Shield of the Realm and
+        // its own hosts here, each defending the province where it is the realm's own (Shield of the Realm and
         // a race gift's defending side, as its garrison there is weighed), else on no side
         const asItsOwnHostsStandHere = itHolds(P)
           ? { defending: true, theOwnerOfTheProvinceItDefends: pi, theProvinceItDefends: P.id }

@@ -2,7 +2,7 @@
 // (T7, the rules pulled out: the battles' family). Where the bots' figure is the battle's rule, it is the row's:
 // Tactical's rise a level (0.2) and its most (×2.0), Naval's rise (0.2), the defender's edge (×1.25, BOT_DEF_BONUS) and
 // a Druid shortfall's step (0.2, the row the rule itself reads, strengthLeftByADruidShortfall). The commander's levels
-// are the battle's (KD-477): his Tactical and Naval as effSkillOf counts them (his training and his things, to level 5,
+// are the battle's: his Tactical and Naval as effSkillOf counts them (his training and his things, to level 5,
 // R-228) and the levels his titles add to his Tactical; a rival's things only as the realm's spies named them (R-043).
 // Zeal is weighed by its average (R-506): a side of a realm's chance of zeal times the strength zeal adds. Where the
 // bots' figure differs, or the battle has no rule, it is the first version's weights, each as the bot wrote
@@ -85,7 +85,7 @@ describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are th
     expect(lifts[3], 'Tactical 7: at most ×2.0').toBeCloseTo(2.0, 10);
   });
 
-  test("Naval lifts a fleet 1 + 0.2 a level, his things' levels with it, to level 5 as the battle's (KD-477, R-228)", () => {
+  test("Naval lifts a fleet 1 + 0.2 a level, his things' levels with it, to level 5 as the battle's (R-228)", () => {
     const lifts = [3, 5].map((naval) => theLift('Galleon Fleet', 'sea', { naval }));
     expect(lifts[0], 'Naval 3').toBeCloseTo(1.6, 10);
     expect(lifts[1], 'Naval 5').toBeCloseTo(2.0, 10);
@@ -99,14 +99,14 @@ describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are th
     ).toBeCloseTo(2.0, 10);
   });
 
-  test("a commander's things add to the Tactical the bots weigh, as the battle counts them (KD-477)", () => {
+  test("a commander's things add to the Tactical the bots weigh, as the battle counts them", () => {
     expect(
       theLift('Men-at-Arms', 'plains', { tactical: 3 }, [aThingOf('tactical', 1)]),
       'Tactical 3 and a thing of +1: ×1.8',
     ).toBeCloseTo(1.8, 10);
   });
 
-  test("the Strategist's title adds a level to the Tactical the bots weigh, once the Titles card names him (KD-477)", () => {
+  test("the Strategist's title adds a level to the Tactical the bots weigh, once the Titles card names him", () => {
     // turn 5, the titles public: the only hero of the world, of Tactical 3, holds the Strategist
     expect(theLift('Men-at-Arms', 'plains', { tactical: 3 }, [], 5), 'Tactical 3 and the Strategist: ×1.8').toBeCloseTo(
       1.8,
@@ -132,7 +132,7 @@ describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are th
   });
 });
 
-describe('botBattleForce weighs zeal by its average: its chance times the strength it adds (R-506, KD-465)', () => {
+describe('botBattleForce weighs zeal by its average: its chance times the strength it adds (R-506)', () => {
   /** The strength the bots give one Human company of realm 0 (of the creed given, holding Sacred Oaths, a discovery
    *  that adds 15% to its chance of zeal, or not), led by a commander of no skills, or as a garrison of realm 0's, or
    *  as a province's neutral defenders (no realm), on the plains. */

@@ -2,7 +2,7 @@
 // out: the tempers' family), each with the bot's own figures: botDuelRating adds Berserk 6, Brave 4,
 // Cautious 5 and any other temper (Cowardly, none, the guardians' None, a name no row has) 0, from the first version's
 // `temper` weights, against the chain it wrote inline; it reads the temper his items give him where they give one, as
-// personal combat does (effTemper), else his own (KD-467: a Cowardly hero in a Berserk war-mask rates as Berserk; a
+// personal combat does (effTemper), else his own (a Cowardly hero in a Berserk war-mask rates as Berserk; a
 // rival of a temper the realm doesn't know, and no such thing, adds nothing). The war bar's table (BOT_WAR.temper, read by the
 // king's temper in botWarAssess) is Berserk −0.25, Brave −0.1, Cautious +0.15 and Cowardly +0.3, from the same weights.
 // No matrix game shows which temper reads which: the balance games hold the bots' plans only as a whole, and the bar
@@ -51,7 +51,7 @@ describe("botDuelRating: a hero's temper, by the temper weights", () => {
     );
   });
 
-  test("a Cowardly hero in a Berserk war-mask rates by the mask's temper, as he fights (KD-467)", () => {
+  test("a Cowardly hero in a Berserk war-mask rates by the mask's temper, as he fights", () => {
     const theWarmask = {
       name: 'Warmask of the Red Rage',
       effect: { stat: 'temper', temper: 'Berserk', bonus: 0 },

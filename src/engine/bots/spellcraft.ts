@@ -438,7 +438,7 @@ const THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER: Readonly<Partial<Record<string, nu
 export function botDuelRating(c: Character) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   const bm = (Number(s.elemental) || 0) + (Number(s.necromancy) || 0) + (Number(s.psychic) || 0);
-  // the temper his items give him where they give one, as he fights in personal combat (effTemper, KD-467), else his
+  // the temper his items give him where they give one, as he fights in personal combat (effTemper), else his
   // own; a rival's the realm doesn't know (none) adds nothing, where effTemper would read none as Brave
   const t = theTemperAHerosItemsGiveHim(activeItems(c)) ?? asItsGuardReadsIt(c.temper) ?? '';
   const tb = Object.hasOwn(THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER, t)

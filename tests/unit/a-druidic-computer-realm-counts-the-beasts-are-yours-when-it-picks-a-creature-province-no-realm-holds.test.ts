@@ -2,8 +2,8 @@
 // Creature province no realm holds, a Druidic realm's forces fight at its row's factor. A computer realm's host weighing
 // an attack (botScanTargets, src/engine/bots/specialists.ts) asks the same rule (the whole-force runner) with the
 // province as its map shows it: no holder, its folk and its beasts. So a Druidic host takes such a province with a
-// smaller host than a Neutral one needs (Neutral: its creed lifts no skill a battle counts, where Good's lifts Tactical,
-// KD-477), and the factor counts nowhere else.
+// smaller host than a Neutral one needs (Neutral: its creed lifts no skill a battle counts, where Good's lifts Tactical),
+// and the factor counts nowhere else.
 // Level 1 (unit): the choice and the factor called directly on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the choice reads the realm's view of the
 // target, its holder, its folk and its defenders.

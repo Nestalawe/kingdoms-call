@@ -1,4 +1,4 @@
-// The bots' Spring pass weighs a computer realm's own hosts in a province it holds as defending it (KD-578): when the
+// The bots' Spring pass weighs a computer realm's own hosts in a province it holds as defending it: when the
 // muster's triage weighs holding against an enemy host next door, a Good realm's hosts at home count Shield of the
 // Realm's factor, as its garrison there does and as both battles give them. Each case stands realm 0's hero, of no
 // Tactical, with two companies in the middle province, and a host of realm 1's (at war) next door, with a province
@@ -48,7 +48,7 @@ function theMustersFirstOrder(alignment: string, theFoesCompanies: number) {
   return `${String(first.action)} ${(first.desc ?? '').split(' ')[0] ?? ''}`;
 }
 
-describe("the muster's triage weighs its own hosts at home as defending its province (KD-578)", () => {
+describe("the muster's triage weighs its own hosts at home as defending its province", () => {
   test('a Good host at home holds, with Shield of the Realm, where a Neutral host of the same withdraws', () => {
     const FOES = 12;
     expect(theMustersFirstOrder('Neutral', FOES), 'a Neutral host withdraws').toBe('move Withdraw');
