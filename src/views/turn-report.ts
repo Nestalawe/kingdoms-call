@@ -68,7 +68,10 @@ import {
 import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems, effTemper } from '../engine/items/equipment.ts';
-import { theSpysItemsMakeHisSpySure } from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import {
+  theSpysItemsMakeHisSpySure,
+  theTaxTheHeroesItemsAdd,
+} from '../engine/rules/the-registry-of-magic-item-effects.ts';
 import { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { effSkillOf, skillBonusBreakdown } from '../engine/heroes/skills-and-hp.ts';
@@ -1270,22 +1273,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     return s + t;
   }, 0);
   const _pChars = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
-  const _itemStat = (st: string) =>
-    _pChars.reduce(
-      (s, c) =>
-        s +
-        activeItems(c).reduce(
-          (a, it: AnItemItsEffectGuarded) => a + (it.effect?.stat === st ? Number(it.effect.bonus) : 0),
-          0,
-        ),
-      0,
-    );
-  // item tax gold (Ring of Wealth & co, Merchant's Ledger) — together capped at 5% of base tax
-  const _taxBonusRaw = _pChars.reduce((s, c) => s + (c.taxBonus || 0), 0) + _itemStat('taxBonus');
-  const ledgers = _pChars.some((c) =>
-    activeItems(c).some((it: AnItemItsEffectGuarded) => it.effect?.stat === 'taxPerProv'),
-  );
-  const _perProvRaw = ledgers ? view.books.provincesItHoldsByTheirRecord : 0; // Merchant's Ledger
+  // item tax gold (Ring of Wealth & co, Merchant's Ledger) — together capped at 5% of base tax. Which items pay, and
+  // how much: the items' registry, as Early Winter asks it (the Ledger's gold a province is its row's: KD-441)
+  const theHeroesItems = theTaxTheHeroesItemsAdd(_pChars.map((c) => activeItems(c)));
+  const _taxBonusRaw = _pChars.reduce((s, c) => s + (c.taxBonus || 0), 0) + theHeroesItems.theGold;
+  const _perProvRaw = theHeroesItems.theGoldForEachProvince
+    ? view.books.provincesItHoldsByTheirRecord * theHeroesItems.theGoldForEachProvince
+    : 0;
   const _itemTaxR = capItemTaxGold(_taxBonusRaw, _perProvRaw, _taxCapR);
   const taxBonus = _itemTaxR.taxBonus,
     perProvBonus = _itemTaxR.perProvBonus;
