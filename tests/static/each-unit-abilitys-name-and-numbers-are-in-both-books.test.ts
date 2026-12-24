@@ -2,18 +2,18 @@
 // (src/content/unit-abilities-their-names-numbers-and-words.ts, the numbers the rule registry's effects read), the
 // ability's name, and each of its numbers as the books write it (×1.25, +10%), are in its unit's blurb in the player
 // portal (UNIT_ABILITIES) and in its roster row in the comprehensive rulebook, within the ability's own words (from its
-// name to the next ability's), with no digit just before or after it (×1.2 is not in "×1.25"). So a number changed in
-// content, and not in the books, turns this red. This family's share of P3-02's words helper. The abilities a table
-// holds, read by the unit's type, are checked the same way from their tables: each pre-battle strike's name and damage
-// range (2–4, with the books' en dash; PRIMAL_ARMY_DEFS_P's spells and BATTLE_ARMY_SPELLS, in content), Island Back's
-// berths (KC_CARRIER_BERTHS: "two land units") and Forest Runners' two cells of the ground's table (content's
-// KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND: "×1.1 in forest", "no penalty in jungle"). A table's number is matched with
-// what it counts or where it acts, since a bare "one" or "×1" is in the books' words already ("where a fleet carries
-// one", "×1.1"). The beasts' blurbs-and-rows test names no ability but Purity. At the end of this file: every humanoid
-// land unit has its blurb and its roster row, UNIT_ABILITIES declares each unit once, the Levies row says Shieldwall
-// needs an archer behind them, Shield Fort reads "half the front line" in both books, the Goblin Horde row counts other
-// orc foot, and the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the Wyverns' Dread)
-// are named in neither book.
+// name to the next ability's), with no digit just before or after it (×1.2 is not in "×1.25"), nor a decimal
+// part after it (×1 is not in "×1.25"). So a number changed in content, and not in the books, turns this red. This family's share
+// of P3-02's words helper. The abilities a table holds, read by the unit's type, are checked the same way from their
+// tables: each pre-battle strike's name and damage range (2–4, with the books' en dash; PRIMAL_ARMY_DEFS_P's spells and
+// BATTLE_ARMY_SPELLS, in content), Island Back's berths (KC_CARRIER_BERTHS: "two land units") and Forest Runners' two
+// cells of the ground's table (content's KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND: "×1.1 in forest", "no penalty in
+// jungle"). A table's number is matched with what it counts or where it acts, since a bare "one" or "×1" is in the
+// books' words already ("where a fleet carries one", "×1.1"). The beasts' blurbs-and-rows test names no ability but
+// Purity. At the end of this file: every humanoid land unit has its blurb and its roster row, UNIT_ABILITIES declares
+// each unit once, the Levies row says Shieldwall needs an archer behind them, Shield Fort reads "half the front line"
+// in both books, the Goblin Horde row counts other orc foot, and the four retired abilities (Massed Volley, Shock of
+// the Charge, Skyward Retreat, the Wyverns' Dread) are named in neither book.
 // A rulebook row that doesn't name an ability yet may be listed as a known gap, checked to be still so (the test fails
 // once it does, so the exception leaves with the fix); none is listed. A number a rulebook row leaves out of an
 // ability's words may be listed likewise; none is (the Whale Cohort row gives Breach and Swamp's 25%, and the Manticore
@@ -34,15 +34,16 @@
 // each of its numbers as the books write it (`×1.25`, `+10%`, `30%` for a chance, `no penalty` for ×1, `base strength
 // 6`, `55%` for a share, `double`, `half` and a count in words, `two`, these three as a whole word, case aside; `full
 // strength` for ×1, a whole word too; `−30%` for a fraction taken, with the books' minus sign), within the ability's
-// own words (from its name to the next ability's), with no digit just before or after it (`×1.2` isn't in "×1.25"), in
-// its unit's player-portal blurb (`UNIT_ABILITIES`, by syntax tree, in the same content file, found as the player
-// page's) and its rulebook roster row (as built). A rulebook row that doesn't name an ability yet may be listed,
-// checked to be still so (none is: the three fleets' rows name Reaver Crews, Sea Archers and Armoured Hulls); and the
-// numbers the rulebook leaves out of an ability's words may be listed, checked to be still left out while the blurb
-// gives them (none is). The abilities a table holds too, read by the unit's type: each pre-battle strike's name and
-// damage range (`2–4`, with the books' en dash; each beast's `spells` in `PRIMAL_ARMY_DEFS_P` and the winged riders'
-// `BATTLE_ARMY_SPELLS`, both in content), Island Back's berths (`KC_CARRIER_BERTHS`, as "two land units") and Forest
-// Runners' forest and jungle cells (the ground's table, `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND`, in content, as
+// own words (from its name to the next ability's), with no digit just before or after it (`×1.2` isn't in "×1.25"), nor
+// a decimal part after the figure (`×1` isn't in "×1.25"), in its unit's player-portal blurb (`UNIT_ABILITIES`, by
+// syntax tree, in the same content file, found as the player page's) and its rulebook roster row (as built). A rulebook
+// row that doesn't name an ability yet may be listed, checked to be still so (none is: the three fleets' rows name
+// Reaver Crews, Sea Archers and Armoured Hulls); and the numbers the rulebook leaves out of an ability's words may be
+// listed, checked to be still left out while the blurb gives them (none is). The abilities a table holds too, read by
+// the unit's type: each pre-battle strike's name and damage range (`2–4`, with the books' en dash; each beast's
+// `spells` in `PRIMAL_ARMY_DEFS_P` and the winged riders' `BATTLE_ARMY_SPELLS`, both in content), Island Back's berths
+// (`KC_CARRIER_BERTHS`, as "two land units") and Forest Runners' forest and jungle cells (the ground's table,
+// `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND`, in content, as
 // "×1.1 in forest" and "no penalty in jungle"): a table's number is matched with what it counts or where it acts, since
 // a bare "one" or "×1" is in the books' words already. One of these is known and checked to be still so: the rulebook
 // gives Forest Runners' numbers in its terrain column, not in its words. The abilities the books give no number
@@ -57,12 +58,12 @@
 // "double"), Punch Through's 50% or Bombardment's +40%, and with Colossal Bulk at ×0.5 (not "full strength"), and with
 // Flak Screen at −25% (both books) or Breach and Swamp at 20% (the blurb), and with Ride Them Down at +5% a company
 // (both books), and with Acid Spit at 2–4, Boulder Barrage at 4–6, Island Back at one berth (both books) or Forest
-// Runners at ×1 in forest (the blurb), and with the table's strike named "Acid Spit Volley". It checks too: every
-// humanoid land unit's blurb and roster row; each unit declared once in `UNIT_ABILITIES`; the Levies row's Shieldwall
-// needs an archer behind; Shield Fort's "half the front line" in both books; the Goblin Horde row's other orc foot; the
-// four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the Wyverns' Dread) on neither book's
-// page. Level 0: the content's rows and tables are plain data, the blurbs and the books are read; nothing runs.
-// TypeScript, in `static/`
+// Runners at ×1 in forest (the blurb), and with the table's strike named "Acid Spit Volley", and with Halberds at ×1
+// (the books' ×1.25 cut to its whole part). It checks too: every humanoid land unit's blurb and roster row; each unit
+// declared once in `UNIT_ABILITIES`; the Levies row's Shieldwall needs an archer behind; Shield Fort's "half the front
+// line" in both books; the Goblin Horde row's other orc foot; the four retired abilities (Massed Volley, Shock of the
+// Charge, Skyward Retreat, the Wyverns' Dread) on neither book's page. Level 0: the content's rows and tables are plain
+// data, the blurbs and the books are read; nothing runs. TypeScript, in `static/`
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
@@ -153,14 +154,15 @@ function asTheBooksWriteIt(n: ANumberOfAnAbility): string {
   }
 }
 
-/** A number as the books write it, matched with no digit just before or after it, so that a number which starts
- *  or ends the books' number isn't taken for it (×1.2 isn't in "×1.25", 5% isn't in "15%"); one written in words, as a
- *  whole word, case aside ("double" is in "DOUBLE volley damage", "two" isn't in "twofold"). */
+/** A number as the books write it, matched with no digit just before it, nor a digit or a decimal part just after it,
+ *  so that a number which starts or ends the books' number isn't taken for it (×1.2 isn't in "×1.25", ×1 isn't in
+ *  "×1.25", base strength 6 isn't in "base strength 6.5", 5% isn't in "15%"); one written in words, as a whole word,
+ *  case aside ("double" is in "DOUBLE volley damage", "two" isn't in "twofold"). */
 const theNumber = (n: { readonly text: string; readonly inWords: boolean }) => {
   const escaped = n.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return n.inWords
     ? new RegExp(`(?<![A-Za-z])${escaped}(?![A-Za-z])`, 'i')
-    : new RegExp(`(?<![0-9])${escaped}(?![0-9])`);
+    : new RegExp(`(?<![0-9])${escaped}(?![0-9]|\\.[0-9])`);
 };
 const norm = (s: string) => s.replace(/[’‘]/g, "'");
 const strip = (s: string) => {
@@ -274,6 +276,17 @@ describe("each ability's name and numbers in its unit's blurb and its roster row
         Object.keys(numbers).length,
       );
     }
+  });
+
+  test('a number cut to its whole part is not taken for the books’ number, nor one that starts it (KD-265)', () => {
+    const figure = (text: string) => theNumber({ text, inWords: false });
+    expect('×1.25 facing cavalry', '×1 is not in "×1.25"').not.toMatch(figure('×1'));
+    expect('×1.25 facing cavalry', '×1.2 is not in "×1.25"').not.toMatch(figure('×1.2'));
+    expect('a unit of base strength 6.5', 'base strength 6 is not in "base strength 6.5"').not.toMatch(
+      figure('base strength 6'),
+    );
+    expect('fights ×1.5. Then', 'a number that ends a sentence is still the number').toMatch(figure('×1.5'));
+    expect('fights ×1.25 facing cavalry', 'the books’ number itself').toMatch(figure('×1.25'));
   });
 });
 
