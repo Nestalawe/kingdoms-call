@@ -51,6 +51,7 @@ import {
   botRumourFor,
   botCastLimit,
   botSkillsUnknown,
+  botSchoolLevelTheOrderCounts,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -188,13 +189,13 @@ export function botCastPlan(
   const pi = input.seat;
   const choices = opts ?? {};
   const max = (choices.max ?? 0) || THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
-  const sk = theSkillsByName(c);
   const out: PhaseOrder[] = [];
   const used: Partial<Record<string, number>> = {};
   if (!where) return out;
   // each province as the realm sees it: its land, wealth and name as its view gives them
   const prov = aProvinceAsTheCasterSeesIt(input, where);
-  const lvl = (s: string) => Number(sk[s]) || 0;
+  // a school at the level the Cast Spell order counts it: his items' levels too (KD-576)
+  const lvl = (s: string) => botSchoolLevelTheOrderCounts(input, c, s);
   const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(input, c, s);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
     if (out.length >= max || !can(school)) return false;

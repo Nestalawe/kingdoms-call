@@ -83,6 +83,7 @@ import {
   botRoles,
   botCastLimit,
   botSkillsUnknown,
+  botSchoolLevelTheOrderCounts,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
@@ -1383,7 +1384,9 @@ export function botMageOrders(
     desc: 'Practice ' + theLabelOf(weakSch) + ' (mage)',
   };
   // idea 6: CHARM a seen wanderer in reach instead of paying his wage (court under the cap)
-  if ((Number(sk.psychic) || 0) >= 1) {
+  // a school at the level the Cast Spell order counts it: his items' levels too (KD-576)
+  const schoolLevel = (school: string) => botSchoolLevelTheOrderCounts(input, c, school);
+  if (schoolLevel('psychic') >= 1) {
     const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     let bestW: { readonly h: Character; readonly d: number } | null = null;
     if (heroesNow < botHeroCap(input))
@@ -1428,7 +1431,7 @@ export function botMageOrders(
     }
   }
   // idea 5: HEX THE ENEMY GENERAL — a rival host seen lately and in reach, and a school to hurt him
-  if ((Number(sk.psychic) || 0) >= 1 || (Number(sk.necromancy) || 0) >= 1) {
+  if (schoolLevel('psychic') >= 1 || schoolLevel('necromancy') >= 1) {
     const I = botEnemyIntel(input);
     let bestG: {
       readonly X: AProvinceTheBotsNameByItsIdAndPlace;
@@ -1513,7 +1516,7 @@ export function botMageOrders(
     while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
     return out;
   }
-  if ((Number(sk.necromancy) || 0) >= 1) {
+  if (schoolLevel('necromancy') >= 1) {
     let bestX: { readonly X: ProvinceAsSeen | Province; readonly d: number } | null = null;
     for (const X of theProvincesItsViewListsWithGaps(input)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(input, X.id)) continue;
@@ -1549,7 +1552,7 @@ export function botMageOrders(
   }
   // idea 10: a WHITE mage with nothing better to do keeps the realm's richest province blessed — he walks there
   // (in reach) and Blesses it and its richest neighbour every year (Bless reaches the adjacent province too).
-  if ((Number(sk.white) || 0) >= 1) {
+  if (schoolLevel('white') >= 1) {
     let bestR: { readonly X: ProvinceAsSeen; readonly d: number; readonly sc: number } | null = null;
     // its own land, its land and tax, here and beside it, as its view lists them (R-043)
     const theView = input.view();

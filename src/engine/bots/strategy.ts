@@ -1474,10 +1474,19 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
 // ── Spellcraft: the casts a bot hero may make in a school this turn, the Cast Spell order's rule (R-123) ──
 // `practised`: Practice orders on this school earlier in the turn. Like the player's order form
 // (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
-export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
+/** The level hero `c`'s school counts at in the Cast Spell order, as the turn counts it (effStat): his trained level
+ *  (with `practised` levels the practice orders before add), his items, the aura of a hero of his own realm beside him,
+ *  his realm's alignment's rules and its barrows. The order checks the trained level only for a mastery spell, which no
+ *  plan of the bots casts; so a school known only through an item counts (KD-576). */
+export function botSchoolLevelTheOrderCounts(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  school: string,
+  practised?: number,
+): number {
   const raw = skillLevel(c, school),
     pr = Number(practised) || 0;
-  const l = Number(
+  return Number(
     effSkillOf(
       pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
       school,
@@ -1488,6 +1497,9 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
       c.player === input.seat ? theBarrowsARealmHolds(input.view().provinces, c.player) : 0, // its barrows (R-335)
     ),
   ); // a hero's figure, a number (effSkillOf gives none only for no hero)
+}
+export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
+  const l = botSchoolLevelTheOrderCounts(input, c, school, practised);
   // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell
   // order's rule (R-123), its casts the minor titles' registry's, by the holders worked out at the turn's start
   return actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(
