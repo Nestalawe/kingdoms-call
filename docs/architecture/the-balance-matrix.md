@@ -118,7 +118,7 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   tuning tool or Claude's tools alone plays no matrix. The runner refuses to
   play if its page loads a file that isn't on the list. Otherwise three `balance-part` jobs side by side each play a
   third of set A on the page and for every realm's report (`npm run balance -- --shard 2/3 --out
-  FILE`; each also plays a third of the required scenarios, part 1 their checks too), and judge nothing; the `balance` job joins them (`--join DIR`,
+  FILE`; each also plays a third of the required scenarios by their time, measured in CI and kept in `parts.ts`, part 1 their checks too), and judge nothing; the `balance` job joins them (`--join DIR`,
   `tools/balance/parts.ts`) and judges them as one run, with every check above, so it fails if any game differs from
   the committed baseline: commit the new baseline with a change that is meant to change play. A joined run's `--out`
   files are byte for byte one unsplit run's. A pull request labelled `refactor-only` fails at the first step of each
