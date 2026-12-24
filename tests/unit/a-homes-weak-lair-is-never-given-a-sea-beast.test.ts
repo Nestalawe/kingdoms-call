@@ -1,8 +1,8 @@
 // A home's weak lair is never given a sea beast. The world's making makes sure each king's home holds a weak
 // lair (S9, src/engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts): it gives the
 // lair a Weak beast drawn from every Weak beast but the sea's. The sea's beasts are the one list the lairs' grading
-// and the sea's own stages read, `SEA_GUARDIAN_NAMES` (src/engine/names.ts); the guarantee once read a shorter list of
-// its own, so seven weak sea beasts (a Reef Piranha Swarm, a Drowned Deckhand…) could keep a land lair.
+// and the sea's own stages read, `SEA_GUARDIAN_NAMES` (src/engine/names.ts), seven Weak beasts among them (a Reef
+// Piranha Swarm, a Drowned Deckhand…).
 //
 // Level 1 (unit): the guarantee's pool, read from the function S9 draws from, beside the beasts' table. Not lower: the
 // pool is the table filtered by the sea's list, both data. Not through a made world: the lairs' grading (S17) redraws
