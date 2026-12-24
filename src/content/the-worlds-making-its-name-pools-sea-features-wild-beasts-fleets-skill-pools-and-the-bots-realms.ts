@@ -268,18 +268,6 @@ export const THE_SEA_FEATURES_NAMES: readonly string[] = [
   'Drowned Lighthouse',
   'Coral Labyrinth',
 ];
-/** The sea beasts the home's weak lair leaves out of its guardians (KD-424: not SEA_GUARDIAN_NAMES, which it was
- *  meant to be). */
-export const THE_SEA_BEASTS_A_HOMES_WEAK_LAIR_LEAVES_OUT: readonly string[] = [
-  'Sea Serpent',
-  'Kraken Spawn',
-  'Leviathan',
-  'Leviathan Young',
-  'Pirate Captain',
-  'Ghost Galleon Crew',
-  'Shark Pack',
-  'Giant Crab',
-];
 
 /** The skills a neutral hero is dealt, one at level 2 and one at level 1. NOT a copy of KC_MAGIC_SCHOOLS or
  *  KC_SKILLS: this ORDER is the tie-break priority. Leave it hand-kept (2026-09-27). */
