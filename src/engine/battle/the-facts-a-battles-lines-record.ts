@@ -194,7 +194,8 @@ export type AUnitsModifierInTheLadder =
   | { readonly kind: 'the ground'; readonly terrain: string; readonly multiplier: number }
   | { readonly kind: 'elven woodland mastery' }
   | { readonly kind: 'the dwarven bulwark' }
-  | { readonly kind: 'the standing stones' }
+  // the Pagan Wonder's factor, its row's (KC_THE_WONDERS_FIGURES_IN_A_BATTLE)
+  | { readonly kind: 'the standing stones'; readonly multiplier: number }
   | { readonly kind: "the realm's unit discoveries"; readonly multiplier: number }
   | { readonly kind: 'terror'; readonly multiplier: number }
   | { readonly kind: 'the pre-battle volleys and spells' }
