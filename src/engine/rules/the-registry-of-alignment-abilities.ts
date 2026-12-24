@@ -1051,14 +1051,17 @@ export function theGradeARealmsAlignmentMustersARecruitAt(
 /** The runner of "orderValidity: who may give an alignment order" (each alignment order's resolver, in
  *  src/engine/orders/alignment/, before it reads the hero's province or his target, and refuses with its own line): the
  *  check the order's entry asks first, in its own order, that refuses the hero, or null when he may give it. The order
- *  is handed as its row (THE_ALIGNMENT_ORDERS'), as the checks were handed it before. */
+ *  is handed as its row (THE_ALIGNMENT_ORDERS'), as the checks were handed it before. A row the stage's order doesn't
+ *  hold (a copy, or a row whose entry was left out) throws: no check could refuse a hero for it. */
 export function theCheckAnAlignmentOrderRefusesAHeroOn(
   theOrder: (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS],
   facts: AHeroAsTheChecksOfAnAlignmentOrderReadHim,
 ): TheCheckAnAlignmentOrderRefusesAHeroOn | null {
   const theStage = 'who may give an alignment order';
   const slug = ORDER_VALIDITY[theStage].find((s) => ROWS[s] === theOrder);
-  return (slug === undefined ? undefined : ENTRIES[slug].orderValidity?.[theStage]?.(facts)) ?? null;
+  if (slug === undefined)
+    throw new Error(`the alignment order ${theOrder.name} has no entry at "${theStage}": no check could refuse a hero`);
+  return ENTRIES[slug].orderValidity?.[theStage]?.(facts) ?? null;
 }
 
 /** The runner of "orderValidity: a sworn hero's bond forbids an order" (processOrder, before the order's resolver, for
