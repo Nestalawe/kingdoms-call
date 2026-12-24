@@ -1,6 +1,5 @@
 // Every call a workflow makes to GitHub's API is signed in with the job's token. Unsigned calls share a small hourly
-// limit with every other job on the same runner address, so they fail at random with 403 (the staging deploy did,
-// 2026-10-10). Moved from the old script tests/workflow-api-auth.test.js (P1-14z), check for check.
+// limit with every other job on the same runner address, so they fail at random with 403 (the staging deploy can).
 // Level 0 (static): it reads .github/workflows/*.yml; nothing runs, and a workflow has no code a test could call.
 // - A line that isn't a comment, runs curl or wget, and names api.github.com or $GITHUB_API_URL carries
 //   "Authorization: Bearer $GITHUB_TOKEN" (or "token", or ${{ github.token }}).

@@ -1,71 +1,68 @@
-// Each unit ability's name and numbers are in both books (plan P1-19, Decision 5): for every row of the content's unit
-// abilities (src/content/unit-abilities-their-names-numbers-and-words.ts, the numbers the rule registry's effects
-// read), the ability's name, and each of its numbers as the books write it (×1.25, +10%), are in its unit's blurb in
-// the player portal (UNIT_ABILITIES) and in its roster row in the comprehensive rulebook, within the ability's own words
-// (from its name to the next ability's), with no digit just before or after it (×1.2 is not in "×1.25": plan P1-19f).
-// So a number changed in content, and not in the books, turns this red. This
-// family's share of plan P3-02's words helper. The abilities a table holds, read by the unit's type (plan P1-19l,
-// Choice 2), are checked the same way from their tables: each pre-battle strike's name and damage range (2–4, with the
-// books' en dash; PRIMAL_ARMY_DEFS_P's spells and BATTLE_ARMY_SPELLS, in content), Island Back's berths
-// (KC_CARRIER_BERTHS: "two land units") and Forest Runners' two cells of the ground's table (content's
-// KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND: "×1.1 in forest", "no penalty in jungle"). A table's number is matched with what it counts or where it acts, since a bare
-// "one" or "×1" is in the books' words already ("where a fleet carries one", "×1.1"). The beasts' blurbs-and-rows test
-// names no ability but Purity now. At the end of this file (until P1-14z the old script abilities-words): every
-// humanoid land unit has its blurb and its roster row, UNIT_ABILITIES declares each unit once, the Levies row says
-// Shieldwall needs an archer behind them, Shield Fort reads "half the front line" in both books, the Goblin Horde row
-// counts other orc foot, and the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the
-// Wyverns' Dread) are named in neither book.
+// Each unit ability's name and numbers are in both books: for every row of the content's unit abilities
+// (src/content/unit-abilities-their-names-numbers-and-words.ts, the numbers the rule registry's effects read), the
+// ability's name, and each of its numbers as the books write it (×1.25, +10%), are in its unit's blurb in the player
+// portal (UNIT_ABILITIES) and in its roster row in the comprehensive rulebook, within the ability's own words (from its
+// name to the next ability's), with no digit just before or after it (×1.2 is not in "×1.25"). So a number changed in
+// content, and not in the books, turns this red. This family's share of P3-02's words helper. The abilities a table
+// holds, read by the unit's type, are checked the same way from their tables: each pre-battle strike's name and damage
+// range (2–4, with the books' en dash; PRIMAL_ARMY_DEFS_P's spells and BATTLE_ARMY_SPELLS, in content), Island Back's
+// berths (KC_CARRIER_BERTHS: "two land units") and Forest Runners' two cells of the ground's table (content's
+// KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND: "×1.1 in forest", "no penalty in jungle"). A table's number is matched with
+// what it counts or where it acts, since a bare "one" or "×1" is in the books' words already ("where a fleet carries
+// one", "×1.1"). The beasts' blurbs-and-rows test names no ability but Purity. At the end of this file: every humanoid
+// land unit has its blurb and its roster row, UNIT_ABILITIES declares each unit once, the Levies row says Shieldwall
+// needs an archer behind them, Shield Fort reads "half the front line" in both books, the Goblin Horde row counts other
+// orc foot, and the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the Wyverns' Dread)
+// are named in neither book.
 // A rulebook row that doesn't name an ability yet may be listed as a known gap, checked to be still so (the test fails
-// once it does, so the exception leaves with the fix); none is listed since the three fleets' rows name theirs (batch
-// 5). A number a rulebook row leaves out of an ability's words may be listed likewise; none is since batch 5 (the Whale
-// Cohort row gives Breach and Swamp's 25%, and the Manticore Pride row the Manticores' pursuit in Relentless Hunt's
-// words). Of the tables: a name a table writes otherwise than both books may be listed, checked to be still so (none
-// since batch 5: the table names the Wyvern Riders' strike "Acid Spit", as both books do); and the rulebook gives Forest Runners' two numbers in its terrain
-// column, not in Forest Runners' words (a known difference: the army roster's words test holds that column to the decided roster, and
-// roster holds the ground's table to it), checked to be still so. An ability the books give no number (Rooted, Hold the Gate,
-// Town Watch, Battering Horns: plan P1-19c; Knightly Example: P1-19d; eight of the volley's: P1-19g; the three flank
-// slots of rough ground: P1-19h; Deep Halls: P1-19j; Raiders' Muster: P1-19k) is listed below,
-// and its name is checked; a number the books leave out (Driven Before Them's cap, which the units beside them never
-// reach) is checked to be still left out. A number the books write in words (double, half, two, full strength) is matched
-// as a whole word, case aside (the rulebook writes "DOUBLE volley damage").
+// once it does, so the exception leaves with the fix); none is listed. A number a rulebook row leaves out of an
+// ability's words may be listed likewise; none is (the Whale Cohort row gives Breach and Swamp's 25%, and the Manticore
+// Pride row the Manticores' pursuit in Relentless Hunt's words). Of the tables: a name a table writes otherwise than
+// both books may be listed, checked to be still so (none is: the table names the Wyvern Riders' strike "Acid Spit", as
+// both books do); and the rulebook gives Forest Runners' two numbers in its terrain column, not in Forest Runners'
+// words (a known difference: the army roster's words test holds that column to the decided roster, and roster holds the
+// ground's table to it), checked to be still so. An ability the books give no number (Rooted, Hold the Gate, Town
+// Watch, Battering Horns, Knightly Example, eight of the volley's, the three flank slots of rough ground, Deep Halls,
+// Raiders' Muster) is listed below, and its name is checked; a number the books leave out (Driven Before Them's cap,
+// which the units beside them never reach) is checked to be still left out. A number the books write in words (double,
+// half, two, full strength) is matched as a whole word, case aside (the rulebook writes "DOUBLE volley damage").
 // Level 0 (static): the content's rows and tables imported (plain data), the player portal's blurbs by their syntax
 // tree (tests/lib/source.ts), the rulebook as built (site/); nothing runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Every row of the content's unit abilities (the names and numbers the rule registry's effects read, plan P1-19
-// Decision 5): its name, and each of its numbers as the books write it (`×1.25`, `+10%`, `30%` for a chance, `no
-// penalty` for ×1, `base strength 6`; since P1-19g `55%` for a share, `double`, `half` and a count in words, `two`,
-// these three as a whole word, case aside; since P1-19h `full strength` for ×1, a whole word too; since P1-19i `−30%`
-// for a fraction taken, with the books' minus sign), within the ability's own words (from its name to the next
-// ability's), with no digit just before or after it (since P1-19f: `×1.2` isn't in "×1.25"), in its unit's
-// player-portal blurb (`UNIT_ABILITIES`, by syntax tree; since P1-19e in the same content file, found as the player
-// page's) and its rulebook roster row (as built). A rulebook row that doesn't name an ability yet may be listed, checked
-// to be still so (none since batch 5: the three fleets' rows name Reaver Crews, Sea Archers and Armoured Hulls); and the numbers the rulebook leaves out of an ability's words
-// may be listed, checked to be still left out while the blurb gives them (none since batch 5). Since P1-19l the abilities a table holds too, read by the unit's type: each pre-battle strike's name and damage
-// range (`2–4`, with the books' en dash; each beast's `spells` in `PRIMAL_ARMY_DEFS_P` and the winged riders'
+// Every row of the content's unit abilities (the names and numbers the rule registry's effects read): its name, and
+// each of its numbers as the books write it (`×1.25`, `+10%`, `30%` for a chance, `no penalty` for ×1, `base strength
+// 6`, `55%` for a share, `double`, `half` and a count in words, `two`, these three as a whole word, case aside; `full
+// strength` for ×1, a whole word too; `−30%` for a fraction taken, with the books' minus sign), within the ability's
+// own words (from its name to the next ability's), with no digit just before or after it (`×1.2` isn't in "×1.25"), in
+// its unit's player-portal blurb (`UNIT_ABILITIES`, by syntax tree, in the same content file, found as the player
+// page's) and its rulebook roster row (as built). A rulebook row that doesn't name an ability yet may be listed,
+// checked to be still so (none is: the three fleets' rows name Reaver Crews, Sea Archers and Armoured Hulls); and the
+// numbers the rulebook leaves out of an ability's words may be listed, checked to be still left out while the blurb
+// gives them (none is). The abilities a table holds too, read by the unit's type: each pre-battle strike's name and
+// damage range (`2–4`, with the books' en dash; each beast's `spells` in `PRIMAL_ARMY_DEFS_P` and the winged riders'
 // `BATTLE_ARMY_SPELLS`, both in content), Island Back's berths (`KC_CARRIER_BERTHS`, as "two land units") and Forest
 // Runners' forest and jungle cells (the ground's table, `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND`, in content, as
-// "×1.1 in forest" and "no penalty in jungle"): a table's number is matched with what it counts or where it acts, since a bare "one" or "×1" is in the
-// books' words already. One of these is known and checked to be still so: the rulebook gives Forest Runners' numbers in its terrain
-// column, not in its words. The abilities the books give no number (Rooted, Hold the Gate, Town Watch, Battering Horns,
-// P1-19c; Knightly Example, P1-19d; Broadside, Tree Watch, Eyes of the Forest, Ambush, Loosed From Cover, Armoured
-// Hulls, Shell Wall, Sea Archers, P1-19g; Through the Trees, Through the Glades, Crag Charge, P1-19h; Deep Halls,
-// P1-19j; Raiders' Muster, P1-19k) are listed, each with why: their rows hold none, every other row holds one, and
+// "×1.1 in forest" and "no penalty in jungle"): a table's number is matched with what it counts or where it acts, since
+// a bare "one" or "×1" is in the books' words already. One of these is known and checked to be still so: the rulebook
+// gives Forest Runners' numbers in its terrain column, not in its words. The abilities the books give no number
+// (Rooted, Hold the Gate, Town Watch, Battering Horns; Knightly Example; Broadside, Tree Watch, Eyes of the Forest,
+// Ambush, Loosed From Cover, Armoured Hulls, Shell Wall, Sea Archers; Through the Trees, Through the Glades, Crag
+// Charge; Deep Halls; Raiders' Muster) are listed, each with why: their rows hold none, every other row holds one, and
 // their names are checked; a number the books leave out (Driven Before Them's cap at +30%, which two units beside them
-// never reach) is checked to be still left out. Red with Wyrmscale ×1.26 in content (P1-19a), with Arrow Fodder ×0.8,
-// Bodkin Points' ×0.75 or Armour-Piercing's base strength 7 (P1-19b), and with Storm Wings ×0.9, Driven Before Them's
-// cap at +10% or Rooted taken off the list (P1-19c), and with Regenerating Hide at 31% or Knightly Example taken off
-// the list (P1-19d), and with Halberds ×1.2 or Deepwater Grasp ×1.3, each the start of the books' number, which the
-// test let through before (P1-19f), and with Woodland Volley ×1.9 (not "double"), Punch Through's 50% or Bombardment's
-// +40% (P1-19g), and with Colossal Bulk at ×0.5 (not "full strength", P1-19h), and with Flak Screen at −25% (both
-// books) or Breach and Swamp at 20% (the blurb, P1-19i), and with Ride Them Down at +5% a company (both books, P1-19j),
-// and with Acid Spit at 2–4, Boulder Barrage at 4–6, Island Back at one berth (both books) or Forest Runners at ×1 in
-// forest (the blurb), and with the table's strike named "Acid Spit Volley" (since batch 5; P1-19l's check was the other way). Since P1-14z, the old abilities-words
-// checks too: every humanoid land unit's blurb and roster row; each unit declared once in `UNIT_ABILITIES`; the Levies
-// row's Shieldwall needs an archer behind; Shield Fort's "half the front line" in both books; the Goblin Horde row's
-// other orc foot; the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the Wyverns' Dread)
-// on neither book's page. Level 0: the content's rows and tables are plain data, the blurbs and the books are read;
-// nothing runs. TypeScript, in `static/`
+// never reach) is checked to be still left out. Red with Wyrmscale ×1.26 in content, with Arrow Fodder ×0.8, Bodkin
+// Points' ×0.75 or Armour-Piercing's base strength 7, and with Storm Wings ×0.9, Driven Before Them's cap at +10% or
+// Rooted taken off the list, and with Regenerating Hide at 31% or Knightly Example taken off the list, and with
+// Halberds ×1.2 or Deepwater Grasp ×1.3, each the start of the books' number, and with Woodland Volley ×1.9 (not
+// "double"), Punch Through's 50% or Bombardment's +40%, and with Colossal Bulk at ×0.5 (not "full strength"), and with
+// Flak Screen at −25% (both books) or Breach and Swamp at 20% (the blurb), and with Ride Them Down at +5% a company
+// (both books), and with Acid Spit at 2–4, Boulder Barrage at 4–6, Island Back at one berth (both books) or Forest
+// Runners at ×1 in forest (the blurb), and with the table's strike named "Acid Spit Volley". It checks too: every
+// humanoid land unit's blurb and roster row; each unit declared once in `UNIT_ABILITIES`; the Levies row's Shieldwall
+// needs an archer behind; Shield Fort's "half the front line" in both books; the Goblin Horde row's other orc foot; the
+// four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the Wyverns' Dread) on neither book's
+// page. Level 0: the content's rows and tables are plain data, the blurbs and the books are read; nothing runs.
+// TypeScript, in `static/`
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
@@ -280,7 +277,7 @@ describe("each ability's name and numbers in its unit's blurb and its roster row
   });
 });
 
-// ── The abilities a table holds, read by the unit's type (plan P1-19l, Choice 2) ──
+// ── The abilities a table holds, read by the unit's type ──
 
 /** A number of an ability a table holds, as the books write it, with what it counts or where it acts. */
 interface ANumberATableHolds {
@@ -510,7 +507,7 @@ const tagsTakenOut = (s: string) => {
     t = u;
   }
 };
-/** The rulebook as built, without the scripts readPage puts in (the old script's read). */
+/** The rulebook as built, without the scripts readPage puts in. */
 const rulesAsBuilt = fs.readFileSync(sitePath('kingdoms-call-rules.html'), 'utf8');
 /** Every `'Unit': 'blurb'` entry of UNIT_ABILITIES, in order, duplicates kept. */
 const blurbEntries = entriesOf(fileDeclaring(PLAYER, 'UNIT_ABILITIES'), 'UNIT_ABILITIES');

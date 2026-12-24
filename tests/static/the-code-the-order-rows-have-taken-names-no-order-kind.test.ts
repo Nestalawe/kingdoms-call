@@ -1,15 +1,14 @@
-// The code the order rows have taken names no order's kind (B-06, T7, the rules pulled out: Run 3b's hero orders):
-// each function (or file's top level) the family's rows have taken holds no check of an order by its kind (a kind of
-// OrderKind, the alignment orders' aside, or `'pursue'`): compared with an order's action, a `case` of a switch on
-// one, a list of kinds, a default kind or an action assigned, or a value of the kinds' own table. It reads the order's
-// row instead. Each row adds what it takes to TAKEN (B-06al the first; B-06ao processOrder, its switch gone for the
-// registry; B-06ap the last outside the bots, so the engine's count is 0; B-06as the bots' Spring pass and their march
-// set; B-06at the rest of the bots, so the bots' count is 0 too). With them, the ratchet's two counts of those checks outside src/engine/rules/, in the engine and in the bots
+// The code the order rows have taken names no order's kind: each function (or file's top level) the family's rows have
+// taken holds no check of an order by its kind (a kind of OrderKind, the alignment orders' aside, or `'pursue'`):
+// compared with an order's action, a `case` of a switch on one, a list of kinds, a default kind or an action assigned,
+// or a value of the kinds' own table. It reads the order's row instead. Each row adds what it takes to TAKEN
+// (processOrder hands an order to the registry, with no switch; the engine's count and the bots' are both 0). With
+// them, the ratchet's two counts of those checks outside src/engine/rules/, in the engine and in the bots
 // (tools/the-ratchet/ratchet.ts's orderKindChecksInEngine and orderKindChecksInTheBots, by their helper
 // orderKindChecksByFunction), so both only fall: the helper counts each check planted, and none of an order written
 // (`action: 'move'`), a line's kind (`type: 'move'`), a skill handed to a call, a mixed list, or a comparison of
-// another sense (a bot's role `'spy'`, a duel's stance `'challenge'`), a name being bound to an order's kind in its
-// own function only.
+// another sense (a bot's role `'spy'`, a duel's stance `'challenge'`), a name being bound to an order's kind in its own
+// function only.
 //
 // Level 0 (static): the files' syntax trees and the hero orders' rows as content writes them; nothing runs.
 import fs from 'node:fs';
@@ -31,16 +30,16 @@ import { THE_HERO_ORDERS } from '../../src/content/the-hero-orders-their-keys-th
 
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';
-/** The phase's order (B-06am): the tiers and who must act first, the phase's intents, and the phase's stages. */
+/** The phase's order: the tiers and who must act first, the phase's intents, and the phase's stages. */
 const THE_ORDER_TIERS_FILE =
   'src/engine/rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 const THE_PHASE_INTENTS_FILE = 'src/engine/turn/phase-intents-and-dependency-ordering.ts';
 const THE_PHASE_STAGES_FILE = 'src/engine/turn/phase-stages-start-intents-and-reactions-orders-in-two-tiers-and-end.ts';
-/** The dispatch (B-06an the checks before an order, B-06ao the registry it hands an order to). */
+/** The dispatch: the checks before an order, and the registry it hands an order to. */
 const THE_ORDER_DISPATCH_FILE = 'src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts';
 const THE_ORDER_RESOLVERS_REGISTRY_FILE =
   'src/engine/orders/the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts';
-/** The last outside the bots (B-06ap): the move order, a ride-out, a chase, a cast's slot, the removed orders, the
+/** The last outside the bots: the move order, a ride-out, a chase, a cast's slot, the removed orders, the
  *  pre-orders of a hire, a charm and a rising, and the telemetry's record of a phase. */
 const THE_MOVE_ORDER_FILE = 'src/engine/orders/move-order-marches-voyages-and-battles-on-arrival.ts';
 const THE_RIDE_OUTS_FILE = 'src/engine/units/defend-ride-outs-ambushes-and-reinforcements.ts';
@@ -54,10 +53,10 @@ const THE_PSYCHIC_SPELLS_FILE =
   'src/engine/orders/spells/psychic-spells-the-cast-spell-order-works-and-the-charms-backlash.ts';
 const THE_WHITE_MAGIC_FILE = 'src/engine/orders/spells/white-magic-spells-the-cast-spell-order-works.ts';
 const THE_LOG_LINE_HELPERS_FILE = 'src/engine/turn/log-line-helpers.ts';
-/** The bots, 1 of 2 (B-06as): the Spring pass, and the bots' tuning of it (BOT_P1). */
+/** The bots, 1 of 2: the Spring pass, and the bots' tuning of it (BOT_P1). */
 const THE_BOTS_SPRING_PASS_FILE = 'src/engine/bots/phase-one.ts';
 const THE_BOTS_STRATEGY_FILE = 'src/engine/bots/strategy.ts';
-/** The bots, 2 of 2 (B-06at): the economy and the order hygiene, the spellcraft and the fill of a plan, the missions,
+/** The bots, 2 of 2: the economy and the order hygiene, the spellcraft and the fill of a plan, the missions,
  *  the movement and the specialists. */
 const THE_BOTS_ECONOMY_FILE = 'src/engine/bots/economy.ts';
 const THE_BOTS_SPELLCRAFT_FILE = 'src/engine/bots/spellcraft.ts';
@@ -148,8 +147,8 @@ test.for(TAKEN)('%s: %s checks no order by its kind (%s)', ([file, fn]) => {
   expect(counts.get(fn) ?? 0, `${fn}'s checks of an order's kind (the ratchet's helper)`).toBe(0);
 });
 
-// The words are the hero orders' rows' keys (content): every kind of order but the sixteen alignment orders' (their rows
-// give them, and alignmentOrderChecksInEngine counts them), and Pursue's row, a saved name the turn still reads.
+// The words are the hero orders' rows' keys (content): every kind of order but the sixteen alignment orders' (their
+// rows give them, and alignmentOrderChecksInEngine counts them), and Pursue's row, a saved name the turn still reads.
 test("the vocabulary is the hero orders' rows' keys less the alignment orders' keys, Pursue's among them", () => {
   const keys = Object.values(THE_HERO_ORDERS).map((row): string => row.key);
   expect(keys.length, "the hero orders' rows: OrderKind's 61 kinds and Pursue's").toBe(62);
@@ -158,7 +157,7 @@ test("the vocabulary is the hero orders' rows' keys less the alignment orders' k
     "the alignment orders' keys",
   ).toEqual([]);
   expect([...ORDER_KIND_VOCABULARY]).toEqual(keys.filter((k) => !ALIGNMENT_ORDER_VOCABULARY.has(k)));
-  expect(ORDER_KIND_VOCABULARY.size).toBe(46); // Call to Arms' and Harvest the Field's keys, removed orders' since B-09b and B-09g, among them
+  expect(ORDER_KIND_VOCABULARY.size).toBe(46); // the removed orders' keys among them, Call to Arms' and Harvest the Field's
   expect(ORDER_KIND_VOCABULARY.has('pursue'), "Pursue's row").toBe(true);
 });
 

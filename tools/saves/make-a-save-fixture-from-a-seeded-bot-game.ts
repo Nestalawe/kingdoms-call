@@ -1,4 +1,4 @@
-// Makes the save fixture of this build's version (plan P1-15c, Decision 6): a made-up game of three bot realms, from a
+// Makes the save fixture of this build's version: a made-up game of three bot realms, from a
 // fixed seed, played by the engine's modules imported directly as the GM page plays it (Turn 0's new world, then three
 // turns, each on the turn's own seed drawn from the dice, saved as the turn's shell saves it), written as one line of
 // JSON to tests/fixtures/saves/version-<n>.json, <n> the version the save holds (`schemaVersion`; 0 if it holds none).
@@ -8,9 +8,10 @@
 //
 // A fixture is never edited once merged (as a merged migration): the script refuses to write over one. A change to the
 // save's shape that bumps the version (CLAUDE.md, "Changes") runs it once, on the branch, for the new version's
-// fixture. Version 0's was made by this script run on a copy of P1-15c's base (`git archive`, the script copied in):
-// what live games held on the day the version came in. tests/unit/every-save-fixture-upgrades-parses-and-plays-a-
-// turn.test.ts upgrades each fixture, parses it strictly and plays a turn on it.
+// fixture. Version 0's was made by this script run on a copy of main from before versions came in (`git archive`,
+// the script copied in): what live games held on the day the version came in.
+// tests/unit/every-save-fixture-upgrades-parses-and-plays-a-turn.test.ts upgrades each fixture, parses it
+// strictly and plays a turn on it.
 import fs from 'node:fs';
 import path from 'node:path';
 import '../../tests/lib/the-whole-engine.ts';

@@ -1,11 +1,11 @@
-// The Move order in a whole turn (plan P1-08j1, the first of processOrder's orders taken out of it): each case of
+// The Move order in a whole turn (the first of processOrder's orders): each case of
 // lib/move-order-cases.ts staged on the middle of a bot world and played through resolveTurn, every realm human-held,
 // every other hero Resting. Level 2 (scenario): the order is read, turned into a Move (or refused) and carried out
 // inside resolveTurn, so only a whole turn plays it as a realm gives it. unit/move-order-called-directly.test.ts calls
 // the Move's own function on the same cases, and on the ones the dice decide.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The Move order (P1-08j1), played through a whole turn (`resolveTurn` on the engine's modules since P1-14m, `playTurn`
+// The Move order, played through a whole turn (`resolveTurn` on the engine's modules, `playTurn`
 // in `lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts`) on the middle of a bot world, every realm
 // human-held: each case of
 // `lib/move-order-cases.ts`, in game terms. A column claims an empty neighbour named by id, `prov:<id>` or `dir:`; an

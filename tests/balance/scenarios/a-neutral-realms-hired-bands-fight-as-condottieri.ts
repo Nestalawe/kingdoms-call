@@ -1,4 +1,4 @@
-// A Neutral realm's hired bands fight as condottieri (B-09k item 6, R-393): "condottieri", which the matrix's games
+// A Neutral realm's hired bands fight as condottieri (R-393): "condottieri", which the matrix's games
 // show in none or few games (a company fights as condottieri only once a Neutral realm has hired a mercenary band, and
 // the bots seldom do), staged so it can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.

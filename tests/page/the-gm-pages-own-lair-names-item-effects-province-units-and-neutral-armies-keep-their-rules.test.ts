@@ -17,17 +17,13 @@
 // Level 4 (page): the GM page booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts), its dice
 // seeded from KC_SEED. The rules and tables are the engine's modules, and a unit test could read them there; but these
 // calls are the last a test makes to twelve names the GM page keeps for its tests (src/ui/gm/globals.ts). Without them
-// tests/static/page-globals.test.ts fails, and taking the names off is a change to src/, which plan P1-14z makes none
-// of. The worlds' checks over every map size are the simulation tests on the engine's modules
+// tests/static/page-globals.test.ts fails, and taking the names off is a change to src/ of its own.
+// The worlds' checks over every map size are the simulation tests on the engine's modules
 // (tests/simulation/no-province-of-a-new-world-…, no-two-lairs-near-each-other-…, every-neutral-province-fields-… and
 // an-ordinary-province-offers-…); this world's checks are the same functions'
 // (tests/lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts), and hold on any world, as do the guards that
-// they read something (since B-31's sweep): at least two lairs a land province, and every neutral province of a people
-// scored. The rulebook is read from the built site, as the script read it.
-//
-// Until plan P1-14z these were checks of tests/lair-province-unique.test.js, tests/lair-effects-spread.test.js,
-// tests/neutral-best-mix.test.js and tests/province-pools.test.js, on the booted GM page; each is kept as it was, but
-// its counts of what the dice dealt (above), with the scripts' page-errors check.
+// they read something: at least two lairs a land province, and every neutral province of a people
+// scored. The rulebook is read from the built site. It also checks that the page booted with no errors.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
@@ -92,7 +88,7 @@ let neutralArmies: ReturnType<typeof theNeutralArmies> = {
 /** The land provinces of the page's world. */
 let landProvinces = 0;
 
-// Booted as the scripts booted it: the errors its scripts throw are kept, its console is silenced, and it is given
+// Booted so: the errors its scripts throw are kept, its console is silenced, and it is given
 // 0.5 s; then its world of 2 realms (about 0.3 s on a laptop).
 beforeAll(async () => {
   ({ window: W } = bootJsdom(readPage('kingdoms-call-gm-portal.html'), {

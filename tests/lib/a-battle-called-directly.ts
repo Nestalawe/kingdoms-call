@@ -1,4 +1,4 @@
-// A battle called directly (plan P1-14d, Decision 5): a world the engine makes from a seed, the turn's context as
+// A battle called directly: a world the engine makes from a seed, the turn's context as
 // resolveTurn makes it before the first phase, an attacker staged on a field beside the ground he marched from, and
 // the battle's lines in words. No turn is played: combatVsNPC (against a province's defenders, led by a guard made by
 // the test) or combatVsChar (against a rival realm's hero) is called as the Move order calls it, and what it writes is
@@ -30,7 +30,7 @@ import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audie
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { addTheFieldsResolveTurnAdds, type TurnContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
-/** A company as the old scripts staged it: a type, a quality and a name, its race only where they gave one (the engine
+/** A company as a test stages it: a type, a quality and a name, its race only where the test gives one (the engine
  *  reads a company with none as of its commander's race). */
 export interface Company {
   type: string;
@@ -71,7 +71,7 @@ export interface World {
   characters: Character[];
   players: { name: string; race?: string; alignment?: string; provinces: number[]; [key: string]: unknown }[];
   world: { cols: number; rows: number; provinces: Province[] };
-  /** The mercenary bands (B-09k item 8: a beaten company may desert to them). */
+  /** The mercenary bands (a beaten company may desert to them: R-386). */
   mercenaries?: { type: string; quality: string; unitName?: string; location: number }[];
 }
 
@@ -110,7 +110,7 @@ export function theTurnsContext(G: World, phase = 0): TurnContext {
   return tc;
 }
 
-/** `n` companies of the type and quality given, named "<type> 1", "<type> 2", … (as the old scripts named them). */
+/** `n` companies of the type and quality given, named "<type> 1", "<type> 2", …. */
 export const companies = (type: string, n: number, quality: string, race?: string): Company[] =>
   Array.from({ length: n }, (_, i) => ({
     type,
@@ -148,7 +148,7 @@ export function aFieldAndTheGroundBesideIt(
   return { field, from };
 }
 
-/** Gives the province to realm `pi` (or to nobody), as the old scripts' `own` did: off every realm's list, onto its
+/** Gives the province to realm `pi` (or to nobody): off every realm's list, onto its
  *  own, its defenders, garrison and features cleared. */
 export function own(G: World, p: Province, pi: number | null): void {
   G.players.forEach((pl) => {

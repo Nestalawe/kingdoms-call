@@ -1,5 +1,5 @@
-// Every unit, order and effect the content names is in every table that must list it (`content-complete`, plan step
-// P1-10z). The compiler already refuses a unit left out of a table keyed by unit type
+// Every unit, order and effect the content names is in every table that must list it (`content-complete`). The
+// compiler already refuses a unit left out of a table keyed by unit type
 // (static/a-unit-left-out-of-a-data-table-fails-to-compile.test.ts) and an order kind with no resolver in the hero
 // orders' registry (static/an-order-kind-with-no-resolver-in-the-hero-orders-registry-fails-to-compile.test.ts). This test checks at run time what
 // types can't: a name written as a plain string in one table (a list, a cell, a content row, a page's list, the books)
@@ -23,7 +23,7 @@
 // Units: every unit that needs it is listed:
 //   9. ARMY_RACE_OF_TYPE has the race of every unit of the four races' own (a unit type that is no Creature, no Monster
 //      and no elemental): a discovery that lowers a race's recruiting price or raises its recruits' quality asks this
-//      table, by the unit's type, before the company exists. The retired Corsair Fleet is left out: no province now
+//      table, by the unit's type, before the company exists. The retired Corsair Fleet is left out: no province
 //      raises the fleet (ruling of 2026-10-15, tests/static/no-book-or-player-portal-text-names-the-corsairs-and-letters-of-marque-lifts-the-galleons.test.ts).
 //  10. The rulebook names every unit type: it is where a player reads what a company is. The retired Corsair Fleet is
 //      left out: the books must not name it (the same ruling).
@@ -109,8 +109,8 @@ const THE_ELEMENTALS = {
   'Water Elemental': true,
   'Darkness Elemental': true,
 } satisfies Record<ElementalUnitType, true>;
-/** The orders removed (two on 2026-10-12, Call to Arms in B-09b, Harvest the Field in B-09g), whose kinds stay to refuse
- *  an order a save still holds. */
+/** The orders removed (Awaken the Wild, Call from the Pit, Call to Arms and Harvest the Field), whose kinds stay to
+ *  refuse an order a save still holds. */
 const THE_REMOVED_ORDERS_KINDS = ['awaken_wild', 'call_pit', 'call_to_arms', 'harvest_field'];
 
 const UNIT_TYPES = new Set(Object.keys(KC_UNIT_TYPE));
@@ -189,7 +189,7 @@ const THE_RULEBOOK = fs
 const ACTIONS = stringsIn(
   theLiteralDeclared(THE_ORDER_FORMS_LISTS, 'ACTIONS', { theNameTheFormWritesOfTheAlignmentOrder }),
 );
-// (since P1-19ba1 its alignment orders are their rows' names too, as ACTIONS' are)
+// (its alignment orders are their rows' names too, as ACTIONS' are)
 const ACTION_DISPLAY_ORDER = stringsIn(
   theLiteralDeclared(THE_ORDER_FORMS_LISTS, 'ACTION_DISPLAY_ORDER', { theNameTheFormWritesOfTheAlignmentOrder }),
 );

@@ -1,5 +1,5 @@
 // Deleting a game and the GM's turn log, areas of the page's Db (src/db/the-db-interface-and-its-areas.ts:
-// theDeletionOfAGame, theGameMastersTurnLogs; plan P1-17n), on a supabase-js client of the local Supabase, as each role
+// theDeletionOfAGame, theGameMastersTurnLogs), on a supabase-js client of the local Supabase, as each role
 // (signed out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the turn log: the GM's whole log (-1) of one game and one turn, read by the game's GM, its players and the
 //   Overlord;
@@ -181,7 +181,7 @@ describe("the GM's whole log of a turn: read by the game's GM, its players and t
     const reads = role !== 'signed out' && role !== 'another GM';
     expect({
       error: itsError(answer),
-      // the log's lines only: the game, turn and realm are the query's filters (P1-16u)
+      // the log's lines only: the game, turn and realm are the query's filters
       rows: (answer.data ?? []).map((row) => [Object.keys(row), row.entries]),
     }).toEqual({
       error: theErrorFor(role),

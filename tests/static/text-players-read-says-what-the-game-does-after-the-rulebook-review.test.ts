@@ -1,8 +1,8 @@
-// 2026-10-15 (a player's review of the rulebook) — text players read said what the game doesn't do, and now says what
-// it does.
+// Text players read says what the game does, where a player's review of the rulebook found it said what the game
+// doesn't do.
 //
 // In the game: a Flood let "only fleets" pass (flyers cross too), a broken watch held "no further ground this year" (a
-// turn is a season), the Wildwarden counted griffons and eagles (soldiers since R-093), Dragon Taming named the winged
+// turn is a season), the Wildwarden counted griffons and eagles (soldiers by R-093), Dragon Taming named the winged
 // riders (it covers the four flying beasts only) and the Explorer 8 perk promised a rise on every Explore (a province
 // gains it once). (The messages are literals; the effects are tested by the scenarios that already cover them.)
 //
@@ -16,9 +16,8 @@
 // Level 0 (static): the rulebooks as built (site/), the GM portal's strings, code and constants from src/ by their
 // syntax tree (tests/lib/source.ts: a constant is the value it is declared with, at top level or inside a function),
 // and the data file's tables from their module, imported with the whole engine loaded (tests/lib/the-whole-engine.ts);
-// nothing runs. The claims are words, so no lower level holds them. Until plan P1-14b the game's half was
-// tests/game-text-review-words.test.js, which read the tables in the engine's bare vm; until P1-14z the rulebooks' half
-// was tests/rulebook-review-words.test.js, each check kept (but one, which the cast-chance test named below holds).
+// nothing runs. The claims are words, so no lower level holds them. The cast chance at 7 is checked by the
+// cast-chance test named below.
 import '../lib/the-whole-engine.ts';
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
@@ -105,8 +104,8 @@ test('Explorer 8: once per province', timeLimitForTheWork({ everyFileReads: 1 })
   ).toBe(true);
 });
 
-// ── The rulebooks' sentences the review found the game contradicting (moved from tests/rulebook-review-words.test.js)
-// Both books as built, without the scripts readPage puts in (the old script's read): their HTML, and their words with
+// ── The rulebooks' sentences the review found the game contradicting
+// Both books as built, without the scripts readPage puts in: their HTML, and their words with
 // the tags stripped and the white space made single.
 const RH = fs.readFileSync(sitePath('kingdoms-call-rules.html'), 'utf8');
 const IH = fs.readFileSync(sitePath('kingdoms-call-rules-intro.html'), 'utf8');
@@ -159,7 +158,7 @@ describe('the rulebooks after the review: each sentence says what the game does'
   );
 
   test('carry-on casualties add 35% a round', timeLimitForTheWork({ everyFileReads: 1 }), () => {
-    // the engine's step, as it reads it from the carry-on's content row (B-06ay1)
+    // the engine's step, as it reads it from the carry-on's content row
     expect(CARRYON_DEATH_STEP, "the engine's carry-on step").toBe(0.35);
     expect(RW, 'the losing side’s step no longer says ×1.35 a round').not.toContain('×1.35 for every carry-on round');
     expect(RW, 'the losing side’s step says +35% a round').toContain('+35% for every carry-on round');
@@ -169,7 +168,7 @@ describe('the rulebooks after the review: each sentence says what the game does'
     'standings from turn 5, claims from turn 10: five full turns between',
     timeLimitForTheWork({ everyFileReads: 2 }),
     () => {
-      // the engine's two turns, as it reads them from the Reckoning's content row (B-06q)
+      // the engine's two turns, as it reads them from the Reckoning's content row
       expect(RECKONING_MIN_TURN - TITLES_PUBLIC_FROM_TURN, 'turns between public standings and a claim').toBe(5);
       expect(RW).toContain('five full turns before the throne itself can be claimed');
       expect(RW).not.toContain('four full turns before');
@@ -241,8 +240,8 @@ describe('the rulebooks after the review: each sentence says what the game does'
     expect(RW).toContain('Every home province holds a Weak lair');
   });
 
-  // The turn's own rate on every realm's land: an Undead realm's graves rot as fast as any since B-09g (its slower rate,
-  // a row of the alignment abilities' family, went).
+  // The turn's own rate on every realm's land: an Undead realm's graves rot as fast as any (no row of
+  // the alignment abilities' family slows them).
   test(
     "graves crumble 10% a turn on every realm's land, as the rulebook says",
     timeLimitForTheWork({ everyFileReads: 1 }),

@@ -1,7 +1,7 @@
-// The code the economy's rows have taken holds no number, and every function the economy's counts list is there (B-06,
-// T7, the rules pulled out: its economy family, B-06b to B-06h). Each function or table of the engine or the bots the
-// family's rows have taken holds no number other than 0 (the gold, the wages, the prices and the shares are read from
-// content's rows instead), whatever the code does with it. Each row adds what it takes to TAKEN (from B-06b). With them, the ratchet's two counts of the economy's numbers (tools/the-ratchet/ratchet.ts's
+// The code the economy's rows have taken holds no number, and every function the economy's counts list is there. Each
+// function or table of the engine or the bots the family's rows have taken holds no number other than 0 (the gold, the
+// wages, the prices and the shares are read from content's rows instead), whatever the code does with it. Each row adds
+// what it takes to TAKEN. With them, the ratchet's two counts of the economy's numbers (tools/the-ratchet/ratchet.ts's
 // economyNumbersInEngine and economyNumbersInTheBots, by their helper economyNumbersByFunction), which only fall. A
 // count of listed functions can be lowered by moving a number out of the list, so every function the lists name must
 // still be declared: one a row deletes or renames leaves its list in that row's pull request, and a function a row

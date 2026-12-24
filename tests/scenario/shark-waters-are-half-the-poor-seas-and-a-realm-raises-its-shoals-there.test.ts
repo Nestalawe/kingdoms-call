@@ -1,5 +1,4 @@
-// 2026-10-13 (the maintainers, Creatures and Monsters III): Shark Shoals, the weak sea Monster, and the half-and-half
-// seas.
+// Shark Shoals, the weak sea Monster, and the half-and-half seas.
 //   - three worlds: every poor sea is whale waters or shark waters, and the two are dealt in equal shares (since B-31's
 //     sweep, they differ by at most one, plus one for each home: the home coastal guarantee opens at most one guarded
 //     sea beside each home, whale or shark); shark waters carry the pool
@@ -15,12 +14,9 @@
 // made from KC_SEED; the turn's waters are staged whatever the world. The worlds' checks hold on any world by the sea
 // pass's construction (each poor sea dealt the one of the two held least so far, R-252). That poor seas of both kinds
 // are dealt is held whatever the dice on a staged map
-// (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts): since B-31's sweep
-// no check here counts what the three worlds' dice dealt.
-//
-// Until plan P1-14z this was tests/shark-waters.test.js, on the GM page (lib/scenario.ts); each check is kept as it was
-// (but its count of what the dice dealt, above), the three worlds' checks each one test over the three, and its
-// page-errors check went with the page.
+// (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts); no check here
+// counts
+// what the three worlds' dice dealt.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

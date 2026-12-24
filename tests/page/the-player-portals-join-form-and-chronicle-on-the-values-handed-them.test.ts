@@ -1,9 +1,9 @@
-// The player portal's join form and its chronicle on the values handed them (plan P1-16n): the lines P1-16n changed in
+// The player portal's join form and its chronicle on the values handed them: the lines of
 // join-and-chronicle.ts that the screen tours don't reach, or reach only in part (npm run proof:tours), each run here on
 // the value that reaches it, so a fault planted in one is red: the join form (its box, its skills, the alignment it falls
 // back to when one is taken, its checks before the realm is sent, the database's refusals), and the chronicle (the
 // game's end, the heroes' sections by phase, the battles' sides, the tinted names, a name that starts another tinted
-// whole (P1-21s) and never again inside it (R-251), a line tinted from the names it records alone (R-251), the
+// whole and never again inside it (R-251), a line tinted from the names it records alone (R-251), the
 // intelligence and the dispatches). A battle's side is read by the kind the report gives its line
 // alone (a line whose words open with the force marker, with no kind, is a line), and its colour only as six hex digits
 // (any other form: the default grey).

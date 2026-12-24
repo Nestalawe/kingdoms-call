@@ -1,4 +1,4 @@
-// Suspending and deleting accounts on the Overlord page (P0-32h, ruling R-097, D-13 follow-up 2), on the fake database
+// Suspending and deleting accounts on the Overlord page (ruling R-097, D-13 follow-up 2), on the fake database
 // holding the Overlord's world (tests/lib/fake-db.ts), with account_suspend, account_unsuspend and account_delete as
 // the database defines them:
 //   - the page says a session already open lasts until it expires, up to an hour;
@@ -11,7 +11,7 @@
 //     runs an unfinished game is told to hand it over first;
 //   - what people wrote is shown as text.
 // Each part boots the page once, in beforeAll, does what the Overlord does and keeps what the page showed; each check is
-// a test of its own. Until plan P1-14z the script overlord-suspend-delete.
+// a test of its own.
 // Level 4 (page): the buttons, the panel and its typed email are the page's own rendering and clicks on the database's
 // answers; the unit test of the page's functions (the-overlord-pages-lines-no-tour-reaches-keep-their-values.test.ts)
 // calls them one by one, with no sign-in.

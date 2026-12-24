@@ -1,4 +1,4 @@
-// A chase held by an unresolved battle (plan P1-15e2b): the case the matrix's scripted games met only by luck, staged
+// A chase held by an unresolved battle: the case the matrix's scripted games met only by luck, staged
 // so it can't miss, and required by every `npm run balance` (run.ts): the held chase in Early Summer in every run, and
 // the catch held on a battlefield in Spring in some run.
 //

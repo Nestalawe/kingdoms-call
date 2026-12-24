@@ -1,7 +1,7 @@
-// The espionage orders in a whole turn (plan P1-08j6, the sixth family of processOrder's orders taken out of it): Spy
+// The espionage orders in a whole turn (the sixth family of processOrder's orders): Spy
 // (on a province or on a hero), Steal, Sabotage, Grand Heist, Assassinate and Vanish. Each case of
 // lib/espionage-order-cases.ts staged on the middle of a bot world, from plain realms (`stageCase`), and played through
-// resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held, every other hero
+// resolveTurn on the engine's modules, every realm human-held, every other hero
 // Resting, with the case's dice fixed for the whole turn. Level 2 (scenario): the order is read and checked inside
 // resolveTurn (a mastery order once a turn), a hero who vanished or a parcel sent earlier in the turn changes what a
 // later order finds, and the turn's end tells the realms, so only a whole turn plays it as a realm gives it. It moved
@@ -10,7 +10,7 @@
 // unit/espionage-orders-called-directly.test.ts calls each order's own function on the same cases, one phase at a time.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Spy (on a province or on a hero), Steal, Sabotage, Grand Heist, Assassinate and Vanish (P1-08j6), played through a
+// Spy (on a province or on a hero), Steal, Sabotage, Grand Heist, Assassinate and Vanish, played through a
 // whole turn as the Move's are (`playTurn`, from plain realms: `stageCase`): each case of
 // `lib/espionage-order-cases.ts`, in game terms, with its dice fixed for the whole turn (`withRolls`: every percentile
 // roll at one number; `withDice`: every other die at one value). Spy on a province: a Master Spy or a Crystal Orb needs

@@ -1,7 +1,7 @@
 // The tests stage only the states two realms stand in (B-31's sweep). The game's relations are at war (`enemy`),
-// allied and neutral; the engine reads the word a pair's entry holds as it is, so a test that wrote another word (the
-// boards' `peace`, a sight case's `war`) staged a state no game holds: on the turn's board an army crossed a "peaceful"
-// border a neutral one would close. Each such word is now the game's own.
+// allied and neutral; the engine reads the word a pair's entry holds as it is, so a test that writes another word (the
+// boards' `peace`, a sight case's `war`) stages a state no game holds: on the turn's board an army would cross a
+// "peaceful" border a neutral one would close.
 // Level 0 (static): it reads the tests' text; no game code runs.
 // - Every word a test or a helper of tests/ writes into a realm pair's relation (`relations = {…}`, `relations: {…}` or
 //   `relations[…] = …`) is one of THE_STATES_TWO_REALMS_STAND_IN.

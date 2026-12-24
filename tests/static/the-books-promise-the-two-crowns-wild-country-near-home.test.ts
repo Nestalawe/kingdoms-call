@@ -1,11 +1,10 @@
-// 2026-10-13 (item 12): the books promise what world generation guarantees: a Druidic king has at least one land
+// The books promise what world generation guarantees: a Druidic king has at least one land
 // Creature province within two provinces of home, and an Evil king a land Monster province. The rulebook says so in
 // both crowns' entries, and the player portal's Druidic and Evil blurbs say the same.
 //
 // Level 0 (static): the books' words, read, not run (the rulebook as built, the player portal's strings from src/ by
 // their syntax tree: tests/lib/source.ts). The guarantee itself is checked on generated worlds by
-// tests/unit/the-two-crowns-have-wild-country-within-two-provinces.test.ts. Until plan P1-14a these were the last two
-// checks of tests/crown-wild-near.test.js.
+// tests/unit/the-two-crowns-have-wild-country-within-two-provinces.test.ts.
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 import { pageStrings } from '../lib/source.ts';

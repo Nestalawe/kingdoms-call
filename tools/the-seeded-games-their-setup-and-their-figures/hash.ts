@@ -1,7 +1,7 @@
-// The exact half of the balance matrix (plan P1-02): short hashes of what a turn saved, split so a change of wording
+// The exact half of the balance matrix: short hashes of what a turn saved, split so a change of wording
 // shows apart from a change of play. Hashed per turn: the saved state without its prose, the prose on its own, the GM
 // log's structure (every field but `text`) and its text, the telemetry rows (turn_events), the scripted realm's
-// report, structure and text apart, and every write the turn sent to the database (writes.ts, P1-02c).
+// report, structure and text apart, and every write the turn sent to the database (writes.ts).
 //
 // Left out, because they carry no play and would make two equal games differ:
 // - the stand-in database's own ids and stamps on each row (`id`, `created_at`, `updated_at`): rowPlay below;
@@ -62,8 +62,8 @@ export const playHash = (value: unknown): string => h(playJson(value));
 /** Hash of the words in `value`. */
 export const proseHash = (value: unknown): string => h(proseJson(value));
 
-/** One turn's hashes, in this order. A bot game has no report: its two report columns are ''. `writes` came last
- *  (P1-02c): a baseline from before it has seven. */
+/** One turn's hashes, in this order. A bot game has no report: its two report columns are ''. `writes` is last: a
+ *  baseline made without it has seven. */
 export const TURN_COLUMNS = [
   'state',
   'prose',

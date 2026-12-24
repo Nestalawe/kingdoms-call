@@ -1,7 +1,7 @@
-// The words players read call the Neutral trade bonus Markets (B-09k item 2): the +20% of its provinces' tax a Neutral
+// The words players read call the Neutral trade bonus Markets: the +20% of its provinces' tax a Neutral
 // realm collects is named Markets in the rulebook's creed section and its paragraph on gold, the intro's table, the join
 // box, the report's creed summary and its income line, and Early Winter's line of the taxes collected. No text a player
-// reads calls it "trade bonus" or "Neutral trade" any more: both rulebooks, the player portal's page, its scripts
+// reads calls it "trade bonus" or "Neutral trade": both rulebooks, the player portal's page, its scripts
 // (src/ui/), the words the reports' lines are written in (src/views/) and the alignment abilities' rows (whose words the
 // books and the portal print). The row keeps its slug, `neutral-trade`, which the balance baseline's figures use.
 //

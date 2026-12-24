@@ -1,4 +1,4 @@
-// The db project's own setup (vitest.config.mts; plan P1-17, Decision 6): before the access layer's tests, it finds
+// The db project's own setup (vitest.config.mts): before the access layer's tests, it finds
 // the local Supabase (`npx supabase@2.120.0 status`, the CLI pinned as everywhere else) and hands its address and keys
 // to the tests (inject('theLocalSupabase')). It refuses any address but this machine's: no test reaches the live or the
 // staging database, and no production key is ever read. The local keys are the CLI's own, the same on every machine.

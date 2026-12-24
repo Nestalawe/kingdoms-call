@@ -1,4 +1,4 @@
-// The guide to the computer realms' code says what each file of src/engine/bots/ holds, in its table of files (B-32e).
+// The guide to the computer realms' code says what each file of src/engine/bots/ holds, in its table of files.
 // A file added, renamed or removed with the guide left as it was would send the next reader to the wrong place, so each
 // file has one row of the table, and each row names a file that is there.
 // Level 0 (static): the guide's text and the folder's list of files; nothing runs.

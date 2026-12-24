@@ -1,14 +1,13 @@
 // Lairs stay as hard as they were made, and the rulebooks' readiness advice says so (the maintainer's choice of
-// 2026-10-14, batch item 14: "option 1"). A hero of a grade's own measure no longer wins "about 19 fights in 20"
-// above Weak: both books drop that promise; the comprehensive rulebook calls the readiness table the least to send,
+// 2026-10-14, batch item 14: "option 1"). A hero of a grade's own measure doesn't win "about 19 fights in 20"
+// above Weak: neither book makes that promise; the comprehensive rulebook calls the readiness table the least to send,
 // says the next grade's hero is the one who clears a lair reliably, and says Hunting Rumours' odds are the ones to
 // trust; the intro says the same.
 //
 // Level 0 (static): both rulebooks as built (site/, or $KC_SITE's), their tags stripped; nothing runs. Words in a book
 // need no lower level.
 //
-// Moved from the old script tests/lair-readiness-words.test.js (P1-14z): each check kept, with a guard that both books
-// were read.
+// Each check has a guard that both books were read.
 import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';

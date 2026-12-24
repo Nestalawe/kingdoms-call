@@ -1,13 +1,14 @@
 // npm run tune -- --weights ENTRIES --seed N --candidates K [--alignment A] [--finalists F] [--spread S] [--today FILE]
-// [--rounds N] [--jobs N] --out DIR: the tuning tool (B-17ah; BOT-W4, the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-
-// league-the-aims-in-order.ts). From the seed it draws K candidates around today's values of the weights named, plays
-// each in the quick league against today's weights, the best F (2 by default) in the full league, and writes into DIR
-// the best one's weights file (proposed-weights.json, a version's file `npm run league` reads), its full league
-// (league.json), the league's report with the competence bar (league-report.md and .json) and the search's record
-// (the-search.json). The same options write the same files, byte for byte. It prints the minutes each league took, and
-// exits 1 (its files written) when the proposal fails the competence bar in the full league, as the league does, or
-// the full league's answer on it is "worse". --alignment A ranks the candidates by the A bots' win share (else the
-// seven alignments' average), after the bar and the league's answer.
+// [--rounds N] [--jobs N] --out DIR: the tuning tool (BOT-W4,
+// the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts). From the seed it draws K
+// candidates around today's values of the weights named, plays each in the quick league against today's weights, the
+// best F (2 by default) in the full league, and writes into DIR the best one's weights file (proposed-weights.json, a
+// version's file `npm run league` reads), its full league (league.json), the league's report with the competence bar
+// (league-report.md and .json) and the search's record (the-search.json). The same options write the same files, byte
+// for byte. It prints the minutes each league took, and exits 1 (its files written) when the proposal fails the
+// competence bar in the full league, as the league does, or the full league's answer on it is "worse". --alignment A
+// ranks the candidates by the A bots' win share (else the seven alignments' average), after the bar and the league's
+// answer.
 //
 // ENTRIES: a comma-separated list (or --weights more than once): `kind.name` for a weight of the version's own file,
 // `Alignment:kind.name` for one alignment's overlay (only the kinds an overlay reaches, as the schema lists them), each with `=lo..hi` if

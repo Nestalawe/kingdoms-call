@@ -1,19 +1,15 @@
-// 2026-09-27 (Toby, item 7; R-061): the player portal's Diplomacy card shows a realm that has conceded as Conceded,
-// with the turn it quit and why, and offers no Treat with it; a Treat already pending with it is dropped. War may
-// still be declared on it, to take its land (a maintainer's decision of 19 December: the one control it keeps,
+// 2026-09-27 (a maintainer's item 7; R-061): the player portal's Diplomacy card shows a realm that has conceded as
+// Conceded, with the turn it quit and why, and offers no Treat with it; a Treat already pending with it is dropped. War
+// may still be declared on it, to take its land (a maintainer's decision of 19 December: the one control it keeps,
 // unless the two are at war already). A live realm keeps its controls; an extinguished dynasty is shown, and nothing
-// can be declared with it.
-// What the report carries for the card is
+// can be declared with it. What the report carries for the card is
 // unit/when-every-rival-but-one-concedes-the-reckoning-is-called-and-the-last-crown-wins.test.ts.
 //
 // Level 4 (page): the card is the player portal's own code (_renderDiplomacyInto, on the portal's diploChoices), in
 // modules that load the portal's start-up (which calls supabase.createClient as it loads), so only the booted page
 // reaches it: the portal booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's
-// makeAFakeDb, holding no account and no game), the card drawn from a hand-made report.
-//
-// Until plan P1-14h this was the card's part of tests/concede.test.js, the same boot and the same calls. Its checks
-// are kept as they were: "_renderDiplomacyInto found" as the function found on the booted page, and "player page
-// errors 0" as no page error and no console.error on the page.
+// makeAFakeDb, holding no account and no game), the card drawn from a hand-made report. It also checks that the
+// function is found on the booted page, and no page error and no console.error on the page.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';

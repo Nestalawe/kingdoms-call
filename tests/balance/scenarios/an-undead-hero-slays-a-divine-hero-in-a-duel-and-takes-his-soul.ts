@@ -1,4 +1,4 @@
-// An Undead hero slays a Divine hero in a duel and takes his soul (B-51, R-344): "the soul is taken", which the
+// An Undead hero slays a Divine hero in a duel and takes his soul (R-344): "the soul is taken", which the
 // matrix's games show in none or few games (it needs an Undead realm's hero to slay a Divine realm's hero by his own
 // blow or spell), staged so it can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.

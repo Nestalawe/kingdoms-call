@@ -1,9 +1,9 @@
-// The set-up (plan P1-08k7, two stages of resolveTurn's own body lifted out): once the save is read and the bots'
+// The set-up (two stages of resolveTurn's own body): once the save is read and the bots'
 // flags stamped, the turn's start repairs, then the merge of the realms' orders. Staged on the middle of a bot world
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms each holding only its seat with a
-// living king there (P1-08k5a's `stageCase`), every realm having met every other, each case with what must be true
-// after it in game terms. The repairs (the save's upgrade's since P1-15f2, run in resolveTurn before the stages:
-// whole-turn cases): a wandering hero wearing a beast's race is given a people's race; a neutral guard with no
+// living king there (new-turn-succession-and-summons-cases.ts's `stageCase`), every realm having met every other, each
+// case with what must be true after it in game terms. The repairs (the save's upgrade's, run in resolveTurn before the
+// stages: whole-turn cases): a wandering hero wearing a beast's race is given a people's race; a neutral guard with no
 // companies, or standing in a realm's land, becomes a wanderer; no company carries a stranded hull's marker into the
 // turn; a hero in a realm's service loses his "(wandering)" tag, told at the turn's end (the set-up keeps the count);
 // last turn's orders and scratch lists are gone; every living hero of a realm notes the realm he serves. The merge:
@@ -156,14 +156,14 @@ export const rowsOf = (b: Board, s: Staged) => {
   );
 };
 
-/** A turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords, P1-12c3): a
- *  line that records a fact has its words there alone (P1-12d6: the orders' lines are facts). */
+/** A turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords): a
+ *  line that records a fact has its words there alone (the orders' lines are facts). */
 const inWords = linesInWords;
 
 // ── Playing a case ───────────────────────────────────────────────────────────────────────────────────────────────
 const FIRST_PHASE = 'startPhaseHealingSnapshotsAndStalledBattles';
 /** Plays `c`, staged as `s` on `b`, through a whole turn, with the case's dice; the world as the first phase began is
- *  read when the turn starts its first phase (P1-08k1's stage, stood in for the turn's length), and the
+ *  read when the turn starts its first phase (the phase's first stage, stood in for the turn's length), and the
  *  turn's record of orders from the reports built after it. */
 export const playCase = (b: Board, c: SetUpCase, s: Staged): Outcome => {
   const seen: { first?: string } = {};
@@ -226,8 +226,9 @@ const raw = (b: Board) => b.G as unknown as Raw;
 const hero = (s: Staged) => must(s.hero, 'the hero');
 const other = (s: Staged, i: number) => must(s.others?.[i], 'hero ' + String(i));
 const there = (s: Staged) => must(s.there, 'the province');
-/** Stages `c` on `b` (P1-08k5a's `stageCase`: plain realms, each holding only its seat with a living king there),
- *  every realm having met every other, realms 0 and 1 at war, 0 and 2 allied, 1 and 2 neither, Safe Start over. */
+/** Stages `c` on `b` (new-turn-succession-and-summons-cases.ts's `stageCase`: plain realms, each holding only its seat
+ *  with a living king there), every realm having met every other, realms 0 and 1 at war, 0 and 2 allied, 1 and 2
+ *  neither, Safe Start over. */
 export const stageCase = (b: Board, c: SetUpCase): Staged => {
   const asNewTurn: NewTurnCase = { name: c.name, stage: () => ({ orders: [] }), check: () => ({ got: {}, want: {} }) };
   stageNewTurnCase(b, asNewTurn);
@@ -1552,7 +1553,7 @@ export const HELD_ORDER_CASES: SetUpCase[] = [
 const FLEE = { tactics: ['FL'], duelStance: 'refuse' };
 const STAND = { tactics: ['ME', 'FI'], duelStance: 'accept' };
 const FULL = { tactics: ['FL', 'CS:white'], notes: 'For the crown!', duelStance: 'refuse' };
-/** FULL as an older form sent it, with an Evil hero's conquest doctrine, which the merge reads and ignores (B-09f). */
+/** FULL as an older form sent it, with an Evil hero's conquest doctrine, which the merge reads and ignores. */
 const FULL_WITH_A_DOCTRINE = { ...FULL, evilMode: 'enslave' };
 export const PLAN_CASES: SetUpCase[] = [
   {

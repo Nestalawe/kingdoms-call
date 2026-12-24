@@ -1,5 +1,5 @@
-// The database's address and public key live in one place, site/kc-config.js (P0-13), so a staging copy of the site
-// can swap that one file. Moved from the old script tests/config.test.js (P1-14z), check for check.
+// The database's address and public key live in one place, site/kc-config.js, so a staging copy of the site
+// can swap that one file.
 // Level 0 (static): it reads the built site and the pages' sources in src/, and nothing of the game runs. The one
 // piece of code run is kc-config.js itself, a plain-data file (one frozen object), evaluated in an empty vm context to
 // read its value: reading its text alone would let through a file that throws when a page loads it.
@@ -7,7 +7,7 @@
 //   whose supabaseKey isn't empty.
 // - No page's template or modules type in a Supabase project's address or key.
 // - Every page whose modules create the database client loads kc-config.js by a classic <script src> in its template
-//   (it runs before the page's module script, P1-09d, wherever the two tags are), and creates no client in an inline
+//   (it runs before the page's module script, wherever the two tags are), and creates no client in an inline
 //   script of its template.
 // Each page's template and modules are named by tools/the-sites-pages/pages.ts.
 import fs from 'node:fs';

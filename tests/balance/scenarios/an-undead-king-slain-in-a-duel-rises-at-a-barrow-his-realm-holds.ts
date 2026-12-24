@@ -1,4 +1,4 @@
-// An Undead king slain in a duel rises at a barrow his realm holds (B-09h, R-342, R-343): "lichdom", which the matrix's
+// An Undead king slain in a duel rises at a barrow his realm holds (R-342, R-343): "lichdom", which the matrix's
 // games show in none or few games (it needs an Undead king slain while his realm holds a barrow), staged so it can't
 // miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.
@@ -149,7 +149,7 @@ const scenario: Scenario = {
       }),
     });
     // The duel's line names both duellists, so the king is its loser only if his foe lives on after the turn.
-    // A build that doesn't know barrows (main, before B-09h) stops the turn at its save check: nothing is saved.
+    // A build that doesn't know barrows stops the turn at its save check: nothing is saved.
     if (turn.S2 == null) throw new Error('could not stage: the turn was not saved');
     const after = turn.S2 as TheWorld;
     const theFoeLives = after.characters.some((c) => c.id === turn.extra.foe.id && c.alive);

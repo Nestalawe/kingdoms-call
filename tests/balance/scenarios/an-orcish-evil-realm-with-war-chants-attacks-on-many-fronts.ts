@@ -1,5 +1,5 @@
-// An Orcish Evil realm with War Chants attacks on many fronts (R-262, B-09f): "zeal of an evil realm", which the
-// matrix's games show in none or few games (an Evil realm's own zeal is 0% since B-09f, so only a zeal discovery can
+// An Orcish Evil realm with War Chants attacks on many fronts (R-262): "zeal of an evil realm", which the
+// matrix's games show in none or few games (an Evil realm's own zeal is 0%, so only a zeal discovery can
 // stir it: War Chants, an Orcish heritage's, when attacking, and the bots seldom take one), staged so it can't miss, and
 // required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name, as

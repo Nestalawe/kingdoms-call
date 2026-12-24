@@ -14,12 +14,9 @@
 // last a test makes to eight names the pages keep for their tests (src/ui/gm/globals.ts: backfillHomeRosters,
 // getDruidLevel, primalStrikeChance, unitTypeOf; src/ui/player/globals.ts: druidNeedP, getDruidLevel,
 // PRIMAL_ARMY_SPEEDS, unitTypeOf). Without them tests/static/page-globals.test.ts fails, and taking the names off is a
-// change to src/, which plan P1-14z makes none of. When they leave the lists, these checks move down beside the tables'.
+// change to src/ of its own. When they leave the lists, these checks move down beside the tables'.
 //
-// Until plan P1-14z these checks were the booted pages' part of four scripts: tests/flyers-soldiers.test.js,
-// tests/unit-types.test.js, tests/roster.test.js and tests/primal-roster.test.js. Each is kept as it was, with the
-// two scripts' "declared" checks (unitTypeOf on both pages, primalStrikeChance on the GM page). The scripts' other checks, on the tables and on
-// unitAbilityMult and druIdPenaltyMult, are the unit tests
+// The checks on the tables and on unitAbilityMult and druIdPenaltyMult are the unit tests
 // tests/unit/the-winged-riders-are-soldiers-of-their-race-in-the-class-lists-and-the-druid-ladder.test.ts,
 // tests/unit/every-unit-has-one-of-five-types-that-agree-with-the-engines-class-lists.test.ts,
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts and
@@ -45,7 +42,7 @@ const theTypeTheRosterDecides = (unit: string) => {
   return row.type;
 };
 
-/** Boots the page as the old scripts did: the errors its scripts throw are kept, its console is silenced, and it is
+/** Boots the page so: the errors its scripts throw are kept, its console is silenced, and it is
  *  given 1.2 s to start. */
 async function bootThePage(page: string): Promise<{ window: PageWindow; errors: string[] }> {
   const errors: string[] = [];

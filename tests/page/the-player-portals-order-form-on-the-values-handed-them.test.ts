@@ -1,13 +1,13 @@
-// The player portal's order form on the values handed it (plan P1-16h2): the lines P1-16h2 changed in orders-form.ts that
+// The player portal's order form on the values handed it: the lines of orders-form.ts that
 // the screen tours don't reach, or reach only in part (npm run proof:tours), each run here on the value that reaches it,
 // so a fault planted in one is red: the treasury ledger's refresh, the read-only view of orders sent (a pre-order card's
 // hero named), a draft that can't be read, the encounter plan's pickers and tactics (cleared, a spell confirmed, moved,
 // dragged and removed), a spell field for a hero the report doesn't hold, the heir's points taken back, and the Spy
-// field naming a wandering hero "(wandering)" once, his name carrying it or not. With them
-// (until plan P1-14z the script cast-practice-projection), the Cast Spell field as the live form builds it: each
+// field naming a wandering hero "(wandering)" once, his name carrying it or not. With them,
+// the Cast Spell field as the live form builds it: each
 // earlier Practice Skill on a school counted as a success, rebuilt when an earlier order changes, the Warlock's extra
-// spell (R-123) and a Grand Cathedral's free Bless (R-124), and (until plan P1-14z the page half of the script
-// cast-practice-assumed) the encounter plan's combat-spell picker counting a practice the same way; the copies test
+// spell (R-123) and a Grand Cathedral's free Bless (R-124), and
+// the encounter plan's combat-spell picker counting a practice the same way; the copies test
 // (tests/unit/the-player-portals-copies-agree-with-the-engine.test.ts) compares the form's count with the engine's.
 // Level 4 (page): orders-form.ts loads the page's start-up (its database client), so no lower level reaches it; the
 // portal is booted in jsdom (tests/lib/boot.ts) on the fake Db at an older database, so it stops at its notice with
@@ -375,8 +375,8 @@ describe("the heir's points", () => {
   });
 });
 
-// The Cast Spell field counts every Practice Skill order on a school in an earlier phase as a success (until plan
-// P1-14z the script cast-practice-projection): the level it quotes, and the number of spells it lets the hero cast
+// The Cast Spell field counts every Practice Skill order on a school in an earlier phase as a success:
+// the level it quotes, and the number of spells it lets the hero cast
 // from that school, are the ones the hero may have reached by that phase, and an earlier Practice or Cast changed
 // rebuilds the later fields at once. With them the Warlock's extra spell (R-123) and a Grand Cathedral's free Bless
 // (R-124). Made-up heroes; the steps run once, in beforeAll, in the order a player takes them; each check is a test.
@@ -446,7 +446,7 @@ describe('the Cast Spell field counts earlier practices, the Warlock and a Grand
 
   beforeAll(async () => {
     const errorsBefore = errs.length;
-    // the page's console.error lines count as its errors here, as they did in the script
+    // the page's console.error lines count as its errors here
     const quiet = P.console.error;
     P.console.error = (...a) => errorsHere.push(`console.error: ${a.map(String).join(' ')}`);
     try {
@@ -624,7 +624,7 @@ describe('the Cast Spell field counts earlier practices, the Warlock and a Grand
 });
 
 // The encounter plan's combat-spell picker counts a Practice Skill on the school earlier in the turn as a success
-// (item 16, 2026-10-13; until plan P1-14z the page half of the script cast-practice-assumed): a Psychic 1 hero
+// (item 16, 2026-10-13): a Psychic 1 hero
 // practising Psychic is offered two combat spells of the school, Psychic 2's allowance, and adding the second is
 // accepted rather than refused at the current level's one. The bots' side is
 // tests/unit/the-bots-order-check-counts-each-earlier-practice-as-a-level-before-a-cast.test.ts. The picks run once, in

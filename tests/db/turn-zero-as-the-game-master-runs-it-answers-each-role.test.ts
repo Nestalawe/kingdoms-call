@@ -1,5 +1,5 @@
 // Turn 0 as the GM page runs it, an area of the page's Db (src/db/the-db-interface-and-its-areas.ts:
-// theTurnZeroAsTheGameMasterRunsIt; plan P1-17p), on a supabase-js client of the local Supabase, as each role (signed
+// theTurnZeroAsTheGameMasterRunsIt), on a supabase-js client of the local Supabase, as each role (signed
 // out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the reads: Marchwood's realms (each its own name), and Marchwood with its realms, by its GM, its players (their own
 //   realm) and the Overlord;
@@ -180,7 +180,7 @@ describe('the reads: Marchwood by its GM, its players and the Overlord; its real
         game.data.id === world.theGame,
         game.data.turn,
         game.data.game_players.map((realm) => realm.player_index).sort(),
-        // every column the GM page reads of the game it has open, and of its realms (P1-16u)
+        // every column the GM page reads of the game it has open, and of its realms
         Object.keys(game.data).sort(),
         Object.keys(game.data.game_players[0] ?? {}).sort(),
       ],
@@ -235,7 +235,7 @@ describe("the bots' realms: made, and removed, by Marchwood's GM and the Overlor
     const makes = runsMarchwood(role);
     expect({
       error: itsError(made),
-      // its id only (P1-16u): the slots read after show the realm made
+      // its id only: the slots read after show the realm made
       answer: made.data && [Object.keys(made.data), typeof made.data.id],
       slots,
     }).toEqual({

@@ -1,18 +1,18 @@
-// The four stages of a phase, in a whole turn (plan P1-08k1, the phase loop's stages lifted out of resolveTurn): the
+// The four stages of a phase, in a whole turn (the stages of resolveTurn's phase loop): the
 // start of the phase (each season's line, Herbal Lore, a season's marks cleared, a hero hired that season told he
 // waits); intents and reactions (a column held in a battle left unresolved, or fought again; a general held by an
 // invader at the gates; a Defend on watch from the season's start; a column ordered home arriving first); the orders in
 // two tiers (a host raised in a watch given battle at the Defend step, companies handed over before it, a chase, a
 // coward, a fallen hero, a war front at the end of Spring); the end of the phase (a watch ended by next season's march,
 // a fallen commander's host dispersed). Each case of lib/phase-stage-cases.ts staged on the middle of a bot world, from
-// plain realms (`stageCase`), and played through resolveTurn on the engine's modules (since P1-14m; the bare vm
-// before), every realm human-held, every hero without orders Resting, with the case's dice fixed for the whole turn.
+// plain realms (`stageCase`), and played through resolveTurn on the engine's modules, every realm human-held, every
+// hero without orders Resting, with the case's dice fixed for the whole turn.
 // Level 2 (scenario): the stages are what the turn does between the orders, so only a whole turn plays them as the
 // game does.
 // unit/phase-stages-called-directly.test.ts plays the same cases through the four stages called one phase at a time.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The four stages of a phase (P1-08k1, when they left `resolveTurn`'s phase loop), played through a whole turn
+// The four stages of a phase (the stages of `resolveTurn`'s phase loop), played through a whole turn
 // (`playTurn`, from plain realms: `stageCase`): each case of `lib/phase-stage-cases.ts`, in game terms, with its dice
 // fixed for the whole turn. The start of the phase: each season's opening line, in order; Herbal Lore dressing the
 // wounds of last turn's last season (at least 1 HP, never past the maximum; not for a realm without it, another realm's

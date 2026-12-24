@@ -1,4 +1,4 @@
-// Swear a Vow on the orders form (B-09b, item 6): the order is offered to each hero of a Good realm who has sworn no
+// Swear a Vow on the orders form: the order is offered to each hero of a Good realm who has sworn no
 // vow, never to one who has, nor to a hero of a realm of another creed; its field lists the vows still free in the
 // realm: none another living hero of it holds (a fallen hero's vow is free again), in the books' order. What the turn
 // does with the order is tests/lib/recruit-hire-and-realm-works-order-cases.ts's Swear a Vow cases (unit and scenario).

@@ -1,20 +1,19 @@
-// The code the alignment orders' rows have taken names no order's key (plan P1-19's alignment orders, Decision 4): each
+// The code the alignment orders' rows have taken names no order's key: each
 // function (or file's top level) the content's rows (THE_ALIGNMENT_ORDERS, in src/content/alignment-abilities-their-
 // keys-names-numbers-and-words.ts) have taken holds no string naming an alignment order's key (`'consecrate'`, `'spread_dread'`), whatever
 // the code does with it (compared, a `case`, a lookup, an order written, a list, a map's value, a literal type, or in a
-// function nested inside), but the literal types its entry lists as left (none since B-06al, which builds OrderKind
-// from the hero orders' rows).
+// function nested inside), but the literal types its entry lists as left (none: OrderKind is built from the hero
+// orders' rows).
 // It reads a row's key instead. Each row of the family adds what it takes. With them, the
 // ratchet's count of the keys the engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's
 // alignmentOrderChecksInEngine, by its helper alignmentOrderChecksByFunction: a key anywhere but a literal type), so that
 // count only falls: the helper counts each key planted, and none in src/engine/rules/ or a page's code.
 //
-// Red on its row's base by design (army-tables.ts' top level held 5 keys on P1-19ap's base: ALIGNMENT_ORDER_KEYS; the
-// order-name map's file's top level 9 and processOrder 5 on P1-19aq's: PHASE_ACTION_MAP and the switch's cases), as
-// the unit-name, item-effect, spell, discovery and perk tests were: the one exception to refactor-only's rule that new
-// tests pass before and after (Theo, 2026-10-25; the alignment orders' Decision 4). The five resolvers (P1-19ar's) held
-// no key on their base: they compare a realm's creed, and their entries keep it so now they read their rows.
-// The bots' five functions (P1-19as's) held the last 11 keys: the orders they write, the busy list, urgency's two.
+// Red on its rows' bases by design (army-tables.ts' top level held 5 keys: ALIGNMENT_ORDER_KEYS; the order-name map's
+// file's top level 9 and processOrder 5: PHASE_ACTION_MAP and the switch's cases; the bots' five functions the last 11:
+// the orders they write, the busy list, urgency's two), as the unit-name, item-effect, spell, discovery and perk tests
+// are: the one exception to refactor-only's rule that new tests pass before and after. The five resolvers compare a
+// realm's creed and read their rows, holding no key; their entries keep them so.
 // Level 0 (static): the files' syntax trees and the content's rows as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,9 +32,7 @@ import {
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';
 
-/** The three resolvers' files (src/engine/orders/alignment/, since P1-19aw2: the realm's works' file held them but the
- *  Rite, which the explore and search orders' held; Call to Arms' went with its order in B-09b, Harvest the Field's in
- *  B-09g). */
+/** The three resolvers' files, in src/engine/orders/alignment/. */
 const CONSECRATE = 'src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts';
 const BROKER = 'src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 const PERFORM_RITE =

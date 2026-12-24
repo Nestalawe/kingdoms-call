@@ -1,4 +1,4 @@
-// The site's pages and the files each is made of (plan P1-09d), read from src/ as Vite reads it: every src/*.html is a
+// The site's pages and the files each is made of, read from src/ as Vite reads it: every src/*.html is a
 // page; its <script type="module" src> and <link rel="stylesheet" href> tags name its entries; a module's static
 // imports name the rest. For the tests and the balance runner, which need the answer at once (Vite's own build is
 // asynchronous): tests/static/pages-build.test.ts checks that it names exactly the files Vite's build of each page holds.
@@ -12,7 +12,7 @@
 //   importsOf(file, src)        the files a module imports for its code, in its order, relative to src/ (an `import type`
 //                               or `export type … from` brings no code, so it isn't one; a package's isn't a file of
 //                               src/)
-//   engineEntryFiles(src)       the files of the engine (plan P1-18c): the data file and the files under engine/ and
+//   engineEntryFiles(src)       the files of the engine: the data file and the files under engine/ and
 //                               views/, in the order the GM portal runs them, then any other file there
 //
 // It imports nothing but Node's own modules and TypeScript (its parser reads a file's imports).
@@ -23,7 +23,7 @@ import ts from 'typescript';
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const SRC = path.join(ROOT, 'src');
 
-/** The data file, the engine's tables (plan P1-09, Decision 4). */
+/** The data file, the engine's tables. */
 export const DATA_FILE = 'content/kingdoms-call-data.ts';
 
 /** The pages: every .html file at the top of src/ (Vite's convention: an entry at the root is a published page). */
@@ -58,9 +58,9 @@ export function pageEntries(page: string, src = SRC): { modules: string[]; style
 const isAPackage = (name: string): boolean => !/^[./]/.test(name);
 
 /** The files the module `file` imports for its code (static imports, re-exports and `import()`), in its order, relative
- *  to src/. A type-only import or re-export (`import type`, `export type … from`) is left out (plan P1-10a2): the build
+ *  to src/. A type-only import or re-export (`import type`, `export type … from`) is left out: the build
  *  erases it, so no bundle holds the file for it. `import { type X } from` is kept: with verbatimModuleSyntax the build
- *  leaves a bare import of the file. A package's import is left out too (plan P1-15d: Zod, which the schemas import):
+ *  leaves a bare import of the file. A package's import is left out too (Zod, which the schemas import):
  *  its files aren't under src/, and package-lock.json says which version a page is built with. */
 export function importsOf(file: string, src = SRC): string[] {
   const text = fs.readFileSync(path.join(src, file), 'utf8');
@@ -128,7 +128,7 @@ function filesUnder(dir: string): string[] {
 /** The GM portal's entry: the page that runs the turns, whose engine the tests load (tests/lib/engine.ts). */
 export const GM_PAGE = 'kingdoms-call-gm-portal.html';
 
-/** The engine's files (plan P1-18c, P1-09's Decision 11): the data file and each file under engine/ and views/, in the
+/** The engine's files: the data file and each file under engine/ and views/, in the
  *  order the GM portal runs them (pageModules: each file after the files it imports), then any other file under those
  *  two folders (none today: tests/static/pages-build.test.ts checks that every file under src/ is in a page). Each
  *  comes after the files it imports, so the engine's bundle, whose entry imports them in this order, runs them in it

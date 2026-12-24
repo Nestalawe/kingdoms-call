@@ -1,15 +1,15 @@
-// Deterministic boot (P1-01a): the GM portal booted with the same seed and the same clock (bootJsdom's `seed` and
+// Deterministic boot: the GM portal booted with the same seed and the same clock (bootJsdom's `seed` and
 // `now`) plays the same all-bot turn byte for byte: the saved world, every realm's report and the turn's log rows.
 // A different seed plays a different turn, so the seed is what decides it. The seed reaches the turn through the page's
-// dice, kcRng (src/engine/rng.ts, P1-07): a run whose Math.random draws from another stream still plays the same bytes,
+// dice, kcRng (src/engine/rng.ts): a run whose Math.random draws from another stream still plays the same bytes,
 // so nothing in the turn draws from Math.random. Level 4 (page): the turn runs inside the booted page (runTurn), and
 // the clock it reads (kcClock, src/engine/clock.ts) is the page's own Date.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The GM portal booted twice with the same seed and clock (`bootJsdom`'s `seed` and `now`) plays one all-bot turn the
 // same, byte for byte: the saved world, every realm's report, the turn's log and events; a run whose page `Math.random`
-// draws from another stream plays it the same, so nothing in the turn draws from `Math.random` (P1-07); a run with
-// another seed plays it differently (P1-01a). This is CI's determinism check: one seeded game run twice in the same job
+// draws from another stream plays it the same, so nothing in the turn draws from `Math.random`; a run with
+// another seed plays it differently. This is CI's determinism check: one seeded game run twice in the same job
 // (the page job), byte for byte. Level 4: the turn runs inside the booted page, on the page's own clock. TypeScript, in
 // `page/`
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -19,8 +19,7 @@ import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib
 const NOW = '2026-10-01T12:00:00Z';
 const REALMS = 4;
 
-// Hold the test process's own clock still (the stand-in database stamped rows with it until plan P1-17q2), so only
-// the page's clock can make two runs differ.
+// Hold the test process's own clock still, so only the page's clock can make two runs differ.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) });
 });

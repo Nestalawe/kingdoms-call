@@ -1,4 +1,4 @@
-// A line written for the GM alone reaches no realm (plan P1-23, entry 7). When a realm works the Philosopher's Stone,
+// A line written for the GM alone reaches no realm. When a realm works the Philosopher's Stone,
 // the turn strikes every copy still lying undiscovered in a lair's hoard from the world, and writes the GM a note of
 // how many it struck. That note is the GM's alone: its audience grants no realm, and it is about no hero, so no realm's
 // report holds it, the working realm's included. The realm still reads its own account of the working, and the GM's
@@ -13,7 +13,7 @@
 // hoard holds one. Working the Stone rolls no die but a Sage lesson, which the test doesn't read.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// A line for the GM alone reaches no realm (P1-23, entry 7): in a real turn
+// A line for the GM alone reaches no realm: in a real turn
 // (`lib/a-staged-turn-on-the-engines-modules.ts`, from `KC_SEED`, a report for every realm) a king works the
 // Philosopher's Stone (as a lair deals it) while a lair holds another; the GM's log has the note of the Stone
 // struck from the hoards, the king's realm reads its own account of the working, and neither realm's report holds the

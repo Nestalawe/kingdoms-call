@@ -1,7 +1,6 @@
-// 2026-10-09 (Toby item 2) — the unread count on the left panel's ✉ Dispatches tab shows promptly.
-// A dispatch that arrived while the player was on the Map or the Report waited for the slow poll
-// (one tick in four, ≈32s) before the count appeared, so it looked as if the tab never showed one.
-// Now switching view (Map → Report → …) or coming back to the browser tab asks at once.
+// The unread count on the left panel's ✉ Dispatches tab shows promptly. Switching view (Map → Report → …) or coming
+// back to the browser tab asks at once, so a dispatch that arrives while the player is on the Map or the Report doesn't
+// wait for the slow poll (one tick in four, ≈32s), which would look as if the tab never showed one.
 // Layout and timers in a real browser, so a Chromium page test (level 4). Made-up realms; no database.
 //
 // "At once" is within the time the script gave it: each count must show within that, not at the slow poll.

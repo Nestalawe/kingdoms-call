@@ -1,4 +1,4 @@
-// Embargo on the orders form (B-09k item 9; R-391, R-392): it is offered to the king of a Neutral realm alone, never to
+// Embargo on the orders form (R-391, R-392): it is offered to the king of a Neutral realm alone, never to
 // a hero who isn't the king, nor to a king of another creed. Its field lists the realms the report shows his crown has
 // met (any relation; none fallen), and names its price, its turns, its cut of the tax and its doubled beasts. The realm
 // goes as the order's target, by its index; the ledger counts its price. What the turn does with the order is

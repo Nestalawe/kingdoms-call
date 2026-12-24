@@ -14,11 +14,11 @@
 // are the engine's modules, and a unit test could call them there; but these calls are the last a test makes to four
 // names the GM page keeps for its tests (src/ui/gm/globals.ts: ARMY_SPEED_MASTER, LEGACY_UNIT_RENAMES,
 // migrateLegacyUnitNames, unitAbilityMult). Without them tests/static/page-globals.test.ts fails, and taking the names
-// off is a change to src/, which plan P1-14z makes none of. When they leave the list, these checks move down beside the
-// tables'. The page's dice are seeded from KC_SEED, and nothing here reads them.
+// off is a change to src/ of its own. When they leave the list, these checks move down beside the tables'. The page's
+// dice are seeded from KC_SEED, and nothing here reads them.
 //
-// Until plan P1-14z these were the booted page's checks of tests/primal-renames.test.js, each kept as it was. Its checks
-// on the tables are tests/unit/the-three-renamed-wild-units-carry-their-new-names-in-every-table-and-none-of-the-old.test.ts.
+// The checks on the tables are
+// tests/unit/the-three-renamed-wild-units-carry-their-new-names-in-every-table-and-none-of-the-old.test.ts.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
@@ -93,7 +93,7 @@ const onThePage = (code: string): unknown => {
   }
 };
 
-// Booted as the old script did: the errors its scripts throw are kept, its console is silenced, and it is given 1.2 s.
+// Booted so: the errors its scripts throw are kept, its console is silenced, and it is given 1.2 s.
 beforeAll(async () => {
   ({ window: GM } = bootJsdom(readPage('kingdoms-call-gm-portal.html'), {
     supabase: { createClient: () => ({}) },

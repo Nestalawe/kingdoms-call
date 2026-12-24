@@ -1,4 +1,4 @@
-// The noise rule (plan P1-02, Decisions): compare two runs of the matrix game by game on the same seeds. A rule change
+// The noise rule: compare two runs of the matrix game by game on the same seeds. A rule change
 // touches only some games and leaves the others identical, so pairing sees a small change that two separate seed sets
 // would bury in noise. For each statistic, the change and its range come from resampling whole games, 2,000 times,
 // with a fixed resampling seed so the verdict repeats.
@@ -52,8 +52,8 @@ export function seeded(seed: number): () => number {
   };
 }
 
-/** A statistic's [sum, count] in each game, read once: the resampling sums them thousands of times (B-17d's hundreds
- *  of slices made a look-up a game and a draw too slow). */
+/** A statistic's [sum, count] in each game, read once: the resampling sums them thousands of times (the bots'
+ *  statistics' hundreds of slices would make a look-up a game and a draw too slow). */
 interface OneStatisticGameByGame {
   sums: Float64Array;
   counts: Float64Array;
@@ -189,7 +189,7 @@ export function compareTheMeanOfStatistics(base: Stats[], head: Stats[], keys: r
 
 /** One run's figure for `key` less the mean of the figures of `keys` (each its own sum over its count; one with no
  *  cases left out), with its range at `sure` (0.99: the middle 99% of the resampled figures) from resampling the games
- *  (B-17ag: an alignment's win share less the seven alignments' average, in one version's games). */
+ *  (the competence bar: an alignment's win share less the seven alignments' average, in one version's games). */
 export function theRangeOfAFigureLessTheMeanOfFigures(
   games: Stats[],
   key: string,
@@ -216,7 +216,8 @@ export function theRangeOfAFigureLessTheMeanOfFigures(
 }
 
 /** One run's figure for `key` with its range at `sure` (0.99: the middle 99% of the resampled figures) from resampling
- *  the games (figureRange's at 95%; B-17ba: an ability's share of its alignment's games against its bar, at 99%). */
+ *  the games (figureRange's at 95%; the competence bar: an ability's share of its alignment's games against its bar,
+ *  at 99%). */
 export function theRangeOfAFigure(
   games: Stats[],
   key: string,

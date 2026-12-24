@@ -1,4 +1,4 @@
-// The competence bar (B-17ag, B-17ba; BOT-L4, A1): the new version's bots of each alignment held to the maintainers'
+// The competence bar (BOT-L4, A1): the new version's bots of each alignment held to the maintainers'
 // figures (a maintainer's answers of 2 and 3 December 2026), read from the league's results and its report. Mode by
 // mode (normal, hostile), for each alignment:
 // - its win share: it fails when it is clearly more than THE_MARGIN below the seven alignments' average (the average a

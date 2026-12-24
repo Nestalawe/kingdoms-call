@@ -1,4 +1,4 @@
-// The scripted realm (plan P1-02, Decisions; P1-15e2): in 12 of the matrix's games one realm is held by the runner,
+// The scripted realm: in 12 of the matrix's games one realm is held by the runner,
 // which chooses its orders each turn from the saved state, with no randomness of its own, and sends them as the player
 // portal sends them (the-orders-the-player-portal-sends.ts): its choices are the form's, in the form's names, and
 // only what the form offers. It does what bots never do, so the matrix reaches those rules:
@@ -10,7 +10,7 @@
 // - any other armed hero sets out after the nearest armed enemy he can see standing in a province with an unresolved
 //   battle;
 // - its king, when he isn't chasing, recruits one unit where he stands (Recruit Armies), if it is his realm's land;
-// - every other living hero (a spare one: P1-15e3, P1-15e's Decision 5) gets one order in the first phase, by hero and
+// - every other living hero (a spare one) gets one order in the first phase, by hero and
 //   turn, of those the form offers him where he stands: with a wandering hero or a rival beside him, Spy on him (a
 //   wanderer first) or Hire Hero (the wanderer, with his card and its plan); else a mastery at its level (one with no
 //   target); else Search Lair on a Weak lair his realm knows there (a hero fights its guardian alone), Research (Sage

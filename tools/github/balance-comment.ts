@@ -1,4 +1,4 @@
-// The balance report's comment on a pull request (plan P1-03a), run by .github/workflows/balance-report.yml:
+// The balance report's comment on a pull request, run by .github/workflows/balance-report.yml:
 // - post: after CI finishes on a pull request (workflow_run), it posts the report CI's balance job uploaded, as one
 //   comment, edited in place on later pushes. With no report (no engine path changed, or the job stopped before the
 //   report), it edits an earlier report comment to say so, and posts nothing on a pull request that never had one.

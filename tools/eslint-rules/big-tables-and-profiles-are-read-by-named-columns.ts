@@ -1,10 +1,10 @@
-// kc/big-tables-and-profiles-are-read-by-named-columns (plan P1-13, Decision 8; its tests:
+// kc/big-tables-and-profiles-are-read-by-named-columns (its tests:
 // tests/unit/eslint-rule-big-tables-and-profiles-are-read-by-named-columns.test.ts). A page reads the big tables,
 // games, game_players and turn_logs, and the players' profiles, by naming the columns it needs:
 // - every column (`*`, or `.select()` with no list, as after an insert) of a big table sends the saved game state and
 //   every report with it (docs/traps.md, "select('*') on big tables");
 // - every column of profiles, or its email, is refused by the database once the email column's privilege is taken
-//   away, even for your own row, and no page shows another player's email (P0-31, ruling D-08).
+//   away, even for your own row, and no page shows another player's email (ruling D-08).
 // Read from `sb.from('<table>')…select('<columns>')`, a chain written in one expression with the table and the columns
 // as plain strings, and from a resource embedded in the columns (`games(*)`, `profiles(name, email)`). A table or a
 // list of columns held in a variable isn't read. Every read in src/ names its columns: none is kept in

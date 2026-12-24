@@ -1,5 +1,5 @@
-// src/globals.d.ts (plan P1-09e) declares, for TypeScript, exactly the declared globals the site's code has: each
-// `globalThis.<name> = <value>;` at the top of a file of src/ (P1-09b) is a `declare var <name>` there, and nothing else
+// src/globals.d.ts declares, for TypeScript, exactly the declared globals the site's code has: each
+// `globalThis.<name> = <value>;` at the top of a file of src/ is a `declare var <name>` there, and nothing else
 // is, but the three names the pages' classic scripts and the tests give (KC_CONFIG, supabase, KC_RNG_SEED). So a new
 // declared global can't go untyped, and a declaration can't outlive its variable. Level 0 (static): it parses files and
 // runs nothing; a lower level has nothing to read.

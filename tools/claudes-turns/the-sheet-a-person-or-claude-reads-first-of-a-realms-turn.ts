@@ -1,4 +1,4 @@
-// The sheet of a realm's turn (B-17aj): a short page in Markdown, 15 KB at most, that a person or Claude reads first,
+// The sheet of a realm's turn: a short page in Markdown, 15 KB at most, that a person or Claude reads first,
 // before the report itself (a report is 50 to 400 KB a turn). It is made only from what the realm reads (its report,
 // its offered orders) and, for a bot realm, the orders it gave; never from the saved state (R-043). Its sections, in
 // order: the realm (its treasury), its heroes, the land it holds, the realms it knows, the orders its form offers

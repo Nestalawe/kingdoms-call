@@ -1,5 +1,4 @@
-// The landing page's footer reads the agreed words. Moved from the old script tests/landing-footer.test.js
-// (P1-14z), as it was.
+// The landing page's footer reads the agreed words.
 // Level 0 (static): it reads the built site/index.html (or $KC_SITE's) into jsdom's document, to read the footer's
 // text as a browser would; none of the page's code runs (jsdom runs no script unless asked).
 import fs from 'node:fs';

@@ -1,12 +1,11 @@
 // No test is skipped on one operating system (tests/README.md, "The same answer every time"): a tool a test runs is
-// made to run on Windows, macOS and Linux alike, so every computer runs the same tests. Until #1032's three tools ran
-// on Windows, the mutant scorer's, the planted-faults runner's and the migration pipeline's tests were skipped there,
-// and a change could break them on Windows unseen.
+// made to run on Windows, macOS and Linux alike, so every computer runs the same tests. A test skipped on one
+// system lets a change break it there unseen (#1032 made the mutant scorer, the planted-faults runner and the
+// migration pipeline run on Windows).
 // Level 0 (static): it reads every test file under tests/ as text, and runs nothing.
 // - No line of a test file skips or runs a test, a describe or a file by the platform (`skipIf` or `runIf` given
 //   process.platform, os.platform(), a system's name, or a name like ON_WINDOWS).
 // - What it looks for is found when planted, and a skipIf on anything else is let through.
-// Red on main before this test: the three files above.
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';

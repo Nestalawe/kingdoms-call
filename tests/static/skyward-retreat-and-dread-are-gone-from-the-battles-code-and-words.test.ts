@@ -1,17 +1,16 @@
-// Skyward Retreat and Dread are gone from the battles' code and words (2026-10-11, Toby, the unit abilities, R-095;
-// plan P1-14l, the retired rules' checks of the old `abilities-elven` and `abilities-orcish` scripts).
+// Skyward Retreat and Dread are gone from the battles' code and words (the unit abilities, R-095).
 //   Skyward Retreat  the Eagle Riders climbed out of any trap untouched, where every other trapped unit rolled to be cut
-//                    down with no escape: now the Eagles roll like anyone
+//                    down with no escape: the Eagles roll like anyone
 //   Dread            Wyvern Riders on one side cut the other side's fanaticism by 15% (and, against a province's
 //                    guards, the defenders' bonus by 10%): Terror From Above, in the battle grid, took its place
 // Neither rule has a function left to call, so their absence is read from the code by its syntax tree
-// (tests/lib/source.ts: one canonical layout, comments left out). The old scripts' four patterns are kept as they
-// were; two of them could match no code written today (a known defect fixed by P1-14l, "Eleven checks in the old battle,
-// order and report scripts can't fail"): `a.type==='Eagle Riders'){narr.push` (a battle's lines are facts written with narrate now,
-// not strings pushed) and `_wyvAtk?0.15` / `_wyvDef?0.15` (one spelling of one variable). So each rule gets checks
-// that see it however it came back: the battle files' code (the two battles', and the stages each calls) names
-// neither unit (a unit's rule is the registry's, src/engine/rules/), every no-escape roll draws its die first for every trapped unit, and each side's fanaticism
-// reads its own force once and the other side's not at all.
+// (tests/lib/source.ts: one canonical layout, comments left out). Four patterns of the rules' old code are checked
+// absent too, but two of them could match no code written today: `a.type==='Eagle Riders'){narr.push` (a battle's lines
+// are facts written with narrate, not strings pushed) and `_wyvAtk?0.15` / `_wyvDef?0.15` (one spelling of one
+// variable). So each rule gets checks that see it however it came back: the battle files' code (the two battles', and
+// the stages each calls) names neither unit (a unit's rule is the registry's, src/engine/rules/), every no-escape roll
+// draws its die first for every trapped unit, and each side's fanaticism reads its own force once and the other side's
+// not at all.
 // Level 0 (static): the code read by its syntax tree; nothing runs. A retired rule has no function a unit test could
 // call, and a battle that happened to trap no Eagles, or field no Wyverns, would pass whatever the code said.
 //
@@ -19,7 +18,7 @@
 // Skyward Retreat and Dread are gone (R-095): no line on the GM page says Eagle Riders "climb away over the encircling
 // lines" or troops fight "with one eye on the sky"; no battle file's code (each battle's stages' too) names the Eagle Riders or the Wyvern
 // Riders; each of the three no-escape rolls draws its die first, for every trapped unit; each side's fanaticism chance
-// reads its own force once and the other side's never; the old scripts' two code patterns are absent too
+// reads its own force once and the other side's never; two patterns of the rules' old code are absent too
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -27,14 +26,14 @@ import { SRC, compactCode, compactOf, compactPage, statementsBetween } from '../
 
 const GM_PAGE = 'kingdoms-call-gm-portal.html';
 const AGAINST_A_PROVINCE = 'engine/battle/battles-against-province-defenders.ts';
-/** The stages combatVsNPC calls, each a file of its own beside it (B-06az to B-06bd), and the check they share. */
+/** The stages combatVsNPC calls, each a file of its own beside it, and the check they share. */
 const ITS_STAGES_FOLDER = 'engine/battle/the-battle-against-the-defenders';
 const ITS_STAGES = fs
   .readdirSync(path.join(SRC, ITS_STAGES_FOLDER))
   .sort()
   .map((f) => `${ITS_STAGES_FOLDER}/${f}`);
 const BETWEEN_HEROES = 'engine/battle/battles-between-heroes.ts';
-/** The stages combatVsChar calls, each a file of its own beside it (B-06bf on); its set-up holds the zeal. */
+/** The stages combatVsChar calls, each a file of its own beside it; its set-up holds the zeal. */
 const ITS_STAGES_BETWEEN_HEROES_FOLDER = 'engine/battle/the-battle-between-heroes';
 const ITS_STAGES_BETWEEN_HEROES = fs
   .readdirSync(path.join(SRC, ITS_STAGES_BETWEEN_HEROES_FOLDER))
@@ -71,7 +70,7 @@ describe('Skyward Retreat is gone: Eagle Riders no longer climb out of a trap', 
   test('each of the three no-escape rolls draws its die first, for every trapped unit', () => {
     const rolls = THE_BATTLE_FILES.flatMap(theNoEscapeRollsOf);
     expect(rolls).toHaveLength(3);
-    // the chance is its row's in both battles (B-06be, B-06bk: KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS)
+    // the chance is its row's in both battles (KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS)
     for (const roll of rolls)
       expect(roll).toMatch(
         /^if\(kcRng\(\)<KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS\.theChanceEachUnitWithNowhereToRetreatIsCutDown\)\{/,

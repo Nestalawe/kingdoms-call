@@ -1,11 +1,10 @@
-// 2026-10-13 (the maintainers, Creatures and Monsters IV): the four new Creatures, Great Bears, Unicorn Herd, Mammoth
-// Host and Great Turtles, in the world and in a turn.
+// The four new Creatures, Great Bears, Unicorn Herd, Mammoth Host and Great Turtles, in the world and in a turn.
 //   - three worlds: every Creature province's beast is in its terrain's pool; every prosperous sea holds Sea Giants,
 //     Eldritch Kraken or Great Turtles with its beast's race, tax 4–6 and its own defenders; no sea holds a land
 //     Creature;
 //   - a turn: a Neutral king at Druid 4 recruits a Great Turtles company in his own prosperous sea, with a company name,
 //     and is not stranded.
-// (Awaken the Wild was removed on 2026-10-12, item 22: tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-a-
+// (No realm can give Awaken the Wild: tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-a-
 // turn-….) The pools as written, the classes and Whale Lore are
 // tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides.test.ts.
 //
@@ -14,12 +13,9 @@
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) on worlds made from KC_SEED; the turn's scene is staged whatever
 // the world. Each world check holds on any world, by the deal's construction. That the turtles are dealt, and that
 // Creature provinces are, is held whatever the dice on staged maps
-// (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts): since B-31's sweep
-// no check here counts what the three worlds' dice dealt.
-//
-// Until plan P1-14z this was tests/new-creatures.test.js, on the GM page (lib/scenario.ts); each check is kept as it
-// was (but its counts of what the dice dealt, above), the three worlds' checks each one test over the three, and its
-// page-errors check went with the page. The values its turn staged and never checked (two companies' costs) went.
+// (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts); no check here
+// counts
+// what the three worlds' dice dealt.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { THE_WILD_CREATURES_BY_TERRAIN } from '../../src/content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';

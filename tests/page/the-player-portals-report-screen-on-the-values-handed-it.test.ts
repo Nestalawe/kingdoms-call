@@ -1,4 +1,4 @@
-// The player portal's report screen on the values handed it (plan P1-16o2): the lines P1-16o2 changed in report.ts that
+// The player portal's report screen on the values handed it: the lines of report.ts that
 // the screen tours don't reach, or reach only in part (npm run proof:tours), each run here on the value that reaches it,
 // so a fault planted in one is red: opening a realm's report (the database's refusals, a row or a report that isn't
 // there, a report that is no object, the heir's saved skills, the turn buttons, the header's turn), the read-only view

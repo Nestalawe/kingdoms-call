@@ -1,4 +1,4 @@
-// A played game, recorded turn by turn and replayed exactly (B-17ak2, BOT-C5). A recording names a balance matrix
+// A played game, recorded turn by turn and replayed exactly (BOT-C5). A recording names a balance matrix
 // game, its seed, the realm a person plays (realm 0 of a scripted game) and the engine's commit it was made on; then,
 // turn by turn from turn 1, what that realm sent (the orders as the player portal sends them), the choices they were
 // built from with each hero's name beside his id, and a line saying why. It ends with the saved game's hash after its

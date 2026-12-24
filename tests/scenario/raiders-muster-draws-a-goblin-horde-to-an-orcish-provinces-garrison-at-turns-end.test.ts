@@ -1,21 +1,17 @@
-// 2026-10-11 (Toby, the unit abilities; R-095): Raiders' Muster. An orcish province that saw an orc realm win there
+// The unit abilities (R-095): Raiders' Muster. An orcish province that saw an orc realm win there
 // gains a Goblin Horde in its garrison at the turn's end, for nothing, and the realm is told (🥁); the battle's flag is
 // cleared once read; a human realm's win in the same province musters nothing. Here realm 0's first hero (not its
 // king; six Elite Orc Berserkers, or six Elite Men-at-Arms for a human realm) marches in Spring on an orcish plain held
 // by a guard made by the test (one Green Goblin Horde), from his realm's province beside it; the win is not luck.
 // The horde musters at Average; the end-of-turn garrison drill (a die roll, after the muster) may then raise it one
 // level, and says so: either way exactly one named horde stands there, and a level above Average is allowed only with
-// the drill's own line for it. Prepared Ground and Eyes of the Forest, the old script's other two abilities, are
+// the drill's own line for it. Prepared Ground and Eyes of the Forest are
 // tests/unit/prepared-ground-and-eyes-of-the-forest-in-a-battle-against-a-province.test.ts.
 //
 // Level 2 (scenario): the battle sets the flag and Early Winter's pass at the turn's end reads it, so only a whole turn
 // shows it; played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) on a world made from
 // KC_SEED. The scene is set by the staging on every world: the first free land province beside free land, both
-// cleared of every other character.
-//
-// Until plan P1-14d this was the second half of tests/abilities-turn.test.js, turns on the GM page (lib/scenario.js)
-// that searched the map for a guard the world had and fought on whatever ground it stood; its five checks are kept as
-// they were, and "no page errors" is "throws nothing" (an unexpected console.error fails the test: setup/each.ts).
+// cleared of every other character. An unexpected console.error fails the test (setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

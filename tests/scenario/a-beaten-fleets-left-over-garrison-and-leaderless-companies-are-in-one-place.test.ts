@@ -2,10 +2,10 @@
 // a garrison of the realm's (navalSplitRetreat). Besides the companies the defender led, the province's own garrison and
 // any leaderless host there rally into the battle's pooled copy of his column (the Move order's `_garrisonHere` and
 // `_leaderlessHosts`). The caller kept those in its own lists and put them back after the battle: into the battle
-// province's garrison, or, when the defender's fleet had sailed, into the garrison of the sea he sailed to. So a
-// garrison or leaderless company the fleet sent overland was in two garrisons at once (Theo's review of #554). Now the
-// split hands the companies it sent overland back to its caller, which takes them off those lists, as it already takes
-// off the ships left ashore.
+// province's garrison, or, when the defender's fleet had sailed, into the garrison of the sea he sailed to. Without
+// more, a garrison or leaderless company the fleet sent overland would be in two garrisons at once (a maintainer's
+// review of #554). So the split hands the companies it sent overland back to its caller, which takes them off those
+// lists, as it takes off the ships left ashore.
 // The scene: C, a coastal province of realm 0's beside a sea province of its own (friendly water) and a land province
 // of its own, L (the shore to fall back to); E, beside C, realm 1's (at war); every other province beside C nobody's,
 // so L is the only shore. In C: realm 0's hero leading one Galleon Fleet and two Gilded Lances, C's garrison of one

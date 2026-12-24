@@ -1,8 +1,8 @@
-// Batch E, item 10 (R-496): no lair is called a Barrow, so a player never mistakes a lair for one of an Undead realm's
+// No lair is called a Barrow (R-496), so a player never mistakes a lair for one of an Undead realm's
 // barrows (R-331 to R-334). Every name a lair or a feature can be given (the category pools, land and sea, the great
 // powers' own names, and the terrain's feature pools) is free of "Barrow", in any case; and none equals a name a barrow
 // is given by lot. The guardians and items whose names say "Barrow" keep them (R-496); running games keep their lairs'
-// names (R-497), so the old save fixtures are not read here.
+// names (R-497), so the save fixtures are not read here.
 //
 // Level 0 (static): the pools are plain data, imported with the whole engine loaded (tests/lib/the-whole-engine.ts);
 // nothing runs. The claim is about names in tables, so no lower level holds it.

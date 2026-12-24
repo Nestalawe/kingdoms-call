@@ -1,4 +1,4 @@
-// After the phases in a whole turn (plan P1-08k3, the first stage of resolveTurn's own body lifted out): once the five
+// After the phases in a whole turn (the first stage of resolveTurn's own body): once the five
 // seasons are played, a stand-off struck in the last one is flagged; skeletal companies with no necromancer to lead
 // them crumble, their realm told; a necromancer who never moved senses the graves where he stands; a wandering hero may
 // learn a skill; a consecrated province that changed hands loses its blessing; couriers deliver their parcels; Elven
@@ -6,14 +6,14 @@
 // lair guardians recover; Mass Healing mends a White master's friends; maximum HP is resynced, with an old save's note;
 // a coward spared on the field goes home, his host left behind; and every location name is brought up to date. Each
 // case of lib/after-the-phases-cases.ts staged on the middle of a bot world, from plain realms (`stageCase`), and
-// played through resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held, every
+// played through resolveTurn on the engine's modules, every realm human-held, every
 // hero Resting unless the case says otherwise, with the case's dice fixed for the whole turn. Level 2 (scenario): the
 // stage is what the turn does after its phases, so only a whole turn plays it as the game does.
 // unit/after-the-phases-called-directly.test.ts calls the stage directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// What the turn settles once its five seasons are played (P1-08k3, the first stage taken out of `resolveTurn`'s own
-// body), played through a whole turn (`playTurn`, from plain realms: `stageCase`): each case of
+// What the turn settles once its five seasons are played (the first stage of `resolveTurn`'s own body), played through
+// a whole turn (`playTurn`, from plain realms: `stageCase`): each case of
 // `lib/after-the-phases-cases.ts`, in game terms, with its dice fixed for the whole turn. The dead need a master:
 // skeletal companies under a hero with no Necromancy (an item's Necromancy is enough), or set down in a garrison,
 // crumble while the living stay, one line a realm, its parts joined ("It crumbles" for one company, "They crumble" for
@@ -29,7 +29,7 @@
 // killer. An intrusion told once, after the phases. A lair guardian recovers. Mass Healing: a White master mends
 // himself and every wounded friend beside him by half their maximum (rounded up), to the maximum, once; not an enemy, a
 // wanderer, a realm at peace, a friend elsewhere, the fallen, nor from White 5, a wandering or a fallen master. The Vow
-// of Mercy (B-09b): its hero heals himself and his realm's and allies' heroes beside him by up to half (R-266), and
+// of Mercy: its hero heals himself and his realm's and allies' heroes beside him by up to half (R-266), and
 // lifts his province's Terror and plague; not another vow, nor a hero of a realm that is not Good (R-260). An old
 // save's earned-HP note, once, publicly. A coward spared this turn goes home (his realm's seat, or its richest
 // province; an ally's to his own), his host left to a comrade, the garrison, or leaderless; not one already home,

@@ -1,7 +1,7 @@
-// The coverage run's ceiling: one time limit for every test and hook in CI's coverage run (plan P1-10z). Its own .mts
+// The coverage run's ceiling: one time limit for every test and hook in CI's coverage run. Its own .mts
 // file, with no import, so vitest.config.mts can load it as an ES module without Node's warning (as
 // tests/setup/fixed.mts is); tests/lib/time-limits.ts gives it to the sized limits.
-/** The coverage run's ceiling (plan P1-10z). CI's coverage halves (.github/workflows/ci.yml, unit-scenario-coverage-
+/** The coverage run's ceiling. CI's coverage halves (.github/workflows/ci.yml, unit-scenario-coverage-
  *  half) run the unit and scenario tests again with Vitest's coverage on, which slows the code it watches 1.6 to 3.4
  *  times on a laptop and more on a runner, so a limit sized for a run without it fails there by the runner's speed:
  *  luck. That run measures coverage and judges no test's time (the halves without coverage do, at these limits), so

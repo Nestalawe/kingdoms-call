@@ -1,9 +1,8 @@
-// The bots' two tables by temper are keyed by content's four tempers (B-06, T7, the rules pulled out: the stack's
-// review, on B-06ak): the bots name a temper only as a key of these two tables, the duel worth of a hero by his temper
-// (THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER, src/engine/bots/spellcraft.ts) and what a king's temper adds to the war bar
-// (BOT_WAR.temper, src/engine/bots/war.ts), and a key is a name no count sees (temperChecksInEngine counts strings).
-// So each table's keys are content's tempers (KC_TEMPERS), in its order: a temper dropped, misspelt or added, in a
-// table or in content, turns this red.
+// The bots' two tables by temper are keyed by content's four tempers: the bots name a temper only as a key of these two
+// tables, the duel worth of a hero by his temper (THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER,
+// src/engine/bots/spellcraft.ts) and what a king's temper adds to the war bar (BOT_WAR.temper, src/engine/bots/war.ts),
+// and a key is a name no count sees (temperChecksInEngine counts strings). So each table's keys are content's tempers
+// (KC_TEMPERS), in its order: a temper dropped, misspelt or added, in a table or in content, turns this red.
 // Level 0 (static): the two files' syntax trees and content's list of tempers as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';

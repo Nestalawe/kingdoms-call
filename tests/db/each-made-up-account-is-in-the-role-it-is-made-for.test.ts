@@ -1,5 +1,5 @@
-// The access layer's role helper (tests/lib/made-up-accounts-in-each-role-on-the-local-supabase.ts; plan P1-17,
-// Decision 6), checked against the database's own role checks, so every access test that signs in as a role is that
+// The access layer's role helper (tests/lib/made-up-accounts-in-each-role-on-the-local-supabase.ts), checked
+// against the database's own role checks, so every access test that signs in as a role is that
 // role: is_site_admin() (the Overlord alone), is_game_master() (the two GMs), is_game_gm(the game) (its GM alone),
 // is_game_member(the game) (the player and the rival: its GM holds no realm), is_game_gm(the other game) (another GM
 // alone); signed out, none can be asked (no grant). And the world leaves nothing behind once removed: no account,

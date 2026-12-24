@@ -1,9 +1,9 @@
-// The orders the player portal sends (plan P1-15e2; P1-15e's Decision 2): a typed copy of what `doSubmitOrders`
+// The orders the player portal sends: a typed copy of what `doSubmitOrders`
 // (src/ui/player/briefing-and-submit.ts) writes to the realm's row, built from the saved state the turn will load and
 // what the realm chose in the form. The balance matrix's scripted realm (scripted.ts) makes the choices; this builds
 // the payload from them as the form does, so the matrix's games save what a human realm's orders save. The choices'
 // and the state's types are in
-// src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts (B-17n),
+// src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts,
 // where the engine and the bots can use them; the copy of the form stays here.
 //
 // The form is built from the realm's turn report, which the views write from the same world (src/views/turn-report.ts):

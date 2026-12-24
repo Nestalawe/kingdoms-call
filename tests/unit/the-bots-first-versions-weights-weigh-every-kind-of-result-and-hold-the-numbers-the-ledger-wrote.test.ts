@@ -461,7 +461,7 @@ test("missionsSignatureOrders's weights are the numbers bots/missions.ts wrote i
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSignatureOrders).toEqual({
     theWorthOfEachPointOfHireBiasToABrokersHire: 3,
     theUnitsAHostMustHoldToMakeABloodOffering: 6,
-    theProvincesWithinWhichARivalHostPutsOffAnEmbargo: 2, // B-50l
+    theProvincesWithinWhichARivalHostPutsOffAnEmbargo: 2,
   });
 });
 
@@ -564,7 +564,7 @@ test("missionsDuels's weights are the numbers bots/missions.ts wrote inline befo
     theRatingAHeroMustHaveOverAFoeToCountAsStrongerWithNoForecast: 1.3,
     theChanceToWinCountedWithNoForecastForOneRatedStronger: 0.7,
     theChanceToWinCountedWithNoForecastForAnyOther: 0.4,
-    theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j
+    theMeleeFromWhichAKingsPlanHoldsNoFlee: 3,
   });
 });
 
@@ -622,7 +622,7 @@ test("strategyGeneralship's weights are the numbers bots/strategy.ts wrote inlin
 test("strategyRoles' weights are the numbers bots/strategy.ts wrote inline before B-17x, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRoles).toEqual({
     theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: 3,
-    theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6, // B-50i
+    theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6,
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,

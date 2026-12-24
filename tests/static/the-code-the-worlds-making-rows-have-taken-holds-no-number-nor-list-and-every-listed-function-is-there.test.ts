@@ -1,8 +1,8 @@
 // The code the world's making's rows have taken holds no number and no list, and every function the world's making's
-// counts list is there (B-06, T7, the rules pulled out: its world generation family, B-06s to B-06ab). Each function or
+// counts list is there. Each function or
 // table the family's rows have taken holds no number other than 0 and 1 and no string in an array literal (the name
 // pools, the beasts, the fleets, the chances and the bands are read from content's rows instead). Each row adds what
-// it takes to TAKEN (the first, B-06t). With them, the ratchet's two counts of the world's
+// it takes to TAKEN. With them, the ratchet's two counts of the world's
 // making (tools/the-ratchet/ratchet.ts's worldMakingNumbersInEngine and worldMakingListsInEngine, by their helper
 // worldMakingCountsByFunction), which only fall. A count of listed functions can be lowered by moving a number or a
 // list out of the list, so every function the list names must still be declared: one a row moves keeps its entry at its

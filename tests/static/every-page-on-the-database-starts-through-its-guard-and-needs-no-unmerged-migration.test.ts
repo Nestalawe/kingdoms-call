@@ -1,5 +1,4 @@
-// Every page on the database starts through its guard and needs no unmerged migration (P0-34). Moved from the old
-// script tests/db-min.test.js (P1-14z), check for check.
+// Every page on the database starts through its guard and needs no unmerged migration.
 // Level 0 (static): it reads each page's modules in src/ (tools/the-sites-pages/pages.ts) and supabase/migrations/; nothing runs. The
 // guard's own answers are its unit and page tests (the-version-guard-asks-the-db-…, each-page-that-reads-the-database-…);
 // this one reads what each page declares.

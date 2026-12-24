@@ -1,25 +1,22 @@
-// 2026-10-08 (item 7): a chase (an Encounter order) obeys ONE BATTLE PER PHASE, and a chase battle the hunter wins
+// A chase (an Encounter order) obeys ONE BATTLE PER PHASE, and a chase battle the hunter wins
 // takes the province like any other battle (R-083).
-// (1) The story from play, as it can still happen with an Encounter: the hunter's quarry turns and attacks him first (a
-//     quarry acts before its hunter), so the hunter fights as the DEFENDER, and then, the same season, rode on after
-//     the quarry into a second battle. Staged with a high-Spy hunter: whenever the chase is allowed to run that season
+// (1) A story from play, which can happen with an Encounter: the hunter's quarry turns and attacks him first (a
+//     quarry acts before its hunter), so the hunter fights as the DEFENDER; he must not then, the same season, ride on
+//     after the quarry into a second battle. Staged with a high-Spy hunter: whenever the chase is allowed to run that
+//     season
 //     he leaves the ground he has just held.
-// (2) The chase battle itself: the report said the hunter "seized" the province, but its owner never changed.
-// Both cases are staged so their outcome is overwhelming, not a matter of luck. (The Warg Riders no longer chase at
-// all: see scenario/warg-riders-run-the-beaten-down-on-the-field-and-never-take-up-a-chase.test.ts.)
+// (2) The chase battle itself: when the report says the hunter "seized" the province, its owner changes.
+// Both cases are staged so their outcome is overwhelming, not a matter of luck. (The Warg Riders never chase: see
+// scenario/warg-riders-run-the-beaten-down-on-the-field-and-never-take-up-a-chase.test.ts.)
 // Level 2 (scenario): what is checked is a whole turn's order of events (one battle a phase, the chase held over to the
 // next season, the province's owner after it), played in the engine's bare vm (lib/scenario-in-the-vm.ts). The other
 // ways a chase is held over, or met, are staged on the functions directly in unit/pursuits-and-the-catch-roll.test.ts.
-// It was tests/pursuit-one-battle.test.js, whose code-anchor hook replaced `    const chance=pursuitCatchChance(c,quarry);`
-// to make the catch certain; since plan P1-08i3 pursuitCatchChance is a top-level function, wrapped on the page, and
-// since plan P1-09a (a page's functions can't be stood in once its files are modules) wrapped in the vm, where the
-// turn is played. The checks are the same.
+// To make the catch certain, pursuitCatchChance is wrapped in the vm, where the turn is played.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // A chase (Encounter) obeys one battle per phase: a hunter attacked by his quarry first holds the chase over and stays
 // where he is. A chase battle the hunter wins takes the province (or says why it is still contested). TypeScript, in
-// `scenario/` (P1-08i3: it was a test script whose code-anchor hook staged a certain catch; the top-level
-// `pursuitCatchChance` was wrapped on the page instead, and since P1-09a in the bare `vm`, where the turn is played).
+// `scenario/` (`pursuitCatchChance` wrapped in the bare `vm`, where the turn is played, to make the catch certain).
 // The other ways a chase is held over or met: `unit/pursuits-and-the-catch-roll.test.ts`
 import { expect, test } from 'vitest';
 import { order, plan, scenarioInTheVm } from '../lib/scenario-in-the-vm.ts';
@@ -54,7 +51,7 @@ interface World {
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const sc = scenarioInTheVm({ seed: SEED });
 const W = sc.W;
-// The catch is made certain for case (2), as the old hook did: a missed catch would leave the two armies in a
+// The catch is made certain for case (2): a missed catch would leave the two armies in a
 // stand-off, fought as an ordinary resumed battle instead.
 const realCatch = W['pursuitCatchChance'] as (...a: unknown[]) => number;
 W['pursuitCatchChance'] = (...a: unknown[]) =>

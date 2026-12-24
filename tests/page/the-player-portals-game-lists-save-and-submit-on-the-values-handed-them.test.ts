@@ -1,5 +1,5 @@
-// The player portal's game lists, its join form's descriptions, and Save and Submit on the values handed them (plan
-// P1-16m): the lines P1-16m changed in game-lists.ts and briefing-and-submit.ts that the screen tours don't reach, or
+// The player portal's game lists, its join form's descriptions, and Save and Submit on the values handed them: the
+// lines of game-lists.ts and briefing-and-submit.ts that the screen tours don't reach, or
 // reach only in part (npm run proof:tours), each run here on the value that reaches it, so a fault planted in one is red:
 // the My Games cards (their tally, deadline, archive and unread marks), the Open Games cards (their capacity, world and
 // GM), the live poll, the Game Master offer, the three descriptions, and the orders saved and sent: the draft, Revise and
@@ -787,7 +787,7 @@ describe('Save and Submit', () => {
     expect(orders['hired_5']?.map((o) => o['action'])).toEqual(['Rest', 'Defend', 'Defend', 'Defend', 'Defend']);
     expect(orders['resurrect_6']?.[0]).toEqual({ action: 'Defend', target: '', extra: '', desc: '' });
     expect(orders['charm_7']?.[0]?.['action']).toBe('Explore');
-    // an old page's doctrine select (ep-evilmode-…) is not read: the conquest doctrine went in B-09f
+    // an old page's doctrine select (ep-evilmode-…) is not read: the encounter plan carries no conquest doctrine
     expect(sent['encounterPlans']).toEqual({
       hired_5: { tactics: ['ME', 'CS:ice'], notes: '', duelStance: 'refuse' },
       hired_8: { tactics: ['DF'], notes: '', duelStance: 'refuse' },

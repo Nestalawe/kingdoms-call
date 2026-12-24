@@ -1,4 +1,4 @@
-// The reload banner (plan P1-06, Decision 11; src/ui/shared/the-reload-banner.ts): when the game has been updated
+// The reload banner (src/ui/shared/the-reload-banner.ts): when the game has been updated
 // while a page is open, a bar at the top says "A new version of Kingdoms Call is ready", with a Reload button. On each
 // of the four pages that read the database (the GM portal, the player portal, the Hall of Fame, the Overlord page):
 // - the page reads version.json as it loads, then every 5 minutes, never from the browser's cache;

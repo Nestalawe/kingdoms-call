@@ -1,9 +1,9 @@
-// 2026-10-09 (Toby item 5): the statistics row the GM page writes for each realm at the end of a turn (turn_events,
-// which the Hall of Fame's records read) carries the spells its heroes worked in a battle, and the Imperial Titles the
-// realm holds, every turn. Only the Cast order logged a cast, so pre-battle and duel magic never counted; the Hall of
-// Fame kept only the holders at the end of the game. The battle's record in the turn's statistics, and a hero fallen
-// this turn in his realm's snapshot, are tests/unit/a-battle-spell-and-a-hero-fallen-this-turn-reach-the-turns-
-// statistics.test.ts.
+// 2026-10-09 (a maintainer's item 5): the statistics row the GM page writes for each realm at the end of a turn
+// (turn_events, which the Hall of Fame's records read) carries the spells its heroes worked in a battle, and the
+// Imperial Titles the realm holds, every turn: pre-battle and duel magic count as well as the Cast order's, and the
+// Hall of Fame keeps each turn's holders, not only the end of the game's. The battle's record in the turn's statistics,
+// and a hero fallen this turn in his realm's snapshot, are
+// tests/unit/a-battle-spell-and-a-hero-fallen-this-turn-reach-the-turns-statistics.test.ts.
 //
 // Level 4 (page): the rows are written by the GM page's own code (ui/gm/hall-of-fame.ts's writeTurnTelemetry, called by
 // the turn's shell once the page has found the statistics tables), so only the booted page writes them: lib/scenario.ts
@@ -91,7 +91,7 @@ beforeAll(async () => {
       king.location = P.id;
       king.locationName = P.name;
       const id = Math.max(...S.characters.map((c) => c.id)) + 1;
-      // a hero as a save holds one (the GM page's stop refuses a save with a field missing, P1-15f8): the king's shape,
+      // a hero as a save holds one (the GM page's stop refuses a save with a field missing): the king's shape,
       // the guard's own values over it
       S.characters.push({
         ...(JSON.parse(JSON.stringify(king)) as Character),

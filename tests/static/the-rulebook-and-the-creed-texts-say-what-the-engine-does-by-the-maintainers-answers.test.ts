@@ -1,4 +1,4 @@
-// B-20: the rulebook and the creed texts say what the engine does, by the maintainers' answers of 22 November (#711)
+// The rulebook and the creed texts say what the engine does, by the maintainers' answers of 22 November (#711)
 // and 24 November (#756).
 // Each case is one answer: a figure the words give is read from the engine or the content, so a book or a creed text
 // that differs from the game is red.
@@ -367,8 +367,8 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   );
 });
 
-// B-09f item 9: an Evil column's one unit drawn by lot (Casting down the altars) took the place of its 50% each; B-09h
-// item 9 (R-349): an Undead column's one unit drawn by lot (Desecrate) took the place of its every unit
+// an Evil column's one unit drawn by lot rises (Casting down the altars), not 50% of each; an Undead column's one unit
+// drawn by lot rises (Desecrate, R-349), not every unit
 test("holy ground's fall: an Evil or an Undead conqueror's one unit drawn by lot rises, any other creed's none", () => {
   expect(source('src/engine/heroes/fame-and-consecration.ts')).not.toContain('CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT');
   expect(source('src/engine/realms/relations-and-captures.ts')).toContain('doesARealmOfThisAlignmentDesecrate(');
@@ -540,7 +540,7 @@ test('a war declared on an ally drops the pair to Neutral first, for every creed
   const diplomacy = source(
     'src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts',
   );
-  // the break asks no creed (R-305: Evil's and Undead's war went in B-09f)
+  // the break asks no creed (R-305)
   expect(diplomacy).toContain('next = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;');
   expect(diplomacy).not.toContain('BreakAnAllianceIntoWar');
   expect(FULL).toContain(
@@ -585,7 +585,7 @@ test("the Broker's words follow the turn (R-190): a hero where the realm holds o
   );
 });
 
-// B-09h (R-340, R-344, R-348, R-349): Divine grace's two exceptions and the land that is never consecrated, in the join
+// R-340, R-344, R-348, R-349: Divine grace's two exceptions and the land that is never consecrated, in the join
 // screen's box as the report's Divine text gives them
 test("the join screen's Divine box gives grace's two exceptions and the land never consecrated, as the report's text does", () => {
   const report = theCreedText(THE_REPORT, 'Divine');

@@ -1,7 +1,7 @@
 // One real turn on a small staged world, played in the engine's bare vm (tests/lib/engine.ts) instead of on the GM
-// portal (plan P1-09a): the same staging as tests/lib/scenario.ts, for the scenario tests (level 2) that used to reach
-// inside the page with a code-anchor hook. Here they stand a top-level function in through the vm instead (`W.name =
-// …`, as tests/unit/xp-naval-passenger.test.ts does), which a page can't do once its files are modules (P1-09d).
+// portal: the same staging as tests/lib/scenario.ts, for the scenario tests (level 2) that reach inside the turn.
+// They stand a top-level function in through the vm (`W.name = …`, as tests/unit/xp-naval-passenger.test.ts does),
+// which a page can't do, its files being modules.
 //
 //   const sc = scenarioInTheVm({ seed: 1 });
 //   const r = sc.turn({ realms: 2, prepare(S, W) { … }, orders: { [charId]: [o0, o1, o2, o3, o4] } });
@@ -78,7 +78,7 @@ interface Resolved {
 interface Built {
   reports: { gp: { player_index: number }; report: Record<string, unknown> }[];
   tel: { gs: unknown; collected: Record<string, unknown> };
-  /** The GM's log in words (P1-12c3). */
+  /** The GM's log in words. */
   gmLog: Line[];
 }
 
@@ -206,7 +206,7 @@ export function scenarioInTheVm(opts: { seed?: number; src?: string } = {}) {
     const seed = Math.floor((run('kcRng()') as number) * 2 ** 32) || 1;
     const inTheVm = run('(j)=>JSON.parse(j)') as (j: string) => unknown;
     const rowsInVm = inTheVm(JSON.stringify(rows));
-    // the league's seats (B-17ad2), the vm's own objects, as the page's are the page's; none: the newest weights
+    // the league's seats, the vm's own objects, as the page's are the page's; none: the newest weights
     const seatsInVm = seats === undefined ? undefined : inTheVm(JSON.stringify(seats));
     const resolved = quietly(() => call('resolveTurn', json, rowsInVm, turn, seed, seatsInVm) as Resolved);
     const { built, forTheReports } = quietly(() => {
@@ -214,7 +214,7 @@ export function scenarioInTheVm(opts: { seed?: number; src?: string } = {}) {
       const handedOver = resolved.whatTheReportsRead();
       return { built: call('buildReports', handedOver) as Built, forTheReports: handedOver };
     });
-    // The GM's log in words, as the views wrote it and the shell saves it (P1-12c3).
+    // The GM's log in words, as the views wrote it and the shell saves it.
     const log = plain(built.gmLog);
     const reports: Record<number, Record<string, unknown>> = {};
     for (const { gp, report } of built.reports) reports[gp.player_index] = plain(report);
@@ -234,10 +234,9 @@ export function scenarioInTheVm(opts: { seed?: number; src?: string } = {}) {
   }
 
   /** From now on every realm gets a report each turn, bots' too: the engine builds reports only for the realms people
-   *  play (slot rows with a user_id), so an all-bot game writes none. buildReports (src/engine/turn/realm-reports-and-
-   *  spy-stealth.js) is stood in, in the vm, to see every row as played, on copies of the rows; the shell writes each
-   *  report by the row's id and player_index, which the copies keep. (It was tests/lib/boot.ts's reportEveryRealm, on
-   *  the booted GM portal, until plan P1-09a.) */
+   *  play (slot rows with a user_id), so an all-bot game writes none. buildReports (src/views/every-realms-report-and-
+   *  the-lines-each-realm-reads.ts) is stood in, in the vm, to see every row as played, on copies of the rows; the
+   *  shell writes each report by the row's id and player_index, which the copies keep. */
   function reportEveryRealm() {
     run(
       "{ const buildFor=buildReports; buildReports=function(whatTheReportsRead, ...rest){ return buildFor({...whatTheReportsRead, freshPlayers:whatTheReportsRead.freshPlayers.map(p=>({...p, user_id:p.user_id||'every-realm'}))}, ...rest); }; }",
@@ -246,9 +245,9 @@ export function scenarioInTheVm(opts: { seed?: number; src?: string } = {}) {
 
   /** From now on play returns r.perception: each event of the turn as its line in the engine's log keeps it until the
    *  reports are built (its whole audience, the phase and the hero its line was filed under, whether the event named
-   *  that hero, the realm he served as it was written, and the kind of fact it records with the realm the fact names:
-   *  B-18a, B-18b), each with its line's words as the views wrote them (a battle's tally place left empty is no line,
-   *  P1-12c3), and the turn's sight (lib/report-leaks.ts's perceptionOfTheTurn). Nothing in the engine is stood in. */
+   *  that hero, the realm he served as it was written, and the kind of fact it records with the realm the fact names),
+   *  each with its line's words as the views wrote them (a battle's tally place left empty is no line), and the turn's
+   *  sight (lib/report-leaks.ts's perceptionOfTheTurn). Nothing in the engine is stood in. */
   let recording = false;
   function recordTheEvents() {
     recording = true;

@@ -1,4 +1,4 @@
-// The tuning tool (B-17ah; BOT-W4, A9): a search of the weights a run names, from a fixed seed, judged by the league
+// The tuning tool (BOT-W4, A9): a search of the weights a run names, from a fixed seed, judged by the league
 // against today's weights, the aims in order. Local only (a maintainer's answer of 2 December): no CI job runs it.
 // `npm run tune` (tune-run.ts) plays its leagues in the engine's vm; this file holds the search over any way of playing
 // a league, so the tests reach it on the engine's modules.
@@ -12,7 +12,7 @@
 // - Each candidate's version (today's weights, the named ones moved) plays the quick league against today's; the best
 //   few by the aims (the finalists) play the full league; the best finalist is the proposal.
 // - The aims in order (A9: the bar first, strength last), each from the league's report against today's weights:
-//   1. the competence bar (B-17ag; in the quick league, what the full league would fail), a listed figure that now
+//   1. the competence bar (in the quick league, what the full league would fail), a listed figure that now
 //      meets its bar (it leaves the list) not counted against it;
 //   2. the league's answer: a candidate with any headline figure "worse" ranks below every one with none;
 //   3. the win share of the alignment the search aims at (`alignment`), else the seven alignments' average;

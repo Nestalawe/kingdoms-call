@@ -1,4 +1,4 @@
-// The resolvers the guardian perks' registry has taken name no perk (plan P1-19's guardian perks, Decision 5): each
+// The resolvers the guardian perks' registry has taken name no perk: each
 // function the registry's rows have taken holds no string naming a kind of perk (a perk's ward, `'meleeDR'`, or its
 // rider's key, `'aura'`, as MONSTERS_P writes them), whatever the code does with it (compared, passed to a helper, held
 // in a list or an object, or in a function nested inside). Its effects read a perk's ward or rider as their row writes
@@ -8,11 +8,10 @@
 // field of the wards a fighter wears, or a ward only a perk sets; a rider read in personal combat), so that count only
 // falls: the helper counts each such check planted, and none in src/engine/rules/ or a page's code.
 //
-// Red on its row's base by design (monsterTraits held 3 checks and pcMonsterCombatant 2 on P1-19ai's base; pcArmourMerge
-// 9, pcRoundStart 5, pcCastCombatSpell 2, pcStunWard 1 and pcStunTurned 1 on P1-19aj's; resolvePersonalCombat 8,
-// pcMeleeStrike 4, pcHitChance, pcArrowHitChance and pcMeleeDamage 2 each and pcUseCombatItem 1 on P1-19ak's), as the
-// unit-name, item-effect, spell and discovery tests were: the one exception to refactor-only's rule that new tests pass
-// before and after (Theo, 2026-10-25; the guardian perks' Decision 5).
+// Red on each row's base by design (monsterTraits held 3 checks and pcMonsterCombatant 2; pcArmourMerge 9, pcRoundStart
+// 5, pcCastCombatSpell 2, pcStunWard 1 and pcStunTurned 1; resolvePersonalCombat 8, pcMeleeStrike 4, pcHitChance,
+// pcArrowHitChance and pcMeleeDamage 2 each and pcUseCombatItem 1), as the unit-name, item-effect, spell and discovery
+// tests are: the one exception to refactor-only's rule that new tests pass before and after.
 // Level 0 (static): the files' syntax trees and the content's perks as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';

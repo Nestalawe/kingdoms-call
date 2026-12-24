@@ -1,4 +1,4 @@
-// kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass (B-18a). In the views, which lines of the turn
+// kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass. In the views, which lines of the turn
 // a realm reads is decided in one place: the gate
 // (src/views/the-gate-that-says-which-lines-of-the-turn-each-realm-reads-and-how-each-reaches-it.ts), which hands each
 // line it lets through with how it reaches the realm. The words pass (src/views/prose/the-words-of-each-line.ts) reads

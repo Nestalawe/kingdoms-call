@@ -2,10 +2,10 @@
 // scripted game realm 0 is a player's, on the matrix's scripted orders; every other realm is a bot. GAME is scripted-05
 // (four realms): tests/unit/engine-purity.test.ts plays it whole in the engine's bare vm (tests/lib/engine.ts: newWorld);
 // tests/page/turn-shell.test.ts plays one turn of it on the page and on the engine's modules, from the same seed, and
-// compares the two (P1-18e); its world on the modules is newWorldOnFreshEngineModules, the vm's newWorld byte for byte.
+// compares the two; its world on the modules is newWorldOnFreshEngineModules, the vm's newWorld byte for byte.
 // tests/lib/the-worlds-and-the-checks-of-the-portals-forecasts-and-copies-against-the-turn.ts plays it with the engine's
-// modules imported directly, from SETUPS (P1-11a2). Every game of a set, with a report for every realm:
-// tools/balance/every-realm.ts (P1-12a1).
+// modules imported directly, from SETUPS. Every game of a set, with a report for every realm:
+// tools/balance/every-realm.ts.
 import vm from 'node:vm';
 import {
   MAP_SIZES,
@@ -99,7 +99,7 @@ export async function newWorldOnFreshEngineModules(seed: number): Promise<string
 }
 
 /** The slot rows of `spec` for a turn, as the shell loads them, as JSON: in a scripted game realm 0 with the scripted
- *  orders it sent (or `sent`, the orders another hand gave it: Claude's turn tool, B-17ak1), the others bots. JSON,
+ *  orders it sent (or `sent`, the orders another hand gave it: Claude's turn tool), the others bots. JSON,
  *  so that a page and a vm each make their own objects from it. */
 export function slotRowsJsonOf(spec: GameSpec, state: string, turn: number, sent?: unknown): string {
   const setups = setupsOf(spec);

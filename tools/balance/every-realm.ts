@@ -1,9 +1,9 @@
-// Every realm's report (plan P1-12a1; P1-12's Decision 1): the second half of npm run balance. The matrix hashes only
+// Every realm's report: the second half of npm run balance. The matrix hashes only
 // the scripted realm's report, in 12 of its 60 games: a bot realm gets none. Here each game of the set is played again,
 // in the engine's bare vm (tests/lib/engine.ts) instead of on the page, with a report for every realm every turn, bots'
 // too, and each realm's report is hashed, play and words apart (hash.ts), against its own committed baseline,
 // tests/balance/baseline/reports.json (both sets). The leak checks (tests/lib/report-leaks.ts) run on every realm's
-// report after every turn, the audience check among them (P1-12b3: every line a realm reads comes from an event whose
+// report after every turn, the audience check among them (every line a realm reads comes from an event whose
 // audience admits it; the turn's events as their lines keep them in memory, scenarioInTheVm's recordTheEvents): a breach
 // fails the run, as on the page, but the game plays on, so a fault shows in every game it reaches.
 //

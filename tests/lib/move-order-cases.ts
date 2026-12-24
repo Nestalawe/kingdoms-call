@@ -1,4 +1,4 @@
-// The Move order's cases (plan P1-08j1), staged on the middle of a bot world (either board:
+// The Move order's cases, staged on the middle of a bot world (either board:
 // lib/the-board-a-case-is-staged-on-either-way.ts), each with what must be true after it in game terms.
 // scenario/move-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
 // unit/move-order-called-directly.test.ts calls the order's own function on each, one phase at a time.
@@ -596,8 +596,7 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
     },
   },
   {
-    // the old script's last check took "need 3 hulls" for the berths (a known defect fixed by P1-14l, "Eleven checks …
-    // can't fail"): here the line must count the turtle's two berths
+    // the line must count the turtle's two berths, not ask for 3 hulls
     name: "a Great Turtle can't carry three heavy companies: the move is blocked, and the line counts the turtle's two berths",
     stage(b) {
       const to = ring1(b, 1);

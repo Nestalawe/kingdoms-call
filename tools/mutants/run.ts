@@ -1,4 +1,4 @@
-// npm run mutants -- <folder> [--only <patch>,…] [--resume] [--may-change <folder>,…]: the mutant scorer (plan P1-21a). A script, so the score
+// npm run mutants -- <folder> [--only <patch>,…] [--resume] [--may-change <folder>,…]: the mutant scorer. A script, so the score
 // is the same whoever runs it: no agent judges. Each mutant is a small fault written as a patch, and the question is
 // "would the checks notice it?".
 //
@@ -25,7 +25,7 @@
 //   access layer's tests (npm run test:db) and the balance matrix (npm run balance). The first four run on every patch;
 //   the access layer's only on a patch that changes src/db/ or supabase/, when the local database was up at the start
 //   (its API's port answered; the control ran them green), and "skipped" otherwise; the balance only when every stage
-//   before it is green, and is "skipped" otherwise (it can't change the verdict then: P1-21l). **Caught**: any stage
+//   before it is green, and is "skipped" otherwise (it can't change the verdict then). **Caught**: any stage
 //   red, or stopped at its time limit ("timed out"). **Survived**: every stage green or skipped. A lint red whose only
 //   ESLint findings are rules its files already suppress (eslint-suppressions.json: a count gone one over) or
 //   suppressions left unused, with the import rules green, still reads caught, its reason saying it may be the

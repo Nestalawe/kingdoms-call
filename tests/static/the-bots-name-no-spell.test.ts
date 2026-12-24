@@ -1,16 +1,14 @@
-// The bots name no spell (plan P1-19's spells family, row P1-19an): no file of src/engine/bots/ holds a string that is a
-// spell's name (a key of SPELL_DEFS_P) or its `fn` (`'white_resurrect'`), whatever the code does with it (compared,
-// handed to a call, held in a list, the value of an order's `target`, or a case). A bot finds a spell by its slug, in
-// content (src/content/spell-effects-their-names-numbers-and-words.ts), through one lookup
-// (src/engine/bots/the-name-of-a-spell-by-its-slug.ts) that throws on a slug content doesn't hold: a renamed spell stops
-// the bots at their first turn instead of leaving a string that matches nothing. The bots' files are untyped (the
-// road's Level 4), so the compiler can't check a slug; this test holds the names out, and the first bot turn of a
-// game, the slugs.
-//
+// The bots name no spell: no file of src/engine/bots/ holds a string that is a spell's name (a key of SPELL_DEFS_P) or
+// its `fn` (`'white_resurrect'`), whatever the code does with it (compared, handed to a call, held in a list, the value
+// of an order's `target`, or a case). A bot finds a spell by its slug, in content
+// (src/content/spell-effects-their-names-numbers-and-words.ts), through one lookup
+// (src/engine/bots/the-name-of-a-spell-by-its-slug.ts) that throws on a slug content doesn't hold: a renamed spell
+// stops the bots at their first turn instead of leaving a string that matches nothing. The bots' files are untyped (the
+// road's Level 4), so the compiler can't check a slug; this test holds the names out, and the first bot turn of a game,
+// the slugs.
 // Red on its row's base by design (87 strings in seven files: spellcraft 25, phase-one 22, specialists 17, strategy 11,
 // movement 8, missions 3, economy 1), as the spells registry's static test was: the one exception to refactor-only's
-// rule that new tests pass before and after (Theo, 2026-10-25; the spells family's Decision 5, which row an extends to
-// the bots).
+// rule that new tests pass before and after (a maintainer's decision of 25 October).
 // Level 0 (static): the files' syntax trees and the content's spells as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';

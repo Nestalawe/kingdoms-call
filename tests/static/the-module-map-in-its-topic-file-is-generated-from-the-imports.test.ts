@@ -1,14 +1,15 @@
 // The module map in its topic file (docs/architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md)
-// is generated from the imports (plan P1-13, Decision 11): the block between its two markers is exactly what
+// is generated from the imports: the block between its two markers is exactly what
 // tools/the-maps-of-the-imports/module-map.ts draws from src/ today, so the map can't drift from the code.
 // Level 0 (static): dependency-cruiser reads the sources and nothing runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The module map in its topic file under `docs/architecture/` (P1-13a, plan P1-13 Decision 11) is exactly what
-// `tools/the-maps-of-the-imports/module-map.ts` draws with dependency-cruiser's Mermaid reporter from `src/` today, one box a folder; when it
-// differs, the test prints the command that rewrites it (`npx tsx tools/the-maps-of-the-imports/module-map.ts --write`). Planted on a copy of `src/`: an import from the
-// Overlord page to the data file adds its arrow, so the map would no longer match. Red with one arrow taken out of the
-// docs' block. Level 0: dependency-cruiser reads the sources. TypeScript, in `static/`
+// The module map in its topic file under `docs/architecture/` is exactly what
+// `tools/the-maps-of-the-imports/module-map.ts` draws with dependency-cruiser's Mermaid reporter from `src/` today, one
+// box a folder; when it differs, the test prints the command that rewrites it
+// (`npx tsx tools/the-maps-of-the-imports/module-map.ts --write`). Planted on a copy of `src/`: an import from the
+// Overlord page to the data file adds its arrow, so the map would not match. Red with one arrow taken out of the docs'
+// block. Level 0: dependency-cruiser reads the sources. TypeScript, in `static/`
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -40,7 +41,7 @@ describe('the module map in its topic file', () => {
       expect(map).toContain('src_ui_player_-->src_shared_');
       expect(map).not.toContain('node_modules');
       // Planted on a copy of src/: the Overlord page imports the data file, an import between two folders it had none
-      // between. The map drawn from the copy gains that arrow, so the block in the docs would no longer match.
+      // between. The map drawn from the copy gains that arrow, so the block in the docs would not match.
       const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-module-map-'));
       try {
         fs.cpSync(path.join(ROOT, 'src'), path.join(copy, 'src'), { recursive: true });

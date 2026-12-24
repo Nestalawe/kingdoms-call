@@ -75,7 +75,7 @@ export function buildSite(): void {
   if (!process.env['KC_SITE']) build();
 }
 
-/** Where a commit keeps its build: in its own folder since B-17bb, loose in tools/ before. */
+/** Where a commit keeps its build: in its own folder, or loose in tools/ in an older commit. */
 const THE_BUILDS_PLACES = ['tools/building-the-site/build.ts', 'tools/build.ts'];
 
 const inTree = (ref: string, file: string) => {
@@ -88,11 +88,10 @@ const inTree = (ref: string, file: string) => {
 };
 
 /** Runs `fn` with `ref`'s site, in a temporary folder removed after (git archive of what it is built from):
- *  - its committed site/ (before P1-05);
- *  - or its src/, built by its own build (tools/building-the-site/build.ts; tools/build.ts before B-17bb gave each tool
- *    its folder): in plain Node until P1-09d (src/manifest.ts's stitch); since then by
- *    Vite (the ref has public/), with this checkout's node_modules linked in when the ref's package-lock.json is this
- *    one's, or else installed there by npm ci. */
+ *  - its committed site/, where the ref has one;
+ *  - or its src/, built by its own build (tools/building-the-site/build.ts, or tools/build.ts in an older commit): by
+ *    Vite where the ref has public/, with this checkout's node_modules linked in when the ref's package-lock.json is
+ *    this one's, or else installed there by npm ci; in plain Node where it hasn't (src/manifest.ts's stitch). */
 export async function withSiteAt<T>(ref: string, fn: (site: string) => Promise<T>): Promise<T> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-base-'));
   try {

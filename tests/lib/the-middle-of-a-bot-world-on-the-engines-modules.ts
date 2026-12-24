@@ -150,7 +150,7 @@ export function aBotBoard(seed: number) {
   Reflect.deleteProperty(G, 'diplomacyWarOnly');
   G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'neutral' };
   // the three realms have met, as their relations say: a card each for the other two (a realm reads one it never met as
-  // neutral, B-17bv)
+  // neutral)
   G.players.forEach((p, i) => {
     p['_encountered'] = G.players.flatMap((_, j) => (j === i ? [] : [j]));
   });
@@ -160,7 +160,7 @@ export function aBotBoard(seed: number) {
   const ps = G.world.provinces;
   ps.forEach((p) => {
     p.characters = [];
-    // the graves a new world seeds (B-09h, R-350) lifted: a case's board holds only the graves its case lays
+    // the graves a new world seeds (R-350) lifted: a case's board holds only the graves its case lays
     Reflect.deleteProperty(p, 'battleGraves');
   });
   const nbrs = (p: Province): Province[] =>

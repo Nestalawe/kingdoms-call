@@ -1,22 +1,22 @@
-// Before the first phase in a whole turn (plan P1-08k8, four stages of resolveTurn's own body lifted out): once the
+// Before the first phase in a whole turn (four stages of resolveTurn's own body): once the
 // realms' orders are merged, the relations made ready and last turn's research choices settled (the bots picking for
 // themselves); war without warning, the titles held going into the turn, the Safe Start's and the stale orders' lines,
 // the realms the GM removed, the realms' messages; the move pools, the turn's trackers, what lasts a turn cleared and
 // the save's sweeps; and, once the bots have planned, the default to Defend, the turn's record of orders and the war
 // fronts at the start. Each case of lib/before-the-first-phase-cases.ts staged on the middle of a bot world, from plain
 // realms each holding only its seat with a living king there, and played through resolveTurn on the engine's modules
-// (since P1-14m; the bare vm before) with the slot rows the case sends, the case's dice fixed for the whole turn; the
+// with the slot rows the case sends, the case's dice fixed for the whole turn; the
 // world and the turn's context are read as the first phase begins. Level 2 (scenario): the stages are what the turn
 // does between the merge and the first phase, around the bots' passes, and every phase reads what they set, so only a
 // whole turn plays them as the game does.
 // unit/before-the-first-phase-called-directly.test.ts calls the four stages directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Before the first phase (P1-08k8, four stages of `resolveTurn`'s own body between the merge and the first phase,
+// Before the first phase (four stages of `resolveTurn`'s own body between the merge and the first phase,
 // around the bots' passes), played through a whole turn from slot rows each case writes (from plain realms each holding
 // only its seat with a living king there, every realm a player's unless the case makes it a bot's, each case of
 // `lib/before-the-first-phase-cases.ts`, in game terms, the dice fixed for the whole turn, its lines the GM's log in
-// words: `theTurnsLinesInWords`, since P1-12d6); the world and the turn's context are read as the first phase begins.
+// words: `theTurnsLinesInWords`); the world and the turn's context are read as the first phase begins.
 // The relations: a save with none has them made, any kept. Last turn's research choices: the lead picked pursued (found
 // as of last turn, the data file's, the other forgotten, the realm alone told), with none picked or a pick not among
 // the leads the scholars' die (its highest the last lead, its lowest the first), a lead known passed over (told as no

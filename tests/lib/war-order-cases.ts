@@ -1,4 +1,4 @@
-// The war orders' cases (plan P1-08j8): Encounter Character and Defend, then the war masteries (Blockade, Challenge,
+// The war orders' cases: Encounter Character and Defend, then the war masteries (Blockade, Challenge,
 // Rampage, Rain of Arrows, Sniper's Mark, Feigned Retreat, Grand Stratagem, Lightning Advance, Raid the Coast), staged
 // on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each
 // with what must be true after it in game terms. scenario/war-orders-in-a-whole-turn.test.ts plays each through a whole
@@ -142,7 +142,7 @@ const onCrusade = (b: Board) => {
   Object.assign(realm(b, 0), { alignment: 'Divine', crusades: [{ against: 1, since: b.G.turn }] });
   realm(b, 1)['alignment'] = 'Evil';
 };
-/** The Hounds of God's line, when the hunter of a crusading Divine realm runs his quarry down (B-09e). */
+/** The Hounds of God's line, when the hunter of a crusading Divine realm runs his quarry down. */
 const houndsRunDown = (s: Staged) =>
   `✨ Hounds of God: ${s.hero.name} hunts ${mark(s).name} for the crusade, and there is no escaping him.`;
 /** …and when the quarry had Vanished this turn. */

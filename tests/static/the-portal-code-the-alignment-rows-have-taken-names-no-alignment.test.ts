@@ -1,14 +1,13 @@
-// The portal's code the alignment rows have taken names no alignment (B-06, T7, the rules pulled out: Run 3e, the
-// player portal's alignment rules): each function (or file's top level) of src/ui/, src/views/ or src/shared/ the
-// family's rows have taken holds no string naming an alignment (`'Neutral'`, `'Undead'`), whatever the code does with
-// the name (compared, a `case`, a lookup, a list, a map's value, a literal type, or in a function nested inside). It
-// reads the alignment's row or content's constant instead. Each row adds what it takes to TAKEN. With them, the
-// ratchet's count of the alignments the portal, the views and the shared rules name (tools/the-ratchet/ratchet.ts's
-// alignmentChecksOutsideTheEngine, by its helper alignmentChecksOutsideTheEngineByFunction), so that count only falls:
-// the helper counts each alignment planted there, and none in the engine. It lists no string as another word: the map's
-// name for the relation "neutral" is content's (B-06bu), so `_ownerLineP` is taken. The realm's view, taken by B-06br
-// and B-06bx, is in src/engine/sight/ since B-17bg: the engine's count (alignmentChecksInEngine) reads it. Not seen: an
-// alignment's rule written in prose or in a page's HTML.
+// The portal's code the alignment rows have taken names no alignment: each function (or file's top level) of src/ui/,
+// src/views/ or src/shared/ the family's rows have taken holds no string naming an alignment (`'Neutral'`, `'Undead'`),
+// whatever the code does with the name (compared, a `case`, a lookup, a list, a map's value, a literal type, or in a
+// function nested inside). It reads the alignment's row or content's constant instead. Each row adds what it takes to
+// TAKEN. With them, the ratchet's count of the alignments the portal, the views and the shared rules name
+// (tools/the-ratchet/ratchet.ts's alignmentChecksOutsideTheEngine, by its helper
+// alignmentChecksOutsideTheEngineByFunction), so that count only falls: the helper counts each alignment planted there,
+// and none in the engine. It lists no string as another word: the map's name for the relation "neutral" is content's,
+// so `_ownerLineP` is taken. The realm's view, taken too, is in src/engine/sight/: the engine's count
+// (alignmentChecksInEngine) reads it. Not seen: an alignment's rule written in prose or in a page's HTML.
 //
 // Level 0 (static): the files' syntax trees and content's list of alignments as written; nothing runs.
 import fs from 'node:fs';
@@ -54,7 +53,7 @@ const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'u
 const isAnAlignment = (word: string): boolean => ALIGNMENT_VOCABULARY.has(word);
 
 /** The files of TAKEN the engine's count (alignmentChecksInEngine) reads in place of the portal's: the realm's view,
- *  which B-17bg moved into src/engine/sight/. The portal's count reads every other file of TAKEN. */
+ *  in src/engine/sight/. The portal's count reads every other file of TAKEN. */
 const READ_BY_THE_ENGINES_COUNT: ReadonlySet<string> = new Set([
   'src/engine/sight/what-each-realm-may-see-of-the-world.ts',
 ]);

@@ -9,15 +9,13 @@
 // play, the shell's turn: resolveTurn, the Spy stealth and the views' buildReports), from KC_SEED; the lines it reads
 // are whatever the games happen to write, so no staged turn would do.
 //
-// Until plan P1-14i this was the simulation half of tests/skill-names-capitalised.test.js, which played the games
-// through the booted GM portal's runTurn on the stand-in database. Its three checks are kept: the games ran clean (a
-// world or a turn that throws, or anything logged with console.error, fails the test: tests/setup/each.ts), enough
-// lines to read, and no line writing a skill in lower case; two lower-case forms are added (stricter: plan P1-14's
-// Decision 2), "no psychic skill" and "psychic spell limit", which the old patterns let through. What only the shell
-// did is the GM page's, and tests/page/turn-shell.test.ts holds it: the orders cleared and never put back after a saved
-// turn (the old "submitted-flag leak"), the game's summary saved with it (buildGameMeta). The games are the old ones:
-// 4 maps in turn (9×7 to 15×7, 3 to 6 realms), the sea from 20% to 80%, 1 to all but one realm human-held, random
-// races and orders, the bots hard, every other game hostile; 4 games of 8 turns (KC_FULL: 8 of 16).
+// Its three checks: the games run clean (a world or a turn that throws, or anything logged with console.error, fails
+// the test: tests/setup/each.ts), enough lines to read, and no line writing a skill in lower case, "no psychic skill"
+// and "psychic spell limit" among the lower-case forms. What only the shell does is the GM page's, and
+// tests/page/turn-shell.test.ts holds it: the orders cleared and never put back after a saved turn, the game's summary
+// saved with it (buildGameMeta). The games: 4 maps in turn (9×7 to 15×7, 3 to 6 realms), the sea from 20% to 80%, 1 to
+// all but one realm human-held, random races and orders, the bots hard, every other game hostile; 4 games of 8 turns
+// (KC_FULL: 8 of 16).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
@@ -41,7 +39,7 @@ const SK =
   'melee|archery|tactical|naval|sage|spy|thief|druid|explorer|necromancy|psychic|illusory|elemental|white|march';
 const SCHOOLS = 'white|psychic|illusory|elemental|necromancy';
 /** A skill in lower case: before its level, opening a skill list, a school in brackets, the theory and drills lines,
- *  "no commanding druid" (the old script's five); and (stricter) "no psychic skill" and "psychic spell limit". */
+ *  "no commanding druid"; and "no psychic skill" and "psychic spell limit". */
 const BAD = [
   new RegExp(`\\b(${SK}) [0-9]`),
   /Skills: [a-z]/,

@@ -1,7 +1,7 @@
 // The goal and the road names no date: it gives the outcomes in order, each met or not, and when the work happens is
 // the backlog's order, not the road's (docs/the-goal-and-the-road.md, its first paragraph).
-// Without it a date creeps back in, goes stale within days, and reads as a plan or a gate: before this test, the road
-// gave dates in 27 lines (at 7f8795ea), among them the days the next pieces of work were to start.
+// Without it a date creeps back in, goes stale within days, and reads as a plan or a gate (the
+// day the next piece of work is to start, for one).
 // Level 0 (static): it reads one file and nothing runs.
 // - No line of docs/the-goal-and-the-road.md holds a month's name ("May" only beside a number, since "may" is a word),
 //   a day's name, a year (19xx or 20xx standing alone) or a date written in digits (2026-11-15, 15/11).

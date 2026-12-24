@@ -7,13 +7,10 @@
 // Level 3 (simulation): world generation is one long function (generateNewGame, src/engine/world/generate.ts), and the
 // property is over whole worlds; the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED. The two checks of names and guardians hold
-// on any world, by the picker's construction. So do the two guards that the checks read something (since B-31's
-// sweep): every land province holds at least two lairs (the province pass deals each two to four), and a world whose
+// on any world, by the picker's construction. So do the two guards that the checks read something:
+// every land province holds at least two lairs (the province pass deals each two to four), and a world whose
 // land lairs outnumber every land lair name there is (each category's and each guardian's own) holds some
 // place-qualified names, since no unqualified name is given twice in a world.
-//
-// Until plan P1-14z this was tests/lair-province-unique.test.js, on the booted GM page; each world check is kept as it
-// was, but its counts of what the dice dealt (above).
 import { beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type { AFeature, ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';

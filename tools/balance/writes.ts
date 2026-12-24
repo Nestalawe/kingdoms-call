@@ -1,12 +1,11 @@
-// The balance matrix's `writes` column (plan P1-02c): every write and database function (rpc) a turn sends to the
+// The balance matrix's `writes` column: every write and database function (rpc) a turn sends to the
 // database, in order, as the calls to the page's Db (src/db/the-db-interface-and-its-areas.ts) that sent them: the
 // area and function called, with its arguments. The other columns hash what the turn saved; this one hashes how it
 // said it, so a change to what a call sends (a game's turn it saves on, the save's `meta`, a realm's `turn_logs`
 // snapshot), a call left out or the order of the writes shows even where nothing in play changed.
 //
-// Since P1-17s1 the matrix plays on the typed fake (tests/lib/fake-db.ts, the GM's world), and the column is recorded at
-// Db's calls (plan P1-17, Decision 9 and Open choice 6), no longer at the stand-in client's query steps: it changed
-// form once. The recorder wraps the Db the page is handed, before the page boots. A call is a write when a query it
+// The matrix plays on the typed fake (tests/lib/fake-db.ts, the GM's world), and the column is recorded at Db's
+// calls. The recorder wraps the Db the page is handed, before the page boots. A call is a write when a query it
 // ran on the fake is one: the fake lists each query it runs ("table.op" or "rpc.name") as it runs it, at the call,
 // before the call answers. Reads aren't recorded; the database's version check never reaches the GM's world (the fake
 // answers it). A write is recorded as a copy, taken as it is called: the fake keeps references to what it is sent.

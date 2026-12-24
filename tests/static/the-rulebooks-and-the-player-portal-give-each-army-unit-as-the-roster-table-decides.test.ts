@@ -7,8 +7,7 @@
 // Level 0 (static): the rulebooks as built (site/, or $KC_SITE's) and the portals' files under src/ as written
 // (tests/lib/source.ts), read, not run. Words in a book need no lower level, and no page needs to run.
 //
-// Moved from the old script tests/roster-words.test.js (P1-14z): each check kept, with a guard that each table was
-// read; the game's own tables are checked against the same roster by
+// Each check has a guard that its table was read. The game's own tables are checked against the same roster by
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts.
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
@@ -182,7 +181,7 @@ test("the March example uses the Levies' move, and its March-5 figure follows th
   const march = /leading base-(\d) levies, at <strong>(\d)<\/strong>/.exec(rules);
   expect(march, 'the rulebook has the March example').not.toBeNull();
   expect(Number(march?.[1]), `the March example calls levies base-${String(levies)}`).toBe(levies);
-  // +3 at March 5, one rate for every unit since 2026-10-13
+  // +3 at March 5, one rate for every unit
   expect(Number(march?.[2])).toBe((levies ?? NaN) + 3);
 });
 
@@ -190,7 +189,7 @@ test('two a turn: both rulebooks name the Goblin Horde among the exceptions', ()
   const raisePara = strip(firstGroup(/<h3[^>]*>How many you may raise in a turn<\/h3>\s*<p>([\s\S]*?)<\/p>/, rules));
   expect(raisePara).toMatch(/Goblin Horde/);
   expect(raisePara).toMatch(/two/);
-  // no longer "one of only two things" you can raise two of
+  // not "one of only two things" you can raise two of
   expect(rules).not.toMatch(/only two things/);
   const recruitRow = strip(
     firstGroup(/<tr><td><strong>Recruit Armies<\/strong><\/td><td>([\s\S]*?)<\/td><\/tr>/, intro),

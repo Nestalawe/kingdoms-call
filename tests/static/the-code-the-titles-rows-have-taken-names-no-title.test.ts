@@ -1,13 +1,12 @@
-// The code the titles' rows have taken names no title (B-06, T7, the rules pulled out: its Reckoning and titles
-// family, B-06i to B-06r, the bots' reading of the titles included): each function (or file's top level) the family's rows have taken holds no string naming an
-// Imperial Title or a minor title by its key or its name (`'duelist'`, `'The Duelist'`), whatever the code does with it
-// (compared, a `case`, a lookup, a list, a map's key or value, a literal type, or in a function nested inside). It
-// reads the title's row instead. Each row adds what it takes to TAKEN, which is empty until the first of them
-// (B-06i). With them, the ratchet's count of the titles the engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's
-// titleChecksInEngine, by its helper titleChecksByFunction: a title's key or name anywhere but a literal type), so
-// that count only falls: the helper counts each title planted, and none in src/engine/rules/ or a page's code.
-// Not seen: a title read as a property's key (`G._minorHolders?.warlock`), and the six Imperial keys that are another
-// rule's words too (`sea`, `spy`, `monster`, `beast`, `wild`, `arch`).
+// The code the titles' rows have taken names no title (the Reckoning and titles family, the bots' reading of the titles
+// included): each function (or file's top level) the family's rows have taken holds no string naming an Imperial Title
+// or a minor title by its key or its name (`'duelist'`, `'The Duelist'`), whatever the code does with it (compared, a
+// `case`, a lookup, a list, a map's key or value, a literal type, or in a function nested inside). It reads the title's
+// row instead. Each row adds what it takes to TAKEN. With them, the ratchet's count of the titles the engine names
+// outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's titleChecksInEngine, by its helper titleChecksByFunction: a
+// title's key or name anywhere but a literal type), so that count only falls: the helper counts each title planted, and
+// none in src/engine/rules/ or a page's code. Not seen: a title read as a property's key (`G._minorHolders?.warlock`),
+// and the six Imperial keys that are another rule's words too (`sea`, `spy`, `monster`, `beast`, `wild`, `arch`).
 //
 // Level 0 (static): the files' syntax trees and the titles' tables as written; nothing runs.
 import fs from 'node:fs';

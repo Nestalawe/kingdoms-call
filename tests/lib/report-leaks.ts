@@ -1,20 +1,20 @@
-// The report-leak check (plan P1-04c): what a realm's turn report must never show it. Five pure checks on one turn,
+// The report-leak check: what a realm's turn report must never show it. Five pure checks on one turn,
 // which checkTurn (invariants.ts) runs with the invariants wherever a harness has the realms' reports:
 // - another realm's private line: a line that is one realm's own business (PRIVATE_LINES) reaches another;
 // - an unmet realm: a report names a realm its reader hasn't met, before the game is over (ruling R-046);
 // - an unseen hero: a hero under Invisibility is seen by another realm (only Clairvoyance pierces it);
-// - a line its audience does not admit (P1-12b3; B-18g): a line a realm reads didn't come through the gate
+// - a line its audience does not admit: a line a realm reads didn't come through the gate
 //   (theLinesOfTheTurnTheRealmReads, src/views/) by the way its part of the report needs; the check asks the gate and
 //   keeps no audience model of its own (linesTheirAudienceDoesNotAdmit); where the harness records the turn's events
 //   (Turn.perception);
-// - a line for one realm alone (P1-12c4, P1-12's Decision 6): a line of a kind whose audience, in the engine's table,
-//   is one realm's alone (THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE, B-19) is read by another realm, whatever
+// - a line for one realm alone: a line of a kind whose audience, in the engine's table,
+//   is one realm's alone (THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE) is read by another realm, whatever
 //   audience the engine gave it; where the harness records the turn's events.
 // The first three read the report's text and today's state and log metadata (an entry's actor and targets); what they
 // can't see yet is in docs/architecture/how-the-tests-reach-the-site.md.
 //
-// Test code until P1-18's turn shell runs these checks; then it moves into src/. invariants.ts imports it, so it is
-// an engine path (tools/balance/engine-paths.ts).
+// Test code: the turn shell doesn't run these checks. invariants.ts imports it, so it is an engine path
+// (tools/balance/engine-paths.ts).
 import {
   THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE,
   type LineAudience,
@@ -65,7 +65,7 @@ export const PRIVATE_LINES: readonly { name: string; line: RegExp; inASpysFeedTo
 export const CLAIRVOYANCE = '🔮 Clairvoyance — ';
 
 /** The tables the player portal looks names up in, to colour them: not text it shows. Not read until P2-06 trims a
- *  report to what its reader may know (Theo, 2026-10-17). */
+ *  report to what its reader may know (a maintainer, 2026-10-17). */
 export const LOOKUP_TABLES: ReadonlySet<string> = new Set(['allKingdoms', 'nameColors']);
 
 /** The lists of the heroes a realm sees now (the map, sightings, province intelligence, Encounter targets), as paths
@@ -386,8 +386,8 @@ export interface Perception {
 
 /** What perception read besides the world, from what the turn hands over for the reports (whatTheReportsRead): each
  *  line of the engine's log as emit filed it, with its whole audience and its fact (kept on the line until the reports
- *  are built, never stored: B-18a, B-18b), and the turn's sight; with each line's words as the views wrote them
- *  (theTurnsLinesInWords' wordsOfEachLine: a battle's tally place left empty is no line, P1-12c3). A line with no
+ *  are built, never stored), and the turn's sight; with each line's words as the views wrote them
+ *  (theTurnsLinesInWords' wordsOfEachLine: a battle's tally place left empty is no line). A line with no
  *  audience didn't come through emit: it throws. Values made in the engine's vm read the same, but they are its own:
  *  copy the result as JSON. */
 export function perceptionOfTheTurn(
@@ -466,7 +466,7 @@ const THE_CHRONICLES_WAYS: ReadonlySet<ALineTheRealmReads['reachesItBy']> = new 
 
 /** Every line a realm reads came through the gate (theLinesOfTheTurnTheRealmReads, src/views/, the one place that
  *  says which lines of the turn each realm reads and how each reaches it; its case table states each way and each
- *  edge), with the way its part of the report needs (answer 84, B-18g): the check asks the gate, on the turn's events
+ *  edge), with the way its part of the report needs (answer 84): the check asks the gate, on the turn's events
  *  as perception recorded them, the world after the turn and the turn's sight, what each realm reads, and keeps no
  *  model of its own. A line of the chronicle or the province events comes through the chronicle's ways (told, its
  *  deed, its hero, the world, eyes there, the battle); a line of a spy's feed through a spy's lingering sight in that

@@ -1,17 +1,17 @@
-// The engine's rules of a hero, an army, an item, a level or a number live in src/engine/rules-on-plain-values/ (plan
-// P1-11a, Decision 2), and its files import only src/content and each other: no other engine file, no load-time set-up
-// from elsewhere, no package. So the player portal can load them (through src/shared/, P1-11a4) without loading the
-// rest of the engine or running its tables' set-up. Every import counts: `import … from`, `export … from`, a bare
-// `import '…'`, `import(…)` and `require(…)` (TypeScript's preProcessFile reads them all, and only code: comments and
-// strings don't count). Until P1-13's dependency-cruiser rule does the same. Level 0 (static): it reads the sources and
-// runs nothing.
+// The engine's rules of a hero, an army, an item, a level or a number live in src/engine/rules-on-plain-values/, and
+// its files import only src/content and each other: no other engine file, no load-time set-up from elsewhere, no
+// package. So the player portal can load them (through src/shared/) without loading the rest of the engine or running
+// its tables' set-up. Every import counts: `import … from`, `export … from`, a bare `import '…'`, `import(…)` and
+// `require(…)` (TypeScript's preProcessFile reads them all, and only code: comments and strings don't count). The
+// dependency-cruiser rule the-rules-on-plain-values-import-only-each-other-and-the-content checks the same. Level 0
+// (static): it reads the sources and runs nothing.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Every file of `src/engine/rules-on-plain-values/` (P1-11a, Decision 2) imports only `src/content` and the folder: no
-// other engine file, the views, a package or a bare import that would run another file's set-up as the page loads;
-// every kind of import counts (`import`, `export … from`, `import(…)`, `require(…)`, read by TypeScript's
-// `preProcessFile`, comments and strings left out), and each one names a file that is there (P1-11a3). Level 0: it
-// reads the imports and runs nothing. Until P1-13's dependency-cruiser rule takes it over
+// Every file of `src/engine/rules-on-plain-values/` imports only `src/content` and the folder: no other engine file,
+// the views, a package or a bare import that would run another file's set-up as the page loads; every kind of import
+// counts (`import`, `export … from`, `import(…)`, `require(…)`, read by TypeScript's `preProcessFile`, comments and
+// strings left out), and each one names a file that is there. Level 0: it reads the imports and runs nothing. The
+// dependency-cruiser rule checks the same
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -47,7 +47,7 @@ describe('the rules on plain values import only the content and each other', () 
   const files = filesUnder(SRC).filter((f) => f.startsWith(FOLDER));
 
   test('the folder is there to check', () => {
-    // Its first file, the two casting limits (P1-11a1). Which functions live here is the parity test's to say: it
+    // Its first file, the two casting limits. Which functions live here is the parity test's to say: it
     // imports each from its file (tests/lib/the-worlds-and-the-checks-of-the-portals-forecasts-and-copies-against-the-turn.ts).
     expect(files).toContain(`${FOLDER}spells-each-school-allows-a-turn-and-a-fight.ts`);
     expect(files.every((f) => f.endsWith('.ts'))).toBe(true);

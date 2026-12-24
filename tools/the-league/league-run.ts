@@ -1,8 +1,9 @@
-// npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE: the league (B-17ae,
-// the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): two versions of the bots, each a weights file, play
-// the league's deals seat for seat in the engine's vm, one worker a core (league-worker.ts), and the league writes each
-// game's figures by version and each figure summed by version to FILE (JSON). The same files and options give the same
-// FILE, byte for byte: nothing in it hangs on the clock or on the order the workers finish. It prints the minutes taken.
+// npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE: the league
+// (the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): two versions of the bots, each a weights file,
+// play the league's deals seat for seat in the engine's vm, one worker a core (league-worker.ts), and the league writes
+// each game's figures by version and each figure summed by version to FILE (JSON). The same files and options give the
+// same FILE, byte for byte: nothing in it hangs on the clock or on the order the workers finish. It prints the minutes
+// taken.
 //
 // A version's file is JSON: {"weights": <every kind and every name of the newest weights file, each a number>,
 // "overlays": {<alignment>: <any kinds and names, each a number>}} ("overlays" may be left out). `newest` instead of a
@@ -10,15 +11,15 @@
 // doesn't fit the newest version's schema is refused before any game is played (a maintainer's answer of 2 December:
 // versions are weights files only; an older file that no longer fits is refused).
 //
-// Beside FILE it writes the league's report (B-17af, the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
+// Beside FILE it writes the league's report (the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
 // FILE-report.md for a pull request, its answer first in game terms, and FILE-report.json (FILE's `.json` dropped).
-// The report ends with the competence bar (B-17ag, the-competence-bar-each-alignments-bots-held-to-the-maintainers-
+// The report ends with the competence bar (the-competence-bar-each-alignments-bots-held-to-the-maintainers-
 // figures.ts): the full league judges it, and a full league whose new version fails the bar exits 1; the quick league
 // only reports it. `npm run league -- --from FILE [--out OUT]` writes the report and the bar of a league already played
 // (FILE, the league's JSON), and plays no game: where --out OUT puts a played league's report, or beside FILE without
 // --out. It never overwrites a report already kept there: it refuses, naming --out.
 //
-// --outside SEAT (B-17ai, the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts; may be given more than
+// --outside SEAT (the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts; may be given more than
 // once): `scripted` seats the matrix's scripted realm at realm 0 of every deal; "recording FILE" adds a recorded game's
 // own deal, the recording holding its realm, its refused orders played as Defend and their share reported. A recording
 // whose realm is not the scripted game's realm 0 is refused before any game is played. A recording's game needs site/
@@ -115,7 +116,7 @@ export function theVersionFrom(seat: string): ABotVersionsWeights {
   return file.overlays === undefined ? { weights: file.weights } : { weights: file.weights, overlays: file.overlays };
 }
 
-/** The results lines of every realm a version played (B-17ax's), for the console. */
+/** The results lines of every realm a version played (the bots' results), for the console. */
 function theResultsInLines(results: readonly ALeagueGamesResult[]): string[] {
   return theLeaguesFigures(results)
     .filter(
@@ -137,7 +138,7 @@ export type TheLeaguesRecordings = Readonly<Record<string, { realm: number; turn
 /** Plays the league's `games` in the engine's vm, `jobs` at a time (one worker a core by default), each realm on its
  *  version, to their end or `turns` turns: the results in the games' order, or the games that failed. The engine's
  *  bundle is built from this checkout once a process, for every worker (the tuning tool plays many leagues). A
- *  recording's game takes its recording from `recordings`, by its file (B-17ai). */
+ *  recording's game takes its recording from `recordings`, by its file. */
 export async function playTheLeaguesGamesInTheVm(
   games: readonly ALeagueGame[],
   versions: Readonly<Record<ABotVersion, ABotVersionsWeights>>,
@@ -290,7 +291,7 @@ async function main(): Promise<number> {
   return bar.verdict === 'fails' ? 1 : 0;
 }
 
-/** The league's report and its competence bar (B-17ag), written to `theReportsFile` (.md and .json); the bar's
+/** The league's report and its competence bar, written to `theReportsFile` (.md and .json); the bar's
  *  verdict printed. */
 function writeTheReport(results: readonly ALeagueGamesResult[], size: TheLeaguesSize, theReportsFile: string) {
   const report = theLeaguesReport(results);

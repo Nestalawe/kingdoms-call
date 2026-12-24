@@ -1,4 +1,4 @@
-// The Overlord page (P0-32f, ruling R-097), on the fake database holding the Overlord's world (tests/lib/fake-db.ts),
+// The Overlord page (ruling R-097), on the fake database holding the Overlord's world (tests/lib/fake-db.ts),
 // whose functions answer as the database defines them:
 //   - signed out: the sign-in form, and nothing is read; signed in as anyone but the Overlord: "This page is for the
 //     Overlord", and nothing is read but that check; a check that fails says so, and nothing else loads;
@@ -11,7 +11,7 @@
 //     the database's reason;
 //   - what people wrote (names, game names, dispatches, reasons) is shown as text, never markup.
 // Each part boots the page once, in beforeAll, does what the Overlord does and keeps what the page showed; each check is
-// a test of its own. Until plan P1-14z the script overlord-page. The columns the lists read are the Overlord's Db's,
+// a test of its own. The columns the lists read are the Overlord's Db's,
 // checked as each role in tests/db/the-overlords-accounts-and-games-answer-each-role.test.ts.
 // Level 4 (page): who may see the page, and what each button sends, are the page's own sign-in, rendering and clicks
 // across its files on the database's answers; the unit tests of the page's functions

@@ -9,7 +9,7 @@
 // call() gives a function that takes the turn's context (its first parameter is `turnContext`) the one context made
 // here, on a new world of bot realms; a pure one gets its arguments only. The console's log is quiet.
 //
-// A fight's narrative holds facts (P1-12c4: personal combat's lines record a fact, and the views write its words):
+// A fight's narrative holds facts (personal combat's lines record a fact, and the views write its words):
 // wordsOf(narrative) gives each line's words, as a report reads them; wordsForEveryoneInTheFight(narrative) those of the
 // lines for everyone in the fight (not those for one realm alone, a hero's hit-point rise).
 //

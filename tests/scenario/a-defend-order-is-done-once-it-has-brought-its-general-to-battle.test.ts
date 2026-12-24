@@ -1,4 +1,4 @@
-// 2026-10-08 (item 15): a Defend order is done once it has brought its general to battle. A general on Defend (Spring
+// A Defend order is done once it has brought its general to battle. A general on Defend (Spring
 // only; Rest after) rides out and wins in Spring. In Early Summer a second enemy column marches into another province
 // beside him: he must not ride out again, because no Defend order was given for any season after his battle. And the
 // Spring Defend order, which resolves after the Spring battle, must not set the watch again. A second turn checks that
@@ -13,12 +13,10 @@
 // Level 2 (scenario): the watch is set by one season's order, met in battle in that season, and read again in the
 // next, so only the turn's order of seasons shows it; played on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) on a world made from KC_SEED. The scene is found by the map's
-// shape alone and its ground made plain, so it is set on every world (the old script searched for five free land
-// provinces of that shape, and stopped on a world with none).
+// shape alone and its ground made plain, so it is set on every world.
 //
-// Until plan P1-14e this was tests/defend-once.test.js, two turns on the GM page (lib/scenario.js). Its five checks
-// are kept as they were, and "no page errors" is "throws nothing" (an unexpected console.error fails the test:
-// setup/each.ts). R-085 (blank seasons count as Defend) is not this test's: every season here has an order.
+// An unexpected console.error fails the test (setup/each.ts). R-085 (blank seasons count as Defend) is not this test's:
+// every season here has an order.
 import { expect, test } from 'vitest';
 import {
   aStagedTurnOnTheEnginesModules,
@@ -88,8 +86,8 @@ async function aTurnOnTheScene(generalsOrders: Order[]) {
         );
       const touches = (p: Province, q: Province) => nb(p).some((x) => x.id === q.id);
       // none of the five may hold another realm's hero: one left standing in a province handed to the enemy would be
-      // on enemy ground and fight a war-front battle in Spring (2026-10-13: a world where that happened stripped the
-      // second column of its troops before it marched)
+      // on enemy ground and fight a war-front battle in Spring (on a world where that happens, the battle strips the
+      // second column of its troops before it marches)
       const free = (p: Province) => !S.characters.some((c) => c.alive && c.player != null && c.location === p.id);
       let pick: Omit<Scene, 'D' | 'K1' | 'K2'> | null = null;
       for (const L1 of S.world.provinces.filter(free)) {

@@ -9,14 +9,11 @@
 // Level 3 (simulation): world generation is one long function (generateNewGame, src/engine/world/generate.ts), and the
 // property is over whole worlds; the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED. Four checks of each province hold on any
-// world, by the deal's construction, and so does the guard that they read something (since B-31's sweep): the
+// world, by the deal's construction, and so does the guard that they read something: the
 // provinces checked are every land province of a people no realm holds, counted a second, plainer way (every land
 // province that isn't the wild's). The one-in-four chance of three is held whatever the dice on a staged map, the die
 // fixed either side of it (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts),
 // in place of the share the worlds' dice dealt.
-//
-// Until plan P1-14z this was the world half of tests/province-pools.test.js, on the booted GM page, its size (4, or 10)
-// given it by the old runner's list; each check is kept as it was, but its counts of what the dice dealt (above).
 import { beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type { ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';

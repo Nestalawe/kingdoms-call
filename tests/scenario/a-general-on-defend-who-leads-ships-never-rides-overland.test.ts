@@ -1,4 +1,4 @@
-// 2026-10-08 (item 14): a general on Defend who leads ships never rides overland to a neighbour. From play: a hero on
+// A general on Defend who leads ships never rides overland to a neighbour. From play: a hero on
 // Defend in a coastal province, leading both naval and land units, marched to help defend an adjacent land province.
 // A Move order refuses that (ships cannot cross land); the Defend ride-outs checked only the ground he would stand on.
 // Two turns: (A) an enemy column marches into the neighbouring land province (the ride-out to a column crossing in);
@@ -13,12 +13,9 @@
 //
 // Level 2 (scenario): the ride-outs run between the orders of a phase, and the second at its end, inside the turn;
 // played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) on a world made from KC_SEED. The
-// scene is set by the staging on every world (the old script took the first coastal province with a land neighbour
-// beside land, on whatever ground; none of the three held another realm's hero only by chance).
+// scene is set by the staging on every world, on plain ground, with no other realm's hero in any of the three.
 //
-// Until plan P1-14e this was tests/defend-naval-overland.test.js, two turns on the GM page (lib/scenario.js). Its five
-// checks are kept as they were, and "no page errors" is "throws nothing" (an unexpected console.error fails the test:
-// setup/each.ts).
+// An unexpected console.error fails the test (setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 
