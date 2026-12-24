@@ -480,7 +480,8 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // the province watch missed. Never persisted to a report except through the title line, so it
   // cannot leak to a realm that does not hold the title.
   G._espionageLedger = [];
-  (asItsGuardReadsIt(G.players) ?? []).forEach((p) => {
+  theRealmsOf(G).forEach((p) => {
+    if (!p) return; // a gap in the realms' list (only a direct call hands one: KD-372)
     p._spiedProvincesLastTurn = (p._spiedProvincesThisTurn ?? []).slice();
     p._spiedProvincesThisTurn = [];
     p._clairCharThisTurn = null;
@@ -599,7 +600,11 @@ export function missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheS
     .forEach((c) => {
       const herosId = c.id;
       turnOrders[herosId] ??= [null, null, null, null, null];
-      turnOrders[herosId] = turnOrders[herosId].map((o) => itOrADefend(o));
+      // a phase of the turn he was sent no order for (fewer than five sent) is a Defend too (KD-372)
+      const hisOrders = turnOrders[herosId];
+      turnOrders[herosId] = Array.from({ length: Math.max(KC_SEASONS.length, hisOrders.length) }, (_, ph) =>
+        itOrADefend(hisOrders[ph]),
+      );
     });
   // TELEMETRY: the orders as they stand now — every realm's, humans' as submitted and bots' as
   // planned — before a single one resolves (the resolution rewrites slots: pins, unifications).

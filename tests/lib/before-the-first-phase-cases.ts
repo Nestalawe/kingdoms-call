@@ -1943,12 +1943,16 @@ export const DEFEND_CASES: BeforeCase[] = [
     }),
   },
   {
-    name: 'a hero sent fewer than five orders keeps only those: no Defend is added for the phases not sent',
+    // before KD-372 he kept only those: no order at all in the phases not sent
+    name: 'a hero sent fewer than five orders has Defend in the phases not sent (KD-372)',
     stage: (b) => {
       const h = realmHero(b, 0);
       return { hero: h, sends: { 0: { orders: { [h.id]: [order('rest'), null] } } } };
     },
-    check: (o, s) => ({ got: { orders: ordersOf(o.first, hero(s)) }, want: { orders: ['rest', 'defend: Defend'] } }),
+    check: (o, s) => ({
+      got: { orders: ordersOf(o.first, hero(s)) },
+      want: { orders: ['rest', 'defend: Defend', 'defend: Defend', 'defend: Defend', 'defend: Defend'] },
+    }),
   },
   {
     name: 'a bot realm’s heroes have five orders each as the first phase begins: what the bots planned, Defend for the rest',
