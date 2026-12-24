@@ -29,7 +29,7 @@
 // gives two shares of its fights, never more than all; for any bot realms every pass is handed exactly those, in the
 // plan's order. Then the Spring orders pass (`runBotPhaseOne`) called directly: a
 // bot host in contact ranks Perform Rite, by the order's key, ahead of slower orders.
-// Then the same pass on the hero orders' rows' keys: the bots' march set (Lightning Advance in it, KD-468), a
+// Then the same pass on the hero orders' rows' keys: the bots' march set (no Lightning Advance, which stays put), a
 // filler, each order a host in contact ranks ahead, the errands that keep an unarmed hero beside an enemy host, a march
 // that keeps a hero from the evacuation and the triage, the march a Master of March forces (never with fewer than two
 // attacks, whatever the weights say), and a softener's castings.
@@ -991,7 +991,7 @@ describe('The Spring orders pass: what a host in contact does first', () => {
 
 // ── The Spring orders pass reads the hero orders' rows ───────────────────────────────────────────────────────────
 // The pass compares each order with its row's key (THE_HERO_ORDERS), and keeps the bots' own sets of them: what they
-// count as a march (BOT_P1.reloc: Lightning Advance in it, KD-468), what keeps an unarmed hero beside
+// count as a march (BOT_P1.reloc: no Lightning Advance, which stays put), what keeps an unarmed hero beside
 // an enemy host, and what keeps a hero from a feint or a second front. Each case is aimed at one read: a key swapped
 // for another kind's turns it red. The matrix's games give the bots no such plans.
 describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
@@ -1003,10 +1003,10 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
   const plans = (b: Board) => b.G.turnOrders as unknown as Record<number, Raw[]>;
   const actions = (b: Board, id: number) =>
     must(plans(b)[id], 'his orders').map((o) => `${String(o['action'])}|${String(o['target'])}|${String(o['desc'])}`);
-  test("what the bots count as a march: Move, Pursue, Encounter, Forced March and Lightning Advance, by the rows' keys; only Lightning Advance stays put by the rule (KD-468)", () => {
-    expect([...BOT_P1.reloc]).toEqual(['move', 'pursue', 'encounter', 'forced_march', 'lightning_advance']);
+  test("what the bots count as a march: Move, Pursue, Encounter and Forced March, by the rows' keys; never Lightning Advance, which stays put by the rule", () => {
+    expect([...BOT_P1.reloc]).toEqual(['move', 'pursue', 'encounter', 'forced_march']);
     const rows: Readonly<Record<string, { readonly tier: number }>> = THE_HERO_ORDERS;
-    expect([...BOT_P1.reloc].filter((k) => rows[k]?.tier !== 1)).toEqual(['lightning_advance']);
+    expect([...BOT_P1.reloc].filter((k) => rows[k]?.tier !== 1)).toEqual([]);
   });
   test("a filler: a Defend but a Watch, a Practice, an Explore and a Research that teach no one, by the rows' keys", () => {
     expect(
@@ -1049,6 +1049,12 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     ['the Watch', hold('Watch')],
   ] as const)('a bot host in contact puts %s ahead of the orders written before it', ([, order]) => {
     expect(ranked(order)[0]).toBe(`${String(order['action'])}|${String(order['target'])}|${String(order['desc'])}`);
+  });
+  test('a Lightning Advance written first is no march: a host in contact still puts a Challenge after it ahead', () => {
+    expect(ranked(anOrder('challenge'), [anOrder('lightning_advance'), hold()]).slice(0, 2)).toEqual([
+      'challenge||',
+      'lightning_advance||',
+    ]);
   });
   test('a Hire ranks above a Defend, below a Challenge', () => {
     expect(ranked(anOrder('challenge'), [hold(), anOrder('hire')])).toEqual([
@@ -2986,7 +2992,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       '[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]]',
     );
   });
-  test('a Master of March forces the second assault, never the last: of two back to back, the second; of three with a lightning strike second, none (P1-21j)', () => {
+  test('a Master of March forces the second assault, never the last: of two back to back, the second; with a Lightning Advance between them, which stays put, the second too (P1-21j)', () => {
     const marchOf = (second: Raw, third: Raw = hold()) => {
       const { b } = fresh(() => ({ bots: [1] }));
       const g = standAHero(b, { player: 1, at: b.X, troops: 3, skills: { melee: 2, tactical: 2, march: 7, spy: 0 } });
@@ -3011,7 +3017,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       [
         'move|dir:E|Attack the first',
         'lightning_advance|dir:E|Lightning strike on the second',
-        'move|dir:E|Attack the third',
+        'forced_march|dir:E|Forced March \u2014 Attack the third',
       ],
     ]);
   });

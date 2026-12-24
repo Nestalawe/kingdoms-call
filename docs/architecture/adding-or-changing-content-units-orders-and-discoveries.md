@@ -276,7 +276,7 @@ and no mastery from a hero who joined the realm this turn or is seized by a char
 of an order's kind in the engine but the bots', and a blank phase reads
 `THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS`; the ratchet's `orderKindChecksInEngine` keeps it so. So do the bots,
 each set of orders a named list of the rows' keys (what the bots count as
-a march, `BOT_P1.reloc`, holds Lightning Advance, which stays put: KD-468); `orderKindChecksInTheBots` keeps them so.
+a march, `BOT_P1.reloc`, holds no Lightning Advance, which stays put); `orderKindChecksInTheBots` keeps them so.
 
 ## A mastery order is one row, and its resolver's level
 

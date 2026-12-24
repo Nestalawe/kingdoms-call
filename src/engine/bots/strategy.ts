@@ -1510,15 +1510,13 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
 /** What the bots count as a march, where the Spring pass's block of orders before a march ends (the orders'
- *  rows' keys, the bots' own set): a Move, a Pursue, an Encounter, a Forced March and a Lightning Advance. The rule
- *  has a Lightning Advance stay put (a flag on the hero's attacks this turn), so the bots' set differs from it there
- *  (KD-468). */
+ *  rows' keys, the bots' own set): a Move, a Pursue, an Encounter and a Forced March. Never a Lightning Advance: the
+ *  rule has it stay put (a flag on the hero's attacks this turn). */
 const whatTheBotsCountAsAMarch: ReadonlySet<string> = new Set([
   THE_HERO_ORDERS.move.key,
   THE_HERO_ORDERS.pursue.key,
   THE_HERO_ORDERS.encounter.key,
   THE_HERO_ORDERS.forced_march.key,
-  THE_HERO_ORDERS.lightning_advance.key,
 ]);
 // Each number is the weights of the seat in play, `springPass`, by name.
 export const BOT_P1 = {
