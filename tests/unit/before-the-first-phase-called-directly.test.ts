@@ -623,7 +623,11 @@ describe('War without warning, the titles, the lines and the messages: what the 
   test('each realm the merge set aside for Safe Start is told, in the merge’s order; each stale warning in its order, public only when it tells of a concession', () => {
     const { b, tc } = fresh();
     tc['safeStartRefused'] = [2, 0, 2];
-    tc['staleOrderWarnings'] = ['first warning', '\u{1F3F3} a concession', 'last warning'];
+    tc['staleOrderWarnings'] = [
+      { kind: 'orders stamped for another turn are ignored', realmName: null, stampedFor: 3, turn: 5 },
+      { kind: 'a realm concedes the game', realmName: 'Eastmarch' },
+      { kind: 'orders not in a form the game uses are set aside', realmName: 'Westholm', heroKeys: ['7', '9'] },
+    ];
     run(tc, [WAR_AND_MESSAGES]);
     const ls = lines(b).filter((l) => l.type === 'system');
     expect(ls.map((l) => [l.targets, l['public'], l.actor])).toEqual([
@@ -634,7 +638,11 @@ describe('War without warning, the titles, the lines and the messages: what the 
       [[], true, -1],
       [[], false, -1],
     ]);
-    expect(ls.slice(3).map((l) => l.text)).toEqual(['first warning', '\u{1F3F3} a concession', 'last warning']);
+    expect(ls.slice(3).map((l) => l.text)).toEqual([
+      '⚠ Ignoring stale orders from a player — submitted for Turn 3, not Turn 5.',
+      '\u{1F3F3} Eastmarch has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.',
+      "⚠ Set aside from Westholm's orders: orders not in a form the game uses, for heroes 7, 9; each Defends in that phase instead.",
+    ]);
   });
 
   test('a removed realm is told by the name it has; a gap in the list of realms is passed over', () => {

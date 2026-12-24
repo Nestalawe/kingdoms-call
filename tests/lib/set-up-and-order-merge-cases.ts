@@ -42,6 +42,8 @@ import {
 import type { Dice } from './espionage-order-cases.ts';
 import { at, realm, ring1, wanderer } from './cast-spell-order-cases.ts';
 import { LANDS } from './war-order-cases.ts';
+import type { ALineTheOrderMergeHeld } from '../../src/engine/turn/the-facts-the-lines-before-the-first-phase-record.ts';
+import { theWordsOfALineTheOrderMergeHeld } from '../../src/views/prose/the-words-of-the-lines-before-the-first-phase.ts';
 import { companies } from './item-and-army-order-cases.ts';
 import { kingOf, stageCase as stageNewTurnCase, type NewTurnCase } from './new-turn-succession-and-summons-cases.ts';
 import { nm, relate, relation, seatOf, tooEarly, turnIs, war } from './diplomacy-and-victory-cases.ts';
@@ -345,6 +347,11 @@ const nameOf = (b: Board, pi: number) => realm(b, pi).name;
 /** A hero's province after the turn (or as the first phase began). */
 const whereIs = (w: World, c: Character) => charIn(w, c).location;
 /** What the merge left in a collector of the context, as JSON (a set, made in the engine's realm, as a list). */
+/** The lines the merge held until the turn's log was ready, in their words as the GM's log tells them (the merge holds
+ *  each as a record: B-33, KD-257). */
+export const heldLines = (m: Merged): string[] =>
+  (m.tc['staleOrderWarnings'] as ALineTheOrderMergeHeld[]).map(theWordsOfALineTheOrderMergeHeld);
+
 export const collected = (m: Merged, key: string) => {
   const v = m.tc[key];
   return Object.prototype.toString.call(v) === '[object Set]'
@@ -846,7 +853,7 @@ export const STALE_CASES: SetUpCase[] = [
       want: { ...STOOD(s), told: [{ targets: [], public: false }], meta: -1 },
     }),
     merged: (m, s) => ({
-      got: { orders: mergedOrders(m, s), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: mergedOrders(m, s), warnings: heldLines(m) },
       want: { orders: NO_ORDERS, warnings: [stale(nameOf(must(s.board, 'board'), 1), m.turn + 1, m.turn)] },
     }),
   },
@@ -861,7 +868,7 @@ export const STALE_CASES: SetUpCase[] = [
       want: { ...STOOD(s), told: 1 },
     }),
     merged: (m) => ({
-      got: { warnings: (collected(m, 'staleOrderWarnings') as string[]).length },
+      got: { warnings: heldLines(m).length },
       want: { warnings: 1 },
     }),
   },
@@ -873,7 +880,7 @@ export const STALE_CASES: SetUpCase[] = [
       want: { ...MARCHED(s), told: [] },
     }),
     merged: (m, s) => ({
-      got: { orders: mergedOrders(m, s), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: mergedOrders(m, s), warnings: heldLines(m) },
       want: { orders: MOVE_REST, warnings: [] },
     }),
   },
@@ -947,7 +954,7 @@ export const STALE_CASES: SetUpCase[] = [
       want: { conceded: false, lines: [stale(nm(o, 1), o.turn + 1, o.turn)] },
     }),
     merged: (m, s) => ({
-      got: { warnings: collected(m, 'staleOrderWarnings') },
+      got: { warnings: heldLines(m) },
       want: { warnings: [stale(nameOf(must(s.board, 'board'), 1), m.turn + 1, m.turn)] },
     }),
   },
@@ -998,7 +1005,7 @@ export const STALE_CASES: SetUpCase[] = [
         calls: collected(m, 'reckoningCalls'),
         messages: collected(m, 'playerMessages'),
         conceded: must(m.G.players[1], 'realm 1')['conceded'] ?? false,
-        warnings: collected(m, 'staleOrderWarnings'),
+        warnings: heldLines(m),
       },
       want: {
         order: [String(hero(s).id), String(other(s, 0).id)],
@@ -1313,7 +1320,7 @@ export const CONCESSION_CASES: SetUpCase[] = [
       },
     }),
     merged: (m, s) => ({
-      got: { realm: concededOf(m.G, 1), warnings: collected(m, 'staleOrderWarnings'), orders: mergedOrders(m, s) },
+      got: { realm: concededOf(m.G, 1), warnings: heldLines(m), orders: mergedOrders(m, s) },
       want: {
         realm: { conceded: true, on: m.turn },
         warnings: [conceded(nameOf(must(s.board, 'board'), 1))],
@@ -1333,7 +1340,7 @@ export const CONCESSION_CASES: SetUpCase[] = [
       want: { realm: { conceded: true, on: 2 }, told: [] },
     }),
     merged: (m) => ({
-      got: { realm: concededOf(m.G, 2), warnings: collected(m, 'staleOrderWarnings') },
+      got: { realm: concededOf(m.G, 2), warnings: heldLines(m) },
       want: { realm: { conceded: true, on: 2 }, warnings: [] },
     }),
   },
@@ -1414,7 +1421,7 @@ export const CONCESSION_CASES: SetUpCase[] = [
       want: { lines: [conceded(nm(o, 2)), conceded(nm(o, 0))] },
     }),
     merged: (m, s) => ({
-      got: { warnings: collected(m, 'staleOrderWarnings') },
+      got: { warnings: heldLines(m) },
       want: { warnings: [conceded(nameOf(must(s.board, 'board'), 2)), conceded(nameOf(must(s.board, 'board'), 0))] },
     }),
   },
@@ -1713,7 +1720,7 @@ const setAside = (name: string, skills: unknown, extra: Raw = {}, points = 4): S
     want: { heir: KEPT_CROWN, told: [{ targets: [], public: false }] },
   }),
   merged: (m, s) => ({
-    got: { heir: heirOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+    got: { heir: heirOf(m.G, hero(s)), warnings: heldLines(m) },
     want: {
       heir: KEPT_CROWN,
       warnings: [heirSkillsSetAside(nameOf(must(s.board, 'board'), 1), CROWNED_AS, points)],
@@ -1747,7 +1754,7 @@ export const HEIR_CASES: SetUpCase[] = [
       want: { heir: { ...KEPT_CROWN, skills: { melee: 4, tactical: 1, march: 1 } }, told: [] },
     }),
     merged: (m, s) => ({
-      got: { heir: heirOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { heir: heirOf(m.G, hero(s)), warnings: heldLines(m) },
       want: { heir: { ...KEPT_CROWN, skills: { melee: 4, tactical: 1, march: 1 } }, warnings: [] },
     }),
   },
@@ -1866,7 +1873,7 @@ export const OWN_CASES: SetUpCase[] = [
       want: { orders: RESTS, at: hero(s).location, told: GM_ONLY },
     }),
     merged: (m, s) => ({
-      got: { orders: ordersOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: ordersOf(m.G, hero(s)), warnings: heldLines(m) },
       want: { orders: RESTS, warnings: warnedOf1(s) },
     }),
   },
@@ -1890,7 +1897,7 @@ export const OWN_CASES: SetUpCase[] = [
       want: { orders: null, told: GM_ONLY },
     }),
     merged: (m, s) => ({
-      got: { orders: ordersOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: ordersOf(m.G, hero(s)), warnings: heldLines(m) },
       want: { orders: null, warnings: warnedOf1(s) },
     }),
   },
@@ -1905,7 +1912,7 @@ export const OWN_CASES: SetUpCase[] = [
       want: { plan: STAND, told: GM_ONLY },
     }),
     merged: (m, s) => ({
-      got: { plan: charIn(m.G, hero(s))['encounterPlan'], warnings: collected(m, 'staleOrderWarnings') },
+      got: { plan: charIn(m.G, hero(s))['encounterPlan'], warnings: heldLines(m) },
       want: { plan: STAND, warnings: warnedOf1(s) },
     }),
   },
@@ -1926,7 +1933,7 @@ export const OWN_CASES: SetUpCase[] = [
       },
     }),
     merged: (m, s) => ({
-      got: { heir: heirOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { heir: heirOf(m.G, hero(s)), warnings: heldLines(m) },
       want: {
         heir: { skills: CROWNED, name: hero(s).name, temper: 'Cautious', heir: true, allocation: 4 },
         warnings: warnedOf1(s),
@@ -1954,7 +1961,7 @@ export const OWN_CASES: SetUpCase[] = [
       want: { told: GM_ONLY },
     }),
     merged: (m, s) => ({
-      got: { warnings: collected(m, 'staleOrderWarnings') },
+      got: { warnings: heldLines(m) },
       want: { warnings: [notInService(nameOf(must(s.board, 'board'), 1), [hero(s).name, other(s, 0).name])] },
     }),
   },
@@ -1973,7 +1980,7 @@ export const OWN_CASES: SetUpCase[] = [
       want: { told: [notInService(nm(o, 1), ['2 that name no hero in the game'])], copied: [] },
     }),
     merged: (m, s) => ({
-      got: { warnings: collected(m, 'staleOrderWarnings') },
+      got: { warnings: heldLines(m) },
       want: { warnings: [notInService(nameOf(must(s.board, 'board'), 1), ['2 that name no hero in the game'])] },
     }),
   },
@@ -1994,7 +2001,7 @@ export const OWN_CASES: SetUpCase[] = [
       },
     }),
     merged: (m, s) => ({
-      got: { warnings: collected(m, 'staleOrderWarnings') },
+      got: { warnings: heldLines(m) },
       want: {
         warnings: [
           notInService(nameOf(must(s.board, 'board'), 1), [hero(s).name, 'and 1 more that names no hero in the game']),
@@ -2006,7 +2013,7 @@ export const OWN_CASES: SetUpCase[] = [
     name: 'a realm whose orders name only its own heroes is told nothing',
     stage: (b) => marcher(b),
     check: (o) => ({ got: { told: starting(o, '⚠ Set aside') }, want: { told: [] } }),
-    merged: (m) => ({ got: { warnings: collected(m, 'staleOrderWarnings') }, want: { warnings: [] } }),
+    merged: (m) => ({ got: { warnings: heldLines(m) }, want: { warnings: [] } }),
   },
 ];
 
@@ -2068,7 +2075,7 @@ export const FORM_CASES: SetUpCase[] = [
         },
       }),
       merged: (m, s) => ({
-        got: { orders: ordersOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+        got: { orders: ordersOf(m.G, hero(s)), warnings: heldLines(m) },
         want: {
           orders: [null, REST, REST, REST, REST],
           warnings: [notInTheGamesForms(nameOf(must(s.board, 'board'), 0), [hero(s).id])],
@@ -2091,7 +2098,7 @@ export const FORM_CASES: SetUpCase[] = [
     merged: (m, s) => ({
       got: {
         kept: (m.G.turnOrders as Record<string, Raw[]>)[String(hero(s).id)]?.[0]?.[field] ?? null,
-        warnings: collected(m, 'staleOrderWarnings'),
+        warnings: heldLines(m),
       },
       want: { kept: LONG_TEXT, warnings: [] },
     }),
@@ -2107,7 +2114,7 @@ export const FORM_CASES: SetUpCase[] = [
       want: { orders: [DEFEND, DEFEND, REST, REST, REST], told: GM_ONLY },
     }),
     merged: (m, s) => ({
-      got: { orders: ordersOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: ordersOf(m.G, hero(s)), warnings: heldLines(m) },
       want: {
         orders: [null, null, REST, REST, REST],
         warnings: [notInTheGamesForms(nameOf(must(s.board, 'board'), 1), [hero(s).id])],
@@ -2136,7 +2143,7 @@ export const FORM_CASES: SetUpCase[] = [
       },
     }),
     merged: (m, s) => ({
-      got: { orders: ordersOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: ordersOf(m.G, hero(s)), warnings: heldLines(m) },
       want: {
         orders: [null, null, REST, REST, REST],
         warnings: [notInTheGamesForms(nameOf(must(s.board, 'board'), 1), [hero(s).id])],
@@ -2155,7 +2162,7 @@ export const FORM_CASES: SetUpCase[] = [
       want: { orders: [REST, REST, REST, REST, REST], told: [notInService(nm(o, 1), [hero(s).name])] },
     }),
     merged: (m, s) => ({
-      got: { orders: ordersOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: ordersOf(m.G, hero(s)), warnings: heldLines(m) },
       want: {
         orders: [REST, REST, REST, REST, REST],
         warnings: [notInService(nameOf(must(s.board, 'board'), 1), [hero(s).name])],
@@ -2181,7 +2188,7 @@ export const FORM_CASES: SetUpCase[] = [
       want: { held: [[null, ...plan().slice(1)]], told: GM_ONLY },
     }),
     merged: (m, s) => ({
-      got: { held: held(m.G, list).map((h) => h['orders']), warnings: collected(m, 'staleOrderWarnings') },
+      got: { held: held(m.G, list).map((h) => h['orders']), warnings: heldLines(m) },
       want: {
         held: [[null, ...plan().slice(1)]],
         warnings: [notInTheGamesForms(nameOf(must(s.board, 'board'), 2), [heroId])],
@@ -2199,7 +2206,7 @@ export const FORM_CASES: SetUpCase[] = [
       want: { told: [notInTheGamesForms(nm(o, 2), [500])] },
     }),
     merged: (m, s) => ({
-      got: { warnings: collected(m, 'staleOrderWarnings') },
+      got: { warnings: heldLines(m) },
       want: { warnings: [notInTheGamesForms(nameOf(must(s.board, 'board'), 2), [500])] },
     }),
   },
@@ -2214,7 +2221,7 @@ export const FORM_CASES: SetUpCase[] = [
       want: { orders: [REST, REST, REST, REST, REST], told: [] },
     }),
     merged: (m, s) => ({
-      got: { orders: ordersOf(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { orders: ordersOf(m.G, hero(s)), warnings: heldLines(m) },
       want: { orders: [REST, REST, REST, REST, REST], warnings: [] },
     }),
   },
@@ -2243,7 +2250,7 @@ const aPlanSent = (name: string, sent: Raw, kept: Raw, toldOfHim: boolean): SetU
     want: { plan: kept, told: toldOfHim ? GM_ONLY : [] },
   }),
   merged: (m, s) => ({
-    got: { plan: planIn(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+    got: { plan: planIn(m.G, hero(s)), warnings: heldLines(m) },
     want: {
       plan: kept,
       warnings: toldOfHim ? [planPartsSetAside(nameOf(must(s.board, 'board'), 1), [hero(s).id])] : [],
@@ -2386,7 +2393,7 @@ export const OFFERED_CASES: SetUpCase[] = [
       want: { held: [{ heroId: 77, player: 2, plan: { tactics: ['ME'], notes: 'D'.repeat(200) } }], told: GM_ONLY },
     }),
     merged: (m, s) => ({
-      got: { held: held(m.G, '_pendingSynthPlans'), warnings: collected(m, 'staleOrderWarnings') },
+      got: { held: held(m.G, '_pendingSynthPlans'), warnings: heldLines(m) },
       want: {
         held: [{ heroId: 77, player: 2, plan: { tactics: ['ME'], notes: 'D'.repeat(200) } }],
         warnings: [planPartsSetAside(nameOf(must(s.board, 'board'), 2), [77])],
@@ -2409,7 +2416,7 @@ export const OFFERED_CASES: SetUpCase[] = [
       },
     }),
     merged: (m, s) => ({
-      got: { plan: planIn(m.G, hero(s)), warnings: collected(m, 'staleOrderWarnings') },
+      got: { plan: planIn(m.G, hero(s)), warnings: heldLines(m) },
       want: {
         plan: { tactics: ['ME'], duelStance: 'refuse' },
         warnings: [
@@ -2468,7 +2475,7 @@ export const OFFERED_CASES: SetUpCase[] = [
       got: {
         plan: planIn(m.G, hero(s)),
         order: heroOrderOf(m.G, 0),
-        warnings: collected(m, 'staleOrderWarnings'),
+        warnings: heldLines(m),
       },
       want: {
         plan: { tactics: ['ME', 'ME', 'ME', 'ME', 'ME', 'ME'], notes: LONG_TEXT.slice(0, 200) },

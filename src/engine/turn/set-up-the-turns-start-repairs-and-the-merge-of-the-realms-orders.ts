@@ -169,9 +169,12 @@ function heroOfTheRealm(G: Pick<GameState, 'characters'>, pi: number, charId: st
 }
 
 /** What the GM's line lists of the heroes a realm sent orders for outside its service, from the keys as it sent them (in
- *  the order met): each key that is a hero of the game (any realm's, or one with no realm) by the hero's name, then
- *  the rest counted ("Brannoc, and 2 more that name no hero in the game"). */
-function theHeroesNamedAndTheRestCounted(G: Pick<GameState, 'characters'>, keys: readonly string[]): string {
+ *  the order met): each key that is a hero of the game (any realm's, or one with no realm) by the hero's name, and how
+ *  many of the rest name no hero in the game (the prose: "Brannoc, and 2 more that name no hero in the game"). */
+function theHeroesNamedAndTheRestCounted(
+  G: Pick<GameState, 'characters'>,
+  keys: readonly string[],
+): { heroNames: string[]; theRest: number } {
   const names: string[] = [];
   let theRest = 0;
   keys.forEach((key) => {
@@ -179,12 +182,7 @@ function theHeroesNamedAndTheRestCounted(G: Pick<GameState, 'characters'>, keys:
     if (ch) names.push(ch.name);
     else theRest++;
   });
-  if (theRest === 0) return names.join(', ');
-  const nameOrNames = theRest === 1 ? 'names' : 'name';
-  const theRestCounted = names.length
-    ? `and ${String(theRest)} more that ${nameOrNames} no hero in the game`
-    : `${String(theRest)} that ${nameOrNames} no hero in the game`;
-  return [...names, theRestCounted].join(', ');
+  return { heroNames: names, theRest };
 }
 
 /** The actions of an encounter a plan may name by their code alone, beside those a duel keeps (`COMBAT_ONLY_TACTICS`:
@@ -464,21 +462,22 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
       if (conceding && !conceding.conceded) {
         conceding.conceded = true;
         conceding.concededTurn = expectedTurnToRun;
-        staleOrderWarnings.push(
-          `\u{1F3F3} ${conceding.name} has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.`,
-        ); // logged (public) once the turn's log exists
+        staleOrderWarnings.push({ kind: 'a realm concedes the game', realmName: conceding.name }); // logged (public) once the turn's log exists
       }
     }
   }
   // CRITICAL: reject orders that were stamped for a different turn (stale submissions)
   if (forTurn !== null && forTurn !== expectedTurnToRun) {
     const stampedFor: unknown = forTurn; // (the turn the orders name, as they name it: words, a number or any value)
-    staleOrderWarnings.push(
-      `⚠ Ignoring stale orders from ${(G.players[realmIndex]?.name ?? '') || 'a player'} — submitted for Turn ${String(stampedFor)}, not Turn ${String(expectedTurnToRun)}.`,
-    );
+    staleOrderWarnings.push({
+      kind: 'orders stamped for another turn are ignored',
+      realmName: (G.players[realmIndex]?.name ?? '') || null,
+      stampedFor,
+      turn: expectedTurnToRun,
+    });
     return; // skip this player's stale orders entirely
   }
-  const realmName = (G.players[realmIndex]?.name ?? '') || 'a player';
+  const realmName = (G.players[realmIndex]?.name ?? '') || null; // (null: the line says "a player")
   // A computer realm's orders come through the door after the bots' plan: they keep the bots' marks, and
   // they make no conceded realm hold (a player's orders do, below; a conceded computer realm sends none).
   const aComputerRealm = turnContext._botPlayerIdx.has(realmIndex);
@@ -622,9 +621,12 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
         const skills = heirsSkillsWithinHisPoints(ch, alloc['skills']);
         if (skills) ch.skills = skills;
         else
-          staleOrderWarnings.push(
-            `⚠ Set aside from ${realmName}'s orders: skills for its heir ${ch.name} that are not his crowned skills plus at most ${String(Number(ch._pendingSkillAllocation) || 0)} points (no more than 2 in one skill); he keeps his crowned skills.`,
-          );
+          staleOrderWarnings.push({
+            kind: "skills sent for a realm's heir beyond his points are set aside",
+            realmName,
+            heirName: ch.name,
+            points: Number(ch._pendingSkillAllocation) || 0,
+          });
       }
       // The player may christen their heir and choose the Temper they were raised with.
       const nm = String(itOrNoWords(alloc['name'])).trim().slice(0, 40);
@@ -635,16 +637,25 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
       delete ch._pendingSkillAllocation;
     }
   });
-  if (notItsOwn.length)
-    staleOrderWarnings.push(
-      `⚠ Set aside from ${realmName}'s orders: what it sent for heroes not in its service (${theHeroesNamedAndTheRestCounted(G, notItsOwn)}).`,
-    ); // logged (to the GM alone) once the turn's log exists
+  if (notItsOwn.length) {
+    const { heroNames, theRest } = theHeroesNamedAndTheRestCounted(G, notItsOwn);
+    staleOrderWarnings.push({
+      kind: "orders sent for heroes not in the realm's service are set aside",
+      realmName,
+      heroNames,
+      theRest,
+    }); // logged (to the GM alone) once the turn's log exists
+  }
   if (notInAFormTheGameUses.length)
-    staleOrderWarnings.push(
-      `⚠ Set aside from ${realmName}'s orders: orders not in a form the game uses, for heroes ${notInAFormTheGameUses.join(', ')}; each Defends in that phase instead.`,
-    ); // logged (to the GM alone) once the turn's log exists
+    staleOrderWarnings.push({
+      kind: 'orders not in a form the game uses are set aside',
+      realmName,
+      heroKeys: [...notInAFormTheGameUses],
+    }); // logged (to the GM alone) once the turn's log exists
   if (planPartsSetAside.length)
-    staleOrderWarnings.push(
-      `⚠ Set aside from ${realmName}'s orders: parts of encounter plans that are not among what the game offers, for heroes ${planPartsSetAside.join(', ')}; each keeps the rest of his plan.`,
-    ); // logged (to the GM alone) once the turn's log exists
+    staleOrderWarnings.push({
+      kind: 'parts of encounter plans the game does not offer are set aside',
+      realmName,
+      heroKeys: [...planPartsSetAside],
+    }); // logged (to the GM alone) once the turn's log exists
 }

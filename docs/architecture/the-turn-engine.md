@@ -62,9 +62,8 @@ every order family (the Cast Spell order's lines each keep their audience, and t
 forming-up that the battle's narrative takes among them; personal combat's lines that `orders/` passes on are that
 area's, and the slain line `reportHeroFall` takes is a fact); and `heroes/`, `titles/`, `units/`, `turn/`,
 `espionage/`, `realms/`, `magic/`, `world/`, `bots/` and `run-turn.ts`. A few facts carry words handed in from outside
-the engine's text: the Spymaster's line holds what an agent did as the ledger stores it (the saved game's words); a
-stranding at sea's line holds why the column is short as Early Winter's safety net hands it in; and a line the order
-merge holds, `staleOrderWarnings`, is its words.
+the engine's text: the Spymaster's line holds what an agent did as the ledger stores it (the saved game's words); and
+a stranding at sea's line holds why the column is short as Early Winter's safety net hands it in.
 
 **A word helper that reads the world** is split in two: a copy as the line tells it, and its words on that copy
 alone, which the prose imports. The copy holds only what the realm told may know, so a spy's Detection line's fact

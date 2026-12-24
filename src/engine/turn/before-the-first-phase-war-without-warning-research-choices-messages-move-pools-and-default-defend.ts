@@ -43,6 +43,7 @@ import {
   mayRealmsOfTheseAlignmentsBeAllied,
 } from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import type { TurnContext } from './context.ts';
+import type { ALineTheOrderMergeHeld } from './the-facts-the-lines-before-the-first-phase-record.ts';
 import {
   THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN,
   THE_STATES_TWO_REALMS_STAND_IN,
@@ -572,12 +573,15 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
 /** The lines the order merge held until the turn's log was ready, logged in the order held: to the GM alone, but a
  *  concession's (🏳), which the world sees. Called once the log is ready, and by the computer realms' door for
  *  what the merge set aside from their orders. */
-export function theLinesTheOrderMergeHeldLogged(turnContext: TurnContext, lines: readonly string[]): void {
-  lines.forEach((w) => {
+export function theLinesTheOrderMergeHeldLogged(
+  turnContext: TurnContext,
+  lines: readonly ALineTheOrderMergeHeld[],
+): void {
+  lines.forEach((line) => {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: "a line the order merge held until the turn's log was ready", words: w },
-      audience: { actor: -1, realms: [], seen: w.startsWith('\u{1F3F3}') ? 'world' : undefined },
+      fact: { kind: "a line the order merge held until the turn's log was ready", line },
+      audience: { actor: -1, realms: [], seen: line.kind === 'a realm concedes the game' ? 'world' : undefined },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       system: true,

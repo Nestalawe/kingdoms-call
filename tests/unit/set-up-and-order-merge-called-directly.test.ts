@@ -49,6 +49,7 @@ import {
   LANDS,
   SET_UP_CASES,
   collected,
+  heldLines,
   conceded,
   heir,
   mergeCase,
@@ -178,7 +179,7 @@ test('the one-realm step, handed stale orders from a realm the save doesn’t ha
   const payload = { orders: { [h.id]: plan(order('rest')) }, encounterPlans: {}, forTurn: b.G.turn + 1 };
   mergeOneRealm(b.tc, 7, JSON.stringify(payload));
   expect(ordersOf(b.G, h)).toEqual([null, null, null, null, null]);
-  expect(collected(merged(b), 'staleOrderWarnings')).toEqual([
+  expect(heldLines(merged(b))).toEqual([
     `⚠ Ignoring stale orders from a player — submitted for Turn ${String(b.G.turn + 1)}, not Turn ${String(b.G.turn)}.`,
   ]);
 });
@@ -390,7 +391,7 @@ describe('The set-up: what only a direct call can stage', () => {
     given(b, rowsOf(b, s), b.G.turn + 2);
     merge(b.tc);
     expect(ordersOf(b.G, h)).toEqual([null, null, null, null, null]);
-    expect(collected(merged(b), 'staleOrderWarnings')).toEqual([
+    expect(heldLines(merged(b))).toEqual([
       stale(realm(b, 0).name, b.G.turn, b.G.turn + 2),
       stale(realm(b, 1).name, b.G.turn, b.G.turn + 2),
       stale(realm(b, 2).name, b.G.turn, b.G.turn + 2),
@@ -442,7 +443,7 @@ describe('The set-up: what only a direct call can stage', () => {
     };
     given(b, JSON.stringify([row]));
     merge(b.tc);
-    expect(collected(merged(b), 'staleOrderWarnings')).toEqual([
+    expect(heldLines(merged(b))).toEqual([
       `⚠ Ignoring stale orders from a player — submitted for Turn ${String(b.G.turn + 1)}, not Turn ${String(b.G.turn)}.`,
     ]);
     expect(b.G.players.length).toBe(3);
@@ -737,7 +738,7 @@ describe('The set-up: properties', () => {
             expect(h['encounterPlan'] ?? null).toEqual(ok(pi) ? { tactics: ['FL'] } : null);
             expect((scratch(b.G, '_pendingHireOrders') as Raw[]).some((x) => x['heroId'] === h.id + 500)).toBe(ok(pi));
           });
-          expect(collected(merged(b), 'staleOrderWarnings')).toEqual(warnings);
+          expect(heldLines(merged(b))).toEqual(warnings);
         },
       ),
       { seed: SEED, numRuns: 200 },
@@ -837,7 +838,7 @@ describe('What the merge’s typed reads keep (P1-10b50: each a value the old re
     const b = fresh();
     setUp(b.tc);
     mergedWith(b, 1, { ...forTurn(b), encounterPlans: null, kingSkills: null });
-    expect(collected(merged(b), 'staleOrderWarnings')).toEqual([]);
+    expect(heldLines(merged(b))).toEqual([]);
   });
 
   test('an heir with no skills on record keeps a skill sent at 0, and his name when none is sent', () => {
@@ -849,7 +850,7 @@ describe('What the merge’s typed reads keep (P1-10b50: each a value the old re
     delete (h as unknown as Raw)['_pendingSkillAllocation'];
     const name = h.name;
     mergedWith(b, 1, { ...forTurn(b), kingSkills: { [h.id]: { skills: { melee: 0 } } } });
-    expect([h.skills, h.name, collected(merged(b), 'staleOrderWarnings')]).toEqual([{ melee: 0 }, name, []]);
+    expect([h.skills, h.name, heldLines(merged(b))]).toEqual([{ melee: 0 }, name, []]);
   });
 
   test('an heir with no whole number of points to place, or none, has a skill raised set aside, told by the points he has', () => {
@@ -865,7 +866,7 @@ describe('What the merge’s typed reads keep (P1-10b50: each a value the old re
       else Object.assign(h, { _pendingSkillAllocation: points });
       mergedWith(b, 1, { ...forTurn(b), kingSkills: { [h.id]: { skills: { melee: 2 } } } });
       expect(h.skills).toEqual({ melee: 1 });
-      expect(collected(merged(b), 'staleOrderWarnings')).toEqual([
+      expect(heldLines(merged(b))).toEqual([
         `⚠ Set aside from ${realm(b, 1).name}'s orders: skills for its heir ${h.name} that are not his crowned skills plus at most ${words} points (no more than 2 in one skill); he keeps his crowned skills.`,
       ]);
     }
@@ -894,7 +895,7 @@ describe('What the merge’s typed reads keep (P1-10b50: each a value the old re
     const plans = Object.fromEntries(heroes.map((h, i) => [h.id, { tactics: [offered[i]], duelStance: 'refuse' }]));
     mergedWith(b, 1, { ...forTurn(b), encounterPlans: plans });
     expect(heroes.map((h) => h['encounterPlan'])).toEqual(offered.map((t) => ({ tactics: [t], duelStance: 'refuse' })));
-    expect(collected(merged(b), 'staleOrderWarnings')).toEqual([]);
+    expect(heldLines(merged(b))).toEqual([]);
   });
 
   test('a seat the save doesn’t have, sending for heroes not its own, is told as “a player”’s', () => {
@@ -902,7 +903,7 @@ describe('What the merge’s typed reads keep (P1-10b50: each a value the old re
     setUp(b.tc);
     const h = realmHero(b, 1);
     mergedWith(b, 7, { ...forTurn(b), orders: { [h.id]: [] } });
-    expect(collected(merged(b), 'staleOrderWarnings')).toEqual([
+    expect(heldLines(merged(b))).toEqual([
       `⚠ Set aside from a player's orders: what it sent for heroes not in its service (${h.name}).`,
     ]);
   });
