@@ -270,6 +270,9 @@ export function resolveTurn(
     newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile(turnContext);
     imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy(turnContext);
     titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContext);
+    // the Spymaster's ledger has told its acts (the title intelligence, just above, is its last reader): it is cleared
+    // before the save, so no save keeps a past turn's spying (R-508)
+    delete G._espionageLedger;
     // ── THE REPORTS, BUILT AFTER THE SAVE ────
     // The shell has the reports built only once the turn is saved (_turnCommitted), so a report that fails costs
     // reports, never the turn (docs/traps.md, "Post-commit work in runTurn"). The reports are built on the working copy,

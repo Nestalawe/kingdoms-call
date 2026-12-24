@@ -33,11 +33,12 @@
 // the realm's roads cut (how he carries it told straight after; another realm's not); a miss slips away, is beaten off, or run down by a hero there (not the
 // king if another stands by); once a turn. Assassinate: Spy 9; a mark elsewhere, a comrade, one vanished, an ally's
 // refused; 79%, a king 54% and his guard told; slain, the field marked, Spymaster credit; a miss; a wanderer; one who
-// can't be killed; once a turn. Vanish: Thief 9; the rest of the turn; once a turn. Level 2: the order is read and
-// checked inside `resolveTurn` (a mastery order once a turn), a hero who vanished or a parcel sent earlier changes what
-// a later order finds, and the turn's end delivers parcels
-import { describe, expect, test } from 'vitest';
-import { ESPIONAGE_ORDER_CASES, stageCase } from '../lib/espionage-order-cases.ts';
+// can't be killed; once a turn. Vanish: Thief 9; the rest of the turn; once a turn. Each act the Spymaster's ledger
+// notes is its slug, and the save the turn writes keeps no ledger (R-508). Level 2: the order is read and checked inside
+// `resolveTurn` (a mastery order once a turn), a hero who vanished or a parcel sent earlier changes what a later order
+// finds, the turn's end delivers parcels, and the turn clears the ledger before its save
+import { describe, expect, test, vi } from 'vitest';
+import { ESPIONAGE_ORDER_CASES, stageCase, type AnActTheLedgerNoted } from '../lib/espionage-order-cases.ts';
 import {
   board,
   botWorld,
@@ -52,17 +53,26 @@ const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SE
 quietEngineLog(engine);
 const world = botWorld(engine, 3, { cols: 10, rows: 8 });
 const recording = recordExperienceRolls(engine);
+// the acts the Spymaster's ledger notes in the turn, as noteEspionage is handed them (the save keeps none: R-508); the
+// stand-in is set in each test (the mocks are restored before each)
+const perks = await import('../../src/engine/titles/perks.ts');
+const notedInTheTurn = (noting: { mock: { calls: Parameters<typeof perks.noteEspionage>[] } }): AnActTheLedgerNoted[] =>
+  noting.mock.calls.flatMap(([G, c, provId, kind]) =>
+    G && c && provId != null ? [{ charId: c.id, provId, kind }] : [],
+  );
 
 describe.each(ESPIONAGE_ORDER_CASES)('the %s order, in a whole turn', (_, cases) => {
   test.each(cases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
     const b = board(engine, world, 0);
     const s = stageCase(b, c);
+    const noting = vi.spyOn(perks, 'noteEspionage');
     const { result, xp } = recording(() =>
       withCaseDice(engine, c.dice, () => playTurn(b, Object.fromEntries(s.orders.map(([h, os]) => [h.id, os])))),
     );
     const { got, want } = c.check(
       {
         world: result.after,
+        noted: notedInTheTurn(noting),
         lines: result.lines.filter((l) => l.charId === s.hero.id),
         all: result.lines,
         turn: b.G.turn,
@@ -71,5 +81,6 @@ describe.each(ESPIONAGE_ORDER_CASES)('the %s order, in a whole turn', (_, cases)
       s,
     );
     expect(got).toEqual(want);
+    expect('_espionageLedger' in result.after, "the save keeps no Spymaster's ledger (R-508)").toBe(false);
   });
 });

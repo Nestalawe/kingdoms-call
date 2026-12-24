@@ -46,6 +46,25 @@ import type { ARealmATitlesLineNames } from './the-boards-of-the-titles-that-rea
 /** A magic school the Archmage reads, by its slug. */
 export type ASchoolTheArchmageReads = 'white' | 'psychic' | 'illusory' | 'elemental' | 'necromancy';
 
+/** What an agent did, as the Spymaster's ledger notes it: one slug an act of espionage (the prose writes its words). */
+const THE_ACTS_OF_ESPIONAGE_THE_SPYMASTERS_LEDGER_NOTES = [
+  'read-a-hero',
+  'spied-out-the-province',
+  'robbed-the-garrisons-paymaster',
+  'picked-a-heros-purse',
+  'lifted-a-heros-magic-item',
+  'worked-sabotage',
+  'cracked-the-vaults',
+  'put-a-blade-in-a-hero',
+] as const;
+export type AnActOfEspionageTheSpymastersLedgerNotes =
+  (typeof THE_ACTS_OF_ESPIONAGE_THE_SPYMASTERS_LEDGER_NOTES)[number];
+/** Whether the ledger's entry is an act it notes (the save keeps no ledger, R-508: an older save's, which held words, is
+ *  wiped at the turn's start, so every entry the board reads is one). */
+function isAnActTheSpymastersLedgerNotes(kind: string): kind is AnActOfEspionageTheSpymastersLedgerNotes {
+  return THE_ACTS_OF_ESPIONAGE_THE_SPYMASTERS_LEDGER_NOTES.some((act) => act === kind);
+}
+
 /** A realm's strongest army or fleet: its commander, where he stands (null: nowhere the world names), its strength. */
 export interface AStrongestForceATitlesLineNames {
   commanderName: string;
@@ -142,8 +161,8 @@ export type TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies =
       agentName: string | null;
       /** Null: an agent sworn to no crown; a realm the holder hasn't met isn't named (R-046). */
       agentsRealm: ARealmATitlesLineNamesIfMet | null;
-      /** What the agent did, as the Spymaster's ledger stores it ("spied out the province"): the saved game's words. */
-      whatTheAgentDid: string;
+      /** What the agent did, as the Spymaster's ledger notes it (its slug: the prose writes its words). */
+      whatTheAgentDid: AnActOfEspionageTheSpymastersLedgerNotes;
       provinceName: string | null;
     }
   | {
@@ -481,9 +500,11 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_THE_FALLEN_AND_OF_THE_SPI
   // reported.
   spy: ({ theHoldersSeat: pi, theWorld: G, theProvinces: provs, heHasMet: met }) => {
     const theLines: TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies[] = [];
-    const led = (G._espionageLedger ?? []).filter(
+    const led = (G._espionageLedger ?? []).flatMap(
       (e: AnActOfEspionageAsTheSpymastersBoardReadsIt | null | undefined) =>
-        e && provs[e.provId]?.owner === pi && e.byPi !== pi,
+        e && provs[e.provId]?.owner === pi && e.byPi !== pi && isAnActTheSpymastersLedgerNotes(e.kind)
+          ? [{ ...e, kind: e.kind }]
+          : [],
     );
     if (led.length) {
       // NAME THE AGENT, not the crown. Knowing "Arden pried into your lands" is barely

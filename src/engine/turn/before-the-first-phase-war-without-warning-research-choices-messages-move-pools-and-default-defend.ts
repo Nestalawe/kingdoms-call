@@ -470,8 +470,8 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // Keep the OUTGOING set as _spiedProvincesLastTurn before clearing it. The bots' intel
   // layer reads last turn's set from the world the turn kept; this record serves only a world no turn kept.
   // THE SPYMASTER'S LEDGER. Every
-  // successful act of espionage against a province is filed here as {byPi, provId, kind}, cleared
-  // with the rest of the espionage scratch each turn. It is the RAW record \u2014 disguise and
+  // successful act of espionage against a province is filed here as {byPi, provId, kind} (the act's slug), begun
+  // here and cleared before the save (R-508: an older save's ledger is wiped here). It is the RAW record \u2014 disguise and
   // counter-intelligence rolls do not touch it, because the Spymaster's whole perk is seeing what
   // the province watch missed. Never persisted to a report except through the title line, so it
   // cannot leak to a realm that does not hold the title.

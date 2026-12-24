@@ -970,6 +970,8 @@ export const GameStateSchema = z.object({
       widowmaker: MinorTitleHolderSchema.optional(),
     })
     .optional(),
+  // the Spymaster's ledger of the turn's espionage: the turn clears it before the save (R-508), so only an older save
+  // holds one (each act as words), which the next turn's start wipes
   _espionageLedger: z
     .array(
       z.object({

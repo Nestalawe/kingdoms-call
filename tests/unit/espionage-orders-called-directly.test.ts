@@ -41,6 +41,7 @@ import {
   theCloakOfManyFaces,
   theCrystalOrb,
   stageCase,
+  type AnActTheLedgerNoted,
   type EspionageOrderCase,
 } from '../lib/espionage-order-cases.ts';
 import { companies, item, type Item } from '../lib/item-and-army-order-cases.ts';
@@ -222,7 +223,11 @@ describe.each(ESPIONAGE_ORDER_CASES)('the %s order, called directly: the whole-t
             }
         });
       });
-      const { got, want } = c.check({ world: b.G, lines: linesOf(b, s.hero), all: b.lines(), turn: b.G.turn, xp }, s);
+      const noted = (G_(b)['_espionageLedger'] ?? []) as AnActTheLedgerNoted[];
+      const { got, want } = c.check(
+        { world: b.G, noted, lines: linesOf(b, s.hero), all: b.lines(), turn: b.G.turn, xp },
+        s,
+      );
       expect(got).toEqual(want);
     },
   );

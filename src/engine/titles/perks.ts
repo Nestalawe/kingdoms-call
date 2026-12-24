@@ -5,6 +5,7 @@ import {
   theTrainedLevelOfASkill,
 } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
+import type { AnActOfEspionageTheSpymastersLedgerNotes } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
 import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   theLevelAHerosMasteriesCount,
@@ -55,7 +56,8 @@ export const TITLE_MONSTER_ARMIES = new Set(KC_UNIT_CLASS.monster);
 // turn, and a ledger that resolved ids late would print "undefined" for exactly the most
 // interesting entries. `byPi` is kept alongside so the line can still say which crown the agent
 // serves.
-// One entry of the Spymaster's ledger as it is written: `byPi` is null for an agent who serves no realm.
+// One entry of the Spymaster's ledger as it is written: `byPi` is null for an agent who serves no realm; `kind` is the
+// act's slug. The ledger lasts its turn: the turn clears it before the save (R-508).
 interface EspionageNote {
   byPi: number | null;
   charId: number;
@@ -76,7 +78,7 @@ export function noteEspionage(
     | null
     | undefined,
   provId: number | null | undefined,
-  kind: string,
+  kind: AnActOfEspionageTheSpymastersLedgerNotes,
 ) {
   if (!G || !c || provId == null) return;
   try {

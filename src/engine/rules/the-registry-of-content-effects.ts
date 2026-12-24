@@ -2083,7 +2083,7 @@ export interface AFallenHeroAsTheHierophantsBoardReadsHim {
 }
 
 /** An act of espionage as the Spymaster's board reads the turn's ledger: the realm and the hero who worked it, where,
- *  and what he did (the saved game's words). */
+ *  and what he did (its slug; an older save's ledger held words, which the turn's start wipes). */
 export interface AnActOfEspionageAsTheSpymastersBoardReadsIt {
   readonly byPi: number;
   readonly charId: number;
