@@ -18,7 +18,8 @@
 // theLeaguesExitCode, and the tool's README); the quick league
 // only reports it. `npm run league -- --from FILE [--out OUT]` writes the report and the bar of a league already played
 // (FILE, the league's JSON), and plays no game: where --out OUT puts a played league's report, or beside FILE without
-// --out. It never overwrites a report already kept there: it refuses, naming --out.
+// --out. Neither a league played nor one read again overwrites a report already kept there: it refuses before any game
+// is played or read, naming --out.
 //
 // --outside SEAT (the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts; may be given more than
 // once): `scripted` seats the matrix's scripted realm at realm 0 of every deal; "recording FILE" adds a recorded game's
@@ -70,7 +71,7 @@ import type { ALeagueJob, ALeagueReply } from './league-worker.ts';
 import {
   theLeaguesReport,
   theLeaguesReportInMarkdown,
-  theReportsFileBeside,
+  whereAPlayedLeaguesReportGoes,
   whereTheReportOfALeagueReadAgainGoes,
 } from './the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
 import {
@@ -227,6 +228,12 @@ async function main(): Promise<number> {
     console.log('--quick or --full, not both.');
     return theLeaguesExitCode('refused');
   }
+  // a report already kept beside --out is never written over: refused before any game is played
+  const where = whereAPlayedLeaguesReportGoes(values.out, fs.existsSync);
+  if (!where.ok) {
+    console.log(where.refused);
+    return theLeaguesExitCode('refused');
+  }
   const size: TheLeaguesSize = values.full ? 'full' : 'quick';
   const rounds = values.rounds === undefined ? THE_FULL_LEAGUES_ROUNDS : Number(values.rounds);
   if (!Number.isInteger(rounds) || rounds < 1) {
@@ -283,7 +290,7 @@ async function main(): Promise<number> {
     eachGame: results,
   };
   fs.writeFileSync(values.out, JSON.stringify(out, null, 1) + '\n');
-  const { theReportsFile, markdown, bar } = writeTheReport(results, size, theReportsFileBeside(values.out));
+  const { theReportsFile, markdown, bar } = writeTheReport(results, size, where.theReportsFile);
   console.log(
     [
       `The league (${size}): ${String(results.length)} games in ${minutes.toFixed(1)} min, ${String(Math.min(jobs, games.length))} at a time; old ${values.old}, new ${values.new}.`,

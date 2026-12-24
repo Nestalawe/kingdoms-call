@@ -146,8 +146,9 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
   tool's README](../../tools/the-league/README.md#what-it-exits-with)); the quick league only
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
   league already played, and plays no game: beside the file it reads (`league-report.md` and `.json`), or, with
-  `--out again.json`, where a league played with that `--out` puts its own (`again-report.md` and `.json`). It never
-  overwrites a report already kept there: it refuses, and says to give `--out`.
+  `--out again.json`, where a league played with that `--out` puts its own (`again-report.md` and `.json`). Neither a
+  league played nor one read again overwrites a report already kept where its report would go: it refuses before any
+  game is played or read, and says to give `--out`.
 
 ## The tuning tool: a better weights file proposed
 

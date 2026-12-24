@@ -5,7 +5,8 @@ Plays two versions of the bots seat for seat, on the same deals, and reports whi
 ## Its commands
 
 - `npm run league -- --old <weights> --new <weights> --out <file>` plays the league (`--quick`, the default, or
-  `--full`).
+  `--full`). Its report goes beside `--out`'s file, never over a report already kept there: it refuses before it
+  plays.
 - `npm run league -- --from <file> [--out <file>]` reports a league already played: the report goes beside `--out`'s
   file, or beside the league's own without `--out`, and never over a report already kept there.
 
