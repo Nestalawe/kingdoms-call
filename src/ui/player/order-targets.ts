@@ -307,7 +307,7 @@ export function exploreGainFor(c: AHeroAsTheTargetFieldsReadHim, terr: string | 
       const m = /map(?:s)? (\d+)% more/i.exec(theWords ?? '');
       if (m && (!/mountain/i.test(String(theWords)) || terr === 'mountain')) discMult *= 1 + parseInt(m[1] ?? '') / 100;
     });
-  const hasTrail = (c.minorHeld ?? []).some((t) => /Trailblazer/i.test(thereOrTheTypeError(t, "'name'").name ?? ''));
+  const hasTrail = (c.minorHeld ?? []).some((t) => thereOrTheTypeError(t, "'key'").key === 'trailblazer');
   return theShareOfAProvinceAnExploreOrderMaps(terr, explorerSkill, hasTrail, discMult);
 }
 // The ground of the province `provId` as the Explore note reads it: the order data's, else the map's (a province the

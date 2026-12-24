@@ -80,8 +80,18 @@ describe('order-targets.ts: the explore forecast', () => {
     );
     g['currentReport'] = { exploreDiscMult: { forest: 2 }, discoveries: [{ desc: 'Your scouts map 20% more' }] };
     expect(T.exploreGainFor(c, 'forest')).toBe(theShareOfAProvinceAnExploreOrderMaps('forest', 3, false, 2));
-    const trail = hero({ skills: { explorer: 3 }, minorHeld: [{ name: 'The Trailblazer' }] });
+    // the Trailblazer is found by his title's key, as the report lists it (its name and key), whatever the title's name
+    const trail = hero({ skills: { explorer: 3 }, minorHeld: [{ key: 'trailblazer', name: 'The Trailblazer' }] });
     expect(T.exploreGainFor(trail, 'forest')).toBe(theShareOfAProvinceAnExploreOrderMaps('forest', 3, true, 2));
+    g['currentReport'] = { exploreDiscMult: { forest: 1 } };
+    const [withTheTitle, without] = [true, false].map((held) =>
+      theShareOfAProvinceAnExploreOrderMaps('forest', 1, held, 1),
+    );
+    expect(withTheTitle, 'the title lifts the share, under its ceiling').not.toBe(without);
+    const renamed = hero({ skills: { explorer: 1 }, minorHeld: [{ key: 'trailblazer', name: 'The Pathfinder' }] });
+    expect(T.exploreGainFor(renamed, 'forest')).toBe(withTheTitle);
+    const another = hero({ skills: { explorer: 1 }, minorHeld: [{ key: 'warlock', name: 'The Trailblazer' }] });
+    expect(T.exploreGainFor(another, 'forest')).toBe(without);
     expect(() => T.exploreGainFor(hero({ minorHeld: [null] }), 'forest')).toThrow();
     g['currentReport'] = { discoveries: [null] };
     expect(() => T.exploreGainFor(hero(), 'forest')).toThrow();
