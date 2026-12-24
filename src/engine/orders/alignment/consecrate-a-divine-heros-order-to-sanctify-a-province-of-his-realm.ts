@@ -154,9 +154,9 @@ export function resolveConsecrateOrder(
     });
     return;
   }
-  const { theConsecrated: _cList, thePrice } = theAnswer;
+  const { thePrice } = theAnswer;
   player.gold -= thePrice;
-  layConsecratedGround(_cList, prov.id); // the marks' module lays it
+  layConsecratedGround(player, prov.id); // the marks' module lays it
   // 2026-10-15 (the owner): no Hierophant merit — consecrating would be a creed-only route to a title (R-116). Bless
   // Province, Holy Symbol and Resurrect count.
   emit(turnContext, {
@@ -165,7 +165,7 @@ export function resolveConsecrateOrder(
       kind: 'a hero consecrates a province',
       heroName: c.name,
       provinceName: prov.name,
-      consecrated: _cList.length,
+      consecrated: consecratedIds(player).length,
       cost: thePrice,
     },
     audience: { actor: c.player, realms: [c.player], seen: 'there' },

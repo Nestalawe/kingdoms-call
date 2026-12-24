@@ -1,4 +1,5 @@
-// The three marks a realm's alignment leaves on a province (consecrated ground, Terror, Enslave), each read, laid,
+// The three marks a realm's alignment leaves on a province (consecrated ground, Terror, Enslave), each read (a read
+// writes nothing: a realm with no consecrated list, an older save's frozen one too, is left without one), laid,
 // lifted and faded as the turn does it, and each with its own wipe: consecration wiped at capture, Terror felt but not
 // spent by a battle there (a change of hands wipes it), Enslave faded with the turns (no conquest lays it: an older
 // save's fades). The marks' module (src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts)
@@ -17,6 +18,8 @@ import { breakConsecrationOnCapture } from '../../src/engine/realms/relations-an
 import {
   consecratedIds,
   isConsecrated,
+  layConsecratedGround,
+  liftConsecratedGround,
   provinceConsecrated,
 } from '../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 
@@ -59,11 +62,23 @@ function aMap(owners: (number | null)[]): Obj[] {
 }
 
 describe('consecrated ground', () => {
-  test('read: a realm with no list is handed an empty one, kept on it; a province is consecrated by its owner only', () => {
+  test('read: a realm with no list reads none and is left without one, frozen too; a province is consecrated by its owner only', () => {
     const realm: Obj = { name: 'Esterhold', alignment: 'Divine' };
     expect(isConsecrated(realm, 4)).toBe(false);
-    expect(realm['consecratedProvIds']).toEqual([]);
-    expect(consecratedIds(realm)).toBe(realm['consecratedProvIds']);
+    expect(consecratedIds(realm)).toEqual([]);
+    expect('consecratedProvIds' in realm).toBe(false);
+    // an older save's realm, frozen as a report reads it: each read leaves it as it is
+    const frozen = Object.freeze({ name: 'Varn', alignment: 'Divine' });
+    expect([consecratedIds(frozen), isConsecrated(frozen, 4)]).toEqual([[], false]);
+    expect(provinceConsecrated({ players: [frozen] }, { id: 4, owner: 0 })).toBe(false);
+    expect(liftConsecratedGround(frozen, 4)).toBe(false);
+    // the first consecration begins the list; a later one joins it
+    const laying: Obj = { name: 'Corvel', alignment: 'Divine' };
+    layConsecratedGround(laying, 4);
+    layConsecratedGround(laying, 6);
+    expect(laying['consecratedProvIds']).toEqual([4, 6]);
+    const holding = { consecratedProvIds: [4] };
+    expect(consecratedIds(holding)).toBe(holding.consecratedProvIds);
     expect(consecratedIds(null)).toEqual([]);
     const players = [{ consecratedProvIds: [4] }, { consecratedProvIds: [] }];
     expect(provinceConsecrated({ players }, { id: 4, owner: 0 })).toBe(true);

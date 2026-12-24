@@ -56,8 +56,8 @@
 //       turn keeps the count on the save where it did (_nameRepairs), for the turn's end to tell.
 // Then, after the check too (so it still names an old field), three passes that write an older save's missing field
 // (no reader folds it):
-//   15. a realm's single consecrated province (consecratedProvId) folded into its list (consecratedIds still gives a
-//       realm with no list an empty one: a new game's realms hold none until then);
+//   15. a realm's single consecrated province (consecratedProvId) folded into its list (a realm with no list reads
+//       none: a new game's realms hold none until their first consecration);
 //   16. a realm's tally of the items it found under the retired Consumable slot folded into the Combat Item's;
 //   17. a feature an older save discovered for everyone, with no list of who discovered it, known to every realm
 //       (_legacyAll) and given an empty list.

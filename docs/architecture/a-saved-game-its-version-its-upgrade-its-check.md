@@ -27,10 +27,10 @@ turn reads it.
   count on the save where the repair writes it (`_nameRepairs`, so every save holds `_nameRepairs: 0`), and the turn's
   end tells the GM.
 - **After the repairs, three old fields' passes**, so that each reader of these fields only reads: a realm's single
-  `consecratedProvId` folded into its list (`consecratedIds` gives a realm with no list an empty one: a new game's
-  realms hold none), its find tally's retired `consumable` count folded into `combat`, and a feature discovered with
-  no `discoveredBy` known to every realm (`_legacyAll`, an empty list). They run after the check, so it names the old
-  fields.
+  `consecratedProvId` folded into its list (a realm with no list reads none, and keeps none: a new game's realms hold
+  none until their first consecration), its find tally's retired `consumable` count folded into `combat`, and a
+  feature discovered with no `discoveredBy` known to every realm (`_legacyAll`, an empty list). They run after the
+  check, so it names the old fields.
 - **It writes no line, and draws no dice but an old world's lairs' renaming** (the names, from the turn's dice: every
   save that has played a turn since that flag came in holds it). What it finds for the GM's log it returns
   (`WhatTheSavesUpgradeFound`: how many retired Sage discoveries it took, the heroes of a save from before the
