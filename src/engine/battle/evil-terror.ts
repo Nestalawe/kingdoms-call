@@ -1,9 +1,9 @@
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
   TERROR_MAX_STACKS,
   TERROR_PCT_PER_STACK,
+  theTerrorsFigureShown,
 } from '../rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import {
@@ -67,7 +67,7 @@ export function spreadTerror(
       provName: battleProv.name,
       onTheFieldItself: battleProv.owner !== byPlayer,
       surroundingLands: adjNames,
-      terrorPctPerStack: dispFloor(theShare * 100),
+      terrorPctPerStack: theTerrorsFigureShown(theShare),
     });
   }
 }
@@ -141,7 +141,7 @@ export function weakenTheDefendersByTheTerrorThere(
       realm: theTerrorsRealm,
       realmName: turnContext.G.players[theTerrorsRealm]?.name ?? '',
       provName: prov.name,
-      terrorPct: dispFloor(frac * 100),
+      terrorPct: theTerrorsFigureShown(frac),
       terrorStacks: stacks,
     });
   return true;

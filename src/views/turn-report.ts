@@ -158,6 +158,7 @@ import {
 import {
   TERROR_MAX_STACKS,
   TERROR_PCT_PER_STACK,
+  theTerrorsFigureShown,
 } from '../engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
 import {
   aLevelAboveNothing,
@@ -386,13 +387,14 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 
 // ── EVIL TERROR: the reading ── The constants (−10% a stack, at most three stacks) are on plain values
 // (src/engine/rules-on-plain-values/), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
-// report (an Evil realm sees each province's Terror on the map and in its report) read the same figures.
+// report (an Evil realm sees each province's Terror on the map and in its report) read the same figures, and show the
+// share one way, rounded down (theTerrorsFigureShown), as the battle's lines do.
 // terrorReadingOf(p, viewer) → {pct, stacks, byYou} or null when no Terror grips the province.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
   const n = Math.min(TERROR_MAX_STACKS, Number(p?._terrorStacks) | 0);
   if (!(n > 0) || p?._terrorTurn === undefined) return null;
   const per = typeof p._terrorPct === 'number' && p._terrorPct > 0 ? p._terrorPct : TERROR_PCT_PER_STACK;
-  return { pct: Math.round(per * n * 100), stacks: n, byYou: p._terrorisedBy === viewer };
+  return { pct: theTerrorsFigureShown(per * n), stacks: n, byYou: p._terrorisedBy === viewer };
 }
 export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheReport | null = null) {
   const playerIndex = view.realm;
