@@ -750,6 +750,7 @@ describe('the rebuild button (backfillGameRecords)', () => {
     expect(msg()).toContain('Recorded 1 game · 1 human realm · 0 with a player account · 0 with a name');
     expect(msg()).toContain('No player names were resolved.');
     expect(msg()).toContain('The table said: not allowed.');
+    expect(msg()).toContain("or this GM account couldn't read the players' accounts: report it to a maintainer.");
   });
   test("a tally of accounts with no name, and a failure's words, the button freed", async () => {
     answers['finishedGames'] = { data: null, error: null };

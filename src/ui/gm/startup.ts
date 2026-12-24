@@ -108,7 +108,7 @@ export let _kcHasMeta = false;
 // only through migrations, applied by the deploy before the site goes live, so there is no SQL to paste:
 // seeing this means the database is behind this copy of the site.
 export function kcMissingMsg(title: string, what: unknown, effect: string) {
-  return kcHtml`<div class="msg-error"><strong>${title}</strong> — the database has no ${what}, so ${effect}. The deploy adds it to the database before the site goes live, so this copy of the site is ahead of its database: tell Theo.</div>`;
+  return kcHtml`<div class="msg-error"><strong>${title}</strong> — the database has no ${what}, so ${effect}. The deploy adds it to the database before the site goes live, so this copy of the site is ahead of its database: tell a maintainer.</div>`;
 }
 export async function probeGameMeta() {
   try {

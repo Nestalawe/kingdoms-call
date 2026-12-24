@@ -1009,7 +1009,7 @@ export async function backfillGameRecords(force: boolean) {
     ];
     if (t.humans && !t.named)
       out.push(
-        kcHtml`<div class="msg-warning" style="margin-top:6px"><strong>No player names were resolved.</strong> A player's name lives in the <code>profiles</code> table (<code>game_players.display_name</code> is their realm), and this build could not read one for any of them.${_lbProfErr ? kcHtml` The table said: <em>${_lbProfErr}</em>.` : ''}<br>Either those accounts have no name saved — each player can set one with <strong>✏ Change Display Name</strong> in the player portal — or this GM account cannot read <code>profiles</code> under its Row-Level Security policy (the same policy the invite picker needs).</div>`,
+        kcHtml`<div class="msg-warning" style="margin-top:6px"><strong>No player names were resolved.</strong> A player's name lives in the <code>profiles</code> table (<code>game_players.display_name</code> is their realm), and this build could not read one for any of them.${_lbProfErr ? kcHtml` The table said: <em>${_lbProfErr}</em>.` : ''}<br>Either those accounts have no name saved — each player can set one with <strong>✏ Change Display Name</strong> in the player portal — or this GM account couldn't read the players' accounts: report it to a maintainer.</div>`,
       );
     else if (t.uids > t.named)
       out.push(

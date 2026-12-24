@@ -349,21 +349,21 @@ describe('the cards', () => {
     // every point at one turn: drawn at the chart's left edge
     expect(theBody()).toContain('<circle cx="40"');
   });
-  test('the overview counts a battle total as `s + x || 0` does: a turn with no count starts it again', () => {
+  test('the overview adds up every turn: a turn with no count adds nothing, and a count held as words adds its number', () => {
     theTabHolding([
-      aTurn('g-1', 1, 0, { outcomes: { battles: { asAttacker: 2 }, encounters: { fought: '1' } } }),
+      aTurn('g-1', 1, 0, { outcomes: { battles: { asAttacker: 2 }, encounters: { fought: '1' }, deaths: { own: 1 } } }),
       aTurn('g-1', 1, 1, { outcomes: { battles: { asAttacker: 3 }, encounters: { fought: 2 } } }),
       aTurn('g-1', 2, 0, { outcomes: { battles: {}, deaths: { own: 1 } } }),
       aTurn('g-1', 2, 1, { outcomes: { battles: { asAttacker: 4 }, deaths: { own: 1 } } }),
     ]);
     st.renderStats();
     const words = theWordsOfTheBody();
-    // 2, then 5, then NaN read as 0, then 4
-    expect(words).toContain(' 4 battles ');
-    // 0 + '1' is '01', then '012', then words and none join as words
-    expect(words).toContain(' 012undefinedundefined lair fights ');
-    // NaN read as 0 twice, then 1, then 2
-    expect(words).toContain(' 2 characters killed ');
+    // 2 + 3 + nothing + 4
+    expect(words).toContain(' 9 battles ');
+    // '1' read as 1, then 2, then nothing twice
+    expect(words).toContain(' 3 lair fights ');
+    // 1, then nothing, then 1 and 1
+    expect(words).toContain(' 3 characters killed ');
   });
   test('orders: one the bots alone give is ranked by their count; a unit led but never recruited', () => {
     const ph = (...a: string[]) => ({ chars: { c1: { ph: a.map((x) => ({ a: x, t: 'Men-at-Arms|3' })) } } });
@@ -449,7 +449,7 @@ describe('the cards', () => {
     expect(theBody()).toContain('title="Proclaim Crusade">Proclaim Crusade</div>');
     expect(theBody()).toContain('title="Perform Rite">Perform Rite</div>');
   });
-  test('battles: one battle once, a defender of no strength in no band of the ratio, words read as numbers', () => {
+  test('battles: one battle once, a defender of no strength in the top band of the ratio, words read as numbers', () => {
     const battle = (extra: Record<string, unknown>) => ({
       ph: 1,
       prov: 4,
@@ -476,8 +476,8 @@ describe('the cards', () => {
     const words = theWordsOfTheBody();
     expect(words).toContain('3 battles · attackers won 67%');
     expect(words).toContain('average losses 1.00 units (attacker) / 74.00 (defender) · 3 carried on');
-    // a ratio of 1e9 (no defender) is in no band: the last band ends there
-    expect(words).not.toContain('≥ 4×');
+    // a ratio of 1e9 (no defender) is in the last band, which has no upper end
+    expect(words).toContain('≥ 4× 100% attacker wins · expected 100% · 1 battle ');
     expect(words).toContain('0.5–0.8× 0% attacker wins · expected 20% · 1 battle ');
     expect(words).toContain('2–3× 100% attacker wins · expected 80% · 1 battle ');
     expect(words).toContain('vs an enemy commander');

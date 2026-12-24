@@ -36,8 +36,8 @@ form is added under its kind.
 - **`(x || {}).f`, `(x || []).forEach` and `Object.values(x || {})` on a value of any kind** (the statistics' JSON, read
   in a hundred places by the GM page's statistics tab) go through readers that keep each value
   (`theFieldOfAValueOrOfNothing`, `Reflect.get(Object(thisOrElse(x, {})), f)`; `theListOrNothingToWalk`, a list as it
-  is, none as `[]`, any other value the `TypeError` the call threw; `theValuesOf`), in `stats-tab.ts`. A total summed
-  `s + x || 0` reads as `(s + x) || 0`, and is kept so: `thisOrElse(theSumAsJavaScriptMakesIt(s, x), 0)` (KD-392).
+  is, none as `[]`, any other value the `TypeError` the call threw; `theValuesOf`), in `stats-tab.ts`. The overview's totals add
+  each turn's count as a number, a turn with none adding 0: `s + (Number(x) || 0)`.
 - **`x || ''` on a value of any kind** (an order field's value as the page's snapshot holds it, `unknown`) goes through a
   reader written with an `if` that hands back `unknown` (`theFieldOrNoWords`): `x ?? ''` keeps a `0` or a `false`, and
   `x || ''` narrows to `{}`, which `no-base-to-string` refuses written out. `x || <a read that may throw>` on such a

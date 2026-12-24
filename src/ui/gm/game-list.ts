@@ -328,7 +328,7 @@ export async function updateGameVisibility() {
   } catch (e) {
     if (list)
       list.innerHTML = String(
-        kcHtml`<div class="msg-error" style="margin:8px">Couldn't load players: ${theField(e, 'message')}<br><small>The GM account needs SELECT access to the <code>profiles</code> table (RLS).</small></div>`,
+        kcHtml`<div class="msg-error" style="margin:8px">Couldn't load players: ${theField(e, 'message')}<br><small>This GM account couldn't read the players' accounts. Report it to a maintainer.</small></div>`,
       );
   }
 }
@@ -345,7 +345,7 @@ export function renderInviteCheckboxes(listId: string, searchId: string, selecte
   if (players.length === 0) {
     list.innerHTML =
       _invitableRawCount === 0
-        ? '<div class="msg-error" style="margin:8px">No profiles came back at all — not even this GM account\'s own. That is almost always a permissions problem, not an empty table: this GM account cannot read the <code>profiles</code> table under its Row-Level Security policy.<br><small>In Supabase → Authentication → Policies (table <code>profiles</code>), add a SELECT policy that covers this account — e.g. <code>for select to authenticated using (true)</code> — then reload.</small></div>'
+        ? '<div class="msg-error" style="margin:8px">No profiles came back at all — not even this GM account\'s own. That almost always means this GM account could not read the players\' accounts, not that there are none.<br><small>Report it to a maintainer, then reload once it is fixed.</small></div>'
         : '<div style="padding:10px;color:var(--stone);font-size:.82rem">No other registered players yet.</div>';
   } else if (shown.length === 0) {
     list.innerHTML =
@@ -427,7 +427,7 @@ export async function openEditInvites() {
     const l = document.getElementById('edit-invite-list');
     if (l)
       l.innerHTML = String(
-        kcHtml`<div class="msg-error" style="margin:8px">Couldn't load players: ${theField(e, 'message')}<br><small>The GM account needs SELECT access to the <code>profiles</code> table (RLS).</small></div>`,
+        kcHtml`<div class="msg-error" style="margin:8px">Couldn't load players: ${theField(e, 'message')}<br><small>This GM account couldn't read the players' accounts. Report it to a maintainer.</small></div>`,
       );
   }
 }
@@ -610,7 +610,7 @@ export async function createGame() {
       (asItsGuardReadsIt(error.message)?.includes('row-level security') ?? false) ||
       Reflect.get(error, 'code') === '42501';
     theElementFound(msg).innerHTML = String(
-      kcHtml`<div class="msg-error">${error.message}${isRLS ? kcHtml`<br><small>Add an INSERT policy on the games table in your Supabase dashboard.</small>` : ''}</div>`,
+      kcHtml`<div class="msg-error">${error.message}${isRLS ? kcHtml`<br><small>This GM account wasn't allowed to create the game. Report it to a maintainer.</small>` : ''}</div>`,
     );
     return;
   }

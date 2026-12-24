@@ -443,7 +443,7 @@ describe('the New Game form', () => {
       G['_inviteSelected'] = new Set(['p-1', 'p-2']);
       await gl.createGame();
       expect(words('new-game-msg')).toBe('Game created! Only your 2 invited players will see it.');
-      const tip = 'Add an INSERT policy on the games table in your Supabase dashboard.';
+      const tip = "This GM account wasn't allowed to create the game. Report it to a maintainer.";
       answers['theGameMastersGames.makeThisGame'] = {
         data: null,
         error: { message: 'new row violates row-level security' },
@@ -612,6 +612,8 @@ describe('the invite pickers', () => {
     expect(gl._invitableRawCount).toBe(0);
     gl.renderInviteCheckboxes('new-game-invite-list', 'new-game-invite-search', new Set(), 'new-game-invite-count');
     expect(words('new-game-invite-list')).toContain('No profiles came back at all');
+    expect(words('new-game-invite-list')).toContain('Report it to a maintainer, then reload once it is fixed.');
+    expect(words('new-game-invite-list')).not.toContain('Supabase');
   });
   test('the picker: filtered, ticked, counted; a list with no ticks; ticks of another kind; no search box', async () => {
     answers['theAccountsNames.theNameAndJoiningDateOfEveryAccountInNameOrder'] = {
@@ -656,7 +658,7 @@ describe('the invite pickers', () => {
     };
     await gl.updateGameVisibility();
     expect(words('new-game-invite-list')).toBe(
-      "Couldn't load players: no accessThe GM account needs SELECT access to the profiles table (RLS).",
+      "Couldn't load players: no accessThis GM account couldn't read the players' accounts. Report it to a maintainer.",
     );
   });
   test('the Edit invites window: not in setup, opened once, its load refused, closed', async () => {
@@ -674,7 +676,7 @@ describe('the invite pickers', () => {
     await gl.openEditInvites();
     expect([...(G['_editInviteSelected'] as Set<unknown>)]).toEqual(['p-1']);
     expect(words('edit-invite-list')).toBe(
-      "Couldn't load players: no accessThe GM account needs SELECT access to the profiles table (RLS).",
+      "Couldn't load players: no accessThis GM account couldn't read the players' accounts. Report it to a maintainer.",
     );
     await gl.openEditInvites();
     expect(page.querySelectorAll('#edit-invite-overlay')).toHaveLength(1);
@@ -837,6 +839,32 @@ test("the chronicle: the king first among heroes of words' ids; a realm the stat
   };
   await tl.loadTurnLog('g-1', 2);
   expect(words('detail-log')).toBe('👑 Player 0 👑 Aldo End of Turn a ⚔ Bryn End of Turn b');
+});
+
+test('the chronicle: the king first among heroes of number ids, then the others as the state lists them', async () => {
+  G['currentGame'] = anOpenGame({
+    game_state: JSON.stringify({
+      characters: [
+        { id: 5, name: 'Bryn', player: 0 },
+        { id: 12, name: 'Aldo', player: 0, isKing: true },
+        { id: 2, name: 'Cade', player: 0 },
+      ],
+    }),
+  });
+  answers['theGameMastersTurnLogs.theWholeLogOfThisGameInThisTurn'] = {
+    data: [
+      {
+        entries: [
+          { text: 'c', charId: 2 },
+          { text: 'b', charId: 5 },
+          { text: 'a', charId: 12 },
+        ],
+      },
+    ],
+    error: null,
+  };
+  await tl.loadTurnLog('g-1', 2);
+  expect(words('detail-log')).toBe('👑 Player 0 👑 Aldo End of Turn a ⚔ Bryn End of Turn b ⚔ Cade End of Turn c');
 });
 
 describe('a game deleted', () => {
