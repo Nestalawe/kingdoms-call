@@ -1,11 +1,9 @@
-// 2026-10-15 (Toby, D2 and D9; R-111): the rulebook says that a Spy on a province reveals no one's skills but shows
+// R-111: the rulebook says that a Spy on a province reveals no one's skills but shows
 // the characters in every province around it, and that a Spy on a hero reveals every skill level, magic item and
 // army unit, for a wandering hero or a local chieftain too. What the turn does is
 // scenario/a-spy-order-shows-a-provinces-heroes-and-their-armies-and-a-spied-heros-skills-items-and-army.test.ts.
 //
 // Level 0 (static): the rulebook as built (site/), its tags stripped and its white space made single. Nothing runs.
-//
-// Until plan P1-14h these were the last four checks of tests/spy-reveals.test.js, kept as they were.
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 

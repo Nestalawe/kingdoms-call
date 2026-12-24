@@ -1,36 +1,31 @@
-// The resolvers the items' registry has taken name no item effect (plan P1-19's items family, Decision 6 and Choice
-// 4): each function the registry's rows have taken holds no string naming an item's effect key (a `stat` that isn't a
-// skill, a `use`, a `ward` or a rider's `ward`) or an item (its name or a second name), read from the content's tables
-// with Mithril Armour added, whatever the code does with it (compared, switched on, passed to a helper, held in a list,
-// or in a function nested inside: but the words listed with what else each is there, and the checks listed with the
-// step each is left to); and it reads none of the six effects an item carries on itself, beside its
-// `effect` (`fleetStr`, `landFullAtSea`, `emberTwo`, `exploreMove`, `primalStrike`, `drumTierUp`), which no string
-// names, but the reads listed with the step each is left to; and, from P1-19r, it uses no field of the wards a fighter
-// wears (`x.arm.meleeDR`, `x.arm?.dodge`, or through a name bound to `x.arm` in the function: the table pcArmourMerge
-// builds, whose names alone are the lines'); nor does any other function of src/engine/ outside rules/ (the guardian's
-// build, listed until P1-19ai took it, and a guardian's perks' own wards, stunWard, dotWard and schoolWard, until
-// P1-19aj did). Its
-// effects find what an item carries by the key the content's row gives, in src/engine/rules/. Each row of the family
-// adds the functions it takes. With them, the ratchet's count of the engine's checks of an item outside the registry
-// (tools/the-ratchet/ratchet.ts's itemEffectChecksInEngine, by its helper itemEffectChecksByFunction: a string of the vocabulary
-// compared with an item's key or name, switched on, passed to hasItemBase, has or itemStat, or held in a list one is
-// tested against with .has or .includes), so that count only
+// The resolvers the items' registry has taken name no item effect: each function the registry's rows have taken holds
+// no string naming an item's effect key (a `stat` that isn't a skill, a `use`, a `ward` or a rider's `ward`) or an item
+// (its name or a second name), read from the content's tables with Mithril Armour added, whatever the code does with it
+// (compared, switched on, passed to a helper, held in a list, or in a function nested inside: but the words listed with
+// what else each is there, and the checks listed with the step each is left to); and it reads none of the six effects
+// an item carries on itself, beside its `effect` (`fleetStr`, `landFullAtSea`, `emberTwo`, `exploreMove`,
+// `primalStrike`, `drumTierUp`), which no string names, but the reads listed with the step each is left to; and it uses
+// no field of the wards a fighter wears (`x.arm.meleeDR`, `x.arm?.dodge`, or through a name bound to `x.arm` in the
+// function: the table pcArmourMerge builds, whose names alone are the lines'); nor does any other function of
+// src/engine/ outside rules/ (the guardian's build and a guardian's perks' own wards, stunWard, dotWard and schoolWard,
+// are the guardian perks' registry's). Its effects find what an item carries by the key the content's row gives, in
+// src/engine/rules/. Each row of the family adds the functions it takes. With them, the ratchet's count of the engine's
+// checks of an item outside the registry (tools/the-ratchet/ratchet.ts's itemEffectChecksInEngine, by its helper
+// itemEffectChecksByFunction: a string of the vocabulary compared with an item's key or name, switched on, passed to
+// hasItemBase, has or itemStat, or held in a list one is tested against with .has or .includes), so that count only
 // falls: the helper counts each such check planted, and none in src/engine/rules/ or a page's code.
 //
-// Red on its row's base by design (armStr held 9 checks, and read `fleetStr` and `landFullAtSea`, on P1-19m's base; the
-// two battles' functions 8, and pursuitsOfTheBeaten 1, on P1-19n's; Early Winter 2 and the orders' and the bots' plan
-// 5, and resolveMoveOrder's read of `exploreMove`, on P1-19o's; itemMaxHpBonus, applyItemMaxHp, effTemper and
-// skillBonusBreakdown 1 each, and skillBonusBreakdown's 'Crown of Command', on P1-19p's; pcArmourMerge 21, pcArmourOf
-// 1 and pcCharCombatant's Mithril 1 on P1-19q's; the uses of a ward's field, 57 in eight functions, 50 of an item's
-// ward, and pcMeleeStrike's 'thorns', pcTakeHit's 5 and pcRoundStart's 'regen', on P1-19r's; pcCombatItemWanted 19,
-// pcUseCombatItem 19, pcAct 1, pcMeleeDamage 1, pcBuildGuardian 4 and pcCharCombatant's 'combatUse' 1 on P1-19s's;
-// _useScore 20, itemPowerScore 8, itemSlot 2, plain 1, tiers-and-hoards.ts' copy pass 1, and the 7 item effects in
-// ITEM_COMBAT_STATS, on P1-19t's; primalStrikeItemBonus 1, and its read of `primalStrike`, on P1-19v's; pcCastCombatSpell's
-// Dreamstone and Death's Finger Ring, left to the spells family until then, on P1-19w's; resolvePersonalCombat's
-// Mirror Shard, likewise, on P1-19x's; processOrder's spell charm and resolveCastSpellOrder's Wailing Phylactery,
-// likewise, on P1-19y's), as the unit-name test was: the one exception to refactor-only's rule
-// that new tests pass before and after (Theo,
-// 2026-10-25; the items family's Decision 6, "red on its row's base by design").
+// Red on each row's base by design (armStr held 9 checks, and read `fleetStr` and `landFullAtSea`; the two battles'
+// functions 8, and pursuitsOfTheBeaten 1; Early Winter 2 and the orders' and the bots' plan 5, and resolveMoveOrder's
+// read of `exploreMove`; itemMaxHpBonus, applyItemMaxHp, effTemper and skillBonusBreakdown 1 each, and
+// skillBonusBreakdown's 'Crown of Command'; pcArmourMerge 21, pcArmourOf 1 and pcCharCombatant's Mithril 1; the uses
+// of a ward's field, 57 in eight functions, 50 of an item's ward, and pcMeleeStrike's 'thorns', pcTakeHit's 5 and
+// pcRoundStart's 'regen'; pcCombatItemWanted 19, pcUseCombatItem 19, pcAct 1, pcMeleeDamage 1, pcBuildGuardian 4 and
+// pcCharCombatant's 'combatUse' 1; _useScore 20, itemPowerScore 8, itemSlot 2, plain 1, tiers-and-hoards.ts' copy
+// pass 1, and the 7 item effects in ITEM_COMBAT_STATS; primalStrikeItemBonus 1, and its read of `primalStrike`;
+// pcCastCombatSpell's Dreamstone and Death's Finger Ring; resolvePersonalCombat's Mirror Shard; processOrder's spell
+// charm and resolveCastSpellOrder's Wailing Phylactery), as the unit-name test is: the one exception to
+// refactor-only's rule that new tests pass before and after.
 // Level 0 (static): the files' syntax trees and the content's tables as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -251,27 +246,25 @@ const WORDS_FOR_SOMETHING_ELSE: Readonly<Record<string, readonly string[]>> = {
   resolvePersonalCombat: ['temper'],
 };
 
-/** The reads of an item's own field a taken function still holds, by the function, each left to a later step (the
- *  items family's Decisions don't take them): matched with the words above, so one more, or one gone, turns it red. */
+/** The reads of an item's own field a taken function still holds, by the function, each left to a later step (no row
+ *  of the items family takes them): matched with the words above, so one more, or one gone, turns it red. */
 const READS_LEFT_TO_A_LATER_STEP: Readonly<Record<string, readonly string[]>> = {
-  // `.drumTierUp`: the War Drum's chance to lift a unit a tier, which no row of the items family takes (KD-037, found
-  // by P1-19n). The Ember Rune's
-  // `.emberTwo` went with the spells family's first row (P1-19u: "strength: a hero's items change his battle spell")
-  // combatVsNPC's own went with its set-up (B-06az), combatVsChar's with its (B-06bf)
+  // `.drumTierUp`: the War Drum's chance to lift a unit a tier, which no row of the items family takes (KD-037), read
+  // in the two set-ups of a battle. The Ember Rune's `.emberTwo` is the spells family's ("strength: a hero's items
+  // change his battle spell")
   theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders: ['.drumTierUp'],
   theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes: ['.drumTierUp'],
 };
 
-/** The checks of an item's effect a taken function still holds, by the function, each left to a later step: none since
- *  P1-19am (resolveSpyOrder's `'hidden'`, an older save's Cloak of Many Faces, went to `visibility`'s "a hero's items
- *  hide his face"). The ratchet's helper counts exactly these, and their words are matched with the words above, so
+/** The checks of an item's effect a taken function still holds, by the function, each left to a later step: none
+ *  (resolveSpyOrder's `'hidden'`, an older save's Cloak of Many Faces, is `visibility`'s "a hero's items hide his
+ *  face"). The ratchet's helper counts exactly these, and their words are matched with the words above, so
  *  one more turns it red. */
 const CHECKS_LEFT_TO_A_LATER_STEP: Readonly<Record<string, readonly string[]>> = {};
 
 /** The uses of a field of the wards a fighter wears that a function of src/engine/ outside rules/ still holds, by the
- *  function, each left to a later step: none since P1-19aj (a guardian's perks' own wards went into the guardian perks'
- *  registry: P1-19q had left their merge in pcArmourMerge, and P1-19ai took a guardian's grade's cap). Every function
- *  holds none: one more turns it red. */
+ *  function, each left to a later step: none (a guardian's perks' own wards and a guardian's grade's cap are the
+ *  guardian perks' registry's). Every function holds none: one more turns it red. */
 const WARD_USES_LEFT_TO_A_LATER_STEP: Readonly<Record<string, readonly string[]>> = {};
 
 /** The effects an item carries on itself, beside its `effect` (Parked: one key per effect, later). */
@@ -441,7 +434,8 @@ test.for(THE_SETS_OF_STATS_ITEM_ROLE_READS)('%s: %s names no item effect (P1-19t
 });
 
 // No function of src/engine/ outside rules/ uses a field of the wards a fighter wears, but the ones listed: what each
-// ward does is its entry's in the items' registry (src/engine/rules/, not counted), and the table is read by its runners.
+// ward does is its entry's in the items' registry (src/engine/rules/, not counted), and the table is read by its
+// runners.
 test("no function of the engine outside the registries uses a ward's field", () => {
   const uses: Record<string, string[]> = {};
   for (const [file, text] of theCodeFiles())

@@ -1,4 +1,4 @@
-// The tools are one folder each, with a README, and every link between them runs one way (B-17bb): no two folders of
+// The tools are one folder each, with a README, and every link between them runs one way: no two folders of
 // tools/ use each other, directly or through others; each folder has its README.md and no tool sits loose at the top of
 // tools/; and the tools map in tools/README.md is exactly what tools/the-maps-of-the-imports/the-tools-map.ts reads from
 // the imports today. Level 0 (static): dependency-cruiser reads the sources and nothing runs.
@@ -11,8 +11,8 @@
 // (`npx tsx tools/the-maps-of-the-imports/the-tools-map.ts --write`). Planted: a graph whose two folders use each other
 // through a third is one group; on a copy of `tools/`, an import from Claude's tools to the league adds that line to
 // the map and makes the two use each other, and both folders' READMEs then differ from it; a file loose at the top
-// of `tools/` and a folder without its README are named. Red on B-17bb's base: the balance matrix and Claude's tools
-// used each other, and seven tools sat loose. Level 0: dependency-cruiser reads the sources.
+// of `tools/` and a folder without its README are named. Red with the balance matrix and Claude's tools
+// using each other, or a tool loose at the top. Level 0: dependency-cruiser reads the sources.
 // The test helpers in `tests/lib/` reach into `tools/` one way only, so they can't join two tools the map keeps apart:
 // read from their import lines (nothing loads), they import only the tools' libraries (the site's build, its pages'
 // list, the seeded games' setup) and the league (whose helper only tests use), never the proof tools. It reads a
@@ -134,7 +134,7 @@ describe('the tools, one folder each, and the map of which uses which', () => {
         expect(planted['claudes-turns']).toContain('the-league');
         expect(theToolsMapBlock(planted)).not.toBe(theToolsMapBlock(before));
         expect(theFoldersThatUseEachOther(planted)).toContainEqual(expect.stringMatching(/claudes-turns.*the-league/));
-        // Claude's tools' README doesn't name the league among the tools it uses, so it now differs from the map.
+        // Claude's tools' README doesn't name the league among the tools it uses, so it differs from the map.
         expect(theReadmesThatDifferFromTheMap(planted, copy)).toContainEqual(
           expect.stringMatching(/^tools\/claudes-turns\/README\.md's "It uses:"/),
         );

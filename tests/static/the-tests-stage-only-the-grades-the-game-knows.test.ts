@@ -1,12 +1,11 @@
 // The tests stage only the grades the game knows (B-31's sweep). The game's grades are Green, Average, Veteran, Crack
-// and Elite (KC_QUALITY_TIERS); a company staged as "Regular", a grade no rule reads, made a Blood Offering or a battle's
-// grade bonus do nothing to it, so a case could pass for the wrong reason. Each such company now has a grade the game
-// knows. A case that checks what the game does with a grade it doesn't know writes the one word 'Unknown', or a blank
-// grade ('') for a field left empty.
+// and Elite (KC_QUALITY_TIERS); a company staged as "Regular", a grade no rule reads, makes a Blood Offering or a
+// battle's grade bonus do nothing to it, so a case could pass for the wrong reason. A case that checks what the game
+// does with a grade it doesn't know writes the one word 'Unknown', or a blank grade ('') for a field left empty.
 // Level 0 (static): it reads the tests' text; no game code runs.
 // - Every grade a test or a helper of tests/ writes as a company's `quality` (`quality: '…'` or a default,
 //   `quality = '…'`) is one of KC_QUALITY_TIERS, 'Unknown' or ''. A grade read (`quality === '…'`) is not staged.
-// - No test or helper writes the old word 'Regular' anywhere (a helper's grade argument, as `unit('Odd', 'Men-at-Arms',
+// - No test or helper writes the word 'Regular' anywhere (a helper's grade argument, as `unit('Odd', 'Men-at-Arms',
 //   'Regular')`, is not a `quality` written).
 // - The search finds the grades of a planted `quality` written both ways and passes over one read, and it reads over
 //   three hundred grades in the tests, so it can't pass by finding none.

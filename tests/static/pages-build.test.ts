@@ -1,31 +1,29 @@
-// The site's build (tools/building-the-site/build.ts, plan P1-09d): Vite builds each src/*.html on its own, and public/ is copied as it
-// is. It replaced P1-05's stitch and its two tests (static/build.test.ts, static/engine-files.test.ts). Level 0
-// (static): it builds the site into temporary folders (Vite, a few seconds) and reads what was made; nothing runs.
+// The site's build (tools/building-the-site/build.ts): Vite builds each src/*.html on its own, and public/ is copied as
+// it is. Level 0 (static): it builds the site into temporary folders (Vite, a few seconds) and reads what was made;
+// nothing runs.
 // - Every page builds, and the site is exactly: each page, its bundle and its stylesheet (a page with no script has no
-//   bundle), each named by its page and a hash of its content (P1-06b), supabase-js and its licence from npm, each
-//   named by a hash (P1-17b), and public/ as it is, but public/dev/ (the dev server's config), which is never
+//   bundle), each named by its page and a hash of its content, supabase-js and its licence from npm, each
+//   named by a hash, and public/ as it is, but public/dev/ (the dev server's config), which is never
 //   published. Two builds of the same src/ are byte-identical.
 // - Each bundle stands alone: it parses as a classic script, with no import or export left, so jsdom can run it
 //   (tests/lib/boot.ts), and holds no stitch marker.
 // - Every file under src/ is in a page: in a bundle (Rolldown's own list of the bundle's modules), or a page's
 //   template or stylesheet. A file nothing reaches is found (planted), and a file a module imports that isn't there
 //   stops the build (planted). src/globals.d.ts is for TypeScript only, in no bundle. The schemas of src/schemas/
-//   (P1-10a1) are imported as types only (`import type`) but once: the save's upgrade imports the check of a saved
-//   game for its code (P1-15d: the check at load parses with the saved state's schema), so the GM page's bundle holds
+//   are imported as types only (`import type`) but once: the save's upgrade imports the check of a saved
+//   game for its code (the check at load parses with the saved state's schema), so the GM page's bundle holds
 //   that check, the schemas it reads and Zod, and no other page's holds any; a schema no bundle holds (the orders')
 //   is let through as types. A second value import (planted, in each form, the upgrade's own file too) is refused,
 //   and a type-only one (planted) leaves every bundle without the file it names.
-// - tools/the-sites-pages/pages.ts names each page's files as Rolldown does, and Rolldown leaves none out (the abilities of a unit no
-//   longer raised, on the player page, was one until R-147 removed them, P1-23o; kc-safe.ts, on the Overlord page,
-//   until its reload banner called it, P1-06d). Its importsOf reads a module's imports that
-//   bring code, and leaves out a type-only one (P1-10a2: engine/turn/context.ts imports the schemas' types), in every
-//   form, and a package's (P1-15d: Zod), whose files aren't under src/ (planted).
+// - tools/the-sites-pages/pages.ts names each page's files as Rolldown does, and Rolldown leaves none out. Its
+//   importsOf reads a module's imports that bring code, and leaves out a type-only one (engine/turn/context.ts imports
+//   the schemas' types), in every form, and a package's (Zod), whose files aren't under src/ (planted).
 // - The engine's files (tools/the-sites-pages/pages.ts's engineEntryFiles, which tests/lib/engine.ts bundles) are the data file and
 //   every file under src/engine/ and src/views/, each in the GM page's bundle, the dice and the clock first; the
 //   engine's bundle runs them in the order the GM page runs them (each file after the files it imports), so what they
 //   do as they load happens in the same order in both.
 // - The build writes only what changed and removes what it no longer makes.
-// - Each page's version (P1-06c): the four pages whose footer has the marker get the build line ("build <commit> ·
+// - Each page's version: the four pages whose footer has the marker get the build line ("build <commit> ·
 //   <date and time, New Zealand>"); every page gets the metas kc-build and kc-page-version; version.json names every
 //   page with its fingerprint, the hash of the page before its version is filled in. A change to one page changes only
 //   its fingerprint (planted); another commit changes no bundle and no fingerprint; with no git, "build unknown". No
@@ -88,17 +86,17 @@ function unreached(src: string, r: BuildResult): string[] {
   const reached = new Set([
     ...Object.values(r.modules).flat(),
     ...pageNames(src).flatMap((page) => [page, ...pageEntries(page, src).styles]),
-    // Types only, for TypeScript (tsconfig.json includes src/): no module imports it and no bundle holds it (P1-09e).
+    // Types only, for TypeScript (tsconfig.json includes src/): no module imports it and no bundle holds it.
     'globals.d.ts',
-    // The generated database types (P1-17c): src/db/ imports them as types only, so no bundle holds them.
+    // The generated database types: src/db/ imports them as types only, so no bundle holds them.
     'db/database.types.ts',
   ]);
   return filesUnder(src).filter((f) => !reached.has(f) && !isASchema(f));
 }
 
-// The saved state's and the orders' Zod schemas (P1-10a1), and the check of a saved game that parses with them
-// (P1-15d): src/ imports them as types only, but the save's upgrade, which imports the check for its code. So the GM
-// page's bundle holds the check and what it reads, and a schema no bundle holds is types for the code.
+// The saved state's and the orders' Zod schemas, and the check of a saved game that parses with them: src/ imports them
+// as types only, but the save's upgrade, which imports the check for its code. So the GM page's bundle holds the check
+// and what it reads, and a schema no bundle holds is types for the code.
 const SCHEMAS = 'schemas/';
 const isASchema = (file: string): boolean => file.startsWith(SCHEMAS);
 /** The one value import of src/schemas/, as valueImportsOfTheSchemas names it. */
@@ -150,7 +148,7 @@ function valueImportsOfTheSchemas(src: string, andTheOne = false): string[] {
 const SITE = path.join(tmp, 'site');
 const built = build(SITE);
 const pages = pageNames();
-// Each page's bundle and stylesheet are named by the page and a hash of their content (P1-06b: assets/<page>-<hash>.js),
+// Each page's bundle and stylesheet are named by the page and a hash of their content (assets/<page>-<hash>.js),
 // so a deploy never replaces a file a cached page still names (tools/deploy/keep-the-previous-deploys-files.ts).
 const HASHED = (page: string, ext: string) =>
   new RegExp(
@@ -158,7 +156,7 @@ const HASHED = (page: string, ext: string) =>
   );
 const assetsOf = (site: string, page: string, ext: string) => filesUnder(site).filter((f) => HASHED(page, ext).test(f));
 const bundleOf = (page: string) => assetsOf(SITE, page, 'js')[0] ?? `no bundle of ${page}`;
-// supabase-js from npm (P1-17b): the package's browser build and its licence, each named by a hash.
+// supabase-js from npm: the package's browser build and its licence, each named by a hash.
 const SUPABASE_JS = [
   /^assets\/supabase-js-[A-Za-z0-9_-]{8}\.js$/,
   /^assets\/supabase-js-LICENSE-[A-Za-z0-9_-]{8}\.txt$/,
@@ -324,7 +322,7 @@ describe('every file under src/ is in a page', () => {
       expect(Object.values(r.modules).flat()).toContain('engine/rng.ts');
       expect(Object.values(r.modules).flat()).not.toContain(ORDERS);
       expect(unreached(copy, r)).toEqual([]);
-      // …and tools/the-sites-pages/pages.ts names it for no page either (P1-10a2: importsOf leaves type-only imports out).
+      // …and tools/the-sites-pages/pages.ts names it for no page either (importsOf leaves type-only imports out).
       expect(pageNames(copy).flatMap((page) => pageFiles(page, copy))).not.toContain(ORDERS);
     },
   );

@@ -1,5 +1,5 @@
 // Every link, anchor and path the guides name is there: the guides an agent starts from must not point at things that
-// aren't. Moved from the old script tests/docs.test.js (P1-14z), check for check.
+// aren't.
 // Level 0 (static): it reads files and nothing runs; a link has no code to call, so no lower level exists.
 // - Every relative link in CLAUDE.md, README.md, docs/**/*.md, tests/README.md, the list of tests, the PR template and
 //   the Claude Code skills (each Markdown file under the folder tests/the-docs-budgets.json names as "skills") reaches
@@ -8,8 +8,8 @@
 //   exists (site/ is built first: npm test builds it). Globs and placeholders such as `**`, `<name>` or `NNN` are
 //   skipped.
 // - Every `npm run <script>` (and `npm test`) a skill names, in backticks or in fenced code, is a script of
-//   package.json: a skill tells a session what to run (B-17al); and every option it passes after `npm run <script> --`
-//   is one the script's tool reads with parseArgs (B-17am: the skill that plays a realm names claude-turn's options).
+//   package.json: a skill tells a session what to run; and every option it passes after `npm run <script> --` is
+//   one the script's tool reads with parseArgs (the skill that plays a realm names claude-turn's options).
 // - HTML comments (the PR template's hints) and fenced code aren't read, but for a skill's commands. Nothing outside
 //   the repository is fetched.
 // A skill's frontmatter is checked by tests/static/a-skills-frontmatter-holds-only-its-name-and-its-description.test.ts,

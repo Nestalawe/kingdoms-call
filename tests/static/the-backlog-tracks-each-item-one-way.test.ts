@@ -1,8 +1,8 @@
 // The backlog tracks each item one way: one row format, one row an item, three statuses (docs/backlog/README.md,
 // "How to read a row").
-// Without it a second way of tracking grows back unseen: before this check, the backlog's tables had two headers (eight
-// columns and nine), five statuses where three are used, and three steps (P1-16, P1-17, P1-23) had a row of their own
-// beside their lettered rows, whose What said only that its rows follow (at a8287b37).
+// Without it a second way of tracking grows back unseen: tables with two headers (eight columns and nine), statuses
+// beyond the three used, and a step with a row of its own beside its lettered rows, whose What says only that its rows
+// follow.
 // Level 0 (static): it reads files and nothing runs.
 // - The tables are every run of lines starting "|" in each file of docs/backlog/ but the finished lists. Each has the
 //   same header, THE_HEADER.

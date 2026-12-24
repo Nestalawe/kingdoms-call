@@ -1,4 +1,4 @@
-// Staged games run their turns by hand (P1-04a). A game staged in "auto" or "deadline" turn mode is also watched by
+// Staged games run their turns by hand. A game staged in "auto" or "deadline" turn mode is also watched by
 // the GM portal's auto-turn watcher, whose first check comes 3 s after sign-in: it reads the page's clock at a moment
 // that depends on load, and runs a turn by itself once every realm's orders are in. Either makes a staged game's turns
 // depend on the machine's speed. So every harness that runs turns (calls runTurn) stages its games in manual mode, as
@@ -7,7 +7,7 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Every harness that runs turns (`runTurn`, in `tests/` and `tools/`) stages its games in manual turn mode, so the
-// auto-turn watcher never reads the clock or runs a turn in a test (P1-04a); the screenshot tour (`lib/screens.ts`) is
+// auto-turn watcher never reads the clock or runs a turn in a test; the screenshot tour (`lib/screens.ts`) is
 // exempt, since it shows each mode on purpose. Level 0: a page test would see the watcher only when a run outlasted its
 // first check. TypeScript, in `static/`
 import fs from 'node:fs';

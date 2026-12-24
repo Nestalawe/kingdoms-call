@@ -1,7 +1,7 @@
 // Every ruling, decision, question and step the repository names has its one home in docs/, and no public file
 // points at the private plan's files (CLAUDE.md, "Where documentation goes": one home a fact; elsewhere a link).
-// Without it a reference goes stale unseen: before this test, 27 lines of the public files pointed at the plan's
-// NEXT.md, PARKED.md or files under plan/, which a reader of the public repository can't open.
+// Without it a reference goes stale unseen, and a public file can point at the plan's NEXT.md, PARKED.md or files
+// under plan/, which a reader of the public repository can't open.
 // Level 0 (static): it reads files and nothing runs.
 // - Each R-NNN named in docs/, src/, tests/, tools/, CLAUDE.md and the skills is a file docs/rulings/R-NNN-*.md.
 // - Each D-NN (and D-NNa) is a decision of docs/decisions/README.md.
@@ -13,7 +13,7 @@
 // - No backlog row is done or dropped (those leave it for the finished list), and none is in the finished list too.
 // - Each known defect named (KD-001) is a row of the backlog, or folded into one ("Folds in KD-074 and KD-080" in
 //   the row's What), and no two rows share an id; no file names a known defect by its old title, `Parked "<title>"`,
-//   which no reader can look up (before this check, 37 lines did).
+//   which no reader can look up.
 // - No file git keeps names NEXT.md, PARKED.md or STATUS.md, or a path inside plan/ (naming the folder itself, as
 //   .gitignore and the copies of the tree do, is fine). One file is let off, with its reason (THE_PLANS_FOLDER_ON_PURPOSE).
 import fs from 'node:fs';

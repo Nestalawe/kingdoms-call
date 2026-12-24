@@ -1,5 +1,5 @@
-// The rulebook's table of a battle's margin bands and its carry-on words give the figures of the battle's content rows
-// (B-06ay1). The rows, KC_A_BATTLES_MARGIN_BANDS_AND_EACH_SIDES_CHANCES_IN_THEM and
+// The rulebook's table of a battle's margin bands and its carry-on words give the figures of the battle's content rows.
+// The rows, KC_A_BATTLES_MARGIN_BANDS_AND_EACH_SIDES_CHANCES_IN_THEM and
 // KC_A_CARRIED_ON_BATTLES_DEATH_CHANCES_BY_ITS_ROUNDS (src/content/kingdoms-call-data.ts), hold the numbers the engine
 // reads by its BATTLE_MARGIN_BANDS and CARRYON_DEATH_* names; the rulebook's "How a Battle Is Fought"
 // (src/kingdoms-call-rules.html) writes them out:

@@ -1,13 +1,12 @@
-// 2026-10-13 (item 19): every personal-combat death is resolved before its "slain" line is written, so Battlefield
-// Surgery can turn it into "at death's door, but not slain". handleHeroDeath is called only by reportHeroFall (which
-// resolves the death, then writes the line), by the pre-battle duel (which does the same in its battle's narrative:
+// Every personal-combat death is resolved before its "slain" line is written, so Battlefield Surgery can turn it into
+// "at death's door, but not slain". handleHeroDeath is called only by reportHeroFall (which resolves the death, then
+// writes the line), by the pre-battle duel (which does the same in its battle's narrative:
 // tests/scenario/battlefield-surgery-lines-sit-inside-the-battle.test.ts plays it), and by its own copy guard; every
 // other personal-combat death goes through reportHeroFall; and no "slain" line is written, by any call, earlier in a
 // function than its call of handleHeroDeath, whatever form that call takes (a bare call, `const res = …`, a test).
 //
 // Level 0 (static): the GM portal's code, read by its syntax tree (tests/lib/source.ts), not run; the code anchors of the
-// call sites are what is checked, which no turn shows. Until plan P1-14a these were the static checks at the end of
-// tests/surgery-lines.test.js.
+// call sites are what is checked, which no turn shows.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -39,7 +38,7 @@ test(
 
 /** The words that make a line a "slain" line: the death told as done. "not slain" (Battlefield Surgery's line) is not. */
 const SLAIN = /(?<!not )\bslain\b|cut down|felled|falls in the duel|struck down/;
-/** The calls that write a line: the engine's facts (emit), a battle's narrative (narrate) and the old log. */
+/** The calls that write a line: the engine's facts (emit), a battle's narrative (narrate) and the log (log). */
 const WRITERS = new Set(['emit', 'narrate', 'log']);
 
 /** In `text`, the code of `file`: each call that writes a "slain" line and starts before a call of handleHeroDeath in

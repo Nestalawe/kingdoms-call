@@ -1,113 +1,106 @@
-// The harness checks itself (P1-01b; plan "The harness, enforced, not remembered"). Fails if a setting that keeps the
-// tests honest is missing or weakened: the compiler flags, the lint rules' severities, no retries and no .only (in
-// Vitest and in Playwright), the test runs' own checks, the Node pin, the Claude Code hooks and their stop limit, the
-// CI jobs and the required "ci" check, the build that every test job, the deploy and staging run first (P1-05), the
-// deploy's and staging's build in a job that can only read, published by a job that runs no npm (P1-06a), the
-// balance job and its engine paths, the nightly run (a random seed on Linux, and every check and test on Windows) and
-// fast-check's seed, the dangerous paths, and the ratchet, the architecture rules (dependency-cruiser and knip,
-// P1-13a), ESLint's bulk suppressions (P1-13b), and the engine's purity, the dice and the project's own lint rules
-// (P1-13c), and the coverage limits (P1-10z). It
-// runs ESLint on one file to show the suppressions hold (a few seconds). Every later step that adds a guarantee
-// adds its check here. Level 0 (static): it reads settings files and the counts, and runs no game code.
+// The harness checks itself. Fails if a setting that keeps the tests honest is missing or weakened: the compiler flags,
+// the lint rules' severities, no retries and no .only (in Vitest and in Playwright), the test runs' own checks, the
+// Node pin, the Claude Code hooks and their stop limit, the CI jobs and the required "ci" check, the build that every
+// test job, the deploy and staging run first, the deploy's and staging's build in a job that can only read, published
+// by a job that runs no npm, the balance job and its engine paths, the nightly run (a random seed on Linux, and every
+// check and test on Windows) and fast-check's seed, the dangerous paths, and the ratchet, the architecture rules
+// (dependency-cruiser and knip), ESLint's bulk suppressions, and the engine's purity, the dice and the project's own
+// lint rules, and the coverage limits. It runs ESLint on one file to show the suppressions hold (a few seconds). Every
+// later step that adds a guarantee adds its check here. Level 0 (static): it reads settings files and the counts, and
+// runs no game code.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The harness checks itself (P1-01b): every strict compiler flag is on, and the compiler checks every file of `src/`
-// with the browser's types, and lint refuses the ts-nocheck line (planted first in a file of `src/`, `tests/` and
-// `tools/`, with its reason and without: P1-16v), and a Set read as a list or a list read as a Set is refused in `src/`
-// (planted: the compiler on typed values, lint on untyped ones); the shared lint rules are at full
-// strength on the tests, the tools and the configs, typescript-eslint's stylistic type-aware set among them (P1-13b),
-// with only `non-nullable-type-assertion-style` off (it asks for the `!` that `no-non-null-assertion` forbids), and
-// `no-undef` is on for every module of `src/` (the engine's with none of the page's names, the rest with the
-// browser's), and every file of `src/` gets the site's own tier, ESLint's recommended and typescript-eslint's strict
-// rules, each an error, with `ban-ts-comment` as the strict sets set it (P1-09e, P1-16v), and the two type-aware sets
-// too, a new file of `src/` among them (a planted `||` that should be `??` is an error, P1-13b), and no rule is at
-// warn in any file ESLint lints, `public/`'s scripts among them (P1-13b, P1-13c), and a type assertion (`as`, but `as const`) and a non-null assertion (`!`)
-// errors there, planted in an engine file and a page's, in every file of `src/`, with no list of files let through
-// (P1-10a1; P1-10b1 replaced the three kept from before the rule with statements, and an `as` planted in each of their
-// files is refused), `switch-exhaustiveness-check` and the focused and skipped test rules are errors; the test run has
+// The harness checks itself: every strict compiler flag is on, and the compiler checks every file of `src/` with the
+// browser's types, and lint refuses the ts-nocheck line (planted first in a file of `src/`, `tests/` and `tools/`, with
+// its reason and without), and a Set read as a list or a list read as a Set is refused in `src/` (planted: the compiler
+// on typed values, lint on untyped ones); the shared lint rules are at full strength on the tests, the tools and the
+// configs, typescript-eslint's stylistic type-aware set among them, with only `non-nullable-type-assertion-style` off
+// (it asks for the `!` that `no-non-null-assertion` forbids), and `no-undef` is on for every module of `src/` (the
+// engine's with none of the page's names, the rest with the browser's), and every file of `src/` gets the site's own
+// tier, ESLint's recommended and typescript-eslint's strict rules, each an error, with `ban-ts-comment` as the strict
+// sets set it, and the two type-aware sets too, a new file of `src/` among them (a planted `||` that should be `??` is
+// an error), and no rule is at warn in any file ESLint lints, `public/`'s scripts among them, and a type assertion
+// (`as`, but `as const`) and a non-null assertion (`!`) errors there, planted in an engine file and a page's, in every
+// file of `src/`, with no list of files let through (an `as` planted in each of three files of the rules on plain
+// values is refused), `switch-exhaustiveness-check` and the focused and skipped test rules are errors; the test run has
 // no retries, no `.only`, its setup checks, fixed time zone and locale, and no project overriding them; the coverage
-// limits (P1-10z) are Vitest's own, for `src/engine/`, `src/views/` and `src/shared/`, a whole percent of each of the
-// four measures, never rewritten by Vitest and left out only in a half of a run, and CI's coverage halves (the unit
-// and scenario tests again, with coverage and Vitest's own limits six times longer; the tests' verdict stays with the
+// limits are Vitest's own, for `src/engine/`, `src/views/` and `src/shared/`, a whole percent of each of the four
+// measures, never rewritten by Vitest and left out only in a half of a run, and CI's coverage halves (the unit and
+// scenario tests again, with coverage and Vitest's own limits six times longer; the tests' verdict stays with the
 // halves without coverage) keep their coverage in a blob that the job after them joins and checks (planted copies: the
-// verdict's halves with coverage, the coverage halves without it or with a half left out, the join without it, the
-// join gone); a `retry`,
-// `retries` or `repeats` planted in a test's, a describe's, a helper's or a spec's options is a lint error, and every
-// limit the static tests and the two property tests give comes from `lib/time-limits.ts`, sized to the work, and
-// so does every limit a unit or scenario test or hook gives, a number too (read by the syntax tree; planted copies: a
-// number, an options object, a const and `vi.setConfig`, each refused; P1-10z); Node is
-// pinned exactly (`.nvmrc`, `engines`, `engine-strict`, every workflow), and Node's types (`@types/node`) are for that
-// Node's major; the Claude Code hooks run after Edit and Write and before stopping, block at most three times in a row,
-// and `.claude/` is closed to agents' edits; the browser specs have no retries, no `.only`, the Node check, a fixed
-// time zone and locale, traces on failure, and a server of `site/` or `KC_SITE` that is never one already running, and
-// in the specs a focused or skipped spec or a fixed wait is an error, with Playwright's recommended rules at full
-// strength (one spec may wait for the network to go quiet); CI runs the static checks and the static tests in a job
-// each, side by side (P1-01d), every level and the browser specs in exactly one job each, with no retries or ignored
-// failures, `ci` and `db` keep their names, `ci`
+// verdict's halves with coverage, the coverage halves without it or with a half left out, the join without it, the join
+// gone); a `retry`, `retries` or `repeats` planted in a test's, a describe's, a helper's or a spec's options is a lint
+// error, and every limit the static tests and the two property tests give comes from `lib/time-limits.ts`, sized to the
+// work, and so does every limit a unit or scenario test or hook gives, a number too (read by the syntax tree; planted
+// copies: a number, an options object, a const and `vi.setConfig`, each refused); Node is pinned exactly (`.nvmrc`,
+// `engines`, `engine-strict`, every workflow), and Node's types (`@types/node`) are for that Node's major; the Claude
+// Code hooks run after Edit and Write and before stopping, block at most three times in a row, and `.claude/` is closed
+// to agents' edits; the browser specs have no retries, no `.only`, the Node check, a fixed time zone and locale, traces
+// on failure, and a server of `site/` or `KC_SITE` that is never one already running, and in the specs a focused or
+// skipped spec or a fixed wait is an error, with Playwright's recommended rules at full strength (one spec may wait for
+// the network to go quiet); CI runs the static checks and the static tests in a job each, side by side, every level and
+// the browser specs in exactly one job each, with no retries or ignored failures, `ci` and `db` keep their names, `ci`
 // needs every job but `db` and fails unless all passed, `db` lints the database's functions, and deploy waits for the
-// whole run (P1-01c); CI runs again when a label is added or removed, and a pull request has one CI run at a time: a
-// new event on it cancels its run still going, while Deploy's call has a group of its own, its run's id, and is never
-// cancelled (planted copies: no group, cancelling every run, one group for a branch, a job's own group); the "On
-// staging" comment is told the commit staging's build job built (`github.sha`, no other checkout) and the pull
-// request's last commit (planted copies: without the built commit, the head passed as built, no comment, a build of
-// another commit); each TypeScript script a workflow runs with Node says it is a module (its name ends `.mts`, or the
-// `package.json` nearest its folder, as the workflow checks it out, says `"type": "module"`: `tools/deploy/`,
-// `tools/balance/`, `tools/github/`, `.github/scripts/`), so Node never warns `MODULE_TYPELESS_PACKAGE_JSON` (planted
-// copies: the keep step's script in a folder without one, the folder's `package.json` gone, the balance report's and
-// the dangerous-paths warning's sparse checkouts without it; renamed `.mts`, let through); the `balance` job decides
-// first in plain Node, runs `npm ci` and the matrix only on its `play=true`, and compares with a pull request's base
-// or the commit before a push; on a pull request only, it makes the balance report once the games were played and
-// uploads it (P1-03a), CI keeps only permission to read, and
-// `balance-report.yml` posts it without checking out or running the pull request's code (only the default branch's or
-// the base commit's script, with values from the event as environment only); the engine paths are the files in `src/`
-// the GM portal's page is built from and the pages' templates (exactly those), `public/`, the build and its page list,
-// the baselines and every module the matrix loads (walked from its entry points, through the libraries and helpers),
-// none that only Claude's tools, the league or the tuning tool use, `package-lock.json` and `.nvmrc`, and the runner
-// uses the same list and builds first (P1-02b, P1-05); both runners build `site/` before any test, `site/` is
+// whole run; CI runs again when a label is added or removed, and a pull request has one CI run at a time: a new event
+// on it cancels its run still going, while Deploy's call has a group of its own, its run's id, and is never cancelled
+// (planted copies: no group, cancelling every run, one group for a branch, a job's own group); the "On staging" comment
+// is told the commit staging's build job built (`github.sha`, no other checkout) and the pull request's last commit
+// (planted copies: without the built commit, the head passed as built, no comment, a build of another commit); each
+// TypeScript script a workflow runs with Node says it is a module (its name ends `.mts`, or the `package.json` nearest
+// its folder, as the workflow checks it out, says `"type": "module"`: `tools/deploy/`, `tools/balance/`,
+// `tools/github/`, `.github/scripts/`), so Node never warns `MODULE_TYPELESS_PACKAGE_JSON` (planted copies: the keep
+// step's script in a folder without one, the folder's `package.json` gone, the balance report's and the dangerous-paths
+// warning's sparse checkouts without it; renamed `.mts`, let through); the `balance` job decides first in plain Node,
+// runs `npm ci` and the matrix only on its `play=true`, and compares with a pull request's base or the commit before a
+// push; on a pull request only, it makes the balance report once the games were played and uploads it, CI keeps only
+// permission to read, and `balance-report.yml` posts it without checking out or running the pull request's code (only
+// the default branch's or the base commit's script, with values from the event as environment only); the engine paths
+// are the files in `src/` the GM portal's page is built from and the pages' templates (exactly those), `public/`, the
+// build and its page list, the baselines and every module the matrix loads (walked from its entry points, through the
+// libraries and helpers), none that only Claude's tools, the league or the tuning tool use, `package-lock.json` and
+// `.nvmrc`, and the runner uses the same list and builds first; both runners build `site/` before any test, `site/` is
 // git-ignored and nothing in it is tracked, every CI job that tests builds before testing, and the deploy and staging
-// build `site/` in a `build` job of their own (P1-05, P1-09d, P1-06a): it installs with `npm ci --ignore-scripts`,
-// builds, keeps the previous deploy's files (P1-06b: `tools/deploy/keep-the-previous-deploys-files.ts`, right after the
-// build and right before the upload, with no `if`, no `continue-on-error`, no `||`, and `set -euo pipefail`), uploads
-// the artifact (the deploy's kept 30 days), and may only read (no write permission, no environment, no secret); the job
-// that publishes downloads it, the deploy's runs only `deploy-pages`, in the `github-pages` environment, after the
-// build succeeded (its `if` names `!cancelled()` and `needs.build.result == 'success'`: a plain `if` is skipped
-// whenever `migrate-production` is), the deploy's keep step takes as the previous deploy the newest run whose `deploy`
-// job succeeded, and it and `migrate-production` run only on `main` (their `if` holds only with `github.ref ==
-// 'refs/heads/main'`); no job of any workflow that can write, runs in an environment or reads a secret runs `npm`,
-// `npx` or the build; every install in the deploy's and staging's jobs, and in every job that holds a secret or a
-// token, is `npm ci --ignore-scripts` and no other way; planted copies are caught (an `npm` step or the build in a
-// publishing job, a build job that can write, runs in an environment or reads a secret, a main guard dropped or let
-// through by `||`, a publishing job without `!cancelled()` or the build's result or with `always()`, the keep step's
-// newest-successful-run lookup, another environment; the keep step left out, moved after the upload, skippable, allowed
-// to fail, without `set -euo pipefail` or with `|| true`, the Pages artifact kept a day); every harness file is a
-// dangerous path (`tools/deploy/` among them, P1-06b; the architecture rules' configs and known violations among them,
-// and the files P1-13b and P1-13c add: ESLint's suppressions and the project's own rules, P1-13a), and the balance
-// baselines aren't; the mutant scorer (`tools/mutants/`, P1-21a) is a dangerous path and no workflow runs it (planted
-// copies: its line gone from the list, a workflow step running `npm run mutants` or naming `tools/mutants`); the
-// engine's purity (P1-13c): every file of `src/engine/`, `src/views/`, `src/content/`, `src/shared/` and `src/schemas/`
-// refuses the page's, the browser's, the timers', the clock's and the database's names (`no-restricted-globals`), but
-// exactly three reviewed exceptions, one name each (`bots/economy.ts` `window`, `rng.ts` `crypto`, `clock.ts` `Date`),
-// each name planted in an engine file refused and in each exception's file only its own let through, and the rest of
-// `src/` but `src/db/` refuses `supabase`; `Math.random` is refused in every file of `src/` but `rng.ts` and in
-// `public/`'s two scripts, and the project's own rules run on the same files, each of the HTML rule's reviewed
-// exceptions naming a file ESLint lints, with its reason (P1-13d); `dice-and-clock`'s planted cases (a `Math.random()`,
-// `Math['random']`, `window.Math.random`, a passed `Math.random`, `new Date()`, `Date.now()`, and the same in the real
-// `run-turn.ts`) are found and its quiet ones aren't; ESLint's suppressions (P1-13b): the list is the one ESLint's
-// command line reads by default, `npm run lint` is `eslint --concurrency=auto .` (in workers, each under Node's
-// memory limit), nothing lints with another list or lets a stale entry
-// through, and on the smallest file the list names, a finding the list lacks fails (exit 1) and an entry the file no
-// longer holds fails (exit 2); no ratchet count has risen, and the ratchet counts the engine's checks of a unit by its
-// type's name outside the rule registry (`unitNameChecksInEngine`, P1-19a: a comparison planted in `src/engine/battle/`
-// raises it by one and fails the ratchet, one in `src/engine/rules/` or a page's code isn't counted), ESLint's
-// suppressions (P1-13b) and `public/`'s two scripts (P1-09e) and the import rules' known violations (the list's
-// entries) and knip's findings (P1-13a); `kc/narrative-lines-go-through-emit` (P1-12a2) runs, in full and with no
-// options, on every file of `src/engine/` and `src/views/` but the events file (since P1-12a4; folder by folder
-// before), and on no other file: planted lines of each kind (an event without its hero among them, P1-12c2) are refused
-// exactly there; the architecture rules (P1-13a): `npm run lint:arch` runs dependency-cruiser over `src/` with only the
-// known violations let through, from its one config, in CI's static job and in `npm run check`, every rule an error and
-// the rules exactly the plan's, the cycle rule counting only imports that bring code, type-only imports read and no
-// file of `src/` left out; knip starts from every page's entries and the balance scenarios, and leaves out only the
-// quarantine; both configs are type-checked and get the strict lint rules. TypeScript, in `static/`
+// build `site/` in a `build` job of their own: it installs with `npm ci --ignore-scripts`, builds, keeps the previous
+// deploy's files (`tools/deploy/keep-the-previous-deploys-files.ts`, right after the build and right before the upload,
+// with no `if`, no `continue-on-error`, no `||`, and `set -euo pipefail`), uploads the artifact (the deploy's kept 30
+// days), and may only read (no write permission, no environment, no secret); the job that publishes downloads it, the
+// deploy's runs only `deploy-pages`, in the `github-pages` environment, after the build succeeded (its `if` names
+// `!cancelled()` and `needs.build.result == 'success'`: a plain `if` is skipped whenever `migrate-production` is), the
+// deploy's keep step takes as the previous deploy the newest run whose `deploy` job succeeded, and it and
+// `migrate-production` run only on `main` (their `if` holds only with `github.ref == 'refs/heads/main'`); no job of any
+// workflow that can write, runs in an environment or reads a secret runs `npm`, `npx` or the build; every install in
+// the deploy's and staging's jobs, and in every job that holds a secret or a token, is `npm ci --ignore-scripts` and no
+// other way; planted copies are caught (an `npm` step or the build in a publishing job, a build job that can write,
+// runs in an environment or reads a secret, a main guard dropped or let through by `||`, a publishing job without
+// `!cancelled()` or the build's result or with `always()`, the keep step's newest-successful-run lookup, another
+// environment; the keep step left out, moved after the upload, skippable, allowed to fail, without `set -euo pipefail`
+// or with `|| true`, the Pages artifact kept a day); every harness file is a dangerous path (`tools/deploy/` among
+// them; the architecture rules' configs and known violations among them, and ESLint's suppressions and the project's
+// own rules), and the balance baselines aren't; the mutant scorer (`tools/mutants/`) is a dangerous path and no
+// workflow runs it (planted copies: its line gone from the list, a workflow step running `npm run mutants` or naming
+// `tools/mutants`); the engine's purity: every file of `src/engine/`, `src/views/`, `src/content/`, `src/shared/` and
+// `src/schemas/` refuses the page's, the browser's, the timers', the clock's and the database's names
+// (`no-restricted-globals`), but exactly three reviewed exceptions, one name each (`bots/economy.ts` `window`, `rng.ts`
+// `crypto`, `clock.ts` `Date`), each name planted in an engine file refused and in each exception's file only its own
+// let through, and the rest of `src/` but `src/db/` refuses `supabase`; `Math.random` is refused in every file of
+// `src/` but `rng.ts` and in `public/`'s two scripts, and the project's own rules run on the same files, each of the
+// HTML rule's reviewed exceptions naming a file ESLint lints, with its reason; `dice-and-clock`'s planted cases (a
+// `Math.random()`, `Math['random']`, `window.Math.random`, a passed `Math.random`, `new Date()`, `Date.now()`, and the
+// same in the real `run-turn.ts`) are found and its quiet ones aren't; ESLint's suppressions: the list is the one
+// ESLint's command line reads by default, `npm run lint` is `eslint --concurrency=auto .` (in workers, each under
+// Node's memory limit), nothing lints with another list or lets a stale entry through, and on the smallest file the
+// list names, a finding the list lacks fails (exit 1) and an entry the file no longer holds fails (exit 2); no ratchet
+// count has risen, and the ratchet counts the engine's checks of a unit by its type's name outside the rule registry
+// (`unitNameChecksInEngine`: a comparison planted in `src/engine/battle/` raises it by one and fails the ratchet, one
+// in `src/engine/rules/` or a page's code isn't counted), ESLint's suppressions and `public/`'s two scripts and the
+// import rules' known violations (the list's entries) and knip's findings; `kc/narrative-lines-go-through-emit` runs,
+// in full and with no options, on every file of `src/engine/` and `src/views/` but the events file, and on no other
+// file: planted lines of each kind (an event without its hero among them) are refused exactly there; the architecture
+// rules: `npm run lint:arch` runs dependency-cruiser over `src/` with only the known violations let through, from its
+// one config, in CI's static job and in `npm run check`, every rule an error and the rules exactly the listed ones, the
+// cycle rule counting only imports that bring code, type-only imports read and no file of `src/` left out; knip starts
+// from every page's entries and the balance scenarios, and leaves out only the quarantine; both configs are
+// type-checked and get the strict lint rules. TypeScript, in `static/`
 import { execFile, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -201,10 +194,10 @@ describe('the compiler', () => {
       'tests/setup/the-test-levels.mts',
       'tools/checking-the-code/check.ts',
       'tools/hooks/after-edit.ts',
-      // the architecture rules' configs (P1-13a)
+      // the architecture rules' configs
       '.dependency-cruiser.mts',
       'knip.ts',
-      // the site (P1-09e): every file of src/, and the globals its modules read without importing
+      // the site: every file of src/, and the globals its modules read without importing
       'src/engine/run-turn.ts',
       'src/content/kingdoms-call-data.ts',
       'src/ui/gm/page.ts',
@@ -225,10 +218,10 @@ describe('the lint rules', () => {
     const s = Array.isArray(v) ? v[0] : v;
     return s === 'error' || s === 2 ? 2 : s === 'warn' || s === 1 ? 1 : 0;
   };
-  // What the shared configs ask for, each rule at error (no rule is at warn: plan P1-13, Decision 13): ESLint's
+  // What the shared configs ask for, each rule at error (no rule is at warn): ESLint's
   // recommended rules, then typescript-eslint's strictest type-checked set and its stylistic type-checked set. Only
   // eslint-config-prettier may switch one off (formatting is Prettier's), and the one rule the two type-aware sets
-  // disagree on (Decision 6): non-nullable-type-assertion-style asks for `x!`, which no-non-null-assertion forbids.
+  // disagree on: non-nullable-type-assertion-style asks for `x!`, which no-non-null-assertion forbids.
   const setsOf = (configs: Linter.Config[]): Partial<Linter.RulesRecord> => {
     const rules: Partial<Linter.RulesRecord> = {};
     for (const c of configs) Object.assign(rules, c.rules);
@@ -269,7 +262,7 @@ describe('the lint rules', () => {
     },
   );
 
-  // The site's modules get no-undef (plan P1-08a for the engine; P1-09d for all of src/): a file that reads a name it
+  // The site's modules get no-undef: a file that reads a name it
   // neither imports nor declares (a helper lifted out of resolveTurn that still reads its closure, a missing import)
   // is an error, not a ReferenceError the day it first runs. The engine may read no page's or browser's name.
   const ENGINE_FILES = ['src/engine/run-turn.ts', 'src/engine/turn/context.ts', 'src/views/turn-report.ts'];
@@ -286,10 +279,10 @@ describe('the lint rules', () => {
     expect(pagesOwn.filter(known)).toEqual(ENGINE_FILES.includes(file) ? [] : pagesOwn);
   });
 
-  // The site's own tier (plan P1-09, Decision 15, P1-09e; P1-13b): ESLint's recommended rules and typescript-eslint's
+  // The site's own tier: ESLint's recommended rules and typescript-eslint's
   // strict set, each an error (what they found when they came in is in ESLint's suppressions), no-undef, no type
-  // assertion and no non-null assertion (P1-10a1, plan P1-10 Decision 2: claims the compiler takes on trust), and the
-  // type-aware sets too, each an error, the one they disagree on off (plan P1-13, Decisions 5 and 6). Every file of src/
+  // assertion and no non-null assertion (claims the compiler takes on trust), and the
+  // type-aware sets too, each an error, the one they disagree on off. Every file of src/
   // is read, and a new one (planted-new-file.ts, not on disk) gets them too: the config names src/ by its pattern, with
   // no list of files kept.
   const NO_ASSERTIONS = '@typescript-eslint/consistent-type-assertions';
@@ -310,10 +303,10 @@ describe('the lint rules', () => {
   const srcFiles = filesUnder(path.join(ROOT, 'src'))
     .filter((f) => f.endsWith('.ts'))
     .map((f) => 'src/' + f);
-  // Lint refuses the comment that switches TypeScript's check off (plan P1-10, Decision 9; P1-16v), with its reason
+  // Lint refuses the comment that switches TypeScript's check off, with its reason
   // given or not, in src/ as in tests/ and tools/ (ban-ts-comment, as the strict sets set it): planted as the first
   // line of a file of each, it is an error on that line. So no file is left unchecked, and no count of the line is
-  // kept (the ratchet's two retired at 0). ESLint builds the program first: over 4 s on CI.
+  // kept. ESLint builds the program first: over 4 s on CI.
   test.for([
     'src/engine/clock.ts',
     'src/ui/gm/start.ts',
@@ -368,8 +361,8 @@ describe('the lint rules', () => {
       expect(found.map((m) => m.severity)).toEqual([2]);
     },
   );
-  // A Set read as a list (`.includes`) or a list read as a Set (`.has`) is refused in src/ (B-31's sweep: the
-  // report-only scan that looked for them is gone, P1-14z): the compiler refuses each on a typed value, planted in a file
+  // A Set read as a list (`.includes`) or a list read as a Set (`.has`) is refused in src/ (B-31's sweep): the
+  // compiler refuses each on a typed value, planted in a file
   // of src/ and compiled with tsconfig.json's settings; and lint refuses each call on a value of no type (JSON.parse's).
   test(
     'a Set read as a list, or a list read as a Set, is refused in src/',
@@ -418,7 +411,7 @@ describe('the lint rules', () => {
         const config = await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file));
         const rules = config.rules ?? {};
         // globals.d.ts may write `declare var` (TypeScript's form for a global: eslint.config.js); the generated
-        // database types keep the generator's forms (eslint.config.js: three style rules off there, plan P1-17c)
+        // database types keep the generator's forms (eslint.config.js: three style rules off there)
         const allowedOff = [
           ...(file === 'src/globals.d.ts' ? ['no-var'] : []),
           ...(file === 'src/db/database.types.ts' ? GENERATED_TYPES_FORMS : []),
@@ -433,7 +426,7 @@ describe('the lint rules', () => {
         )
           wrong.push(`${file}: ${BAN_TS_COMMENT}`);
         if (level(rules[NO_NON_NULL]) !== 2) wrong.push(`${file}: ${NO_NON_NULL}`);
-        // no type assertion at all, in every file (P1-10b1 replaced the three let through with statements)
+        // no type assertion at all, in every file
         const assertions = rules[NO_ASSERTIONS];
         if (
           level(assertions) !== 2 ||
@@ -449,7 +442,7 @@ describe('the lint rules', () => {
     },
   );
 
-  // A type assertion or a non-null assertion planted in an engine file and in a page's: each an error (P1-10a1). `as
+  // A type assertion or a non-null assertion planted in an engine file and in a page's: each an error. `as
   // const` is no claim (it narrows a literal), so it stays. (Not src/ui/player/map.ts, whose reviewed exception to the
   // HTML rule would match nothing in the planted text.)
   test.for(['src/engine/turn/context.ts', 'src/ui/player/report.ts'])(
@@ -469,10 +462,10 @@ describe('the lint rules', () => {
     },
   );
 
-  // The engine's purity (plan P1-13, Decision 7): src/engine/, src/views/, src/content/, src/shared/ and src/schemas/
+  // The engine's purity: src/engine/, src/views/, src/content/, src/shared/ and src/schemas/
   // may read none of these names, each refused by no-restricted-globals, but in the three reviewed exceptions, each one
   // name of one file; the rest of src/ but src/db/ may not read supabase (the client's global: only src/db/ talks to
-  // the database, P1-17); src/db/ is free of it. Read from every file of src/, so a new folder or file can't slip by.
+  // the database); src/db/ is free of it. Read from every file of src/, so a new folder or file can't slip by.
   const PURE_FOLDERS = /^src\/(engine|views|content|shared|schemas)\//;
   const NOT_IN_THE_ENGINE = [
     'window',
@@ -520,7 +513,7 @@ describe('the lint rules', () => {
     },
   );
 
-  // The dice come from kcRng() (P1-07; plan P1-13, Decision 7): Math.random, refused in every file of src/ but
+  // The dice come from kcRng(): Math.random, refused in every file of src/ but
   // src/engine/rng.ts and in the classic scripts (public/'s two; the templates' are
   // the-templates-scripts-pass-the-sites-lint-rules.test.ts's), through Math or through any object's Math. And the
   // project's own rules (tools/eslint-rules/) on the same files, each an error.
@@ -552,9 +545,9 @@ describe('the lint rules', () => {
     },
   );
 
-  // kc/narrative-lines-go-through-emit (plan P1-12, Decision 6): every line of the turn enters the GM's log through
+  // kc/narrative-lines-go-through-emit: every line of the turn enters the GM's log through
   // emit, in the events file. It runs, in full and with no options, on every file of the engine and the views but the
-  // events file (since P1-12a4; before, only in the folders P1-12a's rows had converted), and nowhere else. A planted
+  // events file, and nowhere else. A planted
   // line of each kind is refused exactly there.
   const EVENTS_FILE = 'src/engine/turn/events-and-their-audiences.ts';
   test(
@@ -602,9 +595,9 @@ describe('the lint rules', () => {
     },
   );
 
-  // kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass (B-18a): in the views, the turn's lines are read
+  // kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass: in the views, the turn's lines are read
   // only by the gate that says which lines each realm reads, and by the words pass. It runs, with no options, on every
-  // file of the views but those two, and on the realm's view (in src/engine/sight/ since B-17bg), and nowhere else. A
+  // file of the views but those two, and on the realm's view (in src/engine/sight/), and nowhere else. A
   // planted read is refused exactly there.
   const THE_REALMS_VIEW = 'src/engine/sight/what-each-realm-may-see-of-the-world.ts';
   const THE_GATE = 'src/views/the-gate-that-says-which-lines-of-the-turn-each-realm-reads-and-how-each-reaches-it.ts';
@@ -648,9 +641,9 @@ describe('the lint rules', () => {
     },
   );
 
-  // kc/html-is-built-only-through-kc-html's reviewed exceptions (eslint.config.js's HTML_EXCEPTIONS; plan P1-13,
-  // Decision 8): the rule refuses one that matches nothing in its file, but only as it lints that file, so each must
-  // name a file of src/ or public/ that ESLint lints, with its reason.
+  // kc/html-is-built-only-through-kc-html's reviewed exceptions (eslint.config.js's HTML_EXCEPTIONS): the rule refuses
+  // one that matches nothing in its file, but only as it lints that file, so each must name a file of src/ or public/
+  // that ESLint lints, with its reason.
   test('each reviewed exception to the HTML rule names a file ESLint lints, with its reason', async () => {
     const config = await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, 'src/ui/gm/start.ts'));
     const [, options] = z
@@ -753,10 +746,9 @@ describe('the lint rules', () => {
     },
   );
 
-  // The three type assertions src/ held when the rule came in (P1-11a3 wrote them; eslint.config.js let them through by
-  // a list, TYPE_ASSERTIONS_KEPT) are statements since P1-10b1, and the list is gone: an `as` planted in any of their
-  // files is refused, as everywhere in src/ (the test above holds the rule at error in every file). ESLint builds each
-  // file's program first.
+  // No list of files lets a type assertion through (eslint.config.js holds no TYPE_ASSERTIONS_KEPT): an `as` planted in
+  // any of three files of src/engine/rules-on-plain-values/ is refused, as everywhere in src/ (the test above holds the
+  // rule at error in every file). ESLint builds each file's program first.
   test('no list of files lets a type assertion through', () => {
     expect(read('eslint.config.js')).not.toMatch(/TYPE_ASSERTIONS_KEPT/);
   });
@@ -834,7 +826,7 @@ describe('the lint rules', () => {
     expect(notAtError(playwright.configs['flat/recommended'].rules ?? {}, rules)).toEqual(allowedOff);
   });
 
-  // No rule is at warn (plan P1-13, Decision 13): a warning passes the lint run, so every finding is an error, held
+  // No rule is at warn: a warning passes the lint run, so every finding is an error, held
   // only in ESLint's suppressions. Read from every file ESLint lints.
   test('no rule is at warn, in any file ESLint lints', timeLimitForTheWork({ toolRuns: 1 }), async () => {
     const linted = gitInThisCheckout(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
@@ -851,7 +843,7 @@ describe('the lint rules', () => {
   });
 });
 
-// ESLint's bulk suppressions (plan P1-13, Decisions 4 and 13): what the rules found when they came in, per file and
+// ESLint's bulk suppressions: what the rules found when they came in, per file and
 // rule with a count, in the file ESLint's command line reads by default (npm run lint, npm run check, the edit hook)
 // and the ratchet counts (eslintSuppressions). Shown here on the smallest file the list names, with the list written
 // to a temporary file: a finding the list doesn't hold fails (exit 1), as a new one would; a list that holds more than
@@ -930,7 +922,7 @@ describe('the test run', () => {
     }
   });
 
-  // P1-01d: the test files run at once are the choice of tests/lib/the-test-files-at-once.mts for this computer (two
+  // The test files run at once are the choice of tests/lib/the-test-files-at-once.mts for this computer (two
   // fewer than the cores, from 2 up to 8, 3 at most on Windows; its counts: tests/unit/npm-test-runs-two-fewer-files-
   // than-the-cores-at-once-and-three-at-most-on-windows.test.ts). KC_JOBS sets the count (KC_JOBS=1: one file, and one
   // script within it, at a time).
@@ -942,7 +934,7 @@ describe('the test run', () => {
     expect(t.maxConcurrency).toBe(jobs);
   });
 
-  // The db project (the access layer's tests, plan P1-17) alone adds two: its own setup beside the run's (the local
+  // The db project (the access layer's tests) alone adds two: its own setup beside the run's (the local
   // Supabase's address and keys), and one file at a time (a database has one Overlord).
   test('no project changes those settings', () => {
     for (const p of t.projects ?? []) {
@@ -959,7 +951,7 @@ describe('the test run', () => {
     );
   });
 
-  // P1-10z: the coverage limits, for src/engine, src/views and src/shared, each a whole percent of every measure, set
+  // The coverage limits, for src/engine, src/views and src/shared, each a whole percent of every measure, set
   // only in this file (Vitest never rewrites them: no autoUpdate), and left out only in a half of a run (--shard),
   // whose coverage is joined and checked in CI's job after the halves. Coverage is off in npm test.
   test("the coverage limits: Vitest's own, for the engine, the views and the shared code, never rewritten by Vitest", () => {
@@ -987,7 +979,7 @@ describe('the test run', () => {
     expect(pkg.scripts['test']).not.toMatch(/--coverage/);
   });
 
-  // P1-10z: CI's coverage run judges no test's time, so there (KC_COVERAGE_RUN=1, and only there) every limit is one
+  // CI's coverage run judges no test's time, so there (KC_COVERAGE_RUN=1, and only there) every limit is one
   // ceiling: Vitest's own (this file's testTimeout and hookTimeout) and each one tests/lib/time-limits.ts gives (a
   // longer one kept). Elsewhere the limits are as sized.
   function theCeilingsProblems(config: string): string[] {
@@ -1038,7 +1030,7 @@ describe('the test run', () => {
     for (const script of ['test', 'test:full']) expect(pkg.scripts[script], script).not.toMatch(/--(retry|repeat)/);
   });
 
-  // P1-05: site/ is build output. Both runners build it from src/ before any test (unless KC_SITE names another copy),
+  // site/ is build output. Both runners build it from src/ before any test (unless KC_SITE names another copy),
   // so no test opens stale pages.
   test('both runners build site/ from src/ first', () => {
     expect(pkg.scripts['build']).toMatch(/^node (--disable-warning=\S+ )?tools\/building-the-site\/build\.ts$/);
@@ -1191,7 +1183,7 @@ describe('the test run', () => {
     const typedIn = /\btimeout\s*:|\},\s*[\d_]+\s*\)/;
     for (const f of fs.readdirSync(path.join(ROOT, 'tests', 'static')))
       expect(read(`tests/static/${f}`), f).not.toMatch(typedIn);
-    // P1-10z: nor do the unit and scenario tests (CI's coverage run, where every limit is one ceiling, runs them): each
+    // Nor do the unit and scenario tests (CI's coverage run, where every limit is one ceiling, runs them): each
     // limit a test or hook gives comes from tests/lib/time-limits.ts, a number too (timeLimitGivenAsANumber).
     const typedInUnitsAndScenarios = ['unit', 'scenario'].flatMap((level) =>
       fs
@@ -1429,9 +1421,9 @@ describe('the Claude Code hooks', () => {
 });
 
 describe('CI', () => {
-  /** The coverage limits' join (P1-10z): the unit and scenario halves' blobs replayed, the limits checked. */
+  /** The coverage limits' join: the unit and scenario halves' blobs replayed, the limits checked. */
   const THE_JOIN = 'npm test -- --merge-reports --coverage';
-  /** The coverage halves (P1-10z): the unit and scenario tests again, with coverage and KC_COVERAGE_RUN=1, which makes
+  /** The coverage halves: the unit and scenario tests again, with coverage and KC_COVERAGE_RUN=1, which makes
    *  every time limit one ceiling (this run measures; the halves without coverage give the verdict), each half's blob
    *  kept. */
   const THE_COVERAGE_HALVES =
@@ -1475,8 +1467,8 @@ describe('CI', () => {
     expect(field('db', 'name')).toBe('db');
   });
 
-  // P1-01d: the static checks (type check, lint, the import rules, format, ratchet) and the static tests in a job each,
-  // side by side; together they run every command the one job ran before.
+  // The static checks (type check, lint, the import rules, format, ratchet) and the static tests in a job each, side
+  // by side.
   const STATIC_JOBS = [
     [
       'static',
@@ -1515,7 +1507,7 @@ describe('CI', () => {
     ]);
   });
 
-  // P1-05: each job that tests builds site/ from src/ before its tests, the balance matrix and the browser specs, so
+  // Each job that tests builds site/ from src/ before its tests, the balance matrix and the browser specs, so
   // CI never tests anything but this commit's pages.
   test('every job that tests builds the site first', () => {
     // The coverage limits' join (npm test -- --merge-reports) replays the halves' results and runs no test.
@@ -1587,8 +1579,8 @@ describe('CI', () => {
     ]);
   });
 
-  // P1-10z: the coverage limits. Each half of the unit and scenario tests runs with Vitest's coverage on, prints its
-  // results as before (the config's two reporters) and keeps them, with its coverage, in a blob it uploads; the job
+  // The coverage limits. Each half of the unit and scenario tests runs with Vitest's coverage on, prints its
+  // results (the config's two reporters) and keeps them, with its coverage, in a blob it uploads; the job
   // after both halves downloads the two blobs and joins them, which checks the limits on the whole.
   function coverageLimitsProblems(text: string): string[] {
     const problems: string[] = [];
@@ -1842,12 +1834,12 @@ describe('CI', () => {
     }
   });
 
-  // The plan's list (P1-02, Decisions; P1-05; P1-09's Decision 17), narrowed by a maintainer's decision of 3 December
-  // (evening) to what the matrix loads: the files the GM portal's page is built from (its template, stylesheet and
-  // modules: tools/the-sites-pages/pages.ts), the other pages' templates (src/*.html), what is copied as it is
-  // (public/), the build and its page list, the modules the matrix's entry points load through every library and test
-  // helper, its baselines and scenarios (tests/balance/), and the tools it runs on (the locked packages, the Node pin).
-  // Claude's tools, the league and the tuning tool are never played in CI: a change to them plays no matrix.
+  // The engine paths are, by a maintainer's decision of 3 December (evening), what the matrix loads: the files the GM
+  // portal's page is built from (its template, stylesheet and modules: tools/the-sites-pages/pages.ts), the other
+  // pages' templates (src/*.html), what is copied as it is (public/), the build and its page list, the modules the
+  // matrix's entry points load through every library and test helper, its baselines and scenarios (tests/balance/), and
+  // the tools it runs on (the locked packages, the Node pin). Claude's tools, the league and the tuning tool are never
+  // played in CI: a change to them plays no matrix.
   //
   // The matrix's entry points: the two commands (npm run balance, npm run balance:report), the workers they fork, and
   // the named scenarios, each loaded by its path (scenario.ts's scenarioFile).
@@ -2018,7 +2010,7 @@ describe('CI', () => {
       const page = pageSources();
       expect(page).toContain('src/content/kingdoms-call-data.ts');
       expect(page).toContain('src/engine/run-turn.ts');
-      // the save's check at the turn's start parses with the saved state's schema (P1-15d)
+      // the save's check at the turn's start parses with the saved state's schema
       expect(page).toContain('src/schemas/saved-game-state.ts');
       expect(page.filter((f) => !isEnginePath(f))).toEqual([]);
       // Under src/, the engine paths are exactly the page's sources, the pages' templates, the schemas and the database
@@ -2144,7 +2136,7 @@ describe('CI', () => {
     expect(runs('db')).toContain('supabase db lint --local --level warning --fail-on warning');
   });
 
-  // P1-17: the generated database types compared with a fresh copy (a stale file fails, every step of the pipe
+  // The generated database types compared with a fresh copy (a stale file fails, every step of the pipe
   // counting), and the access layer's tests, both against the job's local Supabase.
   test("the db job checks the generated types are fresh and runs the access layer's tests", () => {
     const db = jobs.get('db') ?? '';
@@ -2156,11 +2148,11 @@ describe('CI', () => {
     expect(read('package.json')).toContain('"test:db": "KC_DB=1 vitest run --project db"');
   });
 
-  // The deploy (deploy.yml) and staging (staging.yml) since P1-06a: a build job installs (npm ci --ignore-scripts) and
-  // builds site/ from this commit's src/ (P1-05; Vite since P1-09d), then hands it on as an artifact; the job that
+  // The deploy (deploy.yml) and staging (staging.yml): a build job installs (npm ci --ignore-scripts) and builds
+  // site/ from this commit's src/ (with Vite), then hands it on as an artifact; the job that
   // publishes it only publishes. The build job can't publish: it reads only, outside any environment, with no secret.
   // The job that publishes, and every job that can write, runs in an environment or reads a secret, runs no npm, no
-  // npx and no build (P1-06, Decision 2). Each workflow is read from its text, job by job (each job's id two spaces in,
+  // npx and no build. Each workflow is read from its text, job by job (each job's id two spaces in,
   // under "jobs:"), with its comments left out.
   interface Workflow {
     head: string;
@@ -2259,8 +2251,8 @@ describe('CI', () => {
     }
     return problems;
   }
-  // The build jobs keep the files a page cached before this deploy still names (P1-06b,
-  // tools/deploy/keep-the-previous-deploys-files.ts): a step right after the build and right before the upload, which
+  // The build jobs keep the files a page cached before this deploy still names
+  // (tools/deploy/keep-the-previous-deploys-files.ts): a step right after the build and right before the upload, which
   // can't be skipped and stops the job at its first failure, so a site without them is never handed on.
   const KEEP = 'node tools/deploy/keep-the-previous-deploys-files.ts site/ --';
   const stepsOf = (block: string): string[] => block.split(/^(?= {6}- )/m).slice(1);
@@ -2660,7 +2652,7 @@ describe('CI', () => {
   });
 });
 
-// The nightly run (P1-04d): every night, npm run test:full on Linux with a random seed it prints first, and beside it
+// The nightly run: every night, npm run test:full on Linux with a random seed it prints first, and beside it
 // every check and test on Windows, as CI runs them on Linux, so a change can't break Windows unseen (the maintainers'
 // decision of 7 December 2026). It blocks nothing, and it may only read.
 describe('the nightly run', () => {
@@ -2727,7 +2719,7 @@ describe('the nightly run', () => {
   });
 });
 
-// The mutant scorer (tools/mutants/run.ts, P1-21a) measures the tests, so a change to it is talked through with Theo;
+// The mutant scorer (tools/mutants/run.ts) measures the tests, so a change to it is talked through with a maintainer;
 // and its run is local only: no workflow runs it (it stops when CI is set, too).
 describe('the mutant scorer', () => {
   const scorerFiles = ['tools/mutants/run.ts', 'tools/mutants/a-helper-added-later.ts'];
@@ -2824,7 +2816,7 @@ describe('dangerous paths', () => {
 
 describe('the ratchet', () => {
   // This tree's counts and its code files, made once for the tests below that read them, as they are (measure() runs
-  // knip; each test used to make them again: four runs of knip, fifteen reads of every code file).
+  // knip: made once, not once a test).
   let counted: Counts = {};
   let files: ReturnType<typeof theCodeFiles> = [];
   beforeAll(
@@ -2840,7 +2832,7 @@ describe('the ratchet', () => {
     expect(path.relative(ROOT, BASELINE_FILE)).toBe(path.join('tests', 'ratchet.json'));
   });
 
-  // The engine's checks of a unit by its type's name (plan P1-19, Decision 7): a comparison planted in a file of
+  // The engine's checks of a unit by its type's name: a comparison planted in a file of
   // src/engine/ raises unitNameChecksInEngine by one, and the ratchet fails on it; one planted in src/engine/rules/ (the
   // registry's effects, which ask their content rows) or in a page's code isn't counted.
   test.for([
@@ -2868,8 +2860,8 @@ describe('the ratchet', () => {
     expect(rose, 'Lower what rose, or, if the rise is right, talk it through with a maintainer.').toEqual([]);
   });
 
-  // P1-09e: src/ has no JavaScript left but public/'s two classic scripts (copied as they are). P1-13b: ESLint's
-  // suppressions are counted from their file (above), so they only fall; its warnings no longer, since no rule warns.
+  // src/ has no JavaScript but public/'s two classic scripts (copied as they are). ESLint's suppressions are counted
+  // from their file (above), so they only fall; its warnings aren't counted, since no rule warns.
   test("it counts ESLint's suppressions and public/'s two scripts", () => {
     const now = counted;
     expect(now['eslintSuppressions']).toBe(eslintSuppressions());
@@ -2878,9 +2870,8 @@ describe('the ratchet', () => {
     expect(now['sourceJavascriptFiles']).toBe(2);
   });
 
-  // P1-13a: the import rules' known violations and knip's findings are counted, so they only fall (plan P1-13,
-  // Decision 4). The known violations are the entries of dependency-cruiser's own list, the one npm run lint:arch lets
-  // through.
+  // The import rules' known violations and knip's findings are counted, so they only fall. The known violations are the
+  // entries of dependency-cruiser's own list, the one npm run lint:arch lets through.
   test("it counts the import rules' known violations and what knip finds unused", () => {
     const now = counted;
     const known = JSON.parse(read(KNOWN_ARCHITECTURE_VIOLATIONS_FILE)) as unknown[];
@@ -2890,7 +2881,7 @@ describe('the ratchet', () => {
   });
 });
 
-// The architecture rules (plan P1-13a, Decisions 2 to 4): dependency-cruiser's layers and no cycle, every rule an error,
+// The architecture rules: dependency-cruiser's layers and no cycle, every rule an error,
 // with only the findings of its known-violations list let through; knip from the pages' real entries, with nothing
 // left out but the quarantine. tests/static/the-architecture-rules-refuse-planted-imports-cycles-and-unused-code.test.ts
 // shows each rule refusing its planted case.
@@ -2915,10 +2906,8 @@ describe('the architecture rules', () => {
       'the-content-imports-nothing',
       'the-engine-imports-only-the-engine-and-the-content',
       'the-rules-on-plain-values-import-only-each-other-and-the-content',
-      // plan P1-19, Decision 6 (P1-19a)
       'the-rule-registry-imports-only-itself-the-rules-on-plain-values-and-the-content',
       'the-views-import-only-the-views-the-engine-and-the-content',
-      // plan P1-13, Decision 1 and Open choice 1 (P1-13l)
       'the-prose-imports-only-itself-the-facts-the-rules-on-plain-values-and-the-content',
       'the-views-import-nothing-that-resolves-orders-battles-fights-bots-or-turn-steps-nor-the-saves-the-dice-or-the-clock',
       'shared-imports-only-the-views-the-rules-on-plain-values-and-the-content',
@@ -2955,7 +2944,7 @@ describe('the architecture rules', () => {
       'project',
     ]);
     expect(knipConfig.ignore).toEqual(['tests/quarantine/**']);
-    // the generated database types' helpers no code uses yet: only those two kinds, only in that file (P1-17c)
+    // the generated database types' helpers no code uses yet: only those two kinds, only in that file
     expect(knipConfig.ignoreIssues).toEqual({ 'src/db/database.types.ts': ['exports', 'types'] });
     expect(knipConfig.ignoreExportsUsedInFile).toBe(true);
     const entry: string[] = knipConfig.entry;

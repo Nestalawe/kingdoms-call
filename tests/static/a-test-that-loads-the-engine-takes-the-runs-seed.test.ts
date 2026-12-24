@@ -1,7 +1,7 @@
 // A test that loads the engine takes the run's seed (B-31's sweep). `npm test` sets KC_SEED and the nightly varies it,
 // so a case that holds only on the dice of one seed is found. A test that handed the engine's loaders a fixed number
-// never saw another seed: 25 old tests loaded the engine at seed 1. Each now reads KC_SEED (1 when none is set), once a
-// sweep of seeds showed its outcome isn't the dice's.
+// would never see another seed, so each reads KC_SEED (1 when none is set), once a sweep of seeds shows its outcome
+// isn't the dice's.
 // Level 0 (static): it reads the tests' text; no game code runs.
 // - No test or helper of tests/ hands loadTheEngineOnItsModules, scenarioInTheVm or loadEngine a seed written as a
 //   number alone (`{ seed: 1 }`). A loader handed more than a seed (a planted copy of src/ that fails to load) is left

@@ -1,14 +1,13 @@
-// The join form's temper descriptions state each figure as the tempers' rows give it (B-06, T7, the rules pulled out:
-// Run 3a's portal row, B-06ak): the player portal's briefing (updateTemperDesc's DESCS in
-// src/ui/player/briefing-and-submit.ts, the one string that opens on each temper in bold) restates the tempers' rows
-// (TEMPER_TRAITS, src/content/kingdoms-call-data.ts) in words. Each figure those words state is built here from the
-// row and must be in its description: Berserk's melee to-hit and damage, the share of each blow it shrugs off and the
-// guard it gives up; Brave's melee, archery and damage, and its Second Wind of about a quarter of its health; Cautious's
-// guard, the most an attacker can reach against it (the duel's hit ceiling, PC_HIT_MAX, less its guard), the damage
-// each blow loses and its riposte; Cowardly's archery and Steal. And what the words say of the figures holds: Brave
-// has no figure below nothing, Cautious no attack bonus, Cowardly the best withdraw and flee of the four and a blade
-// below nothing; Second Wind is Brave's alone, the riposte Cautious's, mercy Cowardly's. So a figure changed in content
-// and not in the words, or in the words and not in content, turns this red.
+// The join form's temper descriptions state each figure as the tempers' rows give it: the player portal's briefing
+// (updateTemperDesc's DESCS in src/ui/player/briefing-and-submit.ts, the one string that opens on each temper in bold)
+// restates the tempers' rows (TEMPER_TRAITS, src/content/kingdoms-call-data.ts) in words. Each figure those words state
+// is built here from the row and must be in its description: Berserk's melee to-hit and damage, the share of each blow
+// it shrugs off and the guard it gives up; Brave's melee, archery and damage, and its Second Wind of about a quarter of
+// its health; Cautious's guard, the most an attacker can reach against it (the duel's hit ceiling, PC_HIT_MAX, less its
+// guard), the damage each blow loses and its riposte; Cowardly's archery and Steal. And what the words say of the
+// figures holds: Brave has no figure below nothing, Cautious no attack bonus, Cowardly the best withdraw and flee of
+// the four and a blade below nothing; Second Wind is Brave's alone, the riposte Cautious's, mercy Cowardly's. So a
+// figure changed in content and not in the words, or in the words and not in content, turns this red.
 // Level 0 (static): content's rows imported (plain data), the briefing's strings read by its syntax tree
 // (tests/lib/source.ts) and the duel's ceiling read from its row; nothing runs.
 import { expect, test } from 'vitest';
@@ -22,7 +21,7 @@ import { stringsOf } from '../lib/source.ts';
 type ATemper = 'Berserk' | 'Brave' | 'Cautious' | 'Cowardly';
 const THE_FOUR: readonly ATemper[] = ['Berserk', 'Brave', 'Cautious', 'Cowardly'];
 
-/** The most a blow in a duel can reach, before the defender's guard lowers it (PC_HIT_MAX, content's row since B-06bn). */
+/** The most a blow in a duel can reach, before the defender's guard lowers it (PC_HIT_MAX, content's row). */
 const THE_DUELS_HIT_CEILING: number = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theMost;
 
 /** The words a reader sees in a description: the bold marks (`**`) dropped, the spaces made one. */

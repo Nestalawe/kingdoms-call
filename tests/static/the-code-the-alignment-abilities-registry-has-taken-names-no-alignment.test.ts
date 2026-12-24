@@ -1,5 +1,5 @@
-// The code the alignment abilities' registry has taken names no alignment (plan P1-19's alignment abilities family,
-// Decision A): each function (or file's top level) the registry (src/engine/rules/the-registry-of-alignment-
+// The code the alignment abilities' registry has taken names no alignment: each function (or file's top level) the
+// registry (src/engine/rules/the-registry-of-alignment-
 // abilities.ts) has taken holds no string naming an alignment (`'Neutral'`, `'Undead'`), whatever the code does with it
 // (compared, a `case`, a lookup, a list, a map's key or value, a literal type, or in a function nested inside). It asks
 // the registry's runner, which reads the ability's row, instead. Each row of the family adds what it takes. With them,
@@ -7,9 +7,9 @@
 // alignmentChecksInEngine, by its helper alignmentChecksByFunction: a name anywhere but a literal type), so that count
 // only falls: the helper counts each name planted, and none in src/engine/rules/ or a page's code.
 //
-// Red on its row's base by design (neutralTradeGold held 1 on P1-19at1's base: the Neutral trade's 'Neutral'), as the
-// unit-name, item-effect, spell, discovery, perk and alignment-order tests were: the one exception to refactor-only's
-// rule that new tests pass before and after (Theo, 2026-10-25).
+// Red on its row's base by design (neutralTradeGold held 1 there: the Neutral trade's 'Neutral'), as the unit-name,
+// item-effect, spell, discovery, perk and alignment-order tests are: the one exception to refactor-only's rule that new
+// tests pass before and after.
 // Level 0 (static): the files' syntax trees and the content's list of alignments as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';

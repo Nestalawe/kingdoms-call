@@ -1,9 +1,8 @@
-// R-164 (B-09a, item 4): the rulebooks say that a realm's garrison holding a province with no hero to lead it fights
-// with its realm's rules, as a host its hero leads would: its creed's zeal (no longer doubled on consecrated
-// ground since B-09d), Home of the Wild, holy wards on the province (never naming the spell: R-114), the realm's discoveries,
-// Raiders' Muster, and a level for its companies when it holds; that it fights without what needs a commander; and
-// that a siege cuts the whole of the home ground's edge. The battle itself is
-// tests/unit/a-realms-garrison-with-no-hero-fights-with-its-realms-rules.test.ts.
+// R-164: the rulebooks say that a realm's garrison holding a province with no hero to lead it fights with its realm's
+// rules, as a host its hero leads would: its creed's zeal (not doubled on consecrated ground), Home of the Wild, holy
+// wards on the province (never naming the spell: R-114), the realm's discoveries, Raiders' Muster, and a level for its
+// companies when it holds; that it fights without what needs a commander; and that a siege cuts the whole of the home
+// ground's edge. The battle itself is tests/unit/a-realms-garrison-with-no-hero-fights-with-its-realms-rules.test.ts.
 //
 // Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single. Nothing runs.
 import { expect, test } from 'vitest';

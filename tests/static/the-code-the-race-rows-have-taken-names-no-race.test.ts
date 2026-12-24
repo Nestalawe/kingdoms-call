@@ -1,11 +1,11 @@
-// The code the race rows have taken names no race (B-06, T7, the rules pulled out: Run 3a's races, B-06ac to
-// B-06ah): each function (or file's top level) the family's rows have taken holds no string naming a race (a humanoid
-// race, `'Human'`; the wild's, `'Primal'` or `'Primal:Wolf'`; a beast's class, `'Creature'`, `'Monster'`), whatever the
-// code does with it (compared, a `case`, a lookup, a list, a map's value, a literal type, or in a function nested
-// inside). It reads the race's row or content's constant instead. Each row adds what it takes to TAKEN. With them, the ratchet's count of the races the engine names outside
-// src/engine/rules/ (tools/the-ratchet/ratchet.ts's raceChecksInEngine, by its helper raceChecksByFunction), so that count only
-// falls: the helper counts each race planted, and none in src/engine/rules/ or a page's code.
-// Not seen: a race as a property's key (`{ Human: 'plain' }`), inside a unit's name, or in lower case.
+// The code the race rows have taken names no race: each function (or file's top level) the family's rows have taken
+// holds no string naming a race (a humanoid race, `'Human'`; the wild's, `'Primal'` or `'Primal:Wolf'`; a beast's
+// class, `'Creature'`, `'Monster'`), whatever the code does with it (compared, a `case`, a lookup, a list, a map's
+// value, a literal type, or in a function nested inside). It reads the race's row or content's constant instead. Each
+// row adds what it takes to TAKEN. With them, the ratchet's count of the races the engine names outside
+// src/engine/rules/ (tools/the-ratchet/ratchet.ts's raceChecksInEngine, by its helper raceChecksByFunction), so that
+// count only falls: the helper counts each race planted, and none in src/engine/rules/ or a page's code. Not seen: a
+// race as a property's key (`{ Human: 'plain' }`), inside a unit's name, or in lower case.
 //
 // Level 0 (static): the files' syntax trees and content's list of races as written; nothing runs.
 import fs from 'node:fs';

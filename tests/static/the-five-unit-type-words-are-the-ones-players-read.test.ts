@@ -1,20 +1,19 @@
-// 2026-10-11 (Toby, the army roster work; R-088) — the five type words are the ones players read: infantry, ranged,
+// R-088 — the five type words are the ones players read: infantry, ranged,
 // cavalry, flyer, naval.
 //   1. Rulebook roster table: every unit's Type cell is Infantry, Ranged, Cavalry, Flyer or Naval (garrisons:
 //      "Infantry (garrison)"), and the table has a row for every unit in KC_UNIT_BASE_STR except the five summoned
 //      elementals (not recruitable).
-//   2. Four rulebook slips corrected the same day: Gilded Lances have no ride-down (only Free Lances pursue); Gnomish
+//   2. Four rulebook slips stay corrected: Gilded Lances have no ride-down (only Free Lances pursue); Gnomish
 //      Gyrocopters need no Druid; the Shieldwall Levies row names Shieldwall; Forest Wardens are infantry (they never
 //      shoot).
 //   3. The rulebook's roles table and the intro's kinds-of-unit list use the five words as headings.
-//   4. The player portal's unit blurbs, the GM portal's archery-phase report lines (whose words the views write since
-//      plan P1-12c6, in src/views/prose/the-words-of-a-battles-lines.ts, which the GM page's strings hold since plan
-//      P1-12d1) and the Hall of Fame's "Storm of arrows" label say ranged, not missile.
+//   4. The player portal's unit blurbs, the GM portal's archery-phase report lines (whose words the views write, in
+//      src/views/prose/the-words-of-a-battles-lines.ts, which the GM page's strings hold) and the Hall of
+//      Fame's "Storm of arrows" label say ranged, not missile.
 //
 // Level 0 (static): the rulebooks as built (site/); the portals and the Hall of Fame from src/ by their syntax tree
 // (tests/lib/source.ts); the data file's table from its module, imported with the whole engine loaded
-// (tests/lib/the-whole-engine.ts); nothing runs. Until plan P1-14b this was tests/unit-type-words.test.js, which read
-// the table in the engine's bare vm.
+// (tests/lib/the-whole-engine.ts); nothing runs.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { KC_UNIT_BASE_STR } from '../../src/content/kingdoms-call-data.ts';

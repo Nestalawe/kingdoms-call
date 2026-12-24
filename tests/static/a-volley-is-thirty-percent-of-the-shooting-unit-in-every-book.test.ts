@@ -1,22 +1,20 @@
-// 2026-10-11 (Toby, volleys at 30%; R-092) — the volley's size is written three times: MISSILE_SHOT_PCT in the engine,
-// the rulebook's Archery text and the player portal's archery blurb. (The shot itself is checked by
+// A volley is 30% of the shooting unit (R-092), and the volley's size is written three times: MISSILE_SHOT_PCT in the
+// engine, the rulebook's Archery text and the player portal's archery blurb. (The shot itself is checked by
 // tests/unit/a-pre-battle-volley-takes-thirty-percent-of-the-shooting-units-strength.test.ts.) A rule written twice
 // must change twice (docs/traps.md).
-// 2026-10-12 (the wrap-up batch): the rulebook's worked example follows the constants — a shot is round(strength ×
-// MISSILE_SHOT_PCT × (1 + MISSILE_ARCH_PER_LVL × Archery)), minimum 1 (missileShotDamage): Average Longbows (8) do 2,
-// Elite (20) do 6, or 9 at Archery 5 — and the engine comment beside the cap gives the cap's own figure
-// (MISSILE_CAP_FRACTION, doubled for a winged rider), not the figure it had before the cap was raised.
+// The rulebook's worked example follows the constants — a shot is round(strength × MISSILE_SHOT_PCT × (1 +
+// MISSILE_ARCH_PER_LVL × Archery)), minimum 1 (missileShotDamage): Average Longbows (8) do 2, Elite (20) do 6, or 9 at
+// Archery 5 — and the engine comment beside the cap gives the cap's own figure (MISSILE_CAP_FRACTION, doubled for a
+// winged rider).
 //
 // Level 0 (static): the rulebook as built (site/); the constants from their module, imported with the whole engine
 // loaded (tests/lib/the-whole-engine.ts); the engine's comments from src/ and the player portal's strings by their
-// syntax tree (tests/lib/source.ts); nothing runs. Until plan P1-14b this was tests/volley-thirty-words.test.js, which
-// read the constants in the engine's bare vm.
+// syntax tree (tests/lib/source.ts); nothing runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The volley's size is written three times and must agree: `MISSILE_SHOT_PCT` is 0.30 in the GM portal's source, and
 // the rulebook's Archery text and the player portal's archery blurb say "30% of the shooting unit". The engine's values
-// are imported (the constants from `engine/battle/terrain-and-unit-strength.ts`), after `lib/the-whole-engine.ts`;
-// until P1-14b they were read in the bare `vm`
+// are imported (the constants from `engine/battle/terrain-and-unit-strength.ts`), after `lib/the-whole-engine.ts`.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {

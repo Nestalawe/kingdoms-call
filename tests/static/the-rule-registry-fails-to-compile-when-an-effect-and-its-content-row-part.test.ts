@@ -1,4 +1,4 @@
-// The rule registry fails to compile when an effect and its content row part (plan P1-19, Decisions 2 and 3): the
+// The rule registry fails to compile when an effect and its content row part: the
 // registry (src/engine/rules/the-registry-of-content-effects.ts) ends with `satisfies Record<UnitAbilitySlug,
 // UnitAbilityEntry>`, where UnitAbilitySlug is the keys of the content's rows (src/content/unit-abilities-their-names-
 // numbers-and-words.ts). TypeScript compiles copies of the two files and of what they import, each with one fault
@@ -6,48 +6,46 @@
 // - a content row with no entry (TS1360: the registry doesn't satisfy its type, the slug missing);
 // - an entry with no content row (TS2353: a key the type doesn't know);
 // - an entry with an effect at a stage that has no signature yet, and at a hook point that has none (both `never`
-//   until their family's first row writes them: plan P1-19's Choice 1; TS2322). Since P1-19d every stage of `strength`
-//   and `fate` has its signature, so the copy plants a stage typed `never` in `fate` beside the entry on it: the check
-//   is of the mechanism a later family's first row leans on while it writes its stages. Since P1-19g `volley` has its
-//   signature too, so the hook point's plant was on `movementCost`; since P1-19af that has its signature, so the plant
-//   was on `turnStart`; since P1-19ag every hook point has its signature, so the copy plants a hook point typed `never`
-//   beside `turnStart`, as it plants the stage, and the entry on it.
-// Since P1-19m the items' registry (src/engine/rules/the-registry-of-magic-item-effects.ts) ends the same way, `satisfies
+//   until their family's first row writes them; TS2322). Every stage of `strength` and `fate` and every hook point
+//   has its signature, so the copy plants a stage typed `never` in `fate`, and a hook point typed `never` beside
+//   `turnStart`, each with the entry on it: the check is of the mechanism a later family's first row leans on while it
+//   writes its stages.
+// The items' registry (src/engine/rules/the-registry-of-magic-item-effects.ts) ends the same way, `satisfies
 // Record<MagicItemEffectSlug, MagicItemEffectEntry>`, on the keys of its content rows (src/content/magic-item-effects-
 // their-names-numbers-and-words.ts), and the copies plant the same two faults in it: an item's effect row with no entry
-// (TS1360) and an entry with no row (TS2353), each naming the slug. Since P1-19u the spells' registry
+// (TS1360) and an entry with no row (TS2353), each naming the slug. The spells' registry
 // (src/engine/rules/the-registry-of-spell-effects.ts) ends the same way, `satisfies Record<SpellSlug, SpellEffectEntry>`,
 // on the keys of its content rows (src/content/spell-effects-their-names-numbers-and-words.ts), and the copies plant the
-// same two faults in it. Since P1-19aa the discoveries' registry (src/engine/rules/the-registry-of-discovery-effects.ts)
+// same two faults in it. The discoveries' registry (src/engine/rules/the-registry-of-discovery-effects.ts)
 // ends the same way, `satisfies Record<DiscoveryEffectSlug, DiscoveryEffectEntry>`, on the keys of its content rows (the
 // kinds of effect it holds: src/content/discovery-effects-their-kinds-numbers-and-words.ts), and the copies plant the
-// same two faults in it. Since P1-19ai the guardian perks' registry (src/engine/rules/the-registry-of-guardian-perks.ts)
+// same two faults in it. The guardian perks' registry (src/engine/rules/the-registry-of-guardian-perks.ts)
 // ends the same way, `satisfies Record<GuardianPerkSlug, GuardianPerkEntry>`, on the keys of its content rows (the kinds
 // of perk: src/content/guardian-perks-their-kinds-numbers-and-words.ts), and the copies plant the same two faults in it.
-// Since P1-19at1 the alignment abilities' registry (src/engine/rules/the-registry-of-alignment-abilities.ts) ends the
+// The alignment abilities' registry (src/engine/rules/the-registry-of-alignment-abilities.ts) ends the
 // same way, `satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>`, on the keys of its content rows (the
 // abilities: src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), and the copies plant the same two
 // faults in it.
-// Since B-06c the economy's registry (src/engine/rules/the-registry-of-the-economys-rules.ts) ends the same way,
+// The economy's registry (src/engine/rules/the-registry-of-the-economys-rules.ts) ends the same way,
 // `satisfies Record<TheEconomysRuleSlug, EconomysRuleEntry>`, on the keys of its content rows (the rules of a realm's
 // gold: src/content/the-economys-rules-their-keys-names-and-numbers.ts), and the copies plant the same two faults in it.
-// Since B-06i the minor titles' registry (src/engine/rules/the-registry-of-the-minor-titles-perks.ts) ends the same way,
+// The minor titles' registry (src/engine/rules/the-registry-of-the-minor-titles-perks.ts) ends the same way,
 // `satisfies Record<AMinorTitlesSlug, TheEffectsOfAMinorTitlesPerkAtEachHookPoint>`, on the keys of its content rows
 // (the minor titles, MINOR_TITLES: src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-
 // holder-is-found.ts), and the copies plant the same two faults in it: a title's row with no entry (TS1360) and an
 // entry with no row (TS2353), each naming the slug.
-// Since B-06o the Imperial Titles' registry (src/engine/rules/the-registry-of-the-imperial-titles-effects.ts) ends the
+// The Imperial Titles' registry (src/engine/rules/the-registry-of-the-imperial-titles-effects.ts) ends the
 // same way, `satisfies Record<AnImperialTitlesSlug, TheEffectsOfAnImperialTitleAtEachHookPoint>`, on the slugs of
 // TITLE_DEFS' rows (src/content/kingdoms-call-data.ts: a row's key must be one), and the copies plant the same two
 // faults in it: a slug with no entry (TS1360) and an entry with no slug (TS2353), each naming the slug.
-// Since B-06ae the race gifts' registry (src/engine/rules/the-registry-of-the-race-gifts.ts) ends the same way,
+// The race gifts' registry (src/engine/rules/the-registry-of-the-race-gifts.ts) ends the same way,
 // `satisfies Record<RaceGiftSlug, RaceGiftEntry>`, on the keys of its content rows (the race gifts:
 // src/content/the-race-gifts-their-keys-races-and-numbers.ts), and the copies plant the same two faults in it.
-// The hero orders' registry (src/engine/orders/the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts,
-// B-06ao) ends the same way, but imports the engine's resolvers, so it is not among these copies: its compile test is
+// The hero orders' registry (src/engine/orders/the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts)
+// ends the same way, but imports the engine's resolvers, so it is not among these copies: its compile test is
 // tests/static/an-order-kind-with-no-resolver-in-the-hero-orders-registry-fails-to-compile.test.ts.
 // The files as they are compile with no error. Level 0 (static): the compiler reads the copies and nothing runs; a
-// lower level has nothing to read. The copies hold only src/content/, src/engine/rules/ and (since P1-19m)
+// lower level has nothing to read. The copies hold only src/content/, src/engine/rules/ and
 // src/engine/rules-on-plain-values/ (the registries import nothing else: npm run lint:arch), so each compiles on its own
 // with tsconfig.json's settings. Each copy is whole: its program reads every file of it, the ten registries its roots.
 // The copy as it is is written once, and each planted copy is a program of its own over it, with the planted texts
@@ -87,10 +85,9 @@ const RACE_GIFTS_REGISTRY = 'src/engine/rules/the-registry-of-the-race-gifts.ts'
 const RACE_GIFTS_ROWS = 'src/content/the-race-gifts-their-keys-races-and-numbers.ts';
 /** The Imperial Titles' rows are TITLE_DEFS, in the data file, whose slugs are its type AnImperialTitlesSlug. */
 const IMPERIAL_TITLES_ROWS = 'src/content/kingdoms-call-data.ts';
-/** The files a copy holds, whose errors it reads: the content and the registry's folder (since P1-19m, the items' rows; since P1-19u, the spells';
- *  since P1-19aa, the discoveries' kinds; since P1-19ai, the guardian perks' kinds; since P1-19at1, the alignment
- *  abilities; since B-06c, the economy's rules; since B-06i, the minor titles; since B-06ae, the race gifts; since B-09b,
- *  the hero orders' keys). */
+/** The files a copy holds, whose errors it reads: the content and the registry's folder (the items' rows, the spells',
+ *  the discoveries' kinds, the guardian perks' kinds, the alignment abilities, the economy's rules, the minor titles,
+ *  the race gifts and the hero orders' keys). */
 const COPIED = [
   'src/content/kingdoms-call-data.ts',
   ROWS,
@@ -102,12 +99,12 @@ const COPIED = [
   ECONOMY_ROWS,
   MINOR_TITLES_ROWS,
   RACE_GIFTS_ROWS,
-  // the hero orders' keys, which the vows' bonds read (B-09b, item 10), and the mastery orders they list
+  // the hero orders' keys, which the vows' bonds read, and the mastery orders they list
   'src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts',
   'src/content/mastery-orders-their-keys-names-skills-and-levels.ts',
   ...filesUnder(path.join(ROOT, 'src', 'engine', 'rules')).map((f) => `src/engine/rules/${f}`),
 ];
-/** And, since P1-19m, the rules on plain values, which the items' effects read (they import only themselves and the
+/** And the rules on plain values, which the items' effects read (they import only themselves and the
  *  content): copied as they are, beside the others, and not read for errors (a copy's program holds only those the
  *  registries reach). */
 const BESIDE = filesUnder(path.join(ROOT, 'src', 'engine', 'rules-on-plain-values')).map(

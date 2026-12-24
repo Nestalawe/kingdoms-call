@@ -1,12 +1,11 @@
-// The code the temper rows have taken names no temper (B-06, T7, the rules pulled out: Run 3a's tempers, B-06ai and
-// B-06aj): each function (or file's top level) the family's rows have taken holds no string naming a temper
-// (`'Berserk'`, `'Brave'`, `'Cautious'`, `'Cowardly'`), whatever the code does with it (compared, a `case`, a list, a
-// map's value, a literal type, or in a function nested inside). It reads the temper's row instead. Each row adds what it
-// takes to TAKEN. With them, the ratchet's count of the tempers the
-// engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's temperChecksInEngine, by its helper
+// The code the temper rows have taken names no temper: each function (or file's top level) the family's rows have taken
+// holds no string naming a temper (`'Berserk'`, `'Brave'`, `'Cautious'`, `'Cowardly'`), whatever the code does with it
+// (compared, a `case`, a list, a map's value, a literal type, or in a function nested inside). It reads the temper's
+// row instead. Each row adds what it takes to TAKEN. With them, the ratchet's count of the tempers the engine names
+// outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's temperChecksInEngine, by its helper
 // temperChecksByFunction), so that count only falls: the helper counts each temper planted, and none in
-// src/engine/rules/ or a page's code.
-// Not seen: a temper as a property's key (`TEMPER_TRAITS.Brave`), and `'None'`, the guardians' row of no temper.
+// src/engine/rules/ or a page's code. Not seen: a temper as a property's key (`TEMPER_TRAITS.Brave`), and `'None'`, the
+// guardians' row of no temper.
 //
 // Level 0 (static): the files' syntax trees and content's list of tempers as written; nothing runs.
 import fs from 'node:fs';

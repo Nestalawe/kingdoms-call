@@ -1,6 +1,5 @@
-// The GM portal makes no accounts (P0-32c): Game Masters are chosen by the Overlord from accounts that already exist,
-// so the GM portal has no sign-up form, tab or call; its sign-in sends newcomers to the player portal instead. Moved
-// from the old script tests/gm-portal-no-signup.test.js (P1-14z), check for check.
+// The GM portal makes no accounts: Game Masters are chosen by the Overlord from accounts that already exist,
+// so the GM portal has no sign-up form, tab or call; its sign-in sends newcomers to the player portal instead.
 // Level 0 (static): it reads the page's template and its modules in src/ (tools/the-sites-pages/pages.ts); nothing runs.
 // - Its own modules (not src/db/, which holds every page's database code, the player page's sign-up among it) call no
 //   auth.signUp( and no Db sign-up (signUpWithEmailPasswordAndName).

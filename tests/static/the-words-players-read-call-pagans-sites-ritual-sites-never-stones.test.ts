@@ -1,4 +1,4 @@
-// The words players read call Pagan's sites "ritual sites", never "stones" (R-365, B-09j item 1): both rulebooks, the
+// The words players read call Pagan's sites "ritual sites", never "stones" (R-365): both rulebooks, the
 // player portal's page, its scripts (src/ui/), the words the reports' lines are written in (src/views/) and the
 // alignment abilities' rows (whose words the books and the portal print) never say "the stones", "the old stones",
 // "ritual stones" or "standing stones" for a site. Only proper names keep the word: the Wonder and the site's own name

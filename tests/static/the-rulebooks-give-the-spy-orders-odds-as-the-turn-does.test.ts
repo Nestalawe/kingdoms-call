@@ -25,8 +25,8 @@ const book = (name: string) => stripTags(readPage(name)).replace(/\s+/g, ' ');
 const FULL = book('kingdoms-call-rules.html');
 const INTRO = book('kingdoms-call-rules-intro.html');
 
-// the Spy order, and the chance of a Spy on a hero, which it asks on plain values since R-167's rest (the order form
-// asks it too)
+// the Spy order, and the chance of a Spy on a hero, which it asks on plain values (the order form asks it
+// too)
 const THE_SPY_ORDER = [
   'src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts',
   'src/engine/rules-on-plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts',

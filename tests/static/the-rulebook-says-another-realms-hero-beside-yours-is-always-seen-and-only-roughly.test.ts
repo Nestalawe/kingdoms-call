@@ -1,14 +1,12 @@
-// 2026-10-15 (Toby, D1; R-110): the rulebook says that another realm's hero beside yours is always seen, however good
+// R-110: the rulebook says that another realm's hero beside yours is always seen, however good
 // their Spy; that you learn their name, their realm and a rough sense of their force; that Invisibility is the one
-// exception; that wanderers keep a stated chance to slip by; and no Spy-level accuracy ladder remains. The player
+// exception; that wanderers keep a stated chance to slip by; and it gives no Spy-level accuracy ladder. The player
 // portal reads whether a target leads troops, not their count (the report sends no count). What each realm's turn
 // data says is tests/unit/another-realms-hero-beside-yours-is-always-seen-by-name-realm-and-rough-size-only.test.ts.
 //
 // Level 0 (static): the rulebook as built (site/), its tags stripped and its white space made single; the player
-// portal's code in one layout, from src/ (tests/lib/source.ts). Nothing runs. Kept a read of the code (plan P1-14's
-// Decision 3): the portal's order form is declared inside its modules, which call supabase.createClient as they load.
-//
-// Until plan P1-14g these were the last six checks of tests/sight-shared-province.test.js, kept as they were.
+// portal's code in one layout, from src/ (tests/lib/source.ts). Nothing runs. Kept a read of the code: the
+// portal's order form is declared inside its modules, which call supabase.createClient as they load.
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 import { compactPage } from '../lib/source.ts';

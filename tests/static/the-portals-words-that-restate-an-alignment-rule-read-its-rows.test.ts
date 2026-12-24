@@ -1,17 +1,16 @@
-// The portal's words that restate an alignment rule read its rows (B-06bt, T7, the rules pulled out: Run 3e, the
-// player portal's alignment rules). Each place where the player portal or the turn's lines write an alignment's rule
-// in prose no longer holds the creed's name or the number as written text: it reads the alignment's row
-// (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts) or a phrase built from it. The places:
-// Bless Province's hint, the Trade Pact hint's holder's share (B-09l review), consecrated ground in the Consecrate order's hint, the map's tooltip and a consecration's
-// line, the Diplomacy card's war without warning (its broken alliance's war went in B-09f), the join form's kings' first skills and its one
-// Divine and one Undead realm a game, the battle lines' Undead king and savage fury, and the realm works' Divine crowns.
-// A number the words write as a word ("twice"), an article ("an Evil") and a skill's name
+// The portal's words that restate an alignment rule read its rows. Each place where the player portal or the turn's
+// lines write an alignment's rule in prose holds neither the creed's name nor the number as written text: it reads the
+// alignment's row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts) or a phrase built from it.
+// The places: Bless Province's hint, the Trade Pact hint's holder's share, consecrated ground in the Consecrate order's
+// hint, the map's tooltip and a consecration's line, the Diplomacy card's war without warning, the join form's kings'
+// first skills and its one Divine and one Undead realm a game, the battle lines' Undead king and savage fury, and the
+// realm works' Divine crowns. A number the words write as a word ("twice"), an article ("an Evil") and a skill's name
 // ("White Magic") stay in the words: each is held here to its row, so a row changed alone turns this red. The player
 // page's HTML (src/kingdoms-call-player-portal.html: the build copies its words as they are) is held to the rows here:
-// its alignment options, and its note on the kings' first skills.
-// Red on its row's base by design (each place held its words as text), as the family's other static tests were (Theo,
-// 2026-10-25). The words themselves, word for word: tests/unit/the-portals-and-the-lines-words-that-restate-an-
-// alignment-rule-on-its-rows.test.ts.
+// its alignment options, and its note on the kings' first skills. Red on its row's base by design (each place held its
+// words as text), as the family's other static tests were (a maintainer's decision of 25 October). The words
+// themselves, word for word:
+// tests/unit/the-portals-and-the-lines-words-that-restate-an-alignment-rule-on-its-rows.test.ts.
 // Level 0 (static): the files' text and content's rows as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,12 +31,12 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
   [
     "Bless Province's hint",
     'src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts',
-    // the Divine blessing went in B-09d: the hint states no creed's yield, and reads no row for one
+    // the hint states no Divine blessing, no creed's yield, and reads no row for one
     ['+80% for Divine realms', 'the Divine KING casts it', 'the-divine-blessing'],
     [],
   ],
   [
-    // the holder's share of a Trade Pact's price (B-09l review): read from its row
+    // the holder's share of a Trade Pact's price: read from its row
     'the Trade Pact hint',
     'src/ui/player/order-targets.ts',
     ['that realm gets half'],

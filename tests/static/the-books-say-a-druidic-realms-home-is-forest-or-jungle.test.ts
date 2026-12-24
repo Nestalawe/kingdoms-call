@@ -1,4 +1,4 @@
-// B-09a, item 3: the books say what world creation now deals: a Druidic realm's home province is forest or jungle.
+// The books say what world creation deals: a Druidic realm's home province is forest or jungle.
 // The full rulebook says it in its map's guarantees and in the Druidic entry, the introduction in its table of the
 // alignments, and the player portal's two Druidic blurbs (the report's and the briefing's) say the same.
 //

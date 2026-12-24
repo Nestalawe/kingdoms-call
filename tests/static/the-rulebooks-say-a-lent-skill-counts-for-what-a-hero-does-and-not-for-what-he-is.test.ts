@@ -1,4 +1,4 @@
-// B-09c, item 7 (R-473, R-474): the rulebooks and the realm's texts say which of a hero's things the King's Arm reaches:
+// R-473, R-474: the rulebooks and the realm's texts say which of a hero's things the King's Arm reaches:
 // the hero adds the king's level to his own; what he does with the lent skill (fighting, research, spells, a spy's
 // watch, who acts first) and his passive mastery perks count the sum; what he is (his wage, his fame, his titles, his
 // maximum HP, the mastery orders he may give, his Practice) keeps his own. What the engine reads is

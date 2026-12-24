@@ -52,7 +52,7 @@ function entriesOf(text: string): { heading: string; bytes: number }[] {
   return entries;
 }
 
-/** Every test file: any JavaScript one left at the top of tests/ (none since P1-14z), the Vitest tests of each level,
+/** Every test file: any JavaScript one left at the top of tests/ (there is none), the Vitest tests of each level,
  *  the browser specs and the quarantined ones. */
 function everyTestFile(): string[] {
   const under = (folder: string, pattern: RegExp): string[] =>
