@@ -462,11 +462,10 @@ const VARIATIONS: readonly AVariation[] = [
     // B-17i (2) on every turn: from turn 5 each raise moves the Titles card's race, so (2) is tried on turns 3
     // and 4 alone. Here the rival heroes not spied on, in the order of their ids, swap in pairs (the first with the
     // second, the third with the fourth, ...) all they hold out of sight: every skill but Spy, which the sight rule reads
-    // (the Druid among them), their hit points and their temper. A swap that moves the race is undone. Each hero is in
-    // one pair, so a realm-turn looks at the race once a pair: trying every pair of heroes looked at it once a pair of
-    // heroes, and on a world where most swaps move the race the test then ran past half an hour.
+    // (the Druid among them), their hit points and their temper. A swap that moves the Titles card is undone. Each hero is in
+    // one pair, so a realm-turn looks at the race once a pair, and the test stays within its time.
     apply: ({ G }, s) => {
-      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
+      const theRaceBefore = s.theTitlesCardItSeesIn(G);
       const outOfSight = G.characters
         .filter((c) => c.alive && c.player != null && c.player !== s.realm && c.skills && !s.heroesItSpiedOn.has(c.id))
         .sort((a, b) => a.id - b.id);
@@ -491,7 +490,7 @@ const VARIATIONS: readonly AVariation[] = [
         if (JSON.stringify(ua) === JSON.stringify(ub)) continue;
         give(a, ub);
         give(b, ua);
-        if (s.theTitlesRaceItSeesIn(G) === theRaceBefore) any = true;
+        if (s.theTitlesCardItSeesIn(G) === theRaceBefore) any = true;
         else {
           // the race moved: each as he was
           give(a, ua);
