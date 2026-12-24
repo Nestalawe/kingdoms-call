@@ -41,8 +41,17 @@ export interface Staged {
 }
 // (an experience roll, and the dice for the whole turn: the-board-a-case-is-staged-on-either-way.ts')
 export type { Dice, ExperienceRoll };
+/** An act the Spymaster's ledger noted this turn: the agent, where, and what he did (its slug). */
+export interface AnActTheLedgerNoted {
+  charId: number;
+  provId: number;
+  kind: string;
+}
 export interface Outcome {
   world: World;
+  /** The acts the Spymaster's ledger noted this turn (the turn's world holds them until the save, which keeps none:
+   *  R-508). */
+  noted: readonly AnActTheLedgerNoted[];
   /** The hero's own lines in the log. */
   lines: Line[];
   /** Every line in the log. */
@@ -93,12 +102,7 @@ const spyActions = (o: Outcome, c: Character) =>
   (char(o, c)['tm'] as { spyActions?: number } | undefined)?.spyActions ?? 0;
 /** The kinds of espionage the turn put in the Spymaster's ledger against `c`. */
 const ledger = (o: Outcome, c: Character) =>
-  (
-    (o.world as unknown as { _espionageLedger?: { charId: number; kind: string; provId: number }[] })
-      ._espionageLedger ?? []
-  )
-    .filter((e) => e.charId === c.id)
-    .map((e) => `${e.kind} @${String(e.provId)}`);
+  o.noted.filter((e) => e.charId === c.id).map((e) => `${e.kind} @${String(e.provId)}`);
 /** Experience rolls `c` started in `skill`, as their chances. */
 const xpIn = (o: Outcome, c: Character, skill: string) =>
   o.xp.filter((x) => x.id === c.id && x.skill === skill).map((x) => x.base);
@@ -217,7 +221,7 @@ export const SPY_ON_A_PROVINCE_ORDER_CASES: EspionageOrderCase[] = [
           learned: true,
           warned: [1],
           spymaster: 1,
-          ledger: [`spied out the province @${String(there(s).id)}`],
+          ledger: [`spied-out-the-province @${String(there(s).id)}`],
           spiedOut: [there(s).id],
         },
       };
@@ -687,7 +691,7 @@ export const SPY_ON_A_HERO_ORDER_CASES: EspionageOrderCase[] = [
           },
           companies: true,
           spymaster: 1,
-          ledger: [`read one of your heroes @${String(there(s).id)}`],
+          ledger: [`read-a-hero @${String(there(s).id)}`],
           caught: null,
         },
       };
@@ -1013,7 +1017,7 @@ export const STEAL_ORDER_CASES: EspionageOrderCase[] = [
           roll: true,
           lifted: true,
           told: [1],
-          ledger: [`robbed the garrison paymaster @${String(p.id)}`],
+          ledger: [`robbed-the-garrisons-paymaster @${String(p.id)}`],
           lessons: [STD],
           treasuries: [23, 17],
           noTarget: false,
@@ -1197,7 +1201,7 @@ export const STEAL_ORDER_CASES: EspionageOrderCase[] = [
           robbed: [],
           stolenThisTurn: o.turn,
           told: [1],
-          ledger: [`lifted a magic item from a hero @${String(there(s).id)}`],
+          ledger: [`lifted-a-heros-magic-item @${String(there(s).id)}`],
           lessons: [STD],
         },
       };
@@ -1273,7 +1277,7 @@ export const STEAL_ORDER_CASES: EspionageOrderCase[] = [
           purse: true,
           told: [1],
           thief: [],
-          ledger: [`picked a hero’s purse @${String(there(s).id)}`],
+          ledger: [`picked-a-heros-purse @${String(there(s).id)}`],
           treasuries: [25, 95],
         },
       };
@@ -1500,7 +1504,7 @@ export const SABOTAGE_ORDER_CASES: EspionageOrderCase[] = [
           torched: false,
           sabotaged: o.turn,
           spymaster: 1,
-          ledger: [`worked sabotage @${String(there(s).id)}`],
+          ledger: [`worked-sabotage @${String(there(s).id)}`],
           lessons: [STD],
         },
       };
@@ -1682,7 +1686,7 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
           pulledOff: true,
           told: [1],
           spent: o.turn,
-          ledger: [`cracked the vaults @${String(there(s).id)}`],
+          ledger: [`cracked-the-vaults @${String(there(s).id)}`],
           lessons: [STD],
         },
       };
@@ -2068,7 +2072,7 @@ export const ASSASSINATE_ORDER_CASES: EspionageOrderCase[] = [
           slain: [0, 1],
           alive: false,
           spymaster: 1,
-          ledger: [`put a blade in one of your heroes @${String(there(s).id)}`],
+          ledger: [`put-a-blade-in-a-hero @${String(there(s).id)}`],
           swords: [0, 1],
           lessons: [STD],
           hardened: true,

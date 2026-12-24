@@ -163,8 +163,8 @@ The bots name a temper only as the keys of their two tables by temper (the duel 
 to `KC_TEMPERS`.
 
 - **What the rules say:** what a temper does in a fight is its row of `TEMPER_TRAITS`. The bots' duel rating
-  (`botDuelRating`, `bots/spellcraft.ts`) reads the hero's own temper, not the one his items give him (`effTemper`):
-  the bot's figure, kept in T7 (KD-467). The war bar (`botWarAssess`, `bots/war.ts`) reads the king's temper in
+  (`botDuelRating`, `bots/spellcraft.ts`) reads the temper his items give him where they give one, as he fights
+  (`effTemper`), else his own. The war bar (`botWarAssess`, `bots/war.ts`) reads the king's temper in
   `BOT_WAR.temper`.
 - **What the bot says:** the `temper` kind of the first version's weights, one weight a temper each (answer 135: one
   kind; weights by kind come after T7): a hero's worth in a duel (Berserk 6, Brave 4, Cautious 5, Cowardly 0) and what
@@ -276,7 +276,7 @@ and no mastery from a hero who joined the realm this turn or is seized by a char
 of an order's kind in the engine but the bots', and a blank phase reads
 `THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS`; the ratchet's `orderKindChecksInEngine` keeps it so. So do the bots,
 each set of orders a named list of the rows' keys (what the bots count as
-a march, `BOT_P1.reloc`, holds Lightning Advance, which stays put: KD-468); `orderKindChecksInTheBots` keeps them so.
+a march, `BOT_P1.reloc`, holds no Lightning Advance, which stays put); `orderKindChecksInTheBots` keeps them so.
 
 ## A mastery order is one row, and its resolver's level
 

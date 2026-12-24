@@ -22,6 +22,7 @@ import {
   theRateARealmsDiscoveriesLetTheGravesRotAt,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import { reconcileProvinceCharacters } from '../world/province-bookkeeping-and-rallied-garrisons.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 import { isHiddenByInvisibilityFrom } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
   emit,
@@ -511,17 +512,17 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   // (Per-turn battle flags are cleared AFTER the report loop — see below — so buildTurnReport and the
   // hadBattle map-marker derivation can still read which provinces saw fighting this turn.)
-  // 2026-09-12: report the turn-start ' (wandering)' name repair here, where `log` exists.
-  if (G._nameRepairs !== undefined && G._nameRepairs > 0) {
+  // the turn-start ' (wandering)' name repair, which the save's upgrade counted (engine/saves/)
+  const wanderingTagsTakenOff = turnContext.whatTheSavesUpgradeFound.heroesInARealmsServiceWhoseWanderingTagWasTakenOff;
+  if (wanderingTagsTakenOff > 0) {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: "the heroes' wandering tags are corrected", heroes: G._nameRepairs },
+      fact: { kind: "the heroes' wandering tags are corrected", heroes: wanderingTagsTakenOff },
       audience: { actor: null, realms: [] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   }
-  G._nameRepairs = 0;
   // the retired Sage discoveries the save's upgrade took (engine/saves/)
   const retiredSageDiscoveriesRemoved = turnContext.whatTheSavesUpgradeFound.retiredSageDiscoveriesRemoved;
   if (retiredSageDiscoveriesRemoved > 0) {
@@ -652,4 +653,8 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // and where characters actually are can never disagree.
   reconcileProvinceCharacters(turnContext);
   normaliseStrandedGuards(G); // a guard whose last unit fell this turn, or whose land changed hands, reports as a wanderer
+  // every hero's items put in order, as the save and the reports read them (a read of them writes nothing: activeItems)
+  (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
+    normaliseEquipment(c);
+  });
 }

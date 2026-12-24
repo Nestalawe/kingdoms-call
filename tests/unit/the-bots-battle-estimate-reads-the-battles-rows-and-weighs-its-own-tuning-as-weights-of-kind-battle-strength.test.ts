@@ -1,15 +1,16 @@
 // The bots' battle estimate reads the battle's rows, and weighs its own tuning as weights of kind battleStrength
 // (T7, the rules pulled out: the battles' family). Where the bots' figure is the battle's rule, it is the row's:
 // Tactical's rise a level (0.2) and its most (×2.0), Naval's rise (0.2), the defender's edge (×1.25, BOT_DEF_BONUS) and
-// a Druid shortfall's step (0.2, the row the rule itself reads, strengthLeftByADruidShortfall). Where the bots' figure
-// differs, or the battle has no rule, it is the first version's weights, each as the bot wrote it: Tactical and Naval
-// each weighed to level 5 (KD-477: a commander of Naval 7 lifts his fleets ×2.0, where the battle lifts them ×2.4);
-// the guess at a defence it can't see (an average unit of strength 6, and a rival's province ×1.25; the units by
+// a Druid shortfall's step (0.2, the row the rule itself reads, strengthLeftByADruidShortfall). The commander's levels
+// are the battle's: his Tactical and Naval as effSkillOf counts them (his training and his things, to level 5,
+// R-228) and the levels his titles add to his Tactical; a rival's things only as the realm's spies named them (R-043).
+// Zeal is weighed by its average (R-506): a side of a realm's chance of zeal times the strength zeal adds. Where the
+// bots' figure differs, or the battle has no rule, it is the first version's weights, each as the bot wrote
+// it: the guess at a defence it can't see (an average unit of strength 6, and a rival's province ×1.25; the units by
 // tax are the middle of neutralDefBand's band, which the guess asks); and the margin it wants before an attack (its floors, a king's 1.15
 // and a hero's 1.0, eased 0.08 a turn without land to at least 0.6 of it, and 0.02 more for each unit of a host past 5,
 // at most 0.1). No matrix game shows which figure reads which: the balance games hold the bots' plans only as a whole.
-// Tactical's most binds from level 5, so the bots' Tactical level shows only lowered (a plant that raises it stays
-// green, as the rule is written).
+// Tactical's most binds from level 5, so a plant that raises a level past it stays green, as the rule is written.
 //
 // Level 1 (unit): the bots' functions called directly, on small synthetic commanders and realms (each input pinned: the
 // commander's race and skills, the realm's race and alignment, the units' types, qualities and races, the ground, the
@@ -41,43 +42,134 @@ const aHumanCommander = (skills: Readonly<Record<string, number>>) => ({
   armies: [],
 });
 
-describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are the battle's rows, the levels the bots'", () => {
-  /** The strength the bots give a Human commander of the skills given, leading one unit of the type given (Human,
-   *  Regular) on the ground given, as a share of what the same commander with no skills is given. */
-  const theLift = (type: string, terrain: string, skills: Readonly<Record<string, number>>) => {
+/** A thing worn that adds `bonus` levels of `stat`. */
+const aThingOf = (stat: string, bonus: number) => ({
+  name: `A Thing of ${stat}`,
+  effect: { stat, bonus },
+  equipped: true,
+});
+
+describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are the battle's rows, and so are the levels", () => {
+  /** The strength the bots give a Human commander of the skills (and things) given, leading one unit of the type given
+   *  (Human, Regular) on the ground given, on the turn given, the only hero of the world, as a share of what the same
+   *  commander with no skills and nothing is given. */
+  const theLift = (
+    type: string,
+    terrain: string,
+    skills: Readonly<Record<string, number>>,
+    items: ReturnType<typeof aThingOf>[] = [],
+    turn = 1,
+  ) => {
     const theUnits = [{ type, quality: 'Average', race: 'Human' }];
-    const G = aNeutralHumanRealm();
+    const theStrength = (commander: object) => {
+      const G = { ...aNeutralHumanRealm(), turn, characters: [commander] };
+      return botBattleForce(
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+        commander,
+        theUnits,
+        terrain,
+        {},
+      );
+    };
     return (
-      botBattleForce(
-        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
-        aHumanCommander(skills),
-        theUnits,
-        terrain,
-        {},
-      ) /
-      botBattleForce(
-        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
-        aHumanCommander({}),
-        theUnits,
-        terrain,
-        {},
-      )
+      theStrength({ ...aHumanCommander(skills), id: 1, alive: true, location: 0, items }) /
+      theStrength({ ...aHumanCommander({}), id: 1, alive: true, location: 0, items: [] })
     );
   };
 
-  test('Tactical lifts a land unit 1 + 0.2 a level, to at most ×2.0, his skills weighed to level 5', () => {
+  test('Tactical lifts a land unit 1 + 0.2 a level, to at most ×2.0', () => {
     const lifts = [1, 4, 5, 7].map((tactical) => theLift('Men-at-Arms', 'plains', { tactical }));
     expect(lifts[0], 'Tactical 1').toBeCloseTo(1.2, 10);
     expect(lifts[1], 'Tactical 4').toBeCloseTo(1.8, 10);
     expect(lifts[2], 'Tactical 5').toBeCloseTo(2.0, 10);
-    expect(lifts[3], 'Tactical 7: weighed as 5, and at most ×2.0').toBeCloseTo(2.0, 10);
+    expect(lifts[3], 'Tactical 7: at most ×2.0').toBeCloseTo(2.0, 10);
   });
 
-  test("Naval lifts a fleet 1 + 0.2 a level, weighed to level 5 (KD-477: the battle's Naval 7 is ×2.4)", () => {
-    const lifts = [3, 5, 7].map((naval) => theLift('Galleon Fleet', 'sea', { naval }));
+  test("Naval lifts a fleet 1 + 0.2 a level, his things' levels with it, to level 5 as the battle's (R-228)", () => {
+    const lifts = [3, 5].map((naval) => theLift('Galleon Fleet', 'sea', { naval }));
     expect(lifts[0], 'Naval 3').toBeCloseTo(1.6, 10);
     expect(lifts[1], 'Naval 5').toBeCloseTo(2.0, 10);
-    expect(lifts[2], 'Naval 7: weighed as 5').toBeCloseTo(2.0, 10);
+    expect(
+      theLift('Galleon Fleet', 'sea', { naval: 3 }, [aThingOf('naval', 2)]),
+      'Naval 3 and a thing of +2',
+    ).toBeCloseTo(2.0, 10);
+    expect(
+      theLift('Galleon Fleet', 'sea', { naval: 5 }, [aThingOf('naval', 2)]),
+      'Naval 5 and a thing of +2',
+    ).toBeCloseTo(2.0, 10);
+  });
+
+  test("a commander's things add to the Tactical the bots weigh, as the battle counts them", () => {
+    expect(
+      theLift('Men-at-Arms', 'plains', { tactical: 3 }, [aThingOf('tactical', 1)]),
+      'Tactical 3 and a thing of +1: ×1.8',
+    ).toBeCloseTo(1.8, 10);
+  });
+
+  test("the Strategist's title adds a level to the Tactical the bots weigh, once the Titles card names him", () => {
+    // turn 5, the titles public: the only hero of the world, of Tactical 3, holds the Strategist
+    expect(theLift('Men-at-Arms', 'plains', { tactical: 3 }, [], 5), 'Tactical 3 and the Strategist: ×1.8').toBeCloseTo(
+      1.8,
+      10,
+    );
+  });
+
+  test("a rival commander's things count only as the realm's spies named them (R-043)", () => {
+    const G = { players: [aNeutralHumanRealm().players[0], { race: 'Human', alignment: 'Neutral' }], turn: 1 };
+    const theUnits = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human' }];
+    const theRival = (items: ReturnType<typeof aThingOf>[]) => ({
+      ...aHumanCommander({ tactical: 3 }),
+      id: 7,
+      player: 1,
+      items,
+    });
+    const input = theInputAComputerRealmPlansFrom(G as unknown as GameState, 0);
+    // weighed by realm 0, whose spies never named his things
+    expect(
+      botBattleForce(input, theRival([aThingOf('tactical', 2)]), theUnits, 'plains', { viewerPi: 0 }),
+      'a thing no spy named adds nothing',
+    ).toBe(botBattleForce(input, theRival([]), theUnits, 'plains', { viewerPi: 0 }));
+  });
+});
+
+describe('botBattleForce weighs zeal by its average: its chance times the strength it adds (R-506)', () => {
+  /** The strength the bots give one Human company of realm 0 (of the creed given, holding Sacred Oaths, a discovery
+   *  that adds 15% to its chance of zeal, or not), led by a commander of no skills, or as a garrison of realm 0's, or
+   *  as a province's neutral defenders (no realm), on the plains. */
+  const theStrength = (
+    alignment: string,
+    holdsTheOaths: boolean,
+    side: 'a host' | "a realm's garrison" | 'neutral defenders',
+  ) => {
+    const G = {
+      players: [{ race: 'Human', alignment, discoveries: holdsTheOaths ? [{ id: 'ad05' }] : [] }],
+      turn: 1,
+    };
+    const input = theInputAComputerRealmPlansFrom(G as unknown as GameState, 0);
+    const theUnits = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human' }];
+    return side === 'a host'
+      ? botBattleForce(input, aHumanCommander({}), theUnits, 'plains', {})
+      : botBattleForce(input, null, theUnits, 'plains', side === "a realm's garrison" ? { ownerPi: 0 } : {});
+  };
+  /** Zeal's average lift for a chance of 15%: 1 + 0.15 × (×1.30 − 1). */
+  const THE_LIFT_OF_A_CHANCE_OF_15 = 1 + 0.15 * 0.3;
+
+  test("a Divine realm's host and its garrison, with a 15% chance of zeal, count at ×1.045", () => {
+    expect(theStrength('Divine', true, 'a host') / theStrength('Divine', false, 'a host'), 'a host').toBeCloseTo(
+      THE_LIFT_OF_A_CHANCE_OF_15,
+      10,
+    );
+    expect(
+      theStrength('Divine', true, "a realm's garrison") / theStrength('Divine', false, "a realm's garrison"),
+      "a realm's garrison (R-164)",
+    ).toBeCloseTo(THE_LIFT_OF_A_CHANCE_OF_15, 10);
+  });
+
+  test("an Undead realm's discoveries add no zeal (R-213), and a province's neutral defenders roll none", () => {
+    expect(theStrength('Undead', true, 'a host'), 'an Undead host').toBe(theStrength('Undead', false, 'a host'));
+    expect(theStrength('Divine', true, 'neutral defenders'), 'neutral defenders').toBe(
+      theStrength('Divine', false, 'neutral defenders'),
+    );
   });
 });
 

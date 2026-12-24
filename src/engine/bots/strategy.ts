@@ -1,8 +1,8 @@
 import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
-import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
-import { theHealersFeeAHeroEarns } from '../rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
-import { theTrainedLevelAMasteryReads } from '../titles/perks.ts';
-import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import {
+  theGoldARealmsNextEarlyWinterBringsAsItsReportForecastsIt,
+  theWagesARealmsNextEarlyWinterChargesAsItsReportForecastsThem,
+} from './the-gold-and-the-wages-a-computer-realm-forecasts-for-early-winter-as-its-report-does.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
 import {
@@ -31,13 +31,10 @@ import { theCreedAFallenHeroRisesIn } from '../rules-on-plain-values/the-fallen-
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import {
-  aCompanyDrawsNoWage,
-  doesTheWoodProvideForACompany,
-  theWageABeastPaysUnderADruid,
-} from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
+import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
-import { druIdPenaltyMult } from '../world/tables.ts';
+import { beastCommandRoom, druIdPenaltyMult, theMostOfATypeAProvinceRaisesInATurn } from '../world/tables.ts';
+import { countsAgainstBeastCommand } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import { isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
@@ -102,6 +99,8 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
+import { hisHullsCarryDoubleByHisNavalMastery } from '../units/movement-pools.ts';
+import { seaLiftOfAColumn } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
@@ -141,7 +140,6 @@ import {
   doesARealmsAlignmentMarkABandItHires,
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
   theTiersARealmsAlignmentLiftsAHiredBand,
-  theWageOfACompanyOnItsRealmsOwnGround,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 import { whatARealmsDiscoveriesAddToAMercenaryBandsPrice } from '../rules/the-registry-of-discovery-effects.ts';
 import {
@@ -513,31 +511,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const view = input.view();
   const T = botTuning(input, pi),
     playersGold = view.me.gold;
-  // its income from its own provinces' tax as its view shows them, the gold its woken ritual sites pay it
-  // wherever they lie, as its view knows them (R-369: paid with the taxes), and its heroes' Healers' fees
-  // where they stand, as its view shows the province's marks (as its report forecasts them)
-  const theAlignment = input.realm()?.alignment;
-  const theHealersFees = view.ownHeroes
-    .filter((c) => c.alive && c.player === pi)
-    .reduce((theFees, c) => {
-      const pv = view.provinces[c.location];
-      return (
-        theFees +
-        (pv
-          ? theHealersFeeAHeroEarns(theAlignment, theTrainedLevelAMasteryReads(c, 'druid'), {
-              terrain: pv.terrain,
-              race: pv.race,
-              isItConsecrated: !!pv.consecrated,
-              isItUnderTerror: !!pv.terrorLingersWhereItsHeroStands,
-              isItBlighted: !!pv.blighted,
-            })
-          : 0)
-      );
-    }, 0);
-  const income =
-    view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0) +
-    theGoldARealmsWokenRitualSitesPayIt(view.provinces, pi).theGold +
-    theHealersFees;
+  // its income: the gold its next Early Winter brings it, as its report forecasts it from its view: its
+  // provinces' tax after their lasting marks and the discoveries', the items', the titles', the Thief's and the rest
+  const income = theGoldARealmsNextEarlyWinterBringsAsItsReportForecastsIt(view);
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
@@ -555,13 +531,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
       )
     : T.goldReserve; // Sept 2026 (R9): at war, a share of the wages stays in the chest so a lost battle does not disband the army
   // KEEP THE WAGES UNDER THE TAXES (a maintainer's answer of 16 December 2026). What the chest holds once the
-  // year's taxes are in and its wages are paid, the discoveries' tax gold counted; nothing is bought with the last coin
-  // of it, so the treasury never ends a year empty by the realm's own choice (botCanAfford, botSpend).
-  const theGoldTheWagesLeave =
-    (playersGold || 0) +
-    income +
-    (view.books.discoveryTaxGoldOfEachOfItsProvinces.reduce<number>((sum, g) => sum + (g ?? 0), 0) || 0) -
-    theWagesARealmOwesThisYear(input);
+  // year's taxes are in (the discoveries' tax gold among them) and its wages are paid; nothing is bought with the last
+  // coin of it, so the treasury never ends a year empty by the realm's own choice (botCanAfford, botSpend).
+  const theGoldTheWagesLeave = (playersGold || 0) + income - theWagesARealmOwesThisYear(input);
   const budget = Math.min(
     (playersGold || 0) - reserve,
     theGoldTheWagesLeave - theRecruiting.theGoldARealmKeepsOnceItsWagesArePaid,
@@ -1016,12 +988,32 @@ export function botFieldRecruitTokensCore(
           L.budget >= theRecruiting.theBudgetFromWhichARealmBuysTheMiddleNumberOfAKind
         ? theRecruiting.theMiddleNumberOfUnitsOfAKindAProvinceBuysInOneSeason
         : theRecruiting.theLeastUnitsOfAKindAProvinceBuysInOneSeason; // Sept 2026 (§99): the ledger showed 17g of unused wage ceiling per turn with few holders in recruit provinces — a wide ceiling buys the most of a kind
+  // no more of a kind than the turn raises here: getRecruitLimit's gate, the province as its view shows it
+  const itsFoundersCapital = !!input.view().provinces[prov.id]?.foundedByThisRealm;
+  const theMostTheTurnRaises = (t: string) => theMostOfATypeAProvinceRaisesInATurn(t, itsFoundersCapital);
+  const theMostOf = (t: string) => Math.min(perTypeLimit, theMostTheTurnRaises(t));
   const tokens = [];
   const fleetType = botTheFleetAProvinceRaisesAsItsViewShows(input, prov);
   // Sept 2026: a fleet pins a mixed host to the coast (it cannot march overland while leading
   // ships), so hulls are bought only for a real naval reason — an at-war enemy coast across the
   // water — or once the realm has no land frontier left to expand into.
   const cmdr = botRecruitCmdr(input, c); // who will lead these recruits (the admiral / flying general raise for themselves)
+  // the room his beast command leaves: a beast past it musters into the garrison, not his column, as the
+  // Recruit order sends it (whereARecruitedCompanyMusters)
+  let theBeastsHeHasRoomFor = beastCommandRoom(
+    cmdr,
+    theHeroesTheDruidCheckReadsForTheComputerRealm(input, cmdr.player),
+    theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, cmdr.player),
+  );
+  const theMostOfAKindHeTakes = (t: string, theMostHeWants: number = theMostOf(t)) =>
+    Math.min(
+      theMostHeWants,
+      theMostTheTurnRaises(t),
+      countsAgainstBeastCommand({ type: t }) ? theBeastsHeHasRoomFor : Infinity,
+    );
+  const heTakesOne = (t: string) => {
+    if (countsAgainstBeastCommand({ type: t })) theBeastsHeHasRoomFor--;
+  };
   const adm = cmdr._botRole === 'admiral';
   const sky = cmdr._botRole === 'skygeneral';
   const D = L.diag ?? {};
@@ -1043,22 +1035,20 @@ export function botFieldRecruitTokensCore(
   if (_navalNeed && !done[fleetType] && botFleetHullCount(input) < hullCap) {
     const { thePrice, theWage } = botRecruitPriceAndWage(input, c, fleetType);
     let q = 0;
-    const myHulls = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
-        (a) => asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type),
-      ).length,
-      myLand = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
-        (a) => asItsGuardReadsIt(a) && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type),
-      ).length;
+    const theMost = hullCap - botFleetHullCount(input);
     const wantHulls = adm
       ? Math.max(
           theRecruiting.theLeastHullsAnAdmiralRaisesInOneSeason,
-          Math.min(
-            hullCap - botFleetHullCount(input),
-            myLand + theRecruiting.theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads - myHulls,
+          theHullsAnAdmiralsColumnStillNeeds(
+            cmdr,
+            fleetType,
+            theRecruiting.theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads,
+            theMost,
           ),
         )
       : theRecruiting.theHullsAHostOtherThanTheAdmiralsBuysInOneSeason;
-    while (q < wantHulls && botCanAfford(L, thePrice, theWage)) {
+    const theMostHulls = theMostOfAKindHeTakes(fleetType, wantHulls);
+    while (q < theMostHulls && botCanAfford(L, thePrice, theWage)) {
       q++;
       botSpend(L, thePrice, theWage);
     }
@@ -1107,9 +1097,11 @@ export function botFieldRecruitTokensCore(
         theRecruiting.theLeastFlyersAFlyingGeneralRaisesInOneSeason,
         Math.min(perTypeLimit, foot + theRecruiting.theFlyersMoreThanHisFootSoldiersAFlyingGeneralRaises - flyers),
       );
-      while (q < wantF && canAff(thePrice, theWage)) {
+      const theMostFlyers = theMostOfAKindHeTakes(ft, wantF);
+      while (q < theMostFlyers && canAff(thePrice, theWage)) {
         q++;
         botSpend(L, thePrice, theWage);
+        heTakesOne(ft);
         flyers++;
       }
       if (q > 0) {
@@ -1124,9 +1116,11 @@ export function botFieldRecruitTokensCore(
       if (!canAff(1)) break;
       const { thePrice, theWage } = botRecruitPriceAndWage(input, c, t);
       let q = 0;
-      while (q < perTypeLimit && foot < flyers && canAff(thePrice, theWage)) {
+      const theMost = theMostOfAKindHeTakes(t);
+      while (q < theMost && foot < flyers && canAff(thePrice, theWage)) {
         q++;
         botSpend(L, thePrice, theWage);
+        heTakesOne(t);
         foot++;
       }
       if (q > 0) {
@@ -1147,9 +1141,11 @@ export function botFieldRecruitTokensCore(
     if (adm && (!botLiftable(t) || berths <= 0)) continue;
     const { thePrice, theWage } = botRecruitPriceAndWage(input, c, t);
     let q = 0;
-    while (q < perTypeLimit && canAff(thePrice, theWage) && (!adm || berths > 0)) {
+    const theMost = theMostOfAKindHeTakes(t);
+    while (q < theMost && canAff(thePrice, theWage) && (!adm || berths > 0)) {
       q++;
       botSpend(L, thePrice, theWage);
+      heTakesOne(t);
       if (adm) berths--;
     }
     if (q > 0) {
@@ -1170,15 +1166,34 @@ export function botRecruitOrder(tokens: readonly string[], destId: number | null
     desc: 'Recruit ' + String(n) + ' unit' + (n > 1 ? 's' : ''),
   };
 }
-/** Whether a realm of this alignment hires its dearest wandering hero for the least any realm's dearest asks: the hire
- *  wage's rule (heroHireWage, by the ladder) asked for a wanderer of each rung, a refusal left out. Today
- *  only a Neutral realm, the ladder's middle, whose wanderers ask 2g to 3g before their skills (the bots' "capped at
- *  3g": KD-464). An alignment the ladder doesn't hold (a realm of none's empty one among them) is not such a realm. */
+/** The most a wanderer of any rung asks a realm of this alignment by the alignments' ladder alone, before his skills:
+ *  the hire wage's rule (heroHireWage) asked for a wanderer of each rung, a refusal left out. */
+function theDearestWandererByTheLadder(theRealms: string): number {
+  return Math.max(...ALIGNMENTS_P.map((theWanderers) => heroHireWage(theRealms, theWanderers) ?? 0));
+}
+/** Whether a realm of this alignment hires its dearest wandering hero for the least any realm's dearest asks, by the
+ *  ladder (theDearestWandererByTheLadder). Today only a Neutral realm, the ladder's middle, whose wanderers ask 2g to
+ *  3g before their skills. An alignment the ladder doesn't hold (a realm of none's empty one among them) is not such a
+ *  realm. */
 function doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(alignment: string | null | undefined): boolean {
   if (alignment == null || !ALIGNMENTS_P.includes(alignment)) return false;
-  const theDearestWandererOf = (theRealms: string) =>
-    Math.max(...ALIGNMENTS_P.map((theWanderers) => heroHireWage(theRealms, theWanderers) ?? 0));
-  return theDearestWandererOf(alignment) <= Math.min(...ALIGNMENTS_P.map(theDearestWandererOf));
+  return theDearestWandererByTheLadder(alignment) <= Math.min(...ALIGNMENTS_P.map(theDearestWandererByTheLadder));
+}
+/** The heroes more the widest court wants: the bots' weight, for a realm whose wanderers ask the narrowest wages by the
+ *  ladder; none for any other. */
+function theHeroesMoreTheWidestCourtWants(input: TheInputAComputerRealmPlansFrom): number {
+  const theAlignment = input.realm()?.alignment;
+  return doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(theAlignment)
+    ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', theAlignment)
+        .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
+    : 0;
+}
+/** Whether a wanderer asking this wage (the hire wage its Hire list shows, his skills' premium in it) may fill the
+ *  widest court's places: only one who asks no more than the ladder's dearest for the realm, for the widest court is
+ *  wanted for the narrow wages its wanderers ask. */
+function mayAWandererAskingThisFillTheWidestCourtsPlaces(input: TheInputAComputerRealmPlansFrom, theWage: number) {
+  const theAlignment = input.realm()?.alignment;
+  return theAlignment != null && theWage <= theDearestWandererByTheLadder(theAlignment);
 }
 // HEROES FOR THE COMPANIES THERE ARE TO LEAD (a maintainer's answer of 16 December 2026). The first heroes are
 // hired freely, then one more for every few companies its heroes lead (its king's among them, its garrisons not): an
@@ -1188,16 +1203,11 @@ export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
     .view()
     .ownHeroes.filter((c) => c.alive)
     .reduce((n, c) => n + (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !a._phantom).length, 0);
-  const pl = input.realm();
   // a realm whose wanderers ask the narrowest wages wants the widest court (the bots' weight)
-  const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
-    ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', pl?.alignment)
-        .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
-    : 0;
   return (
     theRecruiting.theHeroesACourtWantsBeforeItsCompaniesAddToThem +
     Math.floor(companies / theRecruiting.theCompaniesForEachHeroMoreACourtWants) +
-    theWidestCourtWantsMore
+    theHeroesMoreTheWidestCourtWants(input)
   );
 }
 // 2026-09-28 (a maintainer, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm
@@ -1251,14 +1261,22 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   const listed = (view.provinces[c.location]?.wanderersItCouldHire ?? []).flatMap((w) =>
     w.id == null ? [] : [{ id: w.id, name: w.name ?? '', wage: w.hireWage ?? null }],
   );
-  const hh = listed.find((h) => !hired.has(h.id) && h.wage != null);
-  if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
   // to the realm's size so wages stay with the field army.
   const heroes = input
     .heroes()
     .filter((x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
-  if (heroes >= botHeroCap(input)) return null;
+  const theCourt = botHeroCap(input);
+  if (heroes >= theCourt) return null;
+  // the widest court's places go only to a wanderer who asks no more than the ladder's dearest, his skills counted
+  const aPlaceOfTheWidestCourt = heroes >= theCourt - theHeroesMoreTheWidestCourtWants(input);
+  const hh = listed.find(
+    (h) =>
+      !hired.has(h.id) &&
+      h.wage != null &&
+      (!aPlaceOfTheWidestCourt || mayAWandererAskingThisFillTheWidestCourtsPlaces(input, h.wage)),
+  );
+  if (!hh) return null;
   const wage = hh.wage;
   // a hero's wage (1–3g) is paid from the chest and doesn't compete with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
@@ -1455,10 +1473,19 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
 // ── Spellcraft: the casts a bot hero may make in a school this turn, the Cast Spell order's rule (R-123) ──
 // `practised`: Practice orders on this school earlier in the turn. Like the player's order form
 // (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
-export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
+/** The level hero `c`'s school counts at in the Cast Spell order, as the turn counts it (effStat): his trained level
+ *  (with `practised` levels the practice orders before add), his items, the aura of a hero of his own realm beside him,
+ *  his realm's alignment's rules and its barrows. The order checks the trained level only for a mastery spell, which no
+ *  plan of the bots casts; so a school known only through an item counts. */
+export function botSchoolLevelTheOrderCounts(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  school: string,
+  practised?: number,
+): number {
   const raw = skillLevel(c, school),
     pr = Number(practised) || 0;
-  const l = Number(
+  return Number(
     effSkillOf(
       pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
       school,
@@ -1469,6 +1496,9 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
       c.player === input.seat ? theBarrowsARealmHolds(input.view().provinces, c.player) : 0, // its barrows (R-335)
     ),
   ); // a hero's figure, a number (effSkillOf gives none only for no hero)
+}
+export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
+  const l = botSchoolLevelTheOrderCounts(input, c, school, practised);
   // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell
   // order's rule (R-123), its casts the minor titles' registry's, by the holders worked out at the turn's start
   return actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(
@@ -1480,15 +1510,13 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
 /** What the bots count as a march, where the Spring pass's block of orders before a march ends (the orders'
- *  rows' keys, the bots' own set): a Move, a Pursue, an Encounter, a Forced March and a Lightning Advance. The rule
- *  has a Lightning Advance stay put (a flag on the hero's attacks this turn), so the bots' set differs from it there
- *  (KD-468). */
+ *  rows' keys, the bots' own set): a Move, a Pursue, an Encounter and a Forced March. Never a Lightning Advance: the
+ *  rule has it stay put (a flag on the hero's attacks this turn). */
 const whatTheBotsCountAsAMarch: ReadonlySet<string> = new Set([
   THE_HERO_ORDERS.move.key,
   THE_HERO_ORDERS.pursue.key,
   THE_HERO_ORDERS.encounter.key,
   THE_HERO_ORDERS.forced_march.key,
-  THE_HERO_ORDERS.lightning_advance.key,
 ]);
 // Each number is the weights of the seat in play, `springPass`, by name.
 export const BOT_P1 = {
@@ -1668,53 +1696,16 @@ export function botRecruitableTypes(
   );
   return mobile.length ? mobile : all;
 }
-// The bots' upkeep asks the wage rules where they agree with it: a company that draws no wage, and a company's
-// wage before its cuts (a skeletal company's flat 1g, else its type's price, or 2g for a type priced at nothing). It
-// leaves out what the turn's wages add (the Druid's half, the war spoils, the upkeep discoveries, the Host-Leader's
-// cut: KD-432); its heroes' wages are their pay as it stands. It asks the cut its
-// realm's alignment gives the companies garrisoned in the provinces it holds, no hero leading them (Shield of the
-// Realm's runner, R-472, the half golds carried as the turn carries them); a hero's companies pay in full.
+// The bots' upkeep: the wages its next Early Winter charges for its companies and heroes as they stand, as its report
+// forecasts them from its view: each company's wage after its leader's Druid half or The Wood Provides, Shield
+// of the Realm on its own ground and the upkeep discoveries, less the Host-Leader's cut; each hero's pay after the
+// hero-wage discoveries, its king and a captive (R-406) drawing none. The war spoils of a battle not yet fought are
+// left out, as the report leaves them out.
 export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
-  let w = 0;
-  // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
-  // aside: its books hold those companies whole, as the wage rule reads them
-  const view = input.view();
-  const itsAlignment = input.realm()?.alignment;
-  let theHalfGoldsCarried = 0;
-  const theWageOf = (a: AUnitAsTheWagesReadIt, onItsOwnGround: boolean, theWoodProvides: boolean) => {
-    // The Wood Provides (R-358): a Druidic host's Creatures in forest or jungle draw the Druid's half
-    const theWage = theWoodProvides ? theWageABeastPaysUnderADruid(theWageOfACompany(a)) : theWageOfACompany(a);
-    if (!onItsOwnGround || a._isSkeletal) return theWage;
-    const theCut = theWageOfACompanyOnItsRealmsOwnGround(itsAlignment, { theWage, theHalfGoldsCarried });
-    theHalfGoldsCarried = theCut.theHalfGoldsCarried;
-    return theCut.theWage;
-  };
-  const itsHeroes = view.ownHeroes;
-  itsHeroes.forEach((c) => {
-    if (asItsGuardReadsIt(c) && c.alive && c.player === pi) {
-      const theGroundHeStandsOn = view.provinces[c.location]?.terrain;
-      (asItsGuardReadsIt(c.armies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
-        if (aCompanyDrawsNoWage(a)) return;
-        // (a hero's companies: never Shield of the Realm's, R-472)
-        w += theWageOf(a, false, doesTheWoodProvideForACompany(itsAlignment, theGroundHeStandsOn, a.type));
-      });
-    }
-  });
-  // Sept 2026: garrison units draw wages too (the engine bills them alongside field armies) — the
-  // solvency guard must see them now that bots garrison every province.
-  const itsGarrisons: readonly AUnitAsTheWagesReadIt[] = view.books.unitsGarrisonedInTheProvincesItHolds;
-  itsGarrisons.forEach((a) => {
-    if (aCompanyDrawsNoWage(a)) return;
-    w += theWageOf(a, true, false);
-  });
-  itsHeroes.forEach((c) => {
-    if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing && !isAHeroHeldCaptive(c)) w += c.pay || 0; // a captive draws none (R-406)
-  }); // hero wages are real wages too
-  return w;
+  return theWagesARealmsNextEarlyWinterChargesAsItsReportForecastsThem(input.view());
 }
 /** The wages the realm expects to owe this year: its own sum (botUpkeep), or the bill its last Early Winter
- *  charged it where that is less, for the bill has every cut its sum leaves out (KD-432). */
+ *  charged it where that is less, for the bill has the war spoils its sum leaves out. */
 export function theWagesARealmOwesThisYear(input: TheInputAComputerRealmPlansFrom) {
   const theLastBill = input.view().me._lastWages;
   const itsSum = botUpkeep(input);
@@ -1789,6 +1780,25 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
     }
   } // believed owner, not the true one
   return false;
+}
+/** The hulls of `fleetType` admiral `cmdr` raises so that his column puts to sea with `spare` hulls' room left over,
+ *  the room counted as the turn counts it under him (seaLiftOfAColumn: a Naval 8 leader's hulls carry double, a
+ *  turtle offers two berths, light foot take half a berth, horses a whole one, an illusion none); `theMost` at most. */
+export function theHullsAnAdmiralsColumnStillNeeds(
+  cmdr: Character,
+  fleetType: string,
+  spare: number,
+  theMost: number,
+): number {
+  const hisColumn: readonly (Army | null | undefined)[] = asItsGuardReadsIt(cmdr.armies) ?? [];
+  const double = hisHullsCarryDoubleByHisNavalMastery(cmdr);
+  const aHull = { type: fleetType };
+  const theRoomAHullAdds = seaLiftOfAColumn([aHull], double).berthsUnderItsLeader;
+  for (let k = 0; k < theMost; k++) {
+    const theLift = seaLiftOfAColumn([...hisColumn, ...Array.from({ length: k }, () => aHull)], double);
+    if (theLift.answer !== 'land' && theLift.roomLeft >= spare * theRoomAHullAdds) return k;
+  }
+  return Math.max(0, theMost);
 }
 // how many fleet hulls the bot already leads across its whole roster (so it stops over-building
 // ships).
@@ -2029,14 +2039,19 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: APr
   const pi = input.seat;
   if (botIsEdge(input, P)) return null;
   // counted on BELIEVED ownership — staging through an ally's land can look two hops past our own
-  // border. A neighbour the realm has never mapped has no believed holder, so it isn't counted here: the search
-  // heads only for provinces with mapped open neighbours, though a host standing beside a blank is already on the
-  // edge (botIsEdge, above) and doesn't search.
+  // border. A neighbour the realm has never mapped (a blank) is open, as the edge test (botIsEdge, above) counts it:
+  // worth an open neighbour's base, no tax known.
   const openCount = (prov: AProvinceTheBotsNameByItsIdAndPlace) => {
     let n = 0;
     for (let j = 0; j < 6; j++) {
       const K = botTheNeighbourOnTheMap(input, prov, j);
-      if (!K || botMapAsKnown(input, pi)[K.id]?.terrain === 'sea') continue;
+      if (!K) continue;
+      const onTheMap = botMapAsKnown(input, pi)[K.id];
+      if (onTheMap?.terrain === 'sea') continue;
+      if (onTheMap?.terrain == null) {
+        n += theReach.theWorthOfAnOpenNeighbourOfAFrontierSearchBeforeItsTaxAdds;
+        continue;
+      }
       const ko = botBelievedOwner(input, K);
       if (ko === undefined) continue;
       if (ko == null || (ko !== pi && botRelationRaw(input, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {

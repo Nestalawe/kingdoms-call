@@ -16,6 +16,10 @@ import type {
 } from '../../db/the-db-interface-and-its-areas.ts';
 import { fmtDeadline } from '../shared/a-turns-deadline-in-the-readers-own-time.ts';
 import { realmExemptInTheRow } from '../shared/the-realms-a-turn-waits-on-for-no-orders.ts';
+import {
+  theSavedWorldOfTheGame,
+  whetherTheGameIsArchived,
+} from '../shared/a-games-saved-world-and-whether-it-is-archived-read-from-its-row.ts';
 
 /** A game's state parsed from its JSON text: any value. */
 export function theStateParsed(text: string): unknown {
@@ -322,13 +326,8 @@ export function unreadDispatchPillP(n: number | undefined) {
 // portal's own tally (loadGames / ordersWaitingOn): bot slots (no user_id) and conceded or
 // extinguished realms are exempt and appear on neither side of the fraction, so the number matches
 // the GM's readiness pill.
-export function parseGameStateP(g: { readonly game_state?: unknown }): unknown {
-  try {
-    return typeof g.game_state === 'string' ? theStateParsed(g.game_state) : thisOrElse(g.game_state, {});
-  } catch {
-    return {};
-  }
-}
+/** A game's world, parsed from its row by the reader both pages share (R-509). */
+export const parseGameStateP = theSavedWorldOfTheGame;
 // ── games.meta ────
 // The GM portal writes a ~1 KB summary of each game beside its game_state: {v, turnMode,
 // exempt:[player indices], …}. My Games reads that summary for the turn mode and which realms are exempt from
@@ -337,9 +336,7 @@ export function parseGameStateP(g: { readonly game_state?: unknown }): unknown {
 // ARCHIVED. The GM portal writes `archived` onto game_state and mirrors it
 // into meta; nothing is deleted, so an archived game still opens and still shows every past turn.
 export function gameArchivedP(g: { readonly meta?: unknown; readonly game_state?: unknown }) {
-  const m = gameMetaOf(g);
-  if (m?.['archived'] !== undefined) return !!m['archived'];
-  return !!theField(parseGameStateP(g), 'archived');
+  return whetherTheGameIsArchived(gameMetaOf(g), g);
 }
 // Light read of games by id; if the meta column does not exist yet (the GM has not run the
 // one-line migration) the query errors on the unknown column and we fall back to the columns the

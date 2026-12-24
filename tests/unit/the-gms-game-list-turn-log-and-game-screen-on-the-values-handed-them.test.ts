@@ -951,6 +951,22 @@ describe('the game screen', () => {
     expect(words('detail-status-pill')).toBe('Setup 🗄 Archived');
     expect(words('detail-archive-btn')).toBe('♻ Restore Game');
   });
+  test("a damaged game's empty saved world: the plain error in the screen's place, never a blank world (R-509)", async () => {
+    answers['theGameMastersGames.thisGameWithItsRealms'] = {
+      data: anOpenGame({ game_players: [aRealm('s-0', 0)], game_state: 'null' }),
+      error: null,
+    };
+    await gd.openGame('g-1');
+    expect(words('detail-msg')).toBe("This game's saved world couldn't be read: tell a maintainer.");
+    expect(words('detail-players-list')).toBe('');
+    expect(words('detail-status-pill')).toBe('');
+    answers['theGameMastersGames.thisGameWithItsRealms'] = {
+      data: anOpenGame({ game_players: [aRealm('s-0', 0)], game_state: '0' }),
+      error: null,
+    };
+    await gd.openGame('g-1');
+    expect(words('detail-msg')).toBe("This game's saved world couldn't be read: tell a maintainer.");
+  });
   test('a game in play: the counts with bots, its turn, its log; a finished one; a removed realm’s seat', async () => {
     answers['theGameMastersGames.thisGameWithItsRealms'] = {
       data: anOpenGame({

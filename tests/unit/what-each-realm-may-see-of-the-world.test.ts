@@ -7,7 +7,8 @@
 //   spied (the garrison's units, not their race); next to a spied one (the map's glance, not the hiring list's); next
 //   to its own land (who holds it, the capital's crown); remembered; watched by Clairvoyance; unseen (its place only);
 // - the features it knows; what its lines of the turn show (spied by its lines, battles witnessed, province events);
-//   an Evil realm's Terror; the heroes of its own provinces (those it sees there, as its map does); Illusory Terrain;
+//   an Evil realm's Terror; the heroes of its own provinces (those it sees there, as its map does, a rival's host by
+//   its rough size: R-507); Illusory Terrain;
 // - and it writes nothing to the world;
 // - its own heroes, alive or fallen this turn, and where they stand named; the heroes it sees (the map's
 //   sight rule, a wanderer's public facts, why a hero can't be encountered) and those beside its own (the hiring list's
@@ -42,7 +43,8 @@
 // Clairvoyance; unseen (its place on the map only); the features it knows (discovered with the treasure, explored far
 // enough without it, a ritual site in its own land); what its lines show (spied by its lines, battles witnessed,
 // province events named; none with no turn); the heroes of its own provinces: those its sight rule shows there, as its
-// map does, not one under Invisibility nor a wanderer slipping by unspotted, and its report's list of them the same;
+// map does, not one under Invisibility nor a wanderer slipping by unspotted, a rival's host as its rough size only
+// (R-507), and its report's list of them the same;
 // Illusory Terrain (the map fooled, the order forms not, as the report has it); an Evil
 // realm's Terror; and it writes nothing to a frozen world. Also: its own heroes whole, alive or fallen this
 // turn (and the province where one fell named); the heroes it sees by the map's sight rule (a wanderer's public facts,
@@ -78,6 +80,7 @@ import {
   type WhatItsLinesShow,
 } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { buildTurnReport } from '../../src/views/turn-report.ts';
+import { armySizeBand } from '../../src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 
 const TURN = 4;
 const COLS = 6;
@@ -485,6 +488,29 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     const p = province(playerView(state, 0, itsLines), 7);
     expect(ids(p.heroesOnTheMap)).toEqual([0, 4]);
     expect(ids(p.heroesItSeesInItsOwnProvince)).toEqual([0, 4]);
+  });
+
+  test("its own provinces give a rival hero's host as its rough size, never the exact count; its own hero's exact (R-507)", () => {
+    const { state } = world();
+    const realm1sHero = state.characters[4];
+    if (!realm1sHero) throw new Error('no hero 4');
+    delete realm1sHero._invisTurn; // realm 1's hero in realm 0's capital, seen beside its king, leading five units
+    Object.assign(realm1sHero, { armies: [army(), army(), army(), army(), army()] });
+    const seen = playerView(state, 0, itsLines);
+    const p = province(seen, 7);
+    expect(p.heroesItSeesInItsOwnProvince?.find((h) => h.id === 4)).toMatchObject({
+      armyCount: null,
+      armyBand: armySizeBand(5),
+    });
+    expect(p.heroesItSeesInItsOwnProvince?.find((h) => h.id === 0)).toMatchObject({ armyCount: 1, armyBand: null });
+    // its report's list of its own provinces: the same
+    const capital = (buildTurnReport(seen).ownedProvinces as { id: number; characters: Record<string, unknown>[] }[])
+      .filter((x) => x.id === 7)
+      .flatMap((x) => x.characters);
+    expect(capital.find((c) => c['id'] === 4)).toMatchObject({ armyBand: armySizeBand(5) });
+    expect(capital.find((c) => c['id'] === 4)).not.toHaveProperty('armyCount');
+    expect(capital.find((c) => c['id'] === 0)).toMatchObject({ armyCount: 1 });
+    expect(capital.find((c) => c['id'] === 0)).not.toHaveProperty('armyBand');
   });
 
   test('its report: its own provinces list only the heroes it sees there', () => {

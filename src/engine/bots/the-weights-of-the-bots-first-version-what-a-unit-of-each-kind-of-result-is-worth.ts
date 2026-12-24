@@ -66,8 +66,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   },
   /** What it weighs: the comment on `TheWeightsOfAPointOfAHostsStrengthSchema`. */
   battleStrength: {
-    theHighestLevelOfTacticalTheBotsWeigh: 5,
-    theHighestLevelOfNavalTheBotsWeigh: 5,
     theStrengthOfAUnitTheBotsCantSee: 6,
     theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy: 1.25,
     theLeastMarginAKingsAttackWants: 1.15,

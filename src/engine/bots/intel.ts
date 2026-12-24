@@ -33,6 +33,9 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { theFactorTheLeaguesMarkGivesACompany } from '../rules-on-plain-values/the-strength-the-leagues-mark-gives-a-company-it-hired.ts';
 import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world/tables.ts';
+import { effSkillOf } from '../heroes/skills-and-hp.ts';
+import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../rules/the-registry-of-the-minor-titles-perks.ts';
+import type { AMinorTitlesSlug } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   druidLevelALeaderNeeds,
   druidLevelTheMasteryCounts,
@@ -43,7 +46,9 @@ import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../content/t
 import {
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
   doARealmsDiscoveriesWeightTheLinesBehindTheFront,
+  whatARealmsDiscoveriesAddToASidesFanaticism,
 } from '../rules/the-registry-of-discovery-effects.ts';
+import { theChanceOfZealOfASide, theFactorZealLiftsASideBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { theNameAnItemIsFoundUnder } from '../items/tiers-and-hoards.ts';
 import { _ITEM_ALT_BASE } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -803,9 +808,9 @@ function aCompanyItCannotMakeOut(): Character['armies'][number] {
 }
 /** R-043: the companies of the host of a hero realm `pi` sees, as its view shows them, as
  *  theCompaniesOfAHostAsTheRealmSeesThem reckons a host: in a province its spies saw, as its province intelligence lists
- *  them (kind, quality and name, no race); else as its spies' record of him gives them; else, in its own land or a
- *  chieftain's on land it has visited, as many as its report counts, each a company it can't make out; else the band's
- *  reckoning. A list its view doesn't give falls to the next. */
+ *  them (kind, quality and name, no race); else as its spies' record of him gives them; else, a chieftain's on land it
+ *  has visited and doesn't hold, as many as its report counts, each a company it can't make out; else (its own land
+ *  too: R-507) the band's reckoning. A list its view doesn't give falls to the next. */
 function theCompaniesOfAHeroItSeesAsItsViewShowsThem(
   input: TheInputAComputerRealmPlansFrom,
   pi: number,
@@ -826,7 +831,7 @@ function theCompaniesOfAHeroItSeesAsItsViewShowsThem(
   if (asTheySawThem)
     return asTheySawThem.map((a) => ({ type: a.type, quality: a.quality ?? '', race: '', unitName: '' }));
   const counted = I.owned.has(seen.location)
-    ? there?.heroesItSeesInItsOwnProvince?.find((h) => h.id === seen.id)?.armyCount
+    ? undefined // in its own land too, its view gives a rival host's band, never the count (R-507)
     : seen.player == null && seen.isNeutralGuard && I.visited.has(seen.location) && there?.neutralGuard?.leader
       ? there.neutralGuard.armyCount
       : undefined;
@@ -1600,6 +1605,28 @@ function theDruidFactorsOfACompanyAsTheBotsWeighThem(
     : 1;
   return { theShortfall, theMastery };
 }
+/** A commander's Tactical and Naval as the battle counts them before its magic (commandScore's levels): each as
+ *  effSkillOf counts it for the commander as the viewer knows him (his training, his things, an aura beside him, his
+ *  realm's rules; Tactical as a battle reads it, his companions with it), and the levels his titles add to his
+ *  Tactical, the holders as the Titles card names them. A Curse and a Telekinetic Storm are cast in the battle, and a
+ *  Night Attack's halving comes with the attack, so the estimate before it counts none of them. */
+function theTacticalAndNavalACommanderLeadsWithAsTheBotsWeighThem(
+  input: TheInputAComputerRealmPlansFrom,
+  c: ACommanderAsTheEstimatesReadHim,
+  asKnown: ReturnType<typeof aCommanderAsTheViewerKnowsHim>,
+  align: string,
+): { readonly hisTactical: number; readonly hisNaval: number } {
+  const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
+  const theMinorTitles = c.player != null ? input.view().titles.minor : null;
+  const hisId = asItsGuardReadsIt(asKnown.id);
+  const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) => hisId != null && theMinorTitles?.[theTitle]?.charId === hisId;
+  return {
+    hisTactical:
+      (Number(effSkillOf(asKnown, 'tactical', beside, align, 'in a battle')) || 0) +
+      theLevelsAHerosTitlesAddToHisTacticalInABattle(heHoldsTheTitle),
+    hisNaval: Number(effSkillOf(asKnown, 'naval', beside, align)) || 0,
+  };
+}
 /** The quick estimate of a host: each company's strength, its Druid shortfall and its Beast mastery; and, where the
  *  caller hands the battle's ground, Home of the Wild (R-352: a Druidic force's factor in forest and jungle,
  *  asked of the whole-force runner; R-463, none where the ground is not known). */
@@ -1649,8 +1676,8 @@ export function botEffForce(
 // sd09 lifting each rear step, the winged riders in the air),
 // and the commander's Tactical multiplier (×1+0.2/level, capped ×2.0) on land units. Before this
 // bots summed raw base strength and so under-read a drilled host by 40–100% — they won 96% of the
-// battles they dared and declined the rest. Fortune (log-ratio CDF) and fanaticism stay random and
-// are left out.
+// battles they dared and declined the rest. Fortune (log-ratio CDF) stays random and is left out; fanaticism (zeal)
+// is weighed by its average (R-506).
 // Sept 2026 (bot strategy review §3): the per-unit race/terrain arithmetic the engine applies in armStr,
 // mirrored for the estimate — kinship (+20% king's race, +20% leader's race), the old grudges (−20%),
 // unit terrain modifiers and the sea penalty, Elven Woodland Mastery (×1.5 in forest/jungle) and Dwarven
@@ -1711,8 +1738,8 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 }
 // Whole-force multipliers the rulebook promises without a roll: Evil's Savage Fury with any Monster,
 // Good ×1.5 defending its own land (Shield of the Realm). Zeal
-// itself is a roll and is left out; an Undead host's skeletal companies are weighed each in its row (the dead
-// fear nothing). Each factor is the rule's, asked of the realm's alignment: Savage Fury's (×1.5
+// is a roll, weighed by its average in botBattleForce (R-506); an Undead host's skeletal companies are weighed each in
+// its row (the dead fear nothing). Each factor is the rule's, asked of the realm's alignment: Savage Fury's (×1.5
 // attacking, ×1.25 defending its own province, multiplied; a garrison too), and Shield of the Realm's (its row) where
 // both battles give it: to the realm defending a province it owns, a garrison too. Home of the Wild (R-352) is
 // asked by the same runner, handed the battle's ground: a Druidic force's ×1.5 in forest and jungle.
@@ -1798,27 +1825,22 @@ export function botBattleForce(
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
   const width = battleFrontWidth(terrain);
-  const csk = c && viewerPi != null && c.player !== viewerPi ? botSkillsFor(input, viewerPi, c) : (c?.skills ?? {}); // A5: a rival's skills only as our spies reported them; a chieftain's too
-  // (the skills read by any skill's name: an assumed profile names no Naval)
-  const theSkillsWeighed: Readonly<Partial<Record<string, number>>> = csk;
-  // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; the levels the bots weigh are their
-  // own (KD-477: his skills alone, each to level 5)
+  // A5: a rival's skills only as our spies reported them (a chieftain's too), and his things only as they named them
+  const asKnown = c ? aCommanderAsTheViewerKnowsHim(input, c, viewerPi) : null;
+  // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; and so are his levels
   const theBattlesRows = KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE;
-  const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
+  const { hisTactical, hisNaval } =
+    c && asKnown
+      ? theTacticalAndNavalACommanderLeadsWithAsTheBotsWeighThem(input, c, asKnown, align)
+      : { hisTactical: 0, hisNaval: 0 };
   const tac =
     terrain === 'sea'
       ? 1
       : Math.min(
           theBattlesRows.theMostTimesTacticalLiftsHisHost,
-          1 +
-            theBattlesRows.theRiseEachLevelOfTacticalGivesHisHost *
-              Math.min(theWeights.theHighestLevelOfTacticalTheBotsWeigh, Number(csk.tactical) || 0),
+          1 + theBattlesRows.theRiseEachLevelOfTacticalGivesHisHost * hisTactical,
         );
-  const nav =
-    1 +
-    theBattlesRows.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts *
-      Math.min(theWeights.theHighestLevelOfNavalTheBotsWeigh, Number(theSkillsWeighed['naval']) || 0); // Naval lifts fleets on land and sea
-  const asKnown = c ? aCommanderAsTheViewerKnowsHim(input, c, viewerPi) : null;
+  const nav = 1 + theBattlesRows.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts * hisNaval; // Naval lifts fleets on land and sea
   const rows = armies
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
@@ -1892,8 +1914,44 @@ export function botBattleForce(
           theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theDefendingRealm),
         ) ?? 1)
       : 1;
+  // Zeal (R-506), a roll, weighed by what it adds on average: the side's chance of zeal (its creed's as the
+  // computer realm knows it, and the share its realm's discoveries add, as it knows them; none for an Undead realm's,
+  // R-213) times the strength zeal adds. A side of a realm rolls it, a hero's host or a realm's garrison (R-164); a
+  // province's neutral defenders never
+  const theSidesRealm = c
+    ? theRealm
+    : theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, { player: opts.ownerPi }, viewerPi);
+  const theZealOnAverage =
+    theDefendingRealm != null
+      ? 1 +
+        Math.min(
+          1,
+          theChanceOfZealOfASide(
+            theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theDefendingRealm),
+            whatARealmsDiscoveriesAddToASidesFanaticism(theSidesRealm, {
+              theSide: defending ? 'def' : 'atk',
+              theGround: terrain,
+              // each company as the discoveries read it (a quality the estimate holds as none, left out)
+              theForce: armies.flatMap((a) =>
+                a
+                  ? [
+                      {
+                        type: a.type,
+                        race: a.race,
+                        _isSkeletal: a._isSkeletal ?? undefined,
+                        ...(a.quality != null ? { quality: a.quality } : {}),
+                      },
+                    ]
+                  : [],
+              ),
+            }),
+          ),
+        ) *
+          (theFactorZealLiftsASideBy(true) - 1)
+      : 1;
   return (
-    battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
+    battleLineTotal(rows, width, flank, { terrain, tac: hisTactical }) *
+    theZealOnAverage *
     botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain, opts.theProvinceItDefends) *
     theAllysGround *
     theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights) *

@@ -41,6 +41,7 @@ import type { TurnContext } from '../turn/context.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { AGuardianAsHisFighterIsBuilt, AHeroAsAFightTakesHim } from './helpers.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** A guardian as its traits are read (monsterTraits): its name, kind, perks, weakness and speed. */
 type AGuardianAsItsTraitsAreRead = Pick<
@@ -414,6 +415,7 @@ export function resolveEncounter(
           const _it = _pool[Math.floor(kcRng() * _pool.length)];
           if (!_it) throw new TypeError('Cannot convert undefined or null to object'); // the index is within the pool
           _realC.items = (_realC.items ?? []).filter((x) => x !== _it);
+          normaliseEquipment(_realC); // his items changed: put in order
           if (c !== _realC && Array.isArray(c.items))
             c.items = c.items.filter(
               (x: Item | null | undefined) => x !== _it && !(x?.name === _it.name && x.tier === _it.tier),

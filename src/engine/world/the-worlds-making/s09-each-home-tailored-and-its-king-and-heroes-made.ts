@@ -11,7 +11,6 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import {
   THE_FLEETS_A_HUMANOID_RACE_BUILDS_ON_A_COAST,
-  THE_SEA_BEASTS_A_HOMES_WEAK_LAIR_LEAVES_OUT,
   THE_WILD_CREATURES_BY_TERRAIN,
   THE_WILD_MONSTERS_BY_TERRAIN,
 } from '../../../content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
@@ -52,7 +51,7 @@ import {
   theSkillAKingOfTheAlignmentStartsWith,
 } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { ABILITIES_P, shuffleP } from '../../battle/fortune.ts';
-import { nextHeroName } from '../../names.ts';
+import { SEA_GUARDIAN_NAMES, nextHeroName } from '../../names.ts';
 import { FEATURE_POOLS_P, RITUAL_SITE_NAMES } from '../../items/tiers-and-hoards.ts';
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { neutralDefCount, rP } from '../../units/drill-and-spoils.ts';
@@ -130,6 +129,12 @@ export interface WhatTheHomesRead {
   readonly featurePools: Readonly<Partial<Record<string, readonly string[]>>>;
   readonly homeCells: readonly ACellOfTheGrid[];
   readonly theWildBeastsOnTheMap: TheWildBeastsOnTheMap;
+}
+
+/** The beasts a home's weak lair may be given (S9's guarantee below): every Weak beast but the sea's, by the one list
+ *  of the sea's beasts the lairs' grading reads too. */
+export function theBeastsAHomesWeakLairMayBeGiven() {
+  return MONSTERS_P.filter((mm) => mm.power === 'Weak' && !SEA_GUARDIAN_NAMES.has(mm.name));
 }
 
 /** S9, the homes: the colours dealt, then each home tailored and its king and two heroes made, one home after the
@@ -478,8 +483,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
 
     // ── Guarantee: at least one WEAK feature in every player's home province ──
     {
-      const SEA_MONS = new Set(THE_SEA_BEASTS_A_HOMES_WEAK_LAIR_LEAVES_OUT);
-      const weakMons = MONSTERS_P.filter((mm) => mm.power === 'Weak' && !SEA_MONS.has(mm.name));
+      const weakMons = theBeastsAHomesWeakLairMayBeGiven();
       if (weakMons.length > 0) {
         if (best.features.length === 0) {
           const wpool = featurePools[best.terrain] ?? FEATURE_POOLS_P.plain;

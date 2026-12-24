@@ -926,6 +926,8 @@ export const GameStateSchema = z.object({
   // (computer realms counted), which may then only declare war; a game saved before R-255 holds none and keeps its
   // diplomacy
   diplomacyWarOnly: z.boolean().optional(),
+  // an older save's count of the heroes' "(wandering)" tags taken off; the turn keeps it on its context, and takes this
+  // off at its start
   _nameRepairs: z.number().optional(),
   _titleHolders: z
     .object({
@@ -968,6 +970,8 @@ export const GameStateSchema = z.object({
       widowmaker: MinorTitleHolderSchema.optional(),
     })
     .optional(),
+  // the Spymaster's ledger of the turn's espionage: the turn clears it before the save (R-508), so only an older save
+  // holds one (each act as words), which the next turn's start wipes
   _espionageLedger: z
     .array(
       z.object({

@@ -260,9 +260,9 @@ but the reports.
 - A per-turn mark is cleared at the next turn's start, not after the reports: the battle flags (`_hadBattleThisTurn`,
   `_combatPlayersThisTurn`) stay on the working copy, and `lastTurnsBattleAndDuelSwordsClearedFromTheMap` clears them
   as the next turn reads the save.
-- A helper the report calls must not write either, even the same value back: `normaliseEquipment` writes only a flag
-  that changes, so `activeItems` and every helper that reads items through it are reads at report time, when every
-  hero's items are already in order.
+- A helper the report calls must not write either, even the same value back: `activeItems`, and every helper that
+  reads items through it, reads a hero's items as they are once in order and writes nothing; the turn puts every
+  hero's items in order where they change, as the save is upgraded and at its end (`normaliseEquipment`).
 - `tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts` plays one staged turn, its dice fixed,
   with every report built on a world and a log that refuse every write (each write noted, then thrown), on dice that
   count every draw, and compares every report with one built unguarded. A new write in a report, or in anything it calls, turns it red.

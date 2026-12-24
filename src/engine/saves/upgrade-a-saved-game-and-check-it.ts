@@ -53,11 +53,11 @@
 //   13. no company, in a garrison or a hero's column, carries a stranded hull's marker (_navalHold, a within-phase
 //       flag) into the turn;
 //   14. a hero in a realm's service loses his " (wandering)" tag (normaliseOwnedNames): how many, it returns, and the
-//       turn keeps the count on the save where it did (_nameRepairs), for the turn's end to tell.
+//       turn keeps the count on its context, for the turn's end to tell (the save keeps none).
 // Then, after the check too (so it still names an old field), three passes that write an older save's missing field
 // (no reader folds it):
-//   15. a realm's single consecrated province (consecratedProvId) folded into its list (consecratedIds still gives a
-//       realm with no list an empty one: a new game's realms hold none until then);
+//   15. a realm's single consecrated province (consecratedProvId) folded into its list (a realm with no list reads
+//       none: a new game's realms hold none until their first consecration);
 //   16. a realm's tally of the items it found under the retired Consumable slot folded into the Combat Item's;
 //   17. a feature an older save discovered for everyone, with no list of who discovered it, known to every realm
 //       (_legacyAll) and given an empty list.
@@ -81,6 +81,7 @@ import { theRecordsOfTheDiplomacyAnOlderSaveIsGiven } from './version-3-the-reco
 import { theBarrowsARunningWorldIsGiven } from './version-4-the-barrows-a-running-world-is-given.ts';
 import { everyProvinceTheOldPartSeaFaultLeftAsPlainsTurnedBackToSea } from './version-5-a-province-the-old-part-sea-fault-left-as-plains-turned-back-to-sea.ts';
 import { whereASavedGameDiffersFromThisBuildsSchema } from '../../schemas/where-a-saved-game-differs-from-this-builds-schema.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** A hero of a save from before the earned-HP pool, carried over to it by the first upgrade: his realm is told at the
  *  turn's end. His id and his realm's index (plain numbers, as the turn's context keeps them); `old`, his maximum HP as
@@ -122,7 +123,7 @@ export interface WhatTheSavesUpgradeFound {
    *  plan. */
   guardiansCut: number;
   /** How many heroes in a realm's service it took the " (wandering)" tag off (normaliseOwnedNames, after the check):
-   *  the turn keeps it on the save (_nameRepairs), and its end tells the GM. */
+   *  the turn keeps it on its context, and its end tells the GM. */
   heroesInARealmsServiceWhoseWanderingTagWasTakenOff: number;
 }
 
@@ -513,6 +514,10 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   retireDiscoveries(save); // strip retired Sage discovery ids (sd34, ag05) from live saves
   migrateLegacyUnitNames(save); // pre-2026.09.06 unit-type strings → current names (idempotent)
   migrateItemTiers(save); // re-stamp saved items with their tier under the four-tier scheme
+  // every hero's items in order, once, as the turn starts (a read of them writes nothing: activeItems)
+  save.characters.forEach((c) => {
+    normaliseEquipment(c);
+  });
   // LAIR NAMES v2: older worlds were named at random from per-terrain pools, so a guardian and its lair rarely matched
   // and 68 of 81 names were reused at different difficulties (which is what made lair and guardian show different
   // colours in the Chronicle). Re-name every lair once, from its own guardian's pools and uniquely. Idempotent: the

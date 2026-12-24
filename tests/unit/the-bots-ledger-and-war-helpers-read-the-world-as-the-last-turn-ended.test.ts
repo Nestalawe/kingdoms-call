@@ -11,7 +11,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botAtWar, botLandCount, botLedger, botRoles, botUpkeep } from '../../src/engine/bots/strategy.ts';
-import { botTaxIncome } from '../../src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
+import { buildTurnReport } from '../../src/views/turn-report.ts';
 import { theGoldARealmsWokenRitualSitesPayIt } from '../../src/engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { botOwnPower, botStillExpanding, botWarPrize } from '../../src/engine/bots/war.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
@@ -71,7 +71,8 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const { b, realm } = stage();
     const G = keptThen(b);
     const land = botLandCount(theInputAComputerRealmPlansFrom(G, 0));
-    const income = botTaxIncome(G, 0);
+    // its income: the gold its next Early Winter brings, as its report forecasts it as the last turn ended
+    const income = buildTurnReport(playerView(G, 0)).kingdom.taxIncome;
     const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     expect(land).toBeGreaterThan(0);
     expect(income).toBeGreaterThan(0);
@@ -107,9 +108,11 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     Object.assign(elderHowe, { features: [aWokenSite('Blood Altar')] });
     const G = keptThen(b);
     const theSitesGold = theGoldARealmsWokenRitualSitesPayIt(G.world.provinces, 0).theGold;
-    expect([theSitesGold, botLedger(theInputAComputerRealmPlansFrom(G, 0)).income]).toEqual([
+    const theReport = buildTurnReport(playerView(G, 0)).kingdom;
+    expect([theSitesGold, theReport.ritualSitesG, botLedger(theInputAComputerRealmPlansFrom(G, 0)).income]).toEqual([
       6,
-      botTaxIncome(G, 0) + 6,
+      6,
+      theReport.taxIncome,
     ]);
   });
 

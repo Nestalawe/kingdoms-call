@@ -49,6 +49,7 @@ import {
   botRecruitOrder,
   botRoles,
   botCastLimit,
+  botSchoolLevelTheOrderCounts,
 } from './strategy.ts';
 import { skillLevel } from '../titles/perks.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -214,7 +215,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   cache.pins[pi] = pins;
   if (!botAtWar(input)) return pins;
   const mine = input.heroes().filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
-  const casters = mine.filter((c) => (Number(asItsGuardReadsIt(c.skills)?.elemental) || 0) >= 1);
+  const casters = mine.filter((c) => botSchoolLevelTheOrderCounts(input, c, 'elemental') >= 1); // its items' levels too
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);
   const cands: { X: AProvinceOnTheMap; s: number }[] = [];
@@ -402,9 +403,14 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (!P || !theUnitsOf(c).length || aBattleStandsUnresolvedIn(input, P)) return;
         const first = o[0];
         if (first?.action === THE_HERO_ORDERS.move.key && !(first.desc || '').startsWith('Advance')) return; // already marching somewhere on purpose
+        // its own hosts here, each defending the province where it is the realm's own (Shield of the Realm and
+        // a race gift's defending side, as its garrison there is weighed), else on no side
+        const asItsOwnHostsStandHere = itHolds(P)
+          ? { defending: true, theOwnerOfTheProvinceItDefends: pi, theProvinceItDefends: P.id }
+          : {};
         let mineStr = 0;
         botVisibleCharsIn(input, pi, P).forEach((x) => {
-          if (x.player === pi) mineStr += botBattleForce(input, x, null, theLandOf(input, P), {});
+          if (x.player === pi) mineStr += botBattleForce(input, x, null, theLandOf(input, P), asItsOwnHostsStandHere);
         });
         // the holder of the province its own hero stands in, as its map shows it
         const theHolderHere = theProvinceAsTheRealmSeesItNow(input, pi, P).owner;
@@ -813,8 +819,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const k = mine.find((m) => {
               const P = botTheProvinceOnTheMap(input, m.location);
               if (!P || !botAdj(input, P, N)) return false;
-              const lv = Number(asItsGuardReadsIt(m.skills)?.[school]) || 0;
-              if (lv < 1) return false;
+              if (botSchoolLevelTheOrderCounts(input, m, school) < 1) return false; // its items' levels too
               if (
                 (input.door.theOrdersOf(m.id) ?? []).some(
                   (x) => x?.action === THE_HERO_ORDERS.cast_spell.key && x.target === spell && Number(x.extra) === N.id,

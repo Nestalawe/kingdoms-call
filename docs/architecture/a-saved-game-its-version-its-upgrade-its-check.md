@@ -10,8 +10,9 @@ turn reads it.
   `resolveTurn` calls it on the save it has just parsed, before the turn's context is made. It runs six passes, in this
   order: `migrateMaxHpV2` (which calls `migrateLairGuardiansV2`), `backfillHomeRosters` (after a realm with no
   `homeProvinceId` is given its first province, else its king's place), `retireCorsairPools`, `retireDiscoveries`,
-  `migrateLegacyUnitNames` and `migrateItemTiers`. Each pass runs on every turn and is safe to repeat; it also mends
-  what the turn before wrote (a hero hired last turn gets his earned-HP pool).
+  `migrateLegacyUnitNames` and `migrateItemTiers`, then every hero's items put in order (`normaliseEquipment`: a read
+  of them writes nothing). Each pass runs on every turn and is safe to repeat; it also mends what the turn before wrote
+  (a hero hired last turn gets his earned-HP pool).
 - **Then the three old flags' passes**: an old world's lairs renamed once (`renameLairsThematicP`, behind
   `_lairNamesV3`), its guardians made 5 HP frailer once (behind `_guardianHpV2`), and the retired Library (`sd30`)
   struck from every realm. Each runs on every load behind its flag, not as a numbered step: a world without the flag
@@ -23,14 +24,14 @@ turn reads it.
 - **After the check, the four turn-start repairs**: a hero of no realm wearing a beast's race given a people's race by
   his id, a stranded neutral guard made a wanderer (`normaliseStrandedGuards`), no company, in a garrison or a hero's
   column, keeping a stranded hull's marker (`_navalHold`), and a crowned hero's " (wandering)" tag taken off
-  (`normaliseOwnedNames`). They run after the check, so it names a leaked marker as loaded. The set-up keeps the tags'
-  count on the save where the repair writes it (`_nameRepairs`, so every save holds `_nameRepairs: 0`), and the turn's
-  end tells the GM.
+  (`normaliseOwnedNames`). They run after the check, so it names a leaked marker as loaded. The tags' count stays on the
+  turn's context, and the turn's end tells the GM; the save keeps none (the set-up takes an older save's
+  `_nameRepairs` off).
 - **After the repairs, three old fields' passes**, so that each reader of these fields only reads: a realm's single
-  `consecratedProvId` folded into its list (`consecratedIds` gives a realm with no list an empty one: a new game's
-  realms hold none), its find tally's retired `consumable` count folded into `combat`, and a feature discovered with
-  no `discoveredBy` known to every realm (`_legacyAll`, an empty list). They run after the check, so it names the old
-  fields.
+  `consecratedProvId` folded into its list (a realm with no list reads none, and keeps none: a new game's realms hold
+  none until their first consecration), its find tally's retired `consumable` count folded into `combat`, and a
+  feature discovered with no `discoveredBy` known to every realm (`_legacyAll`, an empty list). They run after the
+  check, so it names the old fields.
 - **It writes no line, and draws no dice but an old world's lairs' renaming** (the names, from the turn's dice: every
   save that has played a turn since that flag came in holds it). What it finds for the GM's log it returns
   (`WhatTheSavesUpgradeFound`: how many retired Sage discoveries it took, the heroes of a save from before the

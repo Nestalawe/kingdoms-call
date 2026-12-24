@@ -1,4 +1,5 @@
 import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
+import { theQualityThePhilosophersStoneRaisesACompanyTo } from '../rules-on-plain-values/the-companies-the-philosophers-stone-raises-a-tier-and-whether-it-finds-one.ts';
 import {
   theCastOfInvisibilityAComputerMageGives,
   theKingAComputerMageHidesWithInvisibility,
@@ -22,7 +23,6 @@ import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whethe
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
-  KC_CARRIER_BERTHS,
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
@@ -65,7 +65,6 @@ import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item
 import { effSkillOf } from '../heroes/skills-and-hp.ts';
 import { RUMOUR_COST_BY_POWER, isMithril } from '../personal-combat/helpers.ts';
 import {
-  BOT_CARRIER_TYPES,
   BOT_DEF_BONUS,
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
@@ -92,7 +91,8 @@ import {
   whetherAHeroItSeesLeadsCompanies,
   doesItWaitForWordOfTheKingIn,
 } from './intel.ts';
-import { getSeaCapability } from '../units/movement-pools.ts';
+import { getSeaCapability, hisHullsCarryDoubleByHisNavalMastery } from '../units/movement-pools.ts';
+import { seaLiftOfAColumn } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
 import {
   BOT_LAIR_GO_BAND_HI,
   BOT_LAIR_REASK_GAIN,
@@ -1612,16 +1612,27 @@ export function botItemPre(
   const carried: readonly (Item | null | undefined)[] = theItemsWithGapsOf(c);
   const items = carried.filter((it): it is Item => Boolean(it));
   if (!items.length) return null;
-  // 1. Philosopher's Stone — every unit of the realm one tier up but a skeletal one (R-191), once per game
+  // 1. Philosopher's Stone — every unit of the realm one tier up but a skeletal one (R-191), once per game. It counts
+  // only the companies the Stone would raise, by the Stone's own rule: none of the risen dead, none at the top.
   const stone = items.find((it) => thePowerAnItemWorksWhenUsed(it) === 'every unit of the realm rises a quality tier');
   if (stone) {
+    const itWouldRaise = (
+      a:
+        | { readonly quality?: string | null | undefined; readonly _isSkeletal?: boolean | null | undefined }
+        | null
+        | undefined,
+    ) =>
+      !!a &&
+      theQualityThePhilosophersStoneRaisesACompanyTo({ quality: a.quality ?? undefined, skeletal: !!a._isSkeletal }) !==
+        null;
     let units = 0;
     input.heroes().forEach((x) => {
-      units += theUnitsWithGapsOf(x).length;
+      units += theUnitsWithGapsOf(x).filter(itWouldRaise).length;
     });
     botTheProvincesOnTheMap(input).forEach((p) => {
       // its own land and garrison from its view
-      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, p)) units += botTheGarrisonAsItsViewListsIt(input, p).length;
+      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, p))
+        units += botTheGarrisonAsItsViewListsIt(input, p).filter(itWouldRaise).length;
     });
     if (units >= theResearchAndKit.theUnitsTheRealmMustHoldForThePhilosophersStoneToBeUsed)
       return {
@@ -1765,14 +1776,14 @@ export const BOT_ROLE_ITEM_STATS = {
     'armyBonus',
     'aura',
     'undeadBonus',
-    'siege',
-    'homeDefence',
+    'siegeBonus',
+    'homeDefBonus',
     'druid',
   ]),
   slayer: new Set(_BOT_DUEL_KIT),
   admiral: new Set([..._BOT_DUEL_KIT, 'naval', 'fleet', 'tactical']),
   skygeneral: new Set([..._BOT_DUEL_KIT, 'druid', 'tactical', 'march']),
-  defender: new Set([..._BOT_DUEL_KIT, 'tactical', 'homeDefence', 'armyBonus']),
+  defender: new Set([..._BOT_DUEL_KIT, 'tactical', 'homeDefBonus', 'armyBonus']),
   mage: new Set([
     'white',
     'psychic',
@@ -1792,7 +1803,7 @@ export const BOT_ROLE_ITEM_STATS = {
 };
 // the stats a role is the FIRST home for (breaks ties between several willing recipients)
 export const BOT_ROLE_ITEM_PRIMARY = {
-  general: new Set(['tactical', 'march', 'armyBonus', 'aura', 'undeadBonus', 'siege']),
+  general: new Set(['tactical', 'march', 'armyBonus', 'aura', 'undeadBonus', 'siegeBonus']),
   slayer: new Set(_BOT_DUEL_KIT),
   admiral: new Set(['naval', 'fleet']),
   skygeneral: new Set(['druid']),
@@ -2294,15 +2305,15 @@ export function botNearestOf<P extends AProvinceOnTheMap>(
   }
   return best;
 }
-// The berths an admiral still has free: hulls minus the liftable land units he already carries.
+// The berths an admiral still has free, whole ones: the room his hulls leave once his column is aboard, as the turn
+// counts it under him (seaLiftOfAColumn): a Great Turtle's two berths, a Naval 8 leader's hulls carrying double,
+// light foot taking half a berth, horses and beasts a whole one, and no berth for an illusion. Below 0 where his column
+// doesn't fit.
 export function botSpareBerths(c: Character | null | undefined) {
-  const a: readonly (Army | null | undefined)[] = asItsGuardReadsIt(c?.armies) ?? [];
-  const berths: Readonly<Partial<Record<string, number>>> = KC_CARRIER_BERTHS;
-  return (
-    a.reduce((s, x) => s + (x && BOT_CARRIER_TYPES.has(x.type) ? (berths[x.type] ?? 0) || 1 : 0), 0) -
-    a.filter((x) => x && botLiftable(x.type) && !BOT_SEA_ALL.has(x.type)).length
-  );
-} // berths: a turtle's Island Back offers two
+  if (!c) return 0;
+  const a: readonly (Army | null | undefined)[] = asItsGuardReadsIt(c.armies) ?? [];
+  return Math.floor(seaLiftOfAColumn(a, hisHullsCarryDoubleByHisNavalMastery(c)).roomLeft);
+}
 // botLiftable (a land unit a fleet can carry) is in bots/strategy.ts.
 // Whether the column a bot's hero leads can put to sea: 'all' (empty, or only flyers and sea units), 'sea' (its hulls
 // and flyers carry every land unit) or 'land'. The turn's own answer (getSeaCapability, under its leader): a Great

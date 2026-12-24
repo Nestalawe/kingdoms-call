@@ -1,0 +1,23 @@
+# The rulings' index: The Evil realms
+
+One group of [the rulings' index](README.md#index), each ruling in the order of its numbers.
+
+| Ruling | Title | Decided | Status |
+|---|---|---|---|
+| [R-102](R-102-terror.md) | Terror stacks three times, and Evil realms see it | 2026-10-12 | Confirmed (open question) |
+| [R-304](R-304-every-hero-needs-his-druid-to-lead-monsters-evil-included.md) | Every hero needs his Druid to lead Monsters, an Evil realm's included | 2026-12-11 | Confirmed |
+| [R-306](R-306-sack-and-burn-has-no-effect-for-now.md) | Sack and Burn has no effect for now | 2026-12-11 | Confirmed |
+| [R-307](R-307-a-provinces-terror-goes-when-it-changes-hands.md) | A province's Terror goes when it changes hands | 2026-12-11 | Confirmed |
+| [R-308](R-308-an-evil-realms-hero-who-slays-a-hero-leaves-a-stack-of-terror-where-he-falls.md) | An Evil realm's hero who slays a hero leaves a stack of Terror where he falls | 2026-12-11 | Confirmed |
+| [R-309](R-309-terror-lasts-until-something-removes-it.md) | Terror lasts until something removes it | 2026-12-11 | Confirmed |
+| [R-310](R-310-a-provinces-terror-belongs-to-the-evil-realm-whose-stack-came-first.md) | A province's Terror belongs to the Evil realm whose stack came first | 2026-12-11 | Confirmed |
+| [R-311](R-311-spread-dread-is-given-in-any-province-the-heros-realm-doesnt-hold.md) | Spread Dread is given in any province the hero's realm doesn't hold | 2026-12-11 | Confirmed |
+| [R-313](R-313-savage-fury-counts-for-any-force-of-an-evil-realm-with-a-monster-a-garrison-included.md) | Savage Fury counts for any force of an Evil realm with a Monster, a garrison included | 2026-12-11 | Confirmed |
+| [R-314](R-314-night-attack-is-an-evil-kings-move-into-a-neighbour-by-night.md) | Night Attack is an Evil king's Move into a neighbour, by night | 2026-12-11 | Confirmed |
+| [R-315](R-315-the-tribute-of-fear-is-paid-by-the-provinces-holder-or-from-nowhere-if-unclaimed.md) | The Tribute of Fear is paid by the province's holder, or from nowhere if no realm holds it | 2026-12-11 | Confirmed |
+| [R-316](R-316-the-realm-that-pays-the-tribute-of-fear-is-told-which-of-its-provinces-pay.md) | The realm that pays the Tribute of Fear is told which of its provinces pay | 2026-12-12 | Confirmed |
+| [R-317](R-317-any-way-an-evil-realms-hero-slays-a-hero-lays-the-stack.md) | Any way an Evil realm's hero slays a hero lays the stack of Terror | 2026-12-12 | Confirmed |
+| [R-318](R-318-every-host-of-the-evil-realm-attacking-the-province-that-phase-fights-by-night.md) | Every host of the Evil realm attacking the province that phase fights by night | 2026-12-12 | Confirmed |
+| [R-319](R-319-a-curse-cast-by-night-weighs-the-halved-tactical.md) | A Curse cast on a commander the night falls on weighs his halved Tactical | 2026-12-12 | Confirmed |
+| [R-320](R-320-an-evil-realms-win-in-its-allys-province-lays-terror-and-the-ally-pays-the-tribute.md) | An Evil realm's win in its ally's province lays Terror there, and the ally pays the tribute | 2026-12-12 | Confirmed |
+| [R-321](R-321-another-evil-realms-province-takes-the-stack-a-slain-hero-lays.md) | Another Evil realm's province takes the stack a slain hero lays | 2026-12-12 | Confirmed |

@@ -6,6 +6,8 @@ import type {
   AnImperialTitleAsItsRowWritesIt,
 } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
+import { activeItems } from '../items/equipment.ts';
+import { theTemperAHerosItemsGiveHim } from '../rules/the-registry-of-magic-item-effects.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS } from '../army-tables.ts';
 import {
   BOT_HEX_DIRS,
@@ -49,6 +51,7 @@ import {
   botRumourFor,
   botCastLimit,
   botSkillsUnknown,
+  botSchoolLevelTheOrderCounts,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -186,13 +189,13 @@ export function botCastPlan(
   const pi = input.seat;
   const choices = opts ?? {};
   const max = (choices.max ?? 0) || THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
-  const sk = theSkillsByName(c);
   const out: PhaseOrder[] = [];
   const used: Partial<Record<string, number>> = {};
   if (!where) return out;
   // each province as the realm sees it: its land, wealth and name as its view gives them
   const prov = aProvinceAsTheCasterSeesIt(input, where);
-  const lvl = (s: string) => Number(sk[s]) || 0;
+  // a school at the level the Cast Spell order counts it: his items' levels too
+  const lvl = (s: string) => botSchoolLevelTheOrderCounts(input, c, s);
   const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(input, c, s);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
     if (out.length >= max || !can(school)) return false;
@@ -436,8 +439,9 @@ const THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER: Readonly<Partial<Record<string, nu
 export function botDuelRating(c: Character) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   const bm = (Number(s.elemental) || 0) + (Number(s.necromancy) || 0) + (Number(s.psychic) || 0);
-  // the hero's own temper, not the one his items give him (effTemper): the bot's own figure (KD-467)
-  const t = asItsGuardReadsIt(c.temper) ?? '';
+  // the temper his items give him where they give one, as he fights in personal combat (effTemper), else his
+  // own; a rival's the realm doesn't know (none) adds nothing, where effTemper would read none as Brave
+  const t = theTemperAHerosItemsGiveHim(activeItems(c)) ?? asItsGuardReadsIt(c.temper) ?? '';
   const tb = Object.hasOwn(THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER, t)
     ? (THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER[t] ?? 0)
     : 0;

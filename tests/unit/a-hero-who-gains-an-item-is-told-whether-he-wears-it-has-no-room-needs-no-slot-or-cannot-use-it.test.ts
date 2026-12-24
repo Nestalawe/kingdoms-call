@@ -15,7 +15,8 @@
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
-import { activeItems, settleTheItemsAHeroGained } from '../../src/engine/items/equipment.ts';
+import { settleTheItemsAHeroGained } from '../../src/engine/items/equipment.ts';
+import { normaliseEquipment } from '../../src/engine/rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 import { itemRaceOf, itemSlot } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { theWordsOfTheItemsAHeroGained } from '../../src/views/prose/the-words-of-the-items-a-hero-gained.ts';
 
@@ -67,7 +68,7 @@ test('a free slot: equipped at once', () => {
 test('the slot already holds a weapon: no room, and the old one stays on', () => {
   const old = item('Sword of the First Emperor');
   const h = hero([old]);
-  activeItems(h);
+  normaliseEquipment(h); // his items in order, as every save holds them
   const b = item('Blade of Fury');
   h.items.push(b);
   const t = note(h, [b]);
@@ -82,7 +83,7 @@ test('the slot already holds a weapon: no room, and the old one stays on', () =>
 test('an item its last owner wore keeps no claim on the slot', () => {
   const old = item('Sword of the First Emperor');
   const h = hero([old]);
-  activeItems(h);
+  normaliseEquipment(h); // his items in order, as every save holds them
   const b = item('Blade of Fury');
   b.equipped = true;
   // the blade first in the pack: the slots are filled in the pack's order, so the blade would take the slot if it
@@ -99,7 +100,7 @@ test('two rings fill both ring slots', () => {
   const r1 = item('Ring of the Explorer');
   const r2 = item('Ring of Wealth');
   const h = hero([r1, r2]);
-  activeItems(h);
+  normaliseEquipment(h); // his items in order, as every save holds them
   const r3 = item("Siege Master's Ring");
   h.items.push(r3);
   const t = note(h, [r3]);

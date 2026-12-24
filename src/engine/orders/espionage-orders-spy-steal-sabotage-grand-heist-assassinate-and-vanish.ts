@@ -63,6 +63,7 @@ import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders
 import type { WhatAThiefWasCaughtAt } from './the-facts-the-espionage-orders-lines-record.ts';
 import type { Character, GameState, Item, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** A parcel on the road, as Send Item queues it this turn and the heist guards it (as if one may be missing). */
 type AParcelOnTheRoad = NonNullable<GameState['_itemDeliveries']>[number];
@@ -273,6 +274,7 @@ export function liftRandomItem(
     }
   }
   items.splice(items.indexOf(it), 1);
+  normaliseEquipment(victim); // his items changed: put in order
   applyItemMaxHp(victim, it, turnContext.G.players);
   thief.items = asItsGuardReadsIt(thief.items) ?? [];
   thief.items.push(it);
@@ -388,7 +390,7 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
     });
     if (_ok) {
       TM(c).spyActions = (TM(c).spyActions || 0) + 1; // TITLE MERIT: Spymaster
-      noteEspionage(G, c, prov.id, 'read one of your heroes');
+      noteEspionage(G, c, prov.id, 'read-a-hero');
       trySkillGain(turnContext, c, 'spy', SKILLGAIN_STD);
       const _ap = hisRealm();
       // 2026-10-15 (the owner): every skill, the magic items carried and the army units led, kept for
@@ -563,7 +565,7 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
   }
   if (success) {
     TM(c).spyActions = (TM(c).spyActions || 0) + 1; // TITLE MERIT: Spymaster
-    noteEspionage(G, c, prov.id, 'spied out the province');
+    noteEspionage(G, c, prov.id, 'spied-out-the-province');
     applySpySuccess(turnContext, c, prov);
   } else {
     emit(turnContext, {
@@ -648,7 +650,7 @@ export function resolveStealOrder(
       province: prov.id,
     });
     if (roll <= chance) {
-      noteEspionage(G, c, prov.id, 'robbed the garrison paymaster');
+      noteEspionage(G, c, prov.id, 'robbed-the-garrisons-paymaster');
       // every realm's index names a realm of the state, so the owner's is one; for none, the TypeError its read throws
       if (!ownerP) throw new TypeError("Cannot read properties of undefined (reading 'gold')");
       const take = Math.min(ownerP.gold || 0, _gN);
@@ -810,7 +812,7 @@ export function resolveStealOrder(
     province: prov.id,
   });
   if (stealRoll <= stealChance) {
-    noteEspionage(G, c, prov.id, wantGold ? 'picked a hero\u2019s purse' : 'lifted a magic item from a hero');
+    noteEspionage(G, c, prov.id, wantGold ? 'picked-a-heros-purse' : 'lifted-a-heros-magic-item');
     if (wantGold) {
       // the victim's realm, as JavaScript reads it by his realm's index (a hero of none was turned away above)
       const victimsRealm = victim.player === null ? undefined : G.players[victim.player];
@@ -990,7 +992,7 @@ export function resolveSabotageOrder(turnContext: TurnContext, c: Character, tar
     province: tp.id,
   });
   TM(c).spyActions = (TM(c).spyActions || 0) + 1; // TITLE MERIT: Spymaster
-  noteEspionage(G, c, tp.id, 'worked sabotage');
+  noteEspionage(G, c, tp.id, 'worked-sabotage');
   trySkillGain(turnContext, c, 'spy', SKILLGAIN_STD);
   return;
 }
@@ -1113,7 +1115,7 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
     province: prov.id,
   });
   if (_hRoll <= _hChance) {
-    noteEspionage(G, c, prov.id, 'cracked the vaults');
+    noteEspionage(G, c, prov.id, 'cracked-the-vaults');
     const theRobbedRealm = G.players[vp]; // read once: the same realm each read below names
     const purse = (theRobbedRealm?.gold ?? 0) || 0;
     let take = Math.floor(purse * 0.25);
@@ -1395,7 +1397,7 @@ export function resolveAssassinateOrder(
       awardKillXP(turnContext, c, victim);
       c.merits = (c.merits || 0) + 2;
       TM(c).spyActions = (TM(c).spyActions || 0) + 1; // TITLE MERIT: Spymaster — only a blade that lands
-      noteEspionage(G, c, prov.id, 'put a blade in one of your heroes');
+      noteEspionage(G, c, prov.id, 'put-a-blade-in-a-hero');
     }
   } else {
     emit(turnContext, {

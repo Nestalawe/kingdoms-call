@@ -292,6 +292,7 @@ Every file of `src/engine/bots/` has a row here
 | `intel.ts` | What the realm knows: the map, a province's holder and guards, a hero seen, a host's strength, a battle's estimate, the realm's tuning |
 | `strategy.ts` | The roles, the ledger, garrisons and recruits, hiring, paths over land, who is near |
 | `the-plans-a-realms-heroes-have-written-read-phase-by-phase.ts` | Which phases are to spare, and where a hero stands in each |
+| `the-gold-and-the-wages-a-computer-realm-forecasts-for-early-winter-as-its-report-does.ts` | The ledger's income and wage bill: its report's forecast for Early Winter, worked out as the report does |
 
 **The passes and the large helpers**
 

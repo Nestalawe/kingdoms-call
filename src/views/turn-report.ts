@@ -2059,8 +2059,8 @@ function ownedProvincesOf(view: PlayerView) {
           // A fallen character is shown ONLY by the ☠ marker (from visibleDeadHeroes), never as a
           // living character circle, so this list holds the living only, as liveChars() does (the view's list).
           // It carries the SAME fields as the worldMeta liveChars() list (owner name/colour,
-          // wanderer/chieftain flags, army count). The portal keeps the worldMeta list; this is
-          // belt-and-braces.
+          // wanderer/chieftain flags, its own hero's army count and anyone else's rough size: R-507). The portal
+          // keeps the worldMeta list; this is belt-and-braces.
           const _own = c.player === playerIndex;
           return {
             id: c.id,
@@ -2070,7 +2070,8 @@ function ownedProvincesOf(view: PlayerView) {
             isWanderer: c.player === null,
             isNeutralGuard: c.isNeutralGuard,
             ownerName: c.player != null && !_own ? (c.realmName ?? '') || null : null,
-            armyCount: c.armyCount,
+            // Your own hero's exact count; anyone else's rough size only
+            ...(_own ? { armyCount: c.armyCount } : { armyBand: c.armyBand }),
             ownerColor: c.player !== null ? c.realmColor : null,
           };
         })

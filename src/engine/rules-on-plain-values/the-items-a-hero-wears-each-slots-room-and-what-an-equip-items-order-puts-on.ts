@@ -24,41 +24,75 @@ export interface AHeroAsHisSlotsAreRead<AnItem extends AnItemAsTheSlotsHoldIt> e
 /** Each slot's room, read by any slot's name: a slot not in the table has none, and a count is never at or under NaN. */
 const THE_ROOM_OF_EACH_SLOT: Readonly<Partial<Record<string, number>>> = KC_ITEM_SLOT_CAP;
 
+/** Where the putting in order below reads and writes whether each item is worn: on the items themselves, or beside
+ *  them. */
+interface WhereTheWornFlagsAre<AnItem> {
+  readonly flagOf: (it: AnItem) => boolean | undefined;
+  readonly setFlag: (it: AnItem, flag: boolean | undefined) => void;
+}
+
 // Puts a hero's items in order: an item he can't use comes off, and each slot holds as many as it may (those he wears
-// first, then the first others he carries). It writes only a flag that changes, so on a hero whose items
-// are already in order it is only a read: the reports read items through it (activeItems), and building them writes
-// nothing to the world.
-export function normaliseEquipment<AnItem extends AnItemAsTheSlotsHoldIt>(
-  c: AHeroAsHisSlotsAreRead<AnItem> | null | undefined,
+// first, then the first others he carries). It writes only a flag that changes.
+function putInOrder<AnItem extends AnItemAsTheSlotsHoldIt>(
+  c: RaceAndAlignment,
+  items: readonly (AnItem | null | undefined)[],
+  flags: WhereTheWornFlagsAre<AnItem>,
 ): void {
-  if (!c || !Array.isArray(c.items)) return;
   const caps = THE_ROOM_OF_EACH_SLOT;
   const count: Partial<Record<string, number>> = {};
-  c.items.forEach((it) => {
+  items.forEach((it) => {
     if (it && !itemUsableBy(it, c)) {
-      if (itemSlot(it) && it.equipped !== false) it.equipped = false;
+      if (itemSlot(it) && flags.flagOf(it) !== false) flags.setFlag(it, false);
       return;
     }
     const sl = itemSlot(it);
     if (!sl) {
-      if (it?.equipped !== undefined) delete it.equipped;
+      if (it && flags.flagOf(it) !== undefined) flags.setFlag(it, undefined);
       return;
     }
     if (!it) return; // itemSlot gives no slot for no item, so `it` is always there
-    if (it.equipped === true) {
-      if ((count[sl] ?? 0) >= Number(caps[sl])) it.equipped = false;
+    if (flags.flagOf(it) === true) {
+      if ((count[sl] ?? 0) >= Number(caps[sl])) flags.setFlag(it, false);
       else count[sl] = (count[sl] ?? 0) + 1;
     }
   });
-  c.items.forEach((it) => {
+  items.forEach((it) => {
     if (it && !itemUsableBy(it, c)) return;
     const sl = itemSlot(it);
-    if (!sl || !it || it.equipped === true) return; // itemSlot gives no slot for no item
+    if (!sl || !it || flags.flagOf(it) === true) return; // itemSlot gives no slot for no item
     if ((count[sl] ?? 0) < Number(caps[sl])) {
-      it.equipped = true;
+      flags.setFlag(it, true);
       count[sl] = (count[sl] ?? 0) + 1;
-    } else if (it.equipped !== false) it.equipped = false;
+    } else if (flags.flagOf(it) !== false) flags.setFlag(it, false);
   });
+}
+
+// Puts a hero's items in order, on the items (their `equipped`): where his items or what he may use change (an item
+// gained, lost, put on or taken off), and as a save is upgraded. On a hero whose items are already in order it writes
+// nothing.
+export function normaliseEquipment<AnItem extends AnItemAsTheSlotsHoldIt>(
+  c: AHeroAsHisSlotsAreRead<AnItem> | null | undefined,
+): void {
+  if (!c || !Array.isArray(c.items)) return;
+  putInOrder(c, c.items, {
+    flagOf: (it) => it.equipped,
+    setFlag: (it, flag) => {
+      if (flag === undefined) delete it.equipped;
+      else it.equipped = flag;
+    },
+  });
+}
+
+/** The items a hero uses (he may use them, and each is worn or needs no slot), as they are once his items are in order
+ *  (normaliseEquipment), read without writing to them: activeItems, the one gate every effect read goes through. */
+export function theItemsAHeroUsesInOrder<AnItem extends AnItemAsTheSlotsHoldIt>(
+  c: RaceAndAlignment,
+  items: readonly (AnItem | null | undefined)[],
+): AnItem[] {
+  const worn = new Map<AnItem, boolean | undefined>();
+  const flagOf = (it: AnItem) => (worn.has(it) ? worn.get(it) : it.equipped);
+  putInOrder(c, items, { flagOf, setFlag: (it, flag) => worn.set(it, flag) });
+  return items.filter((it): it is AnItem => !!it && itemUsableBy(it, c) && (!itemSlot(it) || flagOf(it) === true));
 }
 
 /** What an Equip Items order put on and turned away: the names put on, in the order named, and those a full slot

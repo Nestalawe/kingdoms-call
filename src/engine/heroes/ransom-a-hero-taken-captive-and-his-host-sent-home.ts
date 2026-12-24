@@ -40,6 +40,7 @@ import type { TheFactOfAHerosDeathsLine } from './the-facts-a-heros-death-lines-
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { TurnContext } from '../turn/context.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** How a fallen hero's host is dispersed (disperseDeadCharArmies, heroes/hero-death-and-leaderless-hosts.ts, which
  *  imports this file: its callers hand it in), for a captive's host taken at sea. */
@@ -105,6 +106,7 @@ export function takeAHeroCaptive(
     const it = theItemAHeroLosesToHisFoe(held, kcRng());
     if (it) {
       foe.items = held.filter((x) => x !== it);
+      normaliseEquipment(foe); // his items changed: put in order
       applyItemMaxHp(foe, it, turnContext.G.players);
       delete it.equipped; // re-slotted on the new owner
       lost.push(it);

@@ -28,12 +28,10 @@ export interface ARealmAsConsecrationReadsIt {
   consecratedProvIds?: number[] | undefined;
 }
 // a Divine realm may hold as many consecrated provinces as its heroes lay (no limit). Consecration is stored as a LIST (player.consecratedProvIds); this helper returns it (the save's upgrade folds a
-// legacy single `consecratedProvId` into the list).
-export function consecratedIds(pl: ARealmAsConsecrationReadsIt | null | undefined) {
-  if (!pl) return [];
-  // a new game's realm holds no list until its first read (an older save's single field: the upgrade folds it)
-  if (!Array.isArray(pl.consecratedProvIds)) pl.consecratedProvIds = [];
-  return pl.consecratedProvIds;
+// legacy single `consecratedProvId` into the list). A read: a realm that holds no list (a new game's, until its first
+// consecration) reads none, and is left as it was.
+export function consecratedIds(pl: ARealmAsConsecrationReadsIt | null | undefined): readonly number[] {
+  return pl && Array.isArray(pl.consecratedProvIds) ? pl.consecratedProvIds : [];
 }
 export function isConsecrated(pl: ARealmAsConsecrationReadsIt | null | undefined, provId: number) {
   return consecratedIds(pl).includes(provId);
@@ -49,14 +47,17 @@ export function provinceConsecrated(
   const owner = gs?.players?.[prov.owner];
   return !!owner && isConsecrated(owner, prov.id);
 }
-/** Lays consecrated ground: the province joins the list its realm holds (Consecrate's outcome, its checks passed). */
-export function layConsecratedGround(theList: number[], provId: number) {
-  theList.push(provId);
+/** Lays consecrated ground: the province joins the list its realm holds (Consecrate's outcome, its checks passed); a
+ *  realm that holds none yet is given its list here, the one place a list is begun. */
+export function layConsecratedGround(pl: ARealmAsConsecrationReadsIt, provId: number) {
+  if (Array.isArray(pl.consecratedProvIds)) pl.consecratedProvIds.push(provId);
+  else pl.consecratedProvIds = [provId];
 }
 /** Lifts one consecrated province from a realm's list (its capture, or a Divine return spending it). Whether it was
  *  there. */
 export function liftConsecratedGround(pl: ARealmAsConsecrationReadsIt | null | undefined, provId: number) {
-  const list = consecratedIds(pl);
+  const list = pl?.consecratedProvIds;
+  if (!Array.isArray(list)) return false;
   const at = list.indexOf(provId);
   if (at < 0) return false;
   list.splice(at, 1);

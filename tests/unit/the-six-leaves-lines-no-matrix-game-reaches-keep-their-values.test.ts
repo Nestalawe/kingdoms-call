@@ -124,9 +124,9 @@ describe("the Wonder's and the home province's reads, on a realm or a state with
 describe("the title merit's and the item photograph's reads", () => {
   test('noteEspionage: an agent who serves no realm is noted by null, and the ledger is begun', () => {
     const G: NonNullable<Parameters<typeof noteEspionage>[0]> = {};
-    noteEspionage(G, { player: null, id: 4, name: 'Vesta the Grey' }, 2, 'spied out the province');
+    noteEspionage(G, { player: null, id: 4, name: 'Vesta the Grey' }, 2, 'spied-out-the-province');
     expect(G._espionageLedger).toEqual([
-      { byPi: null, charId: 4, charName: 'Vesta the Grey', isKing: false, provId: 2, kind: 'spied out the province' },
+      { byPi: null, charId: 4, charName: 'Vesta the Grey', isKing: false, provId: 2, kind: 'spied-out-the-province' },
     ]);
   });
   test('creditMapped: a march that leaves no figure, or one that is not a number, adds nothing', () => {

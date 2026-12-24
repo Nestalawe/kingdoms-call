@@ -29,7 +29,7 @@
 // gives two shares of its fights, never more than all; for any bot realms every pass is handed exactly those, in the
 // plan's order. Then the Spring orders pass (`runBotPhaseOne`) called directly: a
 // bot host in contact ranks Perform Rite, by the order's key, ahead of slower orders.
-// Then the same pass on the hero orders' rows' keys: the bots' march set (Lightning Advance in it, KD-468), a
+// Then the same pass on the hero orders' rows' keys: the bots' march set (no Lightning Advance, which stays put), a
 // filler, each order a host in contact ranks ahead, the errands that keep an unarmed hero beside an enemy host, a march
 // that keeps a hero from the evacuation and the triage, the march a Master of March forces (never with fewer than two
 // attacks, whatever the weights say), and a softener's castings.
@@ -301,6 +301,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botTitleFocusSkill: theBotsSpellcraft.botTitleFocusSkill,
   runBotActions: theBotsSpellcraft.runBotActions,
   botAssumedChar: theBotsStrategy.botAssumedChar,
+  theHullsAnAdmiralsColumnStillNeeds: theBotsStrategy.theHullsAnAdmiralsColumnStillNeeds,
   botAtWar: theBotsStrategy.botAtWar,
   botCoastalFleetType: theBotsStrategy.botCoastalFleetType,
   botCoastalPorts: theBotsStrategy.botCoastalPorts,
@@ -990,7 +991,7 @@ describe('The Spring orders pass: what a host in contact does first', () => {
 
 // ── The Spring orders pass reads the hero orders' rows ───────────────────────────────────────────────────────────
 // The pass compares each order with its row's key (THE_HERO_ORDERS), and keeps the bots' own sets of them: what they
-// count as a march (BOT_P1.reloc: Lightning Advance in it, KD-468), what keeps an unarmed hero beside
+// count as a march (BOT_P1.reloc: no Lightning Advance, which stays put), what keeps an unarmed hero beside
 // an enemy host, and what keeps a hero from a feint or a second front. Each case is aimed at one read: a key swapped
 // for another kind's turns it red. The matrix's games give the bots no such plans.
 describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
@@ -1002,10 +1003,10 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
   const plans = (b: Board) => b.G.turnOrders as unknown as Record<number, Raw[]>;
   const actions = (b: Board, id: number) =>
     must(plans(b)[id], 'his orders').map((o) => `${String(o['action'])}|${String(o['target'])}|${String(o['desc'])}`);
-  test("what the bots count as a march: Move, Pursue, Encounter, Forced March and Lightning Advance, by the rows' keys; only Lightning Advance stays put by the rule (KD-468)", () => {
-    expect([...BOT_P1.reloc]).toEqual(['move', 'pursue', 'encounter', 'forced_march', 'lightning_advance']);
+  test("what the bots count as a march: Move, Pursue, Encounter and Forced March, by the rows' keys; never Lightning Advance, which stays put by the rule", () => {
+    expect([...BOT_P1.reloc]).toEqual(['move', 'pursue', 'encounter', 'forced_march']);
     const rows: Readonly<Record<string, { readonly tier: number }>> = THE_HERO_ORDERS;
-    expect([...BOT_P1.reloc].filter((k) => rows[k]?.tier !== 1)).toEqual(['lightning_advance']);
+    expect([...BOT_P1.reloc].filter((k) => rows[k]?.tier !== 1)).toEqual([]);
   });
   test("a filler: a Defend but a Watch, a Practice, an Explore and a Research that teach no one, by the rows' keys", () => {
     expect(
@@ -1048,6 +1049,12 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     ['the Watch', hold('Watch')],
   ] as const)('a bot host in contact puts %s ahead of the orders written before it', ([, order]) => {
     expect(ranked(order)[0]).toBe(`${String(order['action'])}|${String(order['target'])}|${String(order['desc'])}`);
+  });
+  test('a Lightning Advance written first is no march: a host in contact still puts a Challenge after it ahead', () => {
+    expect(ranked(anOrder('challenge'), [anOrder('lightning_advance'), hold()]).slice(0, 2)).toEqual([
+      'challenge||',
+      'lightning_advance||',
+    ]);
   });
   test('a Hire ranks above a Defend, below a Challenge', () => {
     expect(ranked(anOrder('challenge'), [hold(), anOrder('hire')])).toEqual([
@@ -2049,7 +2056,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           ),
       ]),
     ).toBe(
-      '[[{"leaders":[4,3],"defenders":[],"primaryId":4,"reach":2,"want":1},{"income":0,"warFooting":false,"upkeepCap":2,"upkeep":16,"budget":11,"theGoldTheWagesLeave":12,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":11,"upkeep0":18,"cap":6,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":2,"id":3},"air":null},18],5,0,4,0,0,[],[],4,5]',
+      '[[{"leaders":[4,3],"defenders":[],"primaryId":4,"reach":2,"want":1},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":19,"budget":8,"theGoldTheWagesLeave":9,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":8,"upkeep0":21,"cap":4,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":2,"id":3},"air":null},21],5,0,4,0,0,[],[],4,5]',
     );
   });
   // The bots' upkeep asks the wage rules. No matrix game hands a garrison a summons or a Wild Hunt beast; a
@@ -2091,7 +2098,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
   test("the bots' war chest: a share of the wages, never below the weights' least nor above their most (B-06h's rule, P1-21x's case)", () => {
     const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold;
     /** Realm 0 at war with realm 1 (whose king lives), holding one province of no tax, its one hero paid `pay` a turn
-     *  and leading nobody. */
+     *  (the least wage, 1g, at the least) and leading nobody. */
     const atWar = (pay: number) =>
       aWorld({
         world: { provinces: [aProvince({ tax: 0 })] },
@@ -2120,8 +2127,8 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
     expect(theShare(great), 'the great wages give a share above the most').toBeGreaterThan(
       W.theMostGoldTheChestKeepsOnAWarFooting,
     );
-    expect({ little: theChest(0), middling: theChest(middling), great: theChest(great) }).toEqual({
-      little: { warFooting: true, wages: 0, reserve: W.theLeastGoldTheChestKeepsOnAWarFooting },
+    expect({ little: theChest(1), middling: theChest(middling), great: theChest(great) }).toEqual({
+      little: { warFooting: true, wages: 1, reserve: W.theLeastGoldTheChestKeepsOnAWarFooting },
       middling: { warFooting: true, wages: middling, reserve: theShare(middling) },
       great: { warFooting: true, wages: great, reserve: W.theMostGoldTheChestKeepsOnAWarFooting },
     });
@@ -2274,6 +2281,40 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
     ).toBe(
       '[false,false,true,false,true,0,0,1,0,0,0,0,0,12,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"name":"","player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":""}]',
     );
+  });
+  test("an admiral counts his berths as the turn does: a Naval 8 leader's hulls carry two, light foot take half, a turtle two, horses one and an illusion none", () => {
+    const company = (type: string, more: Record<string, unknown> = {}) => ({
+      type,
+      quality: 'Average',
+      race: 'Human',
+      ...more,
+    });
+    const these = (n: number, type: string) => Array.from({ length: n }, () => company(type));
+    const anAdmiral = (armies: unknown[], naval = 1) => ({ id: 1, armies, skills: { naval } });
+    const spare = (armies: unknown[], naval = 1) => fn('botSpareBerths')(anAdmiral(armies, naval));
+    expect(
+      [
+        spare([...these(2, 'Galleon Fleet'), ...these(2, 'Pike Squares')]),
+        spare([...these(2, 'Galleon Fleet'), ...these(2, 'Shieldwall Levies')]),
+        spare([...these(2, 'Galleon Fleet'), ...these(3, 'Pike Squares')], 8),
+        spare([...these(1, 'Great Turtles'), ...these(2, 'Pike Squares')]),
+        spare([...these(1, 'Galleon Fleet'), ...these(1, 'Free Lances')]),
+        spare([...these(1, 'Galleon Fleet'), company('Pike Squares'), company('Pike Squares', { _phantom: true })]),
+      ],
+      'his spare berths: none; one; one; none; none; none',
+    ).toEqual([0, 1, 1, 0, 0, 0]);
+    // the hulls his column still needs, one for each berth and one spare (six at most), before the most of a kind a
+    // province raises in a turn caps what he raises at his port
+    const theHullsHisColumnNeeds = (armies: unknown[], naval = 1) =>
+      fn('theHullsAnAdmiralsColumnStillNeeds')({ id: 1, player: 0, skills: { naval }, armies }, 'Galleon Fleet', 1, 6);
+    expect(
+      [
+        theHullsHisColumnNeeds(these(4, 'Pike Squares')),
+        theHullsHisColumnNeeds(these(4, 'Shieldwall Levies')),
+        theHullsHisColumnNeeds(these(4, 'Pike Squares'), 8),
+      ],
+      'four heavy foot (pikes): five hulls; four light foot: three; four heavy foot under Naval 8: three',
+    ).toEqual([5, 3, 3]);
   });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
     expect(
@@ -2431,7 +2472,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           }),
       ]),
     ).toBe(
-      '[null,[{"action":"recruit","target":"Strange Garrison|2,to:garrison","extra":"","desc":"Garrison undefined (2)"},{"budget":36,"upkeep":4,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire "},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
+      '[null,[{"action":"recruit","target":"Strange Garrison|2,to:garrison","extra":"","desc":"Garrison undefined (2)"},{"budget":36,"upkeep":4,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|2","Shieldwall Levies|2"],{"budget":29,"upkeep":11,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire "},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
     );
   });
   // A bot's recruit costs it the price the Recruit Armies order charges (its realm's discoveries, and a Druid 6
@@ -2475,7 +2516,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => muster({}, ['Great Bears'], { skills: { druid: 6 } }, 4),
       ]),
     ).toBe(
-      '[[["Shieldwall Levies|3"],0,6],[["Galleon Fleet|1"],2,3],[["Eagle Riders|1"],2,4],[["Shieldwall Levies|2"],0,4],[["Great Bears|2"],0,8]]',
+      '[[["Shieldwall Levies|2"],1,4],[["Galleon Fleet|1"],2,3],[["Eagle Riders|1"],2,4],[["Shieldwall Levies|2"],0,4],[["Great Bears|2"],0,8]]',
     );
   });
   test("a hero seen beside the realm's own, a court of many heroes, a host of the grudge race, a frontier and the tables' fallbacks", () => {
@@ -2718,7 +2759,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
       ]),
     ).toBe(
-      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],12,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],"throws TypeError",["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"theGoldTheWagesLeave":0,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":9,"upkeep":7,"budget":22,"theGoldTheWagesLeave":23,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":22,"upkeep0":7,"cap":13,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
+      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],12,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],"throws TypeError",["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":5,"budget":-6,"theGoldTheWagesLeave":-5,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-6,"upkeep0":5,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":7,"upkeep":10,"budget":19,"theGoldTheWagesLeave":20,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":19,"upkeep0":10,"cap":11,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
     );
   });
   test("the empire's width: each province measured against every other, the next in the list too (P1-21j)", () => {
@@ -2951,7 +2992,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       '[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]]',
     );
   });
-  test('a Master of March forces the second assault, never the last: of two back to back, the second; of three with a lightning strike second, none (P1-21j)', () => {
+  test('a Master of March forces the second assault, never the last: of two back to back, the second; with a Lightning Advance between them, which stays put, the second too (P1-21j)', () => {
     const marchOf = (second: Raw, third: Raw = hold()) => {
       const { b } = fresh(() => ({ bots: [1] }));
       const g = standAHero(b, { player: 1, at: b.X, troops: 3, skills: { melee: 2, tactical: 2, march: 7, spy: 0 } });
@@ -2976,7 +3017,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       [
         'move|dir:E|Attack the first',
         'lightning_advance|dir:E|Lightning strike on the second',
-        'move|dir:E|Attack the third',
+        'forced_march|dir:E|Forced March \u2014 Attack the third',
       ],
     ]);
   });
@@ -3569,6 +3610,12 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
       "the third remembered as the ally's",
     ).toBe(false);
   });
+  test('the search for the nearest edge heads for a province beside a blank, as the edge test counts it', () => {
+    // its own first province is no edge (its only neighbour is its ally's); the ally's beside it borders a blank
+    const blank = aRowOfFour([0, 1, 1, null]);
+    expect(fn('botIsEdge')(theInputOf(blank, 0), theProvince(blank, 0)), 'the first, beside its ally').toBe(false);
+    expect(fn('botFrontierTarget')(theInputOf(blank, 0), theProvince(blank, 0)), 'the second, beside a blank').toBe(1);
+  });
   /** A row of four provinces, each as named (land or sea, holder, tax, who visited it), realm 0's hero with the
    *  companies named in the first (its own land), so the realm sees the first and the second, and the third and the
    *  fourth are blank unless visited. The strikes' weights as their own cases stage them. */
@@ -4028,6 +4075,76 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       ]),
     ).toBe(
       '[{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"},{"action":"use_item","target":"Philosopher\'s Stone","extra":"","desc":"Use Philosopher\'s Stone"},null,{"action":"equip_items","target":"4,Band","extra":"","desc":"Don the best kit"},null]',
+    );
+  });
+  test('the Stone waits for eight companies it would raise: skeletal ones (R-191) and Elite ones count for none', () => {
+    const stone = { name: "Philosopher's Stone", effect: { stat: 'promoteAll' }, tier: 4, id: 7 };
+    const hero = (armies: unknown[]) => ({
+      id: 1,
+      player: 0,
+      alive: true,
+      location: 0,
+      race: 'Human',
+      skills: {},
+      items: [stone],
+      armies,
+    });
+    const G = (c: unknown) =>
+      aWorld({
+        characters: [null, c],
+        world: { provinces: [null, aProvince({ id: 1, garrisonArmies: units(2) }), aProvince({ id: 2 })] },
+      });
+    const theDead = (n: number) => units(n).map((a) => ({ ...a, _isSkeletal: true }));
+    const elite = (n: number) => units(n).map((a) => ({ ...a, quality: 'Elite' }));
+    const living = hero(units(6));
+    const dead = hero(theDead(6));
+    const atTheTop = hero(elite(6));
+    const mixed = hero([...theDead(3), ...units(6)]);
+    expect(
+      results([
+        () => fn('botItemPre')(theInputOf(G(living), 0), living, null),
+        () => fn('botItemPre')(theInputOf(G(dead), 0), dead, null),
+        () => fn('botItemPre')(theInputOf(G(atTheTop), 0), atTheTop, null),
+        () => fn('botItemPre')(theInputOf(G(mixed), 0), mixed, null),
+      ]),
+    ).toBe(
+      '[{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"},null,null,{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"}]',
+    );
+  });
+  test('a general keeps siege and home-defence kit, and a scout sends the siege kit to the general and the home-defence kit to a defender', () => {
+    const siege = { id: 31, name: 'Ram Banner', effect: { stat: 'siegeBonus', bonus: 1 }, tier: 2 };
+    const home = { id: 32, name: 'Hearth Ward', effect: { stat: 'homeDefBonus', bonus: 1 }, tier: 2 };
+    const aHero = (id: number, items: unknown[], more: Record<string, unknown> = {}) => ({
+      id,
+      name: `Hero${String(id)}`,
+      player: 0,
+      alive: true,
+      location: 0,
+      race: 'Human',
+      skills: {},
+      items,
+      armies: [],
+      ...more,
+    });
+    const general = aHero(2, [siege, home], { armies: units(3) });
+    const scoutWithSiege = aHero(1, [siege], { _botRole: 'scout' });
+    const scoutWithHome = aHero(1, [home], { _botRole: 'scout' });
+    const defender = aHero(3, [], { _botRole: 'defender' });
+    const G = (characters: unknown[]) => aWorld({ characters });
+    const leaders = { leaders: [2] };
+    expect(
+      results([
+        () => fn('botItemPre')(theInputOf(G([general]), 0), general, leaders),
+        () =>
+          fn('botItemPre')(
+            theInputOf(G([scoutWithSiege, aHero(2, [], { armies: units(3) })]), 0),
+            scoutWithSiege,
+            leaders,
+          ),
+        () => fn('botItemPre')(theInputOf(G([scoutWithHome, defender]), 0), scoutWithHome, leaders),
+      ]),
+    ).toBe(
+      '[null,{"action":"give_item","target":"0","extra":"2","desc":"Send kit to Hero2"},{"action":"give_item","target":"0","extra":"3","desc":"Send kit to Hero3"}]',
     );
   });
   test('R-158: a lair seeker who leads no armies casts Invisibility before the lair; one who leads armies does not', () => {
@@ -5107,7 +5224,7 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
           ),
       ]),
     ).toBe(
-      '[["none","no hook"],["none","no hook"],["none","no hook"],[{},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},1],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach Oswin)"},{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units (for the host)"},null,null,null,null],"2":[{"action":"move","target":"99","extra":"","desc":"move"},null,null,null,null],"3":[{"action":"practice","target":"melee","extra":"","desc":"practice"},null,null,null,null]},"no hook"]]',
+      '[["none","no hook"],["none","no hook"],["none","no hook"],[{},"no hook"],[{"1":[{"action":"recruit","target":"Militia|2","extra":"","desc":"Recruit 2 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},1],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach Oswin)"},{"action":"recruit","target":"Militia|2","extra":"","desc":"Recruit 2 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|2","extra":"","desc":"Recruit 2 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|2","extra":"","desc":"Recruit 2 units (for the host)"},null,null,null,null],"2":[{"action":"move","target":"99","extra":"","desc":"move"},null,null,null,null],"3":[{"action":"practice","target":"melee","extra":"","desc":"practice"},null,null,null,null]},"no hook"]]',
     );
   });
 });
@@ -6019,8 +6136,10 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
     expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 1 })), 'realm 1 holds it').toEqual(
       withNone(),
     );
+    // (against an unmet rival of none: a crown that hasn't met him doesn't know his creed, so Good's Tactical isn't
+    // counted either)
     expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0, met: false })), 'not met').toEqual(
-      withNone(),
+      asRealm0WeighsIt(aWorld({ discoveries: [], theLoremasters: 0, met: false })),
     );
     expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0, turn: 4 })), 'at turn 4').toEqual(
       withNone(),

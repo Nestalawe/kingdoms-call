@@ -248,8 +248,7 @@ function thePhaseToSpareIn(plan: readonly AnOrderAsThePassesReadIt[] | null | un
 // bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it. And nothing is bought that
 // would leave this winter's wages unpaid (whetherAPurchaseLeavesTheWagesPaid).
 // The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
-// helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
-// the rules'.
+// helpers) are in bots/strategy.ts; the next skill to practise (botPracticeSkill) is the rules'.
 export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   if (!theInputs.size) return;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {

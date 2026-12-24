@@ -2,8 +2,9 @@
 // src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts holds every row of
 // ALIGNMENT_ABILITIES and no other, in the rows' order. The compiler refuses a missing key too (`satisfies
 // Record<AlignmentAbilitySlug, …>`); this test also turns red when a key is left out or added. Each entry asked of a
-// rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 18 asked of
-// a runner, 26 chosen by a pass of the plan, 49 with nothing to choose, 14 not valued yet.
+// rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 25 asked of
+// a runner (each creed's zeal by its average, R-506, among them), 26 chosen by a pass of the plan, 49 with nothing to
+// choose, 7 not valued yet.
 //
 // Level 1 (unit): the table and the registry read directly. Not lower: a static test reads the text, not which
 // function an entry holds.
@@ -24,6 +25,7 @@ import {
   theReturnARealmsAlignmentGivesItsFallen,
   theLevelsARealmsAlignmentRaisesAHerosSkillBy,
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
+  theChanceOfZealOfASide,
 } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
 
 const TABLE = THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY;
@@ -57,6 +59,13 @@ describe("the bots' valuation of each alignment ability", () => {
         theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
       'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it':
         theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
+      'zeal-of-a-divine-realm': theChanceOfZealOfASide,
+      'zeal-of-a-good-realm': theChanceOfZealOfASide,
+      'zeal-of-a-druidic-realm': theChanceOfZealOfASide,
+      'zeal-of-a-neutral-realm': theChanceOfZealOfASide,
+      'zeal-of-a-pagan-realm': theChanceOfZealOfASide,
+      'zeal-of-an-evil-realm': theChanceOfZealOfASide,
+      'zeal-of-an-undead-realm': theChanceOfZealOfASide,
     };
     const asked = Object.entries(TABLE).flatMap(([slug, entry]) =>
       'theRunner' in entry ? [{ slug, theRunner: entry.theRunner }] : [],
@@ -71,10 +80,10 @@ describe("the bots' valuation of each alignment ability", () => {
     const theCounts: Record<string, number> = {};
     for (const entry of Object.values(TABLE)) theCounts[entry.how] = (theCounts[entry.how] ?? 0) + 1;
     expect(theCounts).toEqual({
-      "asked of the rule's runner, weighed by its kind": 18,
+      "asked of the rule's runner, weighed by its kind": 25,
       'chosen by a pass of the plan': 26,
       'nothing to choose': 49,
-      'not valued yet': 14,
+      'not valued yet': 7,
     });
   });
 });

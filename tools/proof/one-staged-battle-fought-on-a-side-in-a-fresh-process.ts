@@ -151,7 +151,8 @@ export const THE_SETS_OF_ARMIES: Readonly<Record<string, ASetOfArmies>> = {
   },
   'Tactical 6 and the War Drum': {
     tactical: 6,
-    // the item's row as content gives it, carried and equipped
+    // the item's row as content gives it, carried as a save holds it: an item of no slot holds no worn flag (its
+    // items in order: normaliseEquipment), and works for him at once
     items: () => [
       {
         id: 9001,
@@ -159,7 +160,6 @@ export const THE_SETS_OF_ARMIES: Readonly<Record<string, ASetOfArmies>> = {
         effect: { stat: 'tactical', bonus: 1 },
         drumTierUp: true,
         tier: 1,
-        equipped: true,
       },
     ],
     attackers: () => [...companiesOf('Men-at-Arms', 4, 'Average'), ...companiesOf('Gilded Lances', 1, 'Average')],

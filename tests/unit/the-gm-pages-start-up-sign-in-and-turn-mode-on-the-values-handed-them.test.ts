@@ -97,14 +97,18 @@ async function quietly<T>(f: () => Promise<T>): Promise<T> {
 }
 
 describe('a game read from its row (startup.ts)', () => {
-  test("parseGameState: the row's words parsed, an object as it is, and {} for none, a falsy one or bad words", () => {
+  test("parseGameState: the row's words parsed, an object as it is, an empty or falsy world as it is (R-509), and {} for none or bad words", () => {
     expect(startup.parseGameState({ game_state: '{"turnMode":{"mode":"auto"}}' })).toEqual({
       turnMode: { mode: 'auto' },
     });
     const held = { a: 1 };
     expect(startup.parseGameState({ game_state: held })).toBe(held);
     expect(startup.parseGameState({ game_state: '7' })).toBe(7);
-    expect(startup.parseGameState({ game_state: '0' })).toEqual({});
+    // a damaged row's empty or falsy world comes through as it is, for its screen's plain error (R-509): no longer {}
+    expect(startup.parseGameState({ game_state: '0' })).toBe(0);
+    expect(startup.parseGameState({ game_state: 'null' })).toBe(null);
+    expect(startup.parseGameState({ game_state: 'false' })).toBe(false);
+    expect(startup.parseGameState({ game_state: null })).toEqual({});
     expect(startup.parseGameState({ game_state: '' })).toEqual({});
     expect(startup.parseGameState({ game_state: '{bad' })).toEqual({});
     expect(startup.parseGameState(null)).toEqual({});

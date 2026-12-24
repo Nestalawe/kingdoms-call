@@ -2,7 +2,8 @@
 // Creature province no realm holds, a Druidic realm's forces fight at its row's factor. A computer realm's host weighing
 // an attack (botScanTargets, src/engine/bots/specialists.ts) asks the same rule (the whole-force runner) with the
 // province as its map shows it: no holder, its folk and its beasts. So a Druidic host takes such a province with a
-// smaller host than a Good one needs, and the factor counts nowhere else.
+// smaller host than a Neutral one needs (Neutral: its creed lifts no skill a battle counts, where Good's lifts Tactical),
+// and the factor counts nowhere else.
 // Level 1 (unit): the choice and the factor called directly on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the choice reads the realm's view of the
 // target, its holder, its folk and its defenders.
@@ -96,15 +97,15 @@ describe('"The beasts are yours" as a computer realm weighs it', () => {
     expect(factor('Druidic', { theBeasts: 'Cave Trolls' })).toBe(1);
   });
 
-  test('a Druidic host attacks it with a smaller host than a Good host needs', () => {
-    const { input, target } = theBoard('Good', 3);
+  test('a Druidic host attacks it with a smaller host than a Neutral host needs', () => {
+    const { input, target } = theBoard('Neutral', 3);
     expect(botTargetDefence(input, target), 'the target is defended').toBeGreaterThan(0);
     const SIZES = Array.from({ length: 24 }, (_, i) => i + 1);
     const theFewestThatAttack = (mine: string) => SIZES.find((troops) => doesItAttack(mine, troops)) ?? null;
     const druidic = theFewestThatAttack('Druidic');
-    const good = theFewestThatAttack('Good');
+    const neutral = theFewestThatAttack('Neutral');
     expect(druidic).not.toBeNull();
-    expect(good).not.toBeNull();
-    expect(druidic ?? 0).toBeLessThan(good ?? 0);
+    expect(neutral).not.toBeNull();
+    expect(druidic ?? 0).toBeLessThan(neutral ?? 0);
   });
 });

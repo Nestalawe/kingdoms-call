@@ -173,7 +173,7 @@ function aCrusadeConsecratesItsConquest(
     isDesecrated(turnContext.G.world, prov.id)
   )
     return;
-  layConsecratedGround(theHolyGround, prov.id);
+  layConsecratedGround(theRealm, prov.id);
   emit(turnContext, {
     type: 'system',
     fact: {

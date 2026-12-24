@@ -260,6 +260,15 @@ export function twoATurn(armyType: string | null | undefined) {
     UNIT_TYPES_RAISED_TWO_A_TURN_BESIDE_THE_GARRISONS_AND_THE_HUMANOID_FLEETS.has(t)
   );
 }
+/** The most companies of a type a province raises in a turn: two of a type raised two a turn (twoATurn), or of any
+ *  type in the realm's founding capital while its founder holds it (a maintainer's decision of 24 September 2026);
+ *  else one. The turn's gate (getRecruitLimit) and the computer realms' muster ask it. */
+export function theMostOfATypeAProvinceRaisesInATurn(
+  armyType: string | null | undefined,
+  itIsTheFoundersCapitalHeHolds: boolean,
+): number {
+  return twoATurn(armyType) || itIsTheFoundersCapitalHeHolds ? 2 : 1;
+}
 export const SEA_TYPES_GEN = new Set(KC_UNIT_CLASS.sea);
 
 // Returns the effective quality after druid shortfall penalty shortfall of N = -N quality tiers

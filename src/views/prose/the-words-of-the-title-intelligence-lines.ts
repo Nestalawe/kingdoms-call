@@ -4,9 +4,10 @@
 // titles-won-and-lost-this-turn.ts). Each line opens with its title's bracketed name ("[The Throne] "): the player page
 // groups the title lines by it (TITLE_INTEL_RE, src/ui/player/join-and-chronicle.ts), from the words stored. A realm
 // with no name is "Player N" by its seat (one the holder hasn't met, "an unknown realm"), a province with none "unknown"; a skill's label comes from SKILL_LABELS
-// (else its slug), a school's from the Archmage's own table. A kind with no words here is a compile error (the `never`
-// below).
+// (else its slug), a school's from the Archmage's own table, what an agent did from the Spymaster's. A kind with no
+// words here is a compile error (the `never` below).
 import type {
+  AnActOfEspionageTheSpymastersLedgerNotes,
   ARealmATitlesLineNames,
   ARealmATitlesLineNamesIfMet,
   ASchoolTheArchmageReads,
@@ -40,6 +41,19 @@ const THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS: Readonly<Record<ASchoolTheArch
   elemental: 'Elemental',
   necromancy: 'Necromancy',
 };
+
+/** What an agent did, as the Spymaster's lines write it, by the slug his ledger notes. */
+const WHAT_AN_AGENT_DID_AS_THE_SPYMASTER_WRITES_IT: Readonly<Record<AnActOfEspionageTheSpymastersLedgerNotes, string>> =
+  {
+    'read-a-hero': 'read one of your heroes',
+    'spied-out-the-province': 'spied out the province',
+    'robbed-the-garrisons-paymaster': 'robbed the garrison paymaster',
+    'picked-a-heros-purse': 'picked a hero\u2019s purse',
+    'lifted-a-heros-magic-item': 'lifted a magic item from a hero',
+    'worked-sabotage': 'worked sabotage',
+    'cracked-the-vaults': 'cracked the vaults',
+    'put-a-blade-in-a-hero': 'put a blade in one of your heroes',
+  };
 
 /** A realm's name, else "Player N" by its seat. */
 function theRealmsName(realm: ARealmATitlesLineNames): string {
@@ -133,7 +147,7 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
       return `[The Deathpriest] Grave-sight finds no crack or elite dead lying unclaimed this turn.`;
     case "the Spymaster's holder learns of an act of espionage against his lands": {
       const agent = `${fact.agentIsKing ? '♛ ' : ''}${fact.agentName ?? 'an unknown agent'}${fact.agentsRealm ? ` of ${theRealmsNameIfMet(fact.agentsRealm)}` : ', unsworn to any crown'}`;
-      return `[The Spymaster] ${agent} ${fact.whatTheAgentDid} in ${theProvincesName(fact.provinceName)}.`;
+      return `[The Spymaster] ${agent} ${WHAT_AN_AGENT_DID_AS_THE_SPYMASTER_WRITES_IT[fact.whatTheAgentDid]} in ${theProvincesName(fact.provinceName)}.`;
     }
     case "the Spymaster's holder learns who intruded into his lands this turn": {
       const roll = fact.heroes.map(

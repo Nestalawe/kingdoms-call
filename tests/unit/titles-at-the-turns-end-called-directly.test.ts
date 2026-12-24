@@ -613,22 +613,22 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     const s0 = seatOf(b, 0).id;
     const elsewhere = seatOf(b, 1).id;
     G(b)['_espionageLedger'] = [
-      { byPi: 1, charId: 1, charName: 'Ash', isKing: false, provId: s0, kind: 'spied out the province' },
+      { byPi: 1, charId: 1, charName: 'Ash', isKing: false, provId: s0, kind: 'spied-out-the-province' },
       null,
-      { byPi: 2, charId: 2, charName: 'Birch', isKing: true, provId: s0, kind: 'sabotaged the works' },
-      { byPi: 1, charId: 1, charName: 'Ash', isKing: false, provId: s0, kind: 'stole from the treasury' },
-      { byPi: null, charId: 3, isKing: false, provId: s0, kind: 'pried' },
-      { byPi: 1, charId: 4, charName: 'Cedar', isKing: false, provId: elsewhere, kind: 'spied out the province' },
-      { byPi: 0, charId: 5, charName: 'Own', isKing: false, provId: s0, kind: 'spied out the province' },
-      { byPi: 1, charId: 6, charName: 'Nowhere', isKing: false, provId: 9999, kind: 'spied out the province' },
+      { byPi: 2, charId: 2, charName: 'Birch', isKing: true, provId: s0, kind: 'worked-sabotage' },
+      { byPi: 1, charId: 1, charName: 'Ash', isKing: false, provId: s0, kind: 'cracked-the-vaults' },
+      { byPi: null, charId: 3, isKing: false, provId: s0, kind: 'read-a-hero' },
+      { byPi: 1, charId: 4, charName: 'Cedar', isKing: false, provId: elsewhere, kind: 'spied-out-the-province' },
+      { byPi: 0, charId: 5, charName: 'Own', isKing: false, provId: s0, kind: 'spied-out-the-province' },
+      { byPi: 1, charId: 6, charName: 'Nowhere', isKing: false, provId: 9999, kind: 'spied-out-the-province' },
     ];
     const s = seatOf(b, 0).name;
     const [n1, n2] = [nameOf(b, 1), nameOf(b, 2)];
     expect(intel(after(b), 'The Spymaster').map(([, x]) => x)).toEqual([
       `[The Spymaster] Ash of ${n1} spied out the province in ${s}.`,
-      `[The Spymaster] ♛ Birch of ${n2} sabotaged the works in ${s}.`,
-      `[The Spymaster] Ash of ${n1} stole from the treasury in ${s}.`,
-      `[The Spymaster] an unknown agent, unsworn to any crown pried in ${s}.`,
+      `[The Spymaster] ♛ Birch of ${n2} worked sabotage in ${s}.`,
+      `[The Spymaster] Ash of ${n1} cracked the vaults in ${s}.`,
+      `[The Spymaster] an unknown agent, unsworn to any crown read one of your heroes in ${s}.`,
       `[The Spymaster] 4 intrusions into your lands this turn by 3 heroes: Ash (${n1}) ×2, Birch (${n2}), ?.`,
     ]);
   });
@@ -639,7 +639,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     allMet(b); // the realms named are met (R-046: an unmet one is "an unknown realm")
     deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
     G(b)['_espionageLedger'] = [
-      { byPi: 1, charId: 1, charName: 'Ash', isKing: false, provId: seatOf(b, 0).id, kind: 'pried' },
+      { byPi: 1, charId: 1, charName: 'Ash', isKing: false, provId: seatOf(b, 0).id, kind: 'read-a-hero' },
     ];
     expect(intel(after(b), 'The Spymaster').at(-1)?.[1]).toBe(
       `[The Spymaster] 1 intrusion into your lands this turn by 1 hero: Ash (${nameOf(b, 1)}).`,
@@ -652,7 +652,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     allMet(b); // the realms named are met (R-046: an unmet one is "an unknown realm")
     deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
     G(b)['_espionageLedger'] = [
-      { byPi: 1, charId: 1, charName: '', isKing: false, provId: seatOf(b, 0).id, kind: 'pried' },
+      { byPi: 1, charId: 1, charName: '', isKing: false, provId: seatOf(b, 0).id, kind: 'read-a-hero' },
     ];
     after(b);
     const facts = factsOf(b).filter((f) => String(f['kind']).startsWith('the Spymaster'));
@@ -662,7 +662,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
         agentIsKing: false,
         agentName: null,
         agentsRealm: { realmName: nameOf(b, 1), seat: 1 },
-        whatTheAgentDid: 'pried',
+        whatTheAgentDid: 'read-a-hero',
         provinceName: seatOf(b, 0).name,
       },
       {
@@ -683,13 +683,13 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
     const s0 = seatOf(b, 0).id;
     G(b)['_espionageLedger'] = [
-      { byPi: 1, charId: 1, charName: 'Kell', isKing: false, provId: s0, kind: 'spied out the province' },
-      { byPi: 2, charId: 2, charName: 'Birch', isKing: false, provId: s0, kind: 'pried' },
+      { byPi: 1, charId: 1, charName: 'Kell', isKing: false, provId: s0, kind: 'spied-out-the-province' },
+      { byPi: 2, charId: 2, charName: 'Birch', isKing: false, provId: s0, kind: 'read-a-hero' },
     ];
     const s = seatOf(b, 0).name;
     expect(intel(after(b), 'The Spymaster').map(([, x]) => x)).toEqual([
       `[The Spymaster] Kell of an unknown realm spied out the province in ${s}.`,
-      `[The Spymaster] Birch of ${nameOf(b, 2)} pried in ${s}.`,
+      `[The Spymaster] Birch of ${nameOf(b, 2)} read one of your heroes in ${s}.`,
       `[The Spymaster] 2 intrusions into your lands this turn by 2 heroes: Kell (an unknown realm), Birch (${nameOf(b, 2)}).`,
     ]);
   });
@@ -767,7 +767,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
       charName,
       isKing: false,
       provId: s0,
-      kind: 'pried',
+      kind: 'read-a-hero',
     });
     G(b)['_espionageLedger'] = [act(2, 'Birch', 2), act(1, 'Ash', 1), act(7, 'Ash', 1), act(1, 'Ash', 1)];
     const [n1, n2] = [nameOf(b, 1), nameOf(b, 2)];
@@ -934,7 +934,14 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     home.name = '';
     home['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Elite', race: 'Human', unitName: 'G' }];
     G(b)['_espionageLedger'] = [
-      { byPi: 1, charId: theirs.id, charName: theirs.name, isKing: false, provId: home.id, kind: 'spied' },
+      {
+        byPi: 1,
+        charId: theirs.id,
+        charName: theirs.name,
+        isKing: false,
+        provId: home.id,
+        kind: 'spied-out-the-province',
+      },
     ];
     const o = withStandings(b, Object.fromEntries(MAJOR_KEYS.map((k) => [k, 1])));
     const shown = (t: string) =>
@@ -967,7 +974,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
       '[The Archmage] White: THEIRS (Level #) of SEAT TWO in unknown.',
       '[The Hierophant] The dead speak: FELL of SEAT TWO lying in THEIR SEAT — no skills the grave remembers.',
       '[The Deathpriest] Grave-sight: unknown holds # crack/elite dead. (Filed under Graveyards Known.)',
-      '[The Spymaster] THEIRS of SEAT TWO spied in unknown.',
+      '[The Spymaster] THEIRS of SEAT TWO spied out the province in unknown.',
       '[The Spymaster] # intrusion into your lands this turn by # hero: THEIRS (SEAT TWO).',
       '[The Cartographer] SEAT TWO: # province fully charted, #% of the world mapped.',
       '[The Cartographer] SEAT THREE: # province fully charted, #% of the world mapped.',

@@ -24,6 +24,7 @@ import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
 import type { Character, Item, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** A hero as realCharOf finds his live self: a battle's copy, or the real record (his id guarded as if missing). */
 interface AHeroAsHisLiveSelfIsFound {
@@ -185,6 +186,7 @@ export function syncLeaderCopy(
       const hisItems: readonly (Item | null | undefined)[] = Array.isArray(real.items) ? real.items : [];
       const _loot = hisItems.filter((it): it is Item => Boolean(it && _KC_LOOT_GAINED.has(it) && !_cp.includes(it)));
       real.items = _loot.length ? _cp.concat(_loot) : _cp;
+      normaliseEquipment(real); // his items changed: put in order
       return;
     }
     const theCopysValue: unknown = Reflect.get(copy, k);

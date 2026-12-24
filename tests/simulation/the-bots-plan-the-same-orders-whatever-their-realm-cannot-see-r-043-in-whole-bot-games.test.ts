@@ -35,12 +35,12 @@ import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realm
 import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
-// Two games, the first with normal diplomacy, the second hostile (and more sea): each of the 21 variations is tried at
+// Two games, the first with normal diplomacy, the second hostile (and more sea): each of the 22 variations is tried at
 // least 12 times in them (a hero killed out of sight, the rarest, 12 times), and a planted read of the whole world's
 // dead heroes in the plan is found. A third game (normal again) took the test from about 44 s to about 67 s alone for
 // at least 15 tries each (measured 9 December 2026); fewer turns would leave the late game's variations
-// 5 tries or fewer. The pinned games hold no war in their twelve turns, so B-17h (1) and (3), which need one, stage it
-// on both copies with a realm the bot has met (aWarStagedIfNone).
+// 5 tries or fewer. The pinned games hold no war in their twelve turns, so B-17h (1) and (3) and B-17i (3), which need one,
+// stage it on both copies with a realm the bot has met (aWarStagedIfNone).
 const GAMES = 2;
 const TURNS = 12;
 const FIRST_TURN = 3;
@@ -105,8 +105,9 @@ interface WhatTheRealmSees {
   unseenNow: ReadonlySet<number>;
   /** Whether its report may show other realms' treasuries (the titles' standings, once public). */
   mayReadTreasuries: boolean;
-  /** The Titles card's race as its view of a world shows it (each title's holder's merit as a share), as text. */
-  theTitlesRaceItSeesIn: (G: State) => string;
+  /** The Titles card as its view of a world shows it, as text: the race (each title's holder's merit as a share) and
+   *  the holder of each minor title (his id and his realm), which the card names to every realm. */
+  theTitlesCardItSeesIn: (G: State) => string;
   /** The heroes whose skills it learnt by spying (its memory). */
   heroesItSpiedOn: ReadonlySet<number>;
   /** The heroes it sees now (on its map, beside its own, by Clairvoyance). */
@@ -246,11 +247,14 @@ const VARIATIONS: readonly AVariation[] = [
   {
     name: 'an army of another realm out of sight, its companies doubled',
     at: ['diplomacy', 'plan'],
+    // a realm-turn whose Titles card the doubling moves is skipped (a host's size wins a minor title, and the card
+    // names every minor title's holder to every realm)
     apply: ({ G }, s) => {
+      const theCardBefore = s.theTitlesCardItSeesIn(G);
       const c = aHeroOutOfSight(G, s, true);
       if (!c?.armies) return false;
       c.armies = [...c.armies, ...c.armies.map((a, i) => ({ ...a, id: `${String(a['id'])}-${String(i)}` }))];
-      return true;
+      return s.theTitlesCardItSeesIn(G) === theCardBefore;
     },
   },
   {
@@ -436,16 +440,64 @@ const VARIATIONS: readonly AVariation[] = [
     row: 'B-17i',
     at: ['plan'],
     // every skill of a rival hero not spied on raised but his Spy, which the sight rule reads (as the view does); a
-    // realm-turn whose Titles card's race the change moves is skipped (the race shows a holder's merit as a share)
+    // realm-turn whose Titles card the change moves is skipped (the race shows a holder's merit as a share, and the
+    // card names each minor title's holder)
     apply: ({ G }, s) => {
-      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
+      const theRaceBefore = s.theTitlesCardItSeesIn(G);
       let any = false;
       for (const c of G.characters)
         if (c.alive && c.player != null && c.player !== s.realm && c.skills && !s.heroesItSpiedOn.has(c.id)) {
           c.skills = Object.fromEntries(Object.entries(c.skills).map(([k, v]) => [k, k === 'spy' ? v : v + 4]));
           any = true;
         }
-      return any && s.theTitlesRaceItSeesIn(G) === theRaceBefore;
+      return any && s.theTitlesCardItSeesIn(G) === theRaceBefore;
+    },
+  },
+  {
+    name: 'B-17i (3)',
+    row: 'B-17i',
+    at: ['plan'],
+    // a realm at peace sizes up no rival hero, and the pinned games hold no war: a war is staged on both copies
+    stage: (tc, s) => aWarStagedIfNone(tc, s.realm),
+    // B-17i (2) on every turn: from turn 5 each raise moves the Titles card's race, so (2) is tried on turns 3
+    // and 4 alone. Here the rival heroes not spied on, in the order of their ids, swap in pairs (the first with the
+    // second, the third with the fourth, ...) all they hold out of sight: every skill but Spy, which the sight rule reads
+    // (the Druid among them), their hit points and their temper. A swap that moves the Titles card is undone. Each hero is in
+    // one pair, so a realm-turn looks at the race once a pair, and the test stays within its time.
+    apply: ({ G }, s) => {
+      const theRaceBefore = s.theTitlesCardItSeesIn(G);
+      const outOfSight = G.characters
+        .filter((c) => c.alive && c.player != null && c.player !== s.realm && c.skills && !s.heroesItSpiedOn.has(c.id))
+        .sort((a, b) => a.id - b.id);
+      /** What a hero holds out of sight: his skills but Spy, his hit points and his temper. */
+      const theUnseenOf = (h: Hero) => ({
+        skills: Object.fromEntries(Object.entries(h.skills ?? {}).filter(([k]) => k !== 'spy')),
+        hp: h.hp,
+        maxHp: h['maxHp'],
+        temper: h['temper'],
+      });
+      /** Hand a hero what another held out of sight; his own Spy stays. */
+      const give = (h: Hero, unseen: ReturnType<typeof theUnseenOf>) => {
+        const spy = h.skills?.['spy'];
+        h.skills = spy === undefined ? { ...unseen.skills } : { ...unseen.skills, spy };
+        Object.assign(h, { hp: unseen.hp, maxHp: unseen.maxHp, temper: unseen.temper });
+      };
+      let any = false;
+      for (let i = 0; i + 1 < outOfSight.length; i += 2) {
+        const [a, b] = [outOfSight[i], outOfSight[i + 1]];
+        if (!a || !b) continue;
+        const [ua, ub] = [theUnseenOf(a), theUnseenOf(b)];
+        if (JSON.stringify(ua) === JSON.stringify(ub)) continue;
+        give(a, ub);
+        give(b, ua);
+        if (s.theTitlesCardItSeesIn(G) === theRaceBefore) any = true;
+        else {
+          // the race moved: each as he was
+          give(a, ua);
+          give(b, ub);
+        }
+      }
+      return any;
     },
   },
   {
@@ -466,7 +518,10 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17j (2)',
     row: 'B-17j',
     at: ['plan'],
+    // a realm-turn whose Titles card the new owners move is skipped (the land a realm holds wins minor titles, and
+    // the card names every minor title's holder to every realm)
     apply: ({ G }, s) => {
+      const theCardBefore = s.theTitlesCardItSeesIn(G);
       const j = aRealmAtWarWith(G, s.realm);
       let any = false;
       for (const p of G.world.provinces)
@@ -474,7 +529,7 @@ const VARIATIONS: readonly AVariation[] = [
           p.owner = j < 0 ? null : j;
           any = true;
         }
-      return any;
+      return any && s.theTitlesCardItSeesIn(G) === theCardBefore;
     },
   },
   {
@@ -510,14 +565,15 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17k (4)',
     row: 'B-17k',
     at: ['plan'],
-    // a hero it remembers, killed out of its sight; a realm-turn whose Titles card's race the death moves is skipped
-    // (the race shows every realm a holder's merit as a share, so the death is not hidden from it there)
+    // a hero it remembers, killed out of its sight; a realm-turn whose Titles card the death moves is skipped
+    // (the race shows every realm a holder's merit as a share, and the card names each minor title's holder, so the
+    // death is not hidden from it there)
     apply: ({ G }, s) => {
-      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
+      const theRaceBefore = s.theTitlesCardItSeesIn(G);
       const c = aHeroItRemembers(G, s);
       if (!c) return false;
       c.alive = false;
-      return s.theTitlesRaceItSeesIn(G) === theRaceBefore;
+      return s.theTitlesCardItSeesIn(G) === theRaceBefore;
     },
   },
 ];
@@ -628,6 +684,8 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
       const theKeptWorld =
         await import('../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts');
+      const { theKeyOfTheGameTheBotsKeepTheirMemoryBy } =
+        await import('../../src/engine/bots/the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
       const { theBotsKeepTheRelationsAsTheTurnBegan } = theKeptWorld;
       theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
@@ -649,6 +707,18 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const run = (pass: Pass, tc: Context, r: number, ...changes: ((copy: Context) => boolean)[]): string | null => {
         const copy = structuredClone(tc);
         copy._botPlayerIdx = new Set([r]);
+        // the copy keeps the relations as the turn began, those the real turn kept in its bots' diplomacy, before a war
+        // without warning acted: a computer realm's plan reads its pairs from them, as in a real turn (the plan's copy
+        // is made after the turn's start, so the relations it holds are those as they stand now)
+        const theTurnsKeep = theKeptWorld.theRelationsKeptAsTheTurnBegan(theKeyOfTheGameTheBotsKeepTheirMemoryBy(tc.G));
+        if (theTurnsKeep?.turn === tc.G.turn) {
+          const now = copy.G.relations;
+          copy.G.relations = Object.fromEntries(
+            Object.entries(theTurnsKeep.relations).flatMap(([k, v]) => (v == null ? [] : [[k, v]])),
+          );
+          theEngines.keepTheRelationsAsTheTurnBegan?.(copy);
+          copy.G.relations = now;
+        }
         // the copy plans from a kept world of its own, as a real turn keeps it: the world as the last turn
         // ended, before this turn's start acted, with the same changes made to it, so a change reaches the view its bots
         // read; a change of the turn's start comes after, on the copy alone, as in a real turn
@@ -718,7 +788,13 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           dark,
           unseenNow,
           mayReadTreasuries: v.titles.public,
-          theTitlesRaceItSeesIn: (state) => JSON.stringify(theView(state).titles.race),
+          theTitlesCardItSeesIn: (state) => {
+            const t = theView(state).titles;
+            return JSON.stringify({
+              race: t.race,
+              minor: Object.entries(t.minor ?? {}).map(([k, h]) => [k, h?.charId, h?.playerIndex]),
+            });
+          },
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,

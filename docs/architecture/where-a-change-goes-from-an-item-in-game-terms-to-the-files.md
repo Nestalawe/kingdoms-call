@@ -9,7 +9,7 @@ that pin it. It names places and links to the rules; it restates none of them. R
 An item's rule is often written in more than one place ([traps.md](../traps.md#a-rule-written-twice-must-change-twice)),
 so find them all before you plan the change. Search; don't read the long files whole.
 
-1. **The rulings.** Search the index for the item's nouns, `grep -i '<noun>' docs/rulings/README.md` (it is about 90 KB).
+1. **The rulings.** Search the index for the item's nouns, `grep -i '<noun>' docs/rulings/the-index-*.md` (one file a topic, about 90 KB together).
    A ruling's own file names the tests that hold it, under "Enforced by". Read the ruling's own file before you change its rule.
 2. **The tests.** Search the list, `grep -i '<noun>' tests/every-test-its-level-and-what-it-checks.md` (about 228 KB).
    A test's header says which code it reaches; that is often the quickest way into `src/`.
@@ -117,9 +117,9 @@ How a turn runs, and what `resolveTurn` calls in order: [the turn engine](the-tu
   `BOT_DEF_BONUS`, `botDruidShortfall`) reads the shared rows where its figure is the battle's (Tactical's and Naval's
   rise, Tactical's most, the defender's edge, a Druid shortfall's step: `KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT`,
   which `strengthLeftByADruidShortfall` reads too). The rest is the bots' own: the `battleStrength` kind of
-  the bots' weights, a point of a host's strength, holds the levels of Tactical and Naval they weigh (each to 5, where
-  the battle differs: KD-477), their guess at a defence they can't see (a unit's strength, a rival's
-  factor) and their attack margin's floors, ease and stake. For example, a bot weighs a Naval 7 admiral's fleet at ×2.0.
+  the bots' weights, a point of a host's strength, holds their guess at a defence they can't see (a unit's strength, a
+  rival's factor) and their attack margin's floors, ease and stake. A commander's Tactical and Naval are the battle's
+  (`effSkillOf` and the minor titles, to level 5). For example, a bot weighs a Naval 5 admiral's fleet at ×2.0.
 - **The tests:** a battle or a fight called on its own (`tests/lib/a-battle-called-directly.ts`,
   `tests/lib/personal-combat.ts`), or a staged turn. Fix the dice so the outcome is certain
   ([Dice come from `kcRng()`](../traps.md#dice-come-from-kcrng); [tests/README.md](../../tests/README.md#the-same-answer-every-time)).

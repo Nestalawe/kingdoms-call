@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 /** A gold: what the realm's ledger keeps in its chest, lets its wages take and holds back for its posts and its
  *  fleets each turn (botLedger and the fleets' caps, BOT_NAV_CAP_* and BOT_AIR_CAP_*, bots/strategy.ts). The wages
- *  and the tax it weighs are the rules' (botUpkeep, botTaxIncome). */
+ *  and the income it weighs are the rules' (botUpkeep, and the gold its report forecasts for Early Winter). */
 const TheWeightsOfAGoldSchema = z.object({
   /** An enemy host of more units than this puts the realm on a war footing, as a war does. */
   theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace: z.number(),
@@ -128,11 +128,6 @@ const TheWeightsOfATemperSchema = z.object({
  *  is its rows', which the bots read; these are the bots' own reading beside them, where it differs from the
  *  battle's or the battle has no rule. */
 const TheWeightsOfAPointOfAHostsStrengthSchema = z.object({
-  /** The highest level of a commander's Tactical the bots weigh: his skills alone, no title's level (the battle
-   *  counts every level, to its most). */
-  theHighestLevelOfTacticalTheBotsWeigh: z.number(),
-  /** The highest level of a commander's Naval the bots weigh (the battle's Naval has no cap). */
-  theHighestLevelOfNavalTheBotsWeigh: z.number(),
   /** The strength the bots give a defending unit they can't see: about an average line unit's base strength. */
   theStrengthOfAUnitTheBotsCantSee: z.number(),
   /** A rival's province is guessed this many times more heavily held than neutral ground of the same tax. */

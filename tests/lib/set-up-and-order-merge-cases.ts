@@ -471,13 +471,13 @@ export const REPAIR_CASES: SetUpCase[] = [
     }),
   },
   {
-    name: 'with no hero to mend, no line is told and the save keeps a count of none',
+    name: 'with no hero to mend, no line is told and the save keeps no count',
     stage: nothing,
     check: (o) => ({
       got: { told: starting(o, '[Integrity] ').filter((t) => t.includes('(wandering)')) },
       want: { told: [] },
     }),
-    merged: (m) => ({ got: { repairs: m.G['_nameRepairs'] }, want: { repairs: 0 } }),
+    merged: (m) => ({ got: { repairs: '_nameRepairs' in m.G }, want: { repairs: false } }),
   },
   {
     name: 'last turn’s orders left in the save don’t carry over: a realm that sends none has its hero Defend where he stands',

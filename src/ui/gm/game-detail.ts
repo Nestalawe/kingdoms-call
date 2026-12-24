@@ -47,6 +47,8 @@ function theStateToWriteOn(gs: unknown, field: string): object {
 }
 
 // ── GAME DETAIL ────
+/** What the GM reads in place of the game screen when the game's saved world can't be read (R-509). */
+const THIS_GAMES_SAVED_WORLD_COULD_NOT_BE_READ = "This game's saved world couldn't be read: tell a maintainer.";
 export async function openGame(gameId: string) {
   show('sec-game-detail');
   theElementWithTheId('detail-game-name', HTMLElement).textContent = 'Loading…';
@@ -64,6 +66,15 @@ export async function openGame(gameId: string) {
   }
   currentGame = game;
   if (game === null) throw new TypeError("Cannot read properties of null (reading 'game_players')");
+  // a damaged row's empty saved world (or a number, or a flag): the plain error in the screen's place (R-509)
+  const theWorld = parseGameState(game);
+  if (typeof theWorld !== 'object' || theWorld === null) {
+    theElementWithTheId('detail-game-name', HTMLElement).textContent = game.name;
+    theElementWithTheId('detail-msg', HTMLElement).innerHTML = String(
+      kcHtml`<div class="msg-error">${THIS_GAMES_SAVED_WORLD_COULD_NOT_BE_READ}</div>`,
+    );
+    return;
+  }
   // The legacy unit-name rewrite (migrateLegacyUnitNames) runs with the save's upgrade inside runTurn, on the parsed
   // state where the rewritten names are used and saved; here game_state is still a JSON string.
   currentGamePlayers = asItsGuardReadsIt(game.game_players) ?? [];

@@ -1,8 +1,9 @@
 // The bots' tempers weigh a hero's duel worth and the war bar as weights of kind temper (T7, the rules pulled
 // out: the tempers' family), each with the bot's own figures: botDuelRating adds Berserk 6, Brave 4,
 // Cautious 5 and any other temper (Cowardly, none, the guardians' None, a name no row has) 0, from the first version's
-// `temper` weights, against the chain it wrote inline; it reads the hero's own temper, not the one his items give him
-// (KD-467: a Cowardly hero in a Berserk war-mask rates as Cowardly). The war bar's table (BOT_WAR.temper, read by the
+// `temper` weights, against the chain it wrote inline; it reads the temper his items give him where they give one, as
+// personal combat does (effTemper), else his own (a Cowardly hero in a Berserk war-mask rates as Berserk; a
+// rival of a temper the realm doesn't know, and no such thing, adds nothing). The war bar's table (BOT_WAR.temper, read by the
 // king's temper in botWarAssess) is Berserk −0.25, Brave −0.1, Cautious +0.15 and Cowardly +0.3, from the same weights.
 // No matrix game shows which temper reads which: the balance games hold the bots' plans only as a whole, and the bar
 // is clamped at its floor for a Berserk king of a realm still expanding.
@@ -50,10 +51,17 @@ describe("botDuelRating: a hero's temper, by the temper weights", () => {
     );
   });
 
-  test("a Cowardly hero in a Berserk war-mask rates by his own temper, not the mask's (the bot's figure, KD-467)", () => {
-    const theWarmask = { name: 'Warmask of the Red Rage', effect: { stat: 'temper', temper: 'Berserk', bonus: 0 } };
-    // 20 hit points, Melee 1 (6), one item (3), Cowardly (0): the mask's Berserk would add 6 more
-    expect(botDuelRating(aHeroOfTheTemper('Cowardly', [theWarmask])), 'a Cowardly hero in the mask').toBe(29);
+  test("a Cowardly hero in a Berserk war-mask rates by the mask's temper, as he fights", () => {
+    const theWarmask = {
+      name: 'Warmask of the Red Rage',
+      effect: { stat: 'temper', temper: 'Berserk', bonus: 0 },
+      slot: 'helm',
+      equipped: true,
+    };
+    // 20 hit points, Melee 1 (6), one item (3), the mask's Berserk (6), not his own Cowardly (0)
+    expect(botDuelRating(aHeroOfTheTemper('Cowardly', [theWarmask])), 'a Cowardly hero in the mask').toBe(35);
+    // a rival whose temper the realm doesn't know (none), in the mask: Berserk too
+    expect(botDuelRating(aHeroOfTheTemper('', [theWarmask])), 'a hero of no known temper in the mask').toBe(35);
   });
 });
 
