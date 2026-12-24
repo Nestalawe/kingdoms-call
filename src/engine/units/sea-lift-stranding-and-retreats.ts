@@ -187,7 +187,7 @@ export function pickStrandedUnits(
   return out;
 }
 // Called after every order, at the top and end of every phase, and after wages (see the phase loop).
-export function settleStrandedAtSea(turnContext: TurnContext, ph: number, cause?: string): void {
+export function settleStrandedAtSea(turnContext: TurnContext, ph: number, afterTheWages = false): void {
   const { G } = turnContext;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
     if (!c || asItsGuardReadsIt(c.alive) === false || c.player == null || !(asItsGuardReadsIt(c.armies) ?? []).length)
@@ -199,7 +199,6 @@ export function settleStrandedAtSea(turnContext: TurnContext, ph: number, cause?
     if (!out.length) return;
     c.armies = (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !out.includes(a));
     const owner = c._charmTempControl && c._charmOriginalPlayer != null ? c._charmOriginalPlayer : c.player; // a seized hero's troops stay his own lord's
-    const why = (cause ?? '') || null; // the words a caller hands in (the safety net after the wages), else the prose's
     const place = {
       audience: { actor: owner, realms: [owner] },
       hero: c.id,
@@ -242,7 +241,7 @@ export function settleStrandedAtSea(turnContext: TurnContext, ph: number, cause?
           fact: {
             kind: 'units a column cannot carry are put ashore and join a garrison',
             heroName: c.name,
-            why,
+            afterTheWages,
             units: theUnitsAsTheLineNamesThem(units),
             shoreName: dest.name,
           },
@@ -255,7 +254,7 @@ export function settleStrandedAtSea(turnContext: TurnContext, ph: number, cause?
           fact: {
             kind: "units a column cannot carry hold the realm's sea province",
             heroName: c.name,
-            why,
+            afterTheWages,
             units: theUnitsAsTheLineNamesThem(units),
             provinceName: prov.name,
           },
@@ -274,7 +273,7 @@ export function settleStrandedAtSea(turnContext: TurnContext, ph: number, cause?
           fact: {
             kind: 'units a column cannot carry hold and claim an unowned sea province',
             heroName: c.name,
-            why,
+            afterTheWages,
             units: theUnitsAsTheLineNamesThem(units),
             provinceName: prov.name,
             realmName: _pl ? _pl.name : null,
@@ -287,7 +286,7 @@ export function settleStrandedAtSea(turnContext: TurnContext, ph: number, cause?
           fact: {
             kind: 'units a column cannot carry are lost at sea',
             heroName: c.name,
-            why,
+            afterTheWages,
             units: theUnitsAsTheLineNamesThem(units),
             provinceName: prov.name,
             waters: prov.owner != null ? { realmName: (G.players[prov.owner]?.name ?? '') || null } : null,

@@ -978,5 +978,5 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         province: pv.id,
       });
   });
-  settleStrandedAtSea(turnContext, 4, 'too few hulls left to carry the whole column'); // safety net after wages
+  settleStrandedAtSea(turnContext, 4, true); // safety net after wages
 }

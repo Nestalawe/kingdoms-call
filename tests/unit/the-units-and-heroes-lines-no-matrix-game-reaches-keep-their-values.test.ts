@@ -18,8 +18,9 @@
 // heroes/hero-death-and-leaderless-hosts.ts) that no game reaches:
 // - a column stranded at sea with no shore of its realm beside it (settleStrandedAtSea): on unowned, undefended water
 //   the units put ashore hold and claim it, the realm keeping its provinces; in another realm's waters they are lost,
-//   the line naming whose; a fallen commander's host on such water does the same (disperseDeadCharArmies); a fallen
-//   hero or a spared coward with no list of units leaves none;
+//   the line naming whose, and saying too few hulls are left to carry it when the safety net after the wages settles it
+//   (else left afloat: B-33, KD-258); a fallen commander's host on such water does the same (disperseDeadCharArmies);
+//   a fallen hero or a spared coward with no list of units leaves none;
 // - a hero's death (handleHeroDeath): a battle's copy handed in (the real hero dies, with the copy's hit points); a
 //   stand-in with no id; a vanished hero and the wanderer, who live at half their most hit points, the line their
 //   slayer's realm's and seen in the battle; no options; Battlefield Surgery's lines of the phase resolving; slain by
@@ -68,6 +69,8 @@ import {
   settleStrandedAtSea,
 } from '../../src/engine/units/sea-lift-stranding-and-retreats.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
+import { theWordsOfAStrandingAtSeasLine } from '../../src/views/prose/the-words-of-a-stranding-at-seas-lines.ts';
+import type { TheFactOfAStrandingAtSeasLine } from '../../src/engine/units/the-facts-a-stranding-at-seas-lines-record.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 /** `f` with the dice fed 0 (every draw the first of its list, every band's low end). */
@@ -463,6 +466,36 @@ describe('a column stranded at sea with no shore of its realm beside it', () => 
       'units a column cannot carry are lost at sea',
       { realmName: S.G.players[1]?.name },
       [],
+    ]);
+  });
+
+  test('settled by the safety net after the wages, the line says too few hulls are left to carry the column; else, left afloat', () => {
+    // in another realm's waters (lost at sea), or beside a shore of the realm's own (put ashore there)
+    const whyIn = (afterTheWages: boolean, aShoreOfItsOwn = false) => {
+      const S = aStagedWorld();
+      const { sea } = aSeaWithNoShoreOfTheRealms(S, [aUnit('Free Lances', 'the Red Lances')]);
+      sea.owner = 1;
+      const shore = S.neighbours(sea)[0];
+      if (aShoreOfItsOwn && shore) shore.owner = 0;
+      settleStrandedAtSea(S.tc as never, 2, afterTheWages);
+      const [line] = S.told();
+      return [
+        line?.['afterTheWages'],
+        theWordsOfAStrandingAtSeasLine(line as unknown as TheFactOfAStrandingAtSeasLine),
+      ];
+    };
+    expect(whyIn(true)).toEqual([true, expect.stringContaining(' has too few hulls left to carry the whole column, ')]);
+    expect(whyIn(false)).toEqual([
+      false,
+      expect.stringContaining(' has too few hulls left afloat to carry the whole column, '),
+    ]);
+    expect(whyIn(true, true)).toEqual([
+      true,
+      expect.stringContaining(' has too few hulls left to carry the whole column: '),
+    ]);
+    expect(whyIn(false, true)).toEqual([
+      false,
+      expect.stringContaining(' has too few hulls left afloat to carry the whole column: '),
     ]);
   });
 });
