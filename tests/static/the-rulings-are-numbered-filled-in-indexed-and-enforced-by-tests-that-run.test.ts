@@ -9,8 +9,9 @@
 // - Enforced by is "no test yet" or links, and every linked test exists and runs in npm test: a Vitest test in
 //   tests/<level>/ (vitest.config.mts runs each level's; the levels are tests/setup/the-test-levels.mts's), or an
 //   access-rule test file in supabase/tests/database/.
-// - The index in docs/rulings/README.md lists every ruling once, with the file's status, flagged "(open question)"
-//   exactly when the file has an Open point. CLAUDE.md points at docs/rulings/.
+// - The index lists every ruling once, with the file's status, flagged "(open question)" exactly when the file has an
+//   Open point. The index is one file a topic, docs/rulings/the-index-<topic>.md: docs/rulings/README.md's "## Index"
+//   links each once, and holds no ruling's row itself. CLAUDE.md points at docs/rulings/.
 // - No public file (CLAUDE.md, docs/, src/, tests/ but this one) points at the private plan's questions or decisions
 //   in so many words: a reader of the public repository can't open the plan, so a ruling's source states the question
 //   in one line, then the answer.
@@ -19,8 +20,8 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // `docs/rulings/` stays in step: files R-001… with no gaps, each with its four fields; "Decided, not built" exactly
 // when the Note says not yet built; a Superseded ruling names its successor; each test named exists and runs; the index
-// lists each ruling once with its status and open flag; CLAUDE.md points at it; no public file points at the plan's
-// questions or decisions
+// (one file a topic, each linked once from the README) lists each ruling once with its status and open flag; CLAUDE.md
+// points at it; no public file points at the plan's questions or decisions
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -29,7 +30,16 @@ import { LEVELS } from '../setup/the-test-levels.mts';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = path.join(ROOT, 'docs', 'rulings');
 const README = path.join(DIR, 'README.md');
-const INDEX = fs.existsSync(README) ? fs.readFileSync(README, 'utf8') : '';
+const THE_README = fs.existsSync(README) ? fs.readFileSync(README, 'utf8') : '';
+/** A topic's file of the index: the-index-<topic>.md. */
+const isATopicsFile = (f: string): boolean => /^the-index-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(f);
+const THE_TOPICS_FILES = fs.readdirSync(DIR).filter(isATopicsFile).sort();
+/** The files the README's "## Index" links, in its order. */
+const THE_TOPICS_LINKED = [...(THE_README.split(/^## Index$/m)[1] ?? '').matchAll(/\]\((the-index-[^)#]+\.md)\)/g)].map(
+  (m) => m[1] ?? '',
+);
+/** The index: every topic's file, one after the other. */
+const INDEX = THE_TOPICS_FILES.map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');
 const STATUSES = ['Confirmed', 'Decided, not built', 'To confirm', 'Superseded'];
 
 /** A Vitest test is tests/<level>/<name>.test.ts. */
@@ -38,7 +48,7 @@ const aVitestFile = (name: string): string | undefined =>
 
 const THE_RULINGS = fs
   .readdirSync(DIR)
-  .filter((f) => f !== 'README.md' && f.endsWith('.md'))
+  .filter((f) => f !== 'README.md' && !isATopicsFile(f) && f.endsWith('.md'))
   .sort();
 
 /** What is wrong with one ruling's file (its name, fields, tests and index row), and its number when it has one. */
@@ -89,7 +99,7 @@ function whatIsWrongWithARuling(f: string): { number: number | null; problems: s
   if (rows.length !== 1)
     return {
       number: Number(digits),
-      problems: [...problems, `${f}: listed ${String(rows.length)} times in the README index (should be once)`],
+      problems: [...problems, `${f}: listed ${String(rows.length)} times in the index's topic files (should be once)`],
     };
   const cells = (rows[0] ?? '').split('|').map((c) => c.trim());
   const open = /^\*\*Open:\*\*/m.test(text);
@@ -129,10 +139,27 @@ describe('the rulings are numbered, filled in, indexed and enforced by tests tha
     const theCount =
       listed === THE_RULINGS.length
         ? []
-        : [`the README index lists ${String(listed)} rulings; there are ${String(THE_RULINGS.length)} files`];
+        : [`the index lists ${String(listed)} rulings; there are ${String(THE_RULINGS.length)} files`];
     expect([...found.flatMap((r) => r.problems), ...numbering, ...theCount]).toEqual([]);
     // Today 184 rulings.
     expect(THE_RULINGS.length).toBeGreaterThan(150);
+  });
+
+  test("the README's index links each topic's file once, and holds no ruling's row itself", () => {
+    expect(THE_TOPICS_FILES.length, 'docs/rulings/: no the-index-<topic>.md file').toBeGreaterThan(0);
+    const linkedTwice = THE_TOPICS_LINKED.filter((f, i) => THE_TOPICS_LINKED.indexOf(f) !== i);
+    expect([
+      ...THE_TOPICS_FILES.filter((f) => !THE_TOPICS_LINKED.includes(f)).map(
+        (f) => `${f}: not linked from the README's index`,
+      ),
+      ...THE_TOPICS_LINKED.filter((f) => !THE_TOPICS_FILES.includes(f)).map(
+        (f) => `the README's index links ${f}, not a file`,
+      ),
+      ...linkedTwice.map((f) => `the README's index links ${f} twice`),
+      ...(THE_README.match(/^\| \[R-\d{3}\].*$/gm) ?? []).map(
+        (row) => `the README holds a ruling's row: ${row.slice(0, 40)}`,
+      ),
+    ]).toEqual([]);
   });
 
   test('CLAUDE.md points at docs/rulings/', () => {

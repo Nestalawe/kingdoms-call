@@ -9,7 +9,7 @@ that pin it. It names places and links to the rules; it restates none of them. R
 An item's rule is often written in more than one place ([traps.md](../traps.md#a-rule-written-twice-must-change-twice)),
 so find them all before you plan the change. Search; don't read the long files whole.
 
-1. **The rulings.** Search the index for the item's nouns, `grep -i '<noun>' docs/rulings/README.md` (it is about 90 KB).
+1. **The rulings.** Search the index for the item's nouns, `grep -i '<noun>' docs/rulings/the-index-*.md` (one file a topic, about 90 KB together).
    A ruling's own file names the tests that hold it, under "Enforced by". Read the ruling's own file before you change its rule.
 2. **The tests.** Search the list, `grep -i '<noun>' tests/every-test-its-level-and-what-it-checks.md` (about 228 KB).
    A test's header says which code it reaches; that is often the quickest way into `src/`.
