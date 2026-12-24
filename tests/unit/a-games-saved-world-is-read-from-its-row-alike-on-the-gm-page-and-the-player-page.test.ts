@@ -2,7 +2,7 @@
 // src/ui/shared/, parses the row's world for both, and tells whether the game is archived. A world that JSON holds as
 // an empty or falsy value (`null`, `0`, `false`: only a damaged row holds one) comes through as it is, so the screen
 // that reads it shows its plain error (R-295), never a blank world; a row with no world, or words that aren't JSON,
-// reads as `{}`. Before this reader, the GM page read an empty world as `{}` and the player page let it through (KD-892).
+// reads as `{}`.
 // Level 1 (unit): two plain functions of a row; a page test would boot a whole page to hand one row to them.
 import { describe, expect, test } from 'vitest';
 import {
