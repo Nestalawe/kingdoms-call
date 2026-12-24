@@ -1,4 +1,4 @@
-// The relations between two realms (B-06, T7, the rules pulled out: Run 3b's diplomacy): the three states a pair of
+// The relations between two realms: the three states a pair of
 // realms stands in, as a save's relations write them (keyed by the pair, the lower realm's index first), and the Treat
 // a realm declares to another to step their relation up. A pair with no entry, or a blank one, stands Neutral. The
 // engine reads how two realms stand through one reader (relKeyOf and theStateThePairsEntryHolds,

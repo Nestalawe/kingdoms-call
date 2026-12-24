@@ -1,11 +1,11 @@
-// The guardian perks the rule registry holds (plan P1-19's guardian perks, Decision 2): one row per kind of perk,
+// The guardian perks the rule registry holds: one row per kind of perk,
 // keyed by its slug, naming the kind as MONSTERS_P writes it (a perk's `fx`: its `ward`, or the one rider it carries),
 // with its value at each grade (the decided table, 2026-10-14, batch item 7), the form of its words and its row in the
 // rulebook's table "Guardian perks by grade". The guardian perks' registry (src/engine/rules/the-registry-of-guardian-
 // perks.ts) has one entry for each row and no other: a row with no entry, or an entry with no row, fails to compile.
 //
 // Fourteen kinds are the items' too: a guardian's perk of the same ward or rider reaches the items' effect (one applier,
-// pcApplyFx, and one effect), and its row names that effect (Choice 2). A held guardian carries its own copy of its
+// pcApplyFx, and one effect), and its row names that effect. A held guardian carries its own copy of its
 // perks (its `passives`), and the fight reads that copy's number, as a held item's: the values here are the table the
 // words and the rulebook state, which tests/unit/guardian-perks.test.ts reads every guardian's perks against, and
 // migrateLairGuardiansV2 re-reads a running game's guardians from MONSTERS_P when GUARDIAN_TABLE_VER rises. The words

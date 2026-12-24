@@ -1,8 +1,8 @@
-// The race gifts (B-06, T7, the rules pulled out: the races' family, from row B-06ae). A race's gift is a rule a
+// The race gifts. A race's gift is a rule a
 // realm's own people bring it: it acts for a realm of its race (and, where the row says, for a company or a province of
 // that race too). Each gift is one row here (its name, its race, and the numbers, the ground or the side the turn reads
 // for it) and one entry in src/engine/rules/the-registry-of-the-race-gifts.ts, keyed by the same slug: the battles'
-// gifts (B-06ae), then the heroes' and the companies' (B-06af). How to add one:
+// gifts, then the heroes' and the companies'. How to add one:
 // docs/architecture/the-race-gifts-registry-its-stages-and-how-to-add-a-gift.md.
 import type { KC_HUMANOID_RACES } from './kingdoms-call-data.ts';
 

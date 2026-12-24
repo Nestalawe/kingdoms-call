@@ -1,9 +1,9 @@
-// Kingdoms Call: the database version guard (P0-34). Every page that uses the database declares KC_DB_MIN,
+// Kingdoms Call: the database version guard. Every page that uses the database declares KC_DB_MIN,
 // the oldest database version it works with (a migration's 14-digit version), and starts with
 //   kcDbGuard(db, KC_DB_MIN).then(init)
 // so nothing is read or written until the database has said, through kc_db_version() (its Db's first area:
 // the-db-interface-and-its-areas.ts), that it's new enough.
-// Below KC_DB_MIN, or with no kc_db_version() at all (a database from before P0-34), it stops: it raises "The
+// Below KC_DB_MIN, or with no kc_db_version() at all (a database older than the guard), it stops: it raises "The
 // game is being updated…" as an error event, which the page's boot-failure reporter shows with a Reload
 // button, and returns a promise that never settles, so init() never runs. A network failure is tried once
 // more, then stops the same way: a page never carries on unchecked.

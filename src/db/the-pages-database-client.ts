@@ -1,10 +1,10 @@
-// Each page's database client and its Db (plan P1-17, Decision 3): the four pages' createClient calls are this one
+// Each page's database client and its Db: the four pages' createClient calls are this one
 // function, each page's arguments kept (the Overlord page's own storageKey among them). Only src/db/ reads `supabase`,
 // the client's global (supabase-js's browser build, assets/supabase-js-<hash>.js: tools/building-the-site/build.ts), and ESLint refuses
 // it anywhere else (eslint.config.js); dependency-cruiser refuses an import of the package outside src/db/, which
 // imports only its types.
 //
-// The way in for the tests (plan P1-17, Decision 8): a test that sets a Db on the page's window under
+// The way in for the tests: a test that sets a Db on the page's window under
 // THE_NAME_A_TEST_HANDS_THE_PAGE_ITS_DB_UNDER before the page's scripts run (jsdom's beforeParse: tests/lib/boot.ts's
 // opts.db) gets that Db as the page's own, its fake (tests/lib/fake-db.ts) in place of the database. It is the trust the
 // page already gives the `supabase` global, which the tests replace. Only src/db/ reads it

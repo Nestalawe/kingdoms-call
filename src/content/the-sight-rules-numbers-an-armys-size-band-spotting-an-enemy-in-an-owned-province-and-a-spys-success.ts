@@ -1,6 +1,5 @@
-// The sight rules' numbers (B-06bv: moved here from the engine's sight functions as they were, each named for the rule
-// it is). Plain data: this file imports nothing. The engine reads each row where its function wrote the number, in the
-// same arithmetic and the same order.
+// The sight rules' numbers, each named for the rule it is. Plain data: this file imports nothing. The engine's sight
+// functions read each row.
 
 /** An army's size band (armySizeBand): the most units each band names. None is "no armies"; more than the last band's
  *  most is "a vast host". */

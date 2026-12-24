@@ -1,4 +1,4 @@
-// ── Where a saved game differs from this build's schema (plan P1-15d, Decision 4) ────
+// ── Where a saved game differs from this build's schema ────
 // The check of a saved game at load: the save, once upgraded (src/engine/saves/upgrade-a-saved-game-and-check-it.ts),
 // parsed against the saved state's schema made strict (the-strict-version-of-a-schema.ts), so a key the schema doesn't
 // know is found, not dropped. Each place it differs is named by its path and its kind, one line each:
@@ -8,7 +8,7 @@
 // a name as code writes one (it could be a game's own text, a name a player chose) is shown as "(a key)".
 // **The check is not the save** (docs/traps.md): the parse's output, a copy without the keys the schema doesn't name, is
 // never used; the turn plays the save it upgraded, every key kept. How a difference is met: the GM page's stop refuses
-// the turn on a place not on its known list of leaks (P1-15f8, src/engine/saves/the-saves-check-before-a-turn-…); on a
+// the turn on a place not on its known list of leaks (src/engine/saves/the-saves-check-before-a-turn-…); on a
 // known one the turn runs, and the GM's log and the turn's message name each place.
 // This is the one file of src/schemas/ that src/ imports for its code (the save's upgrade imports it): the GM page's
 // bundle holds the schemas and Zod; every other import of src/schemas/ is a type's (.dependency-cruiser.mts,

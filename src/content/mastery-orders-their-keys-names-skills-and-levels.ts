@@ -1,4 +1,4 @@
-// The mastery orders (plan P1-11's Decisions of 2026-11-02, choice 4): the 20 orders a hero gives at level 7 or 9 of a
+// The mastery orders: the 20 orders a hero gives at level 7 or 9 of a
 // skill, one row each, keyed by the key the turn dispatches it by, in the order of MASTERY_ORDER_KEYS
 // (src/engine/army-tables.ts): its key, its name as the order form and the turn's lines write it, the skill it needs
 // and the level of that skill. The level is the hero's trained level (past 5 comes from experience only). The engine's

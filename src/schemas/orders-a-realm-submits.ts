@@ -1,15 +1,15 @@
-// ── The orders a realm submits (plan P1-10a1) ────
+// ── The orders a realm submits ────
 // What a player's row sends the turn (game_players.orders, as JSON): the form the player portal writes
 // (ui/player/briefing-and-submit.ts) and the merge reads (engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-
 // the-realms-orders.ts). The merge reads the ten fields below. The balance matrix's scripted realm sends all ten, as the
-// portal sends them (P1-15e2: tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts, held to the portal by a page test),
+// portal sends them (tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts, held to the portal by a page test),
 // and every payload it sent parses; the six after the first four are optional, as an older page and the merge's reads
 // allow. A computer realm sends the same payload, with the bots' extension (below).
-// The merge also reads an older form (the heroes' orders alone, with no encounterPlans), which no page sends now.
+// The merge also reads an older form (the heroes' orders alone, with no encounterPlans), which no page sends.
 //
 // Objects are z.object, so a type has exactly the keys named; the tests parse strictly (tests/lib/strict-schema.ts).
-// Imported as types only (the save's check at load reads the saved state's schema alone, P1-15d); nothing parses a
-// submitted row at run time yet (P1-17 parses rows at the edge).
+// Imported as types only (the save's check at load reads the saved state's schema alone); nothing parses a
+// submitted row at run time.
 import { z } from 'zod';
 import { SkillLevelsSchema } from './saved-game-state.ts';
 
@@ -27,14 +27,14 @@ export type PhaseOrder = z.infer<typeof PhaseOrderSchema>;
 
 /** A hero's plan for a fight: his tactics in order (`ME`, …, `CS:<school>` for a spell of a school cast first, and
  *  `CA:<spell>` for a spell named), the player's notes, whether he accepts a duel, an older form's Evil conquest
- *  doctrine (read and ignored: it went in B-09f), and a Good hero's Victor's Choice (`'mercy'`, `'parole'` or `'tend-the-wounded'`). */
+ *  doctrine (read and ignored: no rule reads it), and a Good hero's Victor's Choice (`'mercy'`, `'parole'` or `'tend-the-wounded'`). */
 export const EncounterPlanSchema = z.object({
   tactics: z.array(z.string()),
   notes: z.string(),
   duelStance: z.string(),
   evilMode: z.string().optional(),
   victorsChoice: z.string().optional(),
-  /** A Neutral realm's hero's Take captives (B-09l item 4, R-400): false to slay as before; none reads as on. */
+  /** A Neutral realm's hero's Take captives (R-400): false to slay them; none reads as on. */
   takeCaptives: z.boolean().optional(),
 });
 export type EncounterPlan = z.infer<typeof EncounterPlanSchema>;
@@ -72,7 +72,7 @@ export const OrdersARealmSubmitsSchema = z.object({
   discoveryChoices: z.record(z.string(), z.string()).optional(),
   /** The realm calls the Reckoning. */
   callReckoning: z.boolean().optional(),
-  /** Pay the Ransom (B-09l, R-407): the realm's captives it pays for, by id. */
+  /** Pay the Ransom (R-407): the realm's captives it pays for, by id. */
   payRansoms: z.array(z.string()).optional(),
   /** The realm concedes the game. */
   concede: z.boolean().optional(),

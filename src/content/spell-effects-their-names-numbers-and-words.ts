@@ -1,23 +1,23 @@
-// The spells' effects the rule registry holds (plan P1-19's spells family, Decision 2): one row per spell, keyed by its
+// The spells' effects the rule registry holds: one row per spell, keyed by its
 // slug, naming the spell as SPELL_DEFS_P keys it and its `fn`, with the numbers the code writes for it, each with how
-// the spell's texts write it, by use (`battleMagic` from row P1-19u). The spells' registry (src/engine/rules/the-
-// registry-of-spell-effects.ts) has one entry for each row and no other: a row with no entry, or an entry with no row,
-// fails to compile. A row exists only for a spell whose effect the registry holds, so no row waits for its code.
-// `combat` holds the numbers of the spell's effect in a personal combat (from row P1-19w), read by its stages "a combat
-// spell takes hold", "a fighter's spell adds to his steal" and "a mirror image is disbelieved" (from row P1-19x); a rule the spell shares with every other (its effect's level counted to 5, a guardian weak to its
+// the spell's texts write it, by use (`battleMagic`, `combat`, `asAnOrder`). The spells' registry
+// (src/engine/rules/the-registry-of-spell-effects.ts) has one entry for each row and no other: a row with no entry,
+// or an entry with no row, fails to compile. A row exists only for a spell whose effect the registry holds, so no row
+// waits for its code.
+// `combat` holds the numbers of the spell's effect in a personal combat, read by its stages "a combat
+// spell takes hold", "a fighter's spell adds to his steal" and "a mirror image is disbelieved"; a rule the spell shares with every other (its effect's level counted to 5, a guardian weak to its
 // school doubling what doesn't harm, at least 1 of any harm or rounds) stays in the resolver, pcCastCombatSpell.
-// `asAnOrder` holds what the Cast Spell order checks of the spell before it is worked, and as it is (from row P1-19y),
-// read by the five stages of "orderValidity"; what each action spell does stays in the order's code
-// (resolveCastSpellOrder) until the family's second slice.
+// `asAnOrder` holds what the Cast Spell order checks of the spell before it is worked, and as it is, read by the five
+// stages of "orderValidity"; what each action spell does stays in the order's code (resolveCastSpellOrder).
 //
-// A save names a spell by its name (an order's `target`, a spell charm's `effect.spell`), never by its slug (Decision
-// 8): the registry finds a spell's row by the name it is handed. SPELL_DEFS_P stays as it is (the player portal reads
+// A save names a spell by its name (an order's `target`, a spell charm's `effect.spell`), never by its slug: the
+// registry finds a spell's row by the name it is handed. SPELL_DEFS_P keeps its own shape (the player portal reads
 // it). Change a number here, and the texts with it: tests/static/each-spells-numbers-are-in-its-blurb-and-the-rulebooks-
 // table.test.ts reads every row against its spell's blurb (SPELL_DEFS_P's `desc`), its row of the rulebook's spell
 // table and the order form's hint (SPELL_HINTS, src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts, which
 // reads some of its figures here). The player page loads it too: the order form's target field asks the mark check that
 // reads it (src/engine/rules-on-plain-values/whether-a-spells-mark-must-stand-in-the-casters-province.ts, through
-// src/shared/; P1-11c4), and the hints read it.
+// src/shared/), and the hints read it.
 
 /** How a spell's texts write a number: a share of a unit's base strength lost in words (0.5 as "half", "halved" or
  *  "halves"); a share lost as a percentage (0.2 as `20%`); a share lost written as the share kept, as a percentage (0.25
@@ -53,7 +53,7 @@ export interface ANumberOfASpellsEffect {
   readonly theTextsWriteIt: HowASpellsTextsWriteANumber;
 }
 
-/** What the Cast Spell order checks of a spell before it is worked, and as it is (plan P1-19y; each true where it
+/** What the Cast Spell order checks of a spell before it is worked, and as it is (each true where it
  *  holds, and left out where it doesn't). */
 export interface TheChecksTheCastSpellOrderMakesOfASpell {
   /** A hero charmed from an enemy realm will not turn it on his own lord's heroes (the rule of the Encounter order):
@@ -86,15 +86,15 @@ export interface ASpellAsItsTextsWriteIt {
   /** Its battle magic's numbers, cast before an army battle (none where the effect is a mark on the enemy commander or
    *  a unit turned). */
   readonly battleMagic?: Readonly<Record<string, ANumberOfASpellsEffect>>;
-  /** Its numbers in a personal combat, once it takes hold (from row P1-19w). */
+  /** Its numbers in a personal combat, once it takes hold. */
   readonly combat?: Readonly<Record<string, ANumberOfASpellsEffect>>;
-  /** What the Cast Spell order checks of it (from row P1-19y). */
+  /** What the Cast Spell order checks of it. */
   readonly asAnOrder?: TheChecksTheCastSpellOrderMakesOfASpell;
 }
 
 export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
-  // Battle magic (strength, before an army battle, in each of the battle code's three copies: plan P1-19u), and a combat
-  // spell in a personal combat (personalCombat, once its cast takes hold: plan P1-19w), each described above its row.
+  // Battle magic (strength, before an army battle, in each of the battle code's three copies), and a combat
+  // spell in a personal combat (personalCombat, once its cast takes hold), each described above its row.
   //
   // Battle magic: the strongest enemy unit (or the two strongest, with an Ember Rune: the items' registry) loses half
   // its base strength (rounded, at least 1). Combat: the target burns for 10% of its maximum HP a round and 2% a level,
@@ -232,7 +232,7 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
       theShareOfMaximumHpItStrikesFor: { value: 40, theTextsWriteIt: 'a percentage' },
     },
   },
-  // ── The other combat spells (plan P1-19x), each in a personal combat alone. ──
+  // ── The other combat spells, each in a personal combat alone. ──
   //
   // Combat: a phantom of the target, of 40% of his health now (at least 1) and fighting by his own plan (its Mirror
   // Image casts stripped), fights him for 3 rounds, while the caster concentrates and takes no action (R-246). Each
@@ -278,9 +278,8 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
     combat: {},
     asAnOrder: { aCharmedHeroWillNotTurnItOnHisLord: true, itsMarkMustStandInTheProvince: true },
   },
-  // ── The action spells the Cast Spell order checks before they are worked, or as they are (plan P1-19y), each as an
-  // order alone: what each does stays in the order's code (resolveCastSpellOrder) until the family's second slice. In the
-  // order of SPELL_DEFS_P. ──
+  // ── The action spells the Cast Spell order checks before they are worked, or as they are, each as an
+  // order alone: what each does stays in the order's code (resolveCastSpellOrder). In the order of SPELL_DEFS_P. ──
   //
   // An enemy's Bless ward may turn it aside.
   'part-sea': { name: 'Part Sea', fn: 'white_part_sea', asAnOrder: { aBlessWardMayTurnItAside: true } },
@@ -337,10 +336,10 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
 /** A spell the registry holds, by its slug. */
 export type SpellSlug = keyof typeof SPELL_EFFECTS_THE_REGISTRY_HOLDS;
 
-/** The action spells the registry holds no effect for yet (plan P1-19z): each one's slug, name as SPELL_DEFS_P keys it and
+/** The action spells the registry holds no effect for: each one's slug, name as SPELL_DEFS_P keys it and
  *  `fn`, so that the Cast Spell order's table (src/engine/orders/spells/) finds its work by its slug, as it does for a
- *  spell with a row above. A spell moves up to a row, with its numbers, when the family's second slice gives it an effect
- *  at a stage: until then no row waits for its code. */
+ *  spell with a row above. A spell gets a row, with its numbers, only when the registry holds an effect for it at a
+ *  stage: no row waits for its code. */
 export const ACTION_SPELLS_THE_REGISTRY_HOLDS_NO_EFFECT_FOR = {
   resurrect: { name: 'Resurrect', fn: 'white_resurrect' },
   clairvoyance: { name: 'Clairvoyance', fn: 'psychic_clairvoyance' },
@@ -356,11 +355,12 @@ export const ACTION_SPELLS_THE_REGISTRY_HOLDS_NO_EFFECT_FOR = {
   'deaths-dominion': { name: "Death's Dominion", fn: 'necromancy_dominion' },
 } as const satisfies Record<string, Pick<ASpellAsItsTextsWriteIt, 'name' | 'fn'>>;
 
-/** The chance a unit's strike before an army battle lands (plan P1-19's spells family, row P1-19v; until then written in
- *  primalStrikeChance, src/engine/chances-and-lair-grades.ts): a beast's (any unit's that doesn't fly), 30% and 10% for
- *  each level of its commander's Druid, with what his items add, to 90% at most; a flying unit's (the winged riders',
- *  ruling R-093), one in two whatever his Druid. The strikes themselves are each unit's, in the content's tables
- *  (PRIMAL_ARMY_DEFS_P's `spells`, BATTLE_ARMY_SPELLS), each with its name and damage, which the units' words test
+/** The chance a unit's strike before an army battle lands (read by
+ *  src/engine/rules/spells/a-units-strike-before-an-army-battle.ts, which primalStrikeChance asks): a beast's (any
+ *  unit's that doesn't fly), 30% and 10% for each level of its commander's Druid, with what his items add, to 90% at
+ *  most; a flying unit's (the winged riders', ruling R-093), one in two whatever his Druid. The strikes themselves
+ *  are each unit's, in the content's tables (PRIMAL_ARMY_DEFS_P's `spells`, BATTLE_ARMY_SPELLS), each with its name
+ *  and damage, which the units' words test
  *  reads; each beast's blurb states these numbers. */
 export const THE_CHANCE_OF_A_STRIKE_BEFORE_THE_BATTLE = {
   aBeastsStrike: { thePercentage: 30, perDruidLevel: 10, atMost: 90 },

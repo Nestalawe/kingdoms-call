@@ -1,24 +1,11 @@
-// Kingdoms Call — content data tables (GM portal)
-// Loaded by kingdoms-call-gm-portal.html via a script tag BEFORE the main script.
-// Pure literal tables only — nothing here may reference code in the portal. Top-level const in a
-// classic script is shared with the portal's own script, so every name below is visible there.
-// Order matters only in that ALL_MAGIC_ITEMS_P must precede ITEMS_BY_TIER/rollMagicItem (which stay
-// in the portal), which this arrangement guarantees.
+// Kingdoms Call — the content's data tables: a module the engine, the bots and both portals import by name.
+// Pure literal tables only — this file imports nothing.
 // Tables: PRIMAL_ARMY_DEFS_P, BATTLE_ARMY_SPELLS, MASTERY_UNLOCKS, PROVINCE_ARMIES_P, TEMPER_TRAITS, HERO_NAME_PARTS, HERO_EPITHET_OVERFLOW, MONSTERS_P, LAIR_POOLS_CAT_P, LAIR_POOLS_MONSTER_P, ALL_MAGIC_ITEMS_P, _ITEM_NAME_ALTS, LEGENDARY_ITEMS_P, _VARIANT_BANK, PRIMAL_UNIT_NAMES, ARMY_UNIT_NAMES, TITLE_DEFS, SAGE_DISCOVERIES_P, SPELL_DEFS_P
 
-// ════
-// ARMY-TYPE CLASSIFICATION TABLES — moved to module top level (2026.07.22). Previously declared
-// inside runTurn(), which put them out of scope for top-level combat helpers (missileTargetPool,
-// applyFlakScreen) and in a temporal-dead-zone for the in-turn combat code — the source of the
-// "Can't find variable: FLYING_TYPES" crash. They depend only on ARMY_SPEED_MASTER + string
-// literals, so they belong here.
-// ════
-// Army type lookups for movement and sea rules Primal army type definitions (added to main lookup
-// tables) Format mirrors existing entries
-// 2026-10-13 (Toby, Creatures and Monsters I): the wild roster as decided (tests/lib/primal-decided.ts) — a
+// The wild roster as the owner decided it on 2026-10-13 (Creatures and Monsters I; tests/lib/primal-decided.ts) — a
 // Druid-4 beast about 2.6–2.75 strength a gold, a Druid-5 beast 2.4–2.6, because a realm's own-race troops
 // carry a ×1.44 kinship no beast gets; every flyer moves 5, no walker slower than 2. Terrain is written ONCE,
-// in KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND; the always-on terrain multipliers these units used to carry are gone.
+// in KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND; no unit here carries a terrain multiplier of its own.
 export const PRIMAL_ARMY_DEFS_P = {
   // ── Druid 4 — Land ──
   'Stone Giants': {
@@ -264,7 +251,7 @@ export const PRIMAL_ARMY_DEFS_P = {
 } satisfies Partial<Record<UnitType, unknown>>;
 
 // The winged riders' pre-battle strikes, beside the beasts' (each beast's `spells` above): data the battle code reads by
-// the unit's type, moved here from the engine's battle/battles-against-province-defenders.ts (plan P1-19l). The words
+// the unit's type. The words
 // test reads each strike's name and damage range against both books.
 // Battle spells for special standard army units (used in pre-battle magic phase) castChance is base
 // % before druid bonus; dmg reduces a target army's effective strength
@@ -285,7 +272,7 @@ export const BATTLE_ARMY_SPELLS = {
 // when a character crosses a MASTERY threshold (level 6, 7, 8 or 9 in a skill — reachable only
 // through hard experience, never the practice ground), their own report congratulates them and
 // spells out what the new level grants: the passive that strengthens, and any new mastery ORDER
-// (non-magic skills) or SPELL (magic schools) they can now use. L7/L9 unlocks are fully wired and
+// (non-magic skills) or SPELL (magic schools) they can use. L7/L9 unlocks are fully wired and
 // gated; L6/L8 describe the wired passive that deepens at that level.
 export const MASTERY_UNLOCKS = {
   melee: {
@@ -381,7 +368,7 @@ export const MASTERY_UNLOCKS = {
 };
 
 export const PROVINCE_ARMIES_P = {
-  // 2026-10-11 (Toby, the army roster): the four new units are APPENDED to their cells — order is data
+  // The army roster (the owner's decision of 2026-10-11): four units stand last in their cells — order is data
   // (a king's two starting companies are the first two non-garrison types of his home's cell, and a
   // province's pool is drawn from the cell). Men-at-Arms: plain, jungle, mountain. Stag Riders: forest,
   // jungle, plain. Ironhoof Rams: mountain, plain, desert. Black Arrows: every Orcish land cell.
@@ -581,7 +568,7 @@ export const TEMPER_TRAITS = {
 };
 /** The temper a hero of no temper fights with (effTemper), and the row a name no row has reads as (temperOf); the
  *  temper the GM's turn zero gives a king whose setup names none, and the one the player portal shows a hero of none
- *  with (a fallen hero's on the report, a raised or a charmed hero's card: B-06ak). */
+ *  with (a fallen hero's on the report, a raised or a charmed hero's card). */
 export const THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH = 'Brave' satisfies keyof typeof TEMPER_TRAITS;
 
 // Hero names are themed by ALIGNMENT. Each alignment has a pool of given names and a pool of
@@ -1132,8 +1119,8 @@ export const HERO_EPITHET_OVERFLOW = [
   'the Mended',
 ];
 
-/** The label a player reads each guardian's kind by (P1-19bb2: moved here from src/engine/rules-on-plain-values/a-
- *  guardians-kind-and-the-label-a-player-reads-it-by.ts, whose monsterCatLabel reads it): the word the reports print
+/** The label a player reads each guardian's kind by (read by monsterCatLabel, src/engine/rules-on-plain-values/a-
+ *  guardians-kind-and-the-label-a-player-reads-it-by.ts): the word the reports print
  *  beside a guardian's name, by its kind (monsterCat). Words for players: the Undead kind's label is its own fact, not
  *  the risen dead's race, though the word is the same. */
 export const MONSTER_CAT_LABELS = {
@@ -5558,19 +5545,17 @@ export const MONSTERS_P = [
 ];
 
 // the SINGLE source of truth for which guardians are SEA creatures. Sea lairs draw only from these;
-// LAND lairs must exclude all of them. Giant Barnacle) leaked onto land groves.
+// LAND lairs must exclude all of them.
 // ── THEMATIC LAIR NAMES ────
-// Names are now drawn from pools that belong to the GUARDIAN: every beast gets a den, every undead
+// Names are drawn from pools that belong to the GUARDIAN: every beast gets a den, every undead
 // a crypt, every dragon a hoard, and the named great powers get signature lairs of their own. Each
 // guardian has at least three names it could be found in; pools are shared by category, so two
 // different beasts may both be found in a "Blood-Slick Warren" — which is the intent.
 //
 // Names are also made UNIQUE within a world. The Chronicle tints lair names by difficulty through a
-// global name -> colour registry with first-registered-wins, so when 68 of 81 names were reused at
-// different grades (measured on a 14x10 map) most lairs showed the wrong difficulty colour while
-// their guardian showed the right one. That is the "lair and guardian are different colours"
-// report. Unique names fix it at the root, and incidentally let a player tell three lairs apart in
-// one report.
+// global name -> colour registry with first-registered-wins, so a name met at two grades would show
+// one lair in the wrong difficulty colour beside its guardian's right one. Unique names also let a
+// player tell three lairs apart in one report.
 export const LAIR_POOLS_CAT_P = {
   humanoid: {
     land: [
@@ -5824,11 +5809,10 @@ export const LAIR_POOLS_MONSTER_P = {
 export const ALL_MAGIC_ITEMS_P = [
   // ── Melee ──
   // ── POWERFUL WEAPONS, OPEN TO ANYONE ────
-  // Every Powerful-tier weapon in the game was gated by race or alignment, so a Human hero of a
-  // Neutral realm had NO Powerful weapon to find at all — the tier-3 weapon slot was a downgrade
-  // rather than a prize. Twenty unrestricted designs, one focus for each school, at +3 to their
-  // stat (the gated designs keep the top of the band, upgraded so a restriction still buys
-  // something). The weapon band at tier 3 is widened to 25 to hold them — see ITEM_TIER_TARGET.
+  // Twenty unrestricted designs, one focus for each school, at +3 to their stat, so a hero of any
+  // race and alignment has a Powerful weapon to find (the gated designs keep the top of the band, so
+  // a restriction still buys something). The weapon band at tier 3 is widened to 25 to hold them — see
+  // ITEM_TIER_TARGET.
   {
     name: 'Sundered Greatsword',
     desc: 'Melee +3',
@@ -7706,12 +7690,10 @@ export const ALL_MAGIC_ITEMS_P = [
     effect: { stat: 'pc', pc: { dmgBonus: 4 } },
     tier: 2,
   },
-  // renamed from "Duellist's Rapier". There were TWO different items under that one name — this
-  // tier-2 defensive blade and the tier-3 Melee +3 / +8%-to-hit rapier at ~3307 — and every item
-  // lookup in the engine is keyed by NAME (ITEM_SLOT_OF, _ITEM_ALT_BASE, ITEM_LORE_BY_NAME, the
-  // _awardedItems reservation and the lair-uniqueness check). A saved item called "Duellist's
-  // Rapier" therefore resolved to whichever of the two the scan reached first. Distinct name,
-  // distinct item.
+  // a name of its own, not "Duellist's Rapier", which the tier-3 Melee +3 / +8%-to-hit rapier
+  // holds: every item lookup in the engine is keyed by NAME (ITEM_SLOT_OF, _ITEM_ALT_BASE,
+  // ITEM_LORE_BY_NAME, the _awardedItems reservation and the lair-uniqueness check), so two items of
+  // one name would resolve to whichever the scan reached first. Distinct name, distinct item.
   {
     name: "Fencer's Rapier",
     slot: 'weapon',
@@ -8821,10 +8803,10 @@ export const ALL_MAGIC_ITEMS_P = [
     effect: { stat: 'combatUse', use: 'bane', dmg: [12, 17], vs: ['beast', 'dragon'], bonus: 0 },
     tier: 1,
   },
-  // ── 2026-09-24 THE FOUR-TIER RE-CUT (Toby): Weak lairs hold only the kit of heroes doing OTHER jobs;
-  // Moderate the first rung of combat kit; Powerful the second. The GM portal now bands every item by
-  // ROLE (itemRole) and then by strength, so the `tier` written here is only a hint. Two things were
-  // short once the bands were re-cut and are written here: ──
+  // ── THE FOUR TIERS (the owner's decision of 2026-09-24): Weak lairs hold only the kit of heroes doing OTHER jobs;
+  // Moderate the first rung of combat kit; Powerful the second. The engine bands every item by
+  // ROLE (itemRole) and then by strength, so the `tier` written here is only a hint. Two kinds of kit the
+  // bands need are written here: ──
   // (a) FIELD & OFFICE KIT for the Weak band — helms, cloaks, rings, amulets and trinkets for the
   //     army-leader, the spy, the explorer, the reeve. Nothing here does a thing in a fight.
   {
@@ -9322,10 +9304,10 @@ export const ALL_MAGIC_ITEMS_P = [
 ];
 
 // ── triple the tier-1 and tier-2 relics ────
-// Each tier-1 / tier-2 item now exists in THREE differently-named versions with IDENTICAL effects,
+// Each tier-1 / tier-2 item exists in THREE differently-named versions with IDENTICAL effects,
 // so the finite treasury is deep enough that strict per-name uniqueness (rollMagicItem never awards
-// a name already found — see below) holds even on the largest maps. The original entry stays as
-// version 1; the two curated alternates below are cloned in. Tier-3 legendaries stay one-of-a-kind.
+// a name already found — see below) holds even on the largest maps. The item's own entry is
+// version 1; the two curated alternates below are cloned from it. Tier-3 legendaries stay one-of-a-kind.
 export const _ITEM_NAME_ALTS = {
   // ── 2026-09-07 item 4: the 80 new combat-use and race/alignment items come in TWO named versions
   // ──
@@ -12079,8 +12061,8 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     req: "Hold the highest Tactical skill, plus land-battle merit \u2014 the winning commander gains +1 for every unit the loser lost, and the losing commander is docked \u22121 for each of them; the winner's own losses cost him nothing. Battles against a neutral province's chieftain and his guard count the same as a war with a rival realm.",
     perk: "Each turn you are told the province holding each rival's strongest land army.",
     // 2026-09-16: the Grand Marshal carries Tactical as its standing, as the Sea Lord carries Naval, so the title is held
-    // from turn one: with battle merit alone, every hero sat at 0 until the realms fought on land (the merit moves down
-    // for the loser), and a merit of 0 leaves a title vacant.
+    // from turn one: with battle merit alone, every hero would sit at 0 until the realms fought on land (the merit
+    // moves down for the loser), and a merit of 0 leaves a title vacant.
     howTheHolderIsFound: {
       theHolder: 'a hero',
       theMeasure: 'his level of a skill and his deeds',
@@ -12095,9 +12077,9 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     prize: 10,
     req: "Hold the highest Naval skill, plus sea-battle merit on the same terms as the Grand Marshal \u2014 battles with a neutral sea province's guardian count too.",
     perk: "Each turn you are told the province holding each rival's strongest fleet.",
-    // The Sea Lord no longer counts the waves: one merit for each sea province the realm held, folded into every hero of
-    // it, let a realm that ruled the deep hold the title with a mediocre admiral. Withdrawn: the admiral's own Naval and
-    // the battles he has won at sea.
+    // The Sea Lord counts the admiral's own Naval and the battles he has won at sea, not the sea provinces the realm
+    // holds: a merit for each, folded into every hero of it, would let a realm that rules the deep hold the title with
+    // a mediocre admiral.
     howTheHolderIsFound: {
       theHolder: 'a hero',
       theMeasure: 'his level of a skill and his deeds',
@@ -12120,9 +12102,8 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     prize: 10,
     req: 'Hold the highest Sage skill, plus one point per discovery he makes himself, one he steals from a rival included.',
     perk: 'Each turn you are shown every discovery each rival realm holds \u2014 and your scholars copy one you lack, for free, drawn at random from those a rival you have met made that turn.',
-    // The Loremaster was Explorer, Spy and Sage, with every map feature found at double weight: it swallowed espionage
-    // and exploration. Explorer is the Cartographer's now and Spy the Spymaster's; the Loremaster is the scholar's own
-    // skill and his discoveries, one merit each.
+    // The Loremaster is the scholar's own skill and his discoveries, one merit each: Explorer is the Cartographer's
+    // and Spy the Spymaster's.
     howTheHolderIsFound: {
       theHolder: 'a hero',
       theMeasure: 'his level of a skill and his deeds',
@@ -12170,9 +12151,8 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     },
   },
   // ── 2026-09-17: FOUR NEW TITLES ────
-  // Espionage, cartography and the two beast-leading traditions had no prize of their own; the Spy
-  // and Explorer skills in particular were only ever scored as part of the Loremaster's bundle,
-  // which has now been narrowed to the Sage alone. Each new title reports intel nothing else
+  // Espionage, cartography and the two beast-leading traditions each have a prize of their own;
+  // the Loremaster counts the Sage alone. Each of these titles reports intel nothing else
   // reports.
   {
     key: 'spy',
@@ -12225,13 +12205,13 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
 ];
 
 export const SAGE_DISCOVERIES_P = [
-  // 2026-09-21 REBALANCE (Toby): 296 discoveries (148 → 296, every field doubled), every effect unique
+  // 296 discoveries (the owner's rebalance of 2026-09-21), every effect unique
   // (no two share a kind+scope anywhere in the table), magnitudes tuned to one value target; the
   // descriptions state the effect rows' numbers: tests/static/each-discoverys-numbers-are-in-its-text.test.ts checks
-  // each (plan P1-19aa; the generator that first wrote them, t/gen.js, isn't in the repository). Each effect's `kind`
+  // each. Each effect's `kind`
   // is the one the discoveries' registry finds it by (src/engine/rules/the-registry-of-discovery-effects.ts).
   // Ids sd30 / sd34 / ag05 / ad03 are retired and must never be reused (ag05 Muster Rolls with Call to Arms: R-263;
-  // ad03 Holy Sites with the old Consecrate's limit: R-288).
+  // ad03 Holy Sites with a limit on Consecrate: R-288).
   // ── Military ──
   {
     id: 'sd01',
@@ -13465,7 +13445,7 @@ export const SAGE_DISCOVERIES_P = [
 
   {
     id: 'ad04',
-    name: 'Parish Dues', // once Tithes: renamed in B-09d, so that Tithes names consecrated ground's tax (R-289)
+    name: 'Parish Dues', // not Tithes, which names consecrated ground's tax (R-289)
     category: 'Divine Creed',
     alignment: 'Divine',
     desc: "Every province you own with tax 4 or more yields +1 gold per turn (never more than 5% of your realm's base tax income a turn, rounded down, but always at least +1g).",
@@ -14219,7 +14199,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Raiding Parties',
     category: 'Pagan Creed',
     alignment: 'Pagan',
-    // no effect for now: the plunder it added to went in B-09f (R-306)
+    // no effect: no rule holds the plunder it added to (R-306)
     desc: 'No effect for now.',
   },
   {
@@ -14330,7 +14310,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Sack and Burn',
     category: 'Evil Creed',
     alignment: 'Evil',
-    // no effect for now: the plunder it added to went in B-09f (R-306)
+    // no effect: no rule holds the plunder it added to (R-306)
     desc: 'No effect for now.',
   },
   {
@@ -14471,7 +14451,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Corpse-Carters',
     category: 'Undead Creed',
     alignment: 'Undead',
-    // No effect for now (R-324: Harvest the Field went in B-09g; every discovery is reviewed later)
+    // No effect (R-324: no realm may give Harvest the Field, the order it added to)
     desc: 'No effect for now.',
   },
   {
@@ -14902,12 +14882,10 @@ export const SPELL_DEFS_P = {
 };
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// SHARED RULE TABLES — the ONE copy both portals read (2026-09-27, Toby: "collapse to one source")
+// SHARED RULE TABLES — the ONE copy both portals read (the owner's decision of 2026-09-27: "collapse to one source")
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// Until now each of these lived in two to eleven places — the GM engine, the bot, the report builder
-// and the player portal each kept their own — and several had drifted (see DEV_LOG §274–§281). They
-// are now declared ONCE, here. Both portals load this file (the player portal since v2026.09.27, Toby's collapse-to-one-source pass),
-// and every former copy is now built FROM these: an engine Set is `new Set(KC_UNIT_CLASS.creature)`,
+// Each is declared ONCE, here, for the GM engine, the bots, the report builder and the player portal. Both portals'
+// bundles hold this file, and every other copy is built FROM these: an engine Set is `new Set(KC_UNIT_CLASS.creature)`,
 // an array is `KC_SEASONS.slice()`, an object `{...KC_SKILL_LABELS}` — so each consumer holds its
 // own copy and nothing can mutate another's.
 //
@@ -14954,7 +14932,7 @@ export const KC_UNIT_CLASS = {
     'Unicorn Herd',
     'Mammoth Host',
     'Great Turtles',
-  ], // 2026-10-11 (Toby): the winged riders are soldiers of their race, not beasts; 2026-10-13 (Creatures and Monsters IV): the four new Creatures
+  ], // the winged riders are soldiers of their race, not beasts (the owner's decision of 2026-10-11); the Creatures as decided on 2026-10-13 (Creatures and Monsters IV)
   monster: [
     'Cave Trolls',
     'Manticore Pride',
@@ -14977,7 +14955,7 @@ export const KC_UNIT_CLASS = {
   ], // 2026-10-13 (Creatures and Monsters VI): the Great Turtles' Island Back carries two units a hull (KC_CARRIER_BERTHS)
   primalSea: ['Sea Giants', 'Eldritch Kraken', 'Shark Shoals', 'Great Turtles'], // 2026-10-13 (Creatures and Monsters III): the Shark Shoals swim and carry nothing like the two great sea-beasts; world generation deals them to the poor seas, not the prosperous ones. IV: the Great Turtles, the one Creature among them, in the prosperous seas
   cavalry: ['Free Lances', 'Gilded Lances', 'Warg Riders', 'Stag Riders', 'Ironhoof Rams', 'Unicorn Herd'], // 2026-10-13 (IV): the wild's only horse
-  missile: ['Yeoman Longbows', 'Elven Bowmen', 'Shadow Archers', 'Ironwood Crossbows', 'Mountain Guns', 'Black Arrows'], // 2026-10-11 (Toby, the army roster): the Goblin Horde's thrown spears are retired (it is plain infantry); the orcs' archers are the Black Arrows
+  missile: ['Yeoman Longbows', 'Elven Bowmen', 'Shadow Archers', 'Ironwood Crossbows', 'Mountain Guns', 'Black Arrows'], // the army roster (the owner's decision of 2026-10-11): the Goblin Horde is plain infantry, with no thrown spears; the orcs' archers are the Black Arrows
   garrison: ['Human Garrison', 'Elven Garrison', 'Dwarf Garrison', 'Orc Garrison'],
   lightFoot: [
     'Shieldwall Levies',
@@ -15012,9 +14990,10 @@ export const KC_UNIT_CLASS = {
   ],
 };
 
-// Three facts about single units, each its own (plan P1-19ao): no rule joins two of them.
-// The types a province raises TWO of in a turn besides the garrisons and the humanoid fleets: 2026-10-11 (Toby, the army
-// roster, decision 9), the Goblin Horde wherever it is offered (the horde's numbers are its point). Read by twoATurn.
+// Three facts about single units, each its own: no rule joins two of them.
+// The types a province raises TWO of in a turn besides the garrisons and the humanoid fleets (the owner's army roster
+// of 2026-10-11, decision 9): the Goblin Horde wherever it is offered (the horde's numbers are its point). Read by
+// twoATurn.
 export const KC_UNIT_TYPES_RAISED_TWO_A_TURN_BESIDE_THE_GARRISONS_AND_THE_HUMANOID_FLEETS: readonly UnitType[] = [
   'Goblin Horde',
 ];
@@ -15025,8 +15004,9 @@ export const KC_SEA_BEASTS_RAISED_AS_THE_PRIMAL_RACE_WHOEVER_RAISES_THEM: readon
   'Shark Shoals',
 ];
 // The poor seas' beasts, each with the race tag its sea carries: world generation deals them to the poor seas turn
-// about, in this order (2026-10-13, Toby: the Shark Shoals are the Monsters' weak sea-beast as the Whale Cohort is the
-// Creatures'). The prosperous seas deal the primal sea beasts (KC_UNIT_CLASS.primalSea) without these.
+// about, in this order (the owner's decision of 2026-10-13: the Shark Shoals are the Monsters' weak sea-beast as the
+// Whale Cohort is the Creatures'). The prosperous seas deal the primal sea beasts (KC_UNIT_CLASS.primalSea) without
+// these.
 export const KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS: readonly {
   readonly type: UnitType;
   readonly raceTag: string;
@@ -15035,14 +15015,14 @@ export const KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS: read
   { type: 'Shark Shoals', raceTag: 'Primal:Shark' },
 ];
 
-// Unit TYPE (2026-10-11, Toby): the ONE word every player-facing table, blurb and report uses for a
+// Unit TYPE (the owner's decision of 2026-10-11): the ONE word every player-facing table, blurb and report uses for a
 // unit — infantry, ranged, cavalry, flyer or naval. The engine's rules keep running on the class lists
 // above (their order is data); this is the vocabulary, and
 // tests/unit/every-unit-has-one-of-five-types-that-agree-with-the-engines-class-lists.test.ts holds the two in agreement:
 // cavalry ↔ cavalry, sea ↔ naval, aerial ↔ flyer, missile → ranged. A unit missing here counts as
-// infantry (old saves and test fixtures name types that no longer exist). Garrisons are infantry that
-// muster into the province; "light foot" (half a hull) stays a shipping tag, not a type. Goblin Horde is
-// plain infantry: its thrown spears were retired with the army roster (2026-10-11).
+// infantry (older saves and test fixtures name types no unit has). Garrisons are infantry that
+// muster into the province; "light foot" (half a hull) is a shipping tag, not a type. Goblin Horde is
+// plain infantry, with no thrown spears (the army roster of 2026-10-11).
 export const KC_UNIT_TYPE = {
   // Human
   'Shieldwall Levies': 'infantry',
@@ -15105,7 +15085,7 @@ export const KC_UNIT_TYPE = {
   'Darkness Elemental': 'infantry',
 };
 
-// ── The unit types (plan P1-10a2) ────
+// ── The unit types ────
 // Types only: they make no code, so the site's files are the same with them. Every unit type is a key of KC_UNIT_TYPE.
 // A table here keyed by unit type ends in `satisfies` on the part it covers, so that a unit left out of it, or a name
 // that is no unit type, fails to compile (docs/traps.md, "A new army unit is a dozen tables"):
@@ -15140,20 +15120,19 @@ type UnitTypeAnOpenGroundsRowNames = Exclude<
 // ── TERRAIN STRENGTH MODIFIERS ────
 // Applied to individual army unit strength during battle resolution. Flyers (every KC_UNIT_CLASS.aerial
 // unit: the winged riders and the flying beasts) fight at 1.0 everywhere except under the trees: ×0.75 in
-// forest and jungle (2026-10-12, Toby item 19; they had been terrain-immune). Naval units: no terrain
+// forest and jungle (the owner's decision of 2026-10-12, item 19). Naval units: no terrain
 // effect anywhere — and the Naval skill lifts them on land too.
-// The table moved here from the engine's battle file as it was (B-06ax); the engine's TERRAIN_MODS is this object,
+// The engine's TERRAIN_MODS is this object,
 // and terrainMod reads it there (a unit or a ground with no cell: ×1). Each row ends in `satisfies` on the units it
 // lists: the woods' rows every unit type but the elementals; the open grounds' rows (the plain, the desert, the
 // mountain) those but four flyers too (Eagle Riders, Gnomish Gyrocopters, Wyvern Riders, Thunderbirds); the sea's row
 // unit types only (the land units' ×0.75 there is the sea penalty's, not this table's).
 export const KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND = {
-  // NAVAL UNITS FIGHT AT FULL STRENGTH IN EVERY PROVINCE, land or sea — the old ×0.60 "beached
-  // fleet" penalty (×0.80 for Sea Giants) is gone; every fleet / sea-beast entry below is 1.0 and
-  // terrainMod() short-circuits them like flyers. Sea Giants' Tidal Might is now a coastal-land
-  // bonus (see unitAbilityMult).
-  // 2026-10-11 (Toby, the army roster): human line foot and longbows ×1.1 on the plain; Forest Wardens
-  // no longer suffer in the open (×1.0 plain, ×0.9 desert) and are ×1.1 rather than ×1.2 in the woods;
+  // NAVAL UNITS FIGHT AT FULL STRENGTH IN EVERY PROVINCE, land or sea — no fleet is beached; every
+  // fleet / sea-beast entry below is 1.0 and terrainMod() short-circuits them like flyers. Sea Giants'
+  // Tidal Might is a coastal-land bonus (see unitAbilityMult).
+  // The army roster (the owner's decision of 2026-10-11): human line foot and longbows ×1.1 on the plain; Forest
+  // Wardens ×1.0 on the plain, ×0.9 in the desert and ×1.1 in the woods;
   // Orc Berserkers ×1.0 on the plain; Goblin Horde ×1.0 in the desert; the dwarves' mountain bonus is
   // ×1.1 (Guard, Crossbows, Guns).
   // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts holds every cell to the decided roster.
@@ -15397,7 +15376,7 @@ export const KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND = {
   },
   sea: {
     // All land armies penalised in sea — ×0.75 (applied separately as seaLandPenalty) Naval units
-    // are full strength. Flying at full strength. Individual modifiers here are mostly 1.0 since
+    // are full strength. Flying at full strength. Individual modifiers here are mostly 1.0 because
     // the sea penalty is applied globally.
     'Galleon Fleet': 1.0,
     'Corsair Fleet': 1.0,
@@ -15427,12 +15406,11 @@ export const KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND = {
 }; // a unit left out of a row that must list it, a misspelt unit or a ground no row names fails tsc
 
 // ── BATTLE RESULT MARGIN BANDS ────
-// margRatio = |winner − loser| ÷ (winner + loser). Six bands replace the old three (narrow <10%,
-// clear 10–30%, decisive >30%): the middle three keep their exact old numbers; Pyrrhic splits off
-// the bottom of Narrow, Crushing and Annihilating split off the top of Decisive. Every band keeps
+// margRatio = |winner − loser| ÷ (winner + loser). Six bands, each up to its `max`: Pyrrhic, Narrow, Clear,
+// Decisive, Crushing and Annihilating. Every band keeps
 // at least 1% winner death and 1% loser XP (a rout still costs the victor something, and even a
 // shattered army learns). Used by BOTH the NPC (combatVsNPC) and hero-vs-hero (combatVsChar) paths.
-// The table moved here from the engine's battle/fates.ts as it was (B-06ay1); the engine's BATTLE_MARGIN_BANDS is this
+// The engine's BATTLE_MARGIN_BANDS is this
 // list, and battleMarginBand reads it there (each slug one of the severities a battle's outcome line tells). The
 // rulebook's table of the bands ("How a Battle Is Fought") is held to it by a static test.
 export const KC_A_BATTLES_MARGIN_BANDS_AND_EACH_SIDES_CHANCES_IN_THEM = [
@@ -15445,7 +15423,7 @@ export const KC_A_BATTLES_MARGIN_BANDS_AND_EACH_SIDES_CHANCES_IN_THEM = [
 ] as const;
 // A battle that carries on round after round in the same province grows deadlier for BOTH sides: each side's death
 // chances scale by 1 + this step for each carried-over round (prov._carryOnRounds, 0 for the opening clash), to at
-// most this many times. Moved here from the engine's battle file as they were (B-06ay1); the engine reads them by its
+// most this many times. The engine reads them by its
 // CARRYON_DEATH_STEP and CARRYON_DEATH_CAP names, and the rulebook's "+35% per carried-over round, to ×2.5" is held to
 // them by a static test.
 export const KC_A_CARRIED_ON_BATTLES_DEATH_CHANCES_BY_ITS_ROUNDS = {
@@ -15453,8 +15431,8 @@ export const KC_A_CARRIED_ON_BATTLES_DEATH_CHANCES_BY_ITS_ROUNDS = {
   theMostTimesTheyScaleTo: 2.5,
 } as const;
 
-// ── THE BATTLE GRID'S TABLES (moved here from the engine's battle/lines.ts as they were, B-06ay2) ────
-// The engine reads each by its old name there (BATTLE_FRONT_RANGE, BATTLE_FACING, BATTLE_LINE_MULTS,
+// ── THE BATTLE GRID'S TABLES ────
+// The engine reads each by its own name in battle/lines.ts (BATTLE_FRONT_RANGE, BATTLE_FACING, BATTLE_LINE_MULTS,
 // BATTLE_LINE_MULTS_FLANK, BATTLE_RANGED_IN_FRONT, BATTLE_FLYER_BEYOND_CAP, BATTLE_FLYER_CAP_MIN, BATTLE_FLANK_TAC_CAP,
 // BATTLE_LINEUP_MAX); the battle-lines guide is the comment above BATTLE_FRONT_RANGE in lines.ts.
 // The front the ground allows, rolled fresh for each battle and the same for both sides: the fewest and the most units
@@ -15492,7 +15470,7 @@ export const KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS = {
   theMostSwapsAtTheLineUp: 30,
 } as const;
 
-// ── THE BATTLE'S SINGLE FACTORS (moved here from the engine's battle files as they were, B-06ay2) ────
+// ── THE BATTLE'S SINGLE FACTORS ────
 // A pre-battle volley (terrain-and-unit-strength.ts, missileShotDamage and applyMissileHit): 30% of the firing unit's
 // base strength (10 when no unit is named), +10% per level of the commander's Archery; a winged rider takes it twice
 // over; a target loses at most 40% of its base strength to volleys (this many times that for a winged rider:
@@ -15502,7 +15480,7 @@ export const KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS = {
 export const KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE = {
   theShareOfTheShootersStrengthAVolleyStrikes: 0.3,
   theRiseEachLevelOfTheCommandersArcheryGivesAVolley: 0.1,
-  theMostShareOfItsStrengthATargetLosesToVolleys: 0.4, // 2026-10-11 (Toby): volleys 20% → 30%
+  theMostShareOfItsStrengthATargetLosesToVolleys: 0.4, // the owner's decision of 2026-10-11
   theStrengthOfAShooterNoUnitIsNamedFor: 10,
   theTimesAWingedRiderIsHit: 2,
   theRiseEachLevelOfTheCommandersArcheryGivesHisMissileUnits: 0.05,
@@ -15528,11 +15506,10 @@ export const KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES = {
   theChanceEachThatHoldsLosesATier: 0.5,
 } as const;
 
-// ── A BATTLE'S SHARED FACTORS (moved here from the battle against a province's defenders' stages as they were,
-// B-06be) ────
+// ── A BATTLE'S SHARED FACTORS ────
 // Each row is named for its rule, not for one battle: the battle against a province's defenders reads them (its stage
 // files, src/engine/battle/the-battle-against-the-defenders/), and so does the battle between heroes (its stage files,
-// src/engine/battle/the-battle-between-heroes/, B-06bk).
+// src/engine/battle/the-battle-between-heroes/).
 // A commander's Tactical lifts his host 1 + this much a level (his titles' levels counted), to at most this many times;
 // at Tactical 8 (the third tier of its mastery) the units of a host he loses with die or disband at this share of their
 // chances. His Naval lifts the fleets and sea-beasts he leads 1 + this much a level, with no cap.
@@ -15594,7 +15571,7 @@ export const KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES
   theShareOfTheChanceTheBeatenSidesCommanderLearnsDruidAt: 0.5,
 } as const;
 
-// ── THE BATTLE BETWEEN HEROES' OWN FACTORS (moved here from its stages as they were, B-06bk) ────
+// ── THE BATTLE BETWEEN HEROES' OWN FACTORS ────
 // Sanctuary (White 7): in the province its caster warded this turn, each side that isn't the caster's realm fights at
 // this many times its strength.
 export const KC_THE_STRENGTH_A_SANCTUARYS_WARDS_LEAVE_THE_CASTERS_ENEMIES_IN_A_BATTLE = {
@@ -15606,8 +15583,7 @@ export const KC_THE_CHANCE_A_BEATEN_HOST_STILL_THE_STRONGER_STAYS_ON_THE_FIELD =
   theMost: 0.75,
 } as const;
 
-// ── A HOST'S STRENGTH, THE BEST COMMANDER, THE RIDE-OUTS AND THE SEA LIFT: THEIR FACTORS (moved here from the battles'
-// smaller files as they were, B-06bm) ────
+// ── A HOST'S STRENGTH, THE BEST COMMANDER, THE RIDE-OUTS AND THE SEA LIFT: THEIR FACTORS ────
 // A unit of a type the strength table doesn't hold has this base strength, and a quality the quality table doesn't hold
 // this factor (Average's): a host's strength (armStr), the strength ladder's base and unitBaseStrength read them.
 export const KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD = {
@@ -15672,7 +15648,7 @@ export const KC_THE_WORTH_A_BEATEN_HOST_SETS_ON_THE_GROUND_IT_FALLS_BACK_TO = {
   aGarrisonStandingThere: 100,
 } as const;
 
-// ── A SPELL WORKED FROM AN ITEM (moved here from the cast chance's rule as it was, B-06bz) ────
+// ── A SPELL WORKED FROM AN ITEM ────
 // A spell worked from an item (castChanceFor, chances-and-lair-grades.ts) counts as at least this level of its school,
 // and is cast at this chance in percent, whatever the hero's own skill.
 export const KC_A_SPELL_WORKED_FROM_AN_ITEM_ITS_CAST_CHANCE_AND_THE_LEAST_LEVEL_IT_COUNTS_AS = {
@@ -15680,8 +15656,7 @@ export const KC_A_SPELL_WORKED_FROM_AN_ITEM_ITS_CAST_CHANCE_AND_THE_LEAST_LEVEL_
   itsCastChance: 95,
 } as const;
 
-// ── PERSONAL COMBAT: TO-HIT, WOUNDS, STUNS, COURAGE AND THE DUELS, THEIR FIGURES (moved here from the engine's personal
-// combat files as they were, B-06bn) ────
+// ── PERSONAL COMBAT: TO-HIT, WOUNDS, STUNS, COURAGE AND THE DUELS, THEIR FIGURES ────
 // A blow's or an arrow's chance to hit, in percent (pcSkillHitPct, pcHitChance and pcArrowHitChance): this much with no
 // skill, this much more a level of the striker's own Melee (or Archery) up to the level named, this much more a level
 // above it; the chance after every modifier at most this (less the defender's guard) and at least this. The engine
@@ -15754,8 +15729,7 @@ export const KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES = {
   theChanceAFelledHeroIsSlain: 0.3,
 } as const;
 
-// ── PERSONAL COMBAT: SPEED, ENCOUNTER PLANS, MELEE, FLIGHT, ARCHERY AND TACTICS, THEIR FIGURES (moved here from the
-// engine's personal combat files as they were, B-06bo) ────
+// ── PERSONAL COMBAT: SPEED, ENCOUNTER PLANS, MELEE, FLIGHT, ARCHERY AND TACTICS, THEIR FIGURES ────
 // A fighter's speed (pcSpeedOf), which decides who acts first and who can change range: a guardian's by his pace (a pace
 // the table holds not, or none, is read as this); a hero's this, more his bonus; no fighter at all, this. The flight and
 // the advance read a slow and a fast guardian by the pace table.
@@ -15863,8 +15837,7 @@ export const KC_A_PARLEY_A_THEFT_AND_A_SCOUTING_IN_PERSONAL_COMBAT = {
   theMostPowersAScoutingNames: 4,
 } as const;
 
-// ── PERSONAL COMBAT: LAIR GUARDIANS, COMBAT SPELLS, A GUARDIAN'S POWERS AND THE FIGHT ITSELF, THEIR FIGURES (moved here
-// from the engine's personal combat files as they were, B-06bp) ────
+// ── PERSONAL COMBAT: LAIR GUARDIANS, COMBAT SPELLS, A GUARDIAN'S POWERS AND THE FIGHT ITSELF, THEIR FIGURES ────
 // A guardian's hidden traits (monsterTraits), never shown to a player: each approach (melee, archery, spell) starts at
 // ×1, and his kind adds to it: an undead this much to a spell and takes this much off an arrow; a fiend this much to a
 // spell; a flyer this much to an arrow; an armoured guardian takes this much off a blade and adds this much to a spell;
@@ -15934,7 +15907,7 @@ export const KC_A_PERSONAL_COMBATS_ROUNDS_WARD_INITIATIVE_SECOND_WIND_AND_MERCY 
 // DRUID needed to lead each unit type without the −20%-per-level shortfall. A commander leads his
 // OWN race's units as if he had Druid 1, so level 1 only bites on a foreign-race humanoid unit.
 // No creed waives it (R-304, R-351); sd40 waives it for tamedFlyer;
-// skeletons are exempt. Level 2 is empty since 2026-09-27 (Gyrocopters are machines).
+// skeletons are exempt. Level 2 is empty (Gyrocopters are machines).
 export const KC_DRUID_LEVELS = {
   1: [
     'Shieldwall Levies',
@@ -15986,7 +15959,7 @@ export const KC_DRUID_LEVELS = {
   5: ['Elder Dragons', 'Crimson Rocs', 'Titan Warbeasts', 'Dread Hydras'],
 };
 // A unit whose leader is short of the Druid it needs (KC_DRUID_LEVELS) fights at 1 less this share of its strength for
-// each level short, and never below the least share (strengthLeftByADruidShortfall; B-06bq). The bots' estimate reads
+// each level short, and never below the least share (strengthLeftByADruidShortfall). The bots' estimate reads
 // the same step back from a unit's share, to the levels short (botDruidShortfall).
 export const KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT = {
   theShareEachLevelShortTakes: 0.2,
@@ -15995,9 +15968,8 @@ export const KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT = {
 
 // Base strength per unit type (× the quality multiplier). Humanoid units and fleets, then every
 // primal unit read straight from PRIMAL_ARMY_DEFS_P above (the one place primal stats are written),
-// then the five summoned elementals. 2026-10-11 (Toby, the army roster): Free Lances 5→6, Gilded
-// Lances 6→7, Forest Wardens 5→4, Shadow Archers 6→7, Ironwood Crossbows 5→4, Warg Riders 5→6; the
-// costs moved with them in KC_EACH_UNIT_TYPES_PRICE_AND_WAGE (below).
+// then the five summoned elementals. The humanoid strengths are the army roster's (the owner's decision of
+// 2026-10-11), with their costs in KC_EACH_UNIT_TYPES_PRICE_AND_WAGE (below).
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts holds both to the decided table.
 export const KC_UNIT_BASE_STR = Object.assign(
   {
@@ -16043,10 +16015,10 @@ export const KC_UNIT_BASE_STR = Object.assign(
   } satisfies Record<ElementalUnitType, number>,
 );
 // Each unit type's price, which is BOTH the price to raise a company of it and the wage it draws each turn it exists
-// (B-06b: one table, here; the engine reads it as ARMY_COST_MASTER, the same object). The humanoid units and fleets,
+// (one table, here; the engine reads it as ARMY_COST_MASTER, the same object). The humanoid units and fleets,
 // then every primal unit read straight from PRIMAL_ARMY_DEFS_P above (the one place a primal unit's cost is written),
-// in that order: the report and the GM page walk its keys. 2026-10-11 (Toby, the army roster): Forest Wardens 3→2,
-// Shadow Archers 3→4, Ironwood Crossbows 3→2; their base strengths moved with them (KC_UNIT_BASE_STR).
+// in that order: the report and the GM page walk its keys. The humanoid prices are the army roster's (the owner's
+// decision of 2026-10-11), with their base strengths in KC_UNIT_BASE_STR.
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts holds both to the decided table.
 export const KC_EACH_UNIT_TYPES_PRICE_AND_WAGE = Object.assign(
   {
@@ -16093,33 +16065,33 @@ export const KC_EACH_UNIT_TYPES_PRICE_AND_WAGE = Object.assign(
 export const KC_THE_PRICE_OF_A_COMPANY_THE_TABLE_PRICES_AT_NOTHING = 2;
 // A skeletal company's wage, whatever its type: a flat 1g (by theWageOfACompany).
 export const KC_THE_WAGE_OF_A_SKELETAL_COMPANY = 1;
-// The least a mercenary band costs to hire, after the realm's alignment's cut and its discoveries' (B-06f: the
+// The least a mercenary band costs to hire, after the realm's alignment's cut and its discoveries' (the
 // Recruit Armies order and the report's price read it, by thePriceOfAMercenaryBand).
 export const KC_THE_LEAST_PRICE_OF_A_MERCENARY_BAND = 1;
-// The price of a Wild Hunt whose beast the table prices at nothing or not at all (B-06f: the rite, the report and the
+// The price of a Wild Hunt whose beast the table prices at nothing or not at all (the rite, the report and the
 // bots read it, by wildHuntPrice).
 export const KC_THE_PRICE_OF_A_WILD_HUNT_WHOSE_BEAST_THE_TABLE_DOES_NOT_PRICE = 6;
 // The tax base at or above which a province is rich enough to stage a Grand Heist in (a realm's home capital always
-// is): B-06f, the order and the bots read it (as GRAND_HEIST_RICH_TAX).
+// is): the order and the bots read it (as GRAND_HEIST_RICH_TAX).
 export const KC_THE_TAX_THAT_MAKES_A_PROVINCE_RICH_ENOUGH_FOR_A_GRAND_HEIST = 7;
 // The gold a lair's hoard holds, by its guardian's power: a roll between the band's least and most, both counted
-// (B-06g: a scout's figure and a clear's, and the hoard stocked when the world is made or a lair first read, by
+// (a scout's figure and a clear's, and the hoard stocked when the world is made or a lair first read, by
 // theGoldALairsHoardHoldsOnADie). The engine names it ENCOUNTER_CLEAR_GOLD_BANDS.
 export const KC_THE_GOLD_A_LAIRS_HOARD_HOLDS_BY_ITS_GUARDIANS_POWER = {
   Weak: [5, 8],
   Moderate: [12, 18],
   Powerful: [20, 30],
   Legendary: [40, 60],
-} satisfies Record<string, readonly [min: number, max: number]>; // was 5–12 / 14–28 / 30–50 / 55–90
-// The band of a lair whose guardian's power the table above doesn't list (B-06g).
+} satisfies Record<string, readonly [min: number, max: number]>;
+// The band of a lair whose guardian's power the table above doesn't list.
 export const KC_THE_GOLD_A_LAIRS_HOARD_HOLDS_WHOSE_GUARDIANS_POWER_THE_TABLE_DOES_NOT_LIST: readonly [
   min: number,
   max: number,
 ] = [1, 5];
-// The gold a hero's realm wins for each new discovery he makes from Sage 6 (the Sage's first mastery perk): B-06g, the
+// The gold a hero's realm wins for each new discovery he makes from Sage 6 (the Sage's first mastery perk): the
 // Research order's three finds read it (the unlooked-for find, the choice of two, the field's last).
 export const KC_THE_GOLD_A_SAGE_MASTERS_NEW_DISCOVERY_BRINGS = 5;
-// A hero's wage in service (by theWageOfAHeroInService, B-06d): what his allegiance was bargained at (a hero never
+// A hero's wage in service (by theWageOfAHeroInService): what his allegiance was bargained at (a hero never
 // hired, a founding or a wandering one: 1g), plus his skill premium (a gold for every 4 skill points, rounded up, less
 // the 1g a starting hero's skills already earn, never below nothing), never below 1g. The hire desk quotes the same
 // premium on top of the alignment's price (heroHireWage). A realm whose hero ever slew him, having raised him with
@@ -16183,7 +16155,6 @@ export const KC_ITEM_RACE_ALIAS = {
   Orcs: 'Orcish',
 };
 export const KC_RUMOUR_COST_BY_POWER = { Weak: 1, Moderate: 2, Powerful: 3, Legendary: 4 };
-// The Druidic and Evil summoning orders' two tier tables were removed with the orders on 2026-10-12 (Toby item 22).
 // Berths a carrier offers land units (a hull not listed offers one; light foot take half a berth). 2026-10-13 (Creatures
 // and Monsters VI): the Great Turtles' Island Back carries two.
 export const KC_CARRIER_BERTHS = { 'Great Turtles': 2 } satisfies Partial<Record<UnitType, number>>;
@@ -16202,17 +16173,17 @@ export const KC_SEASONS = ['Spring', 'Early Summer', 'Late Summer', 'Fall', 'Ear
 export const KC_ALIGNMENTS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'] as const;
 export const KC_TEMPERS = ['Berserk', 'Brave', 'Cautious', 'Cowardly'];
 export const KC_HUMANOID_RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'] as const;
-// The race a company or a province of no race reads as (B-06ac): the grave of a company of no race, a disbanded one's
+// The race a company or a province of no race reads as: the grave of a company of no race, a disbanded one's
 // folk, and the companies a province of no race gives (Evil's enslaved garrison, the neutral
 // defenders, a recruit) are of this race, and so is the heir of a realm of no race, and the king the GM's turn zero
-// makes of a setup that names no race (B-06ak). No seeded game holds one.
+// makes of a setup that names no race. No seeded game holds one.
 export const THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS = 'Human' satisfies (typeof KC_HUMANOID_RACES)[number];
-// The wild's race (B-06ac): the wild sea beasts a Recruit order raises, and a Wild Hunt's beasts in a province of no
+// The wild's race: the wild sea beasts a Recruit order raises, and a Wild Hunt's beasts in a province of no
 // race, are of it; a province of it (or of one of its sub-races, 'Primal:Wolf') is the wild's, not a people's: Evil
 // enslaves no one there, and a druid may awaken a grove there. The engine asks whether a
 // race is the wild's through src/engine/rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts.
 export const THE_RACE_OF_THE_WILD = 'Primal';
-// The race of each unit type of the four races (B-06ag, moved from the engine as it was): a discovery that reaches a
+// The race of each unit type of the four races: a discovery that reaches a
 // race's units asks it of a unit type named alone (a recruit's price and grade). The engine reads it as
 // ARMY_RACE_OF_TYPE (src/engine/rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts).
 export const THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES = {
@@ -16246,8 +16217,8 @@ export const THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES = {
   'Black Arrows': 'Orcish',
   'Orc Garrison': 'Orcish',
 } satisfies Partial<Record<HumanoidUnitType, (typeof KC_HUMANOID_RACES)[number]>>;
-// An old save's race words (B-06ag, moved from the engine as they were): no race of today's world, but a game saved
-// before a change may hold them, and the save's upgrade mends them. A province's or a company's race of the wild whose
+// An older save's race words: no race of the world the game makes, but an older save may hold them, and the save's
+// upgrade mends them. A province's or a company's race of the wild whose
 // beast was renamed (2026-10-13: the Giant Eagles became Thunderbirds, the Leviathans' waters the Kraken's), and the
 // beasts' two classes a neutral hero may wear as his race (he is given a people's race).
 export const AN_OLD_SAVES_RACES_OF_THE_WILD_WHOSE_BEAST_WAS_RENAMED = {
@@ -16256,7 +16227,7 @@ export const AN_OLD_SAVES_RACES_OF_THE_WILD_WHOSE_BEAST_WAS_RENAMED = {
 };
 export const THE_BEASTS_CLASSES_AN_OLD_SAVES_NEUTRAL_HERO_MAY_WEAR_AS_HIS_RACE = ['Monster', 'Creature'] as const;
 export const KC_RIVAL_RACE = { Elven: 'Dwarven', Dwarven: 'Elven', Human: 'Orcish', Orcish: 'Human' };
-// The kin rule's factors (B-06ah, moved from the rule as they were): a unit of its realm's king's race fights at ×1.2,
+// The kin rule's factors: a unit of its realm's king's race fights at ×1.2,
 // one led by a commander of its race at ×1.2 more (a king leading his own race's troops: ×1.44), then one led by a
 // commander of its rival kin (KC_RIVAL_RACE) at ×0.8. The rule rounds each step
 // (theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt), which the battle and the bots' estimate both ask.
@@ -16293,7 +16264,7 @@ export const KC_GRAND_DESIGNS = {
     desc: 'The monsters and creatures in your heroes\u2019 hosts cost half their wages (a garrison pays in full), and every one you recruit musters as a Veteran.',
   },
 };
-// The Reckoning's numbers (B-06q), in whole percentage points where they are shares of the world's tax base: the bar a
+// The Reckoning's numbers, in whole percentage points where they are shares of the world's tax base: the bar a
 // claim must clear by the number of realms, the points it wears away each turn from the first turn it may, its floor,
 // each ally's step (these points over the number of realms, rounded) and the ceiling no bloc's bar passes; the share of
 // the bar a claimant must hold himself; the turns of grace before a claim is judged; the turn the throne opens and the
@@ -16314,10 +16285,9 @@ export const KC_THE_RECKONINGS_NUMBERS = {
   theLegacyEachLegendaryRelicIsWorth: 1,
 } as const;
 
-// MASTERY_UNLOCKS (declared above) is ALSO read by both portals now: the player portal's own copy,
-// MASTERY_EFFECTS, had drifted from the engine on ten entries and was deleted (DEV_LOG §276).
+// MASTERY_UNLOCKS (declared above) is ALSO read by both portals: the player portal holds no copy of its own.
 
-// ── The content's other unions (plan P1-10a2) ────
+// ── The content's other unions ────
 // Types only, read from the lists above (each `as const`, so its type is its names; the list itself is the same array).
 /** A unit's quality, worst to best. */
 export type Quality = (typeof KC_QUALITY_TIERS)[number];

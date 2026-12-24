@@ -1,4 +1,4 @@
-// The diplomacy ladder (B-06, T7, the rules pulled out: Run 3b's diplomacy, B-06ar): how the realms' declarations move
+// The diplomacy ladder: how the realms' declarations move
 // a pair of realms when diplomacy resolves at the turn's end. A war declared from either side puts the pair at war,
 // whatever the other sends; a war declared on an ally breaks the alliance, and the pair goes Neutral (R-044), unless
 // the crown that breaks it is one whose creed breaks an alliance into war (its row in the creeds, read by

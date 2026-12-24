@@ -1,4 +1,4 @@
-// ── The weights of a bot version: each kind of result, and the names of its weights (B-17q) ────
+// ── The weights of a bot version: each kind of result, and the names of its weights ────
 // What a bot version's weights file holds (bots/the-weights-of-the-bots-first-version-…ts), as a Zod schema: each kind
 // of result a rule's what-if hands a bot is an object of its weights' names, each a number, each name written once
 // here with what it weighs. The types come from it (z.infer): the kinds (`AKindOfResultABotWeighs`, bots/intel.ts) and
@@ -78,8 +78,7 @@ const TheWeightsOfAnAlignmentAbilitySchema = z.object({
   /** A realm whose dearest wandering hero asks the least wage any realm's dearest asks (the ladder's middle) wants
    *  this many heroes more at court. */
   theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants: z.number(),
-  /** A realm's scholar researches from this Sage level, and trains Sage below it (every realm's since B-09k, when the
-   *  Neutral scholars, who researched from a lower one, went). */
+  /** A realm's scholar researches from this Sage level, and trains Sage below it (every realm's alike). */
   theSageLevelFromWhichAnyOtherRealmsScholarResearches: z.number(),
 });
 
@@ -267,7 +266,7 @@ const TheWeightsOfALairSchema = z.object({
 /** A realm's tuning: the margins of strength its attacks want, the pull of a province's tax, the gold it keeps, the
  *  share of its income its wages take and the fights a march chains in a turn, before its alignment's and its race's
  *  overlays (botTuning, bots/intel.ts: the tables BOT_TUNING and BOT_DIFFICULTY read these; BOT_MAX_FIGHTS,
- *  bots/specialists.ts). Every bot realm plays at one strength (the old Hard). */
+ *  bots/specialists.ts). Every bot realm plays at one strength. */
 const TheWeightsOfARealmsTuningSchema = z.object({
   /** The strength a king's attack wants, as times the defence's (before the strength's factor below), ... */
   theStrengthRatioAKingsAttackWants: z.number(),
@@ -884,7 +883,7 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
   theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: z.number(),
 });
 
-/** When a computer realm gives its alignment's own orders (B-50m to B-50r). */
+/** When a computer realm gives its alignment's own orders. */
 const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   /** An Undead realm blights land of this tax or less, never richer land. */
   theMostTaxOfLandAnUndeadRealmBlights: z.number(),
@@ -1058,7 +1057,7 @@ const TheWeightsOfStrategyReachSchema = z.object({
   theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: z.number(),
 });
 
-/** What each of a hero's skills adds to his rating against a guardian, as the bots once judged it: read by nothing since B-17bt (KD-632); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
+/** What each of a hero's skills adds to his rating against a guardian, as the weights write it: read by nothing (KD-632); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
 const TheWeightsOfStrategyLairRatingSchema = z.object({
   /** Each level of Melee adds this to a hero's rating against a guardian, as the bots judge it. */
   whatEachLevelOfMeleeAddsToAHeroesLairRating: z.number(),
@@ -1160,7 +1159,7 @@ const TheWeightsOfMovementReachAndStrengthSchema = z.object({
 });
 
 /** When a realm whose heroes may buy land by Trade Pact buys it before anything else, and how far they walk for it
- *  (bots/the-land-…ts, B-50d). */
+ *  (bots/the-land-…ts). */
 const TheWeightsOfMovementLandBoughtSchema = z.object({
   /** From this turn on, its heroes who lead no companies buy land before a company is raised or a sea is claimed. */
   theTurnFromWhichLandIsBoughtFirst: z.number(),
@@ -1430,7 +1429,7 @@ const TheWeightsOfSpellcraftCrossTrainingSchema = z.object({
   theHoldersOfACraftFromWhichTheCourtWantsNoMore: z.number(),
 });
 
-/** Whether a hero is taken to beat a lair's guardian (botCanBeatGuardian, bots/spellcraft.ts): only the rumour band is read; the rest is read by nothing since B-17bt (KD-632). */
+/** Whether a hero is taken to beat a lair's guardian (botCanBeatGuardian, bots/spellcraft.ts): only the rumour band is read; the rest is read by nothing (KD-632). */
 const TheWeightsOfSpellcraftGuardiansSchema = z.object({
   /** A hero is taken to beat a lair's guardian when the rumour of his odds he bought is in this band or above (the bands are Hunting Rumours' own: RUMOUR_ODDS_BANDS). */
   theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: z.number(),
@@ -1571,7 +1570,7 @@ export function isAKindAnAlignmentsOverlayReaches(kind: string): kind is AKindAn
   return THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES.some((k) => k === kind);
 }
 
-/** What an alignment changes in a bot version's weights (B-17ac, BOT-W3): for any kind it may change
+/** What an alignment changes in a bot version's weights (BOT-W3): for any kind it may change
  *  (THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES), any of its names, each a number that takes the place of the version's
  *  own for a realm of that alignment; a kind or a name it leaves out keeps the version's. Its strict version refuses
  *  any other kind, and a name the version's weights don't hold. */

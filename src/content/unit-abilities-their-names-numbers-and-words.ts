@@ -1,4 +1,4 @@
-// The unit abilities the rule registry holds (plan P1-19, Decision 3): one row per ability, keyed by its slug, with its
+// The unit abilities the rule registry holds: one row per ability, keyed by its slug, with its
 // unit, its name as the books write it, its numbers each with how the books write it, and the units it reaches or counts
 // when more than its own. The registry (src/engine/rules/the-registry-of-content-effects.ts) has one entry for each row
 // and no other: a row with no entry, or an entry with no row, fails to compile. A row exists only for an effect the
@@ -6,7 +6,7 @@
 // each-unit-abilitys-name-and-numbers-are-in-both-books.test.ts reads every row against the unit's blurb in the player
 // portal and its roster row in the rulebook.
 //
-// Below the rows, the blurbs themselves (UNIT_ABILITIES, plan P1-19e, moved word for word from the player portal): each
+// Below the rows, the blurbs themselves (UNIT_ABILITIES): each
 // unit's abilities as the player portal shows them, keyed by unit. The player portal imports them, and its page's entry
 // (ui/player/page.ts) lists this file, so the words tests read them as the page's.
 import type { UnitType } from './kingdoms-call-data.ts';
@@ -63,10 +63,9 @@ export interface AUnitAbilityAsTheBooksWriteIt {
 }
 
 /** The unit abilities the registry holds, in the order the battle code meets them: the strength of a unit in its
- *  whole force (plan P1-19a), then a unit meeting another or shooting over its line (P1-19b), then the whole line
- *  (P1-19c), then a unit's fate after the battle (P1-19d), then the volley before the battle and a land unit at sea
- *  (P1-19g), then a unit's place in the battle grid (P1-19h), then what a unit does to the enemy before the battle
- *  (P1-19i), then the rout (P1-19j), then the turn's end (P1-19k). */
+ *  whole force, then a unit meeting another or shooting over its line, then the whole line, then a unit's fate after
+ *  the battle, then the volley before the battle and a land unit at sea, then a unit's place in the battle grid, then
+ *  what a unit does to the enemy before the battle, then the rout, then the turn's end. */
 export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
   // Orc: goblins are worth little alone and a great deal in a mob.
   'sheer-numbers': {
@@ -95,7 +94,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     },
     counts: ['Shark Shoals'],
   },
-  // Its strength attacking; and, in the rout (plan P1-19j), the Manticores' pursuit: when at least half the winning force
+  // Its strength attacking; and, in the rout, the Manticores' pursuit: when at least half the winning force
   // are Manticores, the beaten foe takes +15% rout losses, on any ground.
   'relentless-hunt': {
     unit: 'Manticore Pride',
@@ -131,7 +130,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Air Superiority',
     numbers: { whenTheEnemyFieldsRangedUnits: { value: 1.3, theBooksWriteIt: 'a multiplier' } },
   },
-  // ── A unit meeting another, or shooting over its line (plan P1-19b: abilityFront and abilityBack) ──
+  // ── A unit meeting another, or shooting over its line (abilityFront and abilityBack) ──
   // What a unit does to the unit it meets (a matchup that sets the multiplier, or one that multiplies it).
   halberds: {
     unit: 'Men-at-Arms',
@@ -153,7 +152,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Wolves Panic Horses',
     numbers: { facingCavalry: { value: 1.25, theBooksWriteIt: 'a multiplier' } },
   },
-  // Its matchup; and, in the grid (plan P1-19h), the open flank slot no rider fills, which it may hold.
+  // Its matchup; and, in the grid, the open flank slot no rider fills, which it may hold.
   'stoop-on-the-horses': {
     unit: 'Eagle Riders',
     name: 'Stoop on the Horses',
@@ -196,8 +195,8 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Purity',
     numbers: { facingMonstersAndSkeletons: { value: 1.25, theBooksWriteIt: 'a multiplier' } },
   },
-  // What the unit it meets does to it. 2026-10-12 (Toby): Purity breaks a Spear Hedge or a Boulder Wall: the Unicorn
-  // Herd is never held to their cap.
+  // What the unit it meets does to it. Purity breaks a Spear Hedge or a Boulder Wall (the owner's decision of
+  // 2026-10-12): the Unicorn Herd is never held to their cap.
   'spear-hedge': {
     unit: 'Shieldwall Levies',
     name: 'Spear Hedge',
@@ -238,7 +237,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Volley at the Charge',
     numbers: { shootingCavalry: { value: 1.25, theBooksWriteIt: 'a multiplier' } },
   },
-  // Its matchup, and its choice of target along the enemy front (the whole line, P1-19c: battleFaceSide).
+  // Its matchup, and its choice of target along the enemy front (the whole line: battleFaceSide).
   marksmen: {
     unit: 'Shadow Archers',
     name: 'Marksmen',
@@ -263,7 +262,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Arrow Fodder',
     numbers: { archersShootingThem: { value: 0.75, theBooksWriteIt: 'a multiplier' } },
   },
-  // ── The whole line (plan P1-19c: battleFaceSide) ──
+  // ── The whole line (battleFaceSide) ──
   // Held when hit from the side: a unit at a wrapped end of its front that the enemy line hits from the side is not hit
   // (Unbreakable, the Dwarven Guard's, is its row above).
   rooted: { unit: 'Forest Ents', name: 'Rooted', numbers: {} },
@@ -319,7 +318,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Flak Gunners',
     numbers: { whenTheEnemyHasFlyers: { value: 1.25, theBooksWriteIt: 'a multiplier' } },
   },
-  // ── A unit's fate after the battle (plan P1-19d: rollUnitFates) ──
+  // ── A unit's fate after the battle (rollUnitFates) ──
   // A beaten unit fails its death roll: a Cave Trolls company that fails it after a lost battle shrugs it off three
   // times in ten (2026-10-13, the beast abilities). Not in a victory: the hide knits in flight, not in the press of the
   // win.
@@ -329,14 +328,14 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     numbers: { afterALostBattle: { value: 0.3, theBooksWriteIt: 'a chance' } },
   },
   // A beaten unit fails its demotion roll: with a Gilded Lances unit in the force, the Levies and the Men-at-Arms (its
-  // reach) never lose a tier in defeat; they hold, as under a Shield Fort (2026-10-11, Toby).
+  // reach) never lose a tier in defeat; they hold, as under a Shield Fort (the owner's decision of 2026-10-11).
   'knightly-example': {
     unit: 'Gilded Lances',
     name: 'Knightly Example',
     numbers: {},
     reaches: ['Shieldwall Levies', 'Men-at-Arms'],
   },
-  // ── The volley before the battle (plan P1-19g: abilityMissileUnits, missileCap, missileCapReached,
+  // ── The volley before the battle (abilityMissileUnits, missileCap, missileCapReached,
   // missileTargetPool, archeryBlockedBy, eyesOfTheForestLine, missileDamageMult, abilityVolleys, applyMissileHit) ──
   // Who shoots, though it is no ranged unit: a galleon at sea, a floating battery; the Elven Garrison in the woods.
   broadside: { unit: 'Galleon Fleet', name: 'Broadside', numbers: {}, onTheGround: ['sea'] },
@@ -365,7 +364,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     numbers: { volleysDefending: { value: 2, theBooksWriteIt: 'a count in words' } },
   },
   // A shot's damage: elven bows in elven woods; the guns at a garrison (Bombardment, above); the Black Arrows loose
-  // hardest going forward (2026-10-11, Toby: the Longbows' Massed Volley retired, Raiders' Volley arrives).
+  // hardest going forward (Raiders' Volley: the owner's decision of 2026-10-11).
   'woodland-volley': {
     unit: 'Elven Bowmen',
     name: 'Woodland Volley',
@@ -397,7 +396,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
   // don't suffer a land unit's penalty at sea. (Its effect reads the ranged units from the data file's class: a reach
   // named here would leave a read of the class in the player page's bundle.)
   'sea-archers': { unit: 'Elven Galleys', name: 'Sea Archers', numbers: {} },
-  // ── A unit's place in the battle grid (plan P1-19h: battleGrid, battleRegrid, abilityFlanksRough) ──
+  // ── A unit's place in the battle grid (battleGrid, battleRegrid, abilityFlanksRough) ──
   // A rider takes the flank on rough ground: the one flank slot rough ground allows goes to cavalry bred for it, the
   // Stag Riders and the Unicorn Herd in the woods, the Ironhoof Rams in the mountains (2026-10-11 and 2026-10-13). (On
   // open ground a flank slot no rider fills may go to the Eagle Riders: Stoop on the Horses, above.)
@@ -427,7 +426,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Colossal Bulk',
     numbers: { inTheSecondLine: { value: 1, theBooksWriteIt: 'full strength' } },
   },
-  // ── Before the battle (plan P1-19i: applyFlakScreen, and Breach and Swamp in both battles) ──
+  // ── Before the battle (applyFlakScreen, and Breach and Swamp in both battles) ──
   // A flyer is harried before the battle (strength): each Gyrocopter engages one enemy flyer (a winged rider or a flying
   // beast: KC_UNIT_CLASS.aerial, R-146) no gyrocopter has engaged this battle, which loses 30% of its base strength for
   // the battle (at least 1), so no two gyrocopters engage the same flyer.
@@ -443,7 +442,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Breach and Swamp',
     numbers: { toSinkAHull: { value: 0.25, theBooksWriteIt: 'a chance' } },
   },
-  // ── The rout (plan P1-19j: shieldFortHolds and rideThemDownBonus, src/engine/units/movement.ts, and the rout of both
+  // ── The rout (shieldFortHolds and rideThemDownBonus, src/engine/units/movement.ts, and the rout of both
   // battles) ──
   // The beaten force holds (fate): when at least half the front line is Guard, a beaten force never routs: with a road
   // open it withdraws in good order, trapped it holds the province contested. With no line placed (an estimate), half
@@ -490,7 +489,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     },
     onTheGround: ['sea'],
   },
-  // The turn's end (plan P1-19k): plunder feeds the horde. An orcish province, held by an orc realm, where an orc realm
+  // The turn's end: plunder feeds the horde. An orcish province, held by an orc realm, where an orc realm
   // won a battle this turn draws a Goblin Horde to its garrison at the turn's end, for nothing.
   'raiders-muster': { unit: 'Orc Garrison', name: "Raiders' Muster", numbers: {}, raises: 'Goblin Horde' },
 } as const satisfies Record<string, AUnitAbilityAsTheBooksWriteIt>;
@@ -499,7 +498,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
 export type UnitAbilitySlug = keyof typeof UNIT_ABILITIES_THE_REGISTRY_HOLDS;
 
 // Every humanoid land unit has a MATCHUP ability (what it does to the unit it meets in the battle line,
-// or shoots over its fighter at) and ONE more; the fleets keep theirs. 2026-10-11 (Toby, the unit
+// or shoots over its fighter at) and ONE more; the fleets have theirs (the owner's decision of 2026-10-11, the unit
 // abilities). Kept in step with battleFaceSide / abilityFront / abilityBack, the volley helpers and
 // rollUnitFates in the GM portal;
 // tests/static/each-unit-abilitys-name-and-numbers-are-in-both-books.test.ts holds the names to the rulebook's roster.
@@ -560,8 +559,8 @@ export const UNIT_ABILITIES = {
   'Whale Cohort': 'Breach and Swamp — 25% chance each to sink one enemy fleet outright before the battle is fought.',
   // ── Creature / Monster / primal army abilities ── Each carries an always-on signature multiplier
   // PLUS a pre-battle strike (fires in the pre-battle magic phase; its chance rises with the
-  // commanding hero’s Druid skill — 30% base, +10% per level, hard cap 90%; see primalStrikeChance (the winged riders’ own strikes: a flat 50%, 2026-10-11)
-  // in the GM portal. 2026-09-27: this comment read "20% base" and had done for some time.
+  // commanding hero’s Druid skill — 30% base, +10% per level, hard cap 90%; see primalStrikeChance (the winged riders’ own strikes: a flat 50%)
+  // in the GM portal.
   // (The Noble Griffons' blurb is with the other human units above: a second key here would silently replace it.)
   Thunderbirds:
     'Storm Wings — every enemy unit in the air fights ×0.85. Lightning Strike: a pre-battle strike on one enemy unit (4–8). Storm-birds of the high crags that fight from the air, taking no place in the line.',

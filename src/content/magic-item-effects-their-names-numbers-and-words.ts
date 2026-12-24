@@ -1,11 +1,11 @@
-// The magic items' effects the rule registry holds (plan P1-19's items family, Decision 3): one row per effect, keyed
+// The magic items' effects the rule registry holds: one row per effect, keyed
 // by its slug, with the key a held copy of an item carries it by, the numbers the code writes for it (each with how the
 // item's texts write it) and the units it reaches. The items' registry (src/engine/rules/the-registry-of-magic-item-
 // effects.ts) has one entry for each row and no other: a row with no entry, or an entry with no row, fails to compile.
 //
 // A saved item is a whole copy (its name, texts and `effect`), and the registry reads each copy's own key and base name,
-// never content's copy of the item (Decision 2; docs/traps.md, "Live saves keep copies"): a row holds only what the
-// code wrote inline before the registry took it, so an old save's copy works as it did. Change a number here, and the
+// never content's copy of the item (docs/traps.md, "Live saves keep copies"): a row holds only the numbers a copy
+// doesn't carry itself, so a copy in an older save keeps its effect. Change a number here, and the
 // texts of every item that carries it: tests/unit/each-magic-item-states-the-numbers-its-effect-has.test.ts reads every
 // row against the desc and lore of each item in play that carries it.
 import { KC_UNIT_CLASS, type UnitType } from './kingdoms-call-data.ts';
@@ -98,8 +98,8 @@ export interface AMagicItemEffectAsItsTextsWriteIt {
   readonly theWorthOfItInTheTreasury?: Readonly<Record<string, number>>;
 }
 
-// The cavalry, infantry, archers and heavy engines the commander's items reach (until P1-19m armStr's CAV_I, INF_I,
-// ARCH_I and HEAVY_I). Each item's texts name every one (R-149).
+// The cavalry, infantry, archers and heavy engines the commander's items reach. Each item's texts name every one
+// (R-149).
 const THE_CAVALRY_THE_LANCERS_ITEMS_REACH: readonly UnitType[] = [
   'Free Lances',
   'Gilded Lances',
@@ -124,7 +124,7 @@ const THE_ARCHERS_THE_BOWMANS_ITEMS_REACH: readonly UnitType[] = [
 ];
 const THE_HEAVY_ENGINES_THE_ENGINEERS_ITEMS_REACH: readonly UnitType[] = ['Mountain Guns', 'Dwarf Ironclads'];
 
-// What the treasury weighs a ward at (an item's worth, plan P1-19t): an amount at so much a point; a percentage at a
+// What the treasury weighs a ward at (an item's worth): an amount at so much a point; a percentage at a
 // point for so many percentage points; a flag at its own worth, and a percentage it carries beside at a point for so
 // many percentage points.
 const THE_WORTH_OF_A_WARD_OF_AN_AMOUNT = { aPointIsWorth: 1.2 } as const;
@@ -140,13 +140,12 @@ const THE_WORTH_OF_A_BLOW = {
 } as const;
 
 /** The magic items' effects the registry holds, in the order the battle code meets them: the commander's items on
- *  each unit he leads, then his items at sea (plan P1-19m); the commanders' items at the defenders' fortifications, at
- *  the volley and in the rout (plan P1-19n); then a hero's items in the realm's tax at the turn's end, and in his orders
- *  (plan P1-19o); then a hero's items in his own standing: his maximum hit points, his temper and his skills (plan
- *  P1-19p); then what a fighter wears in personal combat: his wards, his riders and the Mithril suit (plan P1-19q),
- *  with the numbers the fight wrote for what each does (plan P1-19r); then the combat items a fighter carries into it,
- *  the Lock-Pick's steal and the Warbringer Gauntlets' blow (plan P1-19s); then the kinds of item the treasury weighs as
- *  a whole (plan P1-19t). */
+ *  each unit he leads, then his items at sea; the commanders' items at the defenders' fortifications, at the volley
+ *  and in the rout; then a hero's items in the realm's tax at the turn's end, and in his orders; then a hero's items in
+ *  his own standing: his maximum hit points, his temper and his skills; then what a fighter wears in personal combat:
+ *  his wards, his riders and the Mithril suit, with the numbers the fight writes for what each does; then the combat
+ *  items a fighter carries into it, the Lock-Pick's steal and the Warbringer Gauntlets' blow; then the kinds of item
+ *  the treasury weighs as a whole. */
 export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
   // ── The commander's items (strength, in armStr: after the unit's own modifiers, before its factors from its force),
   // each step rounded as it goes. ──
@@ -213,7 +212,7 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     numbers: { strengthAdded: { value: 4, theTextsWriteIt: 'strength added' } },
     reaches: 'the skeletal units',
   },
-  // ── A hero's items and his battle spell (strength, before an army battle, where his Fireball is cast: plan P1-19u) ──
+  // ── A hero's items and his battle spell (strength, before an army battle, where his Fireball is cast) ──
   // The bearer's Fireball strikes the two strongest enemy units instead of one.
   'fireball-strikes-two': {
     name: 'Ember Rune',
@@ -221,7 +220,7 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     numbers: { theStrongestUnitsStruck: { value: 2, theTextsWriteIt: 'the strongest units, in words' } },
   },
   // ── A commander's items and his units' strikes (strength, before an army battle, where each unit's strike rolls its
-  // chance: plan P1-19v) ──
+  // chance) ──
   // The pre-battle strikes of the units he leads fire more often, by the copy's own bonus (in percentage points).
   'strike-chance-bonus': { name: 'Totem of the Thunderhead', carriedAs: { stat: 'primalStrike' }, numbers: {} },
   // The same, by a field of the copy's own (an item that carries another effect too: the Druid's, beside it).
@@ -326,13 +325,13 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     carriedAs: { stat: 'promoteAll' },
     numbers: {},
   },
-  // The first Necromancy spell its bearer casts each turn cannot fail (plan P1-19y: the spells family's).
+  // The first Necromancy spell its bearer casts each turn cannot fail (the spells family's rule).
   'wailing-phylactery': {
     name: 'Wailing Phylactery',
     carriedAs: { stat: 'necroAuto' },
     numbers: {},
   },
-  // ── What a realm sees (visibility, plan P1-19am). ──
+  // ── What a realm sees (visibility). ──
   // His face is hidden: no Spy order fixes on him, and no Encounter Character order, Psychic Blast or Curse of another
   // realm names him. The relic a lair deals carries `untargetable`; a copy dealt before 12 September 2026, `hidden`.
   'cloak-of-many-faces': {
@@ -368,8 +367,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
   // into one table (pcArmourMerge: an amount adds, a percentage takes the best, a flag is set), and his items' other
   // riders (pcApplyFx). A guardian's perk of the same ward or rider reaches the same effect. Each copy carries its own
   // amount, percentage or hits (the copy's number, not content's: no number here), but where a row says. What each
-  // ward does in a fight (pcTakeHit, pcRoundStart, the chance to hit, the blow, a stun, a spell's burn: plan P1-19r)
-  // reads the same copy's numbers, and here the ones the code wrote itself. ──
+  // ward does in a fight (pcTakeHit, pcRoundStart, the chance to hit, the blow, a stun, a spell's burn)
+  // reads the same copy's numbers, and here the ones the code writes itself. ──
   'melee-damage-turned-aside': {
     name: 'Dwarf-Forged Hauberk',
     carriedAs: { ward: 'meleeDR' },
@@ -579,7 +578,7 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     numbers: { damageTurnedAside: { value: 2, theTextsWriteIt: 'damage turned aside' } },
     theWorthOfItInTheTreasury: { aPointOfItsBonusIsWorth: 3 },
   },
-  // ── The combat items (personalCombat, plan P1-19s): the potions, scrolls and devices a fighter carries into a personal
+  // ── The combat items (personalCombat): the potions, scrolls and devices a fighter carries into a personal
   // combat, each used once a fight. A fighter reaches for them in the order of the registry's stage (pcTryCombatItem; the
   // rows here are in that order too), each when its moment has come (pcCombatItemWanted), and uses it (pcUseCombatItem). Each copy carries its own numbers (its threshold `below`,
   // its amount, rounds, damage range, penalty, …: the copy's, not content's); where a copy carries none (or 0) the code
@@ -748,8 +747,7 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     carriedAs: { effectField: 'doubleVs' },
     numbers: { multiplier: { value: 2, theTextsWriteIt: 'a multiplier, in words' } },
   },
-  // ── The items that change a steal and a blow in personal combat, and a guardian wielding its lair's hoard (plan
-  // P1-19s). ──
+  // ── The items that change a steal and a blow in personal combat, and a guardian wielding its lair's hoard. ──
   // His chance to steal in an encounter rises by this much (the Thief's action, pcAct).
   'lock-pick-of-legends': {
     name: 'Lock-Pick of Legends',
@@ -763,8 +761,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     carriedAs: { itemName: 'Warbringer Gauntlets' },
     numbers: { damageAdded: { value: 2, theTextsWriteIt: 'damage added' } },
   },
-  // ── The items that change a hero's combat spell in personal combat (plan P1-19w), each his own spell's. ──
-  // His Psychic Blast stuns for one round more, after any doubling (2026-10-15, Toby, D4).
+  // ── The items that change a hero's combat spell in personal combat, each his own spell's. ──
+  // His Psychic Blast stuns for one round more, after any doubling (the owner's decision of 2026-10-15, D4).
   dreamstone: {
     name: 'Dreamstone',
     carriedAs: { itemName: 'Dreamstone' },
@@ -776,13 +774,13 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     carriedAs: { itemName: "Death's Finger Ring" },
     numbers: { multiplier: { value: 1.1, theTextsWriteIt: 'a multiplier, as the share more' } },
   },
-  // His Mirror Image is seen through at half the chance (plan P1-19x).
+  // His Mirror Image is seen through at half the chance.
   'mirror-shard': {
     name: 'Mirror Shard',
     carriedAs: { itemName: 'Mirror Shard' },
     numbers: { multiplier: { value: 0.5, theTextsWriteIt: 'a share, in words' } },
   },
-  // ── The kinds of item the treasury weighs as a whole (treasury, plan P1-19t: an item's role, what it is for, and its
+  // ── The kinds of item the treasury weighs as a whole (treasury: an item's role, what it is for, and its
   // worth, read as the engine loads, to tier each item, and by a bot choosing what to carry). Above, the effects of an
   // item's stat, use, ward or rider that the treasury weighs carry their worth too. Each kind is named by the first item
   // that carries it whose name no other row holds. ──
@@ -804,7 +802,7 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
   },
   // A charm that casts a spell: worth so much, and so much a level of its spell (a spell that states no level counts as
   // this one). Used (a Use Item order), it casts the spell its copy names (`effect.spell`, the copy's word) as a Cast
-  // Spell order (its power, "orderOutcome: an item's power used": plan P1-19y, the spells family's; the order's rules for
+  // Spell order (its power, "orderOutcome: an item's power used", the spells family's; the order's rules for
   // a spell item's cast stay its own).
   'a-spell-charm': {
     name: 'Phial of the Dawn',
