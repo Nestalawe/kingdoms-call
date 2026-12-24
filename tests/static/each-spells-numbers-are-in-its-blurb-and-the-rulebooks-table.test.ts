@@ -480,7 +480,7 @@ const thePartOfItsText = (name: string, where: 'blurb' | 'rulebook', use: 'battl
       : theRulebooksBattleOf(name);
 
 // Each figure of a blurb's and a rulebook row's combat and battle magic stands in its place among the part's words, as
-// its row gives it (KD-283), as the hints' figures do above: so a number changed in a row and not in the text's words,
+// its row gives it, as the hints' figures do above: so a number changed in a row and not in the text's words,
 // or a text changed alone, turns this red even where the same figure stands elsewhere in the part (Spiritwrack's "one
 // round" inside "one round longer", Invisibility's "30%" inside "−30% at 5", Hand of Death's second "60%"), which the
 // check of a number anywhere in its part lets through. A number written in words is checked in its place as its words

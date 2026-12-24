@@ -755,7 +755,7 @@ test("planted, an ability's number in its row alone, or in each place that state
   ]);
 });
 
-// Planted (KD-069): zeal's strength is written to two decimals from its row (`×1.30`), not with a 0 after the number,
+// Planted: zeal's strength is written to two decimals from its row (`×1.30`), not with a 0 after the number,
 // so a strength of 1.35 in its row alone is found, and one in its row and the books both is not (it reads "×1.35",
 // never "×1.350").
 test("planted, zeal's strength at 1.35 in its row alone is found, and in its row and the books both is not", () => {
@@ -936,7 +936,7 @@ test('planted, a number of the ladder in the table alone, or in the rulebook alo
   ]);
 });
 
-// The wages worked out from the ladder (KD-243): the books state, besides the ladder's own numbers, figures worked out
+// The wages worked out from the ladder: the books state, besides the ladder's own numbers, figures worked out
 // from them, and each is worked out here from the table and read where it stands. A hero `steps` rungs from his hirer
 // asks the wage at no distance, and a gold more for each `theStepsForEachGoldMore`, and refuses at the full gulf.
 /** A wandering hero's wage, worked out from the ladder, for a hirer and a hero that many steps apart; none at the gulf. */
@@ -1021,7 +1021,7 @@ function whatTheWorkedOutWagesBreak(
   return broken;
 }
 
-test('the wages worked out from the ladder are in the rulebook, the join form and the order form (KD-243)', () => {
+test('the wages worked out from the ladder are in the rulebook, the join form and the order form', () => {
   expect(whatTheWorkedOutWagesBreak(THE_LADDER_OF_THE_ALIGNMENTS, BOOKS, TEXTS, THE_ORDER_FORMS_TARGETS)).toEqual([]);
   expect(theWagesByTheirSteps(THE_LADDER_OF_THE_ALIGNMENTS)).toBe(
     '(so 2g at 0\u20131 steps, 3g at 2\u20133, 4g at 4\u20135)',

@@ -292,7 +292,7 @@ describe("each ability's name and numbers in its unit's blurb and its roster row
     }
   });
 
-  test('a number cut to its whole part is not taken for the books’ number, nor one that starts it (KD-265)', () => {
+  test('a number cut to its whole part is not taken for the books’ number, nor one that starts it', () => {
     const figure = (text: string) => theNumber({ text, inWords: false });
     expect('×1.25 facing cavalry', '×1 is not in "×1.25"').not.toMatch(figure('×1'));
     expect('×1.25 facing cavalry', '×1.2 is not in "×1.25"').not.toMatch(figure('×1.2'));
@@ -303,7 +303,7 @@ describe("each ability's name and numbers in its unit's blurb and its roster row
     expect('fights ×1.25 facing cavalry', 'the books’ number itself').toMatch(figure('×1.25'));
   });
 
-  test('a figure halved is told apart from a bare "half" (KD-264)', () => {
+  test('a figure halved is told apart from a bare "half"', () => {
     const halved = theNumber({ text: 'halve', inWords: true });
     expect('they halve your own losses on a win', "the rulebook's words").toMatch(halved);
     expect('half casualties for you on a win', "the blurb's words").toMatch(halved);

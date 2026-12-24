@@ -25,7 +25,7 @@
 // reads "falls in the duel — at death's door, but not slain" with the surgery line straight after it, both inside that
 // battle's report (not ahead of it) and no "slain" line; one the surgeons cannot save reads "is slain in the duel!"
 // then "too late", in his own realm's built report only; and, against a hero of realm 1 in a province of his realm,
-// realm 1, which fights in that battle, reads the duel but not "too late" (KD-383). Certain on every world: the hero
+// realm 1, which fights in that battle, reads the duel but not "too late". Certain on every world: the hero
 // (1 HP, temper `None`) has no second wind and no urge to break off. The surgery roll is fixed by `vi.spyOn` on
 // `handleHeroDeath` and `d100`. Level 2 because the duel lives inside `resolveTurn`
 import { describe, expect, test, vi } from 'vitest';
@@ -268,7 +268,7 @@ describe("Battlefield Surgery's lines sit inside the battle", () => {
     // isn't shared with the battle's other side.
   });
 
-  test('a realm that fights in that battle reads the duel, but not "too late" (KD-383)', async () => {
+  test('a realm that fights in that battle reads the duel, but not "too late"', async () => {
     const { H, chieftain, log: L, reports } = await aDuelLostToAChieftain(100, 'a hero of realm 1');
     expect(chieftain.player, 'the hero duels a hero of realm 1').toBe(1);
     const slain = L.findIndex((e) => textOf(e).includes(`${H.name} is slain in the duel!`));
