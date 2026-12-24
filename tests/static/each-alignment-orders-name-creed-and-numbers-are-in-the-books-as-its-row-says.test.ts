@@ -20,7 +20,9 @@
 // one alone turns this red (the hire wage's spectrum, ALIGNMENTS_P, is the rungs: B-31's sweep); and its numbers (the
 // wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and on hiring, and
 // its entry on the Cowardly, in the words the table gives. An order's numbers are held in its row of the rulebook's
-// orders table too, where its row says the table states them.
+// orders table too, where its row says the table states them. A multiplier the books write to two decimals (zeal's
+// ×1.30) is written so from its row's number, so a changed strength reads as the books would write it (×1.35, never
+// ×1.350).
 // Level 0 (static): the content's rows imported (plain data), both books read as written in src/, the page's texts and
 // the GM's labels read by their syntax trees (tests/lib/source.ts); nothing runs.
 import fs from 'node:fs';
@@ -87,6 +89,8 @@ function written(n: ANumberOfAnAlignmentAbility | ANumberOfTheLadder): string {
   if (n.writtenAs === 'as it is') return String(n.value);
   if (n.writtenAs === 'as a percentage') return `${String(n.value)}%`;
   if (n.writtenAs === 'as a multiplier') return `×${String(n.value)}`;
+  if (n.writtenAs === 'as a multiplier to two decimals')
+    return typeof n.value === 'number' ? `×${n.value.toFixed(2)}` : `×${n.value}, which is not a number`;
   if (n.writtenAs === 'as a multiple') {
     const m = typeof n.value === 'number' ? THE_MULTIPLES[n.value] : undefined;
     if (m === undefined) throw new Error(`no words for ${String(n.value)} as a multiple`);
@@ -746,6 +750,25 @@ test("planted, an ability's number in its row alone, or in each place that state
   expect(whatAnAbilitysRowBreaks(trade, BOOKS, aJoinForm)).toEqual([
     `the join form's description's theShareOfTheProvincesIncome: "Markets: +20% tax from every province"`,
   ]);
+});
+
+// Planted (KD-069): zeal's strength is written to two decimals from its row (`×1.30`), not with a 0 after the number,
+// so a strength of 1.35 in its row alone is found, and one in its row and the books both is not (it reads "×1.35",
+// never "×1.350").
+test("planted, zeal's strength at 1.35 in its row alone is found, and in its row and the books both is not", () => {
+  const zeal = ALIGNMENT_ABILITIES['zeal-of-a-divine-realm'];
+  const n = zeal.theNumbers.theStrengthOfZeal;
+  const at135 = { ...zeal, theNumbers: { ...zeal.theNumbers, theStrengthOfZeal: { ...n, value: 1.35 } } };
+  expect(written(n), 'its strength as the books write it').toBe('×1.30');
+  expect(whatAnAbilitysRowBreaks(at135, BOOKS, TEXTS)).toEqual([
+    `its creed's section's theStrengthOfZeal: "zeal = your force fights at ×1.35 for that battle"`,
+  ]);
+  expect(RULEBOOK.split('fights at ×1.30 for that battle')).toHaveLength(2);
+  const theBooksAt135 = {
+    ...BOOKS,
+    rulebook: RULEBOOK.replace('fights at ×1.30 for that battle', 'fights at ×1.35 for that battle'),
+  };
+  expect(whatAnAbilitysRowBreaks(at135, theBooksAt135, TEXTS)).toEqual([]);
 });
 
 // Planted: the consecrated ground's 30% (Tithes, R-289) changed in its row alone, or in each of the six places alone
