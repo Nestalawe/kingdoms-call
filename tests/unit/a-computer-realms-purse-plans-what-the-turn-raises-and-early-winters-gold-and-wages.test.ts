@@ -8,7 +8,7 @@
 // province (whether its founder's capital) and of its hero, and the bots' ledger.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botFieldRecruitTokensCore, botLedger, botUpkeep } from '../../src/engine/bots/strategy.ts';
+import { botFieldRecruitTokensCore, botHireOrder, botLedger, botUpkeep } from '../../src/engine/bots/strategy.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -148,5 +148,50 @@ describe('its wage bill is the wages its report forecasts for Early Winter', () 
     const { theBots, theReports } = theWages();
     expect(theReports).toBeGreaterThan(0);
     expect(theBots).toBe(theReports);
+  });
+});
+
+// A Neutral realm's court wants one hero more because its wanderers ask the narrowest wages by the alignments' ladder
+// (3g at most); it fills that place only with a wanderer who asks no more than that, his skills' premium counted
+// (the hire wage its Hire list shows). Level 1 (unit): the hire (botHireOrder) called directly on the middle of a bot
+// world. Not lower: the hire reads the realm's view of the wanderers where its hero stands and the bots' ledger.
+describe("the widest court's place goes to a wanderer who asks no more than the ladder's dearest", () => {
+  /** Realm 0 (Neutral, Human, rich) holds the middle province; four heroes and its king serve it, leading nobody (its
+   *  court's four places filled, its widest court's one left); a wanderer of the skills given stands there. The order
+   *  its first hero gives, and the wanderer's wage. */
+  function theHire(skills: Record<string, number>) {
+    const b = aBotBoard(SEED);
+    b.G.turn = 10;
+    Object.assign(b.must(b.G.players[0], 'realm 0'), {
+      alignment: 'Neutral',
+      race: 'Human',
+      gold: 200,
+      homeProvinceId: b.X.id,
+    });
+    b.own(b.X, 0);
+    Object.assign(b.X, { race: 'Human', tax: 10, armyTypes: [] });
+    b.hero({ player: 0, at: b.X, king: true });
+    const heroes = [0, 1, 2, 3].map(() => b.hero({ player: 0, at: b.X }));
+    b.hero({ player: null, at: b.X, skills });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    const wage = b.must(input.view().provinces[b.X.id]?.wanderersItCouldHire[0]?.hireWage, "the wanderer's wage");
+    const theHero = b.must(
+      G.characters.find((h) => h.id === b.must(heroes[0], 'a hero').id),
+      'the staged hero',
+    );
+    return { order: botHireOrder(input, theHero, botLedger(input)), wage };
+  }
+  test('a wanderer asking 3g or less is hired into it', () => {
+    const { order, wage } = theHire({ melee: 1, tactical: 1, march: 1, spy: 0 });
+    expect(wage).toBeLessThanOrEqual(3);
+    expect(order?.action).toBe('hire');
+  });
+  test('a skilled wanderer asking more is not', () => {
+    const { order, wage } = theHire({ melee: 8, tactical: 8, march: 8, spy: 0 });
+    expect(wage).toBeGreaterThan(3);
+    expect(order).toBe(null);
   });
 });

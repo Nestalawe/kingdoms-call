@@ -1167,15 +1167,34 @@ export function botRecruitOrder(tokens: readonly string[], destId: number | null
     desc: 'Recruit ' + String(n) + ' unit' + (n > 1 ? 's' : ''),
   };
 }
-/** Whether a realm of this alignment hires its dearest wandering hero for the least any realm's dearest asks: the hire
- *  wage's rule (heroHireWage, by the ladder) asked for a wanderer of each rung, a refusal left out. Today
- *  only a Neutral realm, the ladder's middle, whose wanderers ask 2g to 3g before their skills (the bots' "capped at
- *  3g": KD-464). An alignment the ladder doesn't hold (a realm of none's empty one among them) is not such a realm. */
+/** The most a wanderer of any rung asks a realm of this alignment by the alignments' ladder alone, before his skills:
+ *  the hire wage's rule (heroHireWage) asked for a wanderer of each rung, a refusal left out. */
+function theDearestWandererByTheLadder(theRealms: string): number {
+  return Math.max(...ALIGNMENTS_P.map((theWanderers) => heroHireWage(theRealms, theWanderers) ?? 0));
+}
+/** Whether a realm of this alignment hires its dearest wandering hero for the least any realm's dearest asks, by the
+ *  ladder (theDearestWandererByTheLadder). Today only a Neutral realm, the ladder's middle, whose wanderers ask 2g to
+ *  3g before their skills. An alignment the ladder doesn't hold (a realm of none's empty one among them) is not such a
+ *  realm. */
 function doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(alignment: string | null | undefined): boolean {
   if (alignment == null || !ALIGNMENTS_P.includes(alignment)) return false;
-  const theDearestWandererOf = (theRealms: string) =>
-    Math.max(...ALIGNMENTS_P.map((theWanderers) => heroHireWage(theRealms, theWanderers) ?? 0));
-  return theDearestWandererOf(alignment) <= Math.min(...ALIGNMENTS_P.map(theDearestWandererOf));
+  return theDearestWandererByTheLadder(alignment) <= Math.min(...ALIGNMENTS_P.map(theDearestWandererByTheLadder));
+}
+/** The heroes more the widest court wants: the bots' weight, for a realm whose wanderers ask the narrowest wages by the
+ *  ladder; none for any other. */
+function theHeroesMoreTheWidestCourtWants(input: TheInputAComputerRealmPlansFrom): number {
+  const theAlignment = input.realm()?.alignment;
+  return doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(theAlignment)
+    ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', theAlignment)
+        .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
+    : 0;
+}
+/** Whether a wanderer asking this wage (the hire wage its Hire list shows, his skills' premium in it) may fill the
+ *  widest court's places: only one who asks no more than the ladder's dearest for the realm, for the widest court is
+ *  wanted for the narrow wages its wanderers ask. */
+function mayAWandererAskingThisFillTheWidestCourtsPlaces(input: TheInputAComputerRealmPlansFrom, theWage: number) {
+  const theAlignment = input.realm()?.alignment;
+  return theAlignment != null && theWage <= theDearestWandererByTheLadder(theAlignment);
 }
 // HEROES FOR THE COMPANIES THERE ARE TO LEAD (a maintainer's answer of 16 December 2026). The first heroes are
 // hired freely, then one more for every few companies its heroes lead (its king's among them, its garrisons not): an
@@ -1185,16 +1204,11 @@ export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
     .view()
     .ownHeroes.filter((c) => c.alive)
     .reduce((n, c) => n + (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !a._phantom).length, 0);
-  const pl = input.realm();
   // a realm whose wanderers ask the narrowest wages wants the widest court (the bots' weight)
-  const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
-    ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', pl?.alignment)
-        .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
-    : 0;
   return (
     theRecruiting.theHeroesACourtWantsBeforeItsCompaniesAddToThem +
     Math.floor(companies / theRecruiting.theCompaniesForEachHeroMoreACourtWants) +
-    theWidestCourtWantsMore
+    theHeroesMoreTheWidestCourtWants(input)
   );
 }
 // 2026-09-28 (a maintainer, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm
@@ -1248,14 +1262,22 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   const listed = (view.provinces[c.location]?.wanderersItCouldHire ?? []).flatMap((w) =>
     w.id == null ? [] : [{ id: w.id, name: w.name ?? '', wage: w.hireWage ?? null }],
   );
-  const hh = listed.find((h) => !hired.has(h.id) && h.wage != null);
-  if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
   // to the realm's size so wages stay with the field army.
   const heroes = input
     .heroes()
     .filter((x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
-  if (heroes >= botHeroCap(input)) return null;
+  const theCourt = botHeroCap(input);
+  if (heroes >= theCourt) return null;
+  // the widest court's places go only to a wanderer who asks no more than the ladder's dearest, his skills counted
+  const aPlaceOfTheWidestCourt = heroes >= theCourt - theHeroesMoreTheWidestCourtWants(input);
+  const hh = listed.find(
+    (h) =>
+      !hired.has(h.id) &&
+      h.wage != null &&
+      (!aPlaceOfTheWidestCourt || mayAWandererAskingThisFillTheWidestCourtsPlaces(input, h.wage)),
+  );
+  if (!hh) return null;
   const wage = hh.wage;
   // a hero's wage (1–3g) is paid from the chest and doesn't compete with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.

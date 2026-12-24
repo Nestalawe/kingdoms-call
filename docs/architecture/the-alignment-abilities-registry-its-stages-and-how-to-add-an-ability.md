@@ -254,9 +254,8 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); a scholar's Sage
   is as his realm's skill counts it (`theSageAScholarCountsAt`), a spy's Spy and Thief by `theSkillASpecialistCountsAt`. The hire's price and tier are its runners'.
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court
-  wants, and the Sage level from which a realm's scholar researches. A point of strength is a point: the factors are the rules' own, with no weight.
-- **The bot's own conditions**, each a `KD-` row: the court's "capped at 3g" (KD-464); the estimate leaves out
-  some battle rules (KD-465).
+  wants (filled only with wanderers who ask no more than the ladder's dearest, their skills counted), and the Sage level from which a realm's scholar researches. A point of strength is a point: the factors are the rules' own, with no weight.
+- **The bot's own conditions**, each a `KD-` row: the estimate leaves out some battle rules (KD-465).
 
 ## The tests
 
