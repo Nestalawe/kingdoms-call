@@ -1,7 +1,7 @@
-// The ability check (B-17e, BOT-S3): after a run of the balance matrix, every alignment ability is used in at least
+// The ability check (BOT-S3): after a run of the balance matrix, every alignment ability is used in at least
 // one of its games, or is on THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW: a missing one fails the run, naming the ability.
-// It reads the bots' statistics (B-17d: the-bots-statistics-by-realm-summed-by-alignment-and-race.ts), each ability's
-// uses for the bot realms of its alignment (of any, for the risen dead's refusal), from the count by key (B-17c). A
+// It reads the bots' statistics (the-bots-statistics-by-realm-summed-by-alignment-and-race.ts), each ability's
+// uses for the bot realms of its alignment (of any, for the risen dead's refusal), from the count by key. A
 // set-up ability counts as used when the world is made with it (the count's 'the set-up').
 //
 // The list (A13, a maintainer's answer of 28 November), meant to empty (A2):
@@ -78,7 +78,7 @@ const theRowOfAnUndeadRealmsZeal: { readonly theChance: number; readonly itsDisc
 
 /** The abilities the matrix's games need not show used, by key: the only list the check passes. */
 export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
-  // B-09k item 10: the bots hire mercenary bands now, but a band a Neutral realm's hero can reach stands
+  // the bots hire mercenary bands, but a band a Neutral realm's hero can reach stands
   // in few games, so its scenario keeps showing the League's price in every run
   'the-league-hires-best': {
     why: 'shown by its scenario',
@@ -99,67 +99,67 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     why: 'shown by its scenario',
     scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts',
   },
-  // R-262 (B-09d): a Divine realm's own zeal is 0%, so only a zeal discovery (Sacred Oaths) stirs it, and the bots
+  // R-262: a Divine realm's own zeal is 0%, so only a zeal discovery (Sacred Oaths) stirs it, and the bots
   // seldom take one
   'zeal-of-a-divine-realm': {
     why: 'shown by its scenario',
     scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts',
   },
-  // R-262 (B-09f): an Evil realm's own zeal is 0%, so only a zeal discovery (War Chants, an Orcish heritage's, when
+  // R-262: an Evil realm's own zeal is 0%, so only a zeal discovery (War Chants, an Orcish heritage's, when
   // attacking) stirs it, and the bots seldom take one
   'zeal-of-an-evil-realm': {
     why: 'shown by its scenario',
     scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts',
   },
-  // R-262 (B-09k item 1): a Neutral realm's own zeal is 0%, so only a zeal discovery (War Chants, an Orcish heritage's,
+  // R-262: a Neutral realm's own zeal is 0%, so only a zeal discovery (War Chants, an Orcish heritage's,
   // when attacking) stirs it, and the bots seldom take one
   'zeal-of-a-neutral-realm': {
     why: 'shown by its scenario',
     scenario: 'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts',
   },
-  // B-09k item 6 (R-393): a company fights as condottieri only once a Neutral realm has hired a band, which the bots
+  // R-393: a company fights as condottieri only once a Neutral realm has hired a band, which the bots
   // seldom do
   condottieri: {
     why: 'shown by its scenario',
     scenario: 'a-neutral-realms-hired-bands-fight-as-condottieri',
   },
-  // R-386 (B-09k item 8): a deserter turns mercenary only when a Neutral side beats a company already Green that then
+  // R-386: a deserter turns mercenary only when a Neutral side beats a company already Green that then
   // loses a step, and the bots seldom lead Green companies into a lost battle
   'deserters-turn-mercenary': {
     why: 'shown by its scenario',
     scenario: 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary',
   },
-  // R-262, R-351 (B-09i): a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
+  // R-262, R-351: a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
   // stirs it, and the bots seldom take one
   'zeal-of-a-druidic-realm': {
     why: 'shown by its scenario',
     scenario: 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods',
   },
-  // R-262 (B-09j item 1): a Pagan realm's own zeal is 0%, so only a zeal discovery (Blood Runes, in forest, jungle or
+  // R-262: a Pagan realm's own zeal is 0%, so only a zeal discovery (Blood Runes, in forest, jungle or
   // mountain) stirs it, and the bots seldom take one
   'zeal-of-a-pagan-realm': {
     why: 'shown by its scenario',
     scenario: 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods',
   },
-  // R-371 (B-09j item 3): the Rite of Supplanting needs two Pagan realms, one holding a site the other woke, which the
+  // R-371: the Rite of Supplanting needs two Pagan realms, one holding a site the other woke, which the
   // games seldom deal
   'the-rite-of-supplanting': {
     why: 'shown by its scenario',
     scenario: 'a-pagan-realm-supplants-another-pagan-realms-ritual-site',
   },
-  // R-380, R-381 (B-09j item 9): the Rite of the Ley needs two woken sites usable by one realm and a hero at one of them
+  // R-380, R-381: the Rite of the Ley needs two woken sites usable by one realm and a hero at one of them
   // leading a host toward a foe, which the games seldom deal
   'the-rite-of-the-ley': {
     why: 'shown by its scenario',
     scenario: 'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm',
   },
-  // R-275 (B-09c2 item 8): no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
+  // R-275: no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
   // shows the refusal
   'a-good-realm-allies-with-no-evil-or-undead-realm': {
     why: 'shown by its scenario',
     scenario: 'a-good-realm-refuses-an-evil-realms-alliance',
   },
-  // R-277 (B-09c2 items 10 and 11): they need a Good general on Defend beside his ally's land as a realm at war with both
+  // R-277: they need a Good general on Defend beside his ally's land as a realm at war with both
   // marches into it, which the games seldom deal
   'a-good-realm-and-its-ally-defend-each-others-land': {
     why: 'shown by its scenario',
@@ -169,9 +169,9 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     why: 'shown by its scenario',
     scenario: 'a-good-general-on-defend-rides-out-to-his-allys-province-and-fights-there',
   },
-  // B-09d: the bots crusade first against an Evil or Undead realm, where Smite the Unholy's better factor counts alone
+  // the bots crusade first against an Evil or Undead realm, where Smite the Unholy's better factor counts alone
   // (R-285), and end a crusade only when they can't pay it; Holy defence needs a fight on holy ground, the Hounds of God
-  // and Holy wrath (B-09e) a crusader's hunt and fight, the Last Rites a company killed on holy ground. One scenario
+  // and Holy wrath a crusader's hunt and fight, the Last Rites a company killed on holy ground. One scenario
   // shows the seven
   'proclaim-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'end-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
@@ -185,18 +185,17 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'the-last-rites': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   // the computer realms never give it (R-312)
   'night-attack': { why: 'shown by its scenario', scenario: 'an-evil-king-strikes-a-neighbour-by-night' },
-  // B-09h (R-341): the computer realms never leave skeletons to garrison a barrow or blighted province
+  // R-341: the computer realms never leave skeletons to garrison a barrow or blighted province
   'the-standing-dead': {
     why: 'shown by its scenario',
     scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds',
   },
-  // B-09h (R-342, R-343): it needs an Undead king slain while his realm holds a barrow, which the games, as B-09i's
-  // play moved them, show in none
+  // R-342, R-343: it needs an Undead king slain while his realm holds a barrow, which the games show in none
   lichdom: {
     why: 'shown by its scenario',
     scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds',
   },
-  // B-51 (R-344): it needs an Undead realm's hero to slay a Divine realm's hero, which set B's games, as R-431's
+  // R-344: it needs an Undead realm's hero to slay a Divine realm's hero, which set B's games, as R-431's
   // play moved them, show in none
   'the-soul-is-taken': {
     why: 'shown by its scenario',

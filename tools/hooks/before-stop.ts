@@ -1,7 +1,7 @@
 // Claude Code hook, when the agent is about to finish (.claude/settings.json, Stop): runs the quick check, npm run
 // check without its tests (tools/checking-the-code/check.ts's runQuickCheck: the type check, lint, format, the import
 // rules and the ratchet, a few seconds). The tests run before a push (npm test, CLAUDE.md's commands) and in CI: once
-// src/ changes they take about 90 s on a Mac and minutes on Windows, too long for every stop (B-48a, a maintainer's
+// src/ changes they take about 90 s on a Mac and minutes on Windows, too long for every stop (a maintainer's
 // answer of 9 December 2026). If it fails, the hook exits 2 and Claude Code gives the failures back to the agent, which carries
 // on. To avoid an endless loop it blocks at most STOP_LIMIT times in a row; then it lets the agent stop and tells the
 // person running the session the words CLAUDE.md quotes ("npm run check still fails: tell a maintainer"). CI stays

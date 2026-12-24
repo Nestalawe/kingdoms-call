@@ -1,14 +1,14 @@
-// Game Masters by offer, on the pages (P0-32c, ruling R-097), on the fake database (tests/lib/fake-db.ts): the player
+// Game Masters by offer, on the pages (ruling R-097), on the fake database (tests/lib/fake-db.ts): the player
 // portal on the player's world, holding the offers, and the GM portal on the GM's, staged with the same offers; both
-// answer the P0-32b functions as the database does:
+// answer the offer's functions as the database does:
 //   - player portal: the "offered to make you a Game Master" banner shows only with an open offer; Accept calls
 //     gm_accept_offer and then links to the GM portal; No thanks calls gm_decline_offer and the banner goes;
 //   - GM portal: after sign-in, an account that is neither a Game Master nor the Overlord sees only "You're not a
 //     Game Master", and nothing else loads (no game list, no watcher, no probes); so does one whose offer is still
 //     open, and one whose check fails (which says it couldn't check); a Game Master, and the Overlord, see their games
-//     (the Overlord runs none of their own, P0-32d, and in Master GM mode, P0-32g, the turn watcher never runs for them).
+//     (the Overlord runs none of their own, and in Master GM mode the turn watcher never runs for them).
 // Each case boots its page once, in beforeAll, does what the player does and keeps what the page showed; each check is
-// a test of its own. Until plan P1-14z the script gm-offer-and-gate. No thanks on a stood-in Db's answers is also
+// a test of its own. No thanks on a stood-in Db's answers is also
 // checked in the-player-portals-sign-in-on-the-values-handed-them.test.ts.
 // Level 4 (page): the banner and the gate are each page's own sign-in, reading of the role and rendering, on the
 // database's answers; no lower level signs in.

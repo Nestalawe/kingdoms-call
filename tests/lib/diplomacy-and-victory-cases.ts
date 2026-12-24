@@ -1,4 +1,4 @@
-// Diplomacy resolution and victory (plan P1-08k4, two stages of resolveTurn's own body lifted out): what the turn
+// Diplomacy resolution and victory (two stages of resolveTurn's own body): what the turn
 // settles once its seasons are over and the bots have spoken, staged on the middle of a bot world
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after
 // it in game terms. Diplomacy: the declarations the realms sent with this turn's orders take effect. A realm offered a
@@ -751,7 +751,7 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    // R-275 (B-09c2 item 8)
+    // R-275
     name: 'in a game of four, a Good realm and an Evil realm at peace that both send a Treat stay at peace, each told its Treat is refused, neither courted',
     realms: 4,
     stage: (b) => {

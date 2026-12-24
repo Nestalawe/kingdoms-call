@@ -6,11 +6,9 @@
 // Level 4 (page): the GM page booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts). The
 // migration is the engine's module, and a unit test could call it there; but this call is the last a test makes to a
 // name the GM page keeps for its tests (src/ui/gm/globals.ts: migrateLairGuardiansV2). Without it
-// tests/static/page-globals.test.ts fails, and taking the name off is a change to src/, which plan P1-14z makes none
-// of. When it leaves the list, this check moves down beside the table's. Nothing here reads the page's dice.
-//
-// Until plan P1-14z this was the last check of tests/guardian-special-odds.test.js, kept as it was, with its check
-// that the page booted with no errors.
+// tests/static/page-globals.test.ts fails, and taking the name off is a change to src/ of its own. When it leaves the
+// list, this check moves down beside the table's. Nothing here reads the page's dice. It also checks that the page
+// booted with no errors.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
@@ -18,7 +16,7 @@ import { makeAFakeDb } from '../lib/fake-db.ts';
 let GM: PageWindow;
 const errors: string[] = [];
 
-// Booted as the old script did: the errors its scripts throw are kept, its console is silenced, and it is given 0.4 s.
+// Booted so: the errors its scripts throw are kept, its console is silenced, and it is given 0.4 s.
 beforeAll(async () => {
   ({ window: GM } = bootJsdom(readPage('kingdoms-call-gm-portal.html'), {
     supabase: { createClient: () => ({}) },

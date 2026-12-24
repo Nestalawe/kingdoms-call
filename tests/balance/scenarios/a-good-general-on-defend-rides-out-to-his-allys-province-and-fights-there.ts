@@ -1,4 +1,4 @@
-// A Good general on Defend rides out to his ally's province and fights there (B-09c2 items 10 and 11, R-277): "a good
+// A Good general on Defend rides out to his ally's province and fights there (R-277): "a good
 // realm and its ally defend each other's land" and "a good realm and its ally fight harder defending each other's
 // land", which the matrix's games show in none or few games (a bot's Good general must stand on Defend beside his
 // ally's land as a realm at war with both marches into it), staged so they can't miss, and required by every

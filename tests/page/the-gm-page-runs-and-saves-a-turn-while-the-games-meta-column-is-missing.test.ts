@@ -8,9 +8,6 @@
 // the page booted in jsdom (tests/lib/boot.ts) against the fake database; a staged turn on the engine's modules writes
 // nothing to a database. The world is a small all-bot game, staged directly: any world will do, the check is that the
 // save goes through; the page's dice are seeded from KC_SEED, and no check reads them.
-//
-// Until plan P1-14z this was tests/meta-missing-turn.test.js (labelled scenario: it plays one turn), each check kept as
-// it was.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib/fake-db.ts';
@@ -62,7 +59,7 @@ beforeAll(async () => {
     temper: 'Brave',
     skills: { melee: 1, tactical: 1, march: 1, white: 1, naval: 0, sage: 1, explorer: 1 },
   }));
-  // a whole save, as Turn 0 writes it (the GM page's stop, P1-15f8)
+  // a whole save, as Turn 0 writes it (the GM page's stop refuses anything less)
   W.eval(`(function(){ const g=generateNewGame(__sp,{cols:8,rows:7},0,{seaPct:20});
     g.turnMode={mode:'manual',time:'20:00',everyDays:1,nextDeadlineAt:null,turnRanAt:new Date().toISOString()};
     g.botDifficulty='hard'; g.botDiplomacy='normal'; window.__G=g; })()`);

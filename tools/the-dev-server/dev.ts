@@ -1,10 +1,10 @@
-// npm run dev (plan P1-09d, its Decision 10): Vite's dev server for the site, talking to the local Supabase only. It
+// npm run dev: Vite's dev server for the site, talking to the local Supabase only. It
 // serves src/ as tools/building-the-site/build.ts builds it (the same options), but for kc-config.js, which it takes from
 // public/dev/kc-config.js (git-ignored, never published: tools/building-the-site/build.ts leaves public/dev/ out). It refuses to start
 // without that file, or with one that names any database but this machine's, and it checks again on every request
-// for kc-config.js: so a dev server can never reach the live database. Its pages' footers say "build dev" (plan
-// P1-06c), with no fingerprint: a page served here never finds a newer version of itself (no version.json). It answers
-// supabase-js from its npm package, as the build publishes it (tools/building-the-site/build.ts, plan P1-17b).
+// for kc-config.js: so a dev server can never reach the live database. Its pages' footers say "build dev",
+// with no fingerprint: a page served here never finds a newer version of itself (no version.json). It answers
+// supabase-js from its npm package, as the build publishes it (tools/building-the-site/build.ts).
 //
 //   npm run dev               the dev server, at the address it prints
 //   npm run dev -- config     writes public/dev/kc-config.js from the local Supabase (npx supabase status: it must be

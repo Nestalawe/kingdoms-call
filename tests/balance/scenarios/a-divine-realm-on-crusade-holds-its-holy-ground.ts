@@ -1,9 +1,10 @@
-// A Divine realm on crusade holds its holy ground (B-09d): Proclaim Crusade, a crusade's ×1.5, Holy defence and End
-// Crusade, and its heroes hunt the foe's and fight them, and the dead of its holy ground are laid to rest (B-09e: the Hounds of God, Holy wrath, the Last
-// Rites), which the matrix's games may show in few games or none (the bots crusade first against an Evil or Undead
-// realm, where Smite the Unholy's factor is the better and counts alone, R-285; they end a crusade only when they can't
-// pay it), staged so they can't miss, and required by every `npm run balance` (run.ts): the ability check
-// (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists each as shown by this scenario, by its name.
+// A Divine realm on crusade holds its holy ground: Proclaim Crusade, a crusade's ×1.5, Holy defence and End Crusade,
+// and its heroes hunt the foe's and fight them, and the dead of its holy ground are laid to rest (the Hounds of God,
+// Holy wrath, the Last Rites), which the matrix's games may show in few games or none (the bots crusade first against
+// an Evil or Undead realm, where Smite the Unholy's factor is the better and counts alone, R-285; they end a crusade
+// only when they can't pay it), staged so they can't miss, and required by every `npm run balance` (run.ts): the
+// ability check (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists each as shown by this scenario,
+// by its name.
 //
 // The scene: two Human realms at war, realm 0 Neutral, realm 1 Divine, no discoveries. Realm 1's king proclaims a
 // crusade against realm 0 in Spring and ends it in Autumn. Realm 1 has 8 more heroes, each with 4 Veteran Heavy

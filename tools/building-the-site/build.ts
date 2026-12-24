@@ -1,15 +1,15 @@
-// npm run build (plan P1-09d): Vite builds the site from src/ into site/. site/ is build output, not in git: it is what
+// npm run build: Vite builds the site from src/ into site/. site/ is build output, not in git: it is what
 // GitHub Pages publishes (deploy.yml), what staging publishes (staging.yml), and what every test opens. The test runs
 // build it first (tests/setup/global.ts, tools/balance/run.ts), so they never open stale pages.
 //
-// Every src/*.html is a page. Each is built on its own (P1-09's Decision 8), so its bundle stands alone: one script,
+// Every src/*.html is a page. Each is built on its own, so its bundle stands alone: one script,
 // assets/<page>-<hash>.js, with no import left (jsdom runs no module script, so tests/lib/boot.ts inlines it as a
 // classic one), and one stylesheet, assets/<page>-<hash>.css. public/ is copied as it is: kc-config.js (staging overwrites it)
-// and kc-staging-footer.js. supabase-js is the pinned npm package's browser build, as it is (plan P1-17b): see
+// and kc-staging-footer.js. supabase-js is the pinned npm package's browser build, as it is: see
 // supabaseJsFromItsPackage below. The options, in one place for the build and the dev server (tools/the-dev-server/dev.ts):
-// - minify: false: a live error's stack keeps the code's names, and the size is what it was;
+// - minify: false: a live error's stack keeps the code's names;
 // - target esnext and no module preload: the code is left as written, and nothing is added to the page;
-// - names with a hash of the file's content (assets/<page>-<hash>.js, P1-06b): a change gives the file a new name, an
+// - names with a hash of the file's content (assets/<page>-<hash>.js): a change gives the file a new name, an
 //   unchanged file keeps its own (and the browser its cached copy). A page cached before a deploy still names the old
 //   file, so the deploy keeps it (tools/deploy/keep-the-previous-deploys-files.ts, run by the build jobs). The bytes,
 //   and so the names, are the same on every build of the same src/ run from the folder that holds it: Rolldown names
@@ -18,7 +18,7 @@
 //   the code reads as written and a test can still reach one. Rolldown (Vite's bundler) still leaves out a function or
 //   constant that nothing reaches (it can't be turned off for a page: Vite treats a page as having no exports), writes
 //   each top-level const, let and class as a var, and lays the code out its own way.
-// After Vite, each page gets its version (P1-06c): the build line where its template has the marker <!--kc-build-->
+// After Vite, each page gets its version: the build line where its template has the marker <!--kc-build-->
 // (the footers of the four pages that use the database), `build <7-character commit> · <date and time, New Zealand>`,
 // and two metas, kc-build (the commit) and kc-page-version (the page's fingerprint: the first 12 hex digits of the
 // SHA-256 of its HTML before these are filled in; the HTML names its hashed files, so the fingerprint changes exactly
@@ -33,7 +33,7 @@
 // change live. KC_RULES_CHANGED overrides it; with no git or in a shallow clone (CI's: only deploy's and staging's
 // build jobs fetch the whole history), "Rules last changed: unknown". It is filled in after the fingerprint.
 // Vite builds into a new temporary folder; then site/ gets only what changed, each file through a temporary file, and
-// loses what is no longer made. So a test reading site/ while another run builds it never sees half a file.
+// loses what the build didn't make. So a test reading site/ while another run builds it never sees half a file.
 //
 //   node tools/building-the-site/build.ts [out]     out: the folder to build into (default: site/ beside src/)
 //
@@ -100,7 +100,7 @@ const inTheRepository = (file: string): boolean => {
   return !relative.startsWith('..') && !path.isAbsolute(relative);
 };
 
-/** A Vite plugin (plan P1-15d): a package a module imports (Zod, which src/schemas/ imports) is found in the
+/** A Vite plugin: a package a module imports (Zod, which src/schemas/ imports) is found in the
  *  repository's node_modules, also from a copy of src/ outside the repository (a test's planted copy, in a temporary
  *  folder, where Node's lookup would find none). From src/ itself it changes nothing: the lookup finds the same files.
  *  For the site's build and the engine's bundle (tests/lib/engine.ts). */
@@ -116,7 +116,7 @@ export function packagesFromTheRepository(): Plugin {
   };
 }
 
-/** The marker a template puts where supabase-js's <script> tag goes (plan P1-17b). */
+/** The marker a template puts where supabase-js's <script> tag goes. */
 export const SUPABASE_JS_MARKER = '<!--kc-supabase-js-->';
 /** The package's files the site serves as they are: its browser build (it sets the global `supabase`) and its
  *  licence. The version is package.json's pin
@@ -128,7 +128,7 @@ const supabaseJsLicence = (): string =>
 /** Where the dev server answers supabase-js (tools/the-dev-server/dev.ts has no hashed files). */
 export const SUPABASE_JS_ON_THE_DEV_SERVER = 'supabase-js.js';
 
-/** A Vite plugin (plan P1-17b): supabase-js from npm, its browser build copied byte for byte. The build emits it as
+/** A Vite plugin: supabase-js from npm, its browser build copied byte for byte. The build emits it as
  *  assets/supabase-js-<hash>.js (its licence beside it, assets/supabase-js-LICENSE-<hash>.txt), and writes a classic
  *  <script> tag for it where a template has SUPABASE_JS_MARKER, before the page's module script, as public/vendor/'s
  *  tag was. The dev server answers it as SUPABASE_JS_ON_THE_DEV_SERVER instead. */
@@ -376,7 +376,7 @@ export async function buildSite(
         ),
       ].sort();
     }
-    // Each page's version (P1-06c), then version.json beside the pages.
+    // Each page's version, then version.json beside the pages.
     const version = buildVersionOf(src);
     const fingerprints: Record<string, string> = {};
     for (const page of pages) {

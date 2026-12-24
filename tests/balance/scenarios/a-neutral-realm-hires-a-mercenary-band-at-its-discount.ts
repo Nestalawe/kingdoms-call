@@ -1,5 +1,5 @@
-// A Neutral realm hires a mercenary band at its discount (B-17e; since B-09k, the League hires best's half price), which
-// the matrix's games show rarely (the bots hire bands since B-09k item 10, but a band stands where a Neutral hero
+// A Neutral realm hires a mercenary band at its discount (the League hires best's half price), which
+// the matrix's games show rarely (the bots hire bands, but a band stands where a Neutral hero
 // musters in few games), staged so it can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) passes the League as "shown by its scenario", by its
 // name, in every run.

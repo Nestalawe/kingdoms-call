@@ -1,4 +1,4 @@
-// One fixed plain-words label per statistic of the balance matrix (plan P1-03), so the balance report reads in game
+// One fixed plain-words label per statistic of the balance matrix, so the balance report reads in game
 // terms on its own: "Battles won by the attacker, against an enemy commander" for 'battles: attacker won | by kind:
 // pvp'. A statistic's name is its base and, after ' | ', a slice (stats.ts). Every name in the committed baselines, and
 // every figure of a named scenario, has a label (tests/unit/balance-report.test.ts, balance-scenario.test.ts): a new
@@ -75,7 +75,7 @@ const isADrop = (v: string): v is (typeof THE_HYGIENES_DROPS)[number] => v in TH
 /** An ability's key in words: 'the-league-hires-best' as "the league hires best". */
 export const anAbilityInWords = (key: string): string => key.replaceAll('-', ' ');
 
-/** The label of a base of the bots' statistics (B-17d), each a figure per bot realm of the slice; undefined if none. */
+/** The label of a base of the bots' statistics, each a figure per bot realm of the slice; undefined if none. */
 function theBotsBaseLabel(base: string): string | undefined {
   const after = (start: string) => (base.startsWith(start) ? base.slice(start.length) : null);
   const order = after(ORDERS_GIVEN);
@@ -162,10 +162,10 @@ const SLICES: Readonly<Record<string, (value: string) => string | undefined>> = 
   // A named scenario's slice (tests/balance/scenarios/a-chase-held-by-an-unresolved-battle.ts):
   // 'chases: waited for a battle | when: in Early Summer'.
   when: (v) => (v === 'on the catch in Spring' || v === 'in Early Summer' ? v : undefined),
-  // The bots' statistics (B-17d): 'bots: casts left unused | by alignment: Divine'.
+  // The bots' statistics: 'bots: casts left unused | by alignment: Divine'.
   'by alignment': (v) => `of the ${v} realms`,
   'by race': (v) => `of the ${v} realms`,
-  // The bots' results (B-17ax): 'bots: won the game | by alignment and mode: Divine, hostile'.
+  // The bots' results: 'bots: won the game | by alignment and mode: Divine, hostile'.
   'by alignment and mode': (v) => {
     const m = /^(.+), (normal|hostile)$/.exec(v);
     return m ? `of the ${String(m[1])} realms, with ${String(m[2])} bots` : undefined;

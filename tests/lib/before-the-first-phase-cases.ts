@@ -1,21 +1,21 @@
-// Before the first phase (plan P1-08k8, four stages of resolveTurn's own body lifted out): once the realms' orders are
+// Before the first phase (four stages of resolveTurn's own body): once the realms' orders are
 // merged and the log is ready, (1) the relations made ready (an alliance between a Good realm and an Evil or Undead one
 // ended in peace, told to both: R-275) and last turn's research choices settled, each bot realm picking for itself; (2) war without warning, the titles held going into the turn, the Safe Start's and the stale
 // orders' lines, the realms the GM removed told as conceding, and the realms' messages delivered; (3) every living
 // realm hero's move pools, the seasons, the turn's trackers, last turn's deaths, espionage, watches, chases and attack
 // routes cleared, and the save's sweeps (the Dwarves' mithril, the lairs' names, the guardians' HP, the retired
-// Library, the Grand Cathedral's ward; the three between, the save's upgrade's since P1-15f1, are whole-turn cases);
+// Library, the Grand Cathedral's ward; the three between, the save's upgrade's, are whole-turn cases);
 // (4) once the bots have planned, every empty phase of a living realm hero set to Defend, the orders recorded for the
 // turn's statistics, and the hosts standing on a war front as the turn begins.
 // Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain
-// realms each holding only its seat with a living king there (P1-08k5a's `stageCase`), every realm having met every
-// other, each sending its heroes Resting for this turn (P1-08k7's slot rows), each case with what must be true after it
-// in game terms. scenario/before-the-first-phase-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn)
-// and reads the world, and the turn's context, as the first phase begins;
-// unit/before-the-first-phase-called-directly.test.ts calls the four stages directly after the merge, as resolveTurn
-// calls them (the bots' passes between them aside). A case's `check` reads the same outcome from either. Every outcome
-// is certain: every case fixes the dice for the whole turn (default LANDS: every percentile roll lands, every other die
-// at its highest).
+// realms each holding only its seat with a living king there (new-turn-succession-and-summons-cases.ts's `stageCase`),
+// every realm having met every other, each sending its heroes Resting for this turn (set-up-and-order-merge-cases.ts's
+// slot rows), each case with what must be true after it in game terms.
+// scenario/before-the-first-phase-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn) and reads the
+// world, and the turn's context, as the first phase begins; unit/before-the-first-phase-called-directly.test.ts calls
+// the four stages directly after the merge, as resolveTurn calls them (the bots' passes between them aside). A case's
+// `check` reads the same outcome from either. Every outcome is certain: every case fixes the dice for the whole turn
+// (default LANDS: every percentile roll lands, every other die at its highest).
 import {
   linesInWords,
   must,
@@ -53,7 +53,7 @@ import {
 
 export { LANDS, kingOf, order, plan, realm, seatOf };
 type Raw = Record<string, unknown>;
-/** A case's staging: what P1-08k7's cases stage, and the realms that are bots'. */
+/** A case's staging: what set-up-and-order-merge-cases.ts's cases stage, and the realms that are bots'. */
 export interface Staged extends SetUpStaged {
   /** Realms whose seat is a bot's (a slot row with no player and `isBot` in its report): they plan in the turn. */
   bots?: number[];
@@ -107,7 +107,7 @@ export interface BeforeCase {
 }
 
 // ── The slot rows ────────────────────────────────────────────────────────────────────────────────────────────────
-/** The game's slot rows as the turn loads them (P1-08k7's `rowsOf`), a bot's seat a bot's. */
+/** The game's slot rows as the turn loads them (set-up-and-order-merge-cases.ts's `rowsOf`), a bot's seat a bot's. */
 export const rows = (b: Board, s: Staged) => {
   const parsed = JSON.parse(rowsOf(b, s)) as Raw[];
   parsed.forEach((r) => {
@@ -146,14 +146,14 @@ export const snapshot = (tc: Raw, seasons: unknown): Ctx => ({
   warFrontProvs: entries(tc['_warFrontProvs']) as number[],
 });
 
-/** A turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords, P1-12c3): a
- *  line that records a fact has its words there alone (P1-12d6: the orders' lines are facts). */
+/** A turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords): a
+ *  line that records a fact has its words there alone (the orders' lines are facts). */
 const inWords = linesInWords;
 
 // ── Playing a case ───────────────────────────────────────────────────────────────────────────────────────────────
 const FIRST_PHASE = 'startPhaseHealingSnapshotsAndStalledBattles';
 /** Plays `c`, staged as `s` on `b`, through a whole turn, with the case's dice; the world and the context as the first
- *  phase began are read when the turn starts its first phase (P1-08k1's stage, wrapped in the vm for the turn's
+ *  phase began are read when the turn starts its first phase (the phase's first stage, wrapped in the vm for the turn's
  *  length), and the turn's record of orders from the reports built after it. `live` is handed the turn's context
  *  itself, for a test that reads it after the turn. */
 export const playCase = (b: Board, c: BeforeCase, s: Staged, live?: (tc: Raw) => void): Outcome => {
@@ -229,9 +229,9 @@ export const leaveTheContextStale = (b: Board, tc: Raw) => {
   tc['_warFrontAtStart'] = b.aMapMadeInTheEnginesRealm('[[1,1]]');
   tc['_warFrontProvs'] = b.aSetMadeInTheEnginesRealm('[1]');
 };
-/** Readies the context for the four stages on `b`, staged as `s`, as resolveTurn has it when it reaches them: P1-08k7's
- *  two stages run (the context given the slot rows and the turn run), the bot realms set, the context's values the four
- *  make afresh left stale (`leaveTheContextStale`), the log's context clear and no phase. */
+/** Readies the context for the four stages on `b`, staged as `s`, as resolveTurn has it when it reaches them: the
+ *  set-up's two stages run (the context given the slot rows and the turn run), the bot realms set, the context's values
+ *  the four make afresh left stale (`leaveTheContextStale`), the log's context clear and no phase. */
 export const prepare = (b: Board, s: Staged) => {
   const tc = b.tc as unknown as Raw;
   mergeCase(b, s);
@@ -268,9 +268,9 @@ const hero = (s: Staged) => must(s.hero, 'the hero');
 const other = (s: Staged, i: number) => must(s.others?.[i], 'hero ' + String(i));
 const there = (s: Staged) => must(s.there, 'the province');
 const board_ = (s: Staged) => must(s.board, 'the board');
-/** Stages `c` on `b` as P1-08k7's cases are (plain realms, each holding only its seat with a living king there, every
- *  realm having met every other, realms 0 and 1 at war, 0 and 2 allied, Safe Start over), the lairs' names and the
- *  guardians' HP already brought up to date. */
+/** Stages `c` on `b` as the set-up's cases are (plain realms, each holding only its seat with a living king there,
+ *  every realm having met every other, realms 0 and 1 at war, 0 and 2 allied, Safe Start over), the lairs' names and
+ *  the guardians' HP already brought up to date. */
 export const stageCase = (b: Board, c: BeforeCase): Staged => {
   let staged: Staged = {};
   const asSetUp: SetUpCase = {
@@ -292,7 +292,7 @@ export const host = (b: Board, pi: number, p: Province, n = 2) => {
   h.armies = companies(n, 'Men-at-Arms', 'Average', 'Host ' + String(h.id));
   return h;
 };
-/** The means a computer realm declares war with (B-50b): realm `pi` has the wages in its chest, and a host beside realm
+/** The means a computer realm declares war with: realm `pi` has the wages in its chest, and a host beside realm
  *  `foe`, in its land. */
 export const theMeansForWar = (b: Board, pi: number, foe: number) => {
   realm(b, pi)['gold'] = 500;
@@ -743,7 +743,7 @@ export const WAR_CASES: BeforeCase[] = [
     }),
   },
   {
-    // R-305 (B-09f): it breaks the alliance at the turn's end, to Neutral, as any realm's declaration on an ally
+    // R-305: it breaks the alliance at the turn's end, to Neutral, as any realm's declaration on an ally
     name: 'an Evil realm’s war on its ally waits: the alliance stands at the first phase, and no war is told',
     stage: (b) => {
       creed(b, 0, 'Evil');
@@ -934,7 +934,7 @@ export const WAR_CASES: BeforeCase[] = [
   },
 ];
 
-// ── R-275 (B-09c2 item 8): an alliance no Good realm may hold drops to peace as the turn begins ──────────────────
+// ── R-275: an alliance no Good realm may hold drops to peace as the turn begins ────────────────────────────────────
 /** The line to both realms of an alliance a Good realm may not hold, ended as the turn begins. */
 export const anAllianceTheCreedsForbidEnds = (na: string, nb: string) =>
   `💔 The alliance between ${na} and ${nb} ends: a Good realm never allies with an Evil or Undead realm. The two realms are NEUTRAL once more — neither may march an army across the other's border.`;
@@ -1978,7 +1978,7 @@ export const RECORD_CASES: BeforeCase[] = [
     }),
   },
   {
-    // B-06ap: an order sent with no action is a blank phase, recorded as the kind a blank order reads as (a Defend),
+    // An order sent with no action is a blank phase, recorded as the kind a blank order reads as (a Defend),
     // as a phase with no order is.
     name: 'an order sent with no action is recorded as Defend',
     stage: (b) => {

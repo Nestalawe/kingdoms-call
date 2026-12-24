@@ -1,20 +1,20 @@
-// The titles at the turn's end in a whole turn (plan P1-08k6, the last two stages of resolveTurn's own body lifted
-// out): once the new turn is done, from turn 5 (or once the game is over) the realm holding each Imperial Title is told
+// The titles at the turn's end in a whole turn (the last two stages of resolveTurn's own body): once the new turn is
+// done, from turn 5 (or once the game is over) the realm holding each Imperial Title is told
 // what it shows of the realms it has met — the Throne, the Vaultkeeper, the Grand Marshal, the Sea Lord, the
 // Monster-Bane, the Loremaster (who copies one rival's fresh discovery), the Archmage, the Hierophant, the Deathpriest
 // (who files what Grave-sight finds), the Spymaster, the Cartographer, the Beastlord and the Wildwarden — with one line
 // for the realms it hasn't met; then each realm's titles won and lost since last turn are worked out for its report,
 // and this turn's holders kept for the next. Each case of lib/titles-at-the-turns-end-cases.ts staged on the middle of
 // a bot world, from plain realms each holding only its seat with a living king there (`stageCase`), and played through
-// resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held, every hero Resting
+// resolveTurn on the engine's modules, every realm human-held, every hero Resting
 // unless the case says otherwise, with the case's dice fixed for the whole turn. Level 2 (scenario): the stages are
 // what the turn does last, once the new turn is done, so only a whole turn plays them as the game does.
 // unit/titles-at-the-turns-end-called-directly.test.ts calls the two stages directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The titles at the turn's end (P1-08k6, the last two stages of `resolveTurn`'s own body: once immediately-invoked
-// functions, named functions now), played through a whole turn (`playTurn`, from plain realms each holding only its
-// seat with a living king there: k5a's `stageCase`), each case of `lib/titles-at-the-turns-end-cases.ts`, in game
+// The titles at the turn's end (the last two stages of `resolveTurn`'s own body, named
+// functions), played through a whole turn (`playTurn`, from plain realms each holding only its
+// seat with a living king there: `stageCase`), each case of `lib/titles-at-the-turns-end-cases.ts`, in game
 // terms, with the dice fixed for the whole turn. The intel: nothing before turn 5, from it each title held tells its
 // holder alone, in the titles' order, after the phases; once the game is over, before turn 5 too. The Throne: the
 // holder's own share of the world tax base rounded down, each realm it has met rounded, in realm order; one line for

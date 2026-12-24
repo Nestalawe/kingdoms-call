@@ -1,4 +1,4 @@
-// What each page must keep on `window` once its scripts are ES modules (plan P1-09, Decision 7), read from the code by
+// What each page must keep on `window`, its scripts being ES modules, read from the code by
 // its syntax tree. A module's top-level names are its own: nothing outside it (an inline on…="…" handler, a test's
 // W.eval, a browser spec's page.evaluate) can reach one unless the page puts it on `window`. Each script page does
 // that in one reviewed file, src/ui/<page>/globals.ts, the last file its entry (page.ts) imports: two

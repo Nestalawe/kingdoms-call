@@ -1,4 +1,4 @@
-// The version guard's question (src/db/kc-db-guard.ts, P0-34), asked through the page's Db
+// The version guard's question (src/db/kc-db-guard.ts), asked through the page's Db
 // (makeTheDbFromItsClient, src/db/the-db-interface-and-its-areas.ts) on a supabase-js client of the local Supabase, as
 // each role (signed out, a player, a rival, the game's GM, another GM, the Overlord): every one is answered with the
 // newest migration's 14-digit version (supabase/migrations/), no error, status 200. Every page asks it before its first

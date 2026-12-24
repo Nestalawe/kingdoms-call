@@ -1,15 +1,14 @@
-// Master GM mode in the GM portal (P0-32g, ruling R-097), on the fake database holding the GM's world
+// Master GM mode in the GM portal (ruling R-097), on the fake database holding the GM's world
 // (tests/lib/fake-db.ts):
 //   - signed in as the Overlord: every game, whoever runs it, grouped by GM and filtered by game or GM name; no New
 //     Game; the automatic watcher never starts, and the sign-in backfills (meta, results) touch no one's games;
 //   - opening another GM's game with orders still missing shows Run turn now (a GM still waits for every order), and
 //     Run turn now resolves that game in the fake's world;
 //   - Stats names every game's turns; ?game=<id> (the Overlord page's link) opens that game for the Overlord only;
-//   - a Game Master's portal is as before: their own games, New Game, the watcher, the backfills on their games.
+//   - a Game Master's portal shows their own games, New Game, the watcher, the backfills on their games.
 // Each part boots the page once, in beforeAll, and keeps what the page showed; each check is a test of its own. The
 // game Run turn now resolves is made by the page's own generateNewGame on its dice (KC_SEED's stream for the boot):
-// the checks (the turn moves on, the game stays its GM's, the GM's log is written) hold on any seed. Until plan P1-14z
-// the script master-gm-mode.
+// the checks (the turn moves on, the game stays its GM's, the GM's log is written) hold on any seed.
 // Level 4 (page): the role the sign-in finds decides the list, the watcher, the backfills and the Run turn now button
 // across the GM portal's files, on the database's answers; no lower level signs in.
 import { beforeAll, describe, expect, test } from 'vitest';
@@ -23,7 +22,7 @@ import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 
 const GM = 'kingdoms-call-gm-portal.html';
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-/** How long Run turn now may take to resolve the two-bot game (the script's wait), and the hook's limit around it. */
+/** How long Run turn now may take to resolve the two-bot game, and the hook's limit around it. */
 const RUN_TURN_NOW_WAIT_MS = 30_000;
 
 /** A made-up game: its id, name, GM, status and turn, a manual turn mode unless `extra` says otherwise. */
@@ -285,7 +284,7 @@ describe("Run turn now resolves another GM's game", () => {
       const page = await bootTheGmPortal('ov1');
       const { S, W, doc } = page;
       errs = page.errs;
-      // a whole save, as Turn 0 writes it (the GM page's stop, P1-15f8), made by the page itself
+      // a whole save, as Turn 0 writes it (the GM page's stop refuses anything less), made by the page itself
       const made = await W.eval(`(async () => {
         const setup = generateBotSetups([], 2, 0).map((b) => ({ ...b, gamePlayerId: 'gr' + b.id, name: b.kingdomName }));
         const state = await generateNewGame(setup, { cols: 10, rows: 6 }, 999, { seaPct: 35 });

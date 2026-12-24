@@ -2,7 +2,7 @@
 //
 //   SITE, sitePath(name)        where the deployable files live (site/, or $KC_SITE)
 //   readPage(nameOrPath)        page HTML ready for jsdom, which runs no module script and loads no stylesheet: its
-//                               bundle (assets/<page>-<hash>.js, P1-09d, P1-06b) as a classic script at the end of the body, strict as
+//                               bundle (assets/<page>-<hash>.js) as a classic script at the end of the body, strict as
 //                               a module is; its stylesheet inline where its <link> was; its local classic scripts
 //                               (kc-config.js, kc-staging-footer.js) inlined; the supabase-js <script> removed
 //   pageFiles(nameOrPath)       the files readPage reads for that page: the page, then each file it inlines
@@ -11,13 +11,13 @@
 //   routeExternal(target, cdn)  answers supabase-js with a stub, kc-config.js with a dead address and fonts with nothing
 //                               (Playwright page/context)
 //   DB_VERSION                  the newest migration in supabase/migrations/: the database version every
-//                               stand-in database reports through rpc('kc_db_version') (P0-34), unless a test
+//                               stand-in database reports through rpc('kc_db_version'), unless a test
 //                               says otherwise (bootJsdom's opts.dbVersion)
 //
 // Fixed seed: when KC_SEED is set (npm test sets it), this Node process's Math.random is replaced by a seeded sfc32
 // generator (for a harness's own random orders), and every page booted with bootJsdom is given a seed: its dice,
-// kcRng() (src/engine/rng.ts, P1-07), are the same sfc32 generator seeded the same way. Same seed, same random
-// sequence. bootJsdom's opts.seed and opts.now pin one page completely: its dice and its clock (P1-01a). A page given
+// kcRng() (src/engine/rng.ts), are the same sfc32 generator seeded the same way. Same seed, same random
+// sequence. bootJsdom's opts.seed and opts.now pin one page completely: its dice and its clock. A page given
 // no seed seeds its dice from crypto.getRandomValues, as on the live site.
 //
 // Plain Node runs this file as it is (its types are stripped), so it uses only TypeScript that can be erased (no enum,
@@ -130,11 +130,11 @@ export const sitePath = (name: string) => path.join(SITE, name);
 
 // A <script src="…"> naming a plain file beside the page (no "/" or ":"), e.g. kc-config.js.
 const LOCAL_TAG = /<script src="([A-Za-z0-9._-]+\.js)"><\/script>/g;
-// The page's bundle and its stylesheet, as Vite writes their tags (tools/building-the-site/build.ts, P1-09d).
+// The page's bundle and its stylesheet, as Vite writes their tags (tools/building-the-site/build.ts).
 const BUNDLE_TAG = /[ \t]*<script type="module" crossorigin src="\.\/(assets\/[A-Za-z0-9._-]+\.js)"><\/script>\n?/g;
 const STYLE_TAG = /<link rel="stylesheet" crossorigin href="\.\/(assets\/[A-Za-z0-9._-]+\.css)">/g;
-// supabase-js: site/assets/supabase-js-<hash>.js, the npm package's browser build, since P1-17b; site/vendor/supabase-js-
-// <version>.min.js from P0-18; a CDN before (both still removed, so KC_SITE can point at an older copy of the site).
+// supabase-js: site/assets/supabase-js-<hash>.js, the npm package's browser build. An older copy of the site (KC_SITE)
+// may load site/vendor/supabase-js-<version>.min.js or a CDN's copy instead: both are removed too.
 // Tests install a stand-in instead.
 const SUPABASE_TAG =
   /<script src="(?:\.\/assets\/supabase-js-[^"]*|vendor\/supabase-js-[^"]*|https:\/\/cdn\.jsdelivr[^"]*)"><\/script>/g;
@@ -223,7 +223,7 @@ if (NEWEST_MIGRATION === undefined) throw new Error('tests/lib/boot.ts: no migra
 export const DB_VERSION: string = NEWEST_MIGRATION;
 
 // Wraps a stand-in `supabase` so its clients answer rpc('kc_db_version'). `answers`: a version, null (no such
-// function: a database from before P0-34), 'offline' (no answer at all), or a list of those, used in order (the
+// function: a database without the version guard), 'offline' (no answer at all), or a list of those, used in order (the
 // last one repeats). `calls` (optional) records every from()/rpc() the page makes, by name.
 export function withDbVersion(
   supabase: unknown,
@@ -261,8 +261,8 @@ export function withDbVersion(
           calls.push('from:' + t);
           return from.call(c, t, ...a);
         };
-      // P1-17's proof: with KC_RECORD_DATABASE_CALLS set, every call recorded (the database-call recorder, beside this
-      // file)
+      // For the proof (tools/proof/README.md, section 5): with KC_RECORD_DATABASE_CALLS set, every call recorded (the
+      // database-call recorder, beside this file)
       return process.env['KC_RECORD_DATABASE_CALLS']
         ? // `as`: require() gives no type; the type is the recorder's own module's.
           (
@@ -277,7 +277,7 @@ export function withDbVersion(
 
 // A Date that starts at `now` and moves on 1 ms at every reading (new Date(), Date.now(), Date()), so a page's
 // clock is the same on every run and two readings never tie. Dates built from a value are ordinary. The engine's
-// kcClock() (src/engine/clock.ts, P1-07) reads it.
+// kcClock() (src/engine/clock.ts) reads it.
 export function pinnedDate(RealDate: DateConstructor, now: number | string): DateConstructor {
   let t = typeof now === 'number' ? now : RealDate.parse(now);
   if (!Number.isFinite(t)) throw new Error('bootJsdom: opts.now is not a time: ' + String(now));
@@ -374,7 +374,7 @@ const dbVersionPatch = (v: string) =>
   `window.supabase=Object.assign({},s,{createClient:function(){var c=mk.apply(s,arguments),rpc=c.rpc;` +
   `c.rpc=function(fn){return fn==='kc_db_version'?Promise.resolve({data:${JSON.stringify(v)},error:null,status:200}):rpc.apply(c,arguments);};return c;}});})();`;
 // kc-config.js names a database address that never answers (.invalid is never a real name), so a page whose stand-in
-// route missed makes the real client and fails, and reaches no database (P1-17b).
+// route missed makes the real client and fails, and reaches no database.
 const NO_DATABASE = 'http://no-database.invalid';
 /** Answers supabase-js with `stubBody` (a script), kc-config.js with a database address that never answers, and Google
  *  Fonts with nothing, in a Playwright page or context. */

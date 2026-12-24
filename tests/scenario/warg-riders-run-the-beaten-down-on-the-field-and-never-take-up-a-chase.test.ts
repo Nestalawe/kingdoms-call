@@ -1,6 +1,7 @@
-// 2026-10-09 (item 7, Toby's ruling): Warg Riders' Run Them Down. A warg-heavy victor runs the beaten army down ON THE
-// FIELD (each beaten unit +15% to be destroyed in the rout) and never sets off after the beaten commander. Before, the
-// wargs took up a chase that replaced the commander's own orders in later phases. Here an Orc general (realm 0's
+// Warg Riders' Run Them Down (a maintainer's ruling of 9 October). A warg-heavy victor runs the beaten army down ON THE
+// FIELD (each beaten unit +15% to be destroyed in the rout) and never sets off after the beaten commander, so no chase
+// replaces the
+// commander's own orders in later phases. Here an Orc general (realm 0's
 // king, six Elite Warg Riders) takes realm 1's province in Spring from its king (two Green Light Infantry) and is
 // ordered home in Early Summer: he must go home, and no chase must start.
 //
@@ -13,10 +14,6 @@
 // "No chase is taken up" reads the kind of every line the turn stores (theTurnsLinesInWords, which buildReports calls
 // from its own file: a vi.spyOn on its module records each call): none is of a chase's kinds
 // (THE_AUDIENCE_OF_EACH_KIND_OF_A_CHASES_LINE). The recorder is shown reached: it sees the Run Them Down line's kind.
-//
-// Until plan P1-14c this was tests/warg-run-down.test.js, a turn on the GM portal (lib/scenario.js) that searched the
-// map for the scene, and whose chase check matched three phrases, two of them no line has held since the wargs'
-// chase was retired ("need no order", "already away after"). Its checks are kept, that one by every chase kind.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

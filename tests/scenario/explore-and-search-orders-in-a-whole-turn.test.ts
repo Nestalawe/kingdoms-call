@@ -1,14 +1,14 @@
-// The explore and search orders in a whole turn (plan P1-08j2, the second family of processOrder's orders taken out of
-// it): Explore, Perform Rite, Hunting Rumours, Search Lair, Chart the Unknown and Discover Lost Ruin. Each case of
+// The explore and search orders in a whole turn (the second family of processOrder's orders): Explore, Perform Rite,
+// Hunting Rumours, Search Lair, Chart the Unknown and Discover Lost Ruin. Each case of
 // lib/explore-and-search-order-cases.ts staged on the middle of a bot world and played through resolveTurn on the
-// engine's modules (since P1-14m; the bare vm before), every realm human-held, every other hero Resting. Level 2
+// engine's modules, every realm human-held, every other hero Resting. Level 2
 // (scenario): the order is read, checked (a mastery once a turn, a search written for another province) and carried out
 // inside resolveTurn, so only a whole turn plays it as a realm gives it.
 // unit/explore-and-search-orders-called-directly.test.ts calls each order's own function on the same cases, and on the
 // ones the dice decide.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The explore and search orders (P1-08j2), played through a whole turn as the Move's are (`playTurn`): each case of
+// The explore and search orders, played through a whole turn as the Move's are (`playTurn`): each case of
 // `lib/explore-and-search-order-cases.ts`, in game terms. Explore maps a share set by the terrain and the Explorer
 // skill, brings lairs to light in turn as the map fills, finds a lair and a ritual site together, and is clouded by a
 // rival's veiled lair; Perform Rite is refused to a realm not of the old faith and at stones not yet found (unless in

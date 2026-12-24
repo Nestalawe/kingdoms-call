@@ -1,4 +1,4 @@
-// Property tests of a whole turn (P1-04d, fast-check): for any small world and any orders fast-check makes up, no
+// Property tests of a whole turn (fast-check): for any small world and any orders fast-check makes up, no
 // hero ends a phase in two provinces, and no realm's report names a realm it hasn't met. The world, its realms (2 to
 // 4, some left to the bots) and every human-held hero's five orders are the input; every dice roll comes from a
 // seeded generator whose seed is part of it, and the page's clock starts again at each turn, so a failure shrinks to
@@ -14,20 +14,18 @@
 // (lib/a-staged-turn-on-the-engines-modules.ts); the lists are checked between phases, inside the turn, and the reports
 // are put together there too. syncAllMaxHp is stood in by vi.spyOn on its module, which reaches its two calls: both are
 // in other files (src/engine/run-turn.ts, and the after-the-phases stage). The engine reads no clock
-// (unit/engine-purity.test.ts), so nothing pins one. Until plan P1-09a the turn was played on the GM portal, with its
-// clock pinned, and a code-anchor hook on syncAllMaxHp's line in the phase loop read the lists; until P1-14m it was
-// played in the engine's bare vm.
+// (unit/engine-purity.test.ts), so nothing pins one.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Properties of a whole turn (fast-check, P1-04d), over made-up small worlds (2 to 4 realms, some left to the bots) and
+// Properties of a whole turn (fast-check), over made-up small worlds (2 to 4 realms, some left to the bots) and
 // any orders for the human-held heroes, as the turn fuzz gives them: no hero ends a phase in two provinces (at the end of
 // each phase, every living character is named in exactly one province's list of heroes, his own: the lists are rebuilt
 // from where each stands once a phase, and nothing else may disagree); no realm's report names a realm it hasn't met
 // (the leak check's rule, `lib/report-leaks.ts`, with its parked breaches). Each made-up turn is played once and both are
-// checked on it (B-48g: until then each property played its own 50, so the two checks saw different worlds): 50 turns
+// checked on it, so the two checks see the same worlds: 50 turns
 // (500 in full). Level 2: one real turn on a small staged world, on the engine's modules; the lists are read between
-// phases inside `resolveTurn` (`syncAllMaxHp`, the phase's last call, stood in on its module with a reader after it;
-// P1-09a: it was a code-anchor hook on the GM portal), where the reports are put together too. TypeScript, in
+// phases inside `resolveTurn` (`syncAllMaxHp`, the phase's last call, stood in on its module with a reader after it),
+// where the reports are put together too. TypeScript, in
 // `scenario/`
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';

@@ -1,4 +1,4 @@
-// The balance matrix (plan P1-02, Decisions): 48 all-bot games and 12 with a scripted realm, each a fixed set-up and
+// The balance matrix: 48 all-bot games and 12 with a scripted realm, each a fixed set-up and
 // seed. Set A is the baseline every engine change is measured against; set B is the same matrix on other seeds, the
 // noise baseline (what chance alone does to the figures).
 
@@ -12,7 +12,7 @@ export const MAP_SIZES: Record<number, { cols: number; rows: number }> = {
 /** The races and the alignments the matrix and the league deal, in the order their rotations turn. */
 export const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'];
 export const ALIGNMENTS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'];
-/** Games stop here if the Reckoning hasn't ended them: 94–96% have ended by then (P1-02, Decisions). */
+/** Games stop here if the Reckoning hasn't ended them: 94–96% have ended by then. */
 export const MAX_TURNS = 30;
 /** The page's clock at the start of every game. */
 export const START = '2026-10-01T12:00:00Z';
@@ -32,7 +32,7 @@ export interface GameSpec {
   diplomacy: 'normal' | 'hostile';
   races: string[];
   alignments: string[];
-  /** The league's set-up only (B-17ad2): each bot realm's index and the weights its seat plays (a weights file, and
+  /** The league's set-up only: each bot realm's index and the weights its seat plays (a weights file, and
    *  what each alignment changes in it), as plain data, handed to each turn's resolveTurn; every bot realm then needs
    *  one. No matrix game has seats: every bot realm plays the newest weights. */
   seats?: TheSeatsOfAGamesBotRealms;

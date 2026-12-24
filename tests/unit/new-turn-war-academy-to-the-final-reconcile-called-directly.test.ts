@@ -814,7 +814,7 @@ describe('The new turn’s second part: what only a direct call can stage', () =
 
   test('a hero with no place on the map gives his realm no sight; a stale grave of a hero purged leaves the others', () => {
     const b = fresh();
-    creed(b, 1, 'Pagan'); // a body that stays one: no Divine return at the turn's end (B-09e)
+    creed(b, 1, 'Pagan'); // a body that stays one: no Divine return at the turn's end
     const d = fallenHero(b, 1, ring1(b, 3), { killedOnTurn: b.G.turn });
     const h = standing(b, 0, ring1(b, 3));
     h.location = null as never;

@@ -1,4 +1,4 @@
-// The Victor's Choice on the orders form (B-09b, item 5): every hero of a Good realm has a "Victor's Choice" select,
+// The Victor's Choice on the orders form: every hero of a Good realm has a "Victor's Choice" select,
 // Mercy, Parole or Tend the Wounded, which opens on the choice his plan holds, else on Parole, the choice a hero with
 // none makes (R-265). A hero of another creed's realm has none. What the turn does with each choice is
 // tests/unit/the-victors-choice-mercy-parole-or-tend-the-wounded-after-a-battle-won.test.ts; that the form sends it

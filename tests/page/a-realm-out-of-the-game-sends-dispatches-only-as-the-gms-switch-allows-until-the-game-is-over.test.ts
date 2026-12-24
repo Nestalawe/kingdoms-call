@@ -1,4 +1,4 @@
-// Eliminated realms and dispatches, on screen (P0-25, ruling R-075), on the fake database of tests/lib/fake-db.ts: the
+// Eliminated realms and dispatches, on screen (ruling R-075), on the fake database of tests/lib/fake-db.ts: the
 // player's world and the GM's, staged with the same rows. The player portal opens the game as it does for a player
 // (openReport: the realm's turn report and the game's light row), and each dispatch is written through the composer:
 //   - a realm still in the game sends privately and to All Realms, whatever the GM's switch says;
@@ -9,7 +9,7 @@
 // The GM portal: the game's screen has the switch "Block eliminated realms from sending dispatches"; it saves
 // games.block_eliminated_msgs and shows the saved state when the game is opened again, for the game's GM and for the
 // Overlord in Master GM mode. Each case boots its page once, in beforeAll, and keeps what it showed; each check is a
-// test of its own. Until plan P1-14z the script eliminated-dispatches.
+// test of its own.
 // Level 4 (page): the rule is read across the page's start-up, its report screen and its Dispatches composer, from the
 // game's row and the realm's report, so no lower level reaches it whole. The switch's panel and its save on a stand-in
 // are tests/unit/the-gm-pages-start-up-sign-in-and-turn-mode-on-the-values-handed-them.test.ts; the composer's other

@@ -1,19 +1,18 @@
-// The fake database (plan P1-17, Decision 8): a small in-memory Db (src/db/the-db-interface-and-its-areas.ts), so the
+// The fake database: a small in-memory Db (src/db/the-db-interface-and-its-areas.ts), so the
 // compiler keeps it in step with the real one. A page test hands it to the page before the page's scripts run
 // (bootJsdom's opts.db, tests/lib/boot.ts); a unit test calls code that takes a Db with it. It doesn't imitate the
-// access rules: the access layer's tests prove those against the local database. Each of P1-17's area rows adds its
-// area's functions here. Beyond the version, it holds no account: no session, a sign-in or sign-up refused, no names, no
+// access rules: the access layer's tests prove those against the local database. Each area of the Db has its
+// functions here. Beyond the version, it holds no account: no session, a sign-in or sign-up refused, no names, no
 // role and no offer; and no game, so no realm, no slot, no turn's log, no Hall of Fame entry, no statistics, no dispatch
 // and no report (a new row refused, a change or deletion matching nothing, a single row's read finding none). The
 // Overlord's functions refuse, as the database refuses anyone but the Overlord. Five fakes below hold a world a test
-// stages and reads back: the Overlord's page's and the Hall of Fame's (plan P1-17i), the player's (P1-17l), the GM's
-// turn (P1-17q) and the GM's world (P1-17q2); the player's holds the Game Master offers and the dispatches' reports too
-// when a test stages them (P1-17r). The player's saves its orders as the database's function submit_orders
-// does (P2-05): that function's checks are the one rule the fake keeps, in the words the access layer's test holds the
-// database to. For the screen tours (tests/lib/screens.ts, P1-17t), the Hall of Fame's refuses its changes or its read
-// when a tour asks, the GM's world answers the player page's functions too, on the same tables, and
-// makeAFakeDbHoldingAWorldHandedAsData (at the end) makes any of four worlds from data, as Chromium's init script and
-// the tours hand them.
+// stages and reads back: the Overlord's page's and the Hall of Fame's, the player's, the GM's turn and the GM's
+// world; the player's holds the Game Master offers and the dispatches' reports too when a test stages them. The
+// player's saves its orders as the database's function submit_orders does (P2-05): that function's checks are the one
+// rule the fake keeps, in the words the access layer's test holds the database to. For the screen tours
+// (tests/lib/screens.ts), the Hall of Fame's refuses its changes or its read when a tour asks, the GM's world answers
+// the player page's functions too, on the same tables, and makeAFakeDbHoldingAWorldHandedAsData (at the end) makes any
+// of four worlds from data, as Chromium's init script and the tours hand them.
 import type {
   ADatabaseAnswer,
   AGame,
@@ -34,7 +33,7 @@ import type {
 export const NO_ANSWER = Symbol('no answer');
 
 /** What the fake answers kc_db_version() with: a version (an up-to-date database answers the newest migration's),
- *  null (no such function: a database from before P0-34) or NO_ANSWER. */
+ *  null (no such function: a database without the version guard) or NO_ANSWER. */
 export type TheFakeVersionAnswer = string | null | typeof NO_ANSWER;
 
 /** What the fake holds, and the calls it was sent, by name (`rpc:kc_db_version`), in order. */
@@ -639,7 +638,7 @@ export interface AChangeTheHallOfFameSent {
 }
 /** What the Hall of Fame's page reads, held by the fake: its entries (`rows`, read again at each call), who is signed in
  *  (`me`, when `signedIn`), whether they run a game (`isGm`) or are the Overlord (`isOverlord`), and the accounts' names.
- *  The changes it sends are noted in `changes`, and change nothing. With `writesRefusedWith` (plan P1-17t: the
+ *  The changes it sends are noted in `changes`, and change nothing. With `writesRefusedWith` (the
  *  screen tour), every change and the rename are refused with those words; with `readRefusedWith`, the read of the
  *  entries is. */
 export interface TheHallOfFamesWorld {
@@ -762,16 +761,16 @@ export interface AReportThePlayersWorldHolds {
 }
 /** What the player page reads, held by the fake: who is signed in (`me`, else no one), the accounts' names, the games
  *  and their realms (a test may add one later, and reads a join back), and what a dispatch sent is refused with
- *  (`dispatchRefused`, none: sent). With `dispatches` and `readMarks` (plan P1-17l2), it holds the dispatches and the
+ *  (`dispatchRefused`, none: sent). With `dispatches` and `readMarks`, it holds the dispatches and the
  *  read marks too: a test may add a dispatch later, as another player's browser would, and a dispatch sent and read
  *  marks written are kept (without them, none is held). The orders are saved into `realms` as submit_orders saves them
  *  (its checks: the realm `me` holds, the game running, its turn, its deadline in the game's meta). The fake answers
  *  each read as its query asks (its filters, never the access rules), and notes in `readsOfAnotherAccountsRealms` each
- *  read of the realms that asks for an account other than `me`'s, or for a realm not `me`'s. With `offers` (plan
- *  P1-17r), it holds the Game Master offers: the page reads an account's, and `me` accepts or declines its own as
+ *  read of the realms that asks for an account other than `me`'s, or for a realm not `me`'s. With `offers`, it
+ *  holds the Game Master offers: the page reads an account's, and `me` accepts or declines its own as
  *  gm_accept_offer and gm_decline_offer do (refused in their words when there is none to answer); with `reports`, the
  *  reports of dispatches: the page reads a game's and writes one (without them, none is held). While
- *  `dispatchesTableMissing` is true (plan P1-17, the Dispatches spec), every call on the dispatches' table
+ *  `dispatchesTableMissing` is true (the Dispatches spec), every call on the dispatches' table
  *  (game_messages) is refused as a database without that table refuses it, in its words, as the GM's world's missing
  *  tables are. */
 export interface ThePlayersWorld {
@@ -987,7 +986,7 @@ export function makeAFakeDbHoldingThePlayersWorld(version: string, world: ThePla
       joinWithThisRealm: answering(
         'from:game_players',
         (realm: Parameters<Db['thePlayersRealms']['joinWithThisRealm']>[0]) => {
-          // the unique indexes game_players_one_per_number (P0-20) and game_players_one_per_user
+          // the unique indexes game_players_one_per_number and game_players_one_per_user
           const inTheGame = world.realms.filter((r) => r.game_id === realm.game_id);
           const clash = inTheGame.some((r) => r.player_index === realm.player_index)
             ? 'game_players_one_per_number'
@@ -1204,7 +1203,7 @@ export interface AChangeTheGameMastersTurnSent {
   readonly table: string;
   readonly val?: unknown;
 }
-/** What the GM page reads while it runs a turn, held by the fake (plan P1-17q): the one game every read of a game
+/** What the GM page reads while it runs a turn, held by the fake: the one game every read of a game
  *  finds (`theGame`, read again at each call; none: no row), and the realms every read of a game's realms finds
  *  (`theRealms`). No account is signed in; every list of games, of turn logs and of statistics finds none. The
  *  changes the page sends are noted in `changes`, in order, and change nothing held: the game is saved on its turn,
@@ -1309,13 +1308,13 @@ export type TheGameMastersTables = Record<
   | 'site_admins',
   ARowTheGameMastersWorldHolds[]
 >;
-/** What the GM page reads and changes, held by the fake (plan P1-17q2): who is signed in (`me`, else no one: gm1, a
+/** What the GM page reads and changes, held by the fake: who is signed in (`me`, else no one: gm1, a
  *  Game Master, unless a test says otherwise), the tables, the columns an older database lacks (`missingColumns`,
  *  "table.column") and the tables it lacks (`missingTables`), each refused in the database's words when a query names
  *  it (a write that sends a missing column is noted too, in `writesOfAMissingColumn`, "table.column"), the calls that fail (`failing`, "table.op" or "rpc.name": that call answers that error), and every call made
  *  (`calls`, "table.op" or "rpc.name", in order). Each function answers as its query asks (its filters, order, limit
  *  and single row), never by the access rules; a change is made to the rows held. The player page's functions answer on
- *  the same tables (plan P1-17t, the player's screen tour): the Game Master offer's answer, and get_game_slots, as
+ *  the same tables (the player's screen tour): the Game Master offer's answer, and get_game_slots, as
  *  their functions do; submit_orders answers as done and saves nothing. */
 export interface TheGameMastersWorld {
   me: string | null;
@@ -1384,7 +1383,7 @@ export type TheGameMastersWorldAsData = Omit<
   readonly writesOfAMissingColumn?: string[];
 };
 
-/** A fake database, up to date at `version`, holding the GM's `world` (plan P1-17q2). */
+/** A fake database, up to date at `version`, holding the GM's `world`. */
 export function makeAFakeDbHoldingTheGameMastersWorld(version: string, world: TheGameMastersWorld): AFakeDb {
   const fake = makeAFakeDb([version]);
   const { calls } = fake;
@@ -1789,7 +1788,7 @@ export function makeAFakeDbHoldingTheGameMastersWorld(version: string, world: Th
         limit: 1,
       })),
     },
-    // submit_orders answers as done and saves nothing (the screen tours, plan P1-17t; the player's world mirrors the
+    // submit_orders answers as done and saves nothing (the screen tours; the player's world mirrors the
     // function's checks)
     theOrders: {
       saveThisRealmsDraft: rpc('submit_orders', () => null),

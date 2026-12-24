@@ -4,7 +4,7 @@
 // src/engine/turn/events-and-their-audiences.ts) is seen there: whoever has eyes in the province reads it, the druid's
 // own realm excepted (it reads its own private half). A fault in that audience (the public half seen only in a battle,
 // say) hides the line from realm 1, which this test reads, where no matrix game need cast it: the audience check asks
-// the same gate the reports do (B-18g), so it can't see a line go missing.
+// the same gate the reports do, so it can't see a line go missing.
 //
 // Level 2 (scenario): the audience check reads a whole turn's reports against the audiences of its lines; only a turn
 // played with its reports joins the two. The turn is certain on every world: the druid is realm 0's king in his home
@@ -12,7 +12,7 @@
 // a Druid lesson, which the test doesn't read.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// A grove awakened before another realm's hero passes the leak check on the engine's modules (B-18b): in a real turn
+// A grove awakened before another realm's hero passes the leak check on the engine's modules: in a real turn
 // (`lib/a-staged-turn-on-the-engines-modules.ts`, from `KC_SEED`, a report for every realm, the turn's events recorded)
 // realm 0's king awakens the grove of his home province while realm 1's king stands there; realm 1 reads the
 // onlookers' line, and no realm's report breaks a leak check

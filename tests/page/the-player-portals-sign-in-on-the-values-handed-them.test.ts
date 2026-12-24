@@ -1,4 +1,4 @@
-// The player portal's sign-in on the values handed it (plan P1-16o): the lines P1-16o changed in sign-in.ts that the
+// The player portal's sign-in on the values handed it: the lines of sign-in.ts that the
 // screen tours don't reach, or reach only in part (npm run proof:tours), each run here on the value that reaches it, so a
 // fault planted in one is red: the sign-in and sign-up tabs, the name a player is shown by, the display-name and
 // password boxes, a game opened fresh, the Game Master offer, and the start-up's connection error.

@@ -1,28 +1,27 @@
-// The Cast Spell order in a whole turn (plan P1-08j7, the seventh family of processOrder's orders taken out of it): the
+// The Cast Spell order in a whole turn (the seventh family of processOrder's orders): the
 // casting itself (the spell named, the casting limits, a mastery spell once a turn, the cast chance and its roll, a
 // spell item's cast, the Wailing Phylactery, a mark gone, vanished, veiled or cloaked) and every spell a hero can work
 // as a phase order, school by school. Each case of lib/cast-spell-order-cases.ts staged on the middle of a bot world,
-// from plain realms (`stageCase`), and played through resolveTurn on the engine's modules (since P1-14m; the bare vm
-// before), every realm human-held, every other hero Resting, with the case's dice fixed for the whole turn. The
+// from plain realms (`stageCase`), and played through resolveTurn on the engine's modules, every realm human-held,
+// every other hero Resting, with the case's dice fixed for the whole turn. The
 // experience rolls come from the board's recorder (trySkillGain stood in on its module): it misses a voyage's roll,
 // which no case reads (they read White, Psychic, Illusory, Necromancy and Sage). Level 2 (scenario): the order is read inside resolveTurn (a spell
 // item's Use Item becomes a cast there), the casting limit counts the hero's earlier orders of the turn, a hero raised
 // or charmed takes up the orders his realm wrote for him, and the turn's end takes back what lasts only a turn (a
 // charmed hero goes home, a summoned elemental dissolves, a flood recedes), so only a whole turn plays it as a realm
-// gives it. It moved the Cast Spell part of xp-small-chances down (a fizzle's small chance to learn): that fixed the
-// roll through a hook on a line of this order.
+// gives it.
 // unit/cast-spell-order-called-directly.test.ts calls the order's own function on the same cases, one phase at a time.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Cast Spell (P1-08j7), played through a whole turn as the Move's are (`playTurn`, from plain realms: `stageCase`):
+// Cast Spell, played through a whole turn as the Move's are (`playTurn`, from plain realms: `stageCase`):
 // each case of `lib/cast-spell-order-cases.ts`, in game terms, with its dice fixed for the whole turn (every percentile
 // roll at one number, every other die at one value: by default every roll lands and every other die is at its highest).
 // The casting: a spell the game doesn't know, a battle-only spell; the roll told in full (30% and 10% a level, the
-// discoveries, 95% at most), at the chance and one over; a fizzle does nothing and is a small chance at the school
-// (once `xp-small-chances`), a spell that lands a lesson; the casting limit (1, 2, 3 a turn by level, each school
+// discoveries, 95% at most), at the chance and one over; a fizzle does nothing and is a small chance at the school,
+// a spell that lands a lesson; the casting limit (1, 2, 3 a turn by level, each school
 // apart, the order as the order form writes it, a blocked or refused cast spends no slot, a Grand Cathedral's Bless
 // spends none and a Neutral realm's Wonder is no Cathedral, a spell item's cast is outside it); the casting limits at
-// each level (P1-11a1: at White 1 to 5, one more action spell than the turn allows is blocked; at Necromancy 1 to 5,
+// each level (at White 1 to 5, one more action spell than the turn allows is blocked; at Necromancy 1 to 5,
 // one more combat spell than a fight allows is refused, in the fight a failed Charm brings on); no skill, a mastery
 // spell below its level or twice a turn, refused unrolled; a spell item's Use Item (95%, at least level 3, a small
 // chance at Sage, never a mastery spell); the Wailing Phylactery (Necromancy only); a mark gone, fallen elsewhere,

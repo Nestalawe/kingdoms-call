@@ -1,4 +1,4 @@
-// Ransom across whole turns (B-09l items 4 and 5, R-406, R-407). Hollowmere's hero Sir Cadoc (realm 0, Druidic) was
+// Ransom across whole turns (R-406, R-407). Hollowmere's hero Sir Cadoc (realm 0, Druidic) was
 // taken captive last turn by Brackmoor's king (realm 1, Neutral). In the first game Hollowmere ticks Pay the Ransom: the
 // payload's `payRansoms` goes through the merge, the ransom (1g a trained skill level) is paid as the turn starts, and
 // he ends the turn free, standing in Hollowmere's home province. In the second game nobody pays: through the first two

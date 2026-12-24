@@ -1,6 +1,6 @@
-// kc/html-is-built-only-through-kc-html (plan P1-13, Decision 8; its tests:
+// kc/html-is-built-only-through-kc-html (its tests:
 // tests/unit/eslint-rule-html-is-built-only-through-kc-html.test.ts). Every name, message and record on screen was
-// typed by someone, so a page builds its HTML only through kcHtml and kcEsc (src/ui/shared/kc-safe.ts; P0-19;
+// typed by someone, so a page builds its HTML only through kcHtml and kcEsc (src/ui/shared/kc-safe.ts;
 // docs/traps.md, "HTML is built only through kcHtml"). Refused, each a check:
 //   template  an untagged `…` with markup and a ${value} in it: tag it kcHtml;
 //   concat    markup in quotes joined with + to a value that isn't escaped: '<td>' + name + '</td>' (use kcHtml);

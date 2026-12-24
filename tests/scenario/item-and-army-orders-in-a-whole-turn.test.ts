@@ -1,7 +1,7 @@
-// The item and army orders in a whole turn (plan P1-08j5, the fifth family of processOrder's orders taken out of it):
+// The item and army orders in a whole turn (the fifth family of processOrder's orders):
 // Equip Items, Use Item, Send Item, Leave/Transfer Army, Release Hero, Disband Army and Pick Up Army. Each case of
 // lib/item-and-army-order-cases.ts staged on the middle of a bot world, from plain realms (`stageCase`), and played
-// through resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held, every other
+// through resolveTurn on the engine's modules, every realm human-held, every other
 // hero Resting. Level 2 (scenario): the order is read and checked inside resolveTurn (a hero held by an enchantment
 // won't disband), a courier's parcel arrives at the turn's end, and the turn's end crumbles the dead left with no one
 // to command them and moves bands of mercenaries on, so only a whole turn plays it as a realm gives it.
@@ -9,7 +9,7 @@
 // time.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Equip Items, Use Item, Send Item, Leave/Transfer Army, Release Hero, Disband Army and Pick Up Army (P1-08j5), played
+// Equip Items, Use Item, Send Item, Leave/Transfer Army, Release Hero, Disband Army and Pick Up Army, played
 // through a whole turn as the Move's are (`playTurn`, from plain realms: `stageCase`): each case of
 // `lib/item-and-army-order-cases.ts`, in game terms. Equip Items: the named are worn, the rest taken off, a slot's
 // limit kept (the first named wins, the rest told), an empty slot filled again, by name or id, never another folk's

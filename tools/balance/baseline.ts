@@ -3,10 +3,10 @@
 //   An engine change is compared with it; `npm run balance:update` rewrites it in the PR that changes play.
 // - noise.json: set B (other seeds), its statistics only. Set A against set B is what chance alone does; that the noise
 //   rule calls such games "no meaningful change" is checked on made-up games (tests/unit/balance-paired.test.ts).
-// - reports.json: every realm's report (every-realm.ts, P1-12a1), sets A and B: each game's reports per turn and realm,
+// - reports.json: every realm's report (every-realm.ts), sets A and B: each game's reports per turn and realm,
 //   and its report sections over the game.
 // Statistics are kept as one list of names and, per game, one [sum, count] per name (null where the game lacks it),
-// to keep the files small. A file names its hash columns: one from before a column was added (P1-02c's `writes`) is
+// to keep the files small. A file names its hash columns: one from before a column was added (the `writes` column) is
 // read with that column NOT_KEPT, which no comparison counts as a difference.
 import fs from 'node:fs';
 import path from 'node:path';

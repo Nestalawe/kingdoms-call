@@ -1,4 +1,4 @@
-// 2026-10-08 (Toby, item 3; R-078): overtures of peace and alliance.
+// Overtures of peace and alliance (R-078).
 //   (a) A realm courted by a realm it has never met now counts as having met it, so it can answer.
 //   (b) In a game of three realms or fewer no alliance can be forged, so an offer of one is not sent: nobody is told
 //       to answer an offer that can't be accepted. Since R-255 a game begun with three realms or fewer sends no offer
@@ -10,10 +10,7 @@
 // KC_SEED, as the shell plays it, two human realms and the rest bots: the overtures are resolved inside the turn
 // from the orders realm 0 sends, and read in each realm's report built after it, so no lower level holds both. Realm 0
 // has met realm 1, which has never met realm 0; realm 0's orders carry a Treat towards realm 1.
-//
-// Until plan P1-14h this was tests/overtures.test.js's turns, played on the booted GM page with the same worlds and
-// orders. Its checks are kept as they were; "the GM portal boots" is the typed import, and "page errors 0" is "throws
-// nothing": a console.error fails the test (tests/setup/each.ts).
+// A console.error fails the test (tests/setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

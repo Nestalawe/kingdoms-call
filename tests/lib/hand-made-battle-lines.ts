@@ -1,6 +1,5 @@
-// Hand-made battle lines (plan P1-14j, Decision 5): the rows a side brings to the battle grid, made by the test, and
+// Hand-made battle lines: the rows a side brings to the battle grid, made by the test, and
 // the grid's pure functions called on them directly (src/engine/battle/lines.ts), with no world, no turn and no battle.
-// What the old scripts read off the booted GM portal (`battle-grid`, `battle-facing`, `battle-scout`), on the modules.
 //
 //   const g = battleGrid(rows([['Shieldwall Levies', 4], ['Yeoman Longbows', 2]]), 6, 'plain', { tac: 0 });
 //   const r = fight([['Shieldwall Levies', 3]], [['Free Lances', 3]], 4, 'forest');   // both placed, then faced
@@ -22,7 +21,7 @@ import {
 } from '../../src/engine/battle/lines.ts';
 import type { ASideOfABattle } from '../../src/engine/battle/the-facts-a-battles-lines-record.ts';
 
-/** The units' final strengths in the facing's and the line-up's scenes (the old scripts' tables, one table: neither
+/** The units' final strengths in the facing's and the line-up's scenes (one table: neither
  *  scene uses a type the other gives another strength). */
 export const BASE_STRENGTH: Readonly<Record<string, number | undefined>> = {
   'Shieldwall Levies': 8,
@@ -34,7 +33,7 @@ export const BASE_STRENGTH: Readonly<Record<string, number | undefined>> = {
   'Dwarven Guard': 12,
 };
 
-/** The four winged riders: their rows carry `fly`, as the old scripts' did (the grid reads it only on a row with no
+/** The four winged riders: their rows carry `fly` (the grid reads it only on a row with no
  *  unit). */
 const WINGED_RIDERS: readonly string[] = ['Eagle Riders', 'Noble Griffons', 'Gnomish Gyrocopters', 'Wyvern Riders'];
 
@@ -62,7 +61,7 @@ export function faced(g: BattleGrid): AFacedGrid {
 }
 
 /** Both sides placed, each with the other as its enemy, and faced: `me` is the attacker's grid, `them` the
- *  defender's (the old `battle-facing`'s `fight`). */
+ *  defender's. */
 export function fight(
   mine: ASidesUnits,
   theirs: ASidesUnits,

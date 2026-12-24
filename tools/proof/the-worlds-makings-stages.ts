@@ -4,8 +4,8 @@
 // into one), or else generateNewGame's frame, whose line falls between two stages' anchors. An anchor is a line that
 // opens its stage (a comment, mostly), found once in generateNewGame's file.
 //
-// The stages, their names and their functions come from their list in src/ (B-06ab: the split rows, B-06v to B-06aa,
-// moved every stage into a function of its own); the anchors are kept here for a base from before the split. A stage
+// The stages, their names and their functions come from their list in src/ (each stage is a function of its own);
+// the anchors are kept here for a base from before the split. A stage
 // found on neither side by anchor nor function stops the proof, so a stale table can't count a stage's dice as
 // another's.
 import fs from 'node:fs';
@@ -24,8 +24,8 @@ export interface AStageOfTheWorldsMaking {
   fn?: string;
 }
 
-/** The line that opens each stage in generateNewGame's file on a base from before the split (B-06v to B-06aa moved
- *  every stage into a function of its own), kept so the proof still compares a tree with an older base. */
+/** The line that opens each stage in generateNewGame's file on a base from before the split
+ *  that moved every stage into a function of its own, kept so the proof still compares a tree with an older base. */
 const THE_ANCHORS_AN_OLDER_BASE_HOLDS: Readonly<Record<string, string>> = {
   S0: 'export function generateNewGame(',
   S1: '// ── PHASE 1:',

@@ -1,5 +1,5 @@
-// How long a test may take before Vitest stops it: a limit sized to the work the test does (P1-13c's rule for the
-// tests that build the site, made one helper for every test that needs one).
+// How long a test may take before Vitest stops it: a limit sized to the work the test does (one helper for every
+// test that needs one).
 //
 // Vitest's own limit, 5 s (a hook's, 10 s), suits a test that reads a few files or calls a function, or asks ESLint for
 // one file's config or lints one file without types: under a second even on GitHub's runners. A test that builds the

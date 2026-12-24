@@ -1,4 +1,4 @@
-// The bots' diplomacy (plan P1-08l1, lifted out of resolveTurn): each bot realm writes its declarations for the turn
+// The bots' diplomacy (a function resolveTurn calls): each bot realm writes its declarations for the turn
 // into the realms' declarations, as a human realm's arrive with its orders: a Treat or war on each rival it had met when
 // the turn began. For each bot, in order: Safe Start (nothing); a conceded bot, or one with neither king nor land (nothing); for each
 // rival, one that has conceded or is beaten (its Diplomacy card's mark, R-043) is passed over; under the Aggressive setting, war on every
@@ -12,16 +12,16 @@
 // warning). A human realm's war on a bot it has met is remembered for good (the grudge, on the bot's own record) after
 // the phases, just before diplomacy is resolved, so it holds from the next turn, when the bot's realm reads the war in
 // its Chronicle (R-043; a maintainer's answer of 30 November).
-// Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), as P1-08k8's
-// cases are: plain realms of the Divine creed, each holding only its seat with a living king there, every realm having
-// met every other, realms 0 and 1 at war, 0 and 2 allied, 1 and 2 at peace, Safe Start over, each realm a player's but
-// those the case makes bots'. scenario/bot-diplomacy-in-a-whole-turn.test.ts plays each through a whole turn
-// (resolveTurn) and reads the realms' declarations at two moments: once the bots have declared before the first phase
-// (`early`) and just before diplomacy is resolved (`late`); unit/bot-diplomacy-called-directly.test.ts calls the
-// function, then the grudge's record, as resolveTurn calls them. Where the bots' strength reckoning or war assessment decides
-// (src/engine/bots/war.ts, not part of this function), a case stands it in for the turn's length by a fixed answer
-// (`instead`), recording what it is handed. Every outcome is certain: every case fixes the dice for the whole turn
-// (LANDS).
+// Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), as
+// before-the-first-phase-cases.ts's cases are: plain realms of the Divine creed, each holding only its seat with a
+// living king there, every realm having met every other, realms 0 and 1 at war, 0 and 2 allied, 1 and 2 at peace, Safe
+// Start over, each realm a player's but those the case makes bots'. scenario/bot-diplomacy-in-a-whole-turn.test.ts
+// plays each through a whole turn (resolveTurn) and reads the realms' declarations at two moments: once the bots have
+// declared before the first phase (`early`) and just before diplomacy is resolved (`late`);
+// unit/bot-diplomacy-called-directly.test.ts calls the function, then the grudge's record, as resolveTurn calls them.
+// Where the bots' strength reckoning or war assessment decides (src/engine/bots/war.ts, not part of this function), a
+// case stands it in for the turn's length by a fixed answer (`instead`), recording what it is handed. Every outcome is
+// certain: every case fixes the dice for the whole turn (LANDS).
 import { must, withCaseDice, type Board, type Line, type World } from './the-board-a-case-is-staged-on-either-way.ts';
 import { claim, landless, relate, turnIs, unmet } from './diplomacy-and-victory-cases.ts';
 import { safeStart } from './set-up-and-order-merge-cases.ts';
@@ -94,11 +94,11 @@ const grudgesOf = (G: { players: unknown[] }) =>
     const g = (p as Raw | null)?.['botGrudges'];
     return Array.isArray(g) ? (json(g) as number[]) : null;
   });
-/** Whether `v` is a computer realm's input (B-17cf). */
+/** Whether `v` is a computer realm's input. */
 const isARealmsInput = (v: unknown): v is TheInputAComputerRealmPlansFrom =>
   typeof v === 'object' && v !== null && 'seat' in v && 'door' in v;
 /** What a stood-in helper was handed after the state: a helper that takes the realm's input in place of the state and
- *  the realm's seat (B-17cj) is read as handed that seat, as before. */
+ *  the realm's seat is read as handed that seat. */
 const afterTheState = (args: readonly unknown[]): unknown[] =>
   isARealmsInput(args[0]) ? [args[0].seat, ...args.slice(1)] : args.slice(1);
 /** Records each call of the helpers stood in by `instead`, tagged with `when()`, for the length of `body`. */
@@ -119,7 +119,8 @@ function standingIn<T>(b: Board, instead: Instead | undefined, when: () => Call[
 }
 
 // ── Playing a case ───────────────────────────────────────────────────────────────────────────────────────────────
-/** resolveTurn's stages either side of the bots' declarations (P1-08k8's and P1-08k3's, P1-08k4's). */
+/** resolveTurn's stages either side of the bots' declarations (those of the before-the-first-phase, after-the-phases
+ *  and diplomacy-and-victory case files). */
 const FIRST = 'relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPicks';
 const AFTER_FIRST = 'warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages';
 const BEFORE_LATE = 'afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames';
@@ -184,10 +185,11 @@ export const playCase = (b: Board, _c: BotDiplomacyCase, s: Staged): Outcome => 
     for (const back of putBack) back();
   }
 };
-/** The function, as P1-08l1 named it. */
+/** The function's name. */
 export const BOT_DIPLOMACY = 'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim';
 /** Readies the context on `b`, staged as `s`, as resolveTurn has it when it first makes the bots' declarations:
- *  P1-08k8's `prepare` (the merge run, the bot realms set), then each bot realm's rivals met as the turn began. */
+ *  before-the-first-phase-cases.ts's `prepare` (the merge run, the bot realms set), then each bot realm's rivals met as
+ *  the turn began. */
 export const ready = (b: Board, s: Staged) => {
   const tc = prepare(b, s);
   eachBotRealmsRivalsMetAsTheTurnBegan(b, tc);
@@ -203,7 +205,7 @@ export const eachBotRealmsRivalsMetAsTheTurnBegan = (b: Board, tc: Raw) => {
   });
   tc['_botEncounteredAtStart'] = b.parsedInTheEnginesRealm(JSON.stringify(m));
 };
-/** The grudge's record, as P1-08l1's file names it (B-17h3). */
+/** The name of the function that keeps the grudge's record. */
 export const THE_GRUDGES_RECORD = 'theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared';
 /** Calls the function on `b`, staged as `s` and readied as `ready` readies it, then the grudge's record, as resolveTurn
  *  calls them (with nothing between: the phases and the stages around them aside), with every die fixed; the
@@ -241,7 +243,7 @@ export const directCase = (b: Board, _c: BotDiplomacyCase, s: Staged): Outcome =
 
 // ── Staging ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const raw = (b: Board) => b.G as unknown as Raw;
-/** Stages `c` on `b` as P1-08k8's cases are (`stageCase`). */
+/** Stages `c` on `b` as before-the-first-phase-cases.ts's cases are (`stageCase`). */
 export const stageCase = (b: Board, c: BotDiplomacyCase): Staged => {
   let staged: Staged = { bots: [] };
   const asBefore: BeforeCase = {
@@ -291,7 +293,7 @@ export const itsKingFellWithWordTo = (b: Board, pi: number, hearer: number) => {
 };
 /** Realm `pi` is beaten: with neither king nor land, the last turn's end marked it so (the succession's step, the
  *  Diplomacy card shows it to every realm that has met it). The bots pass over a beaten realm by that mark alone
- *  (R-043, B-17k1). */
+ *  (R-043). */
 export const beaten = (b: Board, pi: number) => {
   realm(b, pi)['_eliminated'] = true;
 };
@@ -827,7 +829,7 @@ export const CLAIM_CASES: BotDiplomacyCase[] = [
     check: (o) => ({ got: { early: declared(o.early, 1) }, want: { early: { 2: 'enemy' } } }),
   },
   {
-    // R-275 (B-09c2 item 8)
+    // R-275
     name: 'a claim: a Good bot offers no alliance to an Evil realm at peace with it, as no Good realm allies with one',
     stage: (b) => {
       relate(b, {});
@@ -952,7 +954,7 @@ export const TRUCE_CASES: BotDiplomacyCase[] = [
     }),
   },
   {
-    // R-275 (B-09c2 item 8)
+    // R-275
     name: 'a Good bot’s truce with an Evil human realm at peace with it: no Treat, as no Good realm allies with one',
     stage: (b) => {
       relate(b, {});

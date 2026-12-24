@@ -1,4 +1,4 @@
-// The whole engine, imported (plan P1-14a): a test that calls the engine's functions from their modules imports this
+// The whole engine, imported: a test that calls the engine's functions from their modules imports this
 // file first, so every file of the engine has run its load-time set-up, as in the engine's bundle (tests/lib/engine.ts)
 // and on the GM page. It matters: as engine/items/equipment.ts loads, it re-tiers two of the content's tables
 // (ALL_MAGIC_ITEMS_P and LEGENDARY_ITEMS_P), so a test that imports only the data file, or only the files one function

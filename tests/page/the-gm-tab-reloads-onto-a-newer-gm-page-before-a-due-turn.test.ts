@@ -1,4 +1,4 @@
-// The GM tab reloads onto a newer GM page before a due turn (plan P1-06c, Decisions 8 to 10). A GM tab left open keeps
+// The GM tab reloads onto a newer GM page before a due turn. A GM tab left open keeps
 // the engine it loaded; when an automatic turn is due, the watcher asks refreshIfNewerBuild (src/ui/gm/auto-turn.ts)
 // first, which reads version.json afresh (src/ui/shared/a-newer-version-of-this-page.ts). It reloads the tab only
 // when version.json names another fingerprint for the GM page than the page's own (its kc-page-version meta), and only
@@ -11,13 +11,13 @@
 // that answers "no session" (the GM's games aren't needed: the test calls refreshIfNewerBuild as the watcher does).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The GM tab's reload before a due turn (P1-06c, `refreshIfNewerBuild`), on the GM portal booted signed out, with
+// The GM tab's reload before a due turn (`refreshIfNewerBuild`), on the GM portal booted signed out, with
 // `fetch` and the page's clock stood in: the page's fingerprint is its `kc-page-version` meta; `version.json` naming
 // the same GM page never reloads it; another GM page reloads it once that page has been known for 10 minutes (not at 9
 // minutes 59 seconds), once per game and turn, with the watcher's line saying so; a third page deployed after the
 // second waits its own 10 minutes; a failed fetch, an error answer, an answer that isn't JSON or isn't `version.json`:
-// no reload and no `console.error`; the page reads `version.json` once as it loads (the reload banner's first check,
-// P1-06d). Level 4: the decision reads the booted page's metas, address and session storage. Red on its base (which
+// no reload and no `console.error`; the page reads `version.json` once as it loads (the reload banner's first check).
+// Level 4: the decision reads the booted page's metas, address and session storage. Red on its base (which
 // read the footer's stamp) and with the comparison or the 10-minute wait planted out (in the PR). No fake database
 // (`lib/fake-db.ts`): a client that answers "no session"
 import { expect, test } from 'vitest';
@@ -60,7 +60,7 @@ interface Tab {
   answer: (fingerprint: string) => () => Promise<Answer>;
   set: (next: () => Promise<Answer>) => void;
   at: (ms: number) => void;
-  /** The fetches the page made as it loaded (its reload banner's first check, P1-06d), then every later one, and every
+  /** The fetches the page made as it loaded (its reload banner's first check), then every later one, and every
    *  reload it scheduled. */
   atLoad: string[];
   fetched: string[];

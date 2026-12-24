@@ -3,7 +3,7 @@
 // best for each record). Two realms, three turns: Ashvale fights a 500-strong battle, Brindmoor a 200-strong one;
 // Brindmoor's Sir Fallowmere (Melee 9, 88 maximum HP) falls in turn 2, the turn Brindmoor's Lady Earlwick holds The
 // Throne (merit 30), which Ashvale holds at the end (merit 42: `theThroneHeldByAshvale` stands in for computeStandings).
-// Until plan P1-14z the script leaderboard-realm-bests built it; now its unit test (tests/unit/the-hall-of-fame-builds-
+// Its unit test (tests/unit/the-hall-of-fame-builds-
 // and-writes-each-record-on-the-values-handed-it.test.ts) checks the record the builder makes of it, and its page test
 // (tests/page/the-hall-of-fames-page-renders-every-tab-from-records-the-builder-made.test.ts) the board it gives.
 import type { computeStandings } from '../../src/engine/titles/reckoning.ts';

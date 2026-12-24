@@ -1,4 +1,4 @@
-// The item and army orders' cases (plan P1-08j5): Equip Items, Use Item, Send Item, Leave/Transfer Army, Release Hero,
+// The item and army orders' cases: Equip Items, Use Item, Send Item, Leave/Transfer Army, Release Hero,
 // Disband Army and Pick Up Army, staged on the middle of a bot world (either board:
 // lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after it in game
 // terms. scenario/item-and-army-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -104,8 +104,8 @@ const char = (o: Outcome, c: Character) =>
 const names = (us: { unitName?: unknown }[] | undefined) => (us ?? []).map((u) => String(u.unitName));
 /** The companies `c` leads after the orders, by name. */
 const led = (o: Outcome, c: Character) => names(char(o, c).armies);
-/** The companies `c` leads after the orders, by name, each with whether it carries the League's mark (B-09k's
- *  Condottieri). */
+/** The companies `c` leads after the orders, by name, each with whether it carries the League's mark (the
+ *  Condottieri, R-393). */
 const marked = (o: Outcome, c: Character) =>
   char(o, c).armies.map((u) => `${u.unitName}: ${u['hiredByTheLeague'] === true ? 'marked' : 'none'}`);
 /** The companies in `p`'s garrison, by name: not their grades (the turn's end may drill a garrison a grade up). */
@@ -1609,7 +1609,7 @@ export const PICKUP_ARMY_ORDER_CASES: ItemAndArmyOrderCase[] = [
     },
   },
   {
-    // B-09k item 6 (Condottieri, R-393): the League's mark stays on the company for the rest of the game, whoever holds it
+    // Condottieri (R-393): the League's mark stays on the company for the rest of the game, whoever holds it
     name: 'Pick Up Army: a company the League hired keeps its mark through the garrison, the Pick Up and a hand-over',
     stage(b) {
       realm(b)['alignment'] = 'Neutral';

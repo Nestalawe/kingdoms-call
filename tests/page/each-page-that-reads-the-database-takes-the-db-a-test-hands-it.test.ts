@@ -1,11 +1,11 @@
-// The way in for the tests (plan P1-17, Decision 8; src/db/the-pages-database-client.ts): a Db a test hands a page
+// The way in for the tests (src/db/the-pages-database-client.ts): a Db a test hands a page
 // before its scripts run (bootJsdom's opts.db, the fake of tests/lib/fake-db.ts) is the page's own. On each of the four
 // pages that read the database, the fake answers an older database while the stand-in client (tests/lib/boot.ts)
 // would answer an up-to-date one: the page asks the fake, once, stops with "The game is being updated" and a Reload
 // button, and sends its client nothing; the client is still made, once.
-// The version guard on each page (P0-34; src/db/kc-db-guard.ts): the fake up to date (the newest migration in the
-// repo), the page asks it its version before anything else, then starts. Until plan P1-14z, with the stop above, the
-// script db-guard; the guard's other answers (no kc_db_version, no answer once or twice) are its unit test's,
+// The version guard on each page (src/db/kc-db-guard.ts): the fake up to date (the newest migration in the
+// repo), the page asks it its version before anything else, then starts. The guard's other answers (no kc_db_version,
+// no answer once or twice) are its unit test's,
 // tests/unit/the-version-guard-asks-the-db-and-starts-the-page-only-on-a-new-enough-database.test.ts.
 // Level 4 (page): the way in is read by the page's own bundle as it loads, before its first call, and the page starts
 // or stops on the guard's answer, which only a booted page shows;

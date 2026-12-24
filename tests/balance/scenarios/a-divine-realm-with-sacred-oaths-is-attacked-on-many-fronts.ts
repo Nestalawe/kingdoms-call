@@ -1,5 +1,5 @@
-// A Divine realm with Sacred Oaths is attacked on many fronts (R-262, B-09d): "zeal of a divine realm", which the
-// matrix's games show in none or few games (a Divine realm's own zeal is 0% since B-09d, so only a zeal discovery can
+// A Divine realm with Sacred Oaths is attacked on many fronts (R-262): "zeal of a divine realm", which the
+// matrix's games show in none or few games (a Divine realm's own zeal is 0%, so only a zeal discovery can
 // stir it, and the bots seldom take one), staged so it can't miss, and required by every `npm run balance` (run.ts): the
 // ability check (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by
 // its name, as Good's zeal is shown by a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts.ts.

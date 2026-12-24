@@ -1,14 +1,13 @@
-// Real-browser boot of the three portal pages, served from one folder over HTTP exactly as they are deployed
-// (claude_lb_chromium_0927.js; a test script until P1-01c). Each page is handed the fake database holding no account
-// and no game (tests/lib/fake-db.ts), so no network call leaves the machine. Checks: the spinner goes, there are no
-// page errors, the links are present and point at the right files, the GM portal's leaderboard functions exist and its
-// boot order is intact, and its dice seed themselves from the browser's crypto, as on the live site (P1-07).
+// Real-browser boot of the three portal pages, served from one folder over HTTP exactly as they are deployed. Each page
+// is handed the fake database holding no account and no game (tests/lib/fake-db.ts), so no network call leaves the
+// machine. Checks: the spinner goes, there are no page errors, the links are present and point at the right files, the
+// GM portal's leaderboard functions exist and its boot order is intact, and its dice seed themselves from the browser's
+// crypto, as on the live site.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // GM portal, player portal and Hall of Fame boot in real Chromium with no page errors; their links are present, and so
 // are the GM portal's leaderboard functions and the Hall of Fame's tabs, empty-board message and filters; the GM
-// portal, given no seed as when deployed, draws its dice from a seed it took from the browser's `crypto` (P1-07). (The
-// script's optional footer-stamp argument, never given in `npm test`, wasn't brought over.)
+// portal, given no seed as when deployed, draws its dice from a seed it took from the browser's `crypto`.
 import { expect, test, type Page } from '@playwright/test';
 import { signedOut, spinnerGone } from './started.ts';
 import { handThePageTheFakeDb } from './the-fake-db-handed-to-chromium.ts';
@@ -41,7 +40,7 @@ test('the GM portal boots, links to the GM leaderboard and has its leaderboard f
       'no ?gm=1 Leaderboard link',
     )
     .toBe(true);
-  // Each name as code, so tests/static/page-globals.test.ts reads it: the page must put it on window (P1-09d).
+  // Each name as code, so tests/static/page-globals.test.ts reads it: the page must put it on window.
   const fns = await page.evaluate(`[typeof buildGameRecords, typeof writeGameRecord, typeof backfillGameRecords,
     typeof probeLeaderboard, typeof renderLeaderboardBanner]`);
   expect.soft(fns, 'leaderboard functions not defined').toEqual(Array<string>(5).fill('function'));
@@ -52,7 +51,7 @@ test('the GM portal boots, links to the GM leaderboard and has its leaderboard f
     sea: true,
     banner: true,
   });
-  // Served as deployed, the page is given no seed: its dice (kcRng, P1-07) seed themselves from the browser's crypto.
+  // Served as deployed, the page is given no seed: its dice (kcRng) seed themselves from the browser's crypto.
   const dice = await page.evaluate<{ seed: string; draws: number[] }>(
     `({seed:typeof KC_RNG_SEED, draws:[kcRng(),kcRng(),kcRng()]})`,
   );

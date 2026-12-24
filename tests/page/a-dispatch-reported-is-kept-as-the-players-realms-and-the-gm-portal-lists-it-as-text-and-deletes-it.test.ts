@@ -1,12 +1,11 @@
-// Reporting a dispatch (P0-24, rulings R-073 and D-13g), on the fake database (tests/lib/fake-db.ts): the player's
+// Reporting a dispatch (rulings R-073 and D-13g), on the fake database (tests/lib/fake-db.ts): the player's
 // world, holding the reports, and the GM's, which answers gm_reported_messages; both staged with the same rows.
 //   - player portal: Dispatches says private dispatches are seen only by the realms in the conversation and the
 //     Overlord; each dispatch received (not one's own) has ⚑ Report; reporting asks for an optional reason, writes
 //     the report as the realm the player plays, and the dispatch then shows as reported (also after a reload);
 //   - GM portal: a game's screen lists its reported dispatches (sender, reporter, reason, the text, all as text), and
 //     Delete removes the dispatch; a GM who plays in the game is told its reports go to the Overlord.
-// Each case boots its page once, in beforeAll, and keeps what it showed; each check is a test of its own. Until plan
-// P1-14z the script report-dispatch.
+// Each case boots its page once, in beforeAll, and keeps what it showed; each check is a test of its own.
 // Level 4 (page): the report is the player portal's Dispatches written to its world and read back after a reload, and
 // the card is the GM portal's game screen after its sign-in, across each page's files. The single functions on a
 // stand-in: tests/page/the-player-portals-dispatches-desk-and-screens-on-the-values-handed-them.test.ts ("a dispatch

@@ -1,16 +1,14 @@
 // The engine's fuzz (2026-09-27): whole games played turn by turn, with random orders for the human-held realms and
 // the bots playing the rest. No turn may throw or write to the error console, and every turn keeps the invariants
-// (tests/lib/invariants.ts, plan P1-04b) and passes the report-leak check (tests/lib/report-leaks.ts) on the human
-// realms' reports, its audience check among them (the turn's events recorded, B-18b).
+// (tests/lib/invariants.ts) and passes the report-leak check (tests/lib/report-leaks.ts) on the human
+// realms' reports, its audience check among them (the turn's events recorded).
 //
 // Level 3 (simulation): it plays whole seeded games, as the shell plays them (resolveTurn, then the reports), on the
 // engine's modules imported directly (tests/lib/a-staged-turn-on-the-engines-modules.ts's play), and the faults it looks
 // for are in whatever random orders and the bots happen to do: no staged turn shows them. A property of every game, so
 // it plays on any seed: the engine's dice and the orders' own dice are both seeded from KC_SEED.
 //
-// Until plan P1-14z this was tests/turn-fuzz.test.js, which ran the same games through the GM page's runTurn on the fake
-// database. Its checks are kept: a run that throws or fails (the shell turns a throw into a failed run), an error on
-// the console, and every invariant. One is the shell's, not the engine's: "orders_submitted cleared" (the runaway-turn
+// One invariant is the shell's, not the engine's: "orders_submitted cleared" (the runaway-turn
 // guard), the shell clearing every realm's orders before it saves; tests/page/turn-shell.test.ts's "a turn's writes"
 // holds it, so here the slot rows are left out of the check. A small-world twin of the leak check, on any orders
 // fast-check makes up, is tests/scenario/turn-properties.test.ts. 4 games of 6 turns (KC_FULL: 16 of 12).

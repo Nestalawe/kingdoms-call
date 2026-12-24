@@ -1,7 +1,7 @@
 // 2026-10-08 (item 12): the price of hiring a wandering hero is the same in the turn report, the Hire Hero dropdown,
 // the Broker list and the order ledger: the price the hire really charges. A hero who has grown while wandering asks a
-// premium for skill on top of the alignment rate; the report quoted it, while the order form worked the price out from
-// alignment alone and quoted less. The report's figure is
+// premium for skill on top of the alignment rate, and the order form quotes it too, not a price from alignment
+// alone. The report's figure is
 // unit/a-seasoned-wanderers-hire-price-in-the-report-counts-his-skill.test.ts.
 //
 // Level 4 (page): the dropdown, the list and the ledger are the player portal's own code (buildTargetField,
@@ -10,11 +10,8 @@
 // booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account
 // and no game), given the report one real turn wrote. The turn is played on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED, with a seasoned wanderer of realm 0's alignment
-// staged in its capital.
-//
-// Until plan P1-14g this was tests/hire-price.test.js, which played the turn on the booted GM page. Its checks of the
-// portal are kept as they were, and its staging checks with them; "page errors 0" is "no page error" and "throws
-// nothing": a console.error fails the test (tests/setup/each.ts).
+// staged in its capital. It checks the staging too, and that the page throws nothing and shows no page error: a
+// console.error fails the test (tests/setup/each.ts).
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';

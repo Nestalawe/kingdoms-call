@@ -1,4 +1,4 @@
-// The balance report (plan P1-03a): what an engine change does to the balance matrix, in game terms, for the pull
+// The balance report: what an engine change does to the balance matrix, in game terms, for the pull
 // request's comment. It compares the base branch's committed baseline with the branch's games, paired by seed.
 //
 // First it names the class of change, then it judges the change accordingly (a maintainer's choice):
@@ -7,7 +7,7 @@
 //   report structure), and only words differ;
 // - "statistics only": every game played out the same, with the same words and writes, and only the figures the
 //   matrix counts differ: each is named with how many games and where it is counted;
-// - "writes only" (P1-02c): every game played out the same, with the same words, and only what the turns wrote to the
+// - "writes only": every game played out the same, with the same words, and only what the turns wrote to the
 //   database differs (the `writes` column: a filter, the save's `meta`, the order of the writes). Nothing in play
 //   changed, so it is judged by which games and turns wrote differently: expected only of a change to how the game
 //   saves;
@@ -146,7 +146,7 @@ const BESIDE_THE_STATE_WORDS: Readonly<Record<BesideTheState, string>> = {
   report: "the scripted realm's report",
 };
 
-/** The groups a statistic only one side has is counted in, each as a whole: the bots' results (B-17ax), their wars and
+/** The groups a statistic only one side has is counted in, each as a whole: the bots' results, their wars and
  *  empty treasuries, their bands and bought land (B-50), and the bots' other statistics (B-17d). */
 // The last leaves the others out, so a base with no bots' figures at all counts each result once, not twice.
 const THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE: readonly ((key: string) => boolean)[] = [

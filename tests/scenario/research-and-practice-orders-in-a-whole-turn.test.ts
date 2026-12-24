@@ -1,31 +1,31 @@
-// The research and practice orders in a whole turn (plan P1-08j4, the fourth family of processOrder's orders taken
-// out of it): Research, Practice Skill, Rest and Research Breakthrough. Each case of
+// The research and practice orders in a whole turn (the fourth family of processOrder's orders): Research, Practice
+// Skill, Rest and Research Breakthrough. Each case of
 // lib/research-and-practice-order-cases.ts staged on the middle of a bot world, from plain realms (`stageCase`), and
-// played through resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held, every
+// played through resolveTurn on the engine's modules, every realm human-held, every
 // other hero Resting. Level 2 (scenario): the order is read, checked (a mastery once a turn) and carried out inside
 // resolveTurn, Practice compares each hero with the skills every comrade had at the start of the phase, and the turn's
 // end tells a hero who did nothing where he stands, so only a whole turn plays it as a realm gives it.
 // unit/research-and-practice-orders-called-directly.test.ts calls each order's own function on the same cases, and
-// on the ones the dice decide. Below the cases, a whole turn moved down from cast-practice-assumed.
+// on the ones the dice decide. Below the cases, a whole turn of practices and casts.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Research, Practice Skill, Rest and Research Breakthrough (P1-08j4), played through a whole turn as the Move's are
+// Research, Practice Skill, Rest and Research Breakthrough, played through a whole turn as the Move's are
 // (`playTurn`, from plain realms: `stageCase`): each case of `lib/research-and-practice-order-cases.ts`, in game terms,
 // never what the dice gave (a case reads the chance a roll was made at, or checks that what the roll decided holds
 // together with the line that tells it, and one that needs a roll to fail fixes the turn's dice; a realm that knows
 // every Heroic and Special discovery makes no unlooked-for find). Research: refused without Sage; five in a hundred a
-// level, no more past Sage 5; no Neutral double (B-09k);
+// level, no more past Sage 5; no Neutral double;
 // Open Archives and Lich Lore (own creed's field only); a hidden field can't be named; a spent field turns to another
 // before the roll, and with every field spent (the hidden ones are no field to turn to) there is nothing to research;
 // two discoveries to choose between, keyed by the phase, or the last one outright; Perseverance, ×1.2 a failure, reset
 // by a find. Practice Skill: naming no skill does nothing; 25 in a hundred alone at level 0, five less a level; Quick
-// Learners (a Human of a Human realm: `practice-human`'s checks, moved down); a better comrade at the same drill makes
+// Learners (a Human of a Human realm); a better comrade at the same drill makes
 // the rise certain and names his pupil (a master at 5 too), but not an ally's hero, one elsewhere or at another skill;
 // comrades of the same level, half as likely again; 5 is the top; practice discoveries; a wage rise told; Tactical and
 // Naval drills and theory alone. Rest: three tenths of his maximum, rounded up, half as much again for a Divine realm,
 // never past the maximum; Medical Arts, Healing Hands, the Healers' Guild, Herbcraft, Longhouse Feasts, each only where
 // it applies. Research Breakthrough: Sage 7, one discovery outright (the hidden fields too), told when none is left,
-// once a turn. Below the cases, `cast-practice-assumed`'s engine part, moved down: a cast refused because the practice
+// once a turn. Below the cases: a cast refused because the practice
 // before it failed spends no slot (the two practice rolls fixed by a stand-in for `resolvePracticeSkillOrder`, by
 // vi.spyOn on its module)
 import { describe, expect, test, vi } from 'vitest';
@@ -69,7 +69,7 @@ describe.each(RESEARCH_AND_PRACTICE_ORDER_CASES)('the %s order, in a whole turn'
   });
 });
 
-// Moved down from cast-practice-assumed (plan P1-14; its hook on the practice roll's line went): a cast assumes every
+// A cast assumes every
 // Practice order earlier in the turn succeeds, so a cast refused because the practice before it failed is never
 // worked and spends no casting slot, and a later practice that succeeds opens the last cast. A White 0 king
 // practises (fails), casts (refused), practises (rises to White 1) and casts again, which is worked. The two practice
@@ -78,7 +78,7 @@ describe.each(RESEARCH_AND_PRACTICE_ORDER_CASES)('the %s order, in a whole turn'
 test('a cast refused because a practice failed spends no slot, and a later practice opens it (moved down)', () => {
   const b = board(engine, world, 0);
   plainRealms(b);
-  // each realm Neutral: the king's White is read as trained (B-09d: a Divine realm counts its casters' White a level
+  // each realm Neutral: the king's White is read as trained (a Divine realm counts its casters' White a level
   // higher, R-280)
   b.G.players.forEach((pl) => {
     pl['alignment'] = 'Neutral';

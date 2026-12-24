@@ -1,4 +1,4 @@
-// The bots' statistics (B-17d, BOT-S1 and S2): what each bot realm did in a game of the balance matrix, summed by the
+// The bots' statistics (BOT-S1 and S2): what each bot realm did in a game of the balance matrix, summed by the
 // realm's alignment and by its race. Each figure is a statistic in stats.ts's form, a [sum, count] pair a game, named
 // 'base | slice' ('bots: ability used: consecrate | by alignment: Divine'), so paired.ts's noise rule judges it as any
 // other slice. Only slices: none is a headline figure, so none reaches the overall answer (meaningfulChanges).
@@ -6,25 +6,25 @@
 // The figures, each per bot realm in the game (the count: the realms of the slice), from:
 // - the telemetry: the orders given, by kind (`orders.chars[id].ph[].a`, after the turn fills an empty phase with
 //   Defend); the gold left unspent at each turn's end (`post.gold`: its count is the realm's turns, a mean per turn);
-// - the bots' record of their choices (B-17b, play.ts's botChoices): the orders the hygiene dropped, by reason; the
+// - the bots' record of their choices (play.ts's botChoices): the orders the hygiene dropped, by reason; the
 //   phases with nothing else to do (every padding order by its kind, and the phases left empty); the casts left
 //   unused (each hero's limit in a school as the hygiene applies it, less the casts he is given);
-// - the count of each alignment ability's use by its key (B-17c, every-realm.ts's abilityUses): a use, under a base
+// - the count of each alignment ability's use by its key (every-realm.ts's abilityUses): a use, under a base
 //   of its own; an ability not countable yet has none. An ability counts only for the realms of its alignment: its
 //   alignment slice is its own alignment's, and its race slices are of those realms. One counts for a realm of any
 //   alignment (the risen dead's refusal): every realm, each in its own alignment's slice.
 // The page half (play.ts) gives the first two, the vm half (every-realm.ts) the third: run.ts joins them by the game's
 // id and the realm's seat. Both halves seat realm i with the game's alignments[i] and races[i] (by index, mod their
 // length: play.ts's setupGame, tests/lib/matrix-game.ts), and run.ts checks the vm's states are the page's.
-// - the game's end and the telemetry (B-17ax, theBotsResultsOfAGame): each realm's win, the Reckoning's score, and
+// - the game's end and the telemetry (theBotsResultsOfAGame): each realm's win, the Reckoning's score, and
 //   whether it is still in the game and still holds land at turns 10 and 20; with the count by key, each ability used
 //   at all. These are sliced by alignment in each mode too (normal or hostile bots). The page's telemetry rows give the
 //   realms' ends of turn; a game played in the vm has no such rows, so theRowsOfAStateAsTheResultsReadThem builds them
 //   from each turn's saved state, and the game's end is its last state's `gameOver`.
-// - the relations each turn's save keeps, and the battles between two realms in the telemetry (B-50,
-//   theBotsWarsAndEmptyTreasuriesOfAGame): each realm's wars, those with no battle, and its turns ended with no gold.
-// - the GM log's lines of bands hired and pacts made, and who holds each province after each turn (B-50,
-//   theBotsBandsAndBoughtLandOfAGame): each realm's bands hired, its bought land soon lost, its land at turn 10.
+// - the relations each turn's save keeps, and the battles between two realms in the telemetry
+//   (theBotsWarsAndEmptyTreasuriesOfAGame): each realm's wars, those with no battle, and its turns ended with no gold.
+// - the GM log's lines of bands hired and pacts made, and who holds each province after each turn
+//   (theBotsBandsAndBoughtLandOfAGame): each realm's bands hired, its bought land soon lost, its land at turn 10.
 // It only reads: no game plays differently for it (BOT-S5), and it reads no words players read (BOT-S6).
 import {
   ALIGNMENT_ABILITIES,
@@ -68,10 +68,10 @@ export const CASTS_LEFT_UNUSED = 'bots: casts left unused';
 export const ROOM_UNDER_THE_CAST_LIMITS = 'bots: room under the cast limits';
 export const GOLD_UNSPENT = "bots: gold unspent at a turn's end";
 export const ABILITY_USED = 'bots: ability used: ';
-/** The wars a realm was in, a count (B-50). */
+/** The wars a realm was in, a count. */
 export const WARS = 'bots: wars';
 export { THE_TREASURY_ENDED_A_TURN_EMPTY, WARS_WITH_NO_BATTLE };
-/** The mercenary bands a realm hired, and the land it holds, counts (B-50). */
+/** The mercenary bands a realm hired, and the land it holds, counts. */
 export const BANDS_HIRED = 'bots: mercenary bands hired';
 export const LAND_AT_TURN = 'bots: land held at turn ';
 export { BOUGHT_LAND_SOON_LOST };
@@ -143,8 +143,8 @@ function sliced(into: Stats, base: string, perRealm: PerRealm, realms: readonly 
   }
 }
 
-/** Each base's [sum, count] per realm, summed by alignment, by race and by alignment in the realm's mode (B-17ax's
- *  figures only), over `realms`; a realm `perRealm` lacks has none of it ([0, 0]). */
+/** Each base's [sum, count] per realm, summed by alignment, by race and by alignment in the realm's mode (the bots'
+ *  results only), over `realms`; a realm `perRealm` lacks has none of it ([0, 0]). */
 function slicedWithTheMode(into: Stats, base: string, perRealm: PerRealm, realms: readonly ABotRealm[]): void {
   for (const r of realms) {
     const slices = [`by alignment: ${r.alignment}`, `by race: ${r.race}`];
@@ -198,7 +198,7 @@ export function theRowsOfAStateAsTheResultsReadThem(
   });
 }
 
-/** Each bot realm's results (B-17ax): won the game [0/1, 1] (a game not ended by turn 30 has no winner, so every realm
+/** Each bot realm's results: won the game [0/1, 1] (a game not ended by turn 30 has no winner, so every realm
  *  lost it); the Reckoning's score on the final standings [score, 1] (none in a game not ended, or for a realm not on
  *  them); and at turns 10 and 20 [0/1, 1] each (a game over sooner: at its last turn; a realm with no row there has
  *  neither): still in the game, by the elimination rule (a province or a living character), and not conceded; and
@@ -264,7 +264,7 @@ export type ARowAsTheWarsAndTreasuriesReadIt = Pick<TelemetryRow, 'turn' | 'play
   outcomes: { battles: { list: readonly Pick<Battle, 'atkPi' | 'defPi'>[] } };
 };
 
-/** Each bot realm's wars and empty treasuries (B-50), by alignment, race and mode:
+/** Each bot realm's wars and empty treasuries, by alignment, race and mode:
  *  - WARS: the wars it was in, a count a realm. A war is a run of turns two realms end at war, whoever declared it;
  *  - WARS_WITH_NO_BATTLE [those in which the two never met in battle, its wars], to the peace or the game's end;
  *  - THE_TREASURY_ENDED_A_TURN_EMPTY [its turns that ended with no gold, its turns], while it holds land.
@@ -319,7 +319,7 @@ export function theBotsWarsAndEmptyTreasuriesOfAGame(
   return s;
 }
 
-/** One of the figures of the wars and the empty treasuries (B-50): a group of its own, as the results are. */
+/** One of the figures of the wars and the empty treasuries: a group of its own, as the results are. */
 export const isOfTheBotsWarsOrTreasuries = (key: string): boolean =>
   [WARS, WARS_WITH_NO_BATTLE, THE_TREASURY_ENDED_A_TURN_EMPTY].includes(baseOf(key));
 
@@ -411,7 +411,7 @@ export function theBotsStatisticsOfTheAbilities(
     const uses = abilityUses[key] ?? {};
     const perRealm: PerRealm = new Map(ofItsAlignment.map((r) => [r.realm, [uses[r.realm] ?? 0, 1]]));
     sliced(s, base, perRealm, ofItsAlignment);
-    // used at all, a realm (B-17ax): 0 or 1 each, so two realms of one alignment in a game count apart
+    // used at all, a realm: 0 or 1 each, so two realms of one alignment in a game count apart
     const usedAtAll: PerRealm = new Map(ofItsAlignment.map((r) => [r.realm, [(uses[r.realm] ?? 0) > 0 ? 1 : 0, 1]]));
     slicedWithTheMode(s, ABILITY_USED_AT_ALL + key, usedAtAll, ofItsAlignment);
   }
@@ -449,7 +449,7 @@ export interface ATurnAsTheBandsAndLandReadIt {
   holders: ReadonlyMap<number, number | null>;
 }
 
-/** Each bot realm's bands and bought land (B-50), by alignment, race and mode:
+/** Each bot realm's bands and bought land, by alignment, race and mode:
  *  - BANDS_HIRED: the mercenary bands its heroes hired, a count a realm;
  *  - BOUGHT_LAND_SOON_LOST [the provinces a Trade Pact bought it that another, or nobody, held after one of the next
  *    three turns, the provinces it bought]; land lost the very turn it was bought counts too;
@@ -484,7 +484,7 @@ export function theBotsBandsAndBoughtLandOfAGame(
   return s;
 }
 
-/** One of the figures of the bands and the bought land (B-50): a group of its own, as the wars are. */
+/** One of the figures of the bands and the bought land: a group of its own, as the wars are. */
 export const isOfTheBotsBandsOrBoughtLand = (key: string): boolean =>
   [BANDS_HIRED, BOUGHT_LAND_SOON_LOST].includes(baseOf(key)) || key.startsWith(LAND_AT_TURN);
 
@@ -492,7 +492,7 @@ export const isOfTheBotsBandsOrBoughtLand = (key: string): boolean =>
 export const isAnAbilitysFigure = (key: string): boolean =>
   key.startsWith(ABILITY_USED) || key.startsWith(ABILITY_USED_AT_ALL);
 
-/** One of the bots' results (B-17ax): a group of its own within the bots' statistics, so the report counts it as a
+/** One of the bots' results: a group of its own within the bots' statistics, so the report counts it as a
  *  first appearance where the base has none of it (report.ts's theStatisticsOnlyOneSideHas). */
 export const isOneOfTheBotsResults = (key: string): boolean =>
   [WON_THE_GAME, THE_RECKONINGS_SCORE, STILL_IN_THE_GAME_AT_TURN, HOLDS_LAND_AT_TURN, ABILITY_USED_AT_ALL].some(

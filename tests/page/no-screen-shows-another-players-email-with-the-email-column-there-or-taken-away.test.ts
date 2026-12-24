@@ -1,13 +1,12 @@
-// No screen shows another player's email (P0-31, ruling R-098), on the fake database (tests/lib/fake-db.ts): the GM
-// portal on the GM's world, the player portal on the player's. Every account has an email in its profile. Twice: as
-// today, and with the email column taken away (P0-31's database step: the GM's world refuses a query naming it, as it
+// No screen shows another player's email (ruling R-098), on the fake database (tests/lib/fake-db.ts): the GM
+// portal on the GM's world, the player portal on the player's. Every account has an email in its profile. Twice: with
+// the email column there, and with it taken away (the GM's world refuses a query naming it, as it
 // does a column the database lacks; the access layer's test proves the column's privilege itself against the local
 // database, for each role).
 //   - the GM portal's invite picker lists other players by name (with the month they joined, to tell two players of
 //     one name apart), never by email, and searches by name;
 //   - the player portal still shows your own name.
-// Each case boots its page once, in beforeAll, and keeps what it showed; each check is a test of its own. Until plan
-// P1-14z the script profiles-no-email.
+// Each case boots its page once, in beforeAll, and keeps what it showed; each check is a test of its own.
 // Level 4 (page): the picker is the GM portal's own reading of the profiles and its rendering, after its sign-in; the
 // lint rule that names the columns a read takes (eslint-rule-big-tables-and-profiles-are-read-by-named-columns) is the
 // static half.

@@ -11,14 +11,12 @@
 // property is over whole worlds; the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED, and read with the modules' botBattleForce
 // and neutralDefBand (tests/lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts). The four checks of each
-// province hold on any world, by the deal's construction, and so does the guard that they read something (since B-31's
-// sweep): every neutral province of a people was scored, as each people's list offers at least two land units and
+// province hold on any world, by the deal's construction, and so does the guard that they read something:
+// every neutral province of a people was scored, as each people's list offers at least two land units and
 // each wealth band at least one defender. That a neutral province can field a mix of types is held whatever the dice
 // on a staged province (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts).
 //
-// Until plan P1-14z this was tests/neutral-best-mix.test.js, on the booted GM page; each check is kept as it was, but
-// its counts of what the dice dealt (above). The count of provinces that field more than one type, which the script
-// printed, is the first test's message.
+// The count of provinces that field more than one type is the first test's message.
 import { beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { theNeutralArmies, type ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';

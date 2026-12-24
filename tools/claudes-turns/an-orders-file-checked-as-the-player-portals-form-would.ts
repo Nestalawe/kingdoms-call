@@ -1,13 +1,13 @@
-// An orders file checked as the player portal's form would check it (B-17ak1, BOT-C2): before a turn is played on
-// the orders Claude (or a person) wrote for a realm, each order is given to the booted form (Claude's tools' fork 1,
-// option 2: nothing here copies the form's rules) and each one the realm could not have given is refused, with its
+// An orders file checked as the player portal's form would check it (BOT-C2): before a turn is played on
+// the orders Claude (or a person) wrote for a realm, each order is given to the booted form (nothing
+// here copies the form's rules) and each one the realm could not have given is refused, with its
 // reason in the game's words. The rest are given to the form again and submitted, and what the form writes to the
 // realm's row is what the turn plays (the form's own payload, so every order the form takes can be sent).
 //
 // The file is what the realm chose in the form (WhatTheRealmChose: each hero's orders phase by phase, his plan, an
 // heir's points, the research picks, the declarations) and, beside each hero's id, the name the writer read in the
 // report: a hero's id can be another man's in a game that has drifted from the one the orders were written for, so a
-// name that no longer matches is refused rather than played on the wrong hero.
+// name that doesn't match is refused rather than played on the wrong hero.
 //
 // What is refused, in this order:
 // - a hero who is not one of the realm's (his id is not in the report's list), or who has fallen: all his orders, his
@@ -43,7 +43,7 @@ const APlanSetSchema = z
   })
   .strict();
 /** An orders file: what the realm chose in the form, and each ordered hero's name as the writer read it; and, for a
- *  recording (B-17ak2), a line saying why. */
+ *  recording, a line saying why. */
 export const AnOrdersFileSchema = z
   .object({
     reason: z.string().exactOptional(),

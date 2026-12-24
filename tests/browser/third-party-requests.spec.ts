@@ -1,6 +1,6 @@
-// Third-party requests (P0-18): every page in site/, served from one folder as deployed and opened in Chromium with
+// Third-party requests: every page in site/, served from one folder as deployed and opened in Chromium with
 // the real supabase-js (not a stub), asks no other site for anything except Google Fonts. On the pages that use the
-// database, the library has loaded (window.supabase.createClient) from the site's own assets/ (from npm, P1-17b).
+// database, the library has loaded (window.supabase.createClient) from the site's own assets/ (from npm).
 // No database is reached: kc-config.js is answered with an address on the test's own server, which has no database
 // there, and every request to another site is refused and recorded. Level 4: only a real browser shows which
 // requests a page makes. The static side (the tags in the pages) is
@@ -15,7 +15,7 @@ const pages = fs
   .filter((f) => f.endsWith('.html'))
   .sort();
 // A page uses the database when its code creates the client: the page and its bundle (assets/<page>-<hash>.js, named
-// by its module script since P1-09d; read from the page alone, the four pages that use the database were missed).
+// by its module script; read from the page alone, the four pages that use the database would be missed).
 const usesDb = (name: string) => {
   const html = fs.readFileSync(`${SITE}/${name}`, 'utf8');
   const bundles = [...html.matchAll(/<script type="module"[^>]*\bsrc="\.\/([^"]+)"/g)].map((m) =>

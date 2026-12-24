@@ -1,4 +1,4 @@
-// The project's own ESLint rules (plan P1-13, Decision 8): the incident rules, which replace the home-made static tests
+// The project's own ESLint rules: the incident rules, which replace the home-made static tests
 // that checked them. eslint.config.js loads this plugin as `kc` (Node reads the TypeScript itself; this folder's
 // package.json says its files are ES modules, so Node doesn't warn as it imports them). Each rule has its RuleTester
 // test in tests/unit/eslint-rule-<name>.test.ts.

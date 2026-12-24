@@ -1,4 +1,4 @@
-// The recruit, hire and realm's works orders' cases (plan P1-08j3): Recruit Armies, Hire Hero, the orders of a realm's
+// The recruit, hire and realm's works orders' cases: Recruit Armies, Hire Hero, the orders of a realm's
 // creed (Consecrate, Broker, and the removed Awaken the Wild, Call from the Pit and Call to Arms; Harvest the Field's
 // refusal is order-dispatch-cases.ts's) and
 // three masteries (Awaken Grove, Wild Calling, Grand Design), staged on the middle of a bot world
@@ -81,7 +81,8 @@ const char = (o: Outcome, c: Character) =>
 const realmOf = (o: Outcome, i: number) => must(o.world.players[i], 'realm ' + String(i));
 const units = (us: Unit[] | undefined) => (us ?? []).map((u) => `${u.quality} ${u.type}`);
 const led = (o: Outcome, c: Character) => units(char(o, c).armies);
-/** The companies `c` leads after the orders, each with whether it carries the League's mark (B-09k's Condottieri). */
+/** The companies `c` leads after the orders, each with whether it carries the League's mark (the Condottieri, R-393).
+ *  */
 const marks = (o: Outcome, c: Character) =>
   char(o, c).armies.map((u) => `${u.quality} ${u.type}: ${u['hiredByTheLeague'] === true ? 'marked' : 'none'}`);
 /** The kinds of company in `p`'s garrison. Not their grades: a garrison may be drilled a grade up at the turn's end
@@ -378,7 +379,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   },
   {
     // beside the case above: a Druid-1 king of an Evil crown,
-    // leading three trolls already (his Druid and Beast-masters' 2 more: B-09f, R-304), raises another in a troll
+    // leading three trolls already (his Druid and Beast-masters' 2 more: R-304), raises another in a troll
     // province of his own
     name: 'Recruit Armies: a Druid-1 Evil king already leading three trolls raises another, which musters into the garrison, and the realm reads why (item 24, Beast-masters)',
     stage(b) {
@@ -495,7 +496,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // B-09k item 5 (the League hires best): half the going rate, rounded down, and a quality tier higher
+    // The League hires best: half the going rate, rounded down, and a quality tier higher
     name: 'Recruit Armies: a Neutral crown hires a band at half price, a tier higher, and the companies named are raised besides',
     stage(b) {
       holds(b, b.X);
@@ -518,7 +519,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // B-09k item 6 (Condottieri, R-393): the band a Neutral crown hires carries the League's mark for the rest of the
+    // Condottieri (R-393): the band a Neutral crown hires carries the League's mark for the rest of the
     // game, and the hire line says so; the company raised beside it carries none
     name: 'Recruit Armies: a band a Neutral crown hires carries the League’s mark; the company raised beside it, none',
     stage(b) {
@@ -538,7 +539,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // B-09k item 6: a band another crown hires carries no mark
+    // Condottieri: a band another crown hires carries no mark
     name: 'Recruit Armies: a band a crown of another creed hires carries no mark of the League',
     stage(b) {
       holds(b, b.X);
@@ -554,8 +555,8 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // B-09k item 5: Green becomes Average; an Elite band stays Elite; each at half its 3g, 1g (a realm of another creed
-    // pays in full and keeps the band's tier: the plain hire's case above)
+    // The League hires best: Green becomes Average; an Elite band stays Elite; each at half its 3g, 1g (a realm of
+    // another creed pays in full and keeps the band's tier: the plain hire's case above)
     name: 'Recruit Armies: the League lifts a Green band to Average, and an Elite one stays Elite',
     stage(b) {
       holds(b, b.X);
@@ -663,7 +664,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // plan P1-11e15: where the realm holds the ground, a full column's mercenary beast is hired, and musters into the
+    // where the realm holds the ground, a full column's mercenary beast is hired, and musters into the
     // garrison as a raised beast does
     name: 'Recruit Armies: a mercenary beast hired on the realm’s own ground by a full column musters into the garrison (item 24)',
     stage(b) {
@@ -685,7 +686,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // plan P1-11e15: the room counted is the column's the companies join, the comrade's, not the recruiter's
+    // the room counted is the column's the companies join, the comrade's, not the recruiter's
     name: 'Recruit Armies: a mercenary beast mustered under a comrade with room is hired, though the recruiter has none (item 24)',
     stage(b) {
       settled(b.X);
@@ -707,7 +708,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // plan P1-11e15: as above, for a beast raised on the realm's own ground
+    // as above, for a beast raised on the realm's own ground
     name: 'Recruit Armies: a beast raised under a comrade with room joins his column, though the recruiter has none (item 24)',
     stage(b) {
       holds(b, b.X, ['Great Bears']);
@@ -727,7 +728,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // plan P1-11e15: a garrison company goes straight to the garrison only in a province of the realm's
+    // a garrison company goes straight to the garrison only in a province of the realm's
     name: 'Recruit Armies: a mercenary band of a garrison company hired on ground the realm does not hold joins the column',
     stage(b) {
       settled(b.X);
@@ -1061,7 +1062,7 @@ const aCapitalBeside = (b: Board, i = 0) => {
   realm(b)['homeProvinceId'] = home.id;
   return home;
 };
-/** Consecrate (B-09d): any hero of a Divine realm whose White Magic counts 2 or more (his realm's alignment skill
+/** Consecrate: any hero of a Divine realm whose White Magic counts 2 or more (his realm's alignment skill
  *  counted: White 1 trained counts 2, R-280), for 5g, in a province of his realm bordering its founding capital while it
  *  holds it, or a province it holds consecrated; never the capital itself (R-282, R-283). No limit, no once a turn. */
 export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [

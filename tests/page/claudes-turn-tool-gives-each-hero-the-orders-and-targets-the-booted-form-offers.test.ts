@@ -1,4 +1,4 @@
-// Claude's turn tool's offered orders (B-17aj: tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts;
+// Claude's turn tool's offered orders (tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts;
 // Claude's tools' fork 1, option 2: the booted form judges the targets, and the tool holds no copy of it). On a staged
 // state (the world of the balance matrix's scripted-05 as it is made, realm 1's report built by the views as Turn 0's
 // is), the player portal booted once: each hero the report lists gets each order the form's own function names, every

@@ -1,6 +1,6 @@
 // npm run claude-turn -- --game <matrix id> [--seed N] --realm N --turn T [--orders <file>] [--record <file>] --out <folder>
 // npm run claude-turn -- --replay <recording> [--update]
-// (B-17aj, BOT-C1, BOT-C6; --orders: B-17ak1, BOT-C2; --record and --replay: B-17ak2, BOT-C5)
+// (BOT-C1, BOT-C6; --orders: BOT-C2; --record and --replay: BOT-C5)
 //
 // Shows a realm's turn as the realm reads it, for a person or Claude: a balance matrix game (its id; --seed gives the
 // same set-up other dice) replayed from its seed in the engine's vm, no page, up to the turn before T; then, in the
@@ -9,7 +9,7 @@
 //   view.json     what it may see of the world (playerView's output, src/engine/sight/what-each-realm-may-see-of-the-world.ts;
 //                 BOT-V1 may change what a bot reads)
 //   offered.json  each hero's orders by name and their targets, as the player portal's form offers them (booted)
-//   bot.json      a bot realm only: the orders it gave on turn T, and what the bots kept of its choices (B-17b)
+//   bot.json      a bot realm only: the orders it gave on turn T, and what the bots kept of its choices
 //   sheet.md      the digest, 15 KB at most: read it first
 // With --orders (realm 0 of a scripted game only, the one a person plays): the orders file is checked on the booted
 // form as the player would give it, each order it would refuse refused with its reason, the rest played as turn T;
@@ -21,7 +21,7 @@
 // (the orders file's `reason`; the matrix's scripted orders for the turns nobody gave), then the saved game's hash. A
 // file that is there already is a recording of turns 1 to T - 1: the replay sends its orders, and turn T joins it.
 // --replay plays a recording again from its seed and says whether it ends on its hash; --update rewrites the hash, but
-// not when a recorded hero's name no longer fits the game (a misfit)
+// not when a recorded hero's name doesn't fit the game (a misfit)
 // (npm run balance:update runs it on the committed recording: tools/balance/run.ts's RECORDING).
 // Nothing else: the replay's saved state stays in memory (R-043). Local only: no database, no network, no CI job.
 // The how-to: docs/architecture/claudes-turns-the-tools-and-the-skills.md.

@@ -1,7 +1,7 @@
-// A game of the balance matrix fails on the save's check (plan P1-15e1, P1-15e's Decision 3). The check of a saved game
-// at load (src/engine/saves/upgrade-a-saved-game-and-check-it.ts, P1-15d) names each place a save differs from this
+// A game of the balance matrix fails on the save's check. The check of a saved game
+// at load (src/engine/saves/upgrade-a-saved-game-and-check-it.ts) names each place a save differs from this
 // build's schema, and the turn tells the GM in one line of the GM's log, `[Save check] …`. A live game still plays on
-// a save holding a known leak (the GM page's stop refuses any other place, P1-15f8), but in the matrix any place the
+// a save holding a known leak (the GM page's stop refuses any other place), but in the matrix any place the
 // check names is something a turn wrote that the schema refuses, so the game fails (play.ts), in two places:
 // - **after each turn, on a `[Save check]` line in its GM log:** the line reports the save the turn loaded, so the
 //   turn before wrote it. The game fails with `turn N: <its places>` (the turn whose log holds the line);
@@ -13,7 +13,7 @@
 // (tests/simulation/whole-games-on-random-orders-keep-every-invariant-and-no-turn-throws.test.ts),
 // turn-properties and the fixtures test, whose staged worlds lack what Turn 0 adds (the turn mode, the bots'
 // settings), so every turn there would be red.
-// A place found on main whose fix waits is parked (STATUS) and let through by a narrow entry in
+// A place found on main whose fix waits has its backlog row and is let through by a narrow entry in
 // KNOWN_PLACES_THE_SAVE_CHECK_FINDS, as KNOWN_BREACHES does for the invariants; its fix removes the entry.
 // tests/unit/the-balance-matrix-fails-a-game-on-the-save-check.test.ts checks both checks and the list.
 import '../../tests/lib/the-whole-engine.ts';
@@ -23,13 +23,13 @@ import {
   type AKnownPlaceTheSaveCheckFinds,
 } from '../../src/engine/saves/the-saves-check-before-a-turn-and-the-known-leaks-it-lets-through.ts';
 
-/** A place the check finds on main, let through until its fix lands, as the page's stop reads its own list (P1-15f8):
+/** A place the check finds on main, let through until its fix lands, as the page's stop reads its own list:
  *  `place` matches one whole place as the check names it (`<path>: <kind>`), narrowly (one path and one kind);
- *  `parked`, the plan's STATUS entry that fixes it. The matrix's list is its own: the page's lets the Parked leaks
- *  through, this one none. */
+ *  `parked`, the backlog row that fixes it, or the older saves that may hold it. The matrix's list is its own: the
+ *  page's lets the Parked leaks through, this one none. */
 export type { AKnownPlaceTheSaveCheckFinds };
 
-/** The places known on main (none when P1-15e1 came in). Each fix removes its entry. */
+/** The places known on main. Each fix removes its entry. */
 export const KNOWN_PLACES_THE_SAVE_CHECK_FINDS: readonly AKnownPlaceTheSaveCheckFinds[] = [];
 
 /** How the turn's line for the GM begins (engine/turn/new-turn-war-academy-…-the-final-reconcile.ts). */

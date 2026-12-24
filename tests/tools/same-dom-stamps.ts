@@ -3,8 +3,8 @@
 // (tests/unit/the-screen-comparison-reads-a-builds-stamps-and-the-clocks-time-as-the-same.test.ts);
 // plain Node runs it as it is.
 //
-// - A build stamp (v2026.10.16-1200, with or without the v), and the footers' build lines that replaced them (P1-06c:
-//   "· build 3f2a9c1 · 22 Oct 2026, 10:15", "· build unknown").
+// - A build stamp (v2026.10.16-1200, with or without the v), and the footers' build lines that replaced them
+//   ("· build 3f2a9c1 · 22 Oct 2026, 10:15", "· build unknown").
 // - The GM page's build in its Hall of Fame and telemetry records ("GM 3f2a9c1 lb3", "GM unknown tel2":
 //   ui/gm/hall-of-fame.ts) and on its Hall of Fame tab ("built by 3f2a9c1 lb3"): the commit, before a record's version.
 const RECORDS_BUILD = /\b(?:[0-9a-f]{7}|unknown)(?= (?:lb|tel)\d)/g;

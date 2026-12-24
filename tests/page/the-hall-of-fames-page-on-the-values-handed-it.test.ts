@@ -1,8 +1,8 @@
-// The Hall of Fame's page on the values handed it (plan P1-16j2): the lines P1-16j2 changed in
-// src/ui/leaderboard/main.ts that the screen tours don't reach, or reach only in part (its filters, its sums and
+// The Hall of Fame's page on the values handed it: the lines of src/ui/leaderboard/main.ts that the screen tours
+// don't reach, or reach only in part (its filters, its sums and
 // sorts on a record's odd JSON, the GM's edits, the reads that fail), each pinned to what the untyped page gave.
-// And (P1-21s) each record's best entry first, the most or the least as the record asks, and a third place counted
-// in the top 3. And (until plan P1-14z the script hall-of-fame-controls) who edits the Hall of Fame (ruling R-099): in
+// And each record's best entry first, the most or the least as the record asks, and a third place counted
+// in the top 3. And who edits the Hall of Fame (ruling R-099): in
 // GM mode a GM gets edit controls on their own games' entries only, the Overlord on every entry and alone a rename
 // button for each player, through rename_player (the name only, trimmed); a player who asks for GM mode gets none; the
 // page never offers SQL to paste.

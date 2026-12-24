@@ -1,5 +1,5 @@
-// The new turn's second part in a whole turn (plan P1-08k5b, a stage of resolveTurn's own body lifted out): once the
-// turn counter has moved on and the new turn's first part is done (P1-08k5a's stage), the War Academy may drill each
+// The new turn's second part in a whole turn (a stage of resolveTurn's own body): once the
+// turn counter has moved on and the new turn's first part is done, the War Academy may drill each
 // company a realm's heroes keep at home up a grade; Physick Gardens and Royal Physicians mend the wounded; the
 // Informant Network names an enemy captain the realm can't see and the Arcane Observatory charts a province it hasn't
 // mapped; a Divine realm's hero fallen in the turn just resolved rises on the nearest consecrated ground it holds, or never
@@ -8,14 +8,14 @@
 // drift; the turn's orders are cleared; every province's list of heroes is rebuilt, and a neutral guard left with no
 // companies becomes a wanderer. Each case of lib/new-turn-war-academy-to-the-final-reconcile-cases.ts staged on the
 // middle of a bot world, from plain realms each holding only its seat with a living king there (`stageCase`), and
-// played through resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held, every
+// played through resolveTurn on the engine's modules, every realm human-held, every
 // hero Resting unless the case says otherwise, with the case's dice fixed for the whole turn. Level 2 (scenario): the
 // stage is what the turn does after its first part, before the titles, so only a whole turn plays it as the game does.
 // unit/new-turn-war-academy-to-the-final-reconcile-called-directly.test.ts calls the stage directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The new turn's second part (P1-08k5b, a stage taken out of `resolveTurn`'s own body), played through a whole turn
-// (`playTurn`, from plain realms each holding only its seat with a living king there: k5a's `stageCase`), each case of
+// The new turn's second part (a stage of `resolveTurn`'s own body), played through a whole turn
+// (`playTurn`, from plain realms each holding only its seat with a living king there: `stageCase`), each case of
 // `lib/new-turn-war-academy-to-the-final-reconcile-cases.ts`, in game terms, with the dice fixed for the whole turn.
 // The War Academy: at a die under 7% each company the realm's heroes keep at home trains a grade (each told to the
 // realm alone, hero by hero), at 7% none (told so); not an Elite company or the risen dead (then nothing said), not
@@ -31,7 +31,7 @@
 // there, his grave gone, the ground spent; not yet when fallen this turn; with no ground (or ground taken) the grace is
 // lost (told, the grave marked, never tried again); the nearer of two grounds, the richer of equals; not another creed
 // or a wanderer; a king promised his return rises crowned (no heir), another fallen king doesn't; two heroes, one
-// ground; each realm its own. Graves rot at a die of 10% or less, on an Undead realm's ground too (B-09g), never under the
+// ground; each realm its own. Graves rot at a die of 10% or less, on an Undead realm's ground too, never under the
 // Embalmers on its own. Mercenary bands retire under 25% (told to nobody, by kind when nameless) or move on to the
 // province around them the die picks (even and odd rows, the map's edge and its wrap, land or sea, none with only sea
 // around). The clean-up: the driven-from-home mark cleared; wanderers made whole (not guards, realms' heroes or the

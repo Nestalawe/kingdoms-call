@@ -1,16 +1,16 @@
-// The bots' diplomacy in a whole turn (plan P1-08l1, lifted out of resolveTurn): each bot realm's Treat or war on each
+// The bots' diplomacy in a whole turn (called from resolveTurn): each bot realm's Treat or war on each
 // rival it had met when the turn began, by the grudge, Safe Start, the Aggressive setting, a claim to the throne, the
 // grudge's truce, alignment and the war assessment, made once, before the first phase; the grudge recorded just before
 // diplomacy is resolved. Each case of lib/bot-diplomacy-cases.ts staged on the middle of a bot world, from plain realms
-// each holding only its seat with a living king there, and played through resolveTurn on the engine's modules (since
-// P1-14m; the bare vm before) with the slot rows the case sends (the realms it makes bots' with no player), every die
+// each holding only its seat with a living king there, and played through resolveTurn on the engine's modules with the
+// slot rows the case sends (the realms it makes bots' with no player), every die
 // fixed for the whole turn; the realms' declarations are read once the bots have declared before the first phase and
 // again just before diplomacy is resolved. Level 2 (scenario): the bots declare before the first phase and the grudge
 // is recorded after the phases, and only a whole turn plays both as the game does.
 // unit/bot-diplomacy-called-directly.test.ts calls the function directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The bots' diplomacy (P1-08l1, `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim`, lifted out of
+// The bots' diplomacy (`botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim`, called from
 // `resolveTurn`), played through a whole turn from slot rows each case writes (from plain realms of the Divine creed
 // each holding only its seat with a living king there, every realm having met every other, the realms the case names
 // bots', each case of `lib/bot-diplomacy-cases.ts`, in game terms, the dice fixed for the whole turn); the realms'

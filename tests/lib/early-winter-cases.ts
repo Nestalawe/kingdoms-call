@@ -1,4 +1,4 @@
-// Early Winter (plan P1-08k2, a stage of resolveTurn's phase loop lifted out): what the realms settle once the last
+// Early Winter (a stage of resolveTurn's phase loop): what the realms settle once the last
 // season's orders are done, staged on the middle of a bot world (either board:
 // lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after it in game
 // terms. A hero an enemy Charm seized goes home to his own lord, before anyone pays him. Each realm is told its
@@ -153,7 +153,7 @@ export const owes = (n: string, w: number, armies: number, heroes: number, notes
   `${n} owes ${String(w)}g wages (armies: ${String(armies)}g, heroes: ${String(heroes)}g)${notes.length ? ` — after ${notes.join(', ')}` : ''}.`;
 export const pays = (n: string, w: number, left: number) =>
   `${n} pays ${String(w)}g in wages. Treasury: ${String(left)}g remaining.`;
-/** Healers' fees (B-09i): a hero's healing earns his realm gold in the province he ends the turn in. */
+/** Healers' fees: a hero's healing earns his realm gold in the province he ends the turn in. */
 export const healingEarns = (hero: string, g: number, prov: string) =>
   `🌿 ${hero}'s healing earns ${String(g)}g in ${prov}.`;
 export const noWages = (n: string) => `${n}: no wages to pay.`;
@@ -655,7 +655,7 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    // B-09k item 9 (Embargo, R-391): this turn's Early Winter is one of the three an Embargo covers
+    // Embargo (R-391): this turn's Early Winter is one of the three an Embargo covers
     name: 'a realm under an Embargo collects a fifth less of its province income, rounded down, and is told so',
     stage(b) {
       holdsOnly(b, 0, [b.X, 9], [ring1(b, 0), 5]);
@@ -938,7 +938,7 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    // B-09k item 9 (R-392): an Embargo doubles the recruit price of creatures and monsters, never their wages
+    // Embargo (R-392): an Embargo doubles the recruit price of creatures and monsters, never their wages
     name: 'a realm under an Embargo pays its creatures and monsters their usual wage',
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);
@@ -1049,7 +1049,7 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
     check(o, s) {
       const n = realmOf(o).name;
-      // (his Druid 6 earns a 3g Healers' fee too: B-09i item 8)
+      // (his Druid 6 earns a 3g Healers' fee too)
       const fee = healingEarns(hero(s).name, 3, must(s.there, 'the province').name);
       return {
         got: { accounts: accounts(o) },

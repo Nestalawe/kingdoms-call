@@ -1,4 +1,4 @@
-// The lair grade (plan P1-03, the second named scenario): a young hero (Melee 2, 20 HP, no items, no army, fighting
+// The lair grade: a young hero (Melee 2, 20 HP, no items, no army, fighting
 // hand to hand every round and refusing duels) searches the Weak lair in their realm's home province, which every home
 // is dealt. Its guardian is the one the world dealt, so the runs sample the Weak grade's guardians. One try each.
 import { order, plan } from '../../lib/scenario.ts';

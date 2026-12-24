@@ -1,4 +1,4 @@
-// The league (B-17ae; BOT-L2, L5, L6, L7): two versions of the bots, each a weights file, play the same seeded all-bot
+// The league (BOT-L2, L5, L6, L7): two versions of the bots, each a weights file, play the same seeded all-bot
 // games seat for seat, and each realm's figures are summed by the version that played it. Local only (a maintainer's
 // answer of 2 December): no CI job runs it. `npm run league` (league-run.ts) plays it in the engine's vm, one worker a
 // core (league-worker.ts); this file holds what doesn't need the vm, so the tests reach it on the engine's modules.
@@ -12,9 +12,9 @@
 //   games;
 // - full: the same with every race rotation for each alignment rotation (7 × 4) = 224 deals, 448 games a round; five
 //   rounds by default (2,240 games), each on its own seeds.
-// The figures are B-17ax's (each realm's win, the Reckoning's score, still in the game and holding land at turns 10 and
-// 20, each ability used at all) and BOT-S's count of each ability's use, each realm's under its version.
-// An outside seat (B-17ai: the scripted realm, or a recorded realm; the-leagues-outside-seats-the-scripted-realm-and-a-
+// The figures are the bots' results (each realm's win, the Reckoning's score, still in the game and holding land at
+// turns 10 and 20, each ability used at all) and BOT-S's count of each ability's use, each realm's under its version.
+// An outside seat (the scripted realm, or a recorded realm; the-leagues-outside-seats-the-scripted-realm-and-a-
 // recorded-realm.ts) holds one realm in both games of a deal, the same in each; the versions alternate on the others.
 import {
   ALIGNMENTS,
@@ -48,7 +48,7 @@ import type {
 
 /** The two versions a league plays: the one a change starts from, and the change. */
 export type ABotVersion = 'old' | 'new';
-/** Who holds a realm of a league game: a version, or an outside seat (B-17ai), whose realm counts for neither. */
+/** Who holds a realm of a league game: a version, or an outside seat, whose realm counts for neither. */
 export type ARealmsHolder = ABotVersion | 'outside';
 export const THE_TWO_VERSIONS: readonly ABotVersion[] = ['old', 'new'];
 
@@ -102,7 +102,7 @@ export function theVersionsOfTheSeats(
   );
 }
 
-/** The league's games with the scripted realm holding realm 0 of each (B-17ai): the game's group 'scripted', so the
+/** The league's games with the scripted realm holding realm 0 of each: the game's group 'scripted', so the
  *  matrix's set-up makes realm 0 a player's and its slot sends the scripted orders; the versions on the others. */
 export function withTheScriptedRealmInEveryGame(games: readonly ALeagueGame[]): ALeagueGame[] {
   return games.map((g) => ({
@@ -113,7 +113,7 @@ export function withTheScriptedRealmInEveryGame(games: readonly ALeagueGame[]): 
   }));
 }
 
-/** The deal of a recording (B-17ai): its own matrix game on its own seed, played as dealt and mirrored, the realm
+/** The deal of a recording: its own matrix game on its own seed, played as dealt and mirrored, the realm
  *  it holds the same in both. `n` numbers the recordings of a league from 1. */
 export function theDealOfARecording(spec: GameSpec, realm: number, file: string, n: number): ALeagueGame[] {
   const deal = `recording-${pad(n, 2)}`;
@@ -209,7 +209,7 @@ export interface ALeagueGamesResult {
   realms: number;
   mode: GameSpec['diplomacy'];
   versions: ARealmsHolder[];
-  /** What the outside seat did, if one held a realm (B-17ai). */
+  /** What the outside seat did, if one held a realm. */
   outside?: AnOutsideSeatsGame;
   /** The turns played (to the game's end, or the last turn played). */
   turns: number;
@@ -237,8 +237,8 @@ export function withTheSliceOfEveryRealm(stats: Stats): Stats {
 }
 
 /** Plays `game` on `engine`, the seats from `theVersions`, to its end or `turns` turns, and returns each version's
- *  figures: B-17ax's results from each turn's state and the last state's end, and the count of each ability's use.
- *  A recorded realm (`recorded`, B-17ai) sends its orders each turn from what it read after the turn before. */
+ *  figures: the bots' results from each turn's state and the last state's end, and the count of each ability's use.
+ *  A recorded realm (`recorded`) sends its orders each turn from what it read after the turn before. */
 export async function playALeagueGame(
   engine: AnEngineALeagueGameIsPlayedOn,
   game: ALeagueGame,

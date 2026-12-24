@@ -1,15 +1,15 @@
-// The bots' plan (plan P1-08l2, lifted out of resolveTurn): once a turn, before the first phase (after the move pools,
+// The bots' plan (a function resolveTurn calls): once a turn, before the first phase (after the move pools,
 // the turn's trackers and the save's sweeps, and before every empty phase is set to Defend), the bot realms decide
 // their turn in eight passes, in this order: a bot with no province left concedes; movement, handed the duel forecast
 // for its hunters and each company's strength on each terrain; the muster; the economy; the idle heroes' actions; the
 // Spring orders; the order hygiene; and a dominant bot king's call of the Reckoning, added to the realms' calls. Each
-// pass is a top-level function of src/engine/bots/ (or titles/reckoning.ts), not part of what moved: what moved is the
+// pass is a top-level function of src/engine/bots/ (or titles/reckoning.ts); the plan is the
 // calls, in order, with what each is handed, and the duel forecast (copies of the hunter and his quarry fight `n`
 // times, 20 by default, with no skill rising, for the share won and the share in which the hunter fell).
-// Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), as P1-08k8's
-// cases are: plain realms each holding only its seat with a living king there, every realm having met every other,
-// realms 0 and 1 at war, 0 and 2 allied, Safe Start over, each realm a player's but those the case makes bots'.
-// scenario/the-bots-plan-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
+// Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), as
+// before-the-first-phase-cases.ts's cases are: plain realms each holding only its seat with a living king there, every
+// realm having met every other, realms 0 and 1 at war, 0 and 2 allied, Safe Start over, each realm a player's but those
+// the case makes bots'. scenario/the-bots-plan-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
 // unit/the-bots-plan-called-directly.test.ts calls the plan once, on a context readied as resolveTurn readies it. Each
 // pass is stood in for the turn's length by a recorder that still calls it (or, where a case says so, stands
 // it in), so a case reads the order of the passes and what each was handed; the movement pass's recorder also asks the
@@ -65,7 +65,7 @@ export const PLAN_ORDER: Pass[] = [
   'runBotOrderHygiene',
   'runBotReckoning',
 ];
-/** The plan and the forecast, as P1-08l2 named them. */
+/** The names of the plan and the forecast. */
 export const PLAN = 'botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning';
 export const FORECAST = 'botHuntersDuelForecastFoughtOnCopiesOfBothHeroes';
 
@@ -89,8 +89,8 @@ export interface Staged extends BeforeStaged {
 /** One call of a pass, as recorded: what it was handed. */
 export interface PassCall {
   fn: Pass;
-  /** Whether it was handed the turn's own world (the context's `G`): handed the computer realms' inputs (B-17cg to
-   *  B-17cj), whether each input carries it. */
+  /** Whether it was handed the turn's own world (the context's `G`): handed the computer realms' inputs, whether
+   *  each input carries it. */
   world: boolean;
   /** The bot realms it was handed, in order; and whether they were the context's own set (handed the inputs: whether
    *  their seats are the set's, in its order, each input its own seat's). */
@@ -262,8 +262,8 @@ const ask = (b: Board, r: Recorder, G: World, sim: Fn, asks: Ask[]) => {
     });
   }
 };
-/** What a pass was handed, read alike whether it took the world and the bots or the computer realms' inputs by seat
- *  (B-17cg to B-17cj): the world each was handed, the seats, whether they are the context's own set, and the rest. */
+/** What a pass was handed, read alike whether it took the world and the bots or the computer realms' inputs by seat:
+ *  the world each was handed, the seats, whether they are the context's own set, and the rest. */
 const handed = (tc: Raw, args: unknown[]) => {
   if (args[0] instanceof Map) {
     const inputs = [...(args[0] as Map<number, Raw>)];
@@ -325,12 +325,13 @@ function recording<T>(b: Board, s: Staged, r: Recorder, body: () => T): T {
 const ordersOf = (G: World) => json((G as World & Raw).turnOrders) as Record<string, unknown[]>;
 const concessions = (G: World) => G.players.map((p) => !!(p as Raw | null)?.['conceded']);
 
-/** A turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords, P1-12c3): a
- *  line that records a fact has its words there alone (P1-12d6: the orders' lines are facts). */
+/** A turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords): a
+ *  line that records a fact has its words there alone (the orders' lines are facts). */
 const inWords = linesInWords;
 
 // ── Playing a case ───────────────────────────────────────────────────────────────────────────────────────────────
-/** resolveTurn's stages either side of the plan (P1-08k8's third and fourth), and victory (P1-08k4's). */
+/** resolveTurn's stages either side of the plan (before-the-first-phase-cases.ts's third and fourth), and victory
+ *  (diplomacy-and-victory-cases.ts's). */
 const BEFORE = STAGES[2];
 const AFTER = STAGES[3];
 const VICTORY = 'victoryTheReckoningEliminationConcessionAndTheAnnouncement';
@@ -387,10 +388,10 @@ export const playCase = (b: Board, _c: BotsPlanCase, s: Staged): Outcome => {
     for (const back of putBack) back();
   }
 };
-/** Readies the context on `b`, staged as `s`, as resolveTurn has it when it calls the plan: P1-08k8's `prepare` (the
- *  merge run on the slot rows, a bot's seat with no player; the bot realms set, in seat order), each bot realm's
- *  rivals met as the turn began, then the stages before the plan in turn (the research choices, the bots'
- *  declarations, war without warning, the move pools). */
+/** Readies the context on `b`, staged as `s`, as resolveTurn has it when it calls the plan:
+ *  before-the-first-phase-cases.ts's `prepare` (the merge run on the slot rows, a bot's seat with no player; the bot
+ *  realms set, in seat order), each bot realm's rivals met as the turn began, then the stages before the plan in turn
+ *  (the research choices, the bots' declarations, war without warning, the move pools). */
 export const ready = (b: Board, s: Staged) => {
   // as the turn loads them: a bot's seat has no player (so the merge reads nothing from it), and the bots are counted
   // in seat order
@@ -430,7 +431,8 @@ export const directCase = (b: Board, _c: BotsPlanCase, s: Staged): Outcome =>
   });
 
 // ── Staging ──────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Stages `c` on `b` as P1-08k8's and P1-08l1's cases are (P1-08k8's `stageCase`). */
+/** Stages `c` on `b` as the before-the-first-phase and bot-diplomacy cases are (before-the-first-phase-cases.ts's
+ *  `stageCase`). */
 export const stageCase = (b: Board, c: BotsPlanCase): Staged => {
   let staged: Staged = { bots: [] };
   const asBefore: BeforeCase = {
@@ -471,7 +473,8 @@ export const planned = (o: Outcome, b: Board, pi: number) =>
 /** A hero's orders once the bots have planned, as their actions. */
 export const actionsOf = (o: Outcome, c: Character) =>
   (o.orders[String(c.id)] ?? []).map((x) => (x as Raw | null)?.['action'] ?? null);
-/** The Reckoning called by realm `n` alone, commanding `share`% of the world, judged two turns on (P1-08k4's line). */
+/** The Reckoning called by realm `n` alone, commanding `share`% of the world, judged two turns on
+ *  (diplomacy-and-victory-cases.ts's line). */
 export const called = (n: string, share: number, bar: number, judgedAt: number) =>
   `👑 THE RECKONING IS CALLED. ${n} lay claim to the vacant Imperial throne, commanding ${String(share)}% of the world. The realms have TWO turns to contest it — drive ${n}'s bloc below ${String(bar)}% and the claim collapses. Otherwise the world is judged at the end of Turn ${String(judgedAt)}.`;
 /** A hero's encounter plan of `tactics`. */
@@ -529,7 +532,7 @@ export const ORDER_CASES: BotsPlanCase[] = [
       got: { third: o.passes.map((p) => p.third), count: o.passes.map((p) => p.count) },
       want: {
         third: ['a way to tell the world', 'hooks', 'muster', 'nothing', 'nothing', 'order', 'nothing', 'the calls'],
-        count: [1, 1, 1, 0, 0, 1, 0, 2], // the Reckoning's, second, its view's answer (B-17bk)
+        count: [1, 1, 1, 0, 0, 1, 0, 2], // the Reckoning's, second, its view's answer
       },
     }),
   },

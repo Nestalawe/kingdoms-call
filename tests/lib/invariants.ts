@@ -1,14 +1,14 @@
-// The invariants (plan P1-04b): what must be true after every turn, whatever the rules say. Each is a pure check on one
+// The invariants: what must be true after every turn, whatever the rules say. Each is a pure check on one
 // turn as a harness sees it: the saved state before and after, the GM log's lines, the telemetry rows and the realms'
 // game_players rows. They only read. The whole-game fuzz
 // (tests/simulation/whole-games-on-random-orders-keep-every-invariant-and-no-turn-throws.test.ts) and the balance matrix
 // (tools/balance/play.ts) run them after every turn; a breach fails that game. Each has a unit test with a made-up
 // turn that breaks it (unit/invariants.test.ts).
 //
-// checkTurn also runs the report-leak check (report-leaks.ts, P1-04c) on the turn's reports, where the harness has them.
+// checkTurn also runs the report-leak check (report-leaks.ts) on the turn's reports, where the harness has them.
 //
-// Test code until P1-18's turn shell runs these checks; then it moves into src/. The balance code imports it, so it
-// is an engine path (tools/balance/engine-paths.ts): a change to it plays the matrix.
+// Test code: the turn shell doesn't run these checks. The balance code imports it, so it is an engine path
+// (tools/balance/engine-paths.ts): a change to it plays the matrix.
 import { LEAK_CHECKS, type Perception, type RealmReport } from './report-leaks.ts';
 
 /** An item, held by a character or in a lair's hoard. */
@@ -227,9 +227,9 @@ function armiesInRealProvinces(t: Turn): string[] {
 
 /** A character dead at the end of the turn has no GM log line of their own (charId) after the phase they died in, and
  *  none at all if they were dead before it began, other than battle lines (type 'combat'): a fallen commander's
- *  leaderless host fights on, and its lines carry his id (ruling R-019; Theo, 2026-10-17). The phase comes from the
- *  telemetry's deaths; a character who died with no death recorded there isn't checked. One raised and killed again in
- *  the turn counts from the last death. */
+ *  leaderless host fights on, and its lines carry his id (ruling R-019; a maintainer, 2026-10-17). The phase comes from
+ *  the telemetry's deaths; a character who died with no death recorded there isn't checked. One raised and killed again
+ *  in the turn counts from the last death. */
 function deadTakeNoActions(t: Turn): string[] {
   const diedIn = new Map<unknown, number>();
   for (const row of t.telemetry)
@@ -267,10 +267,8 @@ export const INVARIANTS: readonly { name: string; check: (t: Turn) => string[] }
   { name: 'orders_submitted cleared', check: ordersSubmittedCleared },
 ];
 
-/** Breaches known on main, each let through, in exactly this form, until its fix lands (Theo, 2026-10-17: no engine
- *  fixes during the refactor; the leak check's three and the dead wanderer's hire, the same day). Each fix is parked in
- *  the plan's STATUS; its pull
- *  request removes the entry. `line` matches one line of what broke. Empty since P1-23e: every one is fixed. */
+/** Breaches known on main, each let through, in exactly this form, until its fix lands; the fix's pull request removes
+ *  the entry. `line` matches one line of what broke. Empty: no breach is known. */
 export const KNOWN_BREACHES: readonly { check: string; line: RegExp; why: string }[] = [];
 const known = (check: string, line: string) => KNOWN_BREACHES.some((k) => k.check === check && k.line.test(line));
 

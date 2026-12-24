@@ -1,4 +1,4 @@
-// The explore and search orders' cases (plan P1-08j2): Explore, Perform Rite, Hunting Rumours, Search Lair, Chart the
+// The explore and search orders' cases: Explore, Perform Rite, Hunting Rumours, Search Lair, Chart the
 // Unknown (Explorer 7) and Discover Lost Ruin (Explorer 9), staged on the middle of a bot world
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), each with what must be true after it in game terms.
 // scenario/explore-and-search-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -128,7 +128,7 @@ export const ritualSite = (name = 'Circle of Test Stones'): Feature => ({
   cleared: false,
   treasure: 0,
 });
-/** A ritual site woken for realm 0 (sacred to its gods): the Wild Hunt and the Blood Offering need one (B-09j, R-376). */
+/** A ritual site woken for realm 0 (sacred to its gods): the Wild Hunt and the Blood Offering need one (R-376). */
 export const aWokenRitualSite = (): Feature => ({ ...ritualSite(), sacredTo: 0 });
 /** A real magic item of the game's (or the Mithril Armour), by name, as a hoard holds it. */
 export const magicItem = (b: Board, name: string): Record<string, unknown> => {
@@ -308,7 +308,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: 'Perform Rite: stones found in a province not your own will answer',
     stage(b) {
       must(b.G.players[0], 'realm 0')['alignment'] = 'Pagan';
-      // (held by realm 1, the site woken for realm 0: since B-09j a rite needs both, R-376 and R-378)
+      // (held by realm 1, the site woken for realm 0: a rite needs both, R-376 and R-378)
       b.own(b.X, 1);
       withFeatures(b.X, { ...aWokenRitualSite(), discovered: true, discoveredBy: [0] });
       const h = at(b);
@@ -444,7 +444,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
-    // no game of the balance matrix meets The Long Hunt (plan P1-19ad: its effect in the discoveries' registry)
+    // no game of the balance matrix meets The Long Hunt (its effect is in the discoveries' registry)
     name: "The Long Hunt keeps the Wild Hunt's beasts a turn longer",
     stage(b) {
       paganHolding(b);
@@ -472,7 +472,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
       paganHolding(b);
       withFeatures(b.X, aWokenRitualSite());
       b.X['armyTypes'] = ['Men-at-Arms'];
-      // (nor beside it: since B-09j the hunt may bind from a wild province next to the site, R-379)
+      // (nor beside it: the hunt may bind from a wild province next to the site, R-379)
       for (const q of b.nbrs(b.X)) q['armyTypes'] = [];
       must(b.G.players[0], 'realm 0')['gold'] = 40;
       const h = at(b);
@@ -723,7 +723,7 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
-    // B-09b item 7, the Vow of the Quest's bond: a hero of a Good realm sworn to the Quest keeps half the gold he wins
+    // The Vow of the Quest's bond: a hero of a Good realm sworn to the Quest keeps half the gold he wins
     // from a lair, rounded down (7g: 3g); the rest is lost with the hoard, and his line says so
     name: 'Search Lair: a hero sworn to the Quest clears a lair and keeps half its gold, rounded down',
     stage(b) {
@@ -771,7 +771,8 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
-    // 2026-10-14 (batch item 8): carrying off a lair's hoard no longer trains Thief; the fight still trains Melee.
+    // Carrying off a lair's hoard trains no Thief (a maintainer's decision of 2026-10-14); the fight still trains
+    // Melee.
     name: 'Search Lair: clearing a lair rolls Melee experience for the fight, and none of Thief for carrying off its hoard',
     stage(b) {
       withFeatures(b.X, lair('Drowned Mill', 'Weak'));

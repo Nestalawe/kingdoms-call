@@ -1,23 +1,23 @@
-// The new turn, second part (plan P1-08k5b, a stage of resolveTurn's own body lifted out): once the turn counter has
-// moved on, heirs are crowned and the turn's summons and spells have ended (P1-08k5a's stage), the rest of the new
-// turn. Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain
-// realms each holding only its seat with a living king there (P1-08k5a's `stageCase`), each case with what must be true
-// after it in game terms. The War Academy may drill each company a realm's heroes keep in its home province up a grade;
-// Physick Gardens and Royal Physicians mend the wounded; the Informant Network names one enemy captain the realm can't
-// see and the Arcane Observatory charts one province it hasn't mapped; a Divine realm's hero fallen in the turn just
-// resolved rises on the nearest consecrated ground it holds (spending it), or, with none, never returns; graves on the
-// battlefields rot (on an Undead realm's ground too since B-09g, never under the Embalmers); the mercenary bands retire or move
-// on; the turn's flags are cleared, the save's repairs are told, stale graves of the living are purged, each realm
-// remembers the graves it can see; wandering heroes recover and may drift; the turn's orders are cleared; every
-// province's list of heroes is rebuilt, and a neutral guard left with no companies, or standing in a realm's land,
-// becomes a wanderer. scenario/new-turn-war-academy-to-the-final-reconcile-in-a-whole-turn.test.ts plays each through a
-// whole turn (resolveTurn); unit/new-turn-war-academy-to-the-final-reconcile-called-directly.test.ts calls the stage
-// directly on the staged world. A case stages its world and the heroes' orders; after them, it reads what it needs from
-// the world and the log (`got`) beside what must be so (`want`), and the test compares the two. Every outcome is
-// certain: every case fixes the dice for the whole turn (default LANDS: every percentile roll lands, every other die at
-// its highest), so the outcome holds however many dice the turn draws before it. By default each realm holds only its
-// seat (tax 10) with a living king there, realms 0 and 1 are at war, 0 and 2 allied, 1 and 2 at peace (the board's
-// relations), every realm is Divine and Human, and the turn is turn 1.
+// The new turn, second part (a stage of resolveTurn's own body): once the turn counter has moved on, heirs are
+// crowned and the turn's summons and spells have ended (new-turn-succession-and-summons-cases.ts's stage), the rest of
+// the new turn. Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts),
+// from plain realms each holding only its seat with a living king there (the first part's `stageCase`), each case with
+// what must be true after it in game terms. The War Academy may drill each company a realm's heroes keep in its home
+// province up a grade; Physick Gardens and Royal Physicians mend the wounded; the Informant Network names one enemy
+// captain the realm can't see and the Arcane Observatory charts one province it hasn't mapped; a Divine realm's hero
+// fallen in the turn just resolved rises on the nearest consecrated ground it holds (spending it), or, with none, never
+// returns; graves on the battlefields rot (on an Undead realm's ground too, never under the Embalmers); the mercenary
+// bands retire or move on; the turn's flags are cleared, the save's repairs are told, stale graves of the living are
+// purged, each realm remembers the graves it can see; wandering heroes recover and may drift; the turn's orders are
+// cleared; every province's list of heroes is rebuilt, and a neutral guard left with no companies, or standing in a
+// realm's land, becomes a wanderer. scenario/new-turn-war-academy-to-the-final-reconcile-in-a-whole-turn.test.ts plays
+// each through a whole turn (resolveTurn); unit/new-turn-war-academy-to-the-final-reconcile-called-directly.test.ts
+// calls the stage directly on the staged world. A case stages its world and the heroes' orders; after them, it reads
+// what it needs from the world and the log (`got`) beside what must be so (`want`), and the test compares the two.
+// Every outcome is certain: every case fixes the dice for the whole turn (default LANDS: every percentile roll lands,
+// every other die at its highest), so the outcome holds however many dice the turn draws before it. By default each
+// realm holds only its seat (tax 10) with a living king there, realms 0 and 1 are at war, 0 and 2 allied, 1 and 2 at
+// peace (the board's relations), every realm is Divine and Human, and the turn is turn 1.
 import {
   LANDS,
   NO_TITLE_SKILLS,
@@ -622,7 +622,7 @@ export const INFORMANT_CASES: NewTurnCase[] = [
     stage(b) {
       knows(b, 0, 'sd22');
       wanderer(b, NO_TITLE_SKILLS, { at: ring1(b, 3) });
-      creed(b, 1, 'Pagan'); // a body that stays one: no Divine return at the turn's end (B-09e)
+      creed(b, 1, 'Pagan'); // a body that stays one: no Divine return at the turn's end
       fallenHero(b, 1, ring1(b, 4), { killedOnTurn: b.G.turn });
       return nothing();
     },
@@ -1372,7 +1372,7 @@ export const MERCENARY_CASES: NewTurnCase[] = [
     },
   },
   {
-    // B-09k item 7 (the bands come to the League): a step along the shortest way over land to the nearest held capital
+    // The bands come to the League: a step along the shortest way over land to the nearest held capital
     // of a Neutral realm, in place of the random step (the rule's own cases: its unit test)
     name: 'a land band that stays in service steps toward a Neutral realm’s capital beside it, not at random',
     stage(b) {
@@ -1616,7 +1616,7 @@ export const CLEAN_UP_CASES: NewTurnCase[] = [
   {
     name: 'two stale graves: each told, in the graveyard’s order',
     stage(b) {
-      creed(b, 0, 'Pagan'); // no Divine return to raise the living hero's stale grave of this turn (B-09e)
+      creed(b, 0, 'Pagan'); // no Divine return to raise the living hero's stale grave of this turn
       const h1 = standing(b, 0, b.X);
       const h2 = wanderer(b, NO_TITLE_SKILLS, { at: ring1(b, 3) });
       ghostGrave(b, h2);

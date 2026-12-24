@@ -396,7 +396,7 @@ describe('a guardian’s fighter', () => {
       7,
     ]);
     const anOlderSavesGuardian = { passive: { name: 'Made-up Old Perk', fx: { burn: 1 } } };
-    anOlderSavesShapesMendedOnce({ world: { provinces: [{ features: [{ monster: anOlderSavesGuardian }] }] } }); // version 2's step (plan P1-15f6)
+    anOlderSavesShapesMendedOnce({ world: { provinces: [{ features: [{ monster: anOlderSavesGuardian }] }] } }); // version 2's step
     expect(pcMonsterCombatant(anOlderSavesGuardian).passiveName).toBe('Made-up Old Perk');
   });
 

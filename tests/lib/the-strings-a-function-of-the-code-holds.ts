@@ -1,6 +1,6 @@
 // The strings a function of the code holds, read from the file's syntax tree on its own, apart from the ratchet's
 // helpers: the second witness of the static tests that hold the functions a family's rows have taken at 0 (the races,
-// the tempers, the relations and the portal's alignments, B-06's Run 3). Level 0: it reads a file's text, nothing runs.
+// the tempers, the relations and the portal's alignments). Level 0: it reads a file's text, nothing runs.
 import ts from 'typescript';
 
 /** The top level of a file: what no function holds. */

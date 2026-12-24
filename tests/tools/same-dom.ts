@@ -1,4 +1,4 @@
-// Same for ordinary names (P0-19): renders every screen of a page's tour (tests/lib/screens.ts) with ordinary names
+// Same for ordinary names: renders every screen of a page's tour (tests/lib/screens.ts) with ordinary names
 // (apostrophes, accents, hyphens) on two copies of the site, and says whether each screen's DOM is the same. A proof run
 // by hand for a pull request that converts a page to kcHtml, with its output in the PR; not part of npm test (it compares
 // against another copy of the site, which CI doesn't have). Plain Node runs it as it is (its types are stripped).
@@ -7,10 +7,10 @@
 //   node tests/tools/same-dom.ts /tmp/main/site                      # main against this branch, every tour
 //   node tests/tools/same-dom.ts /tmp/main/site site leaderboard     # one tour
 //
-// The DOM is compared as parsed, so text escaped differently but read the same (' or &#39;) counts as the same. Ignored:
-// script and style contents, what a build or the clock writes (same-dom-stamps.ts names each), and how a string passed
-// to a handler is quoted (kcArg writes "O'Rourke" where the old code wrote 'O\'Rourke': each string in a handler is
-// compared by its value).
+// The DOM is compared as parsed, so text escaped differently but read the same (' or &#39;) counts as the same.
+// Ignored: script and style contents, what a build or the clock writes (same-dom-stamps.ts names each), and how a
+// string passed to a handler is quoted (kcArg writes "O'Rourke" where a page not yet converted writes 'O\'Rourke': each
+// string in a handler is compared by its value).
 // Exits 1 if any screen differs.
 import path from 'node:path';
 import * as acorn from 'acorn';

@@ -1,17 +1,16 @@
 // tests/lib/primal-decided.ts: the Creature and Monster roster the maintainer decided on 2026-10-13 (the army-balance
 // work, second programme): every wild unit's family, type, cost (recruit price and wage), base strength, land
 // move rate, the Druid level to lead it and its terrain multipliers (a terrain not listed is ×1; naval units have
-// none, and flyers only the woods' ×0.75 that every flyer has since 2026-10-12, item 19).
+// none, and flyers only the woods' ×0.75 that every flyer has: a maintainer's decision of 2026-10-12).
 // tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides reads the game's tables against it and
 // tests/static/the-rulebooks-and-the-player-portal-give-each-beast-as-the-wild-roster-table-decides reads the
 // rulebooks against it, so the engine and the books cannot drift apart.
 //
-// `status` says where a unit is in the programme: 'live' units are held to this table now; 'coming' units
-// arrive in their own PR (and are not yet in any table). Since Creatures and Monsters VI (2026-10-13) every unit is
-// live; the field stays for the next beast. Three of today's units were renamed or replaced on
-// 2026-10-13 (Creatures and Monsters II): Giant Eagles → Thunderbirds, Kraken Tentacles → Eldritch Kraken,
-// Leviathan Pods → Dread Hydras (a land Monster of the same power; Leviathan companies and waters become
-// Eldritch Kraken, since a land beast cannot swim). RENAMED lists the old names: they are in no table.
+// `status` says where a unit is in the programme: 'live' units are held to this table; 'coming' units
+// arrive in their own PR (and are in no table yet). Every unit is live; the field stays for the next beast. Three
+// units were renamed or replaced by a maintainer's decision of 2026-10-13: Giant Eagles → Thunderbirds, Kraken
+// Tentacles → Eldritch Kraken, Leviathan Pods → Dread Hydras (a land Monster of the same power; Leviathan companies and
+// waters become Eldritch Kraken, since a land beast cannot swim). RENAMED lists the old names: they are in no table.
 //
 // Why the strengths are higher than the humanoid units': a realm's own-race troops always carry the kinship
 // bonus (×1.44), which no beast gets. The band here (about 2.6–2.75 strength a gold at Druid 4, 2.4–2.6 at

@@ -1,5 +1,5 @@
-// Ransom on the orders form (B-09l item 4, R-400): every hero of a Neutral realm has a "Ransom" select, Take captives
-// or Slay as before, which opens on Take captives unless his plan says false (a hero with no setting takes captives). A
+// Ransom on the orders form (R-400): every hero of a Neutral realm has a "Ransom" select, Take captives
+// or Slay, which opens on Take captives unless his plan says false (a hero with no setting takes captives). A
 // hero of another creed's realm has none. A hero held captive is offered no order: each phase's list holds none; his
 // card offers Pay the Ransom instead, naming his price (item 5, R-407). What
 // the turn does with the setting is

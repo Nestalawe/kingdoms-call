@@ -1,4 +1,4 @@
-// An Evil king strikes a neighbour by night (B-09f item 6, R-314): "night-attack", which the matrix's games never show
+// An Evil king strikes a neighbour by night (R-314): "night-attack", which the matrix's games never show
 // (the computer realms never give it, R-312), staged so it can't miss, and required by every `npm run balance`
 // (run.ts): the ability check (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by
 // this scenario, by its name.

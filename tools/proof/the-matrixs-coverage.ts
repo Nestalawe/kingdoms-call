@@ -1,4 +1,4 @@
-// npm run proof:coverage: which lines of src/engine/ and src/views/ the balance matrix's games reach (plan P1-22, the
+// npm run proof:coverage: which lines of src/engine/ and src/views/ the balance matrix's games reach (the
 // proof's tier 1: tools/proof/README.md). The matrix's 60 games of each set (both sets: 120 games) are played as the
 // balance runner's second half plays them (tools/balance/every-realm.ts, in the engine's vm, with every realm's report),
 // in worker processes that Node's own V8 coverage watches (NODE_V8_COVERAGE). Their engine is this checkout's bundle

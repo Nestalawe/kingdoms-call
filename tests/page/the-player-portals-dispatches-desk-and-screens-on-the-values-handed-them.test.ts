@@ -1,10 +1,10 @@
-// The player portal's Dispatches panel, its two-column desk and its screens on the values handed them (plan P1-16l): the
-// lines P1-16l changed in dispatches.ts, layout.ts and init.ts that the screen tours don't reach, or reach only in part
+// The player portal's Dispatches panel, its two-column desk and its screens on the values handed them: the
+// lines of dispatches.ts, layout.ts and init.ts that the screen tours don't reach, or reach only in part
 // (npm run proof:tours), each run here on the value that reaches it, so a fault planted in one is red: the roster's and
-// the thread's fallbacks, the poll's newest id (P1-21r), the database's refusals in their words, the unread marks, a
+// the thread's fallbacks, the poll's newest id, the database's refusals in their words, the unread marks, a
 // channel clicked, a dispatch reported and sent, the group picker, the desk's panels and its watcher, a province located,
-// the turn buttons and a section jumped to. With them, the box's limits (P0-23, ruling R-074; until plan P1-14z the
-// script dispatch-limits): at most 500 characters, counted down from 500, and a dispatch refused for its rate or its
+// the turn buttons and a section jumped to. With them, the box's limits (ruling R-074): at
+// most 500 characters, counted down from 500, and a dispatch refused for its rate or its
 // length shown in the note in plain words, the text kept in the box.
 // Level 4 (page): the three files load the page's start-up (its database client), so no lower level reaches them; the
 // portal is booted in jsdom (tests/lib/boot.ts) on a fake Db at an older database, so it stops at its notice with every

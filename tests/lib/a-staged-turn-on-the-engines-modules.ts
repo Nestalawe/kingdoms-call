@@ -1,4 +1,4 @@
-// One real turn on a small staged world, played on the engine's modules, imported directly (plan P1-14a): the same
+// One real turn on a small staged world, played on the engine's modules, imported directly: the same
 // staging and the same results as tests/lib/scenario-in-the-vm.ts's turn() and play(), without the vm. A scenario test
 // (level 2) calls the functions it needs from their modules, and stands one in with vi.spyOn on the module that
 // exports it (docs/architecture/how-the-tests-reach-the-site.md, "The engine's modules").
@@ -75,9 +75,9 @@ interface Resolved {
 /** What the views' buildReports returns. */
 interface Built {
   reports: { gp: { player_index: number }; report: Record<string, unknown> }[];
-  /** collected: the turn's statistics as the views build them (theStatisticsOfTheTurn, P1-12d33). */
+  /** collected: the turn's statistics as the views build them (theStatisticsOfTheTurn). */
   tel: { gs: unknown; collected: object };
-  /** The GM's log in words (P1-12c3). */
+  /** The GM's log in words. */
   gmLog: unknown;
 }
 
@@ -213,7 +213,7 @@ export async function aStagedTurnOnTheEnginesModules({ seed }: { seed: number })
       const reportsBuilt: Built = reportsModule.buildReports(handedOver);
       return { built: reportsBuilt, forTheReports: handedOver };
     });
-    // The GM's log in words, as the views wrote it and the shell saves it (P1-12c3).
+    // The GM's log in words, as the views wrote it and the shell saves it.
     const log = plain(built.gmLog) as Line[];
     const reports: Record<number, Record<string, unknown>> = {};
     for (const { gp, report } of built.reports) reports[gp.player_index] = plain(report);

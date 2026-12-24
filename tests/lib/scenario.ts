@@ -13,8 +13,8 @@
 // default it comes from KC_SEED and how many pages this process has booted. `now` pins the page's clock (bootJsdom's
 // opts.now). `telemetry` has the page write its statistics rows, as it does once it has found the turn_events table
 // (its own probe, run here as sign-in runs it, finds it on the fake database, tests/lib/fake-db.ts): the balance scenarios
-// (tests/balance/scenarios/) read them. (The code-anchor hooks, `inject`, are gone since plan P1-09a: a test that must
-// reach inside the turn plays it in the engine's bare vm, tests/lib/scenario-in-the-vm.ts.)
+// (tests/balance/scenarios/) read them. (A test that must reach inside the turn plays it in the engine's bare vm,
+// tests/lib/scenario-in-the-vm.ts.)
 //
 // Plain Node runs this file as it is (its types are stripped), so it uses only TypeScript that can be erased. It has no
 // import.meta, so Playwright can compile it for a browser spec (playwright.config.ts leaves only tests/lib/boot.ts to
@@ -185,7 +185,7 @@ export async function bootScenario(
     },
   });
   await new Promise((r) => setTimeout(r, 500));
-  // `as`: the GM portal's window, checked for runTurn below as the old helper checked it
+  // `as`: the GM portal's window, checked for runTurn below
   const W = d.window as ScenarioWindow;
   if (typeof W.runTurn !== 'function') throw new Error('GM portal did not boot: ' + errs.slice(0, 2).join(' | '));
   if (opts.telemetry === true && !(await W.probeTelemetry()))
@@ -225,7 +225,7 @@ export async function bootScenario(
     }); // a crown's own skill build, as a bot of that alignment would be dealt
     const S = await W.generateNewGame(setup, { cols, rows }, 999, { seaPct });
     S.safeStart = false;
-    // what Turn 0 adds (turn-zero.ts), so the world is a whole save, which the GM page's stop lets play (P1-15f8)
+    // what Turn 0 adds (turn-zero.ts), so the world is a whole save, which the GM page's stop lets play
     S.botDifficulty = 'hard';
     S.botDiplomacy = 'normal';
     S.turnMode = { mode: 'manual', time: '20:00', everyDays: 1, nextDeadlineAt: null, turnRanAt: null };
@@ -246,7 +246,7 @@ export async function bootScenario(
     const { S, setup } = await world({ realms, cols, rows, seaPct, alignments, races });
     // `as`: the test's own type for the staged world (S), which it reads and edits
     const staged = S as unknown as S;
-    // `as`: with no `prepare`, `extra` is null, as the old helper gave it
+    // `as`: with no `prepare`, `extra` is null
     const extra = prepare ? prepare(staged, W) : (null as X);
     const ord = typeof orders === 'function' ? orders(staged, extra) : orders;
     const all: Record<number, Order[]> = {};
@@ -306,7 +306,7 @@ export async function bootScenario(
     const before = JSON.parse(JSON.stringify(S)) as S;
     await W.runTurn();
     await new Promise((r) => setTimeout(r, 10));
-    // `as`: what the page sent, read as the old helper read it
+    // `as`: what the page sent, read as the changes the test reads
     const sent = WRITES as AChangeAsRead[];
     const w = [...sent].reverse().find((x) => x.table === 'games' && x.val?.game_state);
     const lg = sent.find((x) => x.table === 'turn_logs' && x.val?.player_index === -1);

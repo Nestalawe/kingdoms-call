@@ -8,8 +8,7 @@
 // (tests/simulation/whole-all-bot-games-pay-whole-wages-and-no-realms-titles-name-a-realm-it-has-not-met.test.ts), and
 // the turns here are played there too (tests/lib/a-staged-turn-on-the-engines-modules.ts, its dice from KC_SEED); but
 // these calls are the last a test makes to two names the GM page keeps for its tests (src/ui/gm/globals.ts). Without
-// them tests/static/page-globals.test.ts fails, and taking the names off is a change to src/, which plan P1-14z makes
-// none of. Until plan P1-14z the page's calls were tests/fuzz-advance-masking.test.js's.
+// them tests/static/page-globals.test.ts fails, and taking the names off is a change to src/ of its own.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
@@ -32,7 +31,7 @@ const errors: string[] = [];
 const leaks: string[] = [];
 let reportsChecked = 0;
 
-// Booted as the script booted it (its errors kept, its console quiet, 0.6 s); the game of 6 turns on the modules takes
+// Booted so (its errors kept, its console quiet, 0.6 s); the game of 6 turns on the modules takes
 // about a second on a laptop.
 beforeAll(async () => {
   ({ window: W } = bootJsdom(readPage('kingdoms-call-gm-portal.html'), {

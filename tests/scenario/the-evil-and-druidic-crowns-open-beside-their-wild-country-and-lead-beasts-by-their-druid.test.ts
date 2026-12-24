@@ -1,12 +1,12 @@
-// 2026-10-13 (the maintainers, Creatures and Monsters I): the two crowns in a real world and a real turn.
+// The two crowns in a real world and a real turn.
 //   - world generation: in three worlds of three realms (Evil, Druidic and Neutral), an Evil king and a Druidic king
 //     start at Druid +1 and a Neutral king gets none from his crown; in three worlds of one realm for each crown, an
 //     Evil king opens beside a land Monster province and no other wild one, as a Druidic king beside a Creature one;
-//   - B-09f: Reign of Fear is gone (an Evil host's Monsters attacking a province under its Terror get no ×1.5, and the
+//   - no Reign of Fear (an Evil host's Monsters attacking a province under its Terror get no ×1.5, and the
 //     ladder names none), the Terror still demoralises the defenders, Evil's savage fury stays, and its Druid-1 king
-//     leads Cave Trolls short of their Druid, as any realm's (R-304: the Evil waiver went);
-//   - Wild Ferocity is gone: a Druidic host with Forest Ents gets no ×1.25 line.
-// (Call from the Pit was removed on 2026-10-12, item 22: tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-
+//     leads Cave Trolls short of their Druid, as any realm's (R-304);
+//   - no Wild Ferocity: a Druidic host with Forest Ents gets no ×1.25 line.
+// (No realm can give Call from the Pit: tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-
 // a-turn-raise-nothing-and-are-refused-in-plain-words.test.ts holds that.) The wild country within two provinces of
 // home, over many worlds, is tests/unit/the-two-crowns-have-wild-country-within-two-provinces.test.ts; the books'
 // promise is tests/static/the-books-promise-the-two-crowns-wild-country-near-home.test.ts.
@@ -16,13 +16,8 @@
 // on worlds made from KC_SEED; the turn's scene is staged whatever the world (the targets' defenders, the Terror, the
 // Druidic host, the Evil host the two troll companies alone, and the kings' Druid are set). The "beside" checks are
 // made on worlds of one realm, where world generation's alignment pass always finds a free neighbour for the crown
-// (the test says why), so they hold on any seed.
-//
-// Until plan P1-14z this was tests/two-crowns.test.js, a turn on the GM page (lib/scenario.ts); each check is kept as it
-// was, the three worlds' checks each one test over the three, and its page-errors check went with the page. Two were
-// restaged so that they hold on any seed, not on the dice: the "beside" checks moved to worlds of one realm (on the
-// script's worlds of three realms, a later king's pass could find no free neighbour), and the Evil king leads only
-// his trolls (a starting company of another people could raise a shortfall line of its own).
+// (the test says why), so they hold on any seed. The Evil king leads only his trolls, so no starting company of another
+// people raises a shortfall line of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 
@@ -62,7 +57,7 @@ interface World {
   world: { cols: number; rows: number; provinces: Province[] };
 }
 
-/** What each check found in each world, by world: a value per world, as the old script printed it. */
+/** What each check found in each world, by world: a value per world. */
 const worlds: {
   evilDruid: number | undefined;
   druidicDruid: number | undefined;

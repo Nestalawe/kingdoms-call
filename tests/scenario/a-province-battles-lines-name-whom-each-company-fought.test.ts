@@ -1,4 +1,4 @@
-// 2026-10-12 (Toby, the battle reports: who beat whom): the lines a real turn writes.
+// The battle reports, who beat whom: the lines a real turn writes.
 //   • a province battle's casualty lines name whom each company fought (the attacker's and the defenders'); the losses
 //     tally still counts each side's own losses;
 //   • a beaten guard's survivors' lines name the host that beat them.
@@ -18,10 +18,6 @@
 // the winner rolls (its die is still drawn, so the dice after it are the turn's own); so the attacker's casualty
 // section has a line on every world, and the tally an attacker's loss. Which fate each other company draws is the
 // dice's, so the checks hold for every line that appears rather than for one line in particular.
-//
-// Until plan P1-14c this was tests/battle-faced-turn.test.js, a turn on the GM portal (lib/scenario.js) that searched
-// the map for a guard: there an overwhelming attacker rarely lost a company, so its two checks of the attacker's lines
-// usually saw none (none on CI's seed). Its checks are kept, those two now with a line to read.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

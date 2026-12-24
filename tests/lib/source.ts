@@ -1,7 +1,7 @@
-// The tests' one way to read the site's code by its syntax tree, never by its lines or its layout (plan P1-09a). A test
+// The tests' one way to read the site's code by its syntax tree, never by its lines or its layout. A test
 // that needs a piece of a src/ file, the text a page shows, or a copy of src/ with something planted, asks here: the
-// answer is the same however the file is laid out (Prettier, P1-09c), whether its declarations are exported (the
-// module switch, P1-09d), and whether it is a .js or a .ts file (P1-09e). TypeScript's own parser reads both kinds;
+// answer is the same however the file is laid out (Prettier), whether its declarations are exported, and whether
+// it is a .js or a .ts file. TypeScript's own parser reads both kinds;
 // the types are stripped with its transpileModule. Every file's answers are checked, as written and after Prettier, by
 // tests/unit/the-source-read-by-its-syntax-tree.test.ts.
 //
@@ -66,16 +66,15 @@ const {
   SyntaxKind,
 } = ts;
 
-/** The files every script page shares, which it loaded beside it until the module switch (P1-09d): a page's own code is
- *  the rest. */
+/** The files every script page shares: a page's own code is the rest. */
 export const SHARED_FILES: ReadonlySet<string> = new Set([DATA_FILE, 'ui/shared/kc-safe.ts', 'db/kc-db-guard.ts']);
-/** The folder of the views' prose: the words of every line the engine records as a fact (plan P1-12c3 to c6). A page
+/** The folder of the views' prose: the words of every line the engine records as a fact. A page
  *  reaches its files through views/, never from its entry. */
 const PROSE_FOLDER = 'views/prose/';
 /** The files under src/ that make the page `page` (e.g. 'kingdoms-call-gm-portal.html') as the tests read them: its
  *  template (with its boot-failure reporter inline), its stylesheets, its own modules in the order its entry lists
  *  them (an entry that only imports, page.ts, stands for its list: the order the files ran as classic scripts), not
- *  the shared files, and last the prose files its modules import, in the order they run (plan P1-12d1): the words of
+ *  the shared files, and last the prose files its modules import, in the order they run: the words of
  *  a battle's or a personal combat's lines are the page's words, so a words test of the page reads them. */
 function sourcesOf(page: string): string[] {
   const { modules, styles } = pageEntries(page);
@@ -139,7 +138,7 @@ function read(file: string, opts: SourceOptions = {}): { file: string; text: str
 const javascriptOf = new Map<string, string>();
 
 /** `code` (a piece of `file`) as JavaScript: its types stripped if `file` is TypeScript and the piece has any, else as
- *  it is. A piece with no TypeScript syntax (every file of src/ the day it became .ts, P1-09e) stays byte for byte as
+ *  it is. A piece with no TypeScript syntax stays byte for byte as
  *  written, as a .js file's does: transpileModule would reprint it (its own indentation, a `;` and a new line after an
  *  expression). Stripped, it gets no "use strict" line either. */
 function asJavaScript(file: string, code: string, tree?: ts.SourceFile): string {
@@ -225,7 +224,7 @@ function topLevel(file: string, opts: SourceOptions = {}): TopLevel[] {
   return out;
 }
 
-/** The name a declared global's statement declares (`globalThis.<name> = <value>;`, plan P1-09b: a page variable its
+/** The name a declared global's statement declares (`globalThis.<name> = <value>;`: a page variable its
  *  other files or its tests share), or null. */
 function declaredGlobalName(statement: ts.Statement): string | null {
   if (!ts.isExpressionStatement(statement) || !ts.isBinaryExpression(statement.expression)) return null;
@@ -550,8 +549,8 @@ export function fileDeclaring(page: string, name: string, opts: SourceOptions = 
 }
 
 /** Every file under src/ that makes the page `page`, as written, one after another, a line between files: its
- *  template, its styles and its scripts (not the files every page shares: the data file, kc-safe.ts, kc-db-guard.ts), as
- *  the built page held them until the module switch (P1-09d). For a test that counts a word wherever the page's own
+ *  template, its styles and its scripts (not the files every page shares: the data file, kc-safe.ts, kc-db-guard.ts).
+ *  For a test that counts a word wherever the page's own
  *  files hold it, comments included (Prettier keeps comments' words; what a comment says is only in the source). */
 export function pageSource(page: string, opts: SourceOptions = {}): string {
   return sourcesOf(page)
@@ -823,7 +822,7 @@ export function plantedSrc(edits: Record<string, (code: string, file: string) =>
 /** A site built (tools/building-the-site/build.ts's build) from a copy of src/ with `edits` made (plantedSrc), in a new temporary folder:
  *  `readPage(path.join(site.dir, 'kingdoms-call-gm-portal.html'))` boots its page, as a KC_SITE proof does. For a test
  *  that needs a page that fails somewhere it can't be made to fail from outside (a page's own functions can't be
- *  stood in once its files are modules, plan P1-09d). `remove()` deletes the copy and the site. */
+ *  stood in, its files being modules). `remove()` deletes the copy and the site. */
 export function plantedSite(edits: Record<string, (code: string, file: string) => string>): {
   dir: string;
   remove(): void;

@@ -1,7 +1,7 @@
 // 2026-09-27 (item 6; R-060): does another realm's private business turn up in your report? Whole all-bot games, with a
-// report for every realm every turn, and on each turn the report-leak check (tests/lib/report-leaks.ts, P1-04c): no
+// report for every realm every turn, and on each turn the report-leak check (tests/lib/report-leaks.ts): no
 // realm reads another realm's private line, names a realm it hasn't met, sees a hero under Invisibility, reads a line
-// whose audience doesn't admit it (the audience check, since P1-21b: the turn's events handed over as `perception`) or
+// whose audience doesn't admit it (the audience check: the turn's events handed over as `perception`) or
 // reads a line for another realm alone. Every turn hands its events over (or the audience check would not run on it),
 // and every realm gets its report each turn (or there would be nothing to check). It also counts the lines an onlooker
 // may see (Consecrate, Skeletal Armies), and prints them: a count, never a check.
@@ -9,13 +9,12 @@
 // Level 3 (simulation): it plays whole seeded games, as the shell plays them (resolveTurn, then the reports), on the
 // engine's modules imported directly (tests/lib/a-staged-turn-on-the-engines-modules.ts's play), and the leaks it looks
 // for are in whatever the bots happen to do: no staged turn shows them. It can run there because each line keeps its
-// whole audience in memory until the reports are built (B-18a, B-18b), so the audience check needs nothing stood in
-// the engine. The dice are seeded from KC_SEED (B-18d), so a pull request plays its run's games and the nightly new
+// whole audience in memory until the reports are built, so the audience check needs nothing stood in
+// the engine. The dice are seeded from KC_SEED, so a pull request plays its run's games and the nightly new
 // ones every night; a leak names its seed, and KC_SEED=<seed> plays the same games again.
 //
-// Until plan P1-14i this was tests/report-privacy.test.js, a script on the engine's vm; it played there until B-18c.
-// Its checks are kept as they were: the leak check on every turn, every turn's events handed over, a report for every
-// realm every turn, and a turn that throws fails (here the test, at once). 3 games of 10 turns with 5 realms (KC_FULL:
+// Its checks: the leak check on every turn, every turn's events handed over, a report for every realm every turn, and
+// a turn that throws fails the test at once. 3 games of 10 turns with 5 realms (KC_FULL:
 // 6 of 20 with 6).
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';

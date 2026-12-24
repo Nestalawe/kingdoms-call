@@ -3,7 +3,7 @@
 // province's defenders (combatVsNPC) and the battle between heroes (combatVsChar). Their list is in src/
 // (src/engine/battle/the-stages-of-both-battles-in-the-order-they-run.ts, the one home of their ids, names and
 // anchors), read here from its syntax tree, not run, so the proof loads no engine but its worker's side's. Each side
-// reads its own tree's list; a side whose tree has none (a base from before B-06bl) reads this tree's, its anchors
+// reads its own tree's list; a side whose tree has none (a base older than the list) reads this tree's, its anchors
 // found in its own files. A draw's stage is read from its call stack, with no mark in src/. Each stage's anchor (the
 // text of the line that opens it) is found once in whichever file of the side's src/engine/ holds it (the list's own
 // file aside), so a stage keeps its name wherever a split row moves its text. A draw belongs to the stage whose anchor
@@ -110,8 +110,8 @@ function arrayProperty(o: ts.ObjectLiteralExpression, name: string): ts.ArrayLit
   return undefined;
 }
 
-/** The stages the list of the tree whose src/ is `src` holds; this tree's when that tree has none (a base from before
- *  B-06bl, whose own files are searched for this list's anchors). */
+/** The stages the list of the tree whose src/ is `src` holds; this tree's when that tree has none (a base older than
+ *  the list, whose own files are searched for this list's anchors). */
 export function theBattlesStagesListedAt(src: string): AStageOfABattleReadFromTheList[] {
   const own = path.join(src, THE_BATTLES_STAGES_LIST.file);
   const list = fs.existsSync(own) ? own : path.join(ROOT, 'src', THE_BATTLES_STAGES_LIST.file);

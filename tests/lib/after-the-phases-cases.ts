@@ -1,4 +1,4 @@
-// After the phases (plan P1-08k3, the first stage of resolveTurn's own body lifted out): what the turn settles once its
+// After the phases (the first stage of resolveTurn's own body): what the turn settles once its
 // five seasons are played, staged on the middle of a bot world (either board:
 // lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after it in game
 // terms. A stand-off struck in the last season is flagged. The dead need a master: skeletal companies led by a
@@ -504,7 +504,7 @@ export const CONSECRATION_CASES: AfterThePhasesCase[] = [
   },
   {
     name: "an old save's single consecrated province is read as the realm's list, and lost like any other",
-    wholeTurnOnly: true, // the save's upgrade folds the old field, before the stages (P1-15f3)
+    wholeTurnOnly: true, // the save's upgrade folds the old field, before the stages
     stage(b) {
       const gone = ring1(b, 0);
       holdsOnly(b, 0, [b.X, 0]);
@@ -591,7 +591,7 @@ export const COURIER_CASES: AfterThePhasesCase[] = [
           thenTold: line({ type: 'hire', actor: 0, targets: [0], charId: h.id }),
           items: ['Amulet of Fortitude', 'Iron Heart Talisman'],
           hp: [28, 28],
-          rise: 1, // R-249: an item picked up is told, naming it (it was told by no line before)
+          rise: 1, // R-249: an item picked up is told, naming it
           riseNamesIt: 1,
           waiting: [],
         },
@@ -1064,7 +1064,7 @@ export const MASS_HEALING_CASES: AfterThePhasesCase[] = [
   },
 ];
 
-// ── The Vow of Mercy (B-09b, item 10) ───────────────────────────────────────────────────────────────────────────
+// ── The Vow of Mercy ────────────────────────────────────────────────────────────────────────────────────────────
 export const tends = (healer: Character, t: Character, gain: number, hp: number, max: number) =>
   `🕊 ${healer.name}'s Vow of Mercy tends ${t.id === healer.id ? 'them' : t.name} — ${t.id === healer.id ? 'their' : t.name + "'s"} wounds close (+${String(gain)} HP → ${String(hp)}/${String(max)}${hp >= max ? ', fully restored' : ''}).`;
 export const lifts = (healer: Character, p: Province, what: string) =>

@@ -1,4 +1,4 @@
-// Hostile names on the player portal (P0-19). Every string a player or a GM can store (display names, game names,
+// Hostile names on the player portal. Every string a player or a GM can store (display names, game names,
 // realm, king and hero names, unit names, dispatches, battle cries and parting words, title holders) and the turn
 // number a card shows are payloads (lib/hostile.ts), and so are the engine's strings in the saved report and every
 // database error a screen shows. The screens (tour: lib/screens.ts):
@@ -20,9 +20,8 @@
 //   conceded or is blocked, the table missing, no one to write to; the turn a dispatch was sent in is a payload too).
 // Nothing may become markup or code, every handler still parses, and each name appears as typed. A test a screen, a
 // test a mode (no page error), and one for the staged names
-// (lib/each-screen-of-a-pages-tour-shows-hostile-names-as-text-in-jsdom.ts). Until plan P1-14z the script
-// hostile-player-portal. The same in Chromium, where a broken image really fires its onerror:
-// tests/browser/hostile-names.spec.ts.
+// (lib/each-screen-of-a-pages-tour-shows-hostile-names-as-text-in-jsdom.ts). The same in Chromium, where a broken image
+// really fires its onerror: tests/browser/hostile-names.spec.ts.
 // Level 4 (page): it takes the portal's own rendering, from the stored games, slots, profiles, Game Master offer and
 // saved turn reports to the screen; no lower level sees what reaches the screen.
 import { testThatEachScreenOfThePagesTourShowsHostileNamesAsText } from '../lib/each-screen-of-a-pages-tour-shows-hostile-names-as-text-in-jsdom.ts';

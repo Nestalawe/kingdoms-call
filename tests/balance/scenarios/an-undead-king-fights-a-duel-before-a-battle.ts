@@ -1,8 +1,8 @@
-// An Undead king fights a duel before a battle (B-17au): "an undead hero is undead in personal combat", which the
+// An Undead king fights a duel before a battle: "an undead hero is undead in personal combat", which the
 // matrix's games show in only a few games (it hangs on two commanders both choosing single combat), staged so it can't
 // miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name, so
-// the check no longer hangs on the games' luck for it (a maintainer's answer of 1 December).
+// the check doesn't hang on the games' luck for it (a maintainer's answer of 1 December).
 //
 // The scene: two Human realms at war, realm 0 Undead, realm 1 Neutral. Realm 0's king, with 4 Veteran Shieldwall Levies,
 // stands in a province of his own; realm 1's hero, with 4 Veteran Shieldwall Levies, holds the province beside it. The

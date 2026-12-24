@@ -1,7 +1,7 @@
-// 2026-10-13 (item 6): a hero who raises a skill in the single combat before a battle is told so in plain words,
+// A hero who raises a skill in the single combat before a battle is told so in plain words,
 // straight after that battle's report: "📈 …'s Melee rises to level 4 through hard-won experience in single combat with
 // <the general> before the Battle for <province>." The duel itself is folded inside the battle's full report, so the
-// short account alone never said why. The line stays the owner's own news.
+// short account alone doesn't say why. The line stays the owner's own news.
 //
 // Level 2 (scenario): the duel, the skill-rise draw and the end-of-phase report all live inside the turn, played on the
 // engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts), on a world made from KC_SEED. The rise is made
@@ -13,11 +13,7 @@
 // beside a land province, where the hero is put with Melee 3, a Challenge stance, three Elite companies and some 200
 // earned hit points, which the chieftain can't take from him in a duel's 20 rounds (the engine gives the chieftain the
 // hit points his race starts with, whatever the staging sets: 15 for a man); so the hero wins the duel and lives, and
-// the outcome does not depend on the dice. (The old script set the chieftain's hit points to 2, which the engine raised
-// to 15; on seed 12 of 1 to 100 the hero fell in the duel, and his rise was told where he fell, before the battle.)
-//
-// Until plan P1-14c this was tests/duel-skill-rise.test.js, the same turn in the engine's bare vm (seed 1 only), the
-// roll stood in there; and it chose a chieftain the world had.
+// the outcome does not depend on the dice.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan, type Line } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

@@ -1,5 +1,5 @@
 // The module map in its topic file, docs/architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md
-// (plan P1-13, Decision 11): which folder of src/ imports which, drawn by dependency-cruiser's Mermaid reporter from
+// shows which folder of src/ imports which, drawn by dependency-cruiser's Mermaid reporter from
 // the code itself (with .dependency-cruiser.mts's options), one box a folder; GitHub draws the block.
 // tests/static/the-module-map-in-its-topic-file-is-generated-from-the-imports.test.ts fails when the block differs from
 // the code. Rewrite it with:  npx tsx tools/the-maps-of-the-imports/module-map.ts --write

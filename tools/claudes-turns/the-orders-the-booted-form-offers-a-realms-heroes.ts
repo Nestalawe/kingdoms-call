@@ -1,11 +1,11 @@
-// The orders the player portal's form offers a realm's heroes on its report (B-17aj, BOT-C1; Claude's tools' fork 1,
-// option 2: the booted form judges the targets, and nothing here copies it). The order names come from the form's own
+// The orders the player portal's form offers a realm's heroes on its report (BOT-C1: the booted form
+// judges the targets, and nothing here copies it). The order names come from the form's own
 // pure function (theOrdersTheFormOffersAHero); each order's targets from the portal itself, booted in jsdom on a
 // stand-in client that holds one game and one realm's slot (no database, no network), the report opened and each
 // order chosen in the hero's first phase as a player chooses it (its select, then onActionChange), the target field
 // then read: a list's choices, the Recruit Armies boxes, or a field the player types in. Only the first phase is
 // read: a later phase's targets hang on where the earlier phases' orders take the hero (the form's predicted
-// location), so an orders file's check (B-17ak1, `judge`) gives the form each hero's orders phase by phase. What the
+// location), so an orders file's check (`judge`) gives the form each hero's orders phase by phase. What the
 // form then sends (`sends`): the orders file's choices given to it as a player gives them, and the payload its
 // own submit writes to the realm's row, read back: the tool keeps no copy of the form's payload.
 //
@@ -221,8 +221,8 @@ export async function theChoicesGivenToTheForm(
 /** The player portal booted once in jsdom, ready to judge reports: `offers(report, turn)` gives each hero the report
  *  lists his orders by name (the form's function) and their targets (the form's fields); `alsoAsk` names orders to
  *  ask of every hero besides (one his list lacks comes back 'not in the form'); `judge(report, turn, orders)` gives
- *  each hero's orders to the form phase by phase, as a player would, and says of each phase whether the form takes it
- *  (B-17ak1); `sends(report, turn, chose)` gives the form every choice (an heir's points, then the orders as `judge`
+ *  each hero's orders to the form phase by phase, as a player would, and says of each phase whether the form takes it;
+ *  `sends(report, turn, chose)` gives the form every choice (an heir's points, then the orders as `judge`
  *  gives them, then the plans, the research leads and the declarations), submits, and returns what the form wrote to
  *  the realm's row, refusing to if the form refused any of the orders; `close()` ends it. */
 export async function theBootedOrderForm(): Promise<{

@@ -1,5 +1,5 @@
 // The sign-in and accounts area of the page's Db (src/db/the-db-interface-and-its-areas.ts: signingIn, theAccountsNames,
-// theRoles; plan P1-17e), on a supabase-js client of the local Supabase, as each role (signed out, a player, a rival, the
+// theRoles), on a supabase-js client of the local Supabase, as each role (signed out, a player, a rival, the
 // game's GM, another GM, the Overlord):
 // - signing in: each account signs in with its address and password, a wrong password or an unknown address is refused;
 //   the session kept is the account's, none signed out; signing up (a visitor) makes the account with its name, the

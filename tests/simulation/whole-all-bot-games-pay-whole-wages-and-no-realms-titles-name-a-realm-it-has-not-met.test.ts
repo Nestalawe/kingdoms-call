@@ -13,11 +13,9 @@
 // for are in whatever the bots happen to do: no staged turn shows them. A property of every game, so it plays on any
 // seed: the engine's dice are seeded from KC_SEED.
 //
-// Until plan P1-14z these were tests/fuzz-wages-combat.test.js and tests/fuzz-advance-masking.test.js, which ran the
-// same games through the GM page's runTurn on the fake database, waiting 10 ms after each turn; here there is no wait.
-// Their checks are kept; the masking script's archive round-trip is a unit test now
-// (unit/the-gm-pages-start-up-sign-in-and-turn-mode-on-the-values-handed-them.test.ts), and their personal-combat
-// halves have been unit/fuzz-personal-combat.test.ts since plan P1-08f. 3 games of 10 turns with 5 realms each
+// The masking's archive round-trip is a unit test
+// (unit/the-gm-pages-start-up-sign-in-and-turn-mode-on-the-values-handed-them.test.ts), and the personal-combat fuzz is
+// unit/fuzz-personal-combat.test.ts. 3 games of 10 turns with 5 realms each
 // (KC_FULL: 6 of 20 with 6).
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';

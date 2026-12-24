@@ -1,4 +1,4 @@
-// The Cast Spell order's cases (plan P1-08j7): the casting itself (the spell named, the casting limits, a mastery spell
+// The Cast Spell order's cases: the casting itself (the spell named, the casting limits, a mastery spell
 // once a turn, the cast chance and its roll, a spell item's cast) and every spell a hero can work as a phase order,
 // school by school, staged on the middle of a bot world (either board:
 // lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after it in game
@@ -251,7 +251,7 @@ const mage = (b: Board, skills: Record<string, number>, ...os: Order[]): Staged 
 const NOTHING_TO_CLEANSE = (s: Staged) =>
   `✝ ${s.hero.name} raises the Holy Symbol over ${must(s.there, 'the province').name}, but no battlefield dead lie unquiet here — there is nothing to cleanse.`;
 /** The other hostile spells a hero charmed from an enemy realm will not turn on his own lord's heroes (Psychic Blast's
- *  case is written out below), each refused before it is worked (plan P1-19y: each spell's flag in its content row).
+ *  case is written out below), each refused before it is worked (each spell's flag in its content row).
  *  Dominate, a mastery spell, is refused before that, as his every mastery is (its case is written out below). */
 const THE_OTHER_SPELLS_A_CHARMED_HERO_WILL_NOT_TURN_ON_HIS_LORD = [
   'Telekinetic Storm',
@@ -260,8 +260,8 @@ const THE_OTHER_SPELLS_A_CHARMED_HERO_WILL_NOT_TURN_ON_HIS_LORD = [
   'Control Undead',
 ];
 /** The other spells whose mark must stand in the caster's province (Psychic Blast's and Oratory's cases are written out
- *  below), each with the school and level that let a hero work it: a mark gone is refused before the roll (plan P1-19y:
- *  each spell's flag in its content row). */
+ *  below), each with the school and level that let a hero work it: a mark gone is refused before the roll (each
+ *  spell's flag in its content row). */
 const THE_OTHER_SPELLS_WHOSE_MARK_MUST_STAND_HERE: [spell: string, school: string, level: number][] = [
   ['Charm', 'psychic', 1],
   ['Telekinetic Storm', 'psychic', 1],
@@ -4799,7 +4799,7 @@ export const DEATHS_DOMINION_CASES: CastSpellOrderCase[] = [
   },
 ];
 
-// ── The casting limits, at each level (plan P1-11a1) ────────────────────────────────────────────────────────────
+// ── The casting limits, at each level ────────────────────────────────────────────────────────────────────────────
 // Each limit at each level a hero can reach in a school, one spell past it: the action spells of a school a hero may
 // cast in a turn (the Cast Spell order), and the combat spells of a school he may cast in one personal combat (here the
 // fight a failed Charm brings on, the caster's Encounter Plan naming the spells). The last spell is refused; every one
@@ -4878,7 +4878,7 @@ export const CASTING_LIMIT_CASES: CastSpellOrderCase[] = [
   })),
 ];
 
-/** Stages `c` on `b`, from plain realms, each Neutral (B-09d: a Divine realm counts its casters' White a level higher,
+/** Stages `c` on `b`, from plain realms, each Neutral (a Divine realm counts its casters' White a level higher,
  *  R-280, so a case that needs a creed names it). */
 export const stageCase = (b: Board, c: CastSpellOrderCase): Staged => {
   plainRealms(b);

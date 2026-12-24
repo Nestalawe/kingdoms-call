@@ -1,4 +1,4 @@
-// A Pagan hero steps along the ley to another ritual site of his realm (B-09j item 9, R-380, R-381): the Rite of the
+// A Pagan hero steps along the ley to another ritual site of his realm (R-380, R-381): the Rite of the
 // Ley, which the matrix's games seldom show (it needs two woken ritual sites sacred to one realm, and a hero at one of
 // them with somewhere to go), staged so it can't miss, and required by every `npm run balance` (run.ts): the ability
 // check (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.

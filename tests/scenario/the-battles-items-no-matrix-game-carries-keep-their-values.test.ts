@@ -1,4 +1,4 @@
-// The battles' items no matrix game carries keep their values (plan P1-19's items family, row P1-19n): a commander's
+// The battles' items no matrix game carries keep their values: a commander's
 // Banner of the Realm makes the defenders' position fight ×1.25 when he defends his realm's home, and not in another
 // province of his; a commander's Quiver of the Hawk makes each missile unit he leads loose two volleys instead of one,
 // in a battle between heroes and against neutral guards. The 60 games of the balance matrix carry neither (a planted
@@ -11,7 +11,7 @@
 //
 // Level 2 (scenario): both sit inside combatVsChar and combatVsNPC, which no unit call stages cheaply (a battle's world
 // and its turn's context), so each battle is played in a whole turn on the engine's modules
-// (tests/lib/a-staged-turn-on-the-engines-modules.ts, plan P1-14a), on a world made from KC_SEED.
+// (tests/lib/a-staged-turn-on-the-engines-modules.ts), on a world made from KC_SEED.
 import { describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan, type Line } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

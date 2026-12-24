@@ -1,7 +1,7 @@
 // One of the league's worker processes (league-run.ts starts one per core, through sides.ts): it plays the league games
 // it is sent, one at a time, each in a fresh vm with the engine (tests/lib/scenario-in-the-vm.ts: the bundle the run
 // built, KC_ENGINE_BUNDLE), as the matrix's vm half plays its games but with no report for every realm, and sends back
-// each game's figures by version, or its error. A recording's game (B-17ai) boots the player portal's form once a
+// each game's figures by version, or its error. A recording's game boots the player portal's form once a
 // worker (jsdom; site/ built; its cost is in the league's how-to) to judge the recorded realm's orders on its report each turn.
 import { newWorldOf, PAGE_DRAWS_AS_IT_LOADS } from '../../tests/lib/matrix-game.ts';
 import { scenarioInTheVm } from '../../tests/lib/scenario-in-the-vm.ts';

@@ -1,4 +1,4 @@
-// The battle matchup (plan P1-03, the first named scenario): a commander of a Human realm leads 6 Elite Yeoman Longbows
+// The battle matchup: a commander of a Human realm leads 6 Elite Yeoman Longbows
 // into the hills against an enemy commander of a Dwarven realm holding them with 6 Average Dwarven Guard. Both
 // commanders are plain (Melee 1, Tactical 1, no items), so the units, the ground and the dice decide. Measured on the
 // first clash: the same battle is recorded again each season both sides stay in the field. About even on main (Elite

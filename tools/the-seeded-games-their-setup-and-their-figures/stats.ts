@@ -1,6 +1,6 @@
-// The statistics half of the balance matrix (plan P1-02, Decisions): per game, the figures a rule change moves, from
+// The statistics half of the balance matrix: per game, the figures a rule change moves, from
 // the telemetry (turn_events: `outcomes`, `pre` and `post`), the GM log and the saved state. The chase figures come
-// from the GM log's lines by the kind each is stored with (since plan P1-12d39; the kinds below): a kind the engine
+// from the GM log's lines by the kind each is stored with (the kinds below): a kind the engine
 // renames is a type error here, and a kind its lines no longer carry shows as a scripted case that never happens, and
 // the run fails.
 //
@@ -69,7 +69,7 @@ export interface Snapshot {
   titles?: unknown[];
   characters?: { id: number; units?: { t: string }[] }[];
   /** Its provinces that aren't sea, its living characters, and whether it conceded (telRealmSnapshot's): read by the
-   *  bots' results (B-17ax). */
+   *  bots' results. */
   land?: number;
   chars?: number;
   conceded?: boolean;
@@ -95,9 +95,9 @@ export interface GameOver {
   byElimination?: boolean;
   byConcession?: boolean;
   /** The realm the end crowns (the victory's `winner`); none where the end names none. Read only by the bots'
-   *  results (B-17ax). */
+   *  results. */
   winner?: number | null;
-  /** Each realm's row on the final standings, by its index: the Reckoning's score (B-17ax). */
+  /** Each realm's row on the final standings, by its index: the Reckoning's score. */
   standings?: readonly { index: number; score: number }[];
 }
 export interface GameRecord {
@@ -109,7 +109,7 @@ export interface GameRecord {
   gameOver: GameOver | null;
 }
 
-/** The kind of a GM log line, as the GM log stores it beside the line's words (plan P1-12d39). */
+/** The kind of a GM log line, as the GM log stores it beside the line's words. */
 export type TheKindOfAStoredLine = LineFact['kind'];
 
 /** The kinds of GM log line the chase figures are read from (the GM portal's advancePursuit): a hunter setting out on
@@ -142,7 +142,7 @@ export interface Cases {
   encounter: number;
   /** A scripted chase held by an unresolved battle where the chaser stood or caught up (advancePursuit's "must
    *  wait"): 0 times in 144 bot games at scoping. Counted and printed, but required of the named scenario
-   *  `a-chase-held-by-an-unresolved-battle` (P1-15e2b), not of the games: they meet it only by luck. */
+   *  `a-chase-held-by-an-unresolved-battle`, not of the games: they meet it only by luck. */
   battleChase: number;
 }
 export const CASE_NAMES: Record<keyof Cases, string> = {
@@ -305,17 +305,17 @@ export function gameStats(g: GameRecord): Stats {
   return s;
 }
 
-/** The starts of the bots' results that are each a realm's yes or no [0/1, 1] (B-17ax), so shares; the bots' other
+/** The starts of the bots' results that are each a realm's yes or no [0/1, 1], so shares; the bots' other
  *  figures are means. */
 export const WON_THE_GAME = 'bots: won the game';
 export const HOLDS_LAND_AT_TURN = 'bots: holds land at turn ';
 export const STILL_IN_THE_GAME_AT_TURN = 'bots: still in the game at turn ';
 export const ABILITY_USED_AT_ALL = 'bots: ability used at all: ';
 /** Of a realm's wars, those in which the two never met in battle; of its turns holding land, those its treasury ended
- *  with no gold (B-50). */
+ *  with no gold. */
 export const WARS_WITH_NO_BATTLE = 'bots: wars with no battle';
 export const THE_TREASURY_ENDED_A_TURN_EMPTY = 'bots: the treasury ended a turn empty';
-/** Of the provinces a realm bought with a Trade Pact, those it had lost again soon after (B-50). */
+/** Of the provinces a realm bought with a Trade Pact, those it had lost again soon after. */
 export const BOUGHT_LAND_SOON_LOST = 'bots: bought land lost within three turns';
 export const THE_BOTS_SHARES: readonly string[] = [
   BOUGHT_LAND_SOON_LOST,

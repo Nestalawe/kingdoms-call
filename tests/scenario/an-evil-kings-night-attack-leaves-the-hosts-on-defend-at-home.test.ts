@@ -1,4 +1,4 @@
-// An Evil king's Night Attack leaves the hosts on Defend at home (B-09f item 6, R-314): the king's host marches into
+// An Evil king's Night Attack leaves the hosts on Defend at home (R-314): the king's host marches into
 // one neighbouring province as a Move would, but no host on the Defend order rides out to it. A Good realm's general on
 // Defend two provinces away, who rides out under the Shield of the Realm (R-264) to meet the same king's Move, stays
 // where he is when the king strikes by night, and the king takes the province unopposed.

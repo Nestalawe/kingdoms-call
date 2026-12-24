@@ -1,5 +1,5 @@
 // The player's games, realms and the chronicle's logs, areas of the page's Db (src/db/the-db-interface-and-its-areas.ts:
-// thePlayersRealms, thePlayersGames, theChroniclesLogs; plan P1-17j), on a supabase-js client of the local Supabase, as
+// thePlayersRealms, thePlayersGames, theChroniclesLogs), on a supabase-js client of the local Supabase, as
 // each role (signed out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the realms (game_players): each is read by its own player, the game's GM and the Overlord, never by a rival or
 //   another GM; an account joins a game only as itself, once a game (the unique index game_players_one_per_user) and
@@ -199,7 +199,7 @@ describe("the realms: each is read by its own player, the game's GM and the Over
       error: itsError(answer),
       slots: theSlotsOf(answer.data),
       names: answer.data?.map((row) => row.display_name),
-      // the columns its game card reads (P1-16u)
+      // the columns its game card reads
       fields: answer.data?.map((row) => Object.keys(row).sort()),
     }).toEqual(
       readsThePlayersRealm(role)
@@ -280,7 +280,7 @@ describe("the realms: each is read by its own player, the game's GM and the Over
     const answer = await dbOf(role).thePlayersRealms.thisRealm(thePlayersRealm);
     expect({
       error: itsError(answer),
-      // the columns the report screen reads (P1-16u)
+      // the columns the report screen reads
       realm: answer.data && [theSlotsOf([answer.data]), Object.keys(answer.data).sort(), answer.data.orders_submitted],
     }).toEqual(
       readsThePlayersRealm(role)
@@ -329,7 +329,7 @@ describe('joining: an account joins as itself, once a game, in a free slot; the 
     const account = role === 'signed out' ? thePlayer() : world.accounts[role];
     const answer = await dbOf(role).thePlayersRealms.joinWithThisRealm(aJoin(account, 1));
     const joined = THE_JOIN_AS_ITSELF[role].error === null;
-    // the realm joined, as the service role reads it (the answer is its id only: P1-16u)
+    // the realm joined, as the service role reads it (the answer is its id only)
     const row = answer.data
       ? await world.theServiceRole
           .from('game_players')
@@ -436,7 +436,7 @@ describe('the games: read by their GM, their players and the Overlord, and in se
       cards: theGamesOf(cards.data),
       whole: theGamesOf(whole.data),
       cardsFields: Object.keys(cards.data?.[0] ?? {}).sort(),
-      // on a database without the meta column, the columns the cards read there (P1-16u)
+      // on a database without the meta column, the columns the cards read there
       wholeFields: Object.keys(whole.data?.[0] ?? {}).sort(),
     }).toEqual({
       errors: [theErrorFor(role), theErrorFor(role)],
@@ -455,7 +455,7 @@ describe('the games: read by their GM, their players and the Overlord, and in se
     expect({
       error: itsError(answer),
       games: theGamesOf(answer.data),
-      // the columns the open games' cards read (P1-16u)
+      // the columns the open games' cards read
       fields: Object.keys(answer.data?.[0] ?? {}).sort(),
     }).toEqual({
       error: theErrorFor(role),
@@ -482,7 +482,7 @@ describe('the games: read by their GM, their players and the Overlord, and in se
     expect({
       errors: [itsError(report), itsError(whole)],
       report: report.data && [report.data.name, report.data.turn, Object.keys(report.data).sort()],
-      // its world only, the chronicle's past turn (P1-16u)
+      // its world only, the chronicle's past turn
       whole: whole.data && Object.keys(whole.data),
     }).toEqual(
       reads(role, 'Marchwood')
@@ -517,7 +517,7 @@ describe("the turns' logs: read by the game's GM, its players and the Overlord",
     expect(
       answers.map((answer) => ({
         error: itsError(answer),
-        // the log's lines only: the game, turn and realm are the query's filters (P1-16u)
+        // the log's lines only: the game, turn and realm are the query's filters
         rows: answer.data?.map((row) => [Object.keys(row), row.entries]),
       })),
     ).toEqual(

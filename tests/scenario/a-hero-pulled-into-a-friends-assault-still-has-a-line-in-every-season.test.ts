@@ -1,4 +1,4 @@
-// 2026-10-09 (Toby item 1): every hero has at least one line in every season of his realm's report. A hero who
+// Every hero has at least one line in every season of his realm's report. A hero who
 // marched in Fall with a friendly hero and was pulled into that hero's assault on a neutral-guarded province
 // (Contingent unify) had no Fall line at all: the unify and the battle were filed under the hero who led the march,
 // and the "order superseded" note fell into Realm Events. Here realm 0's king and a second hero of his (made by the
@@ -10,13 +10,9 @@
 // Level 2 (scenario): the unify, the superseded order and the report's filing are all inside the turn, and the check
 // spans its five seasons; played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) on a world
 // made from KC_SEED. The scene is set by the staging on every world: the first free land province beside free land,
-// both cleared of every other character; the king and his hero each lead six Elite Men-at-Arms (in the old script, a
-// copy of whatever the king was dealt), so both win and live whatever the dice.
-//
-// Until plan P1-14e this was tests/hero-every-phase.test.js, a turn on the GM page (lib/scenario.js) beside the
-// king's capital. Its checks are kept as they were; its two staging checks (a free land province beside the capital,
-// the king leads an army) are the staging's own throw, and "no page errors" is "throws nothing" (an unexpected
-// console.error fails the test: setup/each.ts).
+// both cleared of every other character; the king and his hero each lead six Elite Men-at-Arms, so both win and live
+// whatever the dice. The staging throws when it can't set the scene, and an unexpected console.error fails the test
+// (setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan, type Line } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

@@ -1,15 +1,15 @@
-// A realm's turn replayed from its seed (B-17aj, BOT-C1): a balance matrix game played in the engine's bare vm (no
+// A realm's turn replayed from its seed (BOT-C1): a balance matrix game played in the engine's bare vm (no
 // page), as tools/balance/every-realm.ts plays it, up to the turn before the one asked for. What comes out is what the
 // realm reads to give its orders for that turn: the report the last turn wrote for it, and the view of the world the
 // report was built from (playerView's output, caught in the vm as buildReports hands it over: nothing in the engine is
 // changed). For a bot realm the tool plays the asked turn too, and keeps the orders the realm gave on it (from the turn's
-// statistics, as the telemetry keeps them) and what the bots wrote of their own choices (B-17b's record): the record
+// statistics, as the telemetry keeps them) and what the bots wrote of their own choices: the record
 // opens where a page asks for it (`window.__botChoices`, src/engine/bots/economy.ts), so for that one turn the vm is
 // given a window holding only the list. The report and the view are caught a turn earlier, so neither can depend on it.
 // For the realm a person plays, the asked turn can then be played on the orders the player portal's booted form sent
-// for an orders file's choices (B-17ak1, BOT-C2), and the next turn's report and view caught the same way.
+// for an orders file's choices (BOT-C2), and the next turn's report and view caught the same way.
 // The replay's saved state stays in memory: nothing here returns it, only its hash (R-043, BOT-C6).
-// A game is recorded turn by turn (B-17ak2, BOT-C5): for the realm a person plays, each turn's orders as sent, the
+// A game is recorded turn by turn (BOT-C5): for the realm a person plays, each turn's orders as sent, the
 // choices they were sent from with each hero's name, and a line saying why; the matrix's scripted orders are kept the
 // same way for the turns nobody gave. Given a recording, the replay sends its orders for those turns instead of the
 // scripted ones (a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts).

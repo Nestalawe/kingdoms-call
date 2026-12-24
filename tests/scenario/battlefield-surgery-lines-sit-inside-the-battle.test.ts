@@ -1,11 +1,11 @@
-// 2026-10-13 (item 19): Battlefield Surgery's lines sit where they belong and say what happened. A hero who loses the
+// Battlefield Surgery's lines sit where they belong and say what happened. A hero who loses the
 // single combat before a battle and is saved by the surgeons reads "falls in the duel — at death's door, but not
-// slain", with the surgery line straight after it, both inside that battle's report (before, the surgery line came
-// ahead of the whole battle report and the duel still said "is slain"). A hero the surgeons cannot save reads "is slain
+// slain", with the surgery line straight after it, both inside that battle's report, not ahead of it, and the duel
+// doesn't say "is slain". A hero the surgeons cannot save reads "is slain
 // in the duel!", then "too late", in his own realm's report only.
 //
 // Level 2 (scenario): the duel and the death happen only inside a turn, played on the engine's modules
-// (tests/lib/a-staged-turn-on-the-engines-modules.ts, plan P1-14a), on a world made from KC_SEED. The call sites of the
+// (tests/lib/a-staged-turn-on-the-engines-modules.ts), on a world made from KC_SEED. The call sites of the
 // other deaths are read without a turn: tests/static/every-hero-death-is-resolved-before-slain-is-written.test.ts.
 //
 // The staging is certain on every world: the hero (1 HP, no skill, no items) has the temper with no second wind and
@@ -17,12 +17,8 @@
 // function, and reaches calls from other files only (docs/traps.md); the two tests need opposite rolls on the same
 // world, so both pass only when the stand-in decides it.
 //
-// Until plan P1-14a this was tests/surgery-lines.test.js, played in the engine's vm on seed 1 only. On seeds 1 to 40
-// it failed on 22 and 28: its hero (Brave) didn't die in the duel (on seed 22 he found his second wind, then broke it
-// off).
-//
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 19 (2026-10-13): Battlefield Surgery's lines. In a real turn (`lib/a-staged-turn-on-the-engines-modules.ts`,
+// Battlefield Surgery's lines. In a real turn (`lib/a-staged-turn-on-the-engines-modules.ts`,
 // from `KC_SEED`) a hero who loses the duel before a battle to the chieftain the staging chose and set, and is saved,
 // reads "falls in the duel — at death's door, but not slain" with the surgery line straight after it, both inside that
 // battle's report (not ahead of it) and no "slain" line; one the surgeons cannot save reads "is slain in the duel!"
@@ -232,7 +228,7 @@ describe("Battlefield Surgery's lines sit inside the battle", () => {
       expect(reportLines(reports[realm]), `realm ${String(realm)} doesn't read it`).not.toContain(line);
     }
     // No other realm fights in this battle, so the reports can't show the line left shared with the battle's other
-    // side: the line itself says it is the hero's realm's alone (as the old script checked), until a case with another
+    // side: the line itself says it is the hero's realm's alone, until a case with another
     // realm in the battle replaces this.
     expect(L[tooLate]?.['targets'], "…its line is for the hero's realm alone").toEqual([0]);
     expect(L[tooLate]?.['public'], '…and not public').toBeFalsy();
