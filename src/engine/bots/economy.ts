@@ -43,6 +43,7 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
+import { theSpellCostsItsCasterNoCastingSlot } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
@@ -625,6 +626,9 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     const dead: [Character, number][] = []; // [char, phase] slots to refill
     // ── 1. SPELLS: the per-turn school limit, and one Elemental Summon a turn
     const spells: Readonly<Partial<Record<string, { readonly school?: string | null | undefined }>>> = SPELL_DEFS_P;
+    // a spell that costs its caster no casting slot (a Grand Cathedral's Bless Province) counts against no limit, as the
+    // Cast Spell order counts it (KD-164)
+    const theRealmsGrandCathedralStands = input.view().books.wonderBlesses.Divine;
     mine.forEach((c) => {
       const o = thePlanOf(input, c);
       const used: Partial<Record<string, number>> = {};
@@ -634,6 +638,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         if (x?.action !== THE_HERO_ORDERS.cast_spell.key) continue;
         const d = spells[x.target];
         if (!d?.school) continue;
+        if (theSpellCostsItsCasterNoCastingSlot(x.target, theRealmsGrandCathedralStands)) continue;
         if (x.target === theNameOfTheSpell('elemental-summon')) {
           if (summoned) {
             dead.push([c, p]);

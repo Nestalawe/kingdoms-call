@@ -74,3 +74,42 @@ test('a bot that practises Psychic keeps both later Psychic casts', () => {
   expect(o.map((x) => x.action)).toEqual(['practice', 'cast_spell', 'cast_spell', 'rest', 'rest']);
   expect(tally['overLimit'] ?? 0).toBe(0);
 });
+
+test("a bot of a realm whose Grand Cathedral stands keeps a Bless Province over the school's limit, which costs no casting slot (KD-164)", () => {
+  // before KD-164 the check counted the free Bless against the White limit and struck the second White cast out
+  const realm = G.players[1];
+  if (!realm) throw new Error('realm 1 is missing (staging)');
+  const was = { alignment: realm.alignment, discoveries: realm.discoveries, gdProvinceId: realm.gdProvinceId };
+  // a Divine realm that raised its Grand Design (an older save's, with no Wonder's province: it stands wherever)
+  realm.alignment = 'Divine';
+  realm.discoveries = [...(realm.discoveries ?? []), { id: 'gd' }] as typeof realm.discoveries;
+  delete realm.gdProvinceId;
+  const skillsWere = bot.skills;
+  bot.skills = { ...bot.skills, white: 1 };
+  const orders = G.turnOrders as unknown as Record<
+    number,
+    { action: string; target: string; extra: string; desc: string }[] | undefined
+  >;
+  orders[bot.id] = [
+    { action: 'cast_spell', target: 'Bless Province', extra: String(bot.location), desc: '' },
+    { action: 'cast_spell', target: 'Sanctuary', extra: String(bot.location), desc: '' },
+    { action: 'rest', target: '', extra: '', desc: '' },
+    { action: 'rest', target: '', extra: '', desc: '' },
+    { action: 'rest', target: '', extra: '', desc: '' },
+  ];
+  const tally: Partial<Record<string, number>> = {};
+  vi.stubGlobal('window', { __botHyg: tally });
+  try {
+    expect(
+      strategy.botCastLimit(theInputAComputerRealmPlansFrom(G, 1), bot, 'white'),
+      'White 1: one spell (staging)',
+    ).toBe(1);
+    economy.runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([1])));
+  } finally {
+    vi.unstubAllGlobals();
+    Object.assign(realm, was);
+    bot.skills = skillsWere;
+  }
+  expect((orders[bot.id] ?? []).map((x) => x.target)).toEqual(['Bless Province', 'Sanctuary', '', '', '']);
+  expect(tally['overLimit'] ?? 0).toBe(0);
+});
