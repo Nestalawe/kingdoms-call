@@ -139,6 +139,7 @@ The database's own unit tests (level 1d, pgTAP) are in `supabase/tests/`, one fi
 job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 
 - `tests/unit/a-copy-of-src-outside-the-repository-builds-with-the-repositorys-typescript-settings.test.ts` (unit): A copy of `src/` in the temporary folder builds with `tsconfig.json`'s settings: the site's options keep an import used only as a type; the engine's bundle starts from them
+- `tests/unit/a-value-the-gm-page-writes-as-json-is-sent-as-json-stringify-writes-it.test.ts` (unit): `theValueAsJsonWritesIt` hands a value that is JSON already on itself, and any other value as `JSON.stringify` writes it, read back: the GM page sends the same JSON
 - `tests/unit/a-beaten-fleets-companies-sent-overland-leave-every-heros-column.test.ts` (unit): `navalSplitRetreat` on a battle's pooled copy: the companies sent overland leave every hero's column, lose their rally marks and the battle's marks, and are handed back to the caller
 - `tests/unit/a-beaten-guards-company-that-disbands-leaves-no-mark-in-the-provinces-defenders.test.ts` (unit): A beaten guard's Green company worn down disbands and leaves the guard, and the province's list, which holds it too, parses strictly: no `_disbanded` reaches the save
 - `tests/unit/a-bot-board-made-again-from-its-seed-is-the-same-world-whatever-was-made-before.test.ts` (unit): A bot board made again from its seed is the same world, the same next die and the same first hero, whatever boards and realms' names were made before it

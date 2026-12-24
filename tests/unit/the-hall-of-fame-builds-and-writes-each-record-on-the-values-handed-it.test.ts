@@ -999,7 +999,12 @@ describe("a finished game's results and turn records", () => {
       ],
       [0, undefined],
     ]);
+    expect(last.map((r) => typeof r['outcomes'] === 'object' && r['outcomes'] !== null)).toEqual([true, true]);
     expect(callsTo('writeResults')).toHaveLength(1);
+    // the results written are the rows the builder makes, each column as it made it
+    expect(callsTo('writeResults')[0]?.[0]).toEqual(
+      hof.buildGameResultRows(world, { id: 3 }, [{ player_index: 1, user_id: null }]),
+    );
     expect(G['_kcLbLastErr']).toBe('after');
   });
 });

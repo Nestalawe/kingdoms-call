@@ -13,6 +13,7 @@
 import { describe, expect, test } from 'vitest';
 import { DB_VERSION } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib/fake-db.ts';
+import type { Json } from '../../src/db/database.types.ts';
 import { playHash } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import {
   aQueryThatWrites,
@@ -31,16 +32,14 @@ function aRecordedFake() {
   return { world, fake, ...recordTheWritesAtTheDbsCalls(fake.db, world.calls) };
 }
 
-const save = (meta: Record<string, unknown>) => ({
+const save = (meta: Json) => ({
   game_state: JSON.stringify({ turn: 2, turnMode: { turnRanAt: '2026-10-01T12:00:00.035Z' } }),
   meta,
   turn: 2,
 });
 
 /** The calls of one made-up turn: `edit` changes one thing about them. */
-async function turn(
-  edit: { meta?: Record<string, unknown>; turn?: number; swap?: boolean; rowLeftOut?: boolean } = {},
-) {
+async function turn(edit: { meta?: Json; turn?: number; swap?: boolean; rowLeftOut?: boolean } = {}) {
   const { db, calls } = aRecordedFake();
   const theTurn = db.theTurnAsTheGameMasterRunsIt;
   const clear = () => theTurn.clearTheOrdersOfEveryRealmOfThisGame('G1');

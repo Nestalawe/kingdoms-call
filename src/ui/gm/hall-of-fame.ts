@@ -17,11 +17,8 @@ import {
   theSumAsJavaScriptMakesIt,
   thisOrElse,
 } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
-import type {
-  AHallOfFameEntryAsTheGmPageWritesIt,
-  AResultAsTheGmPageWritesIt,
-  ATurnRecordAsTheGmPageWritesIt,
-} from '../../db/the-db-interface-and-its-areas.ts';
+import type { ARowAsTheGmPageWritesIt } from '../../db/the-db-interface-and-its-areas.ts';
+import { theValueAsJsonWritesIt } from '../../db/a-value-as-json-writes-it.ts';
 import type { Character, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TheStatisticsOfTheTurn } from '../../views/the-statistics-of-the-turn.ts';
 
@@ -873,7 +870,13 @@ export async function writeGameRecord(gameId: unknown, opts?: WhatAGamesRecordIs
     const row = buildGameRecords(gid, gameRow, players ?? [], results, events, gs, await lbProfileNames(players));
     if (!row) return false;
     lbCountRow(row);
-    const entry: AHallOfFameEntryAsTheGmPageWritesIt = row;
+    const entry: ARowAsTheGmPageWritesIt<'game_records'> = {
+      ...row,
+      setup: theValueAsJsonWritesIt(row.setup),
+      standings: theValueAsJsonWritesIt(row.standings),
+      records: theValueAsJsonWritesIt(row.records),
+      totals: theValueAsJsonWritesIt(row.totals),
+    };
     const { data: old } = await thePagesDb.theHallOfFame.theGameMastersNotesOnThisGamesEntry(gid);
     if (old) {
       if (old.note) entry.note = old.note;
@@ -1041,7 +1044,7 @@ export function buildGameResultRows(
   gs: TheStateAsTheHallOfFameReadsIt | null | undefined,
   gameRow: AGameAsTheStatisticsReadIt,
   players: readonly ARealmsSlotAsTheStatisticsReadIt[] | null | undefined,
-): AResultAsTheGmPageWritesIt[] {
+) {
   if (!gs?.players) return [];
   const bots = new Set((players ?? []).filter(isBotRow).map((p) => p.player_index));
   const { rank } = telRankOrder(gs);
@@ -1071,7 +1074,7 @@ export function buildGameResultRows(
   };
   const standingsAtTheEnd = gs.gameOver?.standings ?? [];
   return gs.players
-    .map((pl, pi): AResultAsTheGmPageWritesIt | null => {
+    .map((pl, pi) => {
       if (!pl) return null;
       const snap = telRealmSnapshot(gs, pi);
       let outTurn = null,
@@ -1106,6 +1109,12 @@ export function buildGameResultRows(
     })
     .filter((row) => row !== null);
 }
+/** A bot's difficulty as its column (words) is sent it: the save's word (the save's check holds words), any other value
+ *  as the JSON supabase-js wrote of it. */
+function theDifficultyAsItsColumnHoldsIt(difficulty: unknown): string | null {
+  if (difficulty === null || typeof difficulty === 'string') return difficulty;
+  return JSON.stringify(difficulty);
+}
 // Record the results of a finished game (idempotent — upsert on game_id + player_index).
 export async function writeGameResults(
   gs: TheStateAsTheHallOfFameReadsIt | null | undefined,
@@ -1115,7 +1124,14 @@ export async function writeGameResults(
   if (!_kcHasTel) return false;
   const rows = buildGameResultRows(gs, gameRow, players);
   if (!rows.length) return false;
-  const { error } = await thePagesDb.theStatistics.writeTheseResults(rows);
+  const { error } = await thePagesDb.theStatistics.writeTheseResults(
+    rows.map((row): ARowAsTheGmPageWritesIt<'game_results'> => ({
+      ...row,
+      bot_difficulty: theDifficultyAsItsColumnHoldsIt(row.bot_difficulty),
+      setup: theValueAsJsonWritesIt(row.setup),
+      final: theValueAsJsonWritesIt(row.final),
+    })),
+  );
   if (error) {
     _kcTelLastErr = error.message;
     renderTelemetryBanner();
@@ -1175,7 +1191,7 @@ export async function writeTurnTelemetry(
   if (!_kcHasTel || !gs?.players) return false;
   const bots = new Set((players ?? []).filter(isBotRow).map((p) => p.player_index));
   const { rank, standings } = telRankOrder(gs);
-  const rows: ATurnRecordAsTheGmPageWritesIt[] = [];
+  const rows: ARowAsTheGmPageWritesIt<'turn_events'>[] = [];
   gs.players.forEach((pl, pi) => {
     if (!pl) return;
     const post: ARealmsSnapshotWithItsScoreAndTitles | null = telRealmSnapshot(gs, pi);
@@ -1194,19 +1210,20 @@ export async function writeTurnTelemetry(
       if (held.length) post.titles = held;
     }
     const pre = tel.pre?.[pi] ?? null;
+    const outcomes = telOutcomesFor(gs, pi, tel, pre, post, rank[pi]);
     rows.push({
       game_id: inWords(gameRow.id),
       turn,
       player_index: pi,
       is_bot: bots.has(pi),
-      bot_difficulty: bots.has(pi) ? telBotDifficultyOf(gs) : null,
+      bot_difficulty: theDifficultyAsItsColumnHoldsIt(bots.has(pi) ? telBotDifficultyOf(gs) : null),
       realm: pl.name || null,
       race: pl.race || null,
       alignment: pl.alignment || null,
-      orders: tel.orders?.[pi] ?? null,
-      pre,
-      post,
-      outcomes: telOutcomesFor(gs, pi, tel, pre, post, rank[pi]),
+      orders: theValueAsJsonWritesIt(tel.orders?.[pi] ?? null),
+      pre: theValueAsJsonWritesIt(pre),
+      post: theValueAsJsonWritesIt(post),
+      outcomes: theValueAsJsonWritesIt(outcomes),
       build: `GM ${KC_BUILD_STAMP} tel${String(KC_TEL_V)}`,
     });
   });

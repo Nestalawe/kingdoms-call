@@ -20,6 +20,7 @@ import {
   type Db,
   type TheDatabaseClient,
 } from '../../src/db/the-db-interface-and-its-areas.ts';
+import type { Json } from '../../src/db/database.types.ts';
 import { THE_WORDS_SUBMIT_ORDERS_REFUSES_WITH as REFUSED } from '../lib/fake-db.ts';
 import {
   makeAMadeUpWorld,
@@ -108,7 +109,7 @@ const everyRealmNow = async (): Promise<Record<ARealmsName, ARealmsOrders>> => {
   return Object.fromEntries(now) as Record<ARealmsName, ARealmsOrders>;
 };
 /** Stages the game's turn mode (null: none saved), through the service role. */
-const stageTheTurnMode = async (turnMode: Record<string, unknown> | null): Promise<void> => {
+const stageTheTurnMode = async (turnMode: Json | null): Promise<void> => {
   const { error } = await world.theServiceRole
     .from('games')
     .update({ meta: turnMode === null ? null : { turnMode } })
@@ -116,7 +117,7 @@ const stageTheTurnMode = async (turnMode: Record<string, unknown> | null): Promi
   if (error) throw new Error(`staging the turn mode: ${error.message}`);
 };
 /** A turn mode with its next deadline at `at`. */
-const aDeadlineAt = (at: string): Record<string, unknown> => ({
+const aDeadlineAt = (at: string): Json => ({
   mode: 'deadline',
   time: '20:00',
   everyDays: 1,

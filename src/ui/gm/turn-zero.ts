@@ -25,6 +25,7 @@ import { asItsGuardReadsIt } from '../../engine/rules-on-plain-values/a-guarded-
 import { theAlignmentARealmReadsAs } from '../../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { refuseASaveThatIsNotAGameInPlay } from '../../engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import type { ARealm } from '../../db/the-db-interface-and-its-areas.ts';
+import { theListOrObjectAsJsonWritesIt } from '../../db/a-value-as-json-writes-it.ts';
 
 /** The Turn-0 plan the roster preview holds until the GM confirms it (src/globals.d.ts types it). */
 type TheTurnZeroPlan = NonNullable<typeof _pendingTurn0>;
@@ -411,7 +412,7 @@ export async function commitTurn0() {
           game_id: theGameOpenNow("read properties of null (reading 'id')").id,
           player_index: sp.id,
           turn: 0,
-          entries: report,
+          entries: theListOrObjectAsJsonWritesIt(report),
         });
       } catch {
         /* best-effort */

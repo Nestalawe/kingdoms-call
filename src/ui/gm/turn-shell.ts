@@ -24,6 +24,7 @@ import type { KcSafeHtml } from '../shared/kc-safe.ts';
 import type { AGame, ARealmAsTheTurnRunsIt } from '../../db/the-db-interface-and-its-areas.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
 import type { TheGamesSlotRow } from '../../engine/turn/context.ts';
+import { theListOrObjectAsJsonWritesIt } from '../../db/a-value-as-json-writes-it.ts';
 
 /** A game as the shell runs its turn: its id, its turn and its name (a game of the GM's list, or the game open). */
 type AGameAsTheShellRunsIt = Pick<AGame, 'id' | 'turn' | 'name'>;
@@ -300,7 +301,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
           game_id: theGame.id,
           player_index: gp.player_index,
           turn: G.turn - 1,
-          entries: report,
+          entries: theListOrObjectAsJsonWritesIt(report),
         });
       } catch {
         /* snapshot is best-effort — never block the turn on it */
@@ -313,7 +314,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
       game_id: theGame.id,
       player_index: -1, // -1 = full GM log
       turn: G.turn - 1,
-      entries: gmLog,
+      entries: theListOrObjectAsJsonWritesIt(gmLog),
     });
 
     // 12. TELEMETRY (2026-09-25): one turn_events row per realm, and game_results when the game ended.

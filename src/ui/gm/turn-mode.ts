@@ -7,6 +7,8 @@ import { gameMetaOf } from '../../engine/rules-on-plain-values/a-games-settings-
 import { normSeaPct } from '../../engine/world/generate.ts';
 import { _kcHasMeta } from './startup.ts';
 import type { AGamesRowAsItsSettingsAreRead, ATurnMode } from './startup.ts';
+import { theValueAsJsonWritesIt } from '../../db/a-value-as-json-writes-it.ts';
+import type { Json } from '../../db/database.types.ts';
 import {
   isAList,
   theDateOf,
@@ -333,7 +335,7 @@ export async function saveBotDiplomacy() {
 }
 
 // gs = the parsed game_state (setup cfg before Turn 0, the world G after it).
-export function buildGameMeta(state: unknown) {
+export function buildGameMeta(state: unknown): Json {
   const gs: object = state && typeof state === 'object' ? state : {};
   const m: Record<string, unknown> = { v: 1, turnMode: normalizeTurnMode(Reflect.get(gs, 'turnMode')) };
   [
@@ -364,7 +366,7 @@ export function buildGameMeta(state: unknown) {
     m['realms'] = players.length;
     m['exempt'] = players.map((_pl, i) => (realmExemptFromOrders(gs, i) ? i : -1)).filter((i) => i >= 0);
   }
-  return m;
+  return theValueAsJsonWritesIt(m);
 }
 /** The sea share a game's setup or world holds, as `gs.seaPct != null ? gs.seaPct : gs.world && gs.world.seaPct != null
  *  ? gs.world.seaPct : null` read it. */

@@ -234,9 +234,10 @@ form is added under its kind.
 - **The readers of a value of any kind** (`theField`, `thisOrElse`, `isAList`, `theListToSearch`, `theDateOf`) are in
   `src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts`, which every page may import. A field
   written on a game's state as parsed (`gs.botDiplomacy = v`) is `Reflect.set` after a check that throws, for a value
-  that isn't an object, the `TypeError` the write threw in a module. A column the page sends as it built it from such a
-  state (a game's `meta`) takes any value in `TheDatabase` (`AGamesChange`, types only), as do the JSON columns of the
-  rows the Hall of Fame, the statistics and the turns' logs write (`AsTheGmPageWritesIt`): supabase-js writes them as JSON.
+  that isn't an object, the `TypeError` the write threw in a module. A column the page sends as JSON, built from such a
+  state (a game's `meta`, the JSON columns of the rows the Hall of Fame, the statistics and the turns' logs write), goes
+  through `theValueAsJsonWritesIt` (`src/db/a-value-as-json-writes-it.ts`): the value itself where it is JSON already,
+  else what `JSON.stringify` writes of it read back, so supabase-js sends the same JSON.
 - **A value parsed from JSON** is typed `unknown`, each field read through `fieldAsJavaScriptReadsIt(value, key)`, which
   does what `value[key]` does (for `null`, the TypeError that read throws: a game's setup, `bots/setup.ts`).
 - **What a realm sent, parsed from JSON or as its slot row holds it** (its orders, read field by field) goes through one

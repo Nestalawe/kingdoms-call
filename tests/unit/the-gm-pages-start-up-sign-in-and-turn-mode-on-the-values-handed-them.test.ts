@@ -81,6 +81,8 @@ beforeEach(() => {
 });
 /** The text of the page's element with the id `id`. */
 const textOf = (id: string): string => page.getElementById(id)?.textContent ?? '';
+/** A meta built as JSON, read as an object for its keys (any other value as an object of none). */
+const anObjectsFields = (json: unknown): object => (typeof json === 'object' && json !== null ? json : {});
 /** Runs `f` with the console's warnings quiet. */
 async function quietly<T>(f: () => Promise<T>): Promise<T> {
   const warn = console.warn;
@@ -594,7 +596,7 @@ describe('the turn modes (turn-mode.ts)', () => {
       world: { seaPct: 0 },
       players: [{ provinces: [1] }, { conceded: true }],
     });
-    expect(Object.keys(m)).toEqual([
+    expect(Object.keys(anObjectsFields(m))).toEqual([
       'v',
       'turnMode',
       'botCount',
@@ -611,6 +613,6 @@ describe('the turn modes (turn-mode.ts)', () => {
       archived: true,
     });
     expect(turnMode.buildGameMeta('words')).toEqual(turnMode.buildGameMeta({}));
-    expect(Object.keys(turnMode.buildGameMeta({ world: null }))).toEqual(['v', 'turnMode']);
+    expect(Object.keys(anObjectsFields(turnMode.buildGameMeta({ world: null })))).toEqual(['v', 'turnMode']);
   });
 });
