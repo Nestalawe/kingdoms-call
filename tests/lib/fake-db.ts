@@ -1025,9 +1025,8 @@ export function makeAFakeDbHoldingThePlayersWorld(version: string, world: ThePla
               player_index: r.player_index,
               is_bot: r.user_id === null,
               orders_submitted: r.orders_submitted,
-              // the database answers null where the fake answers '': the generated types write a function's
-              // columns as never null, and the page reads the alignment only through filter(Boolean)
-              alignment: (gameOf(r.game_id)?.status === 'setup' ? alignmentInSetup(r) : null) ?? '',
+              // null for a game past setup, or a realm that has chosen none, as the database answers
+              alignment: gameOf(r.game_id)?.status === 'setup' ? alignmentInSetup(r) : null,
             })),
         ),
       ),

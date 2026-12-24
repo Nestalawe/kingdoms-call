@@ -510,7 +510,7 @@ describe('the reports: a player reports a dispatch they received, once; it goes 
     const theGames = await db.theReportedDispatches.theDispatchesReportedToThisAccount(theGame());
     const every = await db.theReportedDispatches.theDispatchesReportedToThisAccount(null);
     const short = (
-      rows: readonly { message_id: number; reporter_index: number; reason: string; body: string }[] | null,
+      rows: readonly { message_id: number; reporter_index: number; reason: string | null; body: string }[] | null,
     ) =>
       (rows ?? [])
         .filter((row) => [...idOf.values()].includes(row.message_id))

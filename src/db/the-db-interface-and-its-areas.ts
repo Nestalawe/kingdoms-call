@@ -9,6 +9,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from './database.types.ts';
 
 type TheGeneratedTables = Database['public']['Tables'];
+/** A reported dispatch as the generated types write gm_reported_messages()'s answer: every column sure. */
+type TheGeneratedReportedDispatch = Database['public']['Functions']['gm_reported_messages']['Returns'][number];
+/** A realm's slot as the generated types write get_game_slots()'s answer: every column sure. */
+type TheGeneratedRealmsSlot = Database['public']['Functions']['get_game_slots']['Returns'][number];
 /** A dispatch as the Dispatches panel sends it: its sender's account `null` when no account is signed in (the database
  *  then refuses it, as the column takes none). */
 type ANewDispatch = Omit<TheGeneratedTables['game_messages']['Insert'], 'from_user_id'> & {
@@ -48,8 +52,10 @@ type ALogAsTheGmPageWritesIt = AsTheGmPageWritesIt<'turn_logs', 'entries'>;
 /** The generated types, but for a database function's argument that takes null on purpose (the generator writes every
  *  argument as never null): account_suspend's p_until (null: until the suspension is lifted), gm_reported_messages'
  *  p_game (null: every game's) and submit_orders' p_submitted (null: kept as saved; its p_orders, any JSON, takes
- *  null as it is: the orders kept); a dispatch's sender, which the page may send as null (`ANewDispatch`); and a
- *  game's meta, which the GM page sends as it built it (`AGamesChange`, `ANewGame`); and the Hall of Fame's, the statistics' and
+ *  null as it is: the orders kept); a database function's answered column that can hold none (the generator writes
+ *  every answered column as never null): gm_reported_messages' turn and reason (their columns take null) and
+ *  get_game_slots' alignment (null for a game past setup, or a realm that has chosen none); a dispatch's sender,
+ *  which the page may send as null (`ANewDispatch`); and a game's meta, which the GM page sends as it built it (`AGamesChange`, `ANewGame`); and the Hall of Fame's, the statistics' and
  *  the turns' logs' rows the GM page writes (`AsTheGmPageWritesIt`). */
 export type TheDatabase = Omit<Database, 'public'> & {
   readonly public: Omit<Database['public'], 'Functions' | 'Tables'> & {
@@ -75,7 +81,7 @@ export type TheDatabase = Omit<Database, 'public'> & {
     };
     readonly Functions: Omit<
       Database['public']['Functions'],
-      'account_suspend' | 'gm_reported_messages' | 'submit_orders'
+      'account_suspend' | 'get_game_slots' | 'gm_reported_messages' | 'submit_orders'
     > & {
       readonly account_suspend: { Args: { p_user: string; p_until: string | null }; Returns: undefined };
       readonly submit_orders: {
@@ -84,7 +90,14 @@ export type TheDatabase = Omit<Database, 'public'> & {
       };
       readonly gm_reported_messages: {
         Args: { p_game: string | null };
-        Returns: Database['public']['Functions']['gm_reported_messages']['Returns'];
+        Returns: (Omit<TheGeneratedReportedDispatch, 'turn' | 'reason'> & {
+          turn: number | null;
+          reason: string | null;
+        })[];
+      };
+      readonly get_game_slots: {
+        Args: Database['public']['Functions']['get_game_slots']['Args'];
+        Returns: (Omit<TheGeneratedRealmsSlot, 'alignment'> & { alignment: string | null })[];
       };
     };
   };
@@ -252,13 +265,13 @@ export type ADispatchsGameAndRealms = Pick<
 export type ARealmsReadMarks = Pick<ARow<'game_message_reads'>, 'game_id' | 'player_index' | 'reads'>;
 
 /** A reported dispatch, as gm_reported_messages() answers it: the dispatch, its report and its reporter. */
-export type AReportedDispatch = Database['public']['Functions']['gm_reported_messages']['Returns'][number];
+export type AReportedDispatch = TheDatabase['public']['Functions']['gm_reported_messages']['Returns'][number];
 
 /** A realm (game_players: one row a realm a game), every column, as its own player or the game's GM reads it. */
 export type ARealm = ARow<'game_players'>;
 
 /** A realm's slot in its game, as get_game_slots() answers it to anyone who may see the game: never its player. */
-export type ARealmsSlot = Database['public']['Functions']['get_game_slots']['Returns'][number];
+export type ARealmsSlot = TheDatabase['public']['Functions']['get_game_slots']['Returns'][number];
 
 /** A game (games), every column, its world (game_state) among them. */
 export type AGame = ARow<'games'>;

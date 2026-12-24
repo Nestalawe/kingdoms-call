@@ -209,10 +209,12 @@ Pages reach the database through one typed interface, `Db`:
 - **The generated types** (`src/db/database.types.ts`) type the client, so a misspelt table, column or function is a
   compiler error. They write every function's argument as never null: `TheDatabase` (beside `Db`) widens the ones that
   take null on purpose (`account_suspend`'s `p_until`), and a dispatch's sender, which the player page sends as null
-  with no account signed in. Never edit them by hand: run `npx supabase@2.120.0 gen types
-  typescript --local > src/db/database.types.ts` against the local database with every migration applied, then
-  `npx prettier --write src/db/database.types.ts`. CI's `db` job generates them again from its own local database and
-  compares: a stale file fails it. So a migration's pull request carries them (the one `src/` file it may change).
+  with no account signed in. They write every function's answered column as never null too: `TheDatabase` widens the
+  ones whose column may hold none (`gm_reported_messages`' `turn` and `reason`, `get_game_slots`' `alignment`).
+  Never edit them by hand: run `npx supabase@2.120.0 gen types typescript --local > src/db/database.types.ts`
+  against the local database with every migration applied, then `npx prettier --write src/db/database.types.ts`.
+  CI's `db` job generates them again from its own local database and compares: a stale file fails it. So a
+  migration's pull request carries them (the one `src/` file it may change).
 - **The access layer's tests** (`tests/db/`, `npm run test:db`; not in `npm test`): each `Db` function called on a
   supabase-js client of the local Supabase as each role that matters (signed out, a player, a rival, the game's GM,
   another GM, the Overlord), checking what it returns or refuses: the query and the access rules together. CI's `db`
