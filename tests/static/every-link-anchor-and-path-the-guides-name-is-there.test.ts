@@ -8,7 +8,7 @@
 // - Every `site/…`, `src/…`, `tests/…`, `tools/…`, `docs/…`, `.github/…` or `.claude/…` path written in backticks
 //   exists. Globs and placeholders such as `**`, `<name>` or `NNN` are skipped.
 // - A path or a link counts only if git keeps it: tracked, or new and not ignored. A file git ignores (the local
-//   settings file in .claude/, say) is on one computer only, so it passed there and failed in CI (KD-639); now it fails
+//   settings file in .claude/, say) is on one computer only, so it passed there and failed in CI; now it fails
 //   on every computer, as a scratch repository shows. site/ is the exception: the build writes it and git ignores it,
 //   so a path in it is checked on the disk (npm test builds it first).
 // - Each topic file of docs/architecture/ is linked from docs/ARCHITECTURE.md, and each file of docs/ways-of-working/
@@ -321,7 +321,7 @@ describe('every link, anchor and path the guides name is there', () => {
     expect(found.reduce((sum, f) => sum + f.checked, 0)).toBeGreaterThan(3000);
   });
 
-  describe('a path git ignores fails on every computer, not only in CI (KD-639)', () => {
+  describe('a path git ignores fails on every computer, not only in CI', () => {
     let scratch = '';
     afterEach(() => {
       if (scratch) fs.rmSync(scratch, { recursive: true, force: true });
