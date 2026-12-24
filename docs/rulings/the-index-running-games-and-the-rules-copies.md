@@ -12,3 +12,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-446](R-446-where-a-copy-of-a-rule-differs-from-the-turn-the-turn-is-the-rule.md) | Where a copy of a rule differs from the turn, the turn is the rule | 2026-11-22 | Confirmed |
 | [R-457](R-457-every-true-copy-of-a-catalogue-row-takes-its-rows-words-at-the-turns-start.md) | Every true copy of a catalogue row takes its row's words at the turn's start | 2026-12-19 | Confirmed |
 | [R-497](R-497-running-games-keep-their-worlds-lairs-names-ritual-sites-and-barrows.md) | Running games keep their worlds: lairs' names, ritual sites and barrows | 2026-12-21 | Confirmed |
+| [R-509](R-509-an-empty-saved-world-shows-the-plain-error-on-both-pages.md) | An empty saved world shows the plain error on both pages | 2026-12-24 | Decided, not built |
