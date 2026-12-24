@@ -349,21 +349,21 @@ describe('the cards', () => {
     // every point at one turn: drawn at the chart's left edge
     expect(theBody()).toContain('<circle cx="40"');
   });
-  test('the overview counts a battle total as `s + x || 0` does: a turn with no count starts it again', () => {
+  test('the overview adds up every turn: a turn with no count adds nothing, and a count held as words adds its number', () => {
     theTabHolding([
-      aTurn('g-1', 1, 0, { outcomes: { battles: { asAttacker: 2 }, encounters: { fought: '1' } } }),
+      aTurn('g-1', 1, 0, { outcomes: { battles: { asAttacker: 2 }, encounters: { fought: '1' }, deaths: { own: 1 } } }),
       aTurn('g-1', 1, 1, { outcomes: { battles: { asAttacker: 3 }, encounters: { fought: 2 } } }),
       aTurn('g-1', 2, 0, { outcomes: { battles: {}, deaths: { own: 1 } } }),
       aTurn('g-1', 2, 1, { outcomes: { battles: { asAttacker: 4 }, deaths: { own: 1 } } }),
     ]);
     st.renderStats();
     const words = theWordsOfTheBody();
-    // 2, then 5, then NaN read as 0, then 4
-    expect(words).toContain(' 4 battles ');
-    // 0 + '1' is '01', then '012', then words and none join as words
-    expect(words).toContain(' 012undefinedundefined lair fights ');
-    // NaN read as 0 twice, then 1, then 2
-    expect(words).toContain(' 2 characters killed ');
+    // 2 + 3 + nothing + 4
+    expect(words).toContain(' 9 battles ');
+    // '1' read as 1, then 2, then nothing twice
+    expect(words).toContain(' 3 lair fights ');
+    // 1, then nothing, then 1 and 1
+    expect(words).toContain(' 3 characters killed ');
   });
   test('orders: one the bots alone give is ranked by their count; a unit led but never recruited', () => {
     const ph = (...a: string[]) => ({ chars: { c1: { ph: a.map((x) => ({ a: x, t: 'Men-at-Arms|3' })) } } });

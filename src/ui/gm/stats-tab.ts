@@ -336,9 +336,9 @@ export function renderStats() {
   // 1. overview
   const humansRT = rows.filter((r) => !r.is_bot).length,
     botsRT = rows.length - humansRT;
-  // `s + x || 0` is `(s + x) || 0`: a turn that holds no such count starts the total again from 0, as it always did
+  // each turn adds its count read as a number; a turn that holds none (or holds no number) adds 0
   const theTotalOf = (outcome: string, count: string) =>
-    rows.reduce<unknown>((s, r) => thisOrElse(theSumAsJavaScriptMakesIt(s, pk(pk(r.outcomes, outcome), count)), 0), 0);
+    rows.reduce((s, r) => s + (Number(pk(pk(r.outcomes, outcome), count)) || 0), 0);
   html.push(
     statsCard(
       'Overview',
