@@ -511,17 +511,17 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   // (Per-turn battle flags are cleared AFTER the report loop — see below — so buildTurnReport and the
   // hadBattle map-marker derivation can still read which provinces saw fighting this turn.)
-  // 2026-09-12: report the turn-start ' (wandering)' name repair here, where `log` exists.
-  if (G._nameRepairs !== undefined && G._nameRepairs > 0) {
+  // the turn-start ' (wandering)' name repair, which the save's upgrade counted (engine/saves/)
+  const wanderingTagsTakenOff = turnContext.whatTheSavesUpgradeFound.heroesInARealmsServiceWhoseWanderingTagWasTakenOff;
+  if (wanderingTagsTakenOff > 0) {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: "the heroes' wandering tags are corrected", heroes: G._nameRepairs },
+      fact: { kind: "the heroes' wandering tags are corrected", heroes: wanderingTagsTakenOff },
       audience: { actor: null, realms: [] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   }
-  G._nameRepairs = 0;
   // the retired Sage discoveries the save's upgrade took (engine/saves/)
   const retiredSageDiscoveriesRemoved = turnContext.whatTheSavesUpgradeFound.retiredSageDiscoveriesRemoved;
   if (retiredSageDiscoveriesRemoved > 0) {

@@ -251,15 +251,16 @@ describe('The set-up: what it calls', () => {
   });
 
   test.each([0, 1, 5])(
-    'the set-up keeps on the save how many heroes’ “(wandering)” tags the save’s upgrade took off: %i',
+    'the set-up keeps no count on the save of the heroes’ “(wandering)” tags the save’s upgrade took off, and an older save’s count leaves it: %i',
     (n) => {
       const b = fresh();
+      G(b)['_nameRepairs'] = 0;
       tc(b)['whatTheSavesUpgradeFound'] = {
         ...(tc(b)['whatTheSavesUpgradeFound'] as Raw),
         heroesInARealmsServiceWhoseWanderingTagWasTakenOff: n,
       };
       setUp(b.tc);
-      expect(G(b)['_nameRepairs']).toBe(n);
+      expect('_nameRepairs' in G(b)).toBe(false);
     },
   );
 

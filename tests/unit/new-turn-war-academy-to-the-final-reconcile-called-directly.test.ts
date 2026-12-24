@@ -786,15 +786,15 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect(w.location).toBe(must(landAround(b, b.X)[0], 'the first').id);
   });
 
-  test('the repairs told: 2 heroes renamed and 1 discovery retired, from the counts the turn’s start leaves; none at 0', () => {
+  test('the repairs told: 2 heroes renamed and 1 discovery retired, from what the save’s upgrade found; none at 0; the save keeps no count', () => {
     const b = fresh();
-    G(b)['_nameRepairs'] = 2;
+    found(b).heroesInARealmsServiceWhoseWanderingTagWasTakenOff = 2;
     found(b).retiredSageDiscoveriesRemoved = 1;
     after(b);
     expect(texts(b)).toEqual([renamed(2), discoveriesRetired(1)]);
-    expect([G(b)['_nameRepairs'], '_retiredDiscoveries' in G(b)]).toEqual([0, false]);
+    expect(['_nameRepairs' in G(b), '_retiredDiscoveries' in G(b)]).toEqual([false, false]);
     const b2 = fresh();
-    G(b2)['_nameRepairs'] = 1;
+    found(b2).heroesInARealmsServiceWhoseWanderingTagWasTakenOff = 1;
     found(b2).retiredSageDiscoveriesRemoved = 0;
     after(b2);
     expect([texts(b2), '_retiredDiscoveries' in G(b2)]).toEqual([[renamed(1)], false]);

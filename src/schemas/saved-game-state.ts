@@ -926,6 +926,8 @@ export const GameStateSchema = z.object({
   // (computer realms counted), which may then only declare war; a game saved before R-255 holds none and keeps its
   // diplomacy
   diplomacyWarOnly: z.boolean().optional(),
+  // an older save's count of the heroes' "(wandering)" tags taken off; the turn keeps it on its context, and takes this
+  // off at its start
   _nameRepairs: z.number().optional(),
   _titleHolders: z
     .object({

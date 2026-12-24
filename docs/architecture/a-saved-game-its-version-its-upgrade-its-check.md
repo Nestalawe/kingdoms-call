@@ -23,9 +23,9 @@ turn reads it.
 - **After the check, the four turn-start repairs**: a hero of no realm wearing a beast's race given a people's race by
   his id, a stranded neutral guard made a wanderer (`normaliseStrandedGuards`), no company, in a garrison or a hero's
   column, keeping a stranded hull's marker (`_navalHold`), and a crowned hero's " (wandering)" tag taken off
-  (`normaliseOwnedNames`). They run after the check, so it names a leaked marker as loaded. The set-up keeps the tags'
-  count on the save where the repair writes it (`_nameRepairs`, so every save holds `_nameRepairs: 0`), and the turn's
-  end tells the GM.
+  (`normaliseOwnedNames`). They run after the check, so it names a leaked marker as loaded. The tags' count stays on the
+  turn's context, and the turn's end tells the GM; the save keeps none (the set-up takes an older save's
+  `_nameRepairs` off).
 - **After the repairs, three old fields' passes**, so that each reader of these fields only reads: a realm's single
   `consecratedProvId` folded into its list (a realm with no list reads none, and keeps none: a new game's realms hold
   none until their first consecration), its find tally's retired `consumable` count folded into `combat`, and a

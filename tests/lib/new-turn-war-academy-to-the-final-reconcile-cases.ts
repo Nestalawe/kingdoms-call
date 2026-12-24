@@ -1527,13 +1527,13 @@ export const CLEAN_UP_CASES: NewTurnCase[] = [
           name: char(o, hero(s)).name,
           told: told(o, renamed(1)),
           said: said(o),
-          count: rawOf(o)['_nameRepairs'],
+          count: '_nameRepairs' in rawOf(o),
         },
         want: {
           name: hero(s).name.replace(' (wandering)', ''),
           told: lineTo(null),
           said: [[[], renamed(1)]],
-          count: 0,
+          count: false,
         },
       };
     },
@@ -1553,10 +1553,10 @@ export const CLEAN_UP_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'with nothing to repair, nothing is said, and the save’s count is 0',
+    name: 'with nothing to repair, nothing is said, and the save keeps no count',
     stage: nothing,
     check(o) {
-      return { got: { said: said(o), count: rawOf(o)['_nameRepairs'] }, want: { said: [], count: 0 } };
+      return { got: { said: said(o), count: '_nameRepairs' in rawOf(o) }, want: { said: [], count: false } };
     },
   },
   {

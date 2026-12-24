@@ -126,10 +126,9 @@ export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: 
   const G: TheStateAsTheTurnsStartWritesIt = turnContext.G;
   // the turn's start repairs are the save's upgrade's (src/engine/saves/), after its check: a neutral
   // hero's beast race, a stranded guard, a stranded hull's marker, a crowned hero's ' (wandering)' tag. How many tags it
-  // took off is kept on the save here, where the repair wrote it, and the turn's end tells the GM.
-  // SCOPE TRAP: `log` is a const arrow declared far below inside runTurn, so it is in its temporal dead zone here —
-  // the count is stashed on G and reported by the turn-end integrity block instead.
-  G._nameRepairs = turnContext.whatTheSavesUpgradeFound.heroesInARealmsServiceWhoseWanderingTagWasTakenOff;
+  // took off stays on the turn's context (whatTheSavesUpgradeFound), and the turn's end tells the GM; the save keeps no
+  // count, and an older save's count leaves it here.
+  delete G._nameRepairs;
 
   // 2. Merge all player orders into G.turnOrders + apply encounter plans
   // CRITICAL: reset turnOrders completely first — stale orders from a previous turn

@@ -53,7 +53,7 @@
 //   13. no company, in a garrison or a hero's column, carries a stranded hull's marker (_navalHold, a within-phase
 //       flag) into the turn;
 //   14. a hero in a realm's service loses his " (wandering)" tag (normaliseOwnedNames): how many, it returns, and the
-//       turn keeps the count on the save where it did (_nameRepairs), for the turn's end to tell.
+//       turn keeps the count on its context, for the turn's end to tell (the save keeps none).
 // Then, after the check too (so it still names an old field), three passes that write an older save's missing field
 // (no reader folds it):
 //   15. a realm's single consecrated province (consecratedProvId) folded into its list (a realm with no list reads
@@ -122,7 +122,7 @@ export interface WhatTheSavesUpgradeFound {
    *  plan. */
   guardiansCut: number;
   /** How many heroes in a realm's service it took the " (wandering)" tag off (normaliseOwnedNames, after the check):
-   *  the turn keeps it on the save (_nameRepairs), and its end tells the GM. */
+   *  the turn keeps it on its context, and its end tells the GM. */
   heroesInARealmsServiceWhoseWanderingTagWasTakenOff: number;
 }
 
