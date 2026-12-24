@@ -1,4 +1,4 @@
-// B-50h (A5, the maintainer's answers of 17 December 2026): a computer realm's hero who leads no companies has a job. Where
+// A computer realm's hero who leads no companies has a job (the maintainer's answers of 17 December 2026). Where
 // his plan has phases to spare he casts for a host beside him that is about to fight; leaves a rival's land he has no order
 // in; walks to practise beside a better hero of his realm, when he can arrive with a phase left to practise in; else
 // practises, explores or researches where he stands. The king, a hero posted to defend, a spy or a thief at his wait and

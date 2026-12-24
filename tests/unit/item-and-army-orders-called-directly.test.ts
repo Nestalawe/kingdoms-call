@@ -1,6 +1,5 @@
-// The item and army orders' own functions (plan P1-08j5: src/engine/orders/, the fifth family taken out of
-// processOrder), called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot
-// world (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
+// The item and army orders' own functions (src/engine/orders/), called directly on the engine's modules on the middle
+// of a bot world (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/item-and-army-orders-in-a-whole-turn.test.ts plays through a whole turn
 // (lib/item-and-army-order-cases.ts), here one phase at a time, the orders read from the turn's list as processOrder
 // reads them; then what the cases leave to a direct call (the grades in a garrison, a band's place and name, the points
@@ -12,26 +11,26 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The seven functions (`resolveEquipItemsOrder`, `resolveUseItemOrder`, `resolveSendItemOrder`,
 // `resolveLeaveOrTransferArmyOrder`, `resolveReleaseHeroOrder`, `resolveDisbandArmyOrder`, `resolvePickUpArmyOrder`,
-// P1-08j5), called directly on the engine's modules on the same cases one phase at a time (each phase's order read from
+// called directly on the engine's modules on the same cases one phase at a time (each phase's order read from
 // the turn's list, so Release Hero's dropping shows), then what the cases leave to a direct call and the balance matrix
 // never reaches (it
 // never runs Use Item, Release Hero or Disband Army): the Stone's Sage lesson (one roll, at the common chance),
 // garrison grades, the dead and a fallen hero's companies, the world's lines, the hoards and ledgers, and the bots'
-// plan working it (`botItemPre`: at eight companies, not seven, nor a copy of another power; P1-19o); the courier's
+// plan working it (`botItemPre`: at eight companies, not seven, nor a copy of another power); the courier's
 // list, a name that begins with a number, a fallen hire card, an item's maximum HP moving with it; the travelling-light
 // and leads lines' points (the new force's pace), both heroes' pools after a hand-over, a garrison at sea, beasts a
 // comrade already leads, the dead and beasts left in a garrison; a hero of no realm released, his heir's mark, hire
 // phase and chase dropped; a band's id, place and folk; "all" in a list (Disband Army reads none), "ALL", "G:1",
-// "-1:0". Lines no matrix game reaches (P1-10b28): a garrison at sea taking what the ships that stay can carry; the
+// "-1:0". Lines no matrix game reaches: a garrison at sea taking what the ships that stay can carry; the
 // land and sea points told apart once every company is disbanded; the bands already in the world kept; a company taken
 // up joining those he leads; a beast sent back behind the comrade's others; a company with no room aboard put back
-// behind the garrison's. Lines no matrix game reaches (P1-10b29): a realm with no name a distant realm to the others
+// behind the garrison's; a realm with no name a distant realm to the others
 // when the Stone is worked, and another realm's bearer named by his realm's; his maximum HP brought in line once it
-// leaves his pack; his other items kept, a record under its id struck too. P1-11e14: the dead handed between two heroes
+// leaves his pack; his other items kept, a record under its id struck too; the dead handed between two heroes
 // of no realm lost. Properties: Send Item loses or makes
 // no item and never moves Mithril; Leave/Transfer Army and Pick Up Army lose no company but the dead refused, and give
 // no hero beasts beyond his Druid; each company disbanded is one band; no slot holds more than its limit, the first
-// named of a slot worn. Planted faults: in the PR (P1-08j5)
+// named of a slot worn.
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
@@ -187,8 +186,8 @@ describe('Use Item, called directly: the Philosopher’s Stone as a lair deals i
     skill: string;
     base: unknown;
   }
-  // every experience roll, recorded as it starts by the board's recorder (a stand-in for trySkillGain on its module,
-  // plan P1-08c): Use Item calls it from another file
+  // every experience roll, recorded as it starts by the board's recorder (a stand-in for trySkillGain on its module):
+  // Use Item calls it from another file
   const recording = recordExperienceRolls(engine);
   const rollsIn = (body: () => void): Roll[] => recording(body).xp;
   const common = SKILLGAIN_COMMON;
@@ -287,7 +286,7 @@ describe('Use Item, called directly: the Philosopher’s Stone as a lair deals i
     }).toEqual({ own: [true], others: [[true], [true]], public: true });
   });
 
-  // P1-10b29: a realm left with no name, and the HP the Stone's leaving re-syncs (no matrix game works the Stone)
+  // A realm left with no name, and the HP the Stone's leaving re-syncs (no matrix game works the Stone)
   test('a realm with no name is a distant realm to the others', () => {
     const b = fresh();
     const h = bearer(b, companies(1, 'Men-at-Arms', 'Green'));
@@ -378,7 +377,7 @@ describe('Use Item, called directly: the Philosopher’s Stone as a lair deals i
     });
   });
 
-  // The bots' plan for their items (botItemPre) works the Stone too (plan P1-19o: the plan asks the items' registry for
+  // The bots' plan for their items (botItemPre) works the Stone too (the plan asks the items' registry for
   // the item's power), the copy a lair deals, and not an older copy whose power has another name.
   test('a bot works it once his realm has eight companies, and not with seven, nor a copy of another power', () => {
     const plan = (b: Board, h: Character) =>

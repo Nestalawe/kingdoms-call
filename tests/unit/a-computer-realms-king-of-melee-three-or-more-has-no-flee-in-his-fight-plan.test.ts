@@ -1,4 +1,4 @@
-// B-50j (A7, R-413, the maintainer's answer of 17 December 2026): a computer realm's king of Melee 3 or more has no Flee
+// R-413 (the maintainer's answer of 17 December 2026): a computer realm's king of Melee 3 or more has no Flee
 // in his fight plan: a wary king's (Cautious, Cowardly) fifth blow is followed by a sixth, where the game's own plan ends
 // in Flee. Any other king, and any other hero, keeps the game's own plan.
 // Why: in a game a person played, a computer realm's strong king fled a fight he was winning, by the last line of a plan

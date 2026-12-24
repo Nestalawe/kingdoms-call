@@ -1,15 +1,15 @@
-// The balance report (tools/balance/report.ts, labels.ts; P1-03a): the class of change, where two runs first differ,
-// the verdict, and every statistic's plain-words label; the class for a change in the database writes alone (P1-02c);
-// the line on every realm's report (P1-12a1); the published report's counts of GM-log lines, and its headline telling
+// The balance report (tools/balance/report.ts, labels.ts): the class of change, where two runs first differ,
+// the verdict, and every statistic's plain-words label; the class for a change in the database writes alone;
+// the line on every realm's report; the published report's counts of GM-log lines, and its headline telling
 // play from the log's fields. Made-up games with a known answer. Level 1 (unit): pure
 // functions on small data; playing real games (the matrix, in CI) can't stage a reshape or a slice-only change on
 // demand.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The balance report (P1-03a) on made-up games: the class of change (identical: no change; words only: wording only;
+// The balance report on made-up games: the class of change (identical: no change; words only: wording only;
 // the figures alone: statistics only, each figure named with where it is counted, nothing replayed (B-31's sweep);
-// the database writes alone: writes only, never a reshape, while the writes beside play or words are classed as before,
-// and a base baseline without the column is compared on the rest (P1-02c); any play hash, length, results, scripted
+// the database writes alone: writes only, never a reshape, while the writes beside play or words are classed by those,
+// and a base baseline without the column is compared on the rest; any play hash, length, results, scripted
 // case or report section: a change to play; 54 of 60 changed: a reshape, 53: a rule change; counted over the games
 // still being played at the first turn any differs, so 50 of the 52 still played at turn 18 is a reshape); the same
 // slice-only change judged both ways (a rule change names the slice in its verdict; a reshape is "no meaningful
@@ -24,7 +24,7 @@
 // reshape), while the state, the length, the results or the scripted cases are; every
 // statistic in the baselines has its own label; the comment's script knows every class; every realm's report in one
 // line under the verdict (identical, with its count; where it differs, game by game; not compared when the base has no
-// baseline of it; not played) (P1-12a1); a replay matches its side's game up to its own last turn, not beyond; each
+// baseline of it; not played); a replay matches its side's game up to its own last turn, not beyond; each
 // scripted case's count, base and branch.
 // TypeScript, in `unit/`
 import fs from 'node:fs';
@@ -296,8 +296,7 @@ describe('where two runs first differ', () => {
   });
 
   test("the season names are the data file's", () => {
-    // the value the data file declares, read from src/ by its syntax tree (tests/lib/source.ts; until plan P1-09a it was
-    // matched in site/'s copy of the file)
+    // the value the data file declares, read from src/ by its syntax tree (tests/lib/source.ts)
     const names: unknown = vm.runInNewContext(
       sourceOf('content/kingdoms-call-data.ts', ['KC_PHASE_NAMES']) + ';KC_PHASE_NAMES',
     );
@@ -462,8 +461,8 @@ describe("the headline tells a change to play from a change to the GM log's fiel
   });
 });
 
-// P1-12a1: every realm's report, the branch's run against the base's committed reports.json, in one line under the
-// verdict (P1-12's Decision 1).
+// Every realm's report, the branch's run against the base's committed reports.json, in one line under the
+// verdict.
 describe("every realm's report", () => {
   const reports = (id: string, turns = ['0:a/b 1:c/d 2:e/f', '0:g/h 1:i/j 2:k/l']): ReportsGame => ({
     id,
@@ -551,8 +550,8 @@ describe('the figures alone', () => {
   });
 });
 
-// P1-02c: the `writes` column. A change of play or words changes the writes too; only a change in the writes alone is
-// "writes only". P1-17 moves these writes: its pull requests must come out "no change".
+// The `writes` column. A change of play or words changes the writes too; only a change in the writes alone is
+// "writes only".
 describe('the database writes', () => {
   test('only the writes differ: writes only, judged by which games and turns, with nothing replayed', () => {
     const head = BASE.map((g, i) => (i === 3 || i === 50 ? alter(g, ['writes'], 4) : g));
@@ -612,7 +611,7 @@ describe('the database writes', () => {
     expect(renderReport(buildReport({ base: BASE, head: BASE.map((g) => alter(g, ['logText'])) }))).not.toContain('⚠️');
   });
 
-  // The pull request that adds the column (P1-02c) compares with a base whose baseline doesn't have it.
+  // The base branch's baseline can be from before the `writes` column was added.
   test("a base baseline without the writes column: the rest is compared, and the report says the writes weren't", () => {
     const old = parseBaseline(
       formatBaseline('A', BASE)

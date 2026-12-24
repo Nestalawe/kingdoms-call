@@ -1,4 +1,4 @@
-// A Good realm allies with no Evil or Undead realm (R-275, B-09c2 item 8), on every pair of creeds: the rule the turn's
+// A Good realm allies with no Evil or Undead realm (R-275), on every pair of creeds: the rule the turn's
 // diplomacy, its first stage, the bots and the Diplomacy card all read (`mayRealmsOfTheseAlignmentsBeAllied`, through
 // the player portal's door to the engine's rules), from its row (`a-good-realm-allies-with-no-evil-or-undead-realm`):
 // a pair is barred exactly when one realm is Good and the other Evil or Undead, whichever way round; every other pair

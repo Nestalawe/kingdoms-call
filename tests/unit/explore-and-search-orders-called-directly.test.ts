@@ -1,5 +1,5 @@
-// The explore and search orders' own functions (plan P1-08j2: src/engine/orders/, the second family taken out of
-// processOrder), called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The explore and search orders' own functions (src/engine/orders/), called directly on the engine's modules on the
+// middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/explore-and-search-orders-in-a-whole-turn.test.ts plays through a whole turn
 // (lib/explore-and-search-order-cases.ts), here one phase at a time; then what the dice decide (fixed here) and what the
@@ -12,10 +12,11 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The explore and search orders' own functions (`resolveExploreOrder`, `resolvePerformRiteOrder`,
 // `resolveHuntingRumoursOrder`, `resolveSearchLairOrder`, `resolveChartTheUnknownOrder`,
-// `resolveDiscoverLostRuinOrder`, P1-08j2), called directly on the same cases one phase at a time, then on what the
+// `resolveDiscoverLostRuinOrder`), called directly on the same cases one phase at a time, then on what the
 // dice decide (fixed) and what the balance matrix never reaches: the Explorer 8 survey of richer land (an even chance,
 // once a province, the tax base never above 10), Ancient Lore, the Philosopher's Lens (a site known or glamoured passed
-// over, its die's pick), an unlisted terrain and a nameless guardian, the Trailblazer's 5% (B-06l); the Blood Offering's graves, borrowed and skeletal
+// over, its die's pick), an unlisted terrain and a nameless guardian, the Trailblazer's 5%; the Blood Offering's
+// graves, borrowed and skeletal
 // companies, the Wild Hunt unpaid or on ground not the hero's own (the empty province taken); rumours paid by grade until
 // the purse runs dry, a guardian of no grade or of one no price lists, an order naming no lair, a guardian with no
 // weakness, a hoard a thief has stripped; and what follows a fight at a lair, the fight stood in for (`fightEndsIn`): a
@@ -26,7 +27,7 @@
 // a guardian of no grade, two sites in one province; and an older save's lair stocked when first read (a clearer's gold
 // from its guardian's band, its items before hoards, one item rolled). 96 planted faults in the six functions, their
 // calls and `processOrder`'s checks each turn at least one of the two tests red, and every test goes red for at least
-// one of them (plan P1-08j2); P1-10b21's cases are each red on a fault planted in the line they guard.
+// one of them; the cases for lines no matrix game reaches are each red on a fault planted in the line they guard.
 import { describe, expect, test, vi } from 'vitest';
 import {
   EXPLORE_AND_SEARCH_ORDER_CASES,
@@ -92,7 +93,7 @@ const theFunctionOf: Record<string, () => unknown> = {
   anOlderSavesShapesMendedOnce: () => theVersion2AnOlderSavesShapesMendedOnceModule.anOlderSavesShapesMendedOnce,
 };
 const fn = (name: string) => must(must(theFunctionOf[name], name)(), name) as Fn;
-/** The turn's statistics as the writer reads them, built by the views from the facts the turn filed (P1-12d33). */
+/** The turn's statistics as the writer reads them, built by the views from the facts the turn filed. */
 const { theStatisticsOfTheTurn: theStatisticsOfTheTurnAsItsModuleExportsIt } =
   await import('../../src/views/the-statistics-of-the-turn.ts');
 const theStatisticsOfTheTurn = theStatisticsOfTheTurnAsItsModuleExportsIt as unknown as (telemetry: unknown) => {
@@ -306,7 +307,7 @@ describe('Perform Rite, called directly', () => {
     expect(textOf(b, h)).toContain('cannot afford the Wild Hunt offerings (5g).');
   });
 
-  // (since B-09j a rite needs a province a realm holds, R-378: realm 1's, with no company there, so it is taken)
+  // (a rite needs a province a realm holds, R-378: realm 1's, with no company there, so it is taken)
   test("the Wild Hunt at stones found in a province not his own: the beasts are bound, of the wilds' own race, and the undefended province is taken", () => {
     const b = board(engine, world, 0);
     realm0(b)['alignment'] = 'Pagan';
@@ -443,7 +444,7 @@ describe('Search Lair, called directly: what follows the fight', () => {
 
   test("a thief's haul: a tenth of the hoard as it first stood for each Thief level, never more than is left", () => {
     const { b, h, f } = searchOne(lair('Drowned Mill', 'Weak', { gold: 30 }), { skills: skilled({ thief: 2 }) });
-    // a creed that leaves his Thief as trained: a Neutral realm's heroes count it a level higher (Guilds, B-09l)
+    // a creed that leaves his Thief as trained: a Neutral realm's heroes count it a level higher (Guilds)
     realm0(b)['alignment'] = 'Druidic';
     f['_hoardGoldOrig'] = 40;
     fightEndsIn({ stole: true }, () => {
@@ -611,7 +612,7 @@ describe('Search Lair, called directly: what follows the fight', () => {
       theLair['lairItems'] = [magicItem(b, 'Boots of the Wind')];
       fn('anOlderSavesShapesMendedOnce')({ world: { provinces: [{ features: [theLair] }] } });
     });
-    // an older save's lairItems join its hoardItems in version 2's step (plan P1-15f6): the clearer gets them
+    // an older save's lairItems join its hoardItems in version 2's step: the clearer gets them
     fightEndsIn({ won: true }, () => {
       play(kit.b, kit.h, o('search', '0'));
     });
@@ -695,7 +696,7 @@ describe('Search Lair, called directly: what follows the fight', () => {
 });
 
 // A lair stocked at world generation holds its hoard already (every matrix game's): an older save's lair is stocked the
-// first time it is read, its gold from its guardian's band and its one item rolled then (plan P1-10b19).
+// first time it is read, its gold from its guardian's band and its one item rolled then.
 describe("an older save's lair, stocked when it is first read (encounterClearGold, ensureLairHoard)", () => {
   const encounterClearGold = fn('encounterClearGold');
   const ensureLairHoard = fn('ensureLairHoard');
@@ -714,7 +715,7 @@ describe("an older save's lair, stocked when it is first read (encounterClearGol
     expect(withDice(engine, [0.99], () => encounterClearGold(f))).toBe(15);
   });
 
-  // B-06g: both call sites read the one roll (theGoldALairsHoardHoldsOnADie): each band's ends, and a power no band has.
+  // Both call sites read the one roll (theGoldALairsHoardHoldsOnADie): each band's ends, and a power no band has.
   test("a scout's or a clear's gold, and a hoard stocked when it is first read, at each band's ends and 1 to 5 for a power no band has", () => {
     const highest = 1 - 2 ** -32;
     const powers = ['Weak', 'Moderate', 'Powerful', 'Legendary', 'Mythic'];
@@ -754,7 +755,7 @@ describe("an older save's lair, stocked when it is first read (encounterClearGol
     };
     const awarded = names.filter((n) => n !== 'Boots of the Wind');
     const gs = { _awardedItems: awarded, nextItemId: 7 };
-    anOlderSavesShapesMendedOnce({ world: { provinces: [{ features: [f] }] } }); // version 2's step (plan P1-15f6)
+    anOlderSavesShapesMendedOnce({ world: { provinces: [{ features: [f] }] } }); // version 2's step
     withDice(engine, [0.5], () => ensureLairHoard(f, gs));
     const hoard = f['hoardItems'] as Record<string, unknown>[];
     expect(hoard.map((i) => [i['name'], i['id']])).toEqual([
@@ -816,8 +817,8 @@ describe('Discover Lost Ruin, called directly', () => {
 });
 
 test("every order of the family is a function of its own, and its entry in the hero orders' registry only calls it", () => {
-  // read in one layout whatever the file's (tests/lib/source.ts, plan P1-09a); processOrder hands an order to its
-  // kind's entry (B-06ao), keyed by its row's key
+  // read in one layout whatever the file's (tests/lib/source.ts); processOrder hands an order to its
+  // kind's entry, keyed by its row's key
   const dispatch = compactDeclaration(DISPATCH, 'processOrder');
   const src = compactDeclaration(REGISTRY, 'THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS');
   for (const [key, name] of [

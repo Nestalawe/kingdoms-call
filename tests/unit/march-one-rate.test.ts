@@ -1,22 +1,18 @@
-// March and Naval have one rate of advance (2026-10-13, item 14): the old "slow column" ladder, +0/+0/+1/+1/+2/+3 at
+// March and Naval have one rate of advance : the "slow column" ladder, +0/+0/+1/+1/+2/+3 at
 // levels 0–5, for every unit whatever its base move. The "fast column" ladder (+0/+1/+1/+2/+2/+2) is gone. Flyers
 // (every winged unit, the riders and the flying beasts) gain nothing from March. Checked in the four places the rate is
 // worked out: the engine's move pools (computeMovePoolMax), the Naval helper (navalSpeedBonus), the turn report's
 // per-unit move rates (buildTurnReport, which the orders form shows) and the bots' reach (botLandReach, botSeaReach);
 // and no page still quotes the fast-column ladder.
-// Level 1 (unit): computeMovePoolMax (src/engine/units/movement-pools.ts, plan P1-08b) and the others are called
-// directly on a world the engine makes on its modules (since P1-14m; the bare vm before); the words are read from the
-// built pages.
-// It was tests/march-one-rate.test.js, which ran one turn on the GM portal for the anchor hook to hand
-// computeMovePoolMax back; the checks are the same.
+// Level 1 (unit): computeMovePoolMax (src/engine/units/movement-pools.ts) and the others are called
+// directly on a world the engine makes on its modules; the words are read from the built pages.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 14 (2026-10-13): March and Naval have one rate of advance, +0/+0/+1/+1/+2/+3 at levels 0–5 for every unit
+// March and Naval have one rate of advance, +0/+0/+1/+1/+2/+3 at levels 0–5 for every unit
 // whatever its base move (the fast-column ladder is gone), and no flyer, rider or winged beast, gains from March.
 // Checked in the engine's move pools (`computeMovePoolMax`), `navalSpeedBonus`, the turn report's per-unit move rates
-// and the bots' reach; no page quotes the old ladder and the rulebook's Free Lances example says 7.
-// `unit/march-one-rate.test.ts`: `computeMovePoolMax` called directly on the engine's modules (P1-14m; the bare `vm`
-// from P1-08b; before, a code-anchor test)
+// and the bots' reach; no page quotes the fast-column ladder and the rulebook's Free Lances example says 7.
+// `unit/march-one-rate.test.ts`: `computeMovePoolMax` called directly on the engine's modules
 import '../lib/the-whole-engine.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
@@ -147,7 +143,7 @@ test('the bots plan with the same ladder', () => {
 
 test("the bots' reaches are the move pools the turn works out, capped at the season's five orders (#950)", () => {
   // realm 0 holds Road Network; its hero of id 'tst' holds the Swift and the Sea-Wolf, once each. A computer realm
-  // works out the pace of its own columns only, and reads the minor titles from its Titles card (R-043, B-17cg): so
+  // works out the pace of its own columns only, and reads the minor titles from its Titles card (R-043): so
   // each column is realm 0's, and for the titles a hero of id 'tst' out-marches and out-sails every other in a world
   // whose titles are public
   const G = tc.G as unknown as {
@@ -197,7 +193,7 @@ test("the bots' reaches are the move pools the turn works out, capped at the sea
 
 test('no page still quotes the fast-column ladder, and the rulebook example uses the one rate', () => {
   const rules = readPage('kingdoms-call-rules.html'),
-    pp = pageText('kingdoms-call-player-portal.html'); // its words, from src/ (tests/lib/source.ts, plan P1-09a)
+    pp = pageText('kingdoms-call-player-portal.html'); // its words, from src/ (tests/lib/source.ts)
   expect(rules + pp).not.toMatch(
     /Fast column|Fast \(base move 3\+\)|\+1\/\+1\/\+2\/\+2\/\+2|\+0\/\+1\/\+1\/\+2\/\+2\/\+2/,
   );

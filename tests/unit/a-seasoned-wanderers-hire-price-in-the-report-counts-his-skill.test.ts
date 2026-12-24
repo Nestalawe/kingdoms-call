@@ -1,4 +1,4 @@
-// 2026-10-08 (item 12): the price of hiring a wandering hero is the price the hire really charges. A hero who has grown
+// The price of hiring a wandering hero is the price the hire really charges. A hero who has grown
 // while wandering asks a premium for skill on top of the alignment rate: the report's hero sightings quote it, and the
 // hire data the order form reads (provinceOrderData's availableHeroes, hireWage) carries the same figure. That the
 // player portal's Hire Hero dropdown, Broker list and order ledger quote it too is
@@ -8,9 +8,6 @@
 // engine makes on its modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED, with a seasoned
 // wanderer of the realm's own alignment staged by the test in its capital, beside its king. Not lower: the price is
 // computed from the hero and the realm.
-//
-// Until plan P1-14g this was the report's part of tests/hire-price.test.js, which read the report one real turn on the
-// booted GM page wrote. Its checks are kept as they were.
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

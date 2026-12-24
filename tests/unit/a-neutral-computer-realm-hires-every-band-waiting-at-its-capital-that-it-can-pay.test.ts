@@ -1,4 +1,4 @@
-// B-50e (the maintainer's answers of 16 December 2026): the bands at the capital. A Neutral computer realm hires every
+// The bands at the capital (the maintainer's answers of 16 December 2026). A Neutral computer realm hires every
 // mercenary band waiting at its capital that it can pay, whatever the levies there are worth, before it raises a
 // company. Where no hero stands there, the nearest hero with no host who can arrive this turn goes, never the king. No
 // band is hired whose wage the realm's taxes and treasury could not pay this winter, and no other realm does so.

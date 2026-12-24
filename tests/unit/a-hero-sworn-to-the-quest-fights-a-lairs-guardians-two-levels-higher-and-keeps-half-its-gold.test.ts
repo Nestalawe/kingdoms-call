@@ -1,4 +1,4 @@
-// A hero sworn to the Quest fights a lair's guardians two levels higher, and keeps half its gold (B-09b item 7: the
+// A hero sworn to the Quest fights a lair's guardians two levels higher, and keeps half its gold (the
 // Vow of the Quest; R-260, R-261). Its boon: a hero of a Good realm who holds the Vow of the Quest counts his Melee and
 // Archery 2 levels higher against a lair's guardians, as an item's bonus counts, within their ceiling of 9; anywhere
 // else (a battle, a duel, an Encounter with another hero) they count as trained. Its bond: of the gold he wins from a
@@ -37,7 +37,7 @@ const ELSEWHERE = "in personal combat outside a battle's duel";
 
 /** Realm 1 (of the alignment given) and its first hero who isn't its king: Melee and Archery as given, no items,
  *  Cautious (no rage), his realm holding no discovery and no title, sworn to the vow given (none: no vow), alone in his
- *  province (no companion beside him: Fellowship of the Table, B-09c1 item 4, would add to his Melee at a lair). */
+ *  province (no companion beside him: Fellowship of the Table, would add to his Melee at a lair). */
 function aStagedHero(
   melee: number,
   archery: number,

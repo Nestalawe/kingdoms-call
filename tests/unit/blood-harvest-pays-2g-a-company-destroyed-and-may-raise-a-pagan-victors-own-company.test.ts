@@ -1,4 +1,4 @@
-// Blood Harvest (B-09j item 6; R-375). After a battle a Pagan realm's hero wins, each enemy company destroyed pays the
+// Blood Harvest (R-375). After a battle a Pagan realm's hero wins, each enemy company destroyed pays the
 // realm 2g (the row's; Skull Tithe still adds its own), and for each there is an even chance (kcRng) that one company
 // drawn at random among the victor's own companies that can rise rises one quality tier: not an Elite one, and not a
 // bound beast, a summoned or charmed company, or a risen skeleton (R-133's rule). An ally's companies never rise: only

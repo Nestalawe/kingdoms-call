@@ -1,17 +1,14 @@
-// 2026-10-11 (Toby, volleys at 30%; R-092): a pre-battle shot does 30% of the shooting unit's base strength. One Elite
+// R-092: a pre-battle shot does 30% of the shooting unit's base strength. One Elite
 // Yeoman Longbow company (base 4 × 5 = 20) under a hero with no Archery attacks a guard holding one Elite Dwarven Guard
-// (base 30, so the 40% cap of 12 is not reached): the report's shot takes 6 (it took 4 at 20%). The guard has no
+// (base 30, so the 40% cap of 12 is not reached): the report's shot takes 6 (20% would take 4). The guard has no
 // archers, no skill and no item, so nothing fires back and no spell is cast, and the one target makes the volley the
 // rule's whatever the dice do. The words of the rule in every book are
 // tests/static/a-volley-is-thirty-percent-of-the-shooting-unit-in-every-book.test.ts.
 //
 // Level 1 (unit): combatVsNPC called directly (tests/lib/a-battle-called-directly.ts) on a world the engine makes from
 // KC_SEED, a guard made by the test on a free plain; no turn is played. Not lower: the shot is made inside the battle,
-// from the companies on the field (missileShotDamage is the battle's own).
-//
-// Until plan P1-14d this was tests/volley-thirty.test.js, a turn on the GM page (lib/scenario.js) that searched the map
-// for a guard the world had; its four checks are kept as they were, and "no page errors" is "throws nothing" (an
-// unexpected console.error fails the test: setup/each.ts).
+// from the companies on the field (missileShotDamage is the battle's own). The battle throws nothing: an unexpected
+// console.error fails the test (setup/each.ts).
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {

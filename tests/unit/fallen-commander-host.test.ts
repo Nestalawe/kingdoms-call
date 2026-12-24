@@ -1,25 +1,21 @@
-// 2026-10-12 (the maintainer, the battle reports: who beat whom) — a fallen commander's host is told who slew them:
+// A fallen commander's host is told who slew them:
 // handleHeroDeath stamps the killer, and disperseDeadCharArmies says it when the host garrisons or scatters, then
-// clears it; with no killer known the old wording stands. Since P1-12d11 the killer is a record (TheOneWhoSlewAHero): a
+// clears it; with no killer known the plain wording stands. The killer is a record (TheOneWhoSlewAHero): a
 // killer's name, or a lair's guardian and its province.
-// Since the fix of 19 December 2026, the Wild Hunt's beasts of a hero who falls (disperseDeadCharArmies) or flees spared
+// The Wild Hunt's beasts of a hero who falls (disperseDeadCharArmies) or flees spared
 // (abandonHostOnFlight) return to the wild at once, with a line to his realm, on foreign ground and on his own: they
 // are neither garrisoned nor made mercenaries.
-// Level 1 (unit): disperseDeadCharArmies and handleHeroDeath called directly on the engine's modules (since P1-14m;
-// the bare vm before), on a world the engine makes there, with the provinces staged. Plan P1-08f: this was the last
-// part of tests/battle-faced-turn.test.js, which took both from the "  // 4. Run all 5 phases" hook after a turn on the
-// GM portal; the rest of that test (the battle's lines, and erodeGuardSurvivors, still nested in resolveTurn) stays
-// there.
+// Level 1 (unit): disperseDeadCharArmies and handleHeroDeath called directly on the engine's modules, on a
+// world the engine makes there, with the provinces staged.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // A fallen commander's host is told who slew them: `disperseDeadCharArmies` says so when the host scatters or garrisons
-// and then clears the note, keeps the old wording with no killer known, and `handleHeroDeath` stamps the killer for it
-// (the lines are facts since P1-12d5: it reads their words through the engine's `theWordsOf`), and since P1-12d11 who
-// slew him is a record: a lair's guardian is named with its province ("the Barrow Wight of Highmoor"), or "the guardian
+// and then clears the note, keeps the plain wording with no killer known, and `handleHeroDeath` stamps the
+// killer for it (the lines are facts: it reads their words through the engine's `theWordsOf`), and who slew him
+// is a record: a lair's guardian is named with its province ("the Barrow Wight of Highmoor"), or "the guardian
 // of Highmoor" when it has no name (no game reaches it); and `handleHeroDeath` files the death for the turn's
-// statistics, the fallen hero's realm and his slayer's realm and id (P1-21f). Called directly on the engine's modules
-// (P1-14m; the bare `vm` from P1-08f) on a staged world (it was `battle-faced-turn`'s last part, through the
-// code-anchor hook after a turn)
+// statistics, the fallen hero's realm and his slayer's realm and id. Called directly on the engine's modules
+// on a staged world
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
@@ -95,7 +91,7 @@ const dead = (loc: Province, extra: Record<string, unknown> = {}) => ({
   skills: {},
   ...extra,
 });
-/** The words the prose writes of a line's fact (plan P1-12d5: a hero's death's lines are facts). */
+/** The words the prose writes of a line's fact (a hero's death's lines are facts). */
 const { theWordsOf: theWordsOfAsItsModuleExportsIt } = await import('../../src/views/prose/the-words-of-each-line.ts');
 const theWordsOf = theWordsOfAsItsModuleExportsIt as unknown as (fact: unknown) => string;
 /** The GM's log lines written while fn runs, in words. */
@@ -161,7 +157,7 @@ test("handleHeroDeath stamps the killer, and the slain commander's host names th
   expect(lines).toContain(`Rowan's armies garrison in ${homeProv.name} after their commander fell to Gorbash.`);
 });
 
-// The turn's statistics keep each hero's death (P1-12d33: a fact of its own, filed inside a try, so a slip there is
+// The turn's statistics keep each hero's death (a fact of its own, filed inside a try, so a slip there is
 // silent): whose hero fell, and the realm and hero who slew him. Only the balance matrix's hash of the statistics
 // read the killer's realm before this test.
 const { theStatisticsOfTheTurn: theStatisticsAsItsModuleExportsIt } =
@@ -206,7 +202,7 @@ test("handleHeroDeath keeps the death in the turn's statistics: the fallen hero'
   expect(deaths.map((d) => [d['pi'], d['killerPi'], d['killerId'], d['how']])).toEqual([[0, 1, 9106, 'character']]);
 });
 
-// P1-12d11 (P1-12's Decisions of 2026-10-29, Choice 2): a lair's guardian is a record, its name and its province, and
+// A lair's guardian is a record, its name and its province, and
 // the host's line writes "the Barrow Wight of Highmoor", or "the guardian of Highmoor" for a guardian with no name. No
 // game of the matrix and none of the nearest tests reaches a host whose commander fell to a guardian.
 test.for([

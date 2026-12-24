@@ -1,4 +1,4 @@
-// B-50n (D1, R-416, R-418, R-419, the maintainer's answers of 17 December 2026): a computer Divine realm's king proclaims
+// R-416, R-418, R-419 (the maintainer's answers of 17 December 2026): a computer Divine realm's king proclaims
 // a crusade only in a turn when one of its hosts attacks that foe, in a phase before the attack; its heroes consecrate
 // land in a phase after it is taken, the same turn; and a host with no fight ahead goes up to two provinces to raise its
 // companies on holy ground.

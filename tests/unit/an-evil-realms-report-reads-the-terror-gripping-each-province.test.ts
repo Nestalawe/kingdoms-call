@@ -1,4 +1,4 @@
-// 2026-10-12 (Toby's batch, item 23; R-102): an Evil realm sees how much Terror grips each province, on its map and
+// R-102: an Evil realm sees how much Terror grips each province, on its map and
 // under each province of its turn report. What its turn data says (buildTurnReport, src/views/turn-report.ts, on what
 // the realm may see: playerView): every province of the map that Terror grips carries {pct, stacks, byYou}; its own
 // provinces in the report's list carry it too; a province it has visited but does not hold gets an intel line; a
@@ -10,9 +10,6 @@
 // Level 1 (unit): buildTurnReport called on what each realm may see of a world the engine makes on its modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED, an Evil realm and a Good one, the Terror stamped on
 // three provinces by the test. Not lower: the readings are computed from the world.
-//
-// Until plan P1-14g this was the report's part of tests/terror-visible.test.js, which called buildTurnReport on the
-// booted GM page. Its checks are kept as they were; "buildTurnReport is declared at module level" is the import.
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

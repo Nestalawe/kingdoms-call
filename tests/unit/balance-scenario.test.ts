@@ -1,16 +1,16 @@
-// The named balance scenarios (tools/balance/scenario.ts, P1-03c): the comparison of a scenario's runs on two builds,
+// The named balance scenarios (tools/balance/scenario.ts): the comparison of a scenario's runs on two builds,
 // paired by seed, in the balance report's words; the staging helpers that pick what a run measures; what a required
-// scenario's runs missed, and the scripted cases the games must still meet (P1-15e2b, run.ts); and the scenarios
+// scenario's runs missed, and the scripted cases the games must still meet (run.ts); and the scenarios
 // themselves (tests/balance/scenarios/): each is there, runs 400 times (a required one 20), and has a label for every
 // figure. Level 1 (unit): pure functions on made-up runs with a known answer. Playing the scenes is too slow for the
 // tests (about a second a run); npm run balance does that for a required one, npm run balance -- <scenario> for any.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The named balance scenarios (P1-03c) on made-up runs with known answers: identical runs are "no change", with each
+// The named balance scenarios on made-up runs with known answers: identical runs are "no change", with each
 // side's figure, its 95% range and its cases; 40 of 400 runs losing a win is a clear change in 40 runs, named in the
 // verdict; 2 of 400 is within the noise; too few cases says so; a run measures only the first clash in the staged
 // province; and each scenario in `balance/scenarios/` runs 400 times (a required one 20) with a label for every figure
-// and its required figures among them. What a required scenario's runs missed (P1-15e2b): a figure required in every
+// and its required figures among them. What a required scenario's runs missed: a figure required in every
 // run, shown in all 20 and missing from one (its count said); required in some run, shown in one and in none; a figure
 // no run has; a failed run, listed first; no runs; no requirements, nothing missed. The scripted cases the games must
 // meet: a set with no held chase passes (a scenario gives it), one with no Encounter Character fails; the scenario that

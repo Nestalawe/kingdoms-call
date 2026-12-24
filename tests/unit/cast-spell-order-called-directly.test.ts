@@ -1,5 +1,5 @@
-// The Cast Spell order's own function (plan P1-08j7: src/engine/orders/, the seventh family taken out of processOrder),
-// called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The Cast Spell order's own function (src/engine/orders/, one of the families processOrder hands an order to),
+// called directly on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts), its stand-ins vi.spyOn on each one's module; the
 // experience rolls from the board's recorder, which misses a voyage's roll (no case reads Naval). First the cases
 // scenario/cast-spell-order-in-a-whole-turn.test.ts plays through a whole turn (lib/cast-spell-order-cases.ts), here
@@ -7,13 +7,13 @@
 // over as a cast, as processOrder turns it into one), with the same dice; then what the cases leave to a direct call:
 // what the turn's end takes back (a Clairvoyance replaced, an illusion at a low die), the minor title Warlock (titles
 // start at turn 5), a charmed hero's refusal and a mark named by a pre-order reference, the telemetry, each die where
-// it falls; the helper a failed Charm calls, nested in processOrder until this row (the backlash, with the duel's
+// it falls; the helper a failed Charm calls (the backlash, with the duel's
 // outcome stood in); and properties of the spells. The balance matrix never gives a mastery spell, Part Sea, Holy
 // Symbol, Clairvoyance, Hide Lairs or Control Undead's scan.
 // Level 1: one function, called with what processOrder hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The function (`resolveCastSpellOrder`, P1-08j7), called directly on the same cases one phase at a time with the same
+// The function (`resolveCastSpellOrder`), called directly on the same cases one phase at a time with the same
 // dice (a spell item's Use Item handed over as `processOrder` turns it into a cast), then what the cases leave to a
 // direct call: the turn's statistics for each cast; the Warlock's extra cast in his best school (titles start at turn
 // 5); a charmed hero's refusal and what it allows; a mark named by a pre-order reference (hired, raised, charmed;
@@ -23,10 +23,10 @@
 // Clairvoyance replaced, Illusory Terrain by the dice, Oratory, Curse, phantoms, Invisibility, a Veil); Resurrect's
 // guards and the orders a realm wrote for the raised hero (the caster's own card first, after the cast only, Defend for
 // the rest); Charm's (the orders, his watch dropped, his movement, the marks of an enemy seized,
-// the resistance capped at 95); the helper that was nested in `processOrder` (`charmBacklash`, handed why as a record
-// since P1-12d9, with the duel stood in: no roll for a hero gone or fallen, 50 and 51, Flee on either side, combat
+// the resistance capped at 95); the helper a failed Charm calls (`charmBacklash`, handed why as a record,
+// with the duel stood in: no roll for a hero gone or fallen, 50 and 51, Flee on either side, combat
 // tactics only, the HP and their floor, a wanderer's HP, the kill credited, one who can't be killed, who is told); the
-// details the planted faults asked for, and those the mutation session of 2026-10-31 asked for (a Divine Judgment
+// details the planted faults and a mutation session asked for (a Divine Judgment
 // refused on his own realm's hero teaches no White Magic; Death's Dominion raises five at most when items lift his
 // Necromancy past 5). The balance matrix never gives a mastery spell, Part Sea, Holy Symbol,
 // Clairvoyance, Hide Lairs or Control Undead's scan. Properties: the casting limit and the chance (the level counted to
@@ -34,15 +34,15 @@
 // two levels in all; Telekinetic Storm strikes min(level, companies), each down a tier or gone; Dominate and Chain
 // Lightning make and lose no company; Divine Judgment's damage and its floor; Skeletal Armies and Death's Dominion
 // raise as their level allows, the best first; Bless Province's ward and tax; a hostile spell never touches his own
-// realm's hero. Planted faults: in the PR (P1-08j7)
-// Since P1-23e (R-119): a Curse and a Charm at another realm's hero whose Invisibility holds are refused before the
+// realm's hero. Planted faults: in the PR that made the function.
+// R-119: a Curse and a Charm at another realm's hero whose Invisibility holds are refused before the
 // roll, with a line naming no one (the cases); a realm that watches him by Clairvoyance still works its spell on him.
 // An Oratory at another realm's hero named by a pre-order reference is refused before the roll where his Invisibility
 // holds, and its refusal names him where it doesn't. The spell's mark is read once, for a charmed hero's refusal, the
 // check before the roll, the spell and a fizzled Charm's backlash: a mark that names no hero finds none, so Oratory and Phantasmal Armies land on
 // their caster, never on the game's first hero (id 0); a mark of 0 still names him, and province 0; a hero named by a
 // pre-order reference standing elsewhere is refused before the roll.
-// Since B-31's sweep, where a skill gain follows a cast: one roll in its school when the spell is worked, none when its
+// Where a skill gain follows a cast (B-31's sweep): one roll in its school when the spell is worked, none when its
 // work ends the cast, for every outcome of Cataclysm, Dominate, Divine Judgment, Death's Dominion, Resurrect, the Veil,
 // Charm and Phantasmal Armies that a cast can reach.
 import fc from 'fast-check';
@@ -112,7 +112,7 @@ const theFunctions: Record<string, unknown> = {
   resolveVanishOrder,
 };
 const fn = (name: string) => must(theFunctions[name], name) as Fn;
-/** The turn's statistics as the writer reads them, built by the views from the facts the turn filed (P1-12d33). */
+/** The turn's statistics as the writer reads them, built by the views from the facts the turn filed. */
 const theStatisticsOfTheTurn = theStatisticsTheViewsBuild as unknown as (telemetry: unknown) => {
   spells: Record<string, unknown>[];
 };
@@ -169,7 +169,7 @@ const allText = (b: Board) =>
 const fresh = () => {
   const b = board(engine, world, 0);
   plainRealms(b);
-  // each realm Neutral (B-09d: a Divine realm counts its casters' White a level higher, R-280)
+  // each realm Neutral (a Divine realm counts its casters' White a level higher, R-280)
   b.G.players.forEach((pl) => {
     pl['heroes'] = [];
     pl['alignment'] = 'Neutral';
@@ -230,7 +230,7 @@ describe.each(CAST_SPELL_ORDER_CASES)('Cast Spell (%s), called directly: the who
   );
 });
 
-/** A line of the duel the stand-in fights, as the fact it is (P1-12d18: every line is a fact). */
+/** A line of the duel the stand-in fights, as the fact it is (every line is a fact). */
 const THE_FIRST_BLOW = { kind: 'one fighter has the initiative', firstName: 'Brann' } as const;
 
 /** Runs `body` with personal combat stood in by `end` (resolveCharVsChar, by vi.spyOn on its module for the test's
@@ -858,7 +858,7 @@ describe('a failed Charm brings the hero down on the caster (charmBacklash), cal
   const pair = (b: Board) => {
     const caster = at(b, { psychic: 2 });
     const t = rival(b);
-    // both realms are Neutral (fresh): each plan slays rather than takes captives (Ransom, B-09l, R-400), so a fallen
+    // both realms are Neutral (fresh): each plan slays rather than takes captives (Ransom, R-400), so a fallen
     // hero dies as these tests read it; a capture is tests/unit/ransom-a-neutral-hero-takes-the-hero-he-strikes-down-…
     caster['encounterPlan'] = { tactics: ['ME'], duelStance: 'accept', takeCaptives: false };
     t['encounterPlan'] = { tactics: ['ME'], duelStance: 'accept', takeCaptives: false };

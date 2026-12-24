@@ -1,5 +1,5 @@
-// After the phases (plan P1-08k3: src/engine/turn/, the first stage lifted out of resolveTurn's own body), called
-// directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// After the phases (src/engine/turn/, a stage of resolveTurn), called
+// directly on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/after-the-phases-in-a-whole-turn plays through a whole turn (lib/after-the-phases-cases.ts), here played
 // through the stage alone, as resolveTurn calls it once the phase loop is over (no phase current, every later line
@@ -7,28 +7,27 @@
 // stood in by a recorder, vi.spyOn on its module, for the test's length), what it hands them and when; then what the whole turn can't
 // stage: a stand-off still standing at the end, a fallen commander's host still in the field, the lines of skill rises
 // left waiting, the Elven escape queue as battles leave it, an old save's note for a hero who is gone, a hero standing
-// nowhere, a world or a hero missing a list (P1-10b37). Properties (fast-check): no skeletal company is left under a
+// nowhere, a world or a hero missing a list. Properties (fast-check): no skeletal company is left under a
 // hero with no Necromancy or in a garrison, and no living company is lost; Mass Healing mends each wounded friend of a
 // White master once, by half his maximum, to his maximum, and nobody else; a realm keeps the consecration of exactly
 // the provinces it still holds; every hero standing in a province bears its name.
 // Level 1: one function, called with the context resolveTurn hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames` (P1-08k3), called directly: the
+// `afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames`, called directly: the
 // whole-turn cases through the stage alone (but those only a whole turn can stage); then, with its helpers stood in by
 // recorders on their modules, the order of its calls and what each is handed (the graves' and the neutral heroes' line
 // writers, the waiting skill rises resolved then written, a fallen commander's host dispersed knowing his killer, the
 // maximum HP resynced after the notes, a coward's host left before he moves, the provinces rebuilt after); then what a
 // whole turn can't stage: a stand-off still standing, a fallen hero's dead, a fallen commander's host still in the
 // field, waiting skill-rise lines, the Elven escape queue for two realms and an unknown one, an unknown consecrated
-// province, a note for a hero who is gone (the notes are what the save's upgrade found, on the turn's context, since
-// P1-15a), unknown HP, a hero standing nowhere, a parcel whose king has fallen too; a world with no roll of heroes, no
+// province, a note for a hero who is gone (the notes are what the save's upgrade found, on the turn's context),
+// unknown HP, a hero standing nowhere, a parcel whose king has fallen too; a world with no roll of heroes, no
 // list of provinces and no list of realms, a parcel for a hero with no list of items, Elven companies reaching a home
-// with no garrison list, a fallen hero with no list of companies, a coward whose home has no name (P1-10b37).
+// with no garrison list, a fallen hero with no list of companies, a coward whose home has no name.
 // Properties (fast-check): no skeletal company left under a hero with no Necromancy or in a garrison and no living one
 // lost; Mass Healing mends each wounded friend of a master once, by half, to the maximum, and nobody else; a realm
-// keeps the consecration of exactly what it holds; every hero bears his province's name. Planted faults: in the PR
-// (P1-08k3)
+// keeps the consecration of exactly what it holds; every hero bears his province's name.
 import fc from 'fast-check';
 import { describe, expect, test, vi } from 'vitest';
 import {
@@ -71,7 +70,7 @@ import type { WhatTheSavesUpgradeFound } from '../../src/engine/saves/upgrade-a-
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
 const world = botWorld(engine, 3, { cols: 10, rows: 8 });
-// (the engine's own modules, fresh with it; called as the vm's top-level functions were)
+// (the engine's own modules, fresh with it)
 type Fn = (...a: unknown[]) => unknown;
 const {
   afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames:
@@ -87,7 +86,7 @@ const { theWordsOf } = await import('../../src/views/prose/the-words-of-each-lin
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
 const tc = (b: Board) => b.tc as unknown as Record<string, unknown> & Board['tc'];
-/** What the save's upgrade found as the turn began, on the turn's context (plan P1-15a): the stage tells it. */
+/** What the save's upgrade found as the turn began, on the turn's context: the stage tells it. */
 const found = (b: Board) => tc(b)['whatTheSavesUpgradeFound'] as WhatTheSavesUpgradeFound;
 /** The stage, as resolveTurn calls it once the phase loop is over: every hero's maximum HP read in its parts, as the
  *  turn read it when it began (R-249: what the max-HP sync names a change's cause from), no phase current, every later
@@ -118,7 +117,7 @@ const after = (b: Board, die = LANDS.die) => {
 const ring1 = (b: Board, i: number) => must(b.ring1[i], 'a neighbour of the middle');
 const realm = (b: Board, pi = 0) => must(b.G.players[pi], 'realm ' + String(pi));
 const texts = (b: Board) => b.lines().map((l) => l.text);
-/** A skill rise's line, as the fact it is (P1-12d18: every line is a fact): Aldric's Melee rising to this level. */
+/** A skill rise's line, as the fact it is (every line is a fact): Aldric's Melee rising to this level. */
 const aRise = (level: number) =>
   ({
     kind: "a hero's skill rises through experience",

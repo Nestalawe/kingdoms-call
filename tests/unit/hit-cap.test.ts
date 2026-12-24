@@ -1,9 +1,8 @@
-// 2026-10-08 (item 4a) — no single hit in personal combat takes more than HALF the target's
+// No single hit in personal combat takes more than HALF the target's
 // maximum HP: a guardian's blow on a hero, a hero's blow on a guardian, and a hero's blow on another
-// hero in a duel. (Before: only a guardian's blow on a hero was capped, at a third.) A tighter cap a
+// hero in a duel. A tighter cap a
 // combatant already carries (a Legendary's 20% body cap, a cap ward) still wins.
-// Level 1 (unit): pcTakeHit called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it was a
-// scenario-level script that took it from the "  // 4. Run all 5 phases" hook after a turn on the GM portal).
+// Level 1 (unit): pcTakeHit called directly on the engine's modules (tests/lib/personal-combat.ts).
 import { expect, test } from 'vitest';
 import { personalCombatEngine, type Character, type Combatant, type Guardian } from '../lib/personal-combat.ts';
 

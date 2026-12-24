@@ -1,4 +1,4 @@
-// Druidic's old abilities go (B-09i item 1, R-351): a Druidic realm's creed gives its side no zeal of its own (its row's
+// R-351: a Druidic realm's creed gives its side no zeal of its own (its row's
 // chance is 0, so its discoveries' share is the whole chance, R-262), and its Creatures need their Druid like any
 // realm's: a hero of Thornwood (Druidic) short of a Creature's need fights it short, a Druidic wanderer too, and the
 // mastery counts from the beast's need. The engine's shortfall (druIdPenaltyMult), the battle's mastery

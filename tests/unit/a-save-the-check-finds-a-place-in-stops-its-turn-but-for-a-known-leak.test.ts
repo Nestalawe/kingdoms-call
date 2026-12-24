@@ -1,5 +1,5 @@
-// The check of a saved game at load (plan P1-15d, Decision 4) and the stop (P1-15f8, P1-15's Decision 8 and Choice 1,
-// option 1). Once the save is upgraded, upgradeGameState (src/engine/saves/upgrade-a-saved-game-and-check-it.ts) parses
+// The check of a saved game at load and the stop before the turn. Once the save is upgraded, upgradeGameState
+// (src/engine/saves/upgrade-a-saved-game-and-check-it.ts) parses
 // it against the saved state's schema made strict (src/schemas/where-a-saved-game-differs-from-this-builds-schema.ts) and
 // returns each place it differs, by its path and its kind. Before the turn, the GM page's shell runs the same on a copy
 // (whatTheSavesCheckFindsBeforeTheTurn, src/engine/saves/the-saves-check-before-a-turn-and-the-known-leaks-it-lets-
@@ -17,8 +17,8 @@
 // - the check never replaces the save; each kind is named without its value; at most ten places, then a count, in the
 //   words of the told turn and of the stopped one;
 // - a special's range that deals damage with no weight (left by version 2's step) stops the turn;
-// - the old shapes no step can mend (P1-15's group (b): a hero's `_speedBonus`, an item's `_spent`, a claim with no
-//   `thrPct`, a grave's `armies`) stop the turn, so no turn reads them (P1-15f9 dropped their readers);
+// - the old shapes no step can mend (a hero's `_speedBonus`, an item's `_spent`, a claim with no `thrPct`, a grave's
+//   `armies`) stop the turn, so no turn reads them;
 // - a save that isn't a game in play is refused before anything changes, by the upgrade and by the turn (the stop
 //   names no place: the turn refuses it, in its own words).
 // Level 1 (unit): the upgrade, the check and the stop's list are functions of a save, and one turn of the three-realm
@@ -28,7 +28,7 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The check of a saved game at load (`upgradeGameState`'s last step: the save parsed against the saved state's schema
-// made strict) and the GM page's stop before the turn (`whatTheSavesCheckFindsBeforeTheTurn`, P1-15f8: on a copy, a
+// made strict) and the GM page's stop before the turn (`whatTheSavesCheckFindsBeforeTheTurn`: on a copy, a
 // place not on `THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON` stops the turn), on the version-1 fixture: as it is, nothing is
 // found or stops the turn and the GM's log says nothing; with a battle's mark left on a hero's company
 // (`_flakTargeted`), the stop names `characters.0.armies.2: a field this build doesn't know, _flakTargeted` and never
@@ -41,7 +41,7 @@
 // save the turn writes (the check is not the save); a field of the wrong kind holding a text, a missing field and a key that isn't a field's name (shown as "(a
 // key)") are named without their values; twelve places: all found, ten named and two counted, as told and as stopped;
 // a special's damaging range with no weight stops the turn; a hero's `_speedBonus`, an item's `_spent`, a claim with no
-// `thrPct` and a grave's `armies` stop the turn, each named (P1-15f9 dropped their readers); a save that isn't a game in play is refused by the upgrade
+// `thrPct` and a grave's `armies` stop the turn, each named; a save that isn't a game in play is refused by the upgrade
 // and the turn, the stop naming nothing. The stop's cases fail on their base (no stop). Planted on copies (`/tmp`, each
 // red): the check taken out, the turn playing the parse's output, a key shown as it is, the GM's line told to a realm
 // or left out, a save that isn't a game in play let through, the known list emptied, an entry unanchored, the copy's

@@ -1,4 +1,4 @@
-// Condottieri (B-09k item 6, R-393): a company a Neutral realm hires from a mercenary band carries the League's mark for
+// Condottieri (R-393): a company a Neutral realm hires from a mercenary band carries the League's mark for
 // the rest of the game, and fights at ×1.5, or ×1.75 against a side with a Creature or Monster company in it (a
 // neutral guard's beasts too), multiplied with the battle's other factors (R-258). The mark alone decides: led by the
 // king or a hero of any realm, or in a garrison with no hero, the company fights at it; a company with no mark (any

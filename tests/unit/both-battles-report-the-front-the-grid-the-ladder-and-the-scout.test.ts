@@ -1,4 +1,4 @@
-// 2026-10-11 (Toby, battle lines I to III; R-089, R-090): the report draws the lines. A realm battle (realm 0's king
+// The report draws the lines (battle lines I to III; R-089, R-090). A realm battle (realm 0's king
 // attacks realm 1's, the two at war, on a province of realm 1's) and a province battle (realm 0's first hero attacks a
 // guard made by the test on a free province) must each name the front the ground allows (within the terrain's range),
 // draw a 📊 grid line for each side, put the attacker's Longbows in the second line behind his Levies and his cavalry
@@ -6,7 +6,7 @@
 // the ladder its Battle-lines stage and (battle lines II) its Who-faces-whom stage, which ends on the strength the
 // attacker's header names, and (battle lines III) say who scouted and that the front it chose is the one drawn; and
 // write no undefined or NaN. Nothing here depends on who wins: the grid is drawn before the dice decide the battle.
-// The hosts are the old script's: the king's six Levies, three Longbows and two Free Lances against three Dwarven
+// The hosts: the king's six Levies, three Longbows and two Free Lances against three Dwarven
 // Guard and two Ironwood Crossbows; the hero's four Levies, two Longbows and one Gilded Lances against two Goblin
 // Hordes and one Orc Berserkers. Each commander fights in melee and refuses every duel, and carries no item.
 // How the lines are built from the rows is tests/unit/the-battle-grid-places-each-unit-by-its-role-… and
@@ -16,13 +16,10 @@
 // engine makes from KC_SEED; no turn is played. Not lower: the two battles each build their own rows and print their
 // own report, and this checks both.
 //
-// Until plan P1-14d this was tests/battle-lines-report.test.js, one turn on the GM page (lib/scenario.js) that searched
-// the map for its two scenes and fought each on whatever ground the world gave it, so it checked one of the two flank
-// rules a run. Its checks are kept as they were, and each battle is now fought on the two open grounds (a plain, a
-// desert) and the two rough ones with the same front (a forest, a jungle), so both flank rules are checked every run
-// (stricter). Not on a mountain: its front of 2 to 4 is narrower than the king's six Levies, so Levies stand in his
-// second line too (the old script would have failed on a world that dealt it one). "No page errors" is "throws
-// nothing" (an unexpected console.error fails the test: setup/each.ts).
+// Each battle is fought on the two open grounds (a plain, a desert) and the two rough ones with the same front (a
+// forest, a jungle), so both flank rules are checked every run. Not on a mountain: its front of 2 to 4 is narrower
+// than the king's six Levies, so Levies stand in his second line too. A page error is a throw (an unexpected
+// console.error fails the test: setup/each.ts).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {

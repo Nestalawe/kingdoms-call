@@ -1,4 +1,4 @@
-// A crusade's conquests are consecrated at once, free, chain or not (B-09d item 9): a province a Divine realm's hero
+// A crusade's conquests are consecrated at once, free, chain or not: a province a Divine realm's hero
 // takes from the realm it crusades against (setProvinceOwner, src/engine/realms/relations-and-captures.ts) joins the
 // realm's holy ground as it changes hands, though it borders neither the capital nor holy ground, and costs no gold;
 // the realm is told so. A province taken from a realm it doesn't crusade against, one its crusade's foe is no longer at

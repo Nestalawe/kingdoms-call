@@ -1,19 +1,17 @@
-// 2026-10-08 (item 2) — guardian melee.
+// Guardian melee.
 //   (A) A guardian's melee blow rolls a base that grows with its tier — Weak 1–3, Moderate 2–5,
-//       Powerful 3–7, Legendary 4–9 — then adds +1 per level of its Melee (2026-10-14, Toby item 20:
-//       it was ⌈Melee ÷ 2⌉, as a hero's blow still is). Heroes keep 1–3 + ⌈Melee ÷ 2⌉.
+//       Powerful 3–7, Legendary 4–9 — then adds +1 per level of its Melee.
+//       Heroes keep 1–3 + ⌈Melee ÷ 2⌉.
 //   (B) "hero −1 melee for next round" (Grave Chill, Earthshake, Chilling Touch, Hex of Weakness,
 //       Withering Touch) really lowers the hero's Melee — to-hit and damage — for the next round only.
-// Level 1 (unit): the combat functions called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it
-// was a scenario-level script that took them from the "  // 4. Run all 5 phases" hook after a turn on the GM portal).
-// Each blow is sampled 600 times from the seeded dice, as before.
+// Level 1 (unit): the combat functions called directly on the engine's modules (tests/lib/personal-combat.ts).
+// Each blow is sampled 600 times from the seeded dice.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Every guardian's melee blow rolls its grade's base (Weak 1–3, Moderate 2–5, Powerful 3–7, Legendary 4–9) + its Melee
-// (+1 a level since item 20, 2026-10-14; it was ⌈Melee÷2⌉), a hero's stays 1–3 + ⌈Melee÷2⌉; a "−1 melee for next round"
+// (+1 a level), a hero's stays 1–3 + ⌈Melee÷2⌉; a "−1 melee for next round"
 // special lowers the hero's Melee for exactly one round. `unit/guardian-melee.test.ts`: `pcMeleeDamage`, `pcHitSkill`,
-// `pcMonsterSpecial` and `pcRoundStart` called directly on the engine's modules (`lib/personal-combat.ts`; P1-08e: it
-// was a code-anchor test that ran a turn on the GM portal first)
+// `pcMonsterSpecial` and `pcRoundStart` called directly on the engine's modules (`lib/personal-combat.ts`)
 import { expect, test } from 'vitest';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { personalCombatEngine, type Character, type Combatant } from '../lib/personal-combat.ts';
@@ -35,7 +33,7 @@ test("every guardian's blow rolls its tier's base + its Melee", () => {
     const g = call('pcMonsterCombatant', { ...m, _hpFull: m.hp }) as Combatant;
     if (g['dmgBonus'] || g['gauntlets']) return; // a flat bonus on top: checked by its own passive
     const [lo, hi] = BASE[m.power] ?? [NaN, NaN];
-    const sk = (m.melee ?? 0) || 1; // +1 a Melee level (item 20, 2026-10-14)
+    const sk = (m.melee ?? 0) || 1; // +1 a Melee level
     let mn = 1e9;
     let mx = -1;
     for (let i = 0; i < 600; i++) {

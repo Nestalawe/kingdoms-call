@@ -1,14 +1,11 @@
-// Small battle rulings of 2026-10-12 (the maintainer's batch), one block each (the first, Reign of Fear, went in
-// B-09f):
+// Small battle rulings of 2026-10-12 (a maintainer's batch), one block each:
 //   • Purity breaks a Spear Hedge or a Boulder Wall: the Unicorn Herd facing Shieldwall Levies or Stone Giants keeps
 //     cavalry's matchup (×0.85 facing foot, ×1.25 more facing skeletons) instead of the ×0.75 cap other horse meets.
-//   • Item 19 (ruling R-100): every flyer (the winged riders and the flying beasts) fights at ×0.75 in forest and
+//   • R-100: every flyer (the winged riders and the flying beasts) fights at ×0.75 in forest and
 //     jungle, and still at ×1 on open ground, in the mountains and over the sea.
-// Level 1 (unit): armStr and terrainMod (src/engine/battle/terrain-and-unit-strength.ts, plan P1-08b) and the battle
-// grid and facing (module level) are called directly on the engine's modules (since P1-14m; the bare vm before), on a
-// world the engine makes. They were three blocks of tests/battle-tweaks.test.js, which ran one turn on the GM portal
-// for the anchor hook to hand armStr back; the checks are the same. Its fourth block, Terror's three stacks, needs
-// spreadTerror, still nested in resolveTurn: it is tests/terror-three-stacks.test.js until it moves (plan P1-08c).
+// Level 1 (unit): armStr and terrainMod (src/engine/battle/terrain-and-unit-strength.ts) and the battle
+// grid and facing (module level) are called directly on the engine's modules, on a
+// world the engine makes. Terror's three stacks are tests/unit/terror-three-stacks.test.ts.
 import '../lib/the-whole-engine.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import {

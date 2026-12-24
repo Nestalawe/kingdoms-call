@@ -1,5 +1,5 @@
-// 2026-10-15 (Toby, D1; R-110): another realm's hero sharing a province with one of yours at the end of the turn is
-// always seen: their Spy can no longer slip them past your hero. Only Invisibility still hides them (only while they
+// R-110: another realm's hero sharing a province with one of yours at the end of the turn is
+// always seen: their Spy can't slip them past your hero. Only Invisibility hides them (only while they
 // lead no armies, R-158), and wandering
 // heroes keep their small chance to slip by. Without a Spy you learn only the hero's name, the realm they serve and the
 // rough size of their army, wherever they stand (your own land included): no race, alignment, renown or exact count.
@@ -9,7 +9,7 @@
 //     heroes the one sight rule (enemyCharVisibleTo) passes, in a province where it has a hero or that it spied, the
 //     exact count for its own heroes and the rough size for anyone else's.
 // And the warnings of a hero beside yours (generateIntrusionNotifications, src/engine/turn/intrusion-warnings.ts)
-// give the same rough size, whatever the watcher's Spy, and (since P1-21h) name no hero under Invisibility who leads no
+// give the same rough size, whatever the watcher's Spy, and name no hero under Invisibility who leads no
 // armies (R-158), beside your hero on free ground or in your land. The map popup's words are
 // page/the-player-portals-map-popup-gives-your-heros-count-and-another-realms-rough-size.test.ts; the rulebook's, and
 // the player portal reading whether a target leads troops, static/the-rulebook-says-another-realms-hero-beside-yours-
@@ -20,12 +20,6 @@
 // province and in the realm's capital; the report-time Spy roll staged by stamping its result (_unspottedTurn) on the
 // heroes, Invisibility by its own stamp (_invisTurn). The warnings: the function called on a hand-made state. Not
 // lower: what each realm sees is computed from the world.
-//
-// Until plan P1-14g this was most of tests/sight-shared-province.test.js, which called buildTurnReport on the booted GM
-// page. Its checks of the report are kept as they were; "the province character intel uses the one sight rule" and
-// "…sends the exact count for your own heroes only", which read playerView's and provinceCharIntelOf's text, are the
-// intelligence those functions build (plan P1-14's Decision 3); and the two of the warnings, which read the GM page's
-// text, are a call to the warnings.
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

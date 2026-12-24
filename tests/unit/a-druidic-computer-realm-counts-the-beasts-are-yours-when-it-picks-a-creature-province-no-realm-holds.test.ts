@@ -1,4 +1,4 @@
-// A Druidic computer realm counts "The beasts are yours" when it picks a target (B-09i, R-353). Attacking a
+// A Druidic computer realm counts "The beasts are yours" when it picks a target (R-353). Attacking a
 // Creature province no realm holds, a Druidic realm's forces fight at its row's factor. A computer realm's host weighing
 // an attack (botScanTargets, src/engine/bots/specialists.ts) asks the same rule (the whole-force runner) with the
 // province as its map shows it: no holder, its folk and its beasts. So a Druidic host takes such a province with a

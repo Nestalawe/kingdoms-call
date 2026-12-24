@@ -1,10 +1,9 @@
-// 2026-10-14 (item 9) — Lightning Bolt does 1–3 damage per level of Elemental Magic in personal
-// combat (was 2–4), counted to level 5: 1–3 at level 1 … 5–15 at level 5 and above. The dice are
+// Lightning Bolt does 1–3 damage per level of Elemental Magic in personal
+// combat, counted to level 5: 1–3 at level 1 … 5–15 at level 5 and above. The dice are
 // pinned (every roll its lowest, then every roll its highest; the cast roll always succeeds), so the
 // test reads the exact range. The data file, the rulebook and the player portal's spell note say the same.
-// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it was a
-// script that took it from the "  // 4. Run all 5 phases" hook after a turn on the GM portal). The pages are read as
-// built.
+// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts). The
+// rulebook is read as built; the data file's and the player portal's words from src/ (tests/lib/source.ts).
 import { expect, test, vi } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 import { clone, personalCombatEngine, type Combatant } from '../lib/personal-combat.ts';
@@ -45,8 +44,7 @@ test.for([1, 2, 3, 4, 5, 7])('Elemental %i: the bolt does 1–3 a level, counted
   expect([bolt(lvl, 0), bolt(lvl, 0.999999)]).toEqual([n, 3 * n]);
 });
 
-// The data file's and the player portal's words are read from src/ by their syntax tree (tests/lib/source.ts, plan
-// P1-09a: until then the built files' text was matched).
+// The data file's and the player portal's words are read from src/ by their syntax tree (tests/lib/source.ts).
 const data = stringsOf('content/kingdoms-call-data.ts').join('\n');
 const rules = readPage('kingdoms-call-rules.html');
 const pp = pageText('kingdoms-call-player-portal.html');

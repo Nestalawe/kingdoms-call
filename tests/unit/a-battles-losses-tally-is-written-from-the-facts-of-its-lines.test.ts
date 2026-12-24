@@ -1,10 +1,8 @@
-// A battle's losses tally is written from the facts of its lines (plan P1-12d35: P1-12d's Decisions of 2026-11-01,
-// Decision 2): the views put "⚰ Losses — **<side>**: …" where the battle's casualty lists begin
-// (theWordsOfABattlesLossesTally, src/views/prose/the-words-of-a-battles-losses-tally.ts, called by theTurnsLinesInWords).
+// A battle's losses tally is written from the facts of its lines: the views put "⚰ Losses — **<side>**: …" where the
+// battle's casualty lists begin (theWordsOfABattlesLossesTally, src/views/prose/the-words-of-a-battles-losses-tally.ts,
+// called by theTurnsLinesInWords).
 // Each case is a staged battle filed by emitBattle and written by the words pass, so it reads the tally line the GM's
-// log stores; the expected tallies are the ones the tally gave before (the old battle-faced-lines script and
-// tests/unit/the-battle-fate-and-tally-lines-no-matrix-game-reaches-keep-their-values.test.ts held them), and each case
-// but the last passes on the code before this row too.
+// log stores.
 // - each company credited to the side whose casualty list's header names its owner (not the side of the company its
 //   clause names), its record's owner where its line names it by its name alone too (question 37, R-127), else to the
 //   side whose list it follows; a fate before the first list not counted;
@@ -14,10 +12,10 @@
 //   type "unit"; a company its side's force doesn't list (raised or summoned after it drew up) counts into its total;
 // - a whale cohort's breach counted against the side whose hull sinks, with the hull's type (the guards' too, R-163);
 // - a beaten guard's companies: one that loses heart demoted, one that disbands disbanded, the others not counted;
-// - question 37's ruled form (R-127, Toby 2026-11-05: the tally follows the battle): a company that rises again by its
+// - question 37's ruled form (R-127: the tally follows the battle): a company that rises again by its
 //   Regenerating Hide not lost, and a company cut down with no escape, its line naming it by its name alone, credited
 //   to the side its record names (its type looked for by its name on that side's force); and a leaderless host's
-//   trapped company, its record naming the hero whose host it was, credited to that host (P1-11e2b: red before it);
+//   trapped company, its record naming the hero whose host it was, credited to that host;
 // - a battle with no casualty list and no breach has no tally; a line with no fact is read as nothing (the tally
 //   called directly: no battle files one).
 // Level 1 (unit): emitBattle and the words pass on a context made in the test, with the facts staged; nothing else of
@@ -220,7 +218,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         itsQualityAfter: 'Veteran',
       },
     ]);
-    // the lines the tally was read from before (the old battle-faced-lines script), word for word
+    // the lines the tally is read from, word for word
     expect(words.slice(2)).toEqual([
       "⚔ **Aldric Ironhand's forces** (attacker):",
       "— Aldric Ironhand's Levy A1 (Shieldwall Levies, Average), facing Gorbash's Levy B1, were destroyed in the fighting.",

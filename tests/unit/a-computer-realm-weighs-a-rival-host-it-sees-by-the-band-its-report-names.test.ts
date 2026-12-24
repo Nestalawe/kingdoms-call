@@ -1,14 +1,14 @@
 // A computer realm weighs a host of another realm's hero, or of a hero of no realm, that it sees as its report gives it
-// (B-17bu, R-043, a maintainer's answer of 4 December): the size band of his force; on its own land, and a guard's on
+// (R-043, a maintainer's answer of 4 December): the size band of his force; on its own land, and a guard's on
 // ground it has visited, how many companies he leads; his companies themselves only in a province its spies saw last
 // turn, or as its spies saw them when they learned of him lately (theCompaniesOfAHostAsTheRealmSeesThem). The estimates ask it: botEnemyChars, botEnemyDefence, botTargetDefence,
 // botDefenceNeed, botPins, and the muster's triage and evacuation. Each case stands a rival host of three companies in
 // sight, once Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
 // differs still weighs his companies as the world holds them. A company it can't make out weighs the bots' one value
-// for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq). A race counts only where
+// for a unit they can't see, the weight botGuessDefence prices a counted guard at. A race counts only where
 // the report shows it: none of another realm, a rival hero's as its record of heroes met names it, a sea's beasts as
-// its map shows them (B-17ce). A fleet weighs an open sea and a landing coast, an airborne column its target and an
-// admiral the sea he blockades by its wealth as the realm's picture of it holds it (B-17cb). A fleet or a flying column
+// its map shows them. A fleet weighs an open sea and a landing coast, an airborne column its target and an
+// admiral the sea he blockades by its wealth as the realm's picture of it holds it. A fleet or a flying column
 // crosses an unheld sea by the beasts its map shows, in sight or as last seen, open water as unguarded (R-210).
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
@@ -306,8 +306,8 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
   test("the muster's evacuation weighs a rival host in sight beside its king by his band", () => {
     // its host with the king, a company of Men-at-Arms and one of Shieldwall Levies (20), outweighs three Green companies
-    // weighed as they are (18), but not the four the band reckons, each at the value of a company it can't see (24,
-    // B-17cq): the king leaves in Spring
+    // weighed as they are (18), but not the four the band reckons, each at the value of a company it can't see (24):
+    // the king leaves in Spring
     const theKingsFirstOrders = (['Green', 'Elite'] as const).map((q) => {
       const his = { id: -1 };
       const { G } = aRivalHostInSight(q, {
@@ -360,7 +360,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       return `${String(first.action)} ${(first.desc ?? '').split(' ')[0] ?? ''}`;
     });
     // with it or next door, its host of two holds against the four companies the band reckons, each at the value of a
-    // company it can't see (B-17cq: as three Green weighed as they are), not against three Elite
+    // company it can't see (as three Green weighed as they are), not against three Elite
     expect(theOrders[0], 'its host stays, as the band says').toBe('undefined ');
     expect(theOrders[1], 'the same orders, Elite as Green').toBe(theOrders[0]);
   });
@@ -407,9 +407,9 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(theFeints[1], 'the same, Elite as Green').toBe(theFeints[0]);
   });
 
-  // B-17ce (R-043): races, and a rival hero's own alignment, count only where the report shows them. Each case stages
+  // R-043: races, and a rival hero's own alignment, count only where the report shows them. Each case stages
   // its world once, before it, and weighs copies of it that differ only in the race or the record of heroes met (a new
-  // world for each was too slow for CI's runner, #1020; and one world copied).
+  // world for each is too slow for CI's runner, #1020; and one world copied).
   describe("the races and a rival hero's own alignment, each weighed on copies of one staged world", () => {
     let theGarrisonedProvince: ReturnType<typeof aRivalHostInSight> | undefined;
     let theSpiedHost: ReturnType<typeof aRivalHostInSight> | undefined;
@@ -430,8 +430,8 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       });
       // the rival's host in a province realm 0's spies saw: his companies (Human) made out
       theSpiedHost = aRivalHostInSight('Average', { provinceSpied: true });
-      // the rival, personally Druidic, his realm Neutral, leading Stone Giants in a province realm 0's spies saw (B-09f:
-      // an Evil leader's waiver for Monsters went, R-304; a Druidic leader's for Creatures stays)
+      // the rival, personally Druidic, his realm Neutral, leading Stone Giants in a province realm 0's spies saw
+      // (R-304: an Evil leader has no waiver for Monsters; a Druidic leader's for Creatures stays)
       theGiantsHost = aRivalHostInSight('Average', {
         provinceSpied: true,
         more: (b) => {
@@ -483,7 +483,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           const rival = world.characters.find((c) => c.id === hisId);
           if (!rival) throw new Error('no rival');
           rival.race = hisRace;
-          // his realm Pagan: a Neutral realm's Open ranks take the kin's place (B-09k item 4), which this case doesn't weigh
+          // his realm Pagan: a Neutral realm's Open ranks take the kin's place, which this case doesn't weigh
           const hisRealm = world.players[1];
           if (hisRealm) hisRealm.alignment = 'Pagan';
           const me = world.players[0];
@@ -524,8 +524,8 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     });
 
     test("a rival hero's own alignment, met or not, changes nothing for a Druidic leader's giants (R-351, R-352)", () => {
-      /** His host of Stone Giants (a Creature, which a Druidic leader no longer leads with no Druid) in a province its spies
-       *  saw, he Druidic, his realm Neutral, weighed by realm 0. */
+      /** His host of Stone Giants (a Creature, which a Druidic leader doesn't lead with no Druid) in a province its
+       *  spies saw, he Druidic, his realm Neutral, weighed by realm 0. */
       const hisForce = (itsRecordNamesHim: boolean) => {
         const { G, him, X } = aCopyOf(theGiantsHost, (world, hisId, theMiddle) => {
           const rival = world.characters.find((c) => c.id === hisId);
@@ -599,7 +599,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(strike?.N.id, 'the sea open as the last turn ended').toBe(openThen.id);
   });
 
-  // B-17cb (R-210): a fleet or an airborne column crosses an unheld sea by the beasts its map shows, now or as last seen:
+  // R-210: a fleet or an airborne column crosses an unheld sea by the beasts its map shows, now or as last seen:
   // open water as unguarded, a sea showing beasts as guarded, whatever guards the sea holds now. Each board stands the
   // fleet or column on its own land, an unheld sea beside it, and beyond that sea a rich open sea it visited once and
   // can reach no other way; the sea between shows one thing on the map and holds the other.
@@ -760,7 +760,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(target, 'not the rich sea beyond: the sea between showed beasts when last seen').not.toBe(beyond);
   });
 
-  // B-17cb (R-043): a strike by sea weighs its targets by their wealth as the realm's picture of them holds it
+  // R-043: a strike by sea weighs its targets by their wealth as the realm's picture of them holds it
   test('a fleet makes for the open sea richer as its view gives the wealth, not as it stands (B-17cb)', () => {
     const b = aBotBoard(SEED);
     b.G.turn = 12;

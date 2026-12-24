@@ -1,20 +1,17 @@
-// 2026-10-14 (batch item 11): failing still teaches a little. A general who loses a battle and lives rolls for Tactical
+// Failing still teaches a little. A general who loses a battle and lives rolls for Tactical
 // at the small (frequent-action) rate, SKILLGAIN_COMMON (0.04). The battle is staged hopeless: realm 0's first hero
 // (not its king; no item, 40 hit points, a plan that fights in melee and refuses every duel) at the head of one Green
 // company of Levies, against a guard made by the test holding eight Elite companies of Men-at-Arms on a free plain.
 // Every experience roll is recorded by a stand-in on trySkillGain (vi.spyOn on its module; the battle calls it from
 // its own file), which calls the real one; the stand-in is shown reached.
-// The other parts of item 11: a fizzled Cast Spell is tests/scenario/cast-spell-order-in-a-whole-turn.test.ts, a failed
+// The other small chances: a fizzled Cast Spell is tests/scenario/cast-spell-order-in-a-whole-turn.test.ts, a failed
 // Spy or Steal tests/scenario/espionage-orders-in-a-whole-turn.test.ts, a fled fight tests/unit/xp-fled-fight.test.ts.
 //
 // Level 1 (unit): combatVsNPC called directly (tests/lib/a-battle-called-directly.ts) on a world the engine makes from
 // KC_SEED; no turn is played. Not lower: the roll is made inside the battle, once its outcome is known.
 //
-// Until plan P1-14d this was tests/xp-small-chances.test.js, a turn in the engine's bare vm (seed 1 only) that searched
-// the map for a province with defenders and wrapped trySkillGain there by eval. Its three checks are kept, and two are
-// stricter: "the general loses" also asks the battle's outcome (its words match a won battle's "nowhere to retreat"
-// too), and "no page errors" is "throws nothing" (an unexpected console.error fails the test: setup/each.ts; the vm's
-// list of page errors was always empty).
+// "The general loses" asks the battle's outcome as well as its words (a won battle's words match "nowhere to
+// retreat" too). An unexpected console.error fails the test (tests/setup/each.ts).
 import '../lib/the-whole-engine.ts';
 import { afterEach, expect, test, vi } from 'vitest';
 import * as experience from '../../src/engine/heroes/experience-skill-rises-and-earned-hp.ts';

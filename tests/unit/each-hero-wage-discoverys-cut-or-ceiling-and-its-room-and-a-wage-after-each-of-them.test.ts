@@ -1,5 +1,5 @@
-// Each hero-wage discovery's cut or ceiling and its room left under its cap, and a wage after each of them (plan
-// P1-11e30): the discoveries' registry's runner `theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom`, which a
+// Each hero-wage discovery's cut or ceiling and its room left under its cap, and a wage after each of them: the
+// discoveries' registry's runner `theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom`, which a
 // realm's turn report names (`theHeroWageDiscoveriesCutsAndTheirRoom`, `theHeroWageDiscoveriesCeilingsAndTheirRoom`)
 // for the treasury ledger; and the plain rules both the turn and the ledger take a wage through (`aWageAfterEachCut`,
 // `aWageUnderEachCeiling`, `aHerosWageAfterTheCutsAndTheCeilings`). Each effect the realm holds, in each stage's order:

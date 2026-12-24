@@ -1,7 +1,7 @@
-// An item's role and worth follow its effect (plan P1-19t, the treasury: P1-19's items family, Decision 4 and the row's
-// tests). The treasury reads what an item is for (itemRole: a combat item never sits in a Weak lair) and what it is
-// worth (itemPowerScore: its tier, so which lairs hold it, and a bot's choice of what to carry) from the items' registry,
-// by the effect a held copy carries. Checked here by properties, one item of each kind in play, not by a frozen table:
+// An item's role and worth follow its effect. The treasury reads what an item is for (itemRole: a combat item never
+// sits in a Weak lair) and what it is worth (itemPowerScore: its tier, so which lairs hold it, and a bot's choice of
+// what to carry) from the items' registry, by the effect a held copy carries. Checked here by properties, one item of
+// each kind in play, not by a frozen table:
 // - the role: every kind the registry says fights (a combat item, armour, an item of riders alone, the Mithril suit,
 //   maximum HP, a temper, the Crown's aura) is a combat item, and so is any item that carries riders; a spell charm, a
 //   tax item and a commander's item are utility; and no combat item in play sits in a Weak lair;

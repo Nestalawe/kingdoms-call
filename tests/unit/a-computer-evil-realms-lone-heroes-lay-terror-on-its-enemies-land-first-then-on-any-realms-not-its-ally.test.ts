@@ -1,4 +1,4 @@
-// B-50r (E1, R-426, the maintainer's answer of 17 December 2026): every hero of a computer Evil realm who leads no
+// R-426 (the maintainer's answer of 17 December 2026): every hero of a computer Evil realm who leads no
 // companies and has no other job goes to lay Terror: on the nearest land of a realm at war with his that has none, else
 // on that of any realm not its ally, within four provinces, and on to the next while he has phases left. No two heroes
 // choose the same province, and none lays it on an ally's land.

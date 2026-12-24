@@ -1,4 +1,4 @@
-// A newer version of this page is ready (plan P1-06, Decisions 8 and 9): the decision behind the reload banner and the
+// A newer version of this page is ready: the decision behind the reload banner and the
 // GM tab's reload, whatVersionJsonSaysOf (src/ui/shared/a-newer-version-of-this-page.ts), on plain values.
 // - version.json naming this page's own fingerprint: no newer version, however long it has been;
 // - another fingerprint: a newer version, which counts only 10 minutes after this page first saw it (GitHub's cache can

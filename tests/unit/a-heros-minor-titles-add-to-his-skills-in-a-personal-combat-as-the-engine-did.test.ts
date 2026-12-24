@@ -1,4 +1,4 @@
-// A hero's minor titles add to his skills in a personal combat as the engine did (B-06j): pcCharCombatant asks the
+// A hero's minor titles add to his skills in a personal combat as the engine did: pcCharCombatant asks the
 // minor titles' registry ("personalCombat: a hero's titles add to his skills") for his Melee and his Archery and their
 // raw levels, where it added the Duelist's, the Marksman's, the Widowmaker's and the Relic-Hunter's +1 itself. For each
 // of the sixteen sets of those four titles a hero may hold (none, each alone, any two, three, all four), his fighter's
@@ -43,8 +43,8 @@ const THE_WORLD = JSON.stringify(
 
 /** Realm 1's first hero who isn't its king, of the Melee and Archery given, no items, Cautious (no rage), his realm
  *  holding no discovery; he holds the titles given, and another hero of his realm holds those given to another. His
- *  fighter's Melee, Archery and their raw levels, and the same four by the sum as pcCharCombatant wrote it before B-06j
- *  (each title's +1 asked of `charMinor`'s holders, then the ceiling). */
+ *  fighter's Melee, Archery and their raw levels, and the same four by the sum as pcCharCombatant wrote it before the
+ *  registry (each title's +1 asked of `charMinor`'s holders, then the ceiling). */
 function hisFighter(
   his: readonly TheTitle[],
   melee: number,

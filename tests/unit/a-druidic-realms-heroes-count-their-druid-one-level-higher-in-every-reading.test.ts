@@ -1,4 +1,4 @@
-// A Druidic realm's heroes count their Druid one level higher in every reading (B-09i item 5, R-356, as R-330 for
+// A Druidic realm's heroes count their Druid one level higher in every reading (R-356, as R-330 for
 // Undead's Necromancy): every hero of a Druidic realm with at least one trained level of Druid counts it a level higher,
 // to 9 every bonus included. It counts for the skill as the turn reads it (beast command, the need, the mastery) and,
 // for Druid alone, for its masteries too (Druid 6's half price and wage, Druid 8's tier, Awaken Grove and Wild

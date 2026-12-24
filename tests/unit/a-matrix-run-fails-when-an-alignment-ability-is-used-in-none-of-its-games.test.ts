@@ -1,8 +1,10 @@
-// The ability check (B-17e, BOT-S3: tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts):
+// The ability check (BOT-S3:
+// tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts):
 // after a run, every alignment ability is used in some game, or is on the list ("cannot act" with its reason, or
 // "shown by its scenario"); a missing one fails the run, naming it; "cannot act" seen used fails too, so it only
 // shrinks, while "shown by its scenario" stays whatever the games show. The risen dead's refusal counts for a realm
-// of any alignment, so the check reads every alignment's realms for it. The made-up games' figures go through B-17d's sums (theBotsStatisticsOfTheAbilities), as the run's do.
+// of any alignment, so the check reads every alignment's realms for it.
+// The made-up games' figures go through the bots' sums (theBotsStatisticsOfTheAbilities), as the run's do.
 // Level 1 (unit): the check is a pure function of the run's statistics; the matrix plays it only as a whole (its proof
 // is the planted run in the pull request), and can't show each case. Every input is pinned: no seed reaches it.
 import { describe, expect, test } from 'vitest';
@@ -107,12 +109,12 @@ describe('the ability check', () => {
     expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)], itActsNow)).toEqual([
       'zeal of an undead realm (of the Undead realms) is listed as "cannot act" (a made-up reason), but its rule no longer holds it back',
     ]);
-    // today's rule holds it back: an Undead realm's zeal is 0%, and its discoveries add none (R-213)
+    // the rule holds it back: an Undead realm's zeal is 0%, and its discoveries add none (R-213)
     expect(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW['zeal-of-an-undead-realm'].stillHolds()).toBe(true);
   });
 
   test('"cannot act" has no exception since R-213: an Orcish Undead realm\'s zeal fails as any other\'s', () => {
-    // War Chants (an Orcish heritage) no longer adds its share to an Undead realm's 0% (R-213), so its zeal used by an
+    // War Chants (an Orcish heritage) adds no share to an Undead realm's 0% (R-213), so its zeal used by an
     // Orcish Undead realm fails the run as any other's would
     const zeal: AlignmentAbilitySlug = 'zeal-of-an-undead-realm';
     const aGameWhereAnUndeadRealmOf = (race: string, zealous: number): { stats: Stats } => {
@@ -168,8 +170,7 @@ describe('the ability check', () => {
 
 describe("the check's list", () => {
   test(`"cannot act" only shrinks: no more than its one (by the answer of 28 November; B-09f took the Evil waiver, B-09i the Druidic one and the home of the wild, B-09k the League’s stand-in, B-31's sweep the risen dead's)`, () => {
-    // by the maintainers' answer (BOT-S3, A13): the Undead zeal (the set-up abilities need no entry; the League's stand-in
-    // left when the bots began to hire bands, B-09k item 10, and the risen dead's when the count read their refusal)
+    // by the maintainers' answer (BOT-S3, A13): the Undead zeal (the set-up abilities need no entry)
     const THE_ONE = ['zeal-of-an-undead-realm'];
     const extra = Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW)
       .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_ONE.includes(k))
@@ -178,17 +179,17 @@ describe("the check's list", () => {
   });
 
   test('"shown by its scenario": each ability the games showed in only one or two games (a maintainer\'s answer of 1 December)', () => {
-    // B-17au: an Undead hero in a duel (the deathless march went in B-09g), which B-17j2's play
-    // left in none of set B's games; and a Good realm's zeal, which R-262 left to a zeal discovery alone; and R-275's
-    // refusal of an alliance with an Evil or Undead realm, which the bots never seek (B-09c2 item 8); and a Divine
-    // realm's zeal, which R-262 left to a zeal discovery alone (B-09d); and a Divine realm's crusade, its two orders and its
-    // Holy defence, which the bots seldom show (B-09d item 8); and its heroes' Hounds of God and Holy wrath, and its Last Rites (B-09e); and an Evil realm's
-    // zeal, which R-262 left to a zeal discovery alone (B-09f); and an Evil king's Night Attack, which the bots never give
-    // (R-312, B-09f); and the standing dead, which the bots never leave to garrison a barrow (R-341, B-09h); and a
-    // Druidic realm's zeal, which R-262 left to a zeal discovery alone (R-351, B-09i), and a Pagan realm's (B-09j), and a
-    // Neutral realm's (B-09k), and Condottieri, which needs a band a Neutral realm hired (B-09k); and Lichdom (R-342), which needs
-    // an Undead king slain while his realm holds a barrow, and B-09i's games show in none; and the soul taken (R-344),
-    // which needs an Undead hero to slay a Divine hero, and B-51's games show in none of set B; and the fallen rise Undead
+    // an Undead hero in a duel, which set B's games show in none; and a Good realm's zeal, which R-262 left to a
+    // zeal discovery alone; and R-275's refusal of an alliance with an Evil or Undead realm, which the bots never
+    // seek; and a Divine realm's zeal, which R-262 left to a zeal discovery alone; and a Divine realm's crusade, its
+    // two orders and its Holy defence, which the bots seldom show; and its heroes' Hounds of God and Holy wrath, and
+    // its Last Rites; and an Evil realm's zeal, which R-262 left to a zeal discovery alone; and an Evil king's Night
+    // Attack, which the bots never give (R-312); and the standing dead, which the bots never leave to garrison a
+    // barrow (R-341); and a Druidic realm's zeal, which R-262 left to a zeal discovery alone (R-351), and a Pagan
+    // realm's, and a Neutral realm's, and Condottieri, which needs a band a Neutral realm hired; and Lichdom (R-342),
+    // which needs an Undead king slain while his realm holds a barrow, which the games show in none; and the soul
+    // taken (R-344), which needs an Undead hero to slay a Divine hero, which set B's games show in none; and the
+    // fallen rise Undead
     // (R-489), which needs an Undead realm's mage beside a body it may raise; and the risen dead's refusal, which only a
     // realm that isn't Undead meets and the bots strike out (B-31's sweep)
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([

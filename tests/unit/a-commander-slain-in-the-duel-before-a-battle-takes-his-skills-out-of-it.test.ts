@@ -1,4 +1,4 @@
-// A commander slain in the duel before a battle takes his skills out of it (R-161, row P1-23am): in both kinds of
+// A commander slain in the duel before a battle takes his skills out of it (R-161): in both kinds of
 // battle his companies fight without his Druid, and his Archery adds nothing to his bowmen's volley. Each case is
 // played in both kinds of battle on one staged field: realm 0's king attacks a free plain, either its guards
 // (combatVsNPC), led by realm 1's king made a warlord of no realm, or realm 1's king's own host (combatVsChar). Both

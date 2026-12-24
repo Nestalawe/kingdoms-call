@@ -1,4 +1,4 @@
-// Flak Screen engages every flyer, winged riders and flying beasts alike (R-146, row P1-23n): each Gnomish
+// Flak Screen engages every flyer, winged riders and flying beasts alike (R-146): each Gnomish
 // Gyrocopter engages one enemy flying unit before the battle, which loses 30% of its base strength for the battle (at
 // least 1). The flyers are the content's list of every unit that flies (KC_UNIT_CLASS.aerial): the winged riders and
 // the four flying beasts (Thunderbirds, Manticore Pride, Crimson Rocs, Elder Dragons).

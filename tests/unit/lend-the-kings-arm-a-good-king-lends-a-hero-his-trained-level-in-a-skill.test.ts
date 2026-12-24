@@ -1,4 +1,4 @@
-// Lend the King's Arm (B-09c1 item 7; R-272, R-473): a Good realm's king names a hero of his realm and a skill. It costs
+// Lend the King's Arm (R-272, R-473): a Good realm's king names a hero of his realm and a skill. It costs
 // no gold, but it is his king's order for the phase, and each kind of king's order is given once a turn (R-256). From
 // that phase to the turn's end the hero counts his own trained level in the skill and the king's added to it, up to 9,
 // and the king counts it at 0. The sum opens the hero's passive mastery perks (Melee 8's, Druid 6's half wages), never

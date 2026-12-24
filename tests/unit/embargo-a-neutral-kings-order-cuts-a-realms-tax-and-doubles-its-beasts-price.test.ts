@@ -1,4 +1,4 @@
-// Embargo (B-09k item 9; R-391, R-392): a Neutral realm's king names a realm his crown has met, not his own, for 10g.
+// Embargo (R-391, R-392): a Neutral realm's king names a realm his crown has met, not his own, for 10g.
 // For 3 turns (this turn's Early Winter and the next two) that realm collects 20% less of its province tax income,
 // rounded down, and its Creature and Monster companies cost ×2 to recruit; their wages don't change (R-392). A new
 // Embargo on the same realm starts the 3 turns again and is paid again; two on one realm don't stack (one cut, one

@@ -1,9 +1,10 @@
 // A computer realm's notes on a rival host it saw, and the reads after the estimates, weigh him as its report gave him
-// (B-17bv, R-043, a maintainer's answer of 4 December): where the report names only the size band of his force, the
-// band's reckoning (theCompaniesOfAHostAsTheRealmSeesThem, B-17bu), never his companies as the world holds them. The
+// (R-043, a maintainer's answer of 4 December): where the report names only the size band of his force, the
+// band's reckoning (theCompaniesOfAHostAsTheRealmSeesThem), never his companies as the world holds them. The
 // reads: botUpdateIntel's note (its count and strength, which botRivalPower, botRememberedHostAt, the spies and the
 // mages read back), botMaxEnemyStack, botRivalPower, botRaidTarget, botHomeThreat and the hosts beside a target that
-// ride to its defence. An ally's host beside a target is counted the same way (botAllyNear, B-17cp). Each case stands a rival host in sight of three Green companies, then of five Elite: the report
+// ride to its defence. An ally's host beside a target is counted the same way (botAllyNear). Each case stands a rival
+// host in sight of three Green companies, then of five Elite: the report
 // names the same band for both, so each read gives the same answer; one that differs still counts his companies.
 // Level 1 (unit): the reads called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
@@ -208,7 +209,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         const N = board.must(board.ring1[0], 'a province beside the middle');
         board.own(N, 1);
         target = N.id;
-        // beside only a hero of its own: its holder as its hero last saw it, the memory a turn writes (B-17cb)
+        // beside only a hero of its own: its holder as its hero last saw it, the memory a turn writes
         board.must(board.G.players[0], 'realm 0')['_provMemory'] = {
           [String(N.id)]: { turn: 11, terrain: 'plain', owner: 1, tax: 1, armyTypes: [] },
         };

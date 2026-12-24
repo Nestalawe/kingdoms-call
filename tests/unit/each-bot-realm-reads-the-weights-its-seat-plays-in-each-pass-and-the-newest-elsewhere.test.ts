@@ -1,12 +1,12 @@
-// Each bot realm reads the weights its seat plays in each pass, and the newest elsewhere (B-17ad1, BOT-L1): with realm
+// Each bot realm reads the weights its seat plays in each pass, and the newest elsewhere (BOT-L1): with realm
 // 1 seated on planted weights (the newest numbers, each read counted), the bots' passes over realm 1 read the planted
 // weights, the same passes over realms 0 and 2 (no seat) never do, and a read outside any realm's plan reads the newest.
 // (That a game seated on the newest weights plays as an unseated one is the PR's proof: every seeded game the same.)
 // The diplomacy's, the research picks' and the order hygiene's loops are shown the same way on their own staging
 // (unit/bot-diplomacy-called-directly, before-the-first-phase-called-directly and the-bots-plan-called-directly);
-// the concessions and the Reckoning read no weight today.
+// the concessions and the Reckoning read no weight.
 // Level 1 (unit): the passes called directly on a staged middle of a bot world (lib/the-middle-of-a-bot-world-on-the-
-// engines-modules.ts), with no turn's context: a whole game would test where the seats come from (B-17ad2), not that
+// engines-modules.ts), with no turn's context: a whole game would test where the seats come from, not that
 // each pass reads the seat of the realm it plans.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';

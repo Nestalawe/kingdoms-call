@@ -1,5 +1,5 @@
-// The Move order's own function (plan P1-08j1: resolveMoveOrder, src/engine/orders/, the first order taken out of
-// processOrder), called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The Move order's own function (resolveMoveOrder, src/engine/orders/), called directly on the engine's modules on
+// the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the
 // cases scenario/move-orders-in-a-whole-turn.test.ts plays through a whole turn (lib/move-order-cases.ts), here one
 // phase at a time with the move points a turn starts with; then the cases the dice decide (fixed here) and the ones the
@@ -8,32 +8,33 @@
 // hero with no move points worked out yet. Level 1: one function, called with what processOrder hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The Move's own function (`resolveMoveOrder`, P1-08j1), called directly on the same cases one phase at a time, then on
+// The Move's own function (`resolveMoveOrder`), called directly on the same cases one phase at a time, then on
 // what the dice decide (fixed) and what the balance matrix never reaches: Forced March slipping past a guard, a hero, a
 // garrison and a leaderless garrison on a low roll (contested, no battle) and fighting on a high one; a friend marching
-// on the same province joining the assault, or missing it (and joining on a roll Signal Fires' 75 points lift:
-// P1-19af); an enemy blockade; a flood that turns a column back or strands one; no road to a far target; a target that names nowhere; a hero whose move points were never worked out;
+// on the same province joining the assault, or missing it (and joining on a roll Signal Fires' 75 points lift);
+// an enemy blockade; a flood that turns a column back or strands one; no road to a far target; a target that names
+// nowhere; a hero whose move points were never worked out;
 // a march's target named by `prov:<id>` or the bare number, two away, far, next door or his own, for a Move and a
 // Forced March, one step at a time (and the phase's intents reading both forms the same way);
 // the Veil (no battle); a leaderless neutral garrison fighting on; a coastal raid's plunder; lairs hidden by a rival's
 // illusion; Pathfinder spotting one lair more. 46 planted faults in the function each turn at least one of the two
-// tests red but one (its missing-pool safety net, which changes nothing: Parked)
-// Since P1-10b27, the lines no game reaches in the Move order freed of its ts-nocheck line, the battle stood in where
+// tests red but one (its missing-pool safety net, which changes nothing)
+// The lines no game reaches in the Move order, the battle stood in where
 // its outcome must be sure: a fallen hero's leaderless host forming up with the garrison of a province with no living
 // defender, or standing in a defender's line and staying or falling back with him (the slain struck off, no mark
 // kept); a leaderless neutral garrison beaten and fleeing, beaten and holding, or throwing the march back; a coastal
-// raid naming the realm it plundered (pass on P1-10b26's base, as after).
-// Since P1-21h, a friend who joined the assault on a guarded province is told whether he himself fell there, when
+// raid naming the realm it plundered.
+// A friend who joined the assault on a guarded province is told whether he himself fell there, when
 // only he falls and when only the column's hero does; and a hero on Defend beside the beaten defender of a rival's
 // province loses his watch, and his realm is told.
-// Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
+// A column that slips in on a Forced March or comes veiled, past a defender with a garrison
 // and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
-// Since the fix of 19 December 2026, a province the march claims with no defender left is contested no longer, though it was flagged.
-// Since the fix of 19 December 2026, a garrison company the column's Control Undead turns (the battle stood in) stands in its host alone.
-// Since the fix of 19 December 2026, a friend who has already stepped or fought this phase joins no assault (no roll is made for him), and
+// A province the march claims with no defender left is not contested, though it was flagged.
+// A garrison company the column's Control Undead turns (the battle stood in) stands in its host alone.
+// A friend who has already stepped or fought this phase joins no assault (no roll is made for him), and
 // one who joins carries the marks a march leaves (the province he stepped into, the ground he came from).
-// Since B-50g, each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
-// Since B-31's sweep, a column that Orcish Longships put ashore is marked for the landing (Reaver Crews' +25%) and its
+// Each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
+// B-31's sweep: a column that Orcish Longships put ashore is marked for the landing (Reaver Crews' +25%) and its
 // realm told; one put ashore by other ships is not.
 import { describe, expect, test, vi } from 'vitest';
 import {
@@ -288,7 +289,7 @@ describe('a friend marching on the same province in the same season may join the
       expect([joined(7), joined(6)]).toEqual([true, false]);
     },
   );
-  // P1-19af: Signal Fires (sd04) add 75 points, through the discoveries' registry, to both rolls
+  // Signal Fires (sd04) add 75 points, through the discoveries' registry, to both rolls
   test.each(['a neutral guard', 'an enemy hero'])(
     'against %s, Signal Fires: a roll of 91 joins (100%), and misses without (60%)',
     (holder) => {
@@ -299,7 +300,7 @@ describe('a friend marching on the same province in the same season may join the
       expect([joined([{ id: 'sd04' }]), joined([])]).toEqual([true, false]);
     },
   );
-  // B-09b: the Banner of Fellowship is gone, so a Good realm's columns unite as any realm's (60%, not 75%)
+  // A Good realm's columns unite as any realm's (60%)
   test.each(['a neutral guard', 'an enemy hero'])(
     "against %s, a Good realm: a roll of 71 misses, as any realm's (no Banner of Fellowship)",
     (holder) => {
@@ -640,8 +641,8 @@ describe('what a hero sees on the way in', () => {
   });
 });
 
-// ── The lines no matrix game reaches in the typed Move order (plan P1-10b27) ────
-// By the matrix's coverage of both sets (npm run proof:unreached on P1-10b27), no game reaches these lines; each case
+// ── The lines no matrix game reaches in the typed Move order ────
+// By the matrix's coverage of both sets (npm run proof:unreached), no game reaches these lines; each case
 // stages what they read and reads what they write. Where the battle's outcome must be sure, the battle is stood in
 // (combatVsNPC, combatVsChar, creditBattle, emitBattle and markOrcAttackWin, by vi.spyOn on the module that exports
 // each: the Move order calls each from another file, so the stand-in reaches it; restoreMocks puts them back after each
@@ -940,7 +941,7 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
   });
 });
 
-// B-50g: what a computer realm plans its next turn from. The realms of both commanders keep the battle as it began.
+// What a computer realm plans its next turn from. The realms of both commanders keep the battle as it began.
 describe('a battle fought on arrival is kept by each commander’s realm', () => {
   test.each([
     ['another realm’s host', 1],

@@ -1,4 +1,4 @@
-// A Good realm and its ally exchange gifts of friendship each allied turn (B-09c2 item 12, R-278): each realm of an
+// A Good realm and its ally exchange gifts of friendship each allied turn (R-278): each realm of an
 // alliance with a Good realm earns gold at Early Winter each turn from the turn after they ally: 2g its first allied
 // turn, 4g its second, 6g its third, rising 2g a turn, with no cap. Two allies neither of which is Good earn nothing.
 // The save holds the turn each alliance began (`theTurnEachAllianceBegan`, version 3): diplomacy writes it when a pair

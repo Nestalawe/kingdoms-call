@@ -1,8 +1,8 @@
 // A computer realm's own land and the places its heroes stand are read from the world its turn kept as it loaded the
-// save (B-17bh, R-043), not from the world as it stands when the bots plan; and in that kept world a rival hero who cast
+// save (R-043), not from the world as it stands when the bots plan; and in that kept world a rival hero who cast
 // Invisibility in the turn just played is hidden, as the report step hides him in the realm's report. The provinces its
 // spies saw are last turn's, which its report lists, whether the bots ask before the turn's start moves them aside (as
-// the bots' diplomacy does) or after (B-17cm).
+// the bots' diplomacy does) or after.
 // One staged world, two realms with made-up names, every input written here: the world as turn 6 loads it, kept;
 // then the live world changed (realm 0's home taken, its hero moved, as no turn's start does, so the two worlds part).
 //

@@ -1,12 +1,12 @@
 // A general on Defend rides into a neighbouring province of his realm when it is attacked. A bot weighing an attack on
-// an enemy province (botScanTargets, src/engine/bots/specialists.ts) counted only what stood in it, and an enemy host
-// one province over only lowered the target's score, so it broke on provinces their owners' hosts rode into. Now every
-// host of the owner's that the bot can see (or saw lately) beside the target counts in its defence, as if it rides in,
-// and raises the margin the bot demands as any defending host does (bot improvements, 2026-11). A host the bot only
+// an enemy province (botScanTargets, src/engine/bots/specialists.ts) counts every host of the owner's that it can see
+// (or saw lately) beside the target in its defence, as if it rides in, and raises the margin it demands as any
+// defending host does: counting only what stands in the province, it would break on provinces their owners' hosts ride
+// into. A host the bot only
 // remembers counts the same way, and only if it is the owner's: a third realm's host beside the target does not ride to
-// its defence (Theo's review). The target's score takes no account of whether the bot's ally (realm 2) is at war with
-// the target's owner: that war is between two other realms, not on the bot's Diplomacy card (R-043, the maintainers'
-// answer of 30 November).
+// its defence (a maintainer's review). The target's score takes no account of whether the bot's ally (realm 2) is at
+// war with the target's owner: that war is between two other realms, not on the bot's Diplomacy card (R-043, the
+// maintainers' answer of 30 November).
 // Level 1 (unit): botScanTargets called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). A lower level can't hold the hosts and the ground
 // between them.

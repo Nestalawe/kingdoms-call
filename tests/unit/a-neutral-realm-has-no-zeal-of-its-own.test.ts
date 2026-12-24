@@ -1,4 +1,4 @@
-// Neutral's old abilities go (B-09k item 1): a Neutral realm's creed gives its side no zeal of its own. Its row's chance
+// A Neutral realm's creed gives its side no zeal of its own. Its row's chance
 // is 0, so its discoveries' share (War Chants, for an Orcish Neutral realm attacking) is the whole chance (R-262), and
 // the runner the battles ask gives Brackmoor (Neutral) 0, as it gives the Good, Divine, Druidic, Pagan and Evil creeds.
 // A creed no row holds reads the row a realm of no creed reads as (Neutral's), not a figure of its own.

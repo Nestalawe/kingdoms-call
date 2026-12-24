@@ -1,4 +1,4 @@
-// 2026-10-13 (item 10): whenever a hero gains an item, the report says whether he equips it at once or has no room for
+// Whenever a hero gains an item, the report says whether he equips it at once or has no room for
 // the item (the slot already holds another, named), that the item needs no slot, or that he cannot use it. The engine settles
 // the slots and records how he carries each (settleTheItemsAHeroGained, src/engine/items/equipment.ts); the views write
 // the note (theWordsOfTheItemsAHeroGained, src/views/prose/the-words-of-the-items-a-hero-gained.ts). Here both are
@@ -12,9 +12,6 @@
 // Level 1 (unit): the two functions called on hand-made heroes, the item table imported with the whole engine loaded
 // (tests/lib/the-whole-engine.ts: equipment.ts re-tiers the table as it loads). Not lower: the note is a computed
 // value.
-//
-// Until plan P1-14f this was part of tests/item-equip-note.test.js, which called the two functions on the booted GM
-// page. Its checks are kept as they were; "the item table was read" is the import, and its length kept.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
@@ -88,9 +85,8 @@ test('an item its last owner wore keeps no claim on the slot', () => {
   activeItems(h);
   const b = item('Blade of Fury');
   b.equipped = true;
-  // stricter than the old script, which put the blade after the sword in the pack, where the slots, filled in the
-  // pack's order, gave the sword the slot whether or not the blade's old claim was dropped: first in the pack, the blade
-  // would take the slot if it kept the claim
+  // the blade first in the pack: the slots are filled in the pack's order, so the blade would take the slot if it
+  // kept its old claim (after the sword, the sword would get the slot either way)
   h.items.unshift(b);
   const t = note(h, [b]);
   expect(

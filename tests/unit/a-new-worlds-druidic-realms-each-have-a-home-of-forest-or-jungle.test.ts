@@ -1,11 +1,10 @@
-// B-09a, item 3 (the sheet of the new alignment abilities, "Other changes"): in a newly made world every Druidic
-// realm's home province is forest or jungle.
+// In a newly made world every Druidic realm's home province is forest or jungle.
 // Checked over 4 worlds a size (12 under KC_FULL), from 2 realms to the largest size, half the realms Druidic and half
 // of another creed, the dice seeded from KC_SEED. A world that breaks it is an engine defect, repeatable from its seed:
 // never a seed that passes instead.
 //
-// It can't pass by luck before the change: a home was dealt one of the five land terrains, so the 50-odd Druidic homes of
-// the default run all fall in forest or jungle with a chance under 0.4^50.
+// It can't pass by luck: were a home dealt any of the five land terrains, the 50-odd Druidic homes of the default run
+// would all fall in forest or jungle with a chance under 0.4^50.
 //
 // Level 1 (unit): generateNewGame called directly on the engine's modules, no turn played; the terrain is dealt in the
 // world's making (its S2), which only a whole world shows. The books' words are

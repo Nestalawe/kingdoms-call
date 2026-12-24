@@ -1,7 +1,7 @@
-// A hero sworn to the Lore loses every rise but his magic's and his Sage's (B-09b, item 11): the bond of the Vow of the
+// A hero sworn to the Lore loses every rise but his magic's and his Sage's: the bond of the Vow of the
 // Lore is that no other skill of his ever rises. A rise he earns through experience is drawn at the phase's end as any
 // hero's (resolvePendingSkillGain); when the bond forbids its skill, the rise is lost, with a line to his realm, and the
-// phase's one rise is spent. A rise of a magic school or of Sage is his as before, and a hero of another vow, or none,
+// phase's one rise is spent. A rise of a magic school or of Sage is his, and a hero of another vow, or none,
 // keeps every rise. His Practice of another skill is refused before it runs (a-sworn-heros-bond-refuses-his-order-…).
 // A hero's realm is pinned Good (KD-691).
 // Level 1 (unit): resolvePendingSkillGain and flushDeferredSkillLogsFor called on the middle of a bot world on the

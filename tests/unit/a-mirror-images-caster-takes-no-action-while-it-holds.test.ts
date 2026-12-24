@@ -1,7 +1,7 @@
-// R-246 (batch 2026-12-07, item 2): while a Mirror Image holds, its caster concentrates and takes no action of his own:
+// R-246: while a Mirror Image holds, its caster concentrates and takes no action of his own:
 // no blow, no spell, no combat item, no flight; his foe fights the image, so he isn't struck either. When the image ends
 // (its rounds run out, or the foe sees through it) he acts again at once, that same round if his turn in it is still to
-// come. It undoes the rebuild that let the caster act freely while the image fought.
+// come.
 // Level 1 (unit): resolvePersonalCombat called directly on the engine's modules (tests/lib/personal-combat.ts), the dice
 // pinned: at 0.5 a cast of Illusory 5 takes hold and a guardian never sees through the image (17% for the Owlbear); at
 // 0.3 a hurt Cautious hero would break off by his temper (35%). No lower level runs a fight's rounds.

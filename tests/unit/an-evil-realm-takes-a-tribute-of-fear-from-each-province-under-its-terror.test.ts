@@ -1,4 +1,4 @@
-// An Evil realm takes a tribute of fear from each province under its Terror (B-09f item 7, R-315): each Early Winter,
+// An Evil realm takes a tribute of fear from each province under its Terror (R-315): each Early Winter,
 // each province its Terror grips that another realm holds costs its holder 1g (never below 0) and pays it to the Evil
 // realm, which gains the 1g even when the holder's treasury is empty; a province no realm holds gives the Evil realm 1g
 // from nowhere. The realm's own provinces never pay, nor a province under another realm's Terror; a realm of another

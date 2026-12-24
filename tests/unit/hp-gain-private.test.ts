@@ -1,4 +1,4 @@
-// 2026-10-12 (Toby's batch, item 20) — in a fight report, a realm sees its own heroes' maximum-HP rises, never an
+// In a fight report, a realm sees its own heroes' maximum-HP rises, never an
 // enemy hero's.
 //   • Two heroes of different realms fight and both are wounded: each "hardened by the wounds" line reaches its
 //     own realm only (a private entry), never the other realm, though the rest of the fight is shared.
@@ -6,25 +6,23 @@
 //     realm.
 //   • A neutral hero's rise is shown to no realm.
 //   • With no narrative (a lair cleared alone) the line is still the hero's own realm's news.
-// 2026-10-31 (R-117, P1-23c): a maximum-HP rise outside a fight (an item, a title, a discovery), told as the phase
+// R-117: a maximum-HP rise outside a fight (an item, a title, a discovery), told as the phase
 // ends, is his own realm's alone too: a rival hero standing beside him does not read it.
-// 2026-10-31 (R-118, P1-23d): a hero hardened outside a fight's narrative is told to his realm with no deed (a spy who
+// R-118: a hero hardened outside a fight's narrative is told to his realm with no deed (a spy who
 // stays in the province reads deeds, never a realm's news); a neutral's is told to no realm.
 // Level 1 (unit): the fight engine, the HP award and the narrative emitters called directly on the engine's modules
 // (tests/lib/personal-combat.ts), with the turn's own log, which is what each realm's report is cut from (by each
-// entry's audience; read here as the targets and the public flag emit stores from it). Plan P1-08e: this was a script that took them from the "  // 4. Run all 5 phases" hook
-// after a turn on the GM portal.
+// entry's audience; read here as the targets and the public flag emit stores from it).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 20 (2026-10-12): in a fight report a realm reads its own heroes' maximum-HP rises and never an enemy's. Two
+// In a fight report a realm reads its own heroes' maximum-HP rises and never an enemy's. Two
 // rival heroes wounded in one fight each harden, and each line reaches its own realm only while the rest of the fight
 // stays shared; a battle winner's rise is private to the winner's realm; a neutral's rise is shown to nobody; a lair
 // cleared alone still tells the hero's realm, with no deed, and a neutral's no realm (R-118); a rise outside a fight is
 // his realm's alone too (R-117).
 // `unit/hp-gain-private.test.ts`: `resolvePersonalCombat`, `awardWinHp` and
-// the line emitters called directly on the engine's modules (`lib/personal-combat.ts`; P1-08e: it was a code-anchor
-// test that ran a turn on the GM portal first), reading the context's log in words (`theTurnsLinesInWords`: the rise in
-// a fight records a fact since P1-12c4)
+// the line emitters called directly on the engine's modules (`lib/personal-combat.ts`), reading the context's log in
+// words (`theTurnsLinesInWords`: the rise in a fight records a fact)
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
@@ -63,7 +61,7 @@ type Entry = (typeof L)[number];
 const sees = (e: Entry | undefined, pi: number) =>
   !!e && (!!e.public || e.actor === pi || (e.targets ?? []).includes(pi));
 /** The lines written from `from` on, in words, as the views write them and the GM's log stores them (a line may record
- *  a fact, P1-12c4: a hero's hit-point rise in a fight). */
+ *  a fact: a hero's hit-point rise in a fight). */
 const inWords = (from: number) => (call('theTurnsLinesInWords', L.slice(from)) as { gmLog: Entry[] }).gmLog;
 const hardLines = (from: number) => inWords(from).filter((e) => String(e.text).includes('hardened by'));
 const who = (e: Entry | undefined) => JSON.stringify(e && { p: e.public, a: e.actor, t: e.targets });
@@ -143,7 +141,7 @@ test("a lair cleared alone: the hero's own realm reads the rise, nobody else", (
   expect(sees(line, 1) && !sees(line, 0)).toBe(true);
 });
 
-// R-118 (Toby, 2026-10-31, question 8): a spy who stays in the province reads a rival hero's deeds, never his realm's
+// R-118: a spy who stays in the province reads a rival hero's deeds, never his realm's
 // news, so the line is told to his realm with no deed (no actor); a neutral's is told to no realm and is no one's deed.
 test('hardened outside a fight: told to his realm, with no deed; a neutral’s to no realm', () => {
   const s = hero('Gerd the Hewer', 1, 3, 20);
@@ -164,7 +162,7 @@ test('hardened outside a fight: told to his realm, with no deed; a neutral’s t
   expect([factsRealm(s.id), factsRealm(n.id)]).toEqual([1, null]);
 });
 
-// R-117 (Toby, 2026-10-31): a maximum-HP rise outside a fight (an item, a title, a discovery) is his own realm's alone.
+// R-117: a maximum-HP rise outside a fight (an item, a title, a discovery) is his own realm's alone.
 test('a rise outside a fight, as the phase ends: his own realm reads it; a rival beside him does not', () => {
   const e = hero('Edric Fairhand', 0, 3, 20);
   hero('Fenna the Watchful', 1, 3, 20);
@@ -177,7 +175,7 @@ test('a rise outside a fight, as the phase ends: his own realm reads it; a rival
   expect(sees(line, 0) && !sees(line, 1), `his realm reads it; the rival's does not (${who(line)})`).toBe(true);
 });
 
-// R-179 (2026-11-02): a fall outside a fight (an item given away, for example) is his own realm's alone, as a rise is:
+// R-179: a fall outside a fight (an item given away, for example) is his own realm's alone, as a rise is:
 // told to it with no deed and no sight, so a rival hero standing beside him in the province does not read it.
 test('a fall outside a fight, as the phase ends: his own realm reads it; a rival beside him does not', () => {
   const g = hero('Garrow Hale', 0, 3, 20);

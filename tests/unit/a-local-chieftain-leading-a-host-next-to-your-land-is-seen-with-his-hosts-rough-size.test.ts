@@ -1,8 +1,8 @@
-// R-477 (batch D, item 11; it widens R-259): every realm sees a local chieftain who leads companies in a province next to
+// R-477 (it widens R-259): every realm sees a local chieftain who leads companies in a province next to
 // one it holds, as it sees another realm's hero there: his name and the rough size of his host (R-110's five bands),
 // nothing more (no race, creed, temper or fame: Q399). His small chance to slip by unseen doesn't hide a host (Q400), and
 // a guarded sea next to its coast counts as land does (Q401). A chieftain with no companies isn't seen this way, and one
-// beside a hero of the realm's own is shown as he always was.
+// beside a hero of the realm's own is shown as any hero beside the realm's own is.
 // What a realm's turn data says (buildTurnReport, src/views/turn-report.ts, on what the realm may see: playerView): the
 // heroes it sees (heroesItSees, which the bots read too: R-043), the map's characters in the province next to its land
 // (worldMeta's "border" tier) and the hero sightings (the report's Local Chieftains).

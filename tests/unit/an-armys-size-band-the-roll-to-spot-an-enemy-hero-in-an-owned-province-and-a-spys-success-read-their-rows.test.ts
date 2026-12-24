@@ -1,7 +1,7 @@
 // An army's size band, the roll to spot an enemy hero in an owned province and a spy's success read their rows'
-// figures (B-06bv: the numbers of armySizeBand, spotEnemyInOwnedProvince and applySpySuccess moved to content's rows,
+// figures (the numbers of armySizeBand, spotEnemyInOwnedProvince and applySpySuccess are content's rows,
 // src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts,
-// each named for its rule). Each case is worked out by hand from the function's arithmetic as it was, and its figures
+// each named for its rule). Each case is worked out by hand from the function's arithmetic, and its figures
 // are written here as literals, so a row's figure changed by a little fails a case:
 // - armySizeBand: each band's name on each side of its most (THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES);
 // - spotEnemyInOwnedProvince: each chance worked out from its Spy levels and the illusory perk's tier, the roll taken

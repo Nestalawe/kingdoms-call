@@ -1,12 +1,12 @@
-// The balance job's first step (tools/balance/engine-paths.ts, P1-02b): which files are engine paths, whether a pull
+// The balance job's first step (tools/balance/engine-paths.ts): which files are engine paths, whether a pull
 // request or a merge changed one (then CI plays the matrix), and the refactor-only check (a PR labelled refactor-only
 // may not change the balance baseline). The step runs before npm ci, so the file must run in plain Node: erasable
 // TypeScript, no npm imports. Level 1 (unit): pure functions, and the step itself run by plain Node on a throwaway git
 // repository made here (nothing is played, nothing reads the network).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The balance job's first step (P1-02b): which files are engine paths (the files under `src/` the GM portal and every
-// script its page loads are built from, and the build (P1-05), the balance code, baselines and named scenarios, the
+// The balance job's first step: which files are engine paths (the files under `src/` the GM portal and every
+// script its page loads are built from, and the build, the balance code, baselines and named scenarios, the
 // helpers they import, `package-lock.json` and `.nvmrc`; not the other pages or tests, nor Claude's tools, the league
 // or the tuning tool); the decision (no engine path: nothing played; a change to Claude's tools, the league or the
 // tuning tool alone: nothing played; refactor-only with a changed baseline: fails at once; nothing to compare with:

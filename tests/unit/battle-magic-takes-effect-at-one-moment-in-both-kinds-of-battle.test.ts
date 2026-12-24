@@ -1,4 +1,4 @@
-// Battle magic takes effect at one moment in both kinds of battle (R-162, row P1-23an): each spell takes effect before
+// Battle magic takes effect at one moment in both kinds of battle (R-162): each spell takes effect before
 // the skills and strikes it changes are counted, against a province's guards as between two heroes' hosts. Lightning
 // Advance stops all the defenders' magic before the battle: their commander's battle spell (a guard leader's too) and
 // their gyrocopters' Flak Screen (a hero's too). Mass Confusion takes a guard leader's Tactical, as a hero's. A Curse

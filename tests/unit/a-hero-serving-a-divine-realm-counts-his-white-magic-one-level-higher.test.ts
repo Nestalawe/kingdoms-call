@@ -1,4 +1,4 @@
-// A hero serving a Divine realm counts his White Magic one level higher (B-09d item 2; R-280, as R-260 and R-261 for
+// A hero serving a Divine realm counts his White Magic one level higher (R-280, as R-260 and R-261 for
 // Good's Tactical): every hero of a Divine realm, whatever his own creed, who has at least one trained level of White
 // Magic counts it a level higher, as an item's bonus counts, within a school's ceiling of 9. The king is no exception: his
 // first White 1 counts 2 (R-280). A hero with no White gains nothing; a Neutral realm's hero gains nothing. Read

@@ -1,4 +1,4 @@
-// A hero's wage in service is one formula, which the turn, the world's making and the release read (B-06d): what his
+// A hero's wage in service is one formula, which the turn, the world's making and the release read: what his
 // allegiance was bargained at, plus his skill premium (a gold for every 4 skill points, rounded up, less 1, never below
 // nothing), never below 1g. Each copy it replaced is written here as it was, and the formula is compared with it on
 // every skill total from 0 to 60 and every allegiance from none to 8: recalcHeroPay's (the bargained allegiance, 1g

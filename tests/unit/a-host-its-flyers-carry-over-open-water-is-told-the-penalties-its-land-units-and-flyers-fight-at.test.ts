@@ -1,10 +1,10 @@
-// A host its flyers carry over open water is told the penalties its land units and its flyers fight at (B-06ay2, which
-// moved the two figures, SEA_AIRBORNE_LAND_PENALTY and SEA_AIRBORNE_FLYER_PENALTY, to content's row). A host at sea with
+// A host its flyers carry over open water is told the penalties its land units and its flyers fight at (the two
+// figures, SEA_AIRBORNE_LAND_PENALTY and SEA_AIRBORNE_FLYER_PENALTY, in content's row). A host at sea with
 // no hull or sea-beast among it is there only because its flyers carried its foot: its land units fight at ×0.25 and
 // the humanoid flyers carrying them at ×0.5 (armStr applies them), and both battles tell it before the fighting: the
 // battle against a province's defenders ("Airborne over open water: …") and the battle between two heroes ("<side>'s
 // host is airborne over open water: …"). No game of the balance matrix stages such a host; the battle proof's grid
-// fights one (flyers carrying foot at sea, B-06az) against the base, and these hold the lines' figures to the row:
+// fights one (flyers carrying foot at sea) against the base, and these hold the lines' figures to the row:
 // each red on a figure of the row changed.
 //
 // Level 1 (unit): combatVsNPC and combatVsChar called directly (tests/lib/a-battle-called-directly.ts) on a world the

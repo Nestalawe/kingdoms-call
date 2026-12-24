@@ -1,6 +1,6 @@
 // Every Philosopher's Stone already in a running game takes its content row's power and words at the turn's start
 // (R-191): a Stone dealt before 12 September 2026 carries the older power name (`massPromote`, which the items'
-// registry no longer reads, so Use Item called it a passive item and the order form left it out), and one found before
+// registry doesn't read, so Use Item called it a passive item and the order form left it out), and one found before
 // #853 the words that didn't leave the skeletal companies out.
 //
 // Level 1 (unit): migrateItemTiers, the save's upgrade pass that re-stamps the items by name at the head of every turn

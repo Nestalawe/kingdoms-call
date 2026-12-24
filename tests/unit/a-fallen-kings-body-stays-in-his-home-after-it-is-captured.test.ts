@@ -1,17 +1,14 @@
-// 2026-10-08 (item 1; R-076): a fallen king's body is borne home at death and then stays there, even when the home
+// R-076: a fallen king's body is borne home at death and then stays there, even when the home
 // province is captured later. The map, the Resurrect list, the older list of bodies and the bots' raise planner all
-// name that one province. (Before: the map showed the home, while the Resurrect list and the engine looked in the
-// realm's wealthiest remaining province, so the body could never be raised.)
+// name that one province.
 //
 // Level 1 (unit): buildTurnReport (src/views/turn-report.ts) called on what realm 0 may see (playerView), and the bots'
 // raise planner (botRaiseTargets, src/engine/bots/strategy.ts), on a world the engine makes on its modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED, the fall and the capture staged by the test. Not
 // lower: where each names the body is computed from the world.
 //
-// Until plan P1-14g this was tests/monarch-grave.test.js, which called the same functions on the booted GM page. Its
-// checks are kept, two of them stricter: the map's record of the body and the older list's were checked only if
-// present, so a report that dropped the body passed; both must now hold it, in the home. "page errors 0" is "throws
-// nothing": a console.error fails the test (tests/setup/each.ts).
+// The map's record of the body and the older list's must both hold it, in the home. A console.error fails the test
+// (tests/setup/each.ts).
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
@@ -102,7 +99,7 @@ test("a fallen king's body stays in his home after it is captured: the map, the 
   expect(listed, 'the fallen king is on the Resurrect list').toBeDefined();
   expect(listed?.locationId, 'the Resurrect list puts the body in the captured home').toBe(home);
   expect(listed?.raisable, 'and it is still raisable by its own realm').toBe(true);
-  // stricter: the old script passed when the older list or the map left the body out
+  // the older list and the map must each hold the body, not only one of them
   expect((rep.deadHeroes ?? []).find((g) => g.id === king.id)?.locationId, 'the older deadHeroes list agrees').toBe(
     home,
   );

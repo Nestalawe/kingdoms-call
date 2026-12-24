@@ -1,7 +1,7 @@
-// B-50i (A6, R-414, the maintainer's answers of 17 December 2026): once a computer realm's king leads six companies, its
+// R-414 (the maintainer's answers of 17 December 2026): once a computer realm's king leads six companies, its
 // best free commander raises a second host. A lone one walks to the nearest of its land that raises companies and raises
 // them there; until the two hosts are as large as each other every new company goes to the smaller. While the capital is
-// threatened, or no hero is free to command, the king raises companies as before.
+// threatened, or no hero is free to command, the king raises companies for his own host.
 // Why: in 48 seeded games a computer realm's king led six companies or more in 635 turns of a realm, and in 370 of them
 // no other host of his realm led three: it attacked two places the next turn 31 times in 100, and 51 with a second.
 // Level 1 (unit): the march and the economy (runBotMovement, runBotEconomy) called one after the other on the middle of a

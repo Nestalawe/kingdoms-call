@@ -1,4 +1,4 @@
-// B-50a: a computer realm garrisons what it holds. Its target (botGarrisonTarget): two companies in the capital, three
+// A computer realm garrisons what it holds. Its target (botGarrisonTarget): two companies in the capital, three
 // while an enemy host is near its land, two on holy ground, one in every other land province, none at sea or on land it
 // doesn't hold. A host standing in a province short of its target raises the garrison before it recruits for itself and
 // marches on, a slow host too (one province a turn). A hero who takes up a surplus leaves the whole target behind. The

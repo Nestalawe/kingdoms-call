@@ -1,5 +1,5 @@
-// Diplomacy resolution and victory (plan P1-08k4: src/engine/turn/, two stages lifted out of resolveTurn's own body),
-// called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// Diplomacy resolution and victory (src/engine/turn/, two stages of resolveTurn),
+// called directly on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/diplomacy-and-victory-in-a-whole-turn plays through a whole turn (lib/diplomacy-and-victory-cases.ts), here
 // played through the two stages alone, as resolveTurn calls them once the phases are over (no phase current, every
@@ -20,7 +20,7 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // `diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings` and
-// `victoryTheReckoningEliminationConcessionAndTheAnnouncement` (P1-08k4), called directly: the whole-turn cases through
+// `victoryTheReckoningEliminationConcessionAndTheAnnouncement`, called directly: the whole-turn cases through
 // the two stages alone (but the two only a whole turn stages), with the realms' declarations, Reckoning calls and
 // concessions put in the context as the merge of their orders does; then, with the helpers they call wrapped by
 // recorders (vi.spyOn on each one's module: the calls from other files), what each is handed: the war fronts looked for
@@ -32,17 +32,17 @@
 // a contested province, of a realm not party to the war, or on a third realm's ground (warned only beside a living host
 // of the new foe); phantom companies counted; a nameless caller, claimant or winner; a claimant with a hero but no
 // land; a one-realm game; a concession's standings by realm index; every line's realm with an empty name or none on
-// record holding none (P1-10b38); two allies seeking an alliance in a game of three, each told, still allied; no list
+// record holding none; two allies seeking an alliance in a game of three, each told, still allied; no list
 // of realms, no roll of heroes (a call, a claim, an elimination, a concession); a realm with no provinces but a king,
 // still in the game; a foe's hero beside a host with no companies list; a game decided before with no standings.
-// The small game's alliance limit (B-06ar), at each of its three readers: in a game of three, two Neutral realms'
+// The small game's alliance limit, at each of its three readers: in a game of three, two Neutral realms'
 // Treats come to nothing, two allies' are refused an alliance and told so, and the report's card allows none; in a
 // game of four, each allows one.
 // Properties (fast-check): each pair's relation after the declarations is the rule's, each realm keeps exactly the
 // overtures it didn't answer and has met who courted it; the game ends by elimination exactly when one realm is left
 // with land or a living hero, else by concession when one realm still in it is left or all left are allies, announced
 // once with a line for every realm; the bar falls a step a turn exactly when it may, never below its floor. Planted
-// faults: in the PR (P1-08k4)
+// faults: in the PR that made the two stages
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -94,7 +94,7 @@ import { realm } from '../lib/cast-spell-order-cases.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
-// the two worlds made one after the other on the same modules, as the vm made them
+// the two worlds made one after the other on the same modules
 const worlds = { 3: botWorld(engine, 3, { cols: 10, rows: 8 }), 4: botWorld(engine, 4, { cols: 10, rows: 8 }) };
 type Fn = (...a: unknown[]) => unknown;
 // (the engine's own modules, fresh with it; each function named, so knip sees which exports are read)
@@ -340,7 +340,7 @@ describe('Diplomacy and victory: what they call', () => {
 
 // ── What a whole turn can't stage ────────────────────────────────────────────────────────────────────────────────
 describe('Diplomacy and victory: what a whole turn cannot stage', () => {
-  // R-305 (B-09f): a broken alliance returns the pair to Neutral for every creed; the Evil and the Undead went to war
+  // R-305: a broken alliance returns the pair to Neutral for every creed, the Evil and the Undead too
   test.for(['Evil', 'Undead'])('a %s realm breaking an alliance returns the pair to Neutral, as any realm', (creed) => {
     const b = fresh();
     realm(b, 0)['alignment'] = creed;
@@ -894,7 +894,7 @@ describe('Diplomacy and victory: properties', () => {
   });
 });
 
-// ── The small game's alliance limit (B-06ar): one number of the diplomacy ladder's row in content, read by the
+// ── The small game's alliance limit: one number of the diplomacy ladder's row in content, read by the
 // resolution's check of a declaration, by the resolution itself and by the report's Diplomacy card. In a game of three
 // realms no alliance can be forged; in a game of four, one can.
 const { buildTurnReport } = await import('../../src/views/turn-report.ts');

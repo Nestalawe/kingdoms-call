@@ -1,4 +1,4 @@
-// A home never holds a ritual site or a barrow (batch E, item 17, R-500). "Home" is a realm's capital (question 439):
+// A home never holds a ritual site or a barrow (R-500). "Home" is a realm's capital (question 439):
 // the Pagan home's own neighbour site (R-227) lies beside it, not in it, and the barrow near the Undead capital lies
 // one or two hexes from it (R-334).
 // Staged on worlds made by the engine from fixed seeds, of three to six bot realms (one Pagan and one Undead, so both

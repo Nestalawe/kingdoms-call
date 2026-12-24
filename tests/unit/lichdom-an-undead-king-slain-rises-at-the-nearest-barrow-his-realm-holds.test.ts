@@ -1,6 +1,6 @@
-// Lichdom (B-09h item 7, R-342, R-343): an Undead king who falls rises at the start of the next turn at the barrow his
+// Lichdom (R-342, R-343): an Undead king who falls rises at the start of the next turn at the barrow his
 // realm holds nearest where he fell (a tie by the world's order), as Divine Grace returns a hero: at half his most
-// health, without companies (his skeletons crumble as now) and items (they go to his slayer), still king; no heir is
+// health, without companies (his skeletons crumble) and items (they go to his slayer), still king; no heir is
 // crowned while he waits. If his realm holds no barrow at the next turn's start, he stays dead and the heir is crowned.
 // King Morth of Grimholt (realm 0, Undead) falls at Varn's Ford to Sir Aldo of Esterhold; Grimholt holds the barrows of
 // Barrowmere (next to Varn's Ford) and of Thornmere (farther).

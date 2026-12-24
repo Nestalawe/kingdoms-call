@@ -1,6 +1,5 @@
 // A pull request that changes a path listed in .github/dangerous-paths gets one warning comment asking to talk the
-// change through before merging (.github/scripts/dangerous-paths.ts, decision D-07). It never blocks. Moved from the old
-// script tests/dangerous-paths.test.js (P1-14z), check for check.
+// change through before merging (.github/scripts/dangerous-paths.ts, decision D-07). It never blocks.
 // Level 1 (unit): the script's pure functions, on made-up file lists and on the real paths file; nothing reaches
 // GitHub. Static can't: it runs code.
 //
@@ -85,8 +84,7 @@ describe('which changed files count as dangerous', () => {
 describe('the real paths file', () => {
   test('covers supabase/, .github/, the vendored code, the database config and the package files, and not the rest of src/', () => {
     const globs = theRealPathsFilesGlobs();
-    // Since P1-05 the site's source is src/ (site/ is built, and not in git); since P1-09d what is copied as it is,
-    // public/.
+    // The site's source is src/ (site/ is built, and not in git); what is copied as it is, public/.
     for (const g of ['supabase/**', '.github/**', 'public/vendor/**', 'public/kc-config.js'])
       expect(globs.includes(g), g).toBe(true);
     expect(isDangerous('public/vendor/supabase-js-2.117.3.min.js', globs)).toBe(true);

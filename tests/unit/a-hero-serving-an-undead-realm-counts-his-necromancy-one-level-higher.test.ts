@@ -1,4 +1,4 @@
-// A hero serving an Undead realm counts his Necromancy one level higher (B-09g item 7; R-330, as R-280 for Divine's White
+// A hero serving an Undead realm counts his Necromancy one level higher (R-330, as R-280 for Divine's White
 // Magic and R-260, R-261 for Good's Tactical): every hero of an Undead realm, whatever his own creed, who has at least
 // one trained level of Necromancy counts it a level higher, as an item's bonus counts. It counts in every reading of the
 // skill (R-330): the graves Skeletal Armies raises and its chance to cast. The king is no exception: his first

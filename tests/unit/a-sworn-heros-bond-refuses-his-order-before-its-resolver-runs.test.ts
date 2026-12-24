@@ -1,12 +1,12 @@
-// A sworn hero's bond refuses his order before its resolver runs (B-09b, item 6): each of the five vows a hero of a
+// A sworn hero's bond refuses his order before its resolver runs: each of the five vows a hero of a
 // Good realm may swear (Swear a Vow) has a bond, a check of the orders he may no longer give, in one table keyed by the
 // vow (THE_BONDS_OF_THE_VOWS, src/engine/rules/alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-
 // give.ts), which processOrder asks before it hands the order on. A bond that is no refusal of an order acts where its
 // rule acts (the Quest's, the Banner's, the Champion's). Here a bond is staged in the table for the test's length
 // (refusing a Practice): his Practice is refused in plain words and its resolver never runs, the same order from a
-// hero with no vow or another vow runs, and an order the bond doesn't name runs. The Vow of Mercy's own bond (item 10):
+// hero with no vow or another vow runs, and an order the bond doesn't name runs. The Vow of Mercy's own bond:
 // he may lead no companies, so his Recruit Armies to his own column and his Pick Up Army are refused, and his Recruit
-// Armies into the garrison or for a comrade runs. The Vow of the Lore's (item 11): no skill but his magic and Sage rises,
+// Armies into the garrison or for a comrade runs. The Vow of the Lore's: no skill but his magic and Sage rises,
 // so his Practice of any other is refused. A hero's alignment is pinned (KD-691).
 // Level 1 (unit): processOrder called on the middle of a bot world on the engine's own modules, the resolvers stood in
 // by recorders (vi.spyOn on their modules). A whole turn couldn't stage a bond no vow has.

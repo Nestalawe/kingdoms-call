@@ -1,13 +1,12 @@
 // A province taken from a realm (setProvinceOwner, src/engine/realms/relations-and-captures.ts) tells the realm that
-// lost it, and, if it was consecrated, that its consecration is broken. Both lines went straight into the GM's log
-// before emit (plan P1-12a2): they keep that form, the 14 keys with no battle fields (and, stored since P1-12d39, the
-// line's kind last), to that realm alone, with no hero
+// lost it, and, if it was consecrated, that its consecration is broken. Both lines go straight into the GM's log
+// in the bare form, the 14 keys with no battle fields (and the line's kind last), to that realm alone, with no hero
 // (a real null, not the hero whose order is resolving) and, after the phases with no phase given, no phase (a real
-// null, not the End of Turn's 99 that log() would give). Passes on p1-12a1 and on P1-12a2 (nothing stored changes).
+// null, not the End of Turn's 99 that log() would give).
 // Level 1 (unit): setProvinceOwner is called on a context made in the test; nothing else of the turn runs. Whole games
 // rarely take a consecrated province, and never after the phases with no phase given.
-// R-291 (B-09d): only the province taken loses its holiness; the realm's holy ground beyond it stays holy, even cut off
-// from the capital (this was already so: the case pins it).
+// R-291: only the province taken loses its holiness; the realm's holy ground beyond it stays holy, even cut off from
+// the capital.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
@@ -46,7 +45,7 @@ describe('the lines a capture writes', () => {
     tc._afterPhases = true;
     tc._tel = { pre: {}, orders: {}, factsInTheTurnsOrder: [] };
     setProvinceOwner(tc, G.world.provinces[0], 1, null, undefined);
-    // the lines as the GM's log stores them, in words (since P1-12d17 they are facts, written by the views)
+    // the lines as the GM's log stores them, in words (they are facts, written by the views)
     return { lines: theTurnsLinesInWords(tc.turnLog).gmLog, G };
   };
 

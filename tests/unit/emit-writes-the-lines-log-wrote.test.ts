@@ -1,41 +1,37 @@
-// emit, the one door into the GM's log (src/engine/turn/events-and-their-audiences.ts; plan P1-12, Decisions 2 to 5),
-// writes today's stored forms, so nothing stored changes in P1-12a and P1-12b: a line has the 17 keys log() gave it, a
-// 'bare' one (the lines once pushed straight into turnLog) the first 14, `except` adds notFor, and the line's whole
-// audience (B-18a: kept in memory until the reports are built) and then the fact come last
+// emit, the one door into the GM's log (src/engine/turn/events-and-their-audiences.ts), writes the stored forms: a
+// line has 17 keys, a 'bare' one the first 14 (no battle fields), `except` adds notFor, and the line's whole
+// audience (kept in memory until the reports are built) and then the fact come last
 // (the views write its words in its place, and the stored line has no fact); an audience grants what the line's fields
-// say; every event names its hero (P1-12c2): a hero left out throws, null is no hero, and
-// THE_HERO_WHOSE_ORDER_IS_RESOLVING is that hero, but only when the line already reaches his realm (P1-12c1); a phase
+// say; every event names its hero: a hero left out throws, null is no hero, and
+// THE_HERO_WHOSE_ORDER_IS_RESOLVING is that hero, but only when the line already reaches his realm; a phase
 // named THE_PHASE_THE_LINE_IS_WRITTEN_IN (or, from a file not type-checked, null) is the phase of the
 // order resolving (else the phase resolving, else 99 once the phases are over), 'none' a real null, and a phase left out
-// throws (P1-12d38); narrate adds a line to a fight: for everyone in it, or, a fact of a kind whose audience is its
-// hero's realm alone (P1-12c4), one that emitNarrLine files to that realm under its hero; and an event records a fact,
-// never words (P1-12d18): an event handed as words, or a fight's line as a string, throws and writes no line; and
-// a kind for one realm alone compiles only told to that realm (B-19).
-// (The oracle that checked emit against copies of the code before it, for any input, ran from P1-12a2 to P1-12a4 and
-// went with log() in P1-12a4, as Decision 5 planned. The lines a capture writes, which went straight into turnLog
-// before: tests/unit/a-capture-tells-the-realm-that-lost-it-with-no-hero-and-no-phase.test.ts.)
+// throws; narrate adds a line to a fight: for everyone in it, or, a fact of a kind whose audience is its
+// hero's realm alone, one that emitNarrLine files to that realm under its hero; and an event records a fact,
+// never words: an event handed as words, or a fight's line as a string, throws and writes no line; and
+// a kind for one realm alone compiles only told to that realm.
+// (The lines a capture writes: tests/unit/a-capture-tells-the-realm-that-lost-it-with-no-hero-and-no-phase.test.ts.)
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `emit`, the one door into the GM's log (`src/engine/turn/events-and-their-audiences.ts`, P1-12a2; plan P1-12's
-// Decisions 2 to 5), writes today's stored forms: 17 keys, a `'bare'` line's 14, `notFor`, the whole audience (B-18a)
+// `emit`, the one door into the GM's log (`src/engine/turn/events-and-their-audiences.ts`), writes the stored forms:
+// 17 keys, a `'bare'` line's 14, `notFor`, the whole audience
 // and the fact last; what each
-// part of an audience writes; every event names its hero (P1-12c2): a hero left out throws and writes no line, `null`
+// part of an audience writes; every event names its hero: a hero left out throws and writes no line, `null`
 // is no hero (even while a hero's order resolves and the line reaches his realm), and
-// `THE_HERO_WHOSE_ORDER_IS_RESOLVING` takes the hero of the order resolving; `phase`, named `THE_PHASE_THE_LINE_IS_WRITTEN_IN` (or null, from a file not type-checked), takes the phase of the order resolving (else the phase resolving, else 99 once the phases are over) and `'none'` is a real null, and one left out throws and writes no line (P1-12d38); the
-// hero of the order resolving only when the line already reaches his realm (told it, its deed, seen by the world or
-// there; a battle's line only by being told), else no hero, and a hero who serves no realm keeps his lines (P1-12c1);
-// `narrate`, and `emitNarrLine` filing a fact of a kind for its hero's realm alone to that realm alone under its hero
-// (P1-12c4; before, `narrateTo`'s line); an event records its fact (P1-12c3), never its words (P1-12d18): a fact is
+// `THE_HERO_WHOSE_ORDER_IS_RESOLVING` takes the hero of the order resolving; `phase`, named
+// `THE_PHASE_THE_LINE_IS_WRITTEN_IN` (or null, from a file not type-checked), takes the phase of the order resolving
+// (else the phase resolving, else 99 once the phases are over) and `'none'` is a real null, and one left out throws and
+// writes no line; the hero of the order resolving only when the line already reaches his realm (told it, its deed, seen
+// by the world or there; a battle's line only by being told), else no hero, and a hero who serves no realm keeps his
+// lines; `narrate`, and `emitNarrLine` filing a fact of a kind for its hero's realm alone to that realm alone under its
+// hero; an event records its fact, never its words: a fact is
 // filed with no words yet and the fact last, an event with both, an event handed as words and a fight's line handed to
 // `emitNarrLine` as a string each throw and write no line, and `narrate` and `emitNarrLine` take a fact; the kind
-// decides its audience (B-19): a case that compiles only while each of the four kinds for one realm alone is taken
+// decides its audience: a case that compiles only while each of the four kinds for one realm alone is taken
 // told to one realm (or to none, nobody's deed) and refused with a sight, a deed, a realm excepted or two realms, and a
-// kind filed with its event's audience takes each (red when a kind's table entry is planted back). From P1-12a2
-// to P1-12a4 an oracle half (fast-check) checked `emit`, `logSplit`, `notifyProvinceOwner`, `writeDeferredSkillLines`,
-// `emitNarrLine` and `emitBattle` against copies of the code before `emit`, for any input; it went in P1-12a4 with
-// `log()` and the copies (Decision 5), once every caller was converted. Level 1: each function is called on a context
-// made in the test
+// kind filed with its event's audience takes each (red when a kind's table entry is planted back). Level 1:
+// each function is called on a context made in the test
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
@@ -55,8 +51,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../src/engine/turn/events-and-their-audiences.ts';
 
-/** A line every event below files: a fact of a kind that holds no values (P1-12d18: an event records a fact, never
- *  words). */
+/** A line every event below files: a fact of a kind that holds no values (an event records a fact, never words). */
 const A_LINE = { kind: "a battle's losses, tallied from its lines" } as const;
 
 // emit echoes each line on the console: quiet while the tests write lines.
@@ -138,7 +133,7 @@ describe("emit's forms", () => {
       [...FULL.slice(0, 14), 'notFor', 'audience', 'fact'],
     ]);
     expect(tc.turnLog[2]).toMatchObject({ public: true, provinceId: 4, notFor: [1], targets: [], actor: null });
-    // the whole audience, kept in memory until the reports are built (B-18a): 'there', which `public` doesn't say
+    // the whole audience, kept in memory until the reports are built: 'there', which `public` doesn't say
     expect(tc.turnLog.map((l) => l.audience)).toEqual([{}, {}, { seen: 'there', except: [1] }]);
   });
 
@@ -243,7 +238,7 @@ describe("emit's forms", () => {
   });
 });
 
-// P1-12c1 (P1-12's Decisions of 2026-10-24, Decision 1): a line that names no hero is filed under the hero whose order
+// A line that names no hero is filed under the hero whose order
 // is resolving only when its audience already reaches his realm, since a realm reads every line filed under one of its
 // heroes. Aldric (7) serves realm 0 and his order is resolving; Wenna (9) serves no realm.
 describe('the hero whose order is resolving files a line only when it already reaches his realm', () => {
@@ -315,7 +310,7 @@ describe('the hero whose order is resolving files a line only when it already re
   });
 });
 
-// P1-12c2 (P1-12's Decisions of 2026-10-24, Decision 1): every event names its hero. Aldric (7) serves realm 0 and his
+// Every event names its hero. Aldric (7) serves realm 0 and his
 // order is resolving.
 describe('every event names its hero', () => {
   const resolving: ContextState = { charId: 7, phase: 2, currentPhase: 2, afterPhases: false };
@@ -358,9 +353,9 @@ describe('every event names its hero', () => {
   });
 });
 
-// P1-12c3 (P1-12's Decisions of 2026-10-24, Decision 2): an event records the fact its words are written from, and the
-// views write a fact's words (tests/unit/the-views-write-each-lines-words.test.ts); since P1-12d18 (the battle slice's
-// Decision 3), never its words: emit throws on an event handed as words, as on one with no hero.
+// An event records the fact its words are written from, and the
+// views write a fact's words (tests/unit/the-views-write-each-lines-words.test.ts), never its words: emit throws on an
+// event handed as words, as on one with no hero.
 describe('an event records its fact, never its words', () => {
   const state: ContextState = { charId: 7, phase: 2, currentPhase: 2, afterPhases: false };
   const TALLY = { kind: "a battle's losses, tallied from its lines" } as const;
@@ -433,7 +428,7 @@ describe('an event records its fact, never its words', () => {
   });
 });
 
-// P1-12d37: a type-checked caller that is handed a phase it may not have (a battle's, a conquest's, a notified hero's)
+// A type-checked caller that is handed a phase it may not have (a battle's, a conquest's, a notified hero's)
 // names the fallback itself (`ph ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN`): no phase handed is the order resolving's (else
 // the phase resolving, else 99), and a phase handed, 0 included, is kept. Whole games never hand these three null.
 describe('a caller handed no phase names the phase the line is written in', () => {
@@ -473,7 +468,7 @@ describe('a caller handed no phase names the phase the line is written in', () =
   }
 });
 
-// B-19: the kind decides its audience. A line of a kind whose audience, in its area's table, is one realm's alone
+// The kind decides its audience. A line of a kind whose audience, in its area's table, is one realm's alone
 // compiles only told to that realm (or, of a hero of no realm, to none, nobody's deed): a sight, a deed, a realm
 // excepted or two realms told is a compile error, so no spy, onlooker or rival reads it by its audience. The four kinds
 // are named here, not read from the table: planting one back to the fight's or its event's audience makes the case

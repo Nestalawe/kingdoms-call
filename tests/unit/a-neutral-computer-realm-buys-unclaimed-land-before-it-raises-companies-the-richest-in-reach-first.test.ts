@@ -1,4 +1,4 @@
-// B-50d (the maintainer's answers of 16 December 2026): land first. From turn 2 a Neutral computer realm's heroes who
+// Land first (the maintainer's answers of 16 December 2026). From turn 2 a Neutral computer realm's heroes who
 // lead no companies buy unclaimed land before its hosts raise a company: the richest the treasury pays for within four
 // provinces' walk, the nearer of two as rich, and again with the orders left. While an enemy host stands beside its
 // land, and on turn 1, its hosts' companies come first. Never the king.

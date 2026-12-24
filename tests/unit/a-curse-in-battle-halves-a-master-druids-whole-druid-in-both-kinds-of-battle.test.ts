@@ -1,4 +1,4 @@
-// A Curse in battle halves a master Druid's whole Druid, in both kinds of battle (R-159, row P1-23ak): the battle's
+// A Curse in battle halves a master Druid's whole Druid, in both kinds of battle (R-159): the battle's
 // Druid check counts a commander's Druid as the Curse leaves it, his whole Druid halved, as his Druid mastery does;
 // it doesn't first stop his Druid at 5. Sir Aldric (Druid 8, made up) leads Titan Warbeasts, which need Druid 5; the
 // defenders' commander curses him in the battle: his Druid is 4, one level short, so his Titans fight at 80%, not 40%.

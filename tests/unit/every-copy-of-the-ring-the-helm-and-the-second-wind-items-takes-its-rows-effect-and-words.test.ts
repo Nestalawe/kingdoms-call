@@ -1,6 +1,6 @@
 // Every copy of the Ring of the Unbroken Pulse, the Great Helm of the Deathless and the second-wind items already in a
 // running game takes its content row's effect and words at the turn's start (R-153): a copy
-// made before P1-23v (#846) carried the second wind on the Ring and the Helm, and "near defeat" in the other texts.
+// made before #846 carried the second wind on the Ring and the Helm, and "near defeat" in the other texts.
 //
 // Level 1 (unit): migrateItemTiers, the save's upgrade pass that re-stamps the items by name at the head of every turn
 // (src/engine/saves/upgrade-a-saved-game-and-check-it.ts), called on a staged state holding an old copy of each item

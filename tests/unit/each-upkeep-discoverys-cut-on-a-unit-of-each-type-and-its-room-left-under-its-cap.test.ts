@@ -1,4 +1,4 @@
-// Each upkeep discovery's cut on a unit of each type and its room left under its cap (plan P1-11e24): the discoveries'
+// Each upkeep discovery's cut on a unit of each type and its room left under its cap: the discoveries'
 // registry's runner `theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom`, which a realm's turn report names
 // (`theUpkeepDiscoveriesCutsAndTheirRoom`) for the treasury ledger. Each effect the realm holds, in the stage's order:
 // its discovery's id (an effect its row writes second too), its gold on each type it reaches and none on a type it

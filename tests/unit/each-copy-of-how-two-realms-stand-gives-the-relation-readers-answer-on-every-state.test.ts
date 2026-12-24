@@ -1,4 +1,4 @@
-// Each copy of how two realms stand gives the relation reader's answer on every state (B-06aq): the readers on a state
+// Each copy of how two realms stand gives the relation reader's answer on every state: the readers on a state
 // that can't import relationBetween (the report's relOfReport, the bots' botRelationRaw, the Reckoning's alliedBloc)
 // and the reads of a pair's entry inside diplomacy's resolution and war without warning (theStateThePairsEntryHolds)
 // each ask the one key and the one reader of a pair's entry. Each is held to relationBetween over every state a save
@@ -86,8 +86,8 @@ describe('each copy gives the reader’s answer, and Neutral for a realm with it
   });
 
   // The reads inside diplomacy's resolution and war without warning: a pair of two realms, never a realm missing, and
-  // never one with itself (each loop skips it); on a realm with itself the read is that realm's own entry, as the
-  // inline reads were, Neutral when it has none.
+  // never one with itself (each loop skips it); on a realm with itself the read is that realm's own entry, Neutral
+  // when it has none.
   test.for(everyCase.filter(({ a, b }) => a != null && b != null))(
     'the reads inside diplomacy’s resolution and war without warning: $name, realms $a and $b',
     ({ relations, a, b }) => {

@@ -1,4 +1,4 @@
-// A Good realm's host fights harder in a just war against the realm that declared it (B-09c2 item 13, R-279): a host of
+// A Good realm's host fights harder in a just war against the realm that declared it (R-279): a host of
 // a Good realm fights at ×1.25 against a realm that declared war on the Good realm or on one of its allies, while that
 // war lasts, attacking or defending, multiplied with the battle's other factors (R-258), and a line of the battle says
 // so. When both realms declared in one turn, both count; an Evil or Undead crown that breaks an alliance into war

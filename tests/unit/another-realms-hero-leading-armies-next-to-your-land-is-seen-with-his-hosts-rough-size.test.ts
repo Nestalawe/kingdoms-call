@@ -1,4 +1,4 @@
-// B-09a, item 1 (the sheet of the new alignment abilities, "Other changes"): every realm sees another realm's hero who
+// Every realm sees another realm's hero who
 // leads armies in a province next to one it holds, with the rough size of his host (a small escort, a modest band, a
 // sizeable host, a large host or a vast host: R-110's bands). A hero travelling alone isn't seen this way, nor is one
 // leading armies two provinces off, and Invisibility doesn't hide a hero who leads armies (R-158).

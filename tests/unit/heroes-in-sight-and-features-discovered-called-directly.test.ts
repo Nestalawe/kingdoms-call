@@ -1,16 +1,15 @@
-// The sight rules (src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts, plan P1-12b1), called
-// directly on a small world made here, one case for each rule a whole game seldom or never meets (plan P1-21b: the
-// first mutation session's survivors, 2026-10-24):
+// The sight rules (src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts), called
+// directly on a small world made here, one case for each rule a whole game seldom or never meets:
 // - enemyCharVisibleTo: a hero this realm watches by Clairvoyance is seen under Invisibility, wherever he stands, and
 //   beside a hero of its own (R-110: only Clairvoyance sees through Invisibility); one it doesn't watch is not;
 // - enemyCharVisibleTo: an enemy hero leading a column (one unit is enough) in this realm's own land is always seen,
 //   with none of its heroes there; a lone one is found only by the spotting roll (R-020: a column is always seen);
 // - discoverFeat: a feature an older save had marked discovered for everyone (before discovery was kept realm by
-//   realm), as the save's upgrade leaves it (P1-15f3), stays known to every realm when one realm discovers it again; a feature of a newer game is known only to
-//   the realms that discovered it;
+//   realm), as the save's upgrade leaves it, stays known to every realm when one realm discovers it again; a feature
+//   of a newer game is known only to the realms that discovered it;
 // - encounterUntargetableReason: a hero wearing the Cloak of Many Faces, as a lair deals it (`untargetable`) or as a
 //   copy dealt before 12 September 2026 holds it (`hidden`), is faceless to an Encounter Character order; with another
-//   item, or none, he is not (plan P1-19am: no test saw it, and no matrix game holds a Cloak).
+//   item, or none, he is not (no matrix game holds a Cloak).
 // Level 1 (unit): each function is called on plain values made in the test; no turn runs. A lower level can't run it.
 // refactor-only: each case passes on the base and is red on the fault it was written for (npm run mutants --only).
 import '../lib/the-whole-engine.ts';
@@ -128,7 +127,7 @@ describe('a feature an older save marked discovered stays known to every realm',
 
   test('an older save’s discovered feature, discovered again by one realm, is still known to the others', () => {
     // before discovery was kept realm by realm, a feature had `discovered` and no `discoveredBy`: the save's upgrade
-    // grandfathers it (P1-15f3), and the turn reads it so
+    // grandfathers it, and the turn reads it so
     const f = feature({ discovered: true, _legacyAll: true, discoveredBy: [] });
     expect([featDiscovered(f, 0), featDiscovered(f, 1)]).toEqual([true, true]);
     discoverFeat(f, 1);

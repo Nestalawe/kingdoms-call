@@ -1,12 +1,12 @@
-// Guilds (B-09l item 1, R-399; as the alignment skill, R-261): every hero serving a Neutral realm who has trained Spy or
+// Guilds (R-399; as the alignment skill, R-261): every hero serving a Neutral realm who has trained Spy or
 // Thief to level 1 or more counts it one level higher, as an item's bonus counts, never past the level a skill counts at
 // (5); his trained level stays (the masteries read it). And the chance of each rise in Spy or Thief is doubled, in the
 // field (trySkillGain, within its cap: never above certain) and by Practice (the practice case in
 // tests/lib/research-and-practice-order-cases.ts plays it through the order). A Good realm's hero gains neither; a
-// Neutral hero's other skills rise as before. Every realm's alignment is staged here (KD-691).
+// Neutral hero's other skills rise as any hero's do. Every realm's alignment is staged here (KD-691).
 // Level 1 (unit): the engine's functions called on a staged state, the dice staged with kcRng.use. Not lower: the rule
 // is the registry's runner handed the realm's alignment by its callers (effStat, trySkillGain), which no static check
-// can run. Not higher: a turn adds nothing the rule reads. The review of B-09l: the bots read the level as the rule
+// can run. Not higher: a turn adds nothing the rule reads. And the bots read the level as the rule
 // counts it (botRoleWork called directly on a bot board): never above 5, so a Spy 6 never reaches the mastery of 7.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

@@ -1,8 +1,8 @@
-// A Divine realm's hosts in battle (B-09d): Smite the Unholy (item 6, R-290). Smite: a host or a garrison (R-164) of a
+// A Divine realm's hosts in battle: Smite the Unholy (R-290). Smite: a host or a garrison (R-164) of a
 // Divine realm fights at ×1.5 against the forces of an Evil realm and ×1.75 against an Undead realm's, attacking or
 // defending; "Evil forces" are the forces of a realm of that creed (R-290), so a neutral guard, of no realm, is smitten
-// by none. It is one of the side's force-wide factors, multiplied with the battle's others (R-258). Holy defence (item
-// 7, R-284): the same host or garrison defending a consecrated province of its own realm fights at ×1.5 against any
+// by none. It is one of the side's force-wide factors, multiplied with the battle's others (R-258). Holy defence
+// (R-284): the same host or garrison defending a consecrated province of its own realm fights at ×1.5 against any
 // attacker, in the defenders' position, multiplied with Smite.
 // Staged on a world of three bot realms made by the engine from a fixed seed: realm 0's hero attacks a field realm 1
 // holds (or no realm holds), either its king's host (combatVsChar) or its garrison alone (combatVsNPC); each side's

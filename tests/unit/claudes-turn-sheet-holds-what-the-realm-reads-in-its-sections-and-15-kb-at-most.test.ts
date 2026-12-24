@@ -1,4 +1,4 @@
-// Claude's turn tool's sheet (B-17aj: tools/claudes-turns/the-sheet-a-person-or-claude-reads-first-of-a-realms-turn.ts),
+// Claude's turn tool's sheet (tools/claudes-turns/the-sheet-a-person-or-claude-reads-first-of-a-realms-turn.ts),
 // the page a person or Claude reads first of a realm's turn: its sections in order (the realm, its heroes, the land it
 // holds, the realms it knows, the orders its form offers, a bot realm's own orders, the turn before's lines), each
 // made from what the realm reads only; 15 KB at most however long the turn before's lines run, the lines cut with how

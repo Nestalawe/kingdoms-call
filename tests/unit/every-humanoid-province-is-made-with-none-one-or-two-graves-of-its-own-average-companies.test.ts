@@ -1,4 +1,4 @@
-// Graves seeded at the world's making (B-09h item 10, R-350): every humanoid province of a new world holds none, one
+// Graves seeded at the world's making (R-350): every humanoid province of a new world holds none, one
 // or two graves (a quarter none, a half one, a quarter two, by the world's dice), each an Average company of a kind
 // drawn by lot from those the province recruits (garrisons and fleets left out), of its race. No wild or sea province
 // holds one; capitals count. Every world, with an Undead realm or none.

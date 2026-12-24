@@ -1,4 +1,4 @@
-// An Evil realm's force fights harder in the Dominion of the Pits (B-09f item 5): ×1.5 attacking a Monster province no
+// An Evil realm's force fights harder in the Dominion of the Pits: ×1.5 attacking a Monster province no
 // realm holds, or defending a Monster province its realm holds (a host or a garrison with no hero), one of the side's
 // force-wide factors, multiplied with Savage Fury and the battle's others (R-258). A Monster province is one of the
 // wild's folk whose first beast is a Monster. None for another creed, a province of other beasts, or a Monster

@@ -1,4 +1,4 @@
-// Grave Goods pay an Undead realm for its blighted land, and the blight lifts its fearless dead (B-09h item 6): each
+// Grave Goods pay an Undead realm for its blighted land, and the blight lifts its fearless dead: each
 // Early Winter, each blighted province an Undead realm holds pays it 5g (a line of its own, and its report's forecast
 // agrees); and the dead fear nothing (R-325) gains 0.05 for each blighted province the realm holds, up to ×2: three
 // make ×1.65, twelve ×2. A realm of another creed takes no Grave Goods; a blighted province another realm holds pays

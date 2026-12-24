@@ -1,4 +1,4 @@
-// Each unit's fate after a battle, on its own dice (plan P1-14k, the old `unit-fates` script): rollUnitFates
+// Each unit's fate after a battle, on its own dice: rollUnitFates
 // (src/engine/battle/fates.ts), the per-unit rolls the four casualty loops share, driven with dice the test plans.
 //   • the winner's rolls: below dieAt a unit dies ("destroyed in the fighting", its bones to dust for a skeleton);
 //     otherwise below promoteTo it rises a tier (an Elite company, or a skeleton, simply survives); a victorious
@@ -7,22 +7,19 @@
 //     otherwise a second roll: below demoteAt it falls back in good order under Shield Fort, else loses a tier or, from
 //     Green, disbands; else below promoteTo it rises "despite defeat"; o.notable stamps _notable on a demoted or
 //     promoted unit;
-//   • the dice are drawn as the old loops drew them: one a unit, a second only for a beaten unit that neither died nor
+//   • the dice are drawn so: one a unit, a second only for a beaten unit that neither died nor
 //     is skeletal (the planned dice throw on a draw past their plan, so a test can't pass on dice it never planned);
-//   • with no owner handed (a side's record since P1-12d28), a company's line and its disbanding name it alone;
-//   • unitRef and ownedUnitName, moved to module level with it, keep their wording; demoteOrDisband, moved with them,
-//     lowers a tier or, from Green, disbands.
-// Each line's words are the prose's (theWordsOf: the lines are facts since P1-12c6). The old script booted the GM
-// portal to call these as its globals; "the GM portal boots" and "X() is declared at module level" are the imports now
-// (demoteOrDisband, which the old script only asked to be declared, is called here too), and any page error is this
-// file throwing (an unexpected console.error fails it: tests/setup/each.ts).
+//   • with no owner handed (a side's record), a company's line and its disbanding name it alone;
+//   • unitRef and ownedUnitName keep their wording; demoteOrDisband lowers a tier or, from Green, disbands.
+// Each line's words are the prose's (theWordsOf: the lines are facts). The functions are imported from the engine's
+// modules, and any page error is this file throwing (an unexpected console.error fails it: tests/setup/each.ts).
 // Level 1 (unit): a unit's fate is a pure function of its force, the thresholds and the dice, called on the engine's
 // modules. Not static: it rolls. Not a scenario: a battle would only add its own dice on top.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // `rollUnitFates` (`src/engine/battle/fates.ts`) on planned dice: the winner's death and promotion rolls, the loser's
 // death, demotion, disbanding, Shield Fort fall-back and despite-defeat promotion, skeletons that neither rise nor
-// fall, the `_notable` stamp, the exact wording (through `theWordsOf`), and the dice drawn as before (one a unit, a
+// fall, the `_notable` stamp, the exact wording (through `theWordsOf`), and the dice drawn (one a unit, a
 // second only for a beaten survivor that is not skeletal); with no owner, a company named alone; `unitRef`,
 // `ownedUnitName` and `demoteOrDisband` keep their wording and tiers. Level 1: pure functions; a battle would only add
 // dice

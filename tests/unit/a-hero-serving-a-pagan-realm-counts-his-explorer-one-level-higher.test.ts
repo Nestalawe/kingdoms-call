@@ -1,4 +1,4 @@
-// A hero serving a Pagan realm counts his Explorer one level higher (B-09j item 12; R-385, as R-330 for Undead's
+// A hero serving a Pagan realm counts his Explorer one level higher (R-385, as R-330 for Undead's
 // Necromancy and R-260, R-261 for Good's Tactical): every hero of a Pagan realm, whatever his own creed, who has at least
 // one trained level of Explorer counts it a level higher, as an item's bonus counts, in every reading of the skill, and
 // never past the level a skill counts at (5). The king is no exception: his first Explorer 1 counts 2. A hero with no

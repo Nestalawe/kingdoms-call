@@ -1,4 +1,4 @@
-// B-50o (G1, R-420, R-421, the maintainer's answers of 17 December 2026): a computer Good realm's king swears the Vow of
+// R-420, R-421 (the maintainer's answers of 17 December 2026): a computer Good realm's king swears the Vow of
 // the Banner, kept for him while he has none; and its heroes with no companies and nothing to do walk to the realm's land
 // that has no garrison and raise one there: people's land first, then the wild's, with its cheapest company, while the
 // chest holds 20 gold or more.

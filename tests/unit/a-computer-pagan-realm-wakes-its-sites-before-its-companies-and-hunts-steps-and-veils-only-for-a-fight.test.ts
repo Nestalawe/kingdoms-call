@@ -1,4 +1,4 @@
-// B-50q (P1, R-423 to R-425, the maintainer's answers of 17 December 2026): a computer Pagan realm wakes each ritual site
+// R-423 to R-425 (the maintainer's answers of 17 December 2026): a computer Pagan realm wakes each ritual site
 // it holds before it pays for a company, by the hero who stands there or the nearest lone one within three provinces;
 // a hero with no host calls the Wild Hunt only when he and the beasts can win land; the king calls the mist only for a
 // host that attacks under it; and no host steps along the ley but to a fight it can win.

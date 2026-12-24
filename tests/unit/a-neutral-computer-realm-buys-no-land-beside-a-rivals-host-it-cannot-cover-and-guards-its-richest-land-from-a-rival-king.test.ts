@@ -1,4 +1,4 @@
-// B-50f (the maintainer's answers of 16 December 2026): cover what it buys. A Neutral computer realm makes no Trade Pact
+// Cover what it buys (the maintainer's answers of 16 December 2026). A Neutral computer realm makes no Trade Pact
 // for land a rival's host stands beside, unless a host of its own can reach it this turn. A rival is a realm at war with
 // it, or one whose creed wars without warning and that is no ally. While a rival king's host is within two provinces of
 // its land, one host of its own goes to the richest of that land and Defends.

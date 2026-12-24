@@ -1,16 +1,15 @@
-// The realms the max-HP helpers fall back on when they are given none (plan P1-09b): `maxHpPlayers`, one state object
-// in src/engine/heroes/skills-and-hp.ts. It was a top-level `let`, _MAXHP_PLAYERS, that two other files assigned (world
-// generation, and the turn's stage after the phases); once the engine is modules (P1-09d) no file may assign another's
-// binding, so they set the object's one field instead. Here:
+// The realms the max-HP helpers fall back on when they are given none: `maxHpPlayers`, one state object
+// in src/engine/heroes/skills-and-hp.ts. Two other files set it (world generation, and
+// the turn's stage after the phases); no module may assign another's binding, so they set the object's one field. Here:
 // - it is one object from the moment the engine loads, with no realms yet, and stays that object: only its field
 //   changes;
 // - a new world sets it to the world's realms (generateNewGame), and a turn's save upgrade to the turn's
 //   (migrateMaxHpV2);
 // - the helpers read it when they are given no realms: a hero of a realm that holds Thick Hides (+2 maximum HP) has
-//   17 HP, and 15 while it holds no realms. (Before R-431 set Iron constitution aside, an Orc's 18 showed it.)
+//   17 HP, and 15 while it holds no realms.
 // (The stage after the phases sets it too: tests/unit/after-the-phases-called-directly.test.ts.) Each check fails on a
 // planted fault: world generation not setting the field, the save upgrade not setting it, a helper not reading it.
-// Level 1 (unit): the engine alone, on its modules (since P1-14m; the bare vm before), fresh for this file.
+// Level 1 (unit): the engine alone, on its modules, fresh for this file.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {

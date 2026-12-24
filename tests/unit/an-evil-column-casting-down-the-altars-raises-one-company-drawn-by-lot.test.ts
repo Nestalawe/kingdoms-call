@@ -1,8 +1,8 @@
-// An Evil column casting down the altars raises one company drawn by lot (B-09f item 9, R-045's note): when an Evil
+// An Evil column casting down the altars raises one company drawn by lot (R-045's note): when an Evil
 // realm's hero takes a consecrated province, one company of his column, drawn by lot from those that can rise (not an
 // Elite, not a skeleton, not one dead, disbanded or a phantom), rises one quality tier, on one die; the line names it.
 // A column with none that can rise draws no die. An Undead column's one company drawn by lot rises too (Desecrate,
-// B-09h: R-349, which replaced R-045's Undead half).
+// R-349, which replaces R-045's Undead half).
 // Level 1 (unit): breakConsecrationOnCapture called on a small staged world, the die fixed (kcRng.use). Not lower:
 // it reads the conqueror's realm and writes the line. Not higher: a whole turn adds nothing the rule reads.
 import '../lib/the-whole-engine.ts';

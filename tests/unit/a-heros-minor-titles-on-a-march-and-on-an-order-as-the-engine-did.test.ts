@@ -1,8 +1,8 @@
-// A hero's minor titles on a march and on an order, as the engine did (B-06l): the Swift's and the Sea-Wolf's +1 move
+// A hero's minor titles on a march and on an order, as the engine did: the Swift's and the Sea-Wolf's +1 move
 // point (computeMovePoolMax), the Warlock's extra cast in his best school (resolveCastSpellOrder), the Shadow's unseen
 // spying (resolveSpyOrder, both places), the Loreseeker's level of Sage (resolveResearchOrder), the Colossus's +2 hit
 // points at rest (resolveRestOrder) and the Trailblazer's ×1.05 (resolveExploreOrder), each of which the engine checked
-// by the title's key, are now the effects of a stage of movementCost, orderValidity and orderOutcome in the minor
+// by the title's key, are the effects of a stage of movementCost, orderValidity and orderOutcome in the minor
 // titles' registry, their numbers in the titles' rows.
 // - The move pools: for each set of the Swift and the Sea-Wolf a hero may hold (none, each, both), on a hero alone, a
 //   land column, a fleet alone at sea, levies aboard a galleon and a flying column, his pools are the old rule's: the

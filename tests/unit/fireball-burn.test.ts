@@ -1,13 +1,12 @@
-// 2026-10-14 (batch item 6) — Fireball burns 10% of the target's maximum HP a round plus 2% a level of
-// Elemental (counted to 5: 12% at Elemental 1, 20% at 5), for three rounds; it was 3% + 1% a level.
-// A guardian's spell resistance now cuts the burn as it cuts any spell's harm (a 40% ward: 20% → 12%);
-// a weakness to Elemental doubles it, as before.
-// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it was a
-// script that took it from the "  // 4. Run all 5 phases" hook after a turn on the GM portal), the cast pinned to
-// succeed.
+// Fireball burns 10% of the target's maximum HP a round plus 2% a level of
+// Elemental (counted to 5: 12% at Elemental 1, 20% at 5), for three rounds.
+// A guardian's spell resistance cuts the burn as it cuts any spell's harm (a 40% ward: 20% → 12%);
+// a weakness to Elemental doubles it.
+// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts), the cast
+// pinned to succeed.
 import { expect, test } from 'vitest';
 import { clone, personalCombatEngine, type Combatant } from '../lib/personal-combat.ts';
-// since P1-12d19 a lingering harm's source is a record; its words, read through the prose
+// a lingering harm's source is a record; its words, read through the prose
 import { theWordsOfTheSourceOfALingeringHarm } from '../../src/views/prose/the-words-of-a-personal-combats-lines.ts';
 
 const { call, base, MON, pinned } = await personalCombatEngine();

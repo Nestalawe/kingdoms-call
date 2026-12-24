@@ -1,5 +1,5 @@
-// An Evil realm's force with a Monster company fights in savage fury (B-09f item 4, R-313): ×1.5 attacking and ×1.25
-// defending, one of the side's force-wide factors, multiplied with the battle's others (R-258), no longer a fervour
+// An Evil realm's force with a Monster company fights in savage fury (R-313): ×1.5 attacking and ×1.25
+// defending, one of the side's force-wide factors, multiplied with the battle's others (R-258), not a fervour
 // that zeal outranks. A garrison of the realm with a Monster in it and no hero to lead it has it too (R-313). A host of
 // another creed, or an Evil host with no Monster, has none.
 // Staged on a world of three bot realms made by the engine from a fixed seed: realm 0's hero attacks a field realm 1

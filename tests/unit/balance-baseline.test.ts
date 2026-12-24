@@ -1,6 +1,6 @@
-// The balance matrix's baselines (tools/balance/baseline.ts, P1-02a): the file form, the game-by-game comparison, and
+// The balance matrix's baselines (tools/balance/baseline.ts): the file form, the game-by-game comparison, and
 // the committed baselines themselves: every game of the matrix, every scripted case at least once, and set A and set B
-// paired for the noise rule. And every realm's report (reports.json, P1-12a1): its file form, the comparison that
+// paired for the noise rule. And every realm's report (reports.json): its file form, the comparison that
 // names the game, turn, realms and sections, and the committed file: every game of both sets, a report for every realm
 // every turn, as many turns as the page's games. Level 1 (unit): pure functions, and the committed files read as data
 // (nothing is played: npm run balance plays them).
@@ -9,12 +9,12 @@
 // The baselines' file form (and a run, labelled with its set and every game in full, written into a folder that doesn't exist yet, as CI's `--out` does) and the
 // game-by-game comparison (first turn and columns that differ, a longer game, results, report sections, statistics);
 // and the committed baselines: every game of the matrix, every scripted case at least once but one a required scenario
-// gives (the run's own check, P1-15e2b), set A and set B paired game by game in both groups, every statistic compared
-// (whether chance alone moves nothing: balance-paired.test.ts, on made-up games), and every hash column there
-// (P1-02c); a baseline from before a column was added reads with it not kept, which is never a difference. Set B
+// gives (the run's own check), set A and set B paired game by game in both groups, every statistic compared
+// (whether chance alone moves nothing: balance-paired.test.ts, on made-up games), and every hash column there;
+// a baseline from before a column was added reads with it not kept, which is never a difference. Set B
 // against its baseline compares the statistics alone, and against another run (--against) every game in full. A run
 // in which a game failed still writes the games that played, and still fails. Every
-// realm's report (`reports.json`, P1-12a1): its file form (one game a line; rewriting one set keeps the other), the
+// realm's report (`reports.json`): its file form (one game a line; rewriting one set keeps the other), the
 // comparison (the first turn, the realms and the sections that differ, words apart; a longer game, a realm missing, a
 // game not in the baseline), and the committed file: written as its code writes it, every game of both sets in order,
 // a report for every realm every turn, and set A's games as many turns as the page's. TypeScript, in `unit/`
@@ -152,7 +152,7 @@ describe('the comparison, game by game', () => {
   });
 });
 
-// P1-02c added the `writes` column: the base branch's baseline, read by the balance report, can be from before it.
+// The base branch's baseline, read by the balance report, can be from before the `writes` column was added.
 // B-31's sweep: set B's run compared only the statistics, so a refactor that changed set B's saves passed it.
 describe('set B against another run (--against)', () => {
   const written = { ...game, turns: [t('a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'CHANGED'), game.turns[1] ?? ''] };
@@ -203,7 +203,7 @@ describe('the committed baselines', () => {
   });
 
   test('every scripted case happens at least once, but one a required scenario gives (P1-15e2b)', () => {
-    // the run's own check (run.ts): the held chase is required of its named scenario, no longer of the games
+    // the run's own check (run.ts): the held chase is required of its named scenario, not of the games
     expect(theScriptedCasesThatNeverHappened(totalCases(A))).toEqual([]);
   });
 

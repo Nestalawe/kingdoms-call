@@ -1,8 +1,8 @@
-// B-50k (N4, R-411, the maintainer's answers of 17 December 2026): a Neutral computer realm has word of a rival king
+// R-411 (the maintainer's answers of 17 December 2026): a Neutral computer realm has word of a rival king
 // before its host attacks him. With none, its king buys word by the Broker, or, where the Broker can't reach, a lone hero
 // goes to spy, and the host Defends that turn; with word it attacks if it is strong enough, else it Defends on its own
 // land. With no Broker and no lone hero in reach it attacks as any computer realm does. And the Broker buys word
-// only from a province the order reaches (R-190), where the bots paid for an order the turn refused.
+// only from a province the order reaches (R-190), else the bots would pay for an order the turn refuses.
 // Why: in 48 seeded games Neutral hosts attacked a rival king 63 times and won 20, at most 11 of them with word first.
 // Level 1 (unit): the march (runBotMovement) called directly on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the choice is the orders three heroes get
@@ -36,7 +36,7 @@ interface Staged {
   gold?: number;
   lone?: boolean;
   kingIsThere?: boolean;
-  /** No second host, the one that guards the realm's richest land near a rival king (B-50f). */
+  /** No second host, the one that guards the realm's richest land near a rival king. */
   oneHost?: boolean;
   /** The host stands beside the Ford on land no realm holds. */
   abroad?: boolean;
