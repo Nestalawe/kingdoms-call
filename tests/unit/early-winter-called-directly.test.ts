@@ -163,7 +163,7 @@ function standIn(b: Board, names: string[], body: () => void, returns: Record<st
   }
   return calls;
 }
-/** The safety net after the wages, as Early Winter hands it (B-33, KD-258: a flag, the prose's words "too few hulls
+/** The safety net after the wages, as Early Winter hands it (a flag, the prose's words "too few hulls
  *  left to carry the whole column"). */
 const AFTER_THE_WAGES = true;
 

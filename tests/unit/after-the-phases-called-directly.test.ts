@@ -336,7 +336,7 @@ describe('After the phases: what it calls', () => {
     const calls = standIn(b, ['progressNeutralHeroes'], () => after(b));
     const emit = must(calls[0]?.args[1] as Fn | undefined, 'the emitter');
     const before = b.lines().length;
-    // (the lesson handed as values, its words the prose's: B-33, KD-256)
+    // (the lesson handed as values, its words the prose's)
     emit({ heroName: 'Someone', provinceName: null, skill: 'melee', level: 3, teacher: null }, b.X);
     emit({ heroName: 'Someone else', provinceName: 'Karnholt', skill: 'sage', level: 2, teacher: null }, null);
     const ls = b.lines().slice(before);

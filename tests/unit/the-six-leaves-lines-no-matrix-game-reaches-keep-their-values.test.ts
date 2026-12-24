@@ -190,7 +190,7 @@ describe("a neutral hero's lesson, on heroes with parts missing", () => {
     { id: 0, row: 0, col: 0, name: 'Karnholt' },
     { id: 1, row: 0, col: 1, name: 'Runedrift' },
   ];
-  /** The words of a lesson handed to the line, as the prose writes them (B-33, KD-256: the lesson is handed as values). */
+  /** The words of a lesson handed to the line, as the prose writes them (the lesson is handed as values). */
   const theLessonsWords = (lesson: Parameters<NonNullable<Parameters<typeof progressNeutralHeroes>[1]>>[0]) =>
     theWordsOf({ kind: 'a neutral hero learns a skill', lesson });
   test('a hero with no skills is given none and learns nothing alone; a teacher with no skills teaches nothing', () => {

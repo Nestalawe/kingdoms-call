@@ -348,7 +348,7 @@ const nameOf = (b: Board, pi: number) => realm(b, pi).name;
 const whereIs = (w: World, c: Character) => charIn(w, c).location;
 /** What the merge left in a collector of the context, as JSON (a set, made in the engine's realm, as a list). */
 /** The lines the merge held until the turn's log was ready, in their words as the GM's log tells them (the merge holds
- *  each as a record: B-33, KD-257). */
+ *  each as a record). */
 export const heldLines = (m: Merged): string[] =>
   (m.tc['staleOrderWarnings'] as ALineTheOrderMergeHeld[]).map(theWordsOfALineTheOrderMergeHeld);
 

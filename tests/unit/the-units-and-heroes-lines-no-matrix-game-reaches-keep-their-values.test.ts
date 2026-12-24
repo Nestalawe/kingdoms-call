@@ -19,7 +19,7 @@
 // - a column stranded at sea with no shore of its realm beside it (settleStrandedAtSea): on unowned, undefended water
 //   the units put ashore hold and claim it, the realm keeping its provinces; in another realm's waters they are lost,
 //   the line naming whose, and saying too few hulls are left to carry it when the safety net after the wages settles it
-//   (else left afloat: B-33, KD-258); a fallen commander's host on such water does the same (disperseDeadCharArmies);
+//   (else left afloat); a fallen commander's host on such water does the same (disperseDeadCharArmies);
 //   a fallen hero or a spared coward with no list of units leaves none;
 // - a hero's death (handleHeroDeath): a battle's copy handed in (the real hero dies, with the copy's hit points); a
 //   stand-in with no id; a vanished hero and the wanderer, who live at half their most hit points, the line their
