@@ -14574,6 +14574,8 @@ export const SAGE_DISCOVERIES_P = [
 
 // ── SPELL DEFINITIONS ────
 // Each spell: {school, name, target, castChance(level), encounter, phase, desc, effect}
+// desc: the spell's blurb, which the spells' words test reads against its row and the rulebook; no page shows it (the
+// order form shows the hint, SPELL_HINTS in src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts)
 // target: 'province'|'character'|'self'|'army'|'none'
 // encounter: true = available in CA encounter tactic phase: true = available as a Cast Spell phase
 // order

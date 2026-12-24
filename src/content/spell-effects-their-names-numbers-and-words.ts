@@ -13,8 +13,9 @@
 // A save names a spell by its name (an order's `target`, a spell charm's `effect.spell`), never by its slug: the
 // registry finds a spell's row by the name it is handed. SPELL_DEFS_P keeps its own shape (the player portal reads
 // it). Change a number here, and the texts with it: tests/static/each-spells-numbers-are-in-its-blurb-and-the-rulebooks-
-// table.test.ts reads every row against its spell's blurb (SPELL_DEFS_P's `desc`), its row of the rulebook's spell
-// table and the order form's hint (SPELL_HINTS, src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts, which
+// table.test.ts reads every row against its spell's blurb (SPELL_DEFS_P's `desc`, which no page shows), its row of
+// the rulebook's spell table and the order form's hint
+// (SPELL_HINTS, src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts, which
 // reads some of its figures here). The player page loads it too: the order form's target field asks the mark check that
 // reads it (src/engine/rules-on-plain-values/whether-a-spells-mark-must-stand-in-the-casters-province.ts, through
 // src/shared/), and the hints read it.
