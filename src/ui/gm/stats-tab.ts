@@ -617,7 +617,7 @@ export function renderStats() {
         ['1.25–2×', 1.25, 2],
         ['2–3×', 2, 3],
         ['3–4×', 3, 4],
-        ['≥ 4×', 4, 1e9],
+        ['≥ 4×', 4, Infinity],
       ];
       /** A battle's strength ratio, attacker to defender (`1e9` where the defender has none), as `/` reads them. */
       const theRatioOf = (b: AnObjectReadByItsFields) =>

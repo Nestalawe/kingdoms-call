@@ -449,7 +449,7 @@ describe('the cards', () => {
     expect(theBody()).toContain('title="Proclaim Crusade">Proclaim Crusade</div>');
     expect(theBody()).toContain('title="Perform Rite">Perform Rite</div>');
   });
-  test('battles: one battle once, a defender of no strength in no band of the ratio, words read as numbers', () => {
+  test('battles: one battle once, a defender of no strength in the top band of the ratio, words read as numbers', () => {
     const battle = (extra: Record<string, unknown>) => ({
       ph: 1,
       prov: 4,
@@ -476,8 +476,8 @@ describe('the cards', () => {
     const words = theWordsOfTheBody();
     expect(words).toContain('3 battles · attackers won 67%');
     expect(words).toContain('average losses 1.00 units (attacker) / 74.00 (defender) · 3 carried on');
-    // a ratio of 1e9 (no defender) is in no band: the last band ends there
-    expect(words).not.toContain('≥ 4×');
+    // a ratio of 1e9 (no defender) is in the last band, which has no upper end
+    expect(words).toContain('≥ 4× 100% attacker wins · expected 100% · 1 battle ');
     expect(words).toContain('0.5–0.8× 0% attacker wins · expected 20% · 1 battle ');
     expect(words).toContain('2–3× 100% attacker wins · expected 80% · 1 battle ');
     expect(words).toContain('vs an enemy commander');
