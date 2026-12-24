@@ -51,7 +51,8 @@ at once.
 
 2. A row in its topic's file of [the index](#index) (one group only), in the order of its number. Each topic's file
    has a budget in `tests/the-docs-budgets.json` (a maintainer's answer, 23 December 2026); a pull request never
-   raises it.
+   raises it. A file that would outgrow its budget splits by sub-topic, in the pull request that adds the ruling (a
+   maintainer's answer, 25 December 2026).
 3. If it changes an earlier ruling, mark that one **Superseded** and name the new one in it.
 
 The tests that hold a ruling are named in its own file, under **Enforced by**; the index doesn't repeat them.
