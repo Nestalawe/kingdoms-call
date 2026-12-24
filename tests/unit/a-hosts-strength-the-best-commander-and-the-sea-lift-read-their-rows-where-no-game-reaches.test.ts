@@ -257,6 +257,18 @@ describe('the sea lift and a retreat', () => {
     expect(seaLiftShortfall(column, { skills: { naval: 7 } })).toBe(4000);
     expect(seaLiftShortfall(column, { skills: { naval: 8 } })).toBe(2000);
   });
+  test('the same column with two Shieldwall Levies and an Eagle Riders: 4 half-berths short, and one levy beyond the flyer', () => {
+    const column = [
+      unit('Galleon Fleet'),
+      unit('Free Lances'),
+      unit('Free Lances'),
+      unit('Free Lances'),
+      unit('Shieldwall Levies'),
+      unit('Shieldwall Levies'),
+      unit('Eagle Riders'),
+    ];
+    expect(seaLiftShortfall(column, null)).toBe(4001);
+  });
   test('two galleons carry a Free Lances and two of three Shieldwall Levies (1 half-berth each): one levy short', () => {
     const column = [
       unit('Galleon Fleet'),

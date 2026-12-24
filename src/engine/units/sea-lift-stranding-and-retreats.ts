@@ -1,22 +1,18 @@
 import {
-  KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA,
   KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM,
-  KC_UNIT_CLASS,
   KC_THE_WORTH_A_BEATEN_HOST_SETS_ON_THE_GROUND_IT_FALLS_BACK_TO,
 } from '../../content/kingdoms-call-data.ts';
-import { carrierBerths } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
+import { seaLiftOfAColumn } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
 import {
   AERIAL_TYPES,
-  FLYING_TYPES,
   SEA_TYPES,
-  isAirCarriable,
 } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { perkTier } from '../titles/perks.ts';
 import { newMercId } from '../turn/mercenary-ids-and-battle-records.ts';
 import { isFriendlyProvFor, setProvinceOwner } from '../realms/relations-and-captures.ts';
-import { getSeaCapability, refreshMovePool } from './movement-pools.ts';
+import { getSeaCapability, hisHullsCarryDoubleByHisNavalMastery, refreshMovePool } from './movement-pools.ts';
 import { canEnterTerrain } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 import { emit, narrate } from '../turn/events-and-their-audiences.ts';
 import { theUnitsAsTheLineNamesThem } from '../battle/the-facts-a-battles-lines-record.ts';
@@ -86,52 +82,24 @@ function aUnitStillStanding(a: AUnitAsTheSeaLiftMarksIt | null | undefined): a i
 export function isOpenSea(prov: { readonly terrain: string; readonly _flood?: unknown } | null | undefined): boolean {
   return !!prov && prov.terrain === 'sea' && !prov._flood;
 }
-// The light foot, which a sea lift berths at half a land unit's room (it stays its own set until KD-580).
-const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot);
-// 0 exactly when getSeaCapability(armies) !== 'land'; otherwise a positive measure of the lift
-// missing — berths short for units only a hull can take (in half-hulls, ×1000), then foot left
-// over beyond what the flyers can lift. Mirrors getSeaCapability's pooled hull + flyer rule.
+// 0 exactly when the column can put to sea (getSeaCapability(armies) !== 'land'); otherwise a positive measure of
+// the lift missing, from seaLiftOfAColumn's figures: the half-berths short for the units only a hull can take (×1000),
+// then the units left over beyond what the flyers can lift.
 export function seaLiftShortfall(
   armies: readonly (UnitOfAType | null | undefined)[] | null | undefined,
   leadChar: ALeaderAsTheSeaLiftReadsHim,
 ): number {
-  const counted = (armies ?? []).filter((a): a is UnitOfAType => !!a && !a._phantom);
-  if (getSeaCapability(counted, leadChar) !== 'land') return 0;
-  const capOf = (a: UnitOfAType) =>
-    BOT_LIGHT_ARMIES.has(a.type)
-      ? KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM.theHalfBerthsALightFootUnitTakes
-      : KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM.theHalfBerthsAnyOtherLandUnitTakes; // half-hulls: light foot 1, everything else 2
-  const land = counted.filter((a) => !AERIAL_TYPES.has(a.type) && !SEA_TYPES.has(a.type));
-  let hull2 =
-    counted.reduce((s, a) => s + carrierBerths(a), 0) *
-    KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM.theHalfBerthsEachBerthHolds; // half-berths: a turtle offers two berths (Island Back)
-  if (
-    leadChar &&
-    perkTier(leadChar, 'naval') >=
-      KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA.theMasteryTierOfNavalThatWaivesTheSeasPenaltyAndDoublesHisBerths
-  )
-    hull2 *=
-      KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA.theTimesNavalsMasteryRaisesWhatEachBerthCarries;
-  const must = land.filter((a) => !isAirCarriable(a)),
-    lift = land.filter((a) => isAirCarriable(a));
-  const mustNeed = must.reduce((s, a) => s + capOf(a), 0);
-  let room = Math.max(0, hull2 - mustNeed),
-    byAir = 0;
-  lift
-    .slice()
-    .sort((a, b) => capOf(a) - capOf(b))
-    .forEach((a) => {
-      const c2 = capOf(a);
-      if (room >= c2) room -= c2;
-      else byAir++;
-    });
-  const flyLift = counted.filter((a) => FLYING_TYPES.has(a.type)).length;
-  return Math.max(
-    1,
-    Math.max(0, mustNeed - hull2) *
-      KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM.theUnitsAHalfBerthShortWeighsAs +
-      Math.max(0, byAir - flyLift),
-  );
+  const lift = seaLiftOfAColumn(armies, hisHullsCarryDoubleByHisNavalMastery(leadChar));
+  if (lift.answer !== 'land') return 0;
+  const { theHalfBerthsEachBerthHolds, theUnitsAHalfBerthShortWeighsAs } =
+    KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM;
+  // the hulls' room left below none: the units that must sail don't fit, and every unit a flyer can lift waits for one
+  const halfBerthsShort = Math.max(0, -lift.roomLeft * theHalfBerthsEachBerthHolds);
+  const beyondTheFlyers =
+    lift.roomLeft < 0
+      ? Math.max(0, lift.landUnits - lift.unitsThatMustSail - lift.humanoidFlyers)
+      : lift.unitsLeftAshore.length;
+  return Math.max(1, halfBerthsShort * theUnitsAHalfBerthShortWeighsAs + beyondTheFlyers);
 }
 // The land units to put ashore so the rest can be carried: repeatedly the WEAKEST land unit whose
 // removal actually reduces the shortfall (fallback: the weakest outright). Never flyers or hulls.
