@@ -99,6 +99,8 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
+import { hisHullsCarryDoubleByHisNavalMastery } from '../units/movement-pools.ts';
+import { seaLiftOfAColumn } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
@@ -1033,18 +1035,15 @@ export function botFieldRecruitTokensCore(
   if (_navalNeed && !done[fleetType] && botFleetHullCount(input) < hullCap) {
     const { thePrice, theWage } = botRecruitPriceAndWage(input, c, fleetType);
     let q = 0;
-    const myHulls = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
-        (a) => asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type),
-      ).length,
-      myLand = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
-        (a) => asItsGuardReadsIt(a) && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type),
-      ).length;
+    const theMost = hullCap - botFleetHullCount(input);
     const wantHulls = adm
       ? Math.max(
           theRecruiting.theLeastHullsAnAdmiralRaisesInOneSeason,
-          Math.min(
-            hullCap - botFleetHullCount(input),
-            myLand + theRecruiting.theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads - myHulls,
+          theHullsAnAdmiralsColumnStillNeeds(
+            cmdr,
+            fleetType,
+            theRecruiting.theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads,
+            theMost,
           ),
         )
       : theRecruiting.theHullsAHostOtherThanTheAdmiralsBuysInOneSeason;
@@ -1786,6 +1785,25 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
 }
 // how many fleet hulls the bot already leads across its whole roster (so it stops over-building
 // ships).
+/** The hulls of `fleetType` admiral `cmdr` raises so that his column puts to sea with `spare` hulls' room left over,
+ *  the room counted as the turn counts it under him (seaLiftOfAColumn, KD-581: a Naval 8 leader's hulls carry double, a
+ *  turtle offers two berths, light foot take half a berth, horses a whole one, an illusion none); `theMost` at most. */
+function theHullsAnAdmiralsColumnStillNeeds(
+  cmdr: Character,
+  fleetType: string,
+  spare: number,
+  theMost: number,
+): number {
+  const hisColumn: readonly (Army | null | undefined)[] = asItsGuardReadsIt(cmdr.armies) ?? [];
+  const double = hisHullsCarryDoubleByHisNavalMastery(cmdr);
+  const aHull = { type: fleetType };
+  const theRoomAHullAdds = seaLiftOfAColumn([aHull], double).berthsUnderItsLeader;
+  for (let k = 0; k < theMost; k++) {
+    const theLift = seaLiftOfAColumn([...hisColumn, ...Array.from({ length: k }, () => aHull)], double);
+    if (theLift.answer !== 'land' && theLift.roomLeft >= spare * theRoomAHullAdds) return k;
+  }
+  return Math.max(0, theMost);
+}
 export function botFleetHullCount(input: TheInputAComputerRealmPlansFrom) {
   let h = 0;
   input.heroes().forEach((c) => {

@@ -23,7 +23,6 @@ import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whethe
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
-  KC_CARRIER_BERTHS,
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
@@ -66,7 +65,6 @@ import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item
 import { effSkillOf } from '../heroes/skills-and-hp.ts';
 import { RUMOUR_COST_BY_POWER, isMithril } from '../personal-combat/helpers.ts';
 import {
-  BOT_CARRIER_TYPES,
   BOT_DEF_BONUS,
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
@@ -93,7 +91,8 @@ import {
   whetherAHeroItSeesLeadsCompanies,
   doesItWaitForWordOfTheKingIn,
 } from './intel.ts';
-import { getSeaCapability } from '../units/movement-pools.ts';
+import { getSeaCapability, hisHullsCarryDoubleByHisNavalMastery } from '../units/movement-pools.ts';
+import { seaLiftOfAColumn } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
 import {
   BOT_LAIR_GO_BAND_HI,
   BOT_LAIR_REASK_GAIN,
@@ -2306,15 +2305,15 @@ export function botNearestOf<P extends AProvinceOnTheMap>(
   }
   return best;
 }
-// The berths an admiral still has free: hulls minus the liftable land units he already carries.
+// The berths an admiral still has free, whole ones: the room his hulls leave once his column is aboard, as the turn
+// counts it under him (seaLiftOfAColumn, KD-581): a Great Turtle's two berths, a Naval 8 leader's hulls carrying double,
+// light foot taking half a berth, horses and beasts a whole one, and no berth for an illusion. Below 0 where his column
+// doesn't fit.
 export function botSpareBerths(c: Character | null | undefined) {
-  const a: readonly (Army | null | undefined)[] = asItsGuardReadsIt(c?.armies) ?? [];
-  const berths: Readonly<Partial<Record<string, number>>> = KC_CARRIER_BERTHS;
-  return (
-    a.reduce((s, x) => s + (x && BOT_CARRIER_TYPES.has(x.type) ? (berths[x.type] ?? 0) || 1 : 0), 0) -
-    a.filter((x) => x && botLiftable(x.type) && !BOT_SEA_ALL.has(x.type)).length
-  );
-} // berths: a turtle's Island Back offers two
+  if (!c) return 0;
+  const a: readonly (Army | null | undefined)[] = asItsGuardReadsIt(c.armies) ?? [];
+  return Math.floor(seaLiftOfAColumn(a, hisHullsCarryDoubleByHisNavalMastery(c)).roomLeft);
+}
 // botLiftable (a land unit a fleet can carry) is in bots/strategy.ts.
 // Whether the column a bot's hero leads can put to sea: 'all' (empty, or only flyers and sea units), 'sea' (its hulls
 // and flyers carry every land unit) or 'land'. The turn's own answer (getSeaCapability, under its leader): a Great

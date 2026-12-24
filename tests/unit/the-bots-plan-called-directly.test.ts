@@ -2275,6 +2275,62 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       '[false,false,true,false,true,0,0,1,0,0,0,0,0,12,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"name":"","player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":""}]',
     );
   });
+  test("KD-581: an admiral counts his berths as the turn does: a Naval 8 leader's hulls carry two, light foot take half, a turtle two, horses one and an illusion none", () => {
+    const company = (type: string, more: Record<string, unknown> = {}) => ({
+      type,
+      quality: 'Average',
+      race: 'Human',
+      ...more,
+    });
+    const these = (n: number, type: string) => Array.from({ length: n }, () => company(type));
+    const anAdmiral = (armies: unknown[], naval = 1) => ({ id: 1, armies, skills: { naval } });
+    const spare = (armies: unknown[], naval = 1) => fn('botSpareBerths')(anAdmiral(armies, naval));
+    expect(
+      [
+        spare([...these(2, 'Galleon Fleet'), ...these(2, 'Pike Squares')]),
+        spare([...these(2, 'Galleon Fleet'), ...these(2, 'Shieldwall Levies')]),
+        spare([...these(2, 'Galleon Fleet'), ...these(3, 'Pike Squares')], 8),
+        spare([...these(1, 'Great Turtles'), ...these(2, 'Pike Squares')]),
+        spare([...these(1, 'Galleon Fleet'), ...these(1, 'Free Lances')]),
+        spare([...these(1, 'Galleon Fleet'), company('Pike Squares'), company('Pike Squares', { _phantom: true })]),
+      ],
+      'his spare berths: none; one; one; none; none; none',
+    ).toEqual([0, 1, 1, 0, 0, 0]);
+    // the hulls he raises at his port, in a realm of twelve provinces (it wants six hulls at most): one for each
+    // berth his column still needs, and one spare
+    const theHullsHeRaises = (armies: unknown[], naval = 1) => {
+      const provinces = Array.from({ length: 12 }, (_, id) =>
+        aProvince({ id, col: id, armyTypes: id === 0 ? ['Galleon Fleet'] : [] }),
+      );
+      const c = {
+        id: 1,
+        player: 0,
+        alive: true,
+        location: 0,
+        race: 'Human',
+        _botRole: 'admiral',
+        skills: { naval },
+        armies,
+      };
+      const prov = provinces[0];
+      const tokens = fn('botFieldRecruitTokensCore')(
+        theInputOf(aWorld({ world: { provinces }, characters: [c] }), 0),
+        c,
+        prov,
+        aLedger({ budget: 1000, upkeepCap: 1000, diag: {} }),
+      ) as readonly string[];
+      const fleet = tokens.find((t) => t.startsWith('Galleon Fleet|'));
+      return fleet ? Number(fleet.split('|')[1]) : 0;
+    };
+    expect(
+      [
+        theHullsHeRaises(these(4, 'Pike Squares')),
+        theHullsHeRaises(these(4, 'Shieldwall Levies')),
+        theHullsHeRaises(these(4, 'Pike Squares'), 8),
+      ],
+      'four heavy foot (pikes): five hulls; four light foot: three; four heavy foot under Naval 8: three',
+    ).toEqual([5, 3, 3]);
+  });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
     expect(
       results([
