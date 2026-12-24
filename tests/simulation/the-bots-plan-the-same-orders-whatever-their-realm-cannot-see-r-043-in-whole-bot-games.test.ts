@@ -35,12 +35,12 @@ import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realm
 import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
-// Two games, the first with normal diplomacy, the second hostile (and more sea): each of the 21 variations is tried at
+// Two games, the first with normal diplomacy, the second hostile (and more sea): each of the 22 variations is tried at
 // least 12 times in them (a hero killed out of sight, the rarest, 12 times), and a planted read of the whole world's
 // dead heroes in the plan is found. A third game (normal again) took the test from about 44 s to about 67 s alone for
 // at least 15 tries each (measured 9 December 2026); fewer turns would leave the late game's variations
-// 5 tries or fewer. The pinned games hold no war in their twelve turns, so B-17h (1) and (3), which need one, stage it
-// on both copies with a realm the bot has met (aWarStagedIfNone).
+// 5 tries or fewer. The pinned games hold no war in their twelve turns, so B-17h (1) and (3) and B-17i (3), which need one,
+// stage it on both copies with a realm the bot has met (aWarStagedIfNone).
 const GAMES = 2;
 const TURNS = 12;
 const FIRST_TURN = 3;
@@ -451,6 +451,54 @@ const VARIATIONS: readonly AVariation[] = [
           any = true;
         }
       return any && s.theTitlesCardItSeesIn(G) === theRaceBefore;
+    },
+  },
+  {
+    name: 'B-17i (3)',
+    row: 'B-17i',
+    at: ['plan'],
+    // a realm at peace sizes up no rival hero, and the pinned games hold no war: a war is staged on both copies
+    stage: (tc, s) => aWarStagedIfNone(tc, s.realm),
+    // B-17i (2) on every turn (KD-572): from turn 5 each raise moves the Titles card's race, so (2) is tried on turns 3
+    // and 4 alone. Here the rival heroes not spied on, in the order of their ids, swap in pairs (the first with the
+    // second, the third with the fourth, ...) all they hold out of sight: every skill but Spy, which the sight rule reads
+    // (the Druid among them), their hit points and their temper. A swap that moves the race is undone. Each hero is in
+    // one pair, so a realm-turn looks at the race once a pair: trying every pair of heroes looked at it once a pair of
+    // heroes, and on a world where most swaps move the race the test then ran past half an hour.
+    apply: ({ G }, s) => {
+      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
+      const outOfSight = G.characters
+        .filter((c) => c.alive && c.player != null && c.player !== s.realm && c.skills && !s.heroesItSpiedOn.has(c.id))
+        .sort((a, b) => a.id - b.id);
+      /** What a hero holds out of sight: his skills but Spy, his hit points and his temper. */
+      const theUnseenOf = (h: Hero) => ({
+        skills: Object.fromEntries(Object.entries(h.skills ?? {}).filter(([k]) => k !== 'spy')),
+        hp: h.hp,
+        maxHp: h['maxHp'],
+        temper: h['temper'],
+      });
+      /** Hand a hero what another held out of sight; his own Spy stays. */
+      const give = (h: Hero, unseen: ReturnType<typeof theUnseenOf>) => {
+        const spy = h.skills?.['spy'];
+        h.skills = spy === undefined ? { ...unseen.skills } : { ...unseen.skills, spy };
+        Object.assign(h, { hp: unseen.hp, maxHp: unseen.maxHp, temper: unseen.temper });
+      };
+      let any = false;
+      for (let i = 0; i + 1 < outOfSight.length; i += 2) {
+        const [a, b] = [outOfSight[i], outOfSight[i + 1]];
+        if (!a || !b) continue;
+        const [ua, ub] = [theUnseenOf(a), theUnseenOf(b)];
+        if (JSON.stringify(ua) === JSON.stringify(ub)) continue;
+        give(a, ub);
+        give(b, ua);
+        if (s.theTitlesRaceItSeesIn(G) === theRaceBefore) any = true;
+        else {
+          // the race moved: each as he was
+          give(a, ua);
+          give(b, ub);
+        }
+      }
+      return any;
     },
   },
   {
