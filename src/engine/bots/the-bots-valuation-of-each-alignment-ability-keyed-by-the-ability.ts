@@ -24,6 +24,7 @@ import {
   theReturnARealmsAlignmentGivesItsFallen,
   theLevelsARealmsAlignmentRaisesAHerosSkillBy,
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
+  theChanceOfZealOfASide,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
 /** How the bots value one alignment ability today. */
@@ -51,6 +52,14 @@ export type TheBotsValuationOfAnAlignmentAbility =
 const AT_THE_SET_UP = { how: 'nothing to choose', why: 'it acts at the set-up' } as const;
 const THE_TURN_APPLIES_IT = { how: 'nothing to choose', why: 'the turn applies it by itself' } as const;
 const NOT_VALUED_YET = { how: 'not valued yet' } as const;
+/** Each creed's zeal (R-506): a roll, which the battle estimate weighs by its average. */
+const ZEAL_BY_ITS_AVERAGE = {
+  how: "asked of the rule's runner, weighed by its kind",
+  theRunner: theChanceOfZealOfASide,
+  whereTheBotsWeighIt:
+    "botBattleForce (intel.ts): a hero's host or a realm's garrison, at zeal's average lift: the side's chance of " +
+    "zeal (its creed's and its realm's discoveries' share, as the computer realm knows them) times the strength zeal adds",
+} as const;
 const THE_SIGNATURE_ORDER = "botSignaturePre (missions.ts): the realm's signature order, by the bot's own conditions";
 
 /** Each alignment ability's valuation by the bots, by its slug. */
@@ -79,13 +88,13 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'hounds-of-god': NOT_VALUED_YET,
   'the-last-rites': NOT_VALUED_YET,
   'holy-wrath': NOT_VALUED_YET,
-  'zeal-of-a-divine-realm': NOT_VALUED_YET,
-  'zeal-of-a-good-realm': NOT_VALUED_YET,
-  'zeal-of-a-druidic-realm': NOT_VALUED_YET,
-  'zeal-of-a-neutral-realm': NOT_VALUED_YET,
-  'zeal-of-a-pagan-realm': NOT_VALUED_YET,
-  'zeal-of-an-evil-realm': NOT_VALUED_YET,
-  'zeal-of-an-undead-realm': NOT_VALUED_YET,
+  'zeal-of-a-divine-realm': ZEAL_BY_ITS_AVERAGE,
+  'zeal-of-a-good-realm': ZEAL_BY_ITS_AVERAGE,
+  'zeal-of-a-druidic-realm': ZEAL_BY_ITS_AVERAGE,
+  'zeal-of-a-neutral-realm': ZEAL_BY_ITS_AVERAGE,
+  'zeal-of-a-pagan-realm': ZEAL_BY_ITS_AVERAGE,
+  'zeal-of-an-evil-realm': ZEAL_BY_ITS_AVERAGE,
+  'zeal-of-an-undead-realm': ZEAL_BY_ITS_AVERAGE,
   'savage-fury': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,

@@ -46,7 +46,9 @@ import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../content/t
 import {
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
   doARealmsDiscoveriesWeightTheLinesBehindTheFront,
+  whatARealmsDiscoveriesAddToASidesFanaticism,
 } from '../rules/the-registry-of-discovery-effects.ts';
+import { theChanceOfZealOfASide, theFactorZealLiftsASideBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { theNameAnItemIsFoundUnder } from '../items/tiers-and-hoards.ts';
 import { _ITEM_ALT_BASE } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -1674,8 +1676,8 @@ export function botEffForce(
 // sd09 lifting each rear step, the winged riders in the air),
 // and the commander's Tactical multiplier (×1+0.2/level, capped ×2.0) on land units. Before this
 // bots summed raw base strength and so under-read a drilled host by 40–100% — they won 96% of the
-// battles they dared and declined the rest. Fortune (log-ratio CDF) and fanaticism stay random and
-// are left out.
+// battles they dared and declined the rest. Fortune (log-ratio CDF) stays random and is left out; fanaticism (zeal)
+// is weighed by its average (R-506).
 // Sept 2026 (bot strategy review §3): the per-unit race/terrain arithmetic the engine applies in armStr,
 // mirrored for the estimate — kinship (+20% king's race, +20% leader's race), the old grudges (−20%),
 // unit terrain modifiers and the sea penalty, Elven Woodland Mastery (×1.5 in forest/jungle) and Dwarven
@@ -1736,8 +1738,8 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 }
 // Whole-force multipliers the rulebook promises without a roll: Evil's Savage Fury with any Monster,
 // Good ×1.5 defending its own land (Shield of the Realm). Zeal
-// itself is a roll and is left out; an Undead host's skeletal companies are weighed each in its row (the dead
-// fear nothing). Each factor is the rule's, asked of the realm's alignment: Savage Fury's (×1.5
+// is a roll, weighed by its average in botBattleForce (R-506); an Undead host's skeletal companies are weighed each in
+// its row (the dead fear nothing). Each factor is the rule's, asked of the realm's alignment: Savage Fury's (×1.5
 // attacking, ×1.25 defending its own province, multiplied; a garrison too), and Shield of the Realm's (its row) where
 // both battles give it: to the realm defending a province it owns, a garrison too. Home of the Wild (R-352) is
 // asked by the same runner, handed the battle's ground: a Druidic force's ×1.5 in forest and jungle.
@@ -1912,8 +1914,44 @@ export function botBattleForce(
           theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theDefendingRealm),
         ) ?? 1)
       : 1;
+  // Zeal (R-506, KD-465), a roll, weighed by what it adds on average: the side's chance of zeal (its creed's as the
+  // computer realm knows it, and the share its realm's discoveries add, as it knows them; none for an Undead realm's,
+  // R-213) times the strength zeal adds. A side of a realm rolls it, a hero's host or a realm's garrison (R-164); a
+  // province's neutral defenders never
+  const theSidesRealm = c
+    ? theRealm
+    : theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, { player: opts.ownerPi }, viewerPi);
+  const theZealOnAverage =
+    theDefendingRealm != null
+      ? 1 +
+        Math.min(
+          1,
+          theChanceOfZealOfASide(
+            theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theDefendingRealm),
+            whatARealmsDiscoveriesAddToASidesFanaticism(theSidesRealm, {
+              theSide: defending ? 'def' : 'atk',
+              theGround: terrain,
+              // each company as the discoveries read it (a quality the estimate holds as none, left out)
+              theForce: armies.flatMap((a) =>
+                a
+                  ? [
+                      {
+                        type: a.type,
+                        race: a.race,
+                        _isSkeletal: a._isSkeletal ?? undefined,
+                        ...(a.quality != null ? { quality: a.quality } : {}),
+                      },
+                    ]
+                  : [],
+              ),
+            }),
+          ),
+        ) *
+          (theFactorZealLiftsASideBy(true) - 1)
+      : 1;
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: hisTactical }) *
+    theZealOnAverage *
     botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain, opts.theProvinceItDefends) *
     theAllysGround *
     theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights) *

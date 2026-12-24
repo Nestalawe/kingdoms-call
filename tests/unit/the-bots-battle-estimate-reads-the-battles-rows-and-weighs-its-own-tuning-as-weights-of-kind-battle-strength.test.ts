@@ -4,7 +4,8 @@
 // a Druid shortfall's step (0.2, the row the rule itself reads, strengthLeftByADruidShortfall). The commander's levels
 // are the battle's (KD-477): his Tactical and Naval as effSkillOf counts them (his training and his things, to level 5,
 // R-228) and the levels his titles add to his Tactical; a rival's things only as the realm's spies named them (R-043).
-// Where the bots' figure differs, or the battle has no rule, it is the first version's weights, each as the bot wrote
+// Zeal is weighed by its average (R-506): a side of a realm's chance of zeal times the strength zeal adds. Where the
+// bots' figure differs, or the battle has no rule, it is the first version's weights, each as the bot wrote
 // it: the guess at a defence it can't see (an average unit of strength 6, and a rival's province ×1.25; the units by
 // tax are the middle of neutralDefBand's band, which the guess asks); and the margin it wants before an attack (its floors, a king's 1.15
 // and a hero's 1.0, eased 0.08 a turn without land to at least 0.6 of it, and 0.02 more for each unit of a host past 5,
@@ -128,6 +129,47 @@ describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are th
       botBattleForce(input, theRival([aThingOf('tactical', 2)]), theUnits, 'plains', { viewerPi: 0 }),
       'a thing no spy named adds nothing',
     ).toBe(botBattleForce(input, theRival([]), theUnits, 'plains', { viewerPi: 0 }));
+  });
+});
+
+describe('botBattleForce weighs zeal by its average: its chance times the strength it adds (R-506, KD-465)', () => {
+  /** The strength the bots give one Human company of realm 0 (of the creed given, holding Sacred Oaths, a discovery
+   *  that adds 15% to its chance of zeal, or not), led by a commander of no skills, or as a garrison of realm 0's, or
+   *  as a province's neutral defenders (no realm), on the plains. */
+  const theStrength = (
+    alignment: string,
+    holdsTheOaths: boolean,
+    side: 'a host' | "a realm's garrison" | 'neutral defenders',
+  ) => {
+    const G = {
+      players: [{ race: 'Human', alignment, discoveries: holdsTheOaths ? [{ id: 'ad05' }] : [] }],
+      turn: 1,
+    };
+    const input = theInputAComputerRealmPlansFrom(G as unknown as GameState, 0);
+    const theUnits = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human' }];
+    return side === 'a host'
+      ? botBattleForce(input, aHumanCommander({}), theUnits, 'plains', {})
+      : botBattleForce(input, null, theUnits, 'plains', side === "a realm's garrison" ? { ownerPi: 0 } : {});
+  };
+  /** Zeal's average lift for a chance of 15%: 1 + 0.15 × (×1.30 − 1). */
+  const THE_LIFT_OF_A_CHANCE_OF_15 = 1 + 0.15 * 0.3;
+
+  test("a Divine realm's host and its garrison, with a 15% chance of zeal, count at ×1.045", () => {
+    expect(theStrength('Divine', true, 'a host') / theStrength('Divine', false, 'a host'), 'a host').toBeCloseTo(
+      THE_LIFT_OF_A_CHANCE_OF_15,
+      10,
+    );
+    expect(
+      theStrength('Divine', true, "a realm's garrison") / theStrength('Divine', false, "a realm's garrison"),
+      "a realm's garrison (R-164)",
+    ).toBeCloseTo(THE_LIFT_OF_A_CHANCE_OF_15, 10);
+  });
+
+  test("an Undead realm's discoveries add no zeal (R-213), and a province's neutral defenders roll none", () => {
+    expect(theStrength('Undead', true, 'a host'), 'an Undead host').toBe(theStrength('Undead', false, 'a host'));
+    expect(theStrength('Divine', true, 'neutral defenders'), 'neutral defenders').toBe(
+      theStrength('Divine', false, 'neutral defenders'),
+    );
   });
 });
 
