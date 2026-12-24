@@ -165,7 +165,7 @@ is pasted by hand.
 
 ## The access-rule tests
 
-Each file in `tests/database/` says, for one table, what the game needs (who reads and writes which
+Each file in `supabase/tests/database/` says, for one table, what the game needs (who reads and writes which
 rows) and checks it from every point of view: a player in the game, a rival, a player in another game,
 the game's GM, another GM, an account in no game, and a signed-out visitor. They act through the same
 roles the site's API uses.
