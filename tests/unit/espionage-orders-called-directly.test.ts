@@ -538,7 +538,7 @@ describe('Steal, called directly: the dice, the gold and the merits', () => {
     const hpItems = theItemsOfMaximumHp();
     const hpItem = must(hpItems[0], 'an item of maximum HP');
     m.items = [item(b, hpItem)];
-    fn('applyItemMaxHp')(m, m.items[0]);
+    fn('applyItemMaxHp')(m, m.items[0], b.G.players);
     const before = [m.maxHp, h.maxHp];
     rolls([1], () => {
       play(b, h, o('steal', m.id));

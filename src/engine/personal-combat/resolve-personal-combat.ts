@@ -684,7 +684,7 @@ export function resolvePersonalCombat(
             const _lost = _giveable[Math.floor(kcRng() * _giveable.length)];
             if (_lost === undefined || !hisHero.items) throw new TypeError('no item at that place'); // one of his, by the dice
             hisHero.items.splice(hisHero.items.indexOf(_lost), 1);
-            applyItemMaxHp(hisHero, _lost);
+            applyItemMaxHp(hisHero, _lost, turnContext.G.players);
             theFoesHero.items = theFoesHero.items ?? [];
             theFoesHero.items.push(_lost);
             narrate(narrative, {

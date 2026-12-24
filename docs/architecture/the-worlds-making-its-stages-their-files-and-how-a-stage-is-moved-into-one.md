@@ -40,8 +40,7 @@ counts' list read their stages from the list's text. This file is the shape ever
 - **A stage's file never imports `generate.ts`**: that would be an import cycle, which `npm run lint:arch` refuses. So
   a helper of `generate.ts`'s top level that a stage calls moves to a file of its own beside the stages, and
   `generate.ts` re-exports it for its other callers (the sea share the GM picks, `normSeaPct`, which S0 reads).
-- **Module state stays where it is** (`_usedHeroNames` and the other name pools in `src/engine/names.ts`,
-  `maxHpPlayers`).
+- **Module state stays where it is** (`_usedHeroNames` and the other name pools in `src/engine/names.ts`).
 
 ## A stage's shape
 

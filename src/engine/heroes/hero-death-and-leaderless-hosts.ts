@@ -655,7 +655,7 @@ export function handleHeroDeath(
       // a pick from a pack just found not empty, of no gap (the saved schema's); for a gap, a TypeError
       if (!it) throw new TypeError('a pick from a pack fell on a gap');
       deadChar.items = deadChar.items.filter((x) => x !== it);
-      applyItemMaxHp(deadChar, it);
+      applyItemMaxHp(deadChar, it, turnContext.G.players);
       delete it.equipped; // re-slotted by normaliseEquipment on the new owner
       lost.push(it);
     }
@@ -664,7 +664,7 @@ export function handleHeroDeath(
       lost.forEach((it) => {
         striker.items.push(it);
         _KC_LOOT_GAINED.add(it);
-        applyItemMaxHp(striker, it);
+        applyItemMaxHp(striker, it, turnContext.G.players);
       });
       if (killerChar && killerChar !== striker && Array.isArray(killerChar.items) && killerChar.items !== striker.items)
         lost.forEach((it) => {
@@ -815,7 +815,7 @@ export function handleHeroDeath(
       deadItems.forEach((it) => {
         recipient.items.push(it);
         _KC_LOOT_GAINED.add(it);
-        applyItemMaxHp(recipient, it);
+        applyItemMaxHp(recipient, it, turnContext.G.players);
       });
       if (
         killerChar &&

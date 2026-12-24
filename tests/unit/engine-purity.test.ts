@@ -13,8 +13,8 @@
 //   seen even when a try in the engine swallows the throw. The engine reaches none of them. (window stays undefined,
 //   so the bots' test hooks behind `typeof window`, __botDiag, __botHyg and __botChoices, stay off.)
 // - The engine says nothing on console.warn or console.error, where a failure a try caught would show.
-// - A turn changes no global but the dice (kcRng's slot) and the five caches the turn seeds afresh at its start
-//   (seedUsedHeroNames, seedUsedArmyNames, maxHpPlayers): every table is read-only, and no new global appears.
+// - A turn changes no global but the dice (kcRng's slot) and the four caches the turn seeds afresh at its start
+//   (seedUsedHeroNames, seedUsedArmyNames): every table is read-only, and no new global appears.
 // - Each fault planted in the copy turns it red: Date.now(), Math.random(), document and sb, in the resolution and in
 //   the reports; and a write to a table and a new global, which the check of the globals sees.
 // - Claude's turn tool replays the same game in the vm: a bot realm's report for a turn hashes as every
@@ -40,8 +40,8 @@
 // aren't compared: there is no shell); one draw fewer before the world, or another starting HP, turns it red. `Date`
 // and `Math.random` are stand-ins and `document` and `sb` tripwires, each noting the reach and throwing, so a reach a
 // `try` swallows is still seen: the game reaches none, and says nothing on `console.warn` or `console.error`. A turn
-// changes no global but the five caches it seeds afresh at its start (`_usedHeroNames`, `_usedHeroFirsts`,
-// `_usedHeroEpithets`, `_usedArmyUnitNames`, `maxHpPlayers`): the tables are read-only, and no new global appears. The
+// changes no global but the four caches it seeds afresh at its start (`_usedHeroNames`, `_usedHeroFirsts`,
+// `_usedHeroEpithets`, `_usedArmyUnitNames`): the tables are read-only, and no new global appears. The
 // reports are built once a turn (`whatTheReportsRead` hands over once). Planted on a copy of `src/`: `Date.now()`,
 // `Math.random()`, `document` and `sb`, each in the resolution and in the reports, turn it red, and so do a write to a
 // table and a new global. The game's setup is `lib/matrix-game.ts` (which sets up any game of the matrix for the
@@ -79,7 +79,7 @@ import { plantBefore } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 /** The caches a turn seeds afresh at its start, so they carry nothing from one turn to the next. */
-const RESEEDED = ['_usedHeroNames', '_usedHeroFirsts', '_usedHeroEpithets', '_usedArmyUnitNames', 'maxHpPlayers'];
+const RESEEDED = ['_usedHeroNames', '_usedHeroFirsts', '_usedHeroEpithets', '_usedArmyUnitNames'];
 
 // Run in the vm once it has loaded: the clock and Math.random become stand-ins that note the reach and throw,
 // document and sb tripwires that do the same, and the console quiet but for warnings and errors, which are noted.
@@ -272,7 +272,7 @@ describe('a whole game, played in the bare vm', () => {
     expect(played.said).toEqual([]);
   });
 
-  test('a turn changes no global but the five caches it seeds afresh, and adds none', () => {
+  test('a turn changes no global but the four caches it seeds afresh, and adds none', () => {
     expect([...played.changed.keys()].filter((n) => !RESEEDED.includes(n))).toEqual([]);
     expect(played.added).toEqual([]);
   });

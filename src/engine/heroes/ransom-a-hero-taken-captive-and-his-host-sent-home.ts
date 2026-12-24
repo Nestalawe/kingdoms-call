@@ -105,13 +105,13 @@ export function takeAHeroCaptive(
     const it = theItemAHeroLosesToHisFoe(held, kcRng());
     if (it) {
       foe.items = held.filter((x) => x !== it);
-      applyItemMaxHp(foe, it);
+      applyItemMaxHp(foe, it, turnContext.G.players);
       delete it.equipped; // re-slotted on the new owner
       lost.push(it);
       realCaptor.items = Array.isArray(realCaptor.items) ? realCaptor.items : [];
       realCaptor.items.push(it);
       _KC_LOOT_GAINED.add(it);
-      applyItemMaxHp(realCaptor, it);
+      applyItemMaxHp(realCaptor, it, turnContext.G.players);
       if (captor !== realCaptor && Array.isArray(captor.items) && !captor.items.includes(it)) captor.items.push(it);
       settleTheItemsAHeroGained(realCaptor, lost);
     }

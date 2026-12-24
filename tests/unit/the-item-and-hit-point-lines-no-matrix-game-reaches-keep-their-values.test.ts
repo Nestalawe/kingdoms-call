@@ -3,7 +3,7 @@
 // (both sets, every realm's report identical); these are proved here, each on the value the files with their ts-nocheck
 // line gave:
 // - a value the code guards, missing: no item, effect, stat, hero, list (of items, heroes, realms, provinces, features,
-//   discoveries or perks), a gap in a list, no name, no skills, no realms to fall back on, no rise, no maximum, no hp;
+//   discoveries or perks), a gap in a list, no name, no skills, no realms handed, no rise, no maximum, no hp;
 // - a number a `||` gave its fallback for, which `??` alone would keep: a 0 in each of a combat item's fallbacks (the
 //   content holds none: the saved item's schema allows one), a 0 maximum HP, no bonus;
 // - a key no table holds: a tier or a kind with no stock target, a slot with no cap or no words, a spell of no name or
@@ -11,6 +11,7 @@
 // - the functions no game calls: rollMagicItem (an unstocked hoard's roll) and itemFallbackOk (a spent tier's
 //   fallback), and the passes of an older save (its items' words, a guardian table behind, a discovery since retired);
 // - a gained item of no slot that the hero's race can't use: carried unused.
+// - an item changing hands (applyItemMaxHp): it syncs his maximum on the realms its caller hands in.
 // Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules; a
 // static check can't run them, and no game reaches these lines. The dice are fixed with kcRng.use where a line draws
 // them. A case that stages a content table (a spell with a level, an empty tier) puts it back as it was.
@@ -48,7 +49,6 @@ import {
   hpEarnedBase,
   itemMaxHpBonus,
   maxHpIsOrc,
-  maxHpPlayers,
   migrateLairGuardiansV2,
   migrateMaxHpV2,
   retireDiscoveries,
@@ -56,6 +56,7 @@ import {
   skillBonusBreakdown,
   syncMaxHp,
 } from '../../src/engine/heroes/skills-and-hp.ts';
+import { applyItemMaxHp } from '../../src/engine/personal-combat/helpers.ts';
 import { dedupeItemsByName } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { anOlderSavesShapesMendedOnce } from '../../src/engine/saves/version-2-an-older-saves-shapes-mended-once.ts';
 import { hpGainLine } from '../../src/views/prose/the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
@@ -74,16 +75,6 @@ function withDice<T>(value: number, fn: () => T): T {
     return fn();
   } finally {
     kcRng.use(was);
-  }
-}
-/** Runs `fn` with maxHpPlayers' realms set to `players`, then puts them back. */
-function withTheRealmsSet<T>(players: Obj[] | null, fn: () => T): T {
-  const was = maxHpPlayers.players;
-  maxHpPlayers.players = players;
-  try {
-    return fn();
-  } finally {
-    maxHpPlayers.players = was;
   }
 }
 /** An item no table slots (a trinket: always worn), with the effect given. */
@@ -420,7 +411,7 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
 
   test("a hero's hit points: an Orc with no realms or his realm gone, no hero, no bonus, a twin, no realms to read", () => {
     const orc = { race: 'Orcish', player: 3, items: [] };
-    expect(withTheRealmsSet(null, () => maxHpIsOrc(orc, null))).toBe(false);
+    expect(maxHpIsOrc(orc, null)).toBe(false);
     expect(maxHpIsOrc(orc, [{ race: 'Orcish' }])).toBe(false);
     expect(hpEarnedBase(null, [])).toBe(15);
     expect(itemMaxHpBonus({ items: [aTrinket('A Hollow Amulet', { stat: 'maxHp' })] })).toBe(0);
@@ -431,9 +422,20 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
     const hides = { race: 'Orcish', discoveries: [{ id: 'ro08' }] };
     const hero = { player: 3, items: [], skills: {} };
     expect(discMaxHpFor(hides, hero)).toBe(2);
-    expect(withTheRealmsSet(null, () => computeMaxHp(hero, null))).toBe(15);
+    expect(computeMaxHp(hero, null)).toBe(15);
     expect(computeMaxHp(hero, [hides])).toBe(15);
     expect(computeMaxHp({ ...hero, player: 0 }, [hides])).toBe(17);
+  });
+
+  test("an item changing hands syncs his maximum on the realms handed in, his realm's Thick Hides with them (KD-056)", () => {
+    const hides = { race: 'Orcish', discoveries: [{ id: 'ro08' }] };
+    const hero = () => ({ player: 0, items: [], skills: {}, hpEarned: 0, maxHp: 15, hp: 15 });
+    const ofAHidesRealm = hero();
+    applyItemMaxHp(ofAHidesRealm, null, [hides]);
+    expect(ofAHidesRealm).toMatchObject({ maxHp: 17, hp: 17 });
+    const handedNoRealms = hero();
+    applyItemMaxHp(handedNoRealms, null, null);
+    expect(handedNoRealms).toMatchObject({ maxHp: 15, hp: 15 });
   });
 
   test('a hit-point roll and its line: no hero, dead, no reason; no rise, no gain, no name, no maximum', () => {
@@ -486,38 +488,34 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
   });
 
   test("an older save's earned hit points: no state, realms or heroes, a gap, a 0 maximum noted, a realm not there", () => {
-    withTheRealmsSet(null, () => {
+    expect(() => {
       migrateMaxHpV2(null);
-      expect(maxHpPlayers.players).toBeNull();
-      migrateMaxHpV2({ characters: [] });
-      expect(maxHpPlayers.players).toEqual([]);
-      const noHeroes: Obj = { players: [{ race: 'Human' }] };
-      migrateMaxHpV2(noHeroes);
-      expect(noHeroes).toMatchObject({ _maxHpV2: true, _maxHpV3: true });
-    });
-    withTheRealmsSet(null, () => {
-      const state: Obj = { players: [], characters: [null, { alive: false, maxHp: 30 }] };
-      migrateMaxHpV2(state);
-      expect(state).toMatchObject({ _maxHpV2: true, _maxHpV3: true });
-      expect(state).not.toHaveProperty('_maxHpMigration');
-    });
-    withTheRealmsSet(null, () => {
-      const hides = { race: 'Orcish', discoveries: [{ id: 'ro08' }] };
-      // a 0 maximum is read as 15; a hero of a realm not in the list has no realm's bonus
-      const atZero = { id: 7, alive: true, player: 0, maxHp: 0, hp: 0, items: [], skills: {} };
-      const elsewhere = { id: 8, alive: true, player: 4, maxHp: 30, hp: 30, items: [], skills: {} };
-      // a maximum past the clamp: the earned base stops at 60, and the hero is noted too
-      const pastTheClamp = { id: 9, alive: true, player: 0, maxHp: 80, hp: 80, items: [], skills: {} };
-      const state: Obj = { players: [hides], characters: [atZero, elsewhere, pastTheClamp] };
-      migrateMaxHpV2(state);
-      expect(atZero).toMatchObject({ hpEarned: 0, maxHp: 17 });
-      expect(elsewhere).toMatchObject({ hpEarned: 15, maxHp: 30 });
-      expect(pastTheClamp).toMatchObject({ hpEarned: 45, maxHp: 62, hp: 62 });
-      expect(state['_maxHpMigration']).toEqual([
-        { charId: 7, player: 0, old: 15, nu: 17 },
-        { charId: 9, player: 0, old: 80, nu: 62 },
-      ]);
-    });
+    }).not.toThrow();
+    const noRealms: Obj = { characters: [] };
+    migrateMaxHpV2(noRealms);
+    expect(noRealms).toMatchObject({ _maxHpV2: true, _maxHpV3: true });
+    const noHeroes: Obj = { players: [{ race: 'Human' }] };
+    migrateMaxHpV2(noHeroes);
+    expect(noHeroes).toMatchObject({ _maxHpV2: true, _maxHpV3: true });
+    const aGapAndTheDead: Obj = { players: [], characters: [null, { alive: false, maxHp: 30 }] };
+    migrateMaxHpV2(aGapAndTheDead);
+    expect(aGapAndTheDead).toMatchObject({ _maxHpV2: true, _maxHpV3: true });
+    expect(aGapAndTheDead).not.toHaveProperty('_maxHpMigration');
+    const hides = { race: 'Orcish', discoveries: [{ id: 'ro08' }] };
+    // a 0 maximum is read as 15; a hero of a realm not in the list has no realm's bonus
+    const atZero = { id: 7, alive: true, player: 0, maxHp: 0, hp: 0, items: [], skills: {} };
+    const elsewhere = { id: 8, alive: true, player: 4, maxHp: 30, hp: 30, items: [], skills: {} };
+    // a maximum past the clamp: the earned base stops at 60, and the hero is noted too
+    const pastTheClamp = { id: 9, alive: true, player: 0, maxHp: 80, hp: 80, items: [], skills: {} };
+    const state: Obj = { players: [hides], characters: [atZero, elsewhere, pastTheClamp] };
+    migrateMaxHpV2(state);
+    expect(atZero).toMatchObject({ hpEarned: 0, maxHp: 17 });
+    expect(elsewhere).toMatchObject({ hpEarned: 15, maxHp: 30 });
+    expect(pastTheClamp).toMatchObject({ hpEarned: 45, maxHp: 62, hp: 62 });
+    expect(state['_maxHpMigration']).toEqual([
+      { charId: 7, player: 0, old: 15, nu: 17 },
+      { charId: 9, player: 0, old: 80, nu: 62 },
+    ]);
   });
 
   test("a guardian's perks: none, a gap or a perk of no effect, the one perk an older save holds", () => {

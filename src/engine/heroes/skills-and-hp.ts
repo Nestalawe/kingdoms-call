@@ -340,15 +340,12 @@ export const HPGAIN_START = 15,
   HPGAIN_MIGRATE_CLAMP = 60;
 export const HPGAIN_S1 = 40,
   HPGAIN_S2 = 50;
-// The realms the max-HP helpers fall back on when they are given none: a field of one state object, not a top-level
-// `let`, so the files that set it change a field, never another file's binding.
-export const maxHpPlayers: { players: TheRealmsAsTheMaxHpReadsThem } = { players: null }; // set by migrateMaxHpV2, the turn's end (src/engine/turn/after-the-phases-….ts) and the world's making (s17) so module-level callers can see the realm races
 /** The hit points the gifts of his realm's race give a hero (Iron constitution's), or nothing. */
 function theHitPointsHisRealmsRaceGivesAHero(
   ch: AHeroAsHisHitPointsAreRead | null | undefined,
   players: TheRealmsAsTheMaxHpReadsThem,
 ) {
-  const pl = players ?? maxHpPlayers.players ?? [];
+  const pl = players ?? [];
   return ch?.player != null
     ? theHitPointsTheGiftsOfHisRealmsRaceGiveAHero(pl[ch.player]?.race, { theHerosRace: ch.race })
     : null;
@@ -370,7 +367,7 @@ export function itemMaxHpBonus(ch: AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt
 export function computeMaxHp(ch: AHeroAsHisHitPointsAreRead | null | undefined, players: TheRealmsAsTheMaxHpReadsThem) {
   if (!ch) return HPGAIN_START;
   // realm-wide `maxHp` discoveries (ro08 Thick Hides) add a flat amount on top.
-  const _plHp = ch.player != null ? (players ?? maxHpPlayers.players ?? [])[ch.player] : null;
+  const _plHp = ch.player != null ? (players ?? [])[ch.player] : null;
   const _discHp = _plHp ? discMaxHpFor(_plHp, ch) : 0;
   return hpEarnedBase(ch, players) + itemMaxHpBonus(ch) + _discHp;
 }
@@ -395,7 +392,7 @@ export function theMaximumHpInItsParts(
   const add = (key: string, cause: ACauseOfAHerosMaximumHp, hp: number) => {
     added.set(key, { cause, hp: (added.get(key)?.hp ?? 0) + hp });
   };
-  const pl = ch.player != null ? (players ?? maxHpPlayers.players ?? [])[ch.player] : null;
+  const pl = ch.player != null ? (players ?? [])[ch.player] : null;
   for (const d of discMaxHpPartsFor(pl, ch)) add('discovery:' + d.id, { kind: 'discovery', name: d.name }, d.hp);
   for (const it of whatEachOfAHerosItemsAddsToHisMaximumHp(activeItems(ch)))
     add('item:' + it.theItem, { kind: 'item', name: it.theItem }, it.theHp);
@@ -511,14 +508,13 @@ export function retireDiscoveries(
 // hired mid-turn is always initialised; the one-time chronicle note fires only on the first pass.
 export function migrateMaxHpV2(gs: TheStateAsTheMaxHpPassReadsIt | null | undefined) {
   if (!gs) return;
-  maxHpPlayers.players = gs.players ?? [];
+  const theRealms = gs.players ?? [];
   const first = !gs._maxHpV3;
   (gs.characters ?? []).forEach((ch) => {
     if (!ch?.alive) return;
     if (ch.hpEarned == null) {
       const old = (ch.maxHp ?? 0) || HPGAIN_START;
-      // the realms were set just above, so `?.` never meets none
-      const _pl = ch.player != null ? maxHpPlayers.players?.[ch.player] : null;
+      const _pl = ch.player != null ? theRealms[ch.player] : null;
       const bonuses = itemMaxHpBonus(ch) + (_pl ? discMaxHpFor(_pl, ch) : 0);
       const base = Math.min(HPGAIN_MIGRATE_CLAMP, old - bonuses);
       ch.hpEarned = Math.max(0, Math.round(base - hpStartOf(ch, gs.players)));
@@ -533,7 +529,7 @@ export function migrateMaxHpV2(gs: TheStateAsTheMaxHpPassReadsIt | null | undefi
       const d = syncMaxHp(ch, gs.players);
       const theGift =
         d < 0 && ch.player != null
-          ? theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints(maxHpPlayers.players?.[ch.player]?.race, {
+          ? theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints(theRealms[ch.player]?.race, {
               theHerosRace: ch.race,
             })
           : null;

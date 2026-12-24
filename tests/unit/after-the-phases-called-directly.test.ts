@@ -79,8 +79,6 @@ const {
   await import('../../src/engine/turn/after-the-phases-stand-offs-the-dead-graves-couriers-mass-healing-cowards-and-location-names.ts');
 const afterThePhases =
   theAfterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNamesAsItsModuleExportsIt as unknown as Fn;
-/** The realms the maximum-HP helpers fall back on when handed none, read from the module that holds them. */
-const { maxHpPlayers } = await import('../../src/engine/heroes/skills-and-hp.ts');
 const { THE_PHASE_THE_LINE_IS_WRITTEN_IN } = await import('../../src/engine/turn/events-and-their-audiences.ts');
 const { theWordsOf } = await import('../../src/views/prose/the-words-of-each-line.ts');
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -370,19 +368,12 @@ describe('After the phases: what it calls', () => {
     expect(calls.map((c) => c.fn)).toEqual(['resolveAllPendingSkillGains', 'writeDeferredSkillLines']);
   });
 
-  test('the maximum HP is resynced after the earned-HP notes are told, with the realms the stage set for every helper', () => {
+  test('the maximum HP is resynced after the earned-HP notes are told', () => {
     const b = fresh();
     const h = at(b);
     found(b).heroesCarriedOverToTheEarnedHpPool = [{ charId: h.id, player: 0, old: 80, nu: 60 }];
-    const players = () => maxHpPlayers.players;
-    let seen: unknown = null;
-    maxHpPlayers.players = null;
-    const calls = standIn(b, ['syncAllMaxHp'], () => after(b), {
-      syncAllMaxHp: () => {
-        seen = players();
-      },
-    });
-    expect(seen).toBe(b.G.players);
+    const calls = standIn(b, ['syncAllMaxHp'], () => after(b));
+    expect(calls.map((c) => c.fn)).toEqual(['syncAllMaxHp']);
     expect(
       texts(b)
         .slice(0, calls[0]?.before ?? 0)

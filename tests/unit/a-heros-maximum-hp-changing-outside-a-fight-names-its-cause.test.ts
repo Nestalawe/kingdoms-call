@@ -99,13 +99,13 @@ describe('R-249: a hero’s maximum HP changing outside a fight names its cause'
     const was = h.maxHp;
     const amulet = { ...AMULET, id: 901 };
     h.items.push(amulet);
-    (applyItemMaxHp as Fn)(h, amulet); // it changes hands: his maximum is synced at once, with no line
+    (applyItemMaxHp as Fn)(h, amulet, b.G.players); // it changes hands: his maximum is synced at once, with no line
     expect(naming(thePhaseEnds(b), h).map((l) => l.text)).toEqual([
       `💪 The Amulet of Fortitude hardens Odo Ashford: his maximum HP rises by 8 to ${String(was + 8)} (current HP ${String(was + 8)}).`,
     ]);
     expect(naming(thePhaseEnds(b), h), 'told once').toEqual([]);
     h.items = [];
-    (applyItemMaxHp as Fn)(h, amulet);
+    (applyItemMaxHp as Fn)(h, amulet, b.G.players);
     expect(naming(thePhaseEnds(b), h).map((l) => l.text)).toEqual([
       `Without the Amulet of Fortitude, Odo Ashford's maximum HP falls by 8 to ${String(was)}.`,
     ]);
