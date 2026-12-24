@@ -33,6 +33,9 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { theFactorTheLeaguesMarkGivesACompany } from '../rules-on-plain-values/the-strength-the-leagues-mark-gives-a-company-it-hired.ts';
 import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world/tables.ts';
+import { effSkillOf } from '../heroes/skills-and-hp.ts';
+import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../rules/the-registry-of-the-minor-titles-perks.ts';
+import type { AMinorTitlesSlug } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   druidLevelALeaderNeeds,
   druidLevelTheMasteryCounts,
@@ -1600,6 +1603,28 @@ function theDruidFactorsOfACompanyAsTheBotsWeighThem(
     : 1;
   return { theShortfall, theMastery };
 }
+/** A commander's Tactical and Naval as the battle counts them before its magic (KD-477, commandScore's levels): each as
+ *  effSkillOf counts it for the commander as the viewer knows him (his training, his things, an aura beside him, his
+ *  realm's rules; Tactical as a battle reads it, his companions with it), and the levels his titles add to his
+ *  Tactical, the holders as the Titles card names them. A Curse and a Telekinetic Storm are cast in the battle, and a
+ *  Night Attack's halving comes with the attack, so the estimate before it counts none of them. */
+function theTacticalAndNavalACommanderLeadsWithAsTheBotsWeighThem(
+  input: TheInputAComputerRealmPlansFrom,
+  c: ACommanderAsTheEstimatesReadHim,
+  asKnown: ReturnType<typeof aCommanderAsTheViewerKnowsHim>,
+  align: string,
+): { readonly hisTactical: number; readonly hisNaval: number } {
+  const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
+  const theMinorTitles = c.player != null ? input.view().titles.minor : null;
+  const hisId = asItsGuardReadsIt(asKnown.id);
+  const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) => hisId != null && theMinorTitles?.[theTitle]?.charId === hisId;
+  return {
+    hisTactical:
+      (Number(effSkillOf(asKnown, 'tactical', beside, align, 'in a battle')) || 0) +
+      theLevelsAHerosTitlesAddToHisTacticalInABattle(heHoldsTheTitle),
+    hisNaval: Number(effSkillOf(asKnown, 'naval', beside, align)) || 0,
+  };
+}
 /** The quick estimate of a host: each company's strength, its Druid shortfall and its Beast mastery; and, where the
  *  caller hands the battle's ground, Home of the Wild (R-352: a Druidic force's factor in forest and jungle,
  *  asked of the whole-force runner; R-463, none where the ground is not known). */
@@ -1798,27 +1823,22 @@ export function botBattleForce(
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
   const width = battleFrontWidth(terrain);
-  const csk = c && viewerPi != null && c.player !== viewerPi ? botSkillsFor(input, viewerPi, c) : (c?.skills ?? {}); // A5: a rival's skills only as our spies reported them; a chieftain's too
-  // (the skills read by any skill's name: an assumed profile names no Naval)
-  const theSkillsWeighed: Readonly<Partial<Record<string, number>>> = csk;
-  // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; the levels the bots weigh are their
-  // own (KD-477: his skills alone, each to level 5)
+  // A5: a rival's skills only as our spies reported them (a chieftain's too), and his things only as they named them
+  const asKnown = c ? aCommanderAsTheViewerKnowsHim(input, c, viewerPi) : null;
+  // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; and so are his levels (KD-477)
   const theBattlesRows = KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE;
-  const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
+  const { hisTactical, hisNaval } =
+    c && asKnown
+      ? theTacticalAndNavalACommanderLeadsWithAsTheBotsWeighThem(input, c, asKnown, align)
+      : { hisTactical: 0, hisNaval: 0 };
   const tac =
     terrain === 'sea'
       ? 1
       : Math.min(
           theBattlesRows.theMostTimesTacticalLiftsHisHost,
-          1 +
-            theBattlesRows.theRiseEachLevelOfTacticalGivesHisHost *
-              Math.min(theWeights.theHighestLevelOfTacticalTheBotsWeigh, Number(csk.tactical) || 0),
+          1 + theBattlesRows.theRiseEachLevelOfTacticalGivesHisHost * hisTactical,
         );
-  const nav =
-    1 +
-    theBattlesRows.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts *
-      Math.min(theWeights.theHighestLevelOfNavalTheBotsWeigh, Number(theSkillsWeighed['naval']) || 0); // Naval lifts fleets on land and sea
-  const asKnown = c ? aCommanderAsTheViewerKnowsHim(input, c, viewerPi) : null;
+  const nav = 1 + theBattlesRows.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts * hisNaval; // Naval lifts fleets on land and sea
   const rows = armies
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
@@ -1893,7 +1913,7 @@ export function botBattleForce(
         ) ?? 1)
       : 1;
   return (
-    battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
+    battleLineTotal(rows, width, flank, { terrain, tac: hisTactical }) *
     botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain, opts.theProvinceItDefends) *
     theAllysGround *
     theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights) *

@@ -428,7 +428,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/intel.ts',
     'botBattleForce',
-    "B-06bq, Tactical's and Naval's rise and Tactical's most: the battle's row (KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE); the levels weighed: the bots' weights (battleStrength)",
+    "B-06bq, Tactical's and Naval's rise and Tactical's most: the battle's row (KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE); the levels: the battle's (effSkillOf and the minor titles' registry, KD-477)",
   ],
   [
     'src/engine/bots/intel.ts',

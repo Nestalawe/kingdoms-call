@@ -344,6 +344,15 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         more: (b) => {
           const at = where === 'here' ? b.X : b.must(b.ring1[0], 'a province beside the middle');
           ours.id = b.hero({ player: 0, at, troops: 2, skills: { melee: 1 } }).id;
+          // the Strategist's title goes to a hero of realm 2's far from the middle, so it lifts neither host here (the
+          // battle's Tactical, which the bots weigh: KD-477)
+          const farAway = b.must(
+            b.G.world.provinces.find(
+              (p) => p.terrain !== 'sea' && p !== b.X && !b.ring1.includes(p) && !b.ring2.includes(p),
+            ),
+            'a province far from the middle',
+          );
+          b.hero({ player: 2, at: farAway, skills: { tactical: 5 } });
           // a province of its own to withdraw to
           const refuge = b.must(
             b.nbrs(at).find((p) => p.id !== b.X.id && p.id !== at.id && p.terrain !== 'sea'),

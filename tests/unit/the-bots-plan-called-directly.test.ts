@@ -6019,8 +6019,10 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
     expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 1 })), 'realm 1 holds it').toEqual(
       withNone(),
     );
+    // (against an unmet rival of none: a crown that hasn't met him doesn't know his creed, so Good's Tactical isn't
+    // counted either, KD-477)
     expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0, met: false })), 'not met').toEqual(
-      withNone(),
+      asRealm0WeighsIt(aWorld({ discoveries: [], theLoremasters: 0, met: false })),
     );
     expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0, turn: 4 })), 'at turn 4').toEqual(
       withNone(),

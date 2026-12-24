@@ -136,12 +136,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       '(strategy.ts): the wages of its companies on its own ground, as the turn halves them; botZoneOf ' +
       "(specialists.ts): the provinces a hero on Defend watches over, as far as the realm's ride-out reaches",
   },
-  // the turn counts it in every hero's skill (effStat); the bots' estimates of a commander read his trained Tactical
-  // alone, as they leave out his items' levels (KD-477)
+  // the turn counts it in every hero's skill (effStat); the bots' battle estimate reads it too (effSkillOf, KD-477);
+  // their rating of a general reads his trained Tactical alone
   'good-alignment-skill': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
-      "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
+      "botCastLimit and the strategy pass's skills (strategy.ts) and botBattleForce (intel.ts), through effSkillOf; not botGeneralship (strategy.ts), which reads his trained Tactical",
   },
   // The turn counts it in every hero's White (effStat: a spell's power, the Bless ward); the bots' casting limit
   // reads it through effSkillOf
@@ -169,8 +169,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt: "the strategy pass's skills (strategy.ts), through effSkillOf handed the barrows it holds",
   },
   // The turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
-  // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
-  // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the
+  // commandScore, which picks who leads a pooled host; the bots' battle estimate reads his Tactical as a battle counts
+  // it (effSkillOf, KD-477), his realm's heroes beside him with it, but their rating of a general reads his trained
+  // Tactical alone; and handleHeroDeath carries a hero struck down by another hero off the
   // field when a companion stands beside him (R-269), which no bot weighs before a duel or a Challenge; and a lair's
   // fight and its odds count half his best companion's Melee (R-270), which botLairStrongFor (missions.ts) leaves out (it
   // reads his skills with no other hero beside him); and a Rest beside a companion heals double (R-271), which the bots'
@@ -178,7 +179,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'fellowship-of-the-table': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
-      "the battle's own commandScore (best-commander.ts), when a bot's heroes pool their hosts; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
+      "the battle's own commandScore (best-commander.ts), when a bot's heroes pool their hosts, and botBattleForce (intel.ts), through effSkillOf, his own realm's heroes beside him; not botGeneralship (strategy.ts), which reads his trained Tactical",
   },
   // Each hero's choice set on his plan; the bots' estimates of a battle leave its after-math out
   'the-victors-choice': {
