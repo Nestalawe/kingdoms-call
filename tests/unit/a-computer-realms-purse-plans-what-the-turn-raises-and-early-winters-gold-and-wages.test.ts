@@ -10,6 +10,10 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botFieldRecruitTokensCore, botLedger } from '../../src/engine/bots/strategy.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { buildTurnReport } from '../../src/views/turn-report.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -55,5 +59,42 @@ describe('KD-162: the muster plans what the turn raises', () => {
   test('no beast past its leader’s beast command: none for a king of Druid 0, one for Druid 1', () => {
     expect(theMuster({ levies: ['Great Bears'], itsHome: true, druid: 0 })).toEqual([]);
     expect(theMuster({ levies: ['Great Bears'], itsHome: true, druid: 1 })).toEqual(['Great Bears|1']);
+  });
+});
+
+// Its ledger's income is the gold its next Early Winter brings, as the realm's own report forecasts it (the Tax Income
+// box): its provinces' tax after their lasting marks, the discoveries' gold, Neutral's Markets, the Thief's, the items'
+// and the titles' among it (KD-433). Level 1 (unit): the ledger and the report built on one staged world's view. Not
+// lower: the forecast reads the realm's view of its provinces, heroes, discoveries and titles.
+describe('KD-433: its income is the gold its report forecasts for Early Winter', () => {
+  /** Realm 0 (Neutral, Human) holds the middle province and its ring, of tax 5 each, with Advanced Agriculture and
+   *  Taxation Records; a hero of Thief 6 stands at the middle. Its ledger's income, and its report's. */
+  function theIncomes() {
+    const b = aBotBoard(SEED);
+    b.G.turn = 10;
+    const theRealm = b.must(b.G.players[0], 'realm 0');
+    Object.assign(theRealm, {
+      alignment: 'Neutral',
+      race: 'Human',
+      gold: 40,
+      homeProvinceId: b.X.id,
+      discoveries: [{ id: 'sd11' }, { id: 'sd14' }],
+    });
+    [b.X, ...b.ring1].forEach((p) => {
+      b.own(p, 0);
+      Object.assign(p, { race: 'Human', tax: 5 });
+    });
+    b.hero({ player: 0, at: b.X, king: true, troops: 1 });
+    b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 1, march: 1, spy: 0, thief: 6 } });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theReport = buildTurnReport(playerView(G, 0)).kingdom;
+    return { theLedgers: botLedger(theInputAComputerRealmPlansFrom(G, 0)).income, theReports: theReport.taxIncome };
+  }
+  test("the ledger's income is the report's Tax Income, Thief, discoveries and Markets counted", () => {
+    const { theLedgers, theReports } = theIncomes();
+    expect(theReports).toBeGreaterThan(7 * 5);
+    expect(theLedgers).toBe(theReports);
   });
 });

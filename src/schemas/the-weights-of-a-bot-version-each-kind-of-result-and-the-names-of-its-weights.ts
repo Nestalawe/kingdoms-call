@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 /** A gold: what the realm's ledger keeps in its chest, lets its wages take and holds back for its posts and its
  *  fleets each turn (botLedger and the fleets' caps, BOT_NAV_CAP_* and BOT_AIR_CAP_*, bots/strategy.ts). The wages
- *  and the tax it weighs are the rules' (botUpkeep, botTaxIncome). */
+ *  and the income it weighs are the rules' (botUpkeep, and the gold its report forecasts for Early Winter). */
 const TheWeightsOfAGoldSchema = z.object({
   /** An enemy host of more units than this puts the realm on a war footing, as a war does. */
   theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace: z.number(),

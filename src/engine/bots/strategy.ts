@@ -1,8 +1,6 @@
 import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
-import { theHealersFeeAHeroEarns } from '../rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
-import { theTrainedLevelAMasteryReads } from '../titles/perks.ts';
-import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { theGoldARealmsNextEarlyWinterBringsAsItsReportForecastsIt } from './the-gold-and-the-wages-a-computer-realm-forecasts-for-early-winter-as-its-report-does.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
 import {
@@ -514,31 +512,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const view = input.view();
   const T = botTuning(input, pi),
     playersGold = view.me.gold;
-  // its income from its own provinces' tax as its view shows them, the gold its woken ritual sites pay it
-  // wherever they lie, as its view knows them (R-369: paid with the taxes), and its heroes' Healers' fees
-  // where they stand, as its view shows the province's marks (as its report forecasts them)
-  const theAlignment = input.realm()?.alignment;
-  const theHealersFees = view.ownHeroes
-    .filter((c) => c.alive && c.player === pi)
-    .reduce((theFees, c) => {
-      const pv = view.provinces[c.location];
-      return (
-        theFees +
-        (pv
-          ? theHealersFeeAHeroEarns(theAlignment, theTrainedLevelAMasteryReads(c, 'druid'), {
-              terrain: pv.terrain,
-              race: pv.race,
-              isItConsecrated: !!pv.consecrated,
-              isItUnderTerror: !!pv.terrorLingersWhereItsHeroStands,
-              isItBlighted: !!pv.blighted,
-            })
-          : 0)
-      );
-    }, 0);
-  const income =
-    view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0) +
-    theGoldARealmsWokenRitualSitesPayIt(view.provinces, pi).theGold +
-    theHealersFees;
+  // its income: the gold its next Early Winter brings it, as its report forecasts it from its view (KD-433): its
+  // provinces' tax after their lasting marks and the discoveries', the items', the titles', the Thief's and the rest
+  const income = theGoldARealmsNextEarlyWinterBringsAsItsReportForecastsIt(view);
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
@@ -556,13 +532,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
       )
     : T.goldReserve; // Sept 2026 (R9): at war, a share of the wages stays in the chest so a lost battle does not disband the army
   // KEEP THE WAGES UNDER THE TAXES (a maintainer's answer of 16 December 2026). What the chest holds once the
-  // year's taxes are in and its wages are paid, the discoveries' tax gold counted; nothing is bought with the last coin
-  // of it, so the treasury never ends a year empty by the realm's own choice (botCanAfford, botSpend).
-  const theGoldTheWagesLeave =
-    (playersGold || 0) +
-    income +
-    (view.books.discoveryTaxGoldOfEachOfItsProvinces.reduce<number>((sum, g) => sum + (g ?? 0), 0) || 0) -
-    theWagesARealmOwesThisYear(input);
+  // year's taxes are in (the discoveries' tax gold among them) and its wages are paid; nothing is bought with the last
+  // coin of it, so the treasury never ends a year empty by the realm's own choice (botCanAfford, botSpend).
+  const theGoldTheWagesLeave = (playersGold || 0) + income - theWagesARealmOwesThisYear(input);
   const budget = Math.min(
     (playersGold || 0) - reserve,
     theGoldTheWagesLeave - theRecruiting.theGoldARealmKeepsOnceItsWagesArePaid,
