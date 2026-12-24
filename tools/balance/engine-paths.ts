@@ -29,6 +29,7 @@ export const ENGINE_PATHS: readonly string[] = [
   'src/content/**',
   'src/ui/gm/**',
   // The GM page's shared files by name: the folder's other files are other pages' code.
+  'src/ui/shared/a-games-saved-world-and-whether-it-is-archived-read-from-its-row.ts',
   'src/ui/shared/a-newer-version-of-this-page.ts',
   'src/ui/shared/a-turns-deadline-in-the-readers-own-time.ts',
   'src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts',

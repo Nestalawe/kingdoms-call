@@ -2,8 +2,8 @@
 // nor a living hero. The GM page's readiness pill and watcher, and the player page's "orders in" tally, count the
 // realms the turn waits on by this one test, so the two pages' counts agree. A games row's settings (its `meta`
 // column, read by the caller with gameMetaOf, the engine's) list the realms at their last save; a row without them is
-// read from its world, parsed by the page's own reader (handed in: the GM page reads a world of `null` as `{}`, the
-// player page lets it through to its plain error, R-295).
+// read from its world, parsed by the reader the caller hands in (both pages hand in the one they share, which lets a
+// world of `null` through to its screen's plain error: R-509, R-295).
 import { isAList, theField, theListToSearch, thisOrElse } from './a-value-of-any-kind-read-as-javascript-reads-it.ts';
 
 /** Whether the realm at `idx` of the world `G` (a game's state as parsed: any value, `{}` for none) is waited on for

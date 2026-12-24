@@ -4,6 +4,10 @@ import { computeStandings } from '../../engine/titles/reckoning.ts';
 import { thePagesDb } from './config.ts';
 import { kcHtml } from '../shared/kc-safe.ts';
 import { theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
+import {
+  theSavedWorldOfTheGame,
+  whetherTheGameIsArchived,
+} from '../shared/a-games-saved-world-and-whether-it-is-archived-read-from-its-row.ts';
 import type {
   ARealmOfTheGameTheGmHasOpen,
   TheGameTheGmHasOpenWithItsRealms,
@@ -47,16 +51,9 @@ export const TURN_MODES = {
   auto: 'Automatic — runs when all orders are in',
   deadline: 'Automatic with deadline',
 };
-/** A game's world or setup, parsed from its row: any value JSON holds (never a falsy one: `{}` for none). */
-export function parseGameState(game: AGamesRowAsItsSettingsAreRead | null | undefined): unknown {
-  if (!game) return {};
-  try {
-    const gs: unknown = typeof game.game_state === 'string' ? JSON.parse(game.game_state) : game.game_state;
-    return thisOrElse(gs, {});
-  } catch {
-    return {};
-  }
-}
+/** A game's world or setup, parsed from its row by the reader both pages share: any value JSON holds, an empty or falsy
+ *  one as it is (R-509), `{}` for none. */
+export const parseGameState = theSavedWorldOfTheGame;
 /** The three ways a turn is run. */
 export type ATurnModesName = keyof typeof TURN_MODES;
 /** Whether a value is one of the three ways a turn is run, as `['manual', 'auto', 'deadline'].includes` read it. */
@@ -147,9 +144,7 @@ export async function probeGameMeta() {
 // keeps its record. To take a finished game off the board, use the Hall-of-Fame `hidden` flag
 // instead; that is what it is for.
 export function gameArchived(game: AGamesRowAsItsSettingsAreRead | null | undefined) {
-  const m = gameMetaOf(game);
-  if (m?.['archived'] !== undefined) return !!m['archived'];
-  return !!theField(parseGameState(game), 'archived');
+  return whetherTheGameIsArchived(gameMetaOf(game), game);
 }
 export function gameArchivedAt(game: AGamesRowAsItsSettingsAreRead | null | undefined) {
   const m = gameMetaOf(game);
