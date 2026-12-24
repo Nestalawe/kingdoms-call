@@ -100,6 +100,7 @@ export { theStrengthAUnitHasBeforeTheGroundAndTheFoe } from '../engine/rules-on-
 export {
   seaLiftOfAColumn,
   takesHalfAHullAboard,
+  theShareOfAHullALandUnitTakesAboard,
 } from '../engine/rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
 export {
   ALL_SKILLS,

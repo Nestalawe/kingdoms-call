@@ -839,7 +839,10 @@ export function poSeaAnalysis(
   navalRaw: number | null | undefined,
 ) {
   const A = (armies ?? []).filter((a): a is ACompanyAsTheFormCarriesIt => Boolean(a));
-  const navalL8 = (navalRaw ?? 0) >= 8; // NAVAL L8: one hull carries what once needed two
+  // NAVAL L8: one hull carries what once needed two (his Naval mastery at its row's tier)
+  const navalL8 =
+    theMasteryTierATrainedLevelGives(navalRaw ?? 0) >=
+    KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA.theMasteryTierOfNavalThatWaivesTheSeasPenaltyAndDoublesHisBerths;
   const lift = seaLiftOfAColumn(A, navalL8, takesHalfAHullAboardOrIsYetToBeRaised);
   return {
     cap: lift.answer,
