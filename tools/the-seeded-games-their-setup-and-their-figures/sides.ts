@@ -100,7 +100,7 @@ export async function withSiteAt<T>(ref: string, fn: (site: string) => Promise<T
     const vite = !committed && inTree(ref, 'public');
     const wanted = committed
       ? ['site']
-      : ['src', builder, ...(vite ? ['public', 'package.json', 'package-lock.json'] : [])];
+      : ['src', builder, ...(vite ? ['public', 'package.json', 'package-lock.json', 'tsconfig.json'] : [])];
     const tar = path.join(dir, 'site.tar');
     execFileSync('git', ['archive', '--format=tar', '-o', tar, ref, ...wanted.filter((f) => inTree(ref, f))]);
     execFileSync('tar', ['-xf', tar, '-C', dir]);

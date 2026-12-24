@@ -2506,10 +2506,31 @@ function availableHeroesByProvOf(view: PlayerView) {
   // visible to this player
   const availableHeroesByProv: Partial<Record<number, AHeroItCouldHireAsTheOrderFormsListHim[]>> = {};
   view.provinces.forEach((p) => {
-    // use the SAME visibility rule as the map / Wandering Heroes sightings — a province you OWN or
-    // where one of your characters stands right now, and never a hero who moved unspotted /
-    // invisible this turn (Items 1 & 12: one rule, which the view applies: wanderersItCouldHire).
-    const provHeroes = p.wanderersItCouldHire;
+    // the wanderers the view lists for hire here (wanderersItCouldHire: in a province the realm holds, where a hero of
+    // its own stands, or one it spied this turn), then each other wanderer the report's sightings say is "Available to
+    // hire" here (heroesItSees, the map's sight rule: next to a province it spied, and where its ancestors watch,
+    // R-384, too), so a hero of the realm ordered to march here is offered every wanderer its report tells of
+    const listed = p.wanderersItCouldHire;
+    const sightedToo = view.heroesItSees
+      .filter(
+        (c) =>
+          c.player === null &&
+          c.location === p.id &&
+          !c.isNeutralGuard &&
+          c.seenOnlyLeadingAHostNextToItsLand !== true &&
+          !listed.some((h) => h.id === c.id),
+      )
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        race: c.race,
+        alignment: c.alignment,
+        temper: c.temper,
+        topSkill: c.topSkill ?? null,
+        pay: undefined,
+        hireWage: c.hireWage ?? null,
+      }));
+    const provHeroes = [...listed, ...sightedToo];
     if (provHeroes.length > 0) {
       availableHeroesByProv[p.id] = provHeroes.map((h) => ({
         id: h.id,
