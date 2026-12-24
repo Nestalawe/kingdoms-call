@@ -1943,8 +1943,8 @@ export const DEFEND_CASES: BeforeCase[] = [
     }),
   },
   {
-    // before KD-372 he kept only those: no order at all in the phases not sent
-    name: 'a hero sent fewer than five orders has Defend in the phases not sent (KD-372)',
+    // without the fix, he kept only those: no order at all in the phases not sent
+    name: 'a hero sent fewer than five orders has Defend in the phases not sent',
     stage: (b) => {
       const h = realmHero(b, 0);
       return { hero: h, sends: { 0: { orders: { [h.id]: [order('rest'), null] } } } };

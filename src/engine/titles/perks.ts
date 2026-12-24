@@ -119,7 +119,7 @@ export const RELIC_PRIZE_EACH = KC_THE_RECKONINGS_NUMBERS.theLegacyEachLegendary
 export const TITLES_PUBLIC_FROM_TURN = KC_THE_RECKONINGS_NUMBERS.theFirstTurnTheTitlesArePublic; // standings hidden turns 1–4 (clarification #10)
 const TITLE_PERKS_ENABLED = true; // live perks while a Title is held (from turn 5)
 /** Whether the title perks are live (the rule's switch, on today): the turn and the report's forecast read it
- *  through this, so a test can turn it off (KD-440). */
+ *  through this, so a test can turn it off. */
 export function theTitlePerksAreOn(): boolean {
   return TITLE_PERKS_ENABLED;
 }

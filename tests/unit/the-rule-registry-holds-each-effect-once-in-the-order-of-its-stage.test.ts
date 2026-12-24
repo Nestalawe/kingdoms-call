@@ -1333,11 +1333,11 @@ test('the runner of "who may give an alignment order" refuses as each resolver\'
       }
 });
 
-test('the runner of "who may give an alignment order" throws on a row its stage holds no entry for, and answers every row it does (KD-020)', () => {
+test('the runner of "who may give an alignment order" throws on a row its stage holds no entry for, and answers every row it does', () => {
   const facts = { isHeTheKing: true, theAlignmentOfHisRealm: 'Neutral' };
   for (const theRow of Object.values(THE_ALIGNMENT_ORDERS))
     expect(() => theCheckAnAlignmentOrderRefusesAHeroOn(theRow, facts), theRow.name).not.toThrow();
-  // a copy of Broker's row is no row of the stage: before KD-020 it was let through as "he may give it"
+  // a copy of Broker's row is no row of the stage: the check throws on it
   const theCopy = { ...THE_ALIGNMENT_ORDERS.broker };
   expect(() =>
     theCheckAnAlignmentOrderRefusesAHeroOn(theCopy, { isHeTheKing: false, theAlignmentOfHisRealm: 'Good' }),

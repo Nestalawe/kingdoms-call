@@ -147,7 +147,7 @@ const at = (b: Board, s: Partial<HeroSpec> = {}) => {
   return h;
 };
 const o = (action: string, target = '', extra = ''): Order => ({ action, target, extra, desc: '' });
-const place = (_b: Board, c: Character) => String(c.id); // as the order form names him (KD-045)
+const place = (_b: Board, c: Character) => String(c.id); // as the order form names him
 /** Gives `c` an id that is no place in the list of heroes (the list's length and more), and returns it as an order
  *  names him. */
 const idNotItsPlace = (b: Board, c: Character) => {
@@ -524,7 +524,7 @@ describe('Leave/Transfer Army, called directly', () => {
     expect(p).toEqual(pace(b, h));
   });
 
-  test('the recipient is found by his id, not his place in the list of heroes (KD-045)', () => {
+  test('the recipient is found by his id, not his place in the list of heroes', () => {
     const b = fresh();
     const h = at(b, { king: true, troops: 2 });
     const r = at(b);
@@ -878,7 +878,7 @@ describe('Pick Up Army, called directly', () => {
     expect({ led: h.armies.length, his: comrade.armies.length }).toEqual({ led: 1, his: 0 });
   });
 
-  test('a comrade named by an old order is found by his id, not his place in the list of heroes (KD-045)', () => {
+  test('a comrade named by an old order is found by his id, not his place in the list of heroes', () => {
     const b = fresh();
     b.own(b.X, 1);
     const h = at(b, { king: true });

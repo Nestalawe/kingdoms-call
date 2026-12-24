@@ -281,7 +281,7 @@ export const THE_BOTS_MARKS_ON_AN_ORDER = [
  *  king's plan with no Flee. */
 export const THE_BOTS_MARKS_ON_A_PLAN = ['_botStance', '_botTactics'] as const;
 /** The engine's own marks on a phase's order, which only the turn writes: a march unified with its leader's, a hero
- *  pinned in his province, and a cast that didn't work. A player's order never keeps them (KD-371). */
+ *  pinned in his province, and a cast that didn't work. A player's order never keeps them. */
 const THE_ENGINES_OWN_MARKS_ON_AN_ORDER = ['_unifiedWith', '_pinned', '_castNotWorked'] as const;
 /** The marks a player's order never keeps: the bots' and the engine's own. */
 const THE_MARKS_A_PLAYERS_ORDER_NEVER_KEEPS: readonly string[] = [

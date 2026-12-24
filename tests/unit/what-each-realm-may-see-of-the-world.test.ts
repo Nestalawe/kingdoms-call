@@ -754,7 +754,7 @@ describe("Divine Grace's forecast: when each fallen hero of its own returns, and
     expect(theForecastOf(playerView(good.state, 0, itsLines), 30)).toBeUndefined();
   });
 
-  test('a living hero with a stale grave is foreseen no return, and spends no holy ground (KD-055)', () => {
+  test('a living hero with a stale grave is foreseen no return, and spends no holy ground', () => {
     const { state, s } = aDivineRealmsFallen([7]);
     Object.assign(must(s.characters.find((c) => c['id'] === 30)), { alive: true });
     const v = playerView(state, 0, itsLines);

@@ -200,8 +200,8 @@ describe('a combat item used', () => {
     use(h, fighter(), made({ use: 'secondwind' }));
     expect(h.hp).toBe(15);
   });
-  test('a healing over time of no amount or rounds: its line tells the 3 HP a round for 3 rounds it heals (KD-033)', () => {
-    // before KD-033 the line's fact held the item's own amount and rounds: "undefined HP a round for undefined rounds"
+  test('a healing over time of no amount or rounds: its line tells the 3 HP a round for 3 rounds it heals', () => {
+    // without the fix, the line's fact held the item's own amount and rounds: "undefined HP a round for undefined rounds"
     const theLine = use(at(5), fighter(), made({ use: 'hot' })).find(
       (l) => typeof l !== 'string' && l.kind === 'warmth spreads through a fighter each round',
     );

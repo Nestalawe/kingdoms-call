@@ -6,7 +6,7 @@
 // it, both heroes holding both companies. A later spell that disbanded the company took it off one list only, and the
 // next turn's save check refused the game. This stages realm 0's king and realm 1's king facing each other on a free
 // plain, fought on copies of each (as a Defend ride-out makes them), with a skeletal company in one host or both, and
-// asks, after the battle, how many of the world's heroes hold each skeletal company. Since KD-045 the caster's own
+// asks, after the battle, how many of the world's heroes hold each skeletal company. The caster's own
 // record is found by his id: a case swaps his place in the world's list with another hero's, who gained the company
 // before.
 // The dice that decide are fed in order from the moment the first spell is chosen (pickBattleSpell, stood in by
@@ -196,7 +196,7 @@ describe('Control Undead in a battle fought on copies of the heroes', () => {
     });
   });
 
-  test("the caster's own record is found by his id, not his place in the world's list (KD-045)", () => {
+  test("the caster's own record is found by his id, not his place in the world's list", () => {
     const shown = aBattleOfCopies('realm 0 only', false, true);
     expect(shown.turned).toEqual(['the Bone Watch']);
     expect(shown.whoHoldsEach).toEqual({ 'the Bone Watch': ["realm 0's king"] });

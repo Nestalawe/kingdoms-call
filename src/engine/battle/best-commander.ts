@@ -80,7 +80,7 @@ export function commandScore(
   const rows = pooled
     .filter((a): a is ArmyInABattle => Boolean(a))
     .map((a) => {
-      // armStr throws nothing of its own: a fault inside it reaches the caller, not a quiet base strength (KD-025)
+      // armStr throws nothing of its own: a fault inside it reaches the caller, not a quiet base strength
       const base = armStr(turnContext, a, cand, align, terrain, {
         force: pooled,
         enemyForce: [],

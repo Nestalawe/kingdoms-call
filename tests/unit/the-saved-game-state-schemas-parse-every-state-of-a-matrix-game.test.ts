@@ -160,8 +160,8 @@ describe('planted faults are refused, where they are', () => {
     expect(GameStateSchema.safeParse(s).success).toBe(true);
   });
 
-  test("a value no slot holds: an item in a slot the slots' room table doesn't name (KD-035)", () => {
-    // before KD-035 any text passed as a slot, and the engine gave such a slot no room it could count (NaN)
+  test("a value no slot holds: an item in a slot the slots' room table doesn't name", () => {
+    // without the fix, any text passed as a slot, and the engine gave such a slot no room it could count (NaN)
     const s = last();
     const hero = (s['characters'] as Obj[]).find((c) => (c['items'] as unknown[] | undefined)?.length);
     if (!hero) throw new Error('no hero holding an item in the last state');

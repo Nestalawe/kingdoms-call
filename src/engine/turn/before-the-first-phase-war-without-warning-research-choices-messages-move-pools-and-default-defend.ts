@@ -477,7 +477,7 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // cannot leak to a realm that does not hold the title.
   G._espionageLedger = [];
   theRealmsOf(G).forEach((p) => {
-    if (!p) return; // a gap in the realms' list (only a direct call hands one: KD-372)
+    if (!p) return; // a gap in the realms' list (only a direct call hands one)
     p._spiedProvincesLastTurn = (p._spiedProvincesThisTurn ?? []).slice();
     p._spiedProvincesThisTurn = [];
     p._clairCharThisTurn = null;
@@ -596,7 +596,7 @@ export function missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheS
     .forEach((c) => {
       const herosId = c.id;
       turnOrders[herosId] ??= [null, null, null, null, null];
-      // a phase of the turn he was sent no order for (fewer than five sent) is a Defend too (KD-372)
+      // a phase of the turn he was sent no order for (fewer than five sent) is a Defend too
       const hisOrders = turnOrders[herosId];
       turnOrders[herosId] = Array.from({ length: Math.max(KC_SEASONS.length, hisOrders.length) }, (_, ph) =>
         itOrADefend(hisOrders[ph]),

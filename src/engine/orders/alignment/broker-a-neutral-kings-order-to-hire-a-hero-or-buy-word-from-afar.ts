@@ -70,7 +70,7 @@ export function resolveBrokerOrder(
   if (aKingsOrderGivenAlreadyThisTurnIsRefused(turnContext, c, player, THE_ALIGNMENT_ORDERS.broker)) return;
   const _bk = (target || '').split(':');
   if (_bk[0] === 'hire') {
-    // found by his id, not his place in the list (KD-045), as Hire Hero finds him
+    // found by his id, not his place in the list, as Hire Hero finds him
     const _bhId = parseInt(String(_bk[1]));
     const bh = G.characters.find((x) => x.id === _bhId);
     const bhProv = bh ? G.world.provinces[bh.location] : null;

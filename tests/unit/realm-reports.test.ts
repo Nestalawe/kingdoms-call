@@ -867,8 +867,8 @@ describe("one realm's report on a world staged for it", () => {
     expect(gold({ cutpurse: theirs, champion: theirs, castellan: theirs }, 14)).toEqual([0, 0, 0, 0]);
     expect(gold({ cutpurse: mine, champion: mine, castellan: mine }, 14, false)).toEqual([0, 0, 0, 0]);
   });
-  test("the minor titles' gold in the forecast: none while the title perks are switched off, as the turn collects none (KD-440)", () => {
-    // before KD-440 the forecast gave the titles' gold whatever the switch said
+  test("the minor titles' gold in the forecast: none while the title perks are switched off, as the turn collects none", () => {
+    // without the fix, the forecast gave the titles' gold whatever the switch said
     const S = world();
     const mine = kingOf(S, 0).id;
     const theSwitch = vi.spyOn(thePerks, 'theTitlePerksAreOn').mockReturnValue(false);
@@ -880,8 +880,8 @@ describe("one realm's report on a world staged for it", () => {
       theSwitch.mockRestore();
     }
   });
-  test("the Merchant's Ledger in the forecast: its row's gold for each province, as Early Winter reads it (KD-441)", () => {
-    // before KD-441 the forecast gave 1 gold a province whatever the row said
+  test("the Merchant's Ledger in the forecast: its row's gold for each province, as Early Winter reads it", () => {
+    // without the fix, the forecast gave 1 gold a province whatever the row said
     const S = world();
     const king = kingOf(S, 0) as Hero & { items: unknown[] };
     king.items = [

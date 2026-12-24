@@ -152,7 +152,7 @@ const openSea = (b: Board) => {
   return p;
 };
 /** `c`'s id: Leave/Transfer Army's recipient and Pick Up Army's old "from a comrade" form name a hero by it, as the
- *  order form sends it (by his place in the list until KD-045: in a game they are the same, on this board they differ). */
+ *  order form sends it (by his id, not his place in the list: in a game they are the same, on this board they differ). */
 const place = (_b: Board, c: Character) => String(c.id);
 /** A synthetic id for `c`, as the order form writes it for a hero on a hire card. */
 const hiredRef = (c: Character, by: Character) => `hired_${String(c.id)}_via_${String(by.id)}_ph0`;

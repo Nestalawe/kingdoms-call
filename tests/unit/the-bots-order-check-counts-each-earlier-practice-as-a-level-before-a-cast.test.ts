@@ -75,8 +75,8 @@ test('a bot that practises Psychic keeps both later Psychic casts', () => {
   expect(tally['overLimit'] ?? 0).toBe(0);
 });
 
-test("a bot of a realm whose Grand Cathedral stands keeps a Bless Province over the school's limit, which costs no casting slot (KD-164)", () => {
-  // before KD-164 the check counted the free Bless against the White limit and struck the second White cast out
+test("a bot of a realm whose Grand Cathedral stands keeps a Bless Province over the school's limit, which costs no casting slot", () => {
+  // without the fix, the check counted the free Bless against the White limit and struck the second White cast out
   const realm = G.players[1];
   if (!realm) throw new Error('realm 1 is missing (staging)');
   const was = { alignment: realm.alignment, discoveries: realm.discoveries, gdProvinceId: realm.gdProvinceId };

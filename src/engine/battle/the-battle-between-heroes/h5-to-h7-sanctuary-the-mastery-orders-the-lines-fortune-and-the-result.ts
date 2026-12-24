@@ -303,7 +303,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it here.
   [atk, def].forEach((x: HeroInABattle | null | undefined) => {
     if (!x) return;
-    const rx: HeroInABattle | undefined = G.characters.find((y) => y.id === x.id); // by his id (KD-045)
+    const rx: HeroInABattle | undefined = G.characters.find((y) => y.id === x.id); // by his id
     if (rx) delete rx._phantasmalBonus;
     delete x._phantasmalBonus;
   });

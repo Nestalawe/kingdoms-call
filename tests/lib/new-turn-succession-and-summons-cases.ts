@@ -1066,8 +1066,8 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
     },
   },
   {
-    // before KD-499 the fallen company stayed in the garrison, its mark in the save
-    name: 'a garrison company a battle marked fallen (`_died`) leaves the garrison between turns (KD-499)',
+    // without the fix, the fallen company stayed in the garrison, its mark in the save
+    name: 'a garrison company a battle marked fallen (`_died`) leaves the garrison between turns',
     stage(b) {
       holdsOnly(b, 0, [seatOf(b, 0), 10], [b.X, 0]);
       b.X.garrisonArmies = [{ ...unit('Fallen', 'Men-at-Arms'), _died: true }, unit('Guard', 'Men-at-Arms')];

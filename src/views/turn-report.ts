@@ -1274,7 +1274,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   }, 0);
   const _pChars = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
   // item tax gold (Ring of Wealth & co, Merchant's Ledger) — together capped at 5% of base tax. Which items pay, and
-  // how much: the items' registry, as Early Winter asks it (the Ledger's gold a province is its row's: KD-441)
+  // how much: the items' registry, as Early Winter asks it (the Ledger's gold a province is its row's)
   const theHeroesItems = theTaxTheHeroesItemsAdd(_pChars.map((c) => activeItems(c)));
   const _taxBonusRaw = _pChars.reduce((s, c) => s + (c.taxBonus || 0), 0) + theHeroesItems.theGold;
   const _perProvRaw = theHeroesItems.theGoldForEachProvince
@@ -1304,7 +1304,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     _hostLeaderChar: Character | null = null;
   try {
     if (!_titlesPublic) throw new Error('titles-hidden');
-    // nor while the title perks are switched off, as the turn gives no holder then (KD-440)
+    // nor while the title perks are switched off, as the turn gives no holder then
     if (!theTitlePerksAreOn()) throw new Error('title-perks-off'); // Item: title perks (incl. their tax gold) take effect only once Titles are revealed at turn 5 — matching the gated end-of-turn collection.
     const _std = view.titles.holders ?? {};
     const _min = view.titles.minor ?? {};

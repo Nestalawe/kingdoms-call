@@ -167,7 +167,7 @@ export function theDivineReturnsARealmAwaits(state: GameState, pi: number): ADiv
     .sort((a, b) => (a.killedOnTurn || 0) - (b.killedOnTurn || 0))
     .flatMap((grave) => {
       const hero = state.characters.find((h) => h.id === grave.id);
-      // a living hero with a stale grave is not raised again, as the turn's return skips him (KD-055)
+      // a living hero with a stale grave is not raised again, as the turn's return skips him
       if (!hero || hero.alive) return [];
       const asItWouldBe = {
         ...state,

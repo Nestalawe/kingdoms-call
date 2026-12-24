@@ -706,7 +706,7 @@ describe('Broker, called directly', () => {
     expect(textOf(b, k)).toContain('They may act from next turn onwards, from where they stand.');
   });
 
-  test('the hero to hire is found by his id, not his place in the list of heroes (KD-045)', () => {
+  test('the hero to hire is found by his id, not his place in the list of heroes', () => {
     const { b, k, w } = broker((bb, ww) => {
       // an id that is no place in the list: by place, the brokers found nobody
       ww.id = bb.G.characters.length + 40;

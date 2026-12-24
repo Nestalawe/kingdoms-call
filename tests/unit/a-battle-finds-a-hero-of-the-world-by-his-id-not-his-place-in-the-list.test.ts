@@ -1,4 +1,4 @@
-// A battle finds a hero of the world by his id, not by his place in the world's list of heroes (KD-045). Phantasmal
+// A battle finds a hero of the world by his id, not by his place in the world's list of heroes. Phantasmal
 // Armies' bonus lasts until the end of the next battle its hero fights, and both battles clear it on the world's own
 // record of him as well as on the battle's copy; they found that record at the place in the list his id names, which
 // is his own only while every id is its place. This stages realm 0's king attacking a free plain (against its

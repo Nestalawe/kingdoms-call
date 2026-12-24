@@ -468,7 +468,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // ...and on its garrison's companies: a company can reach a garrison still carrying a battle's marks (put ashore
     // from a column at sea, a beaten force's hulls left on the shore), where the battle's end doesn't reach it.
     // A company a battle marked fallen (`_died`) whose copy was left in the garrison goes, as the battle's sides drop
-    // it (KD-499).
+    // it.
     if ((asItsGuardReadsIt(p.garrisonArmies) ?? []).some((a: Army | null | undefined) => a?._died))
       p.garrisonArmies = p.garrisonArmies.filter((a: Army | null | undefined) => !a?._died);
     (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt | null | undefined) => {

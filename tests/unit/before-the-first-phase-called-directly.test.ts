@@ -31,7 +31,7 @@
 // copy carrying it; "all" read from the rows; a message from a seat the save lacks; each living realm hero handed to
 // the move pool with the turn's new pools; the mithril once, the lairs' renaming never the stage's (the upgrade's), the
 // lairs renamed and the guardians cut told as the upgrade counted; each realm asked for its Cathedral, the home looked
-// up only when it has no province; a home off the map; a gap in the realms' list passed over at the espionage reset, and a pending choice's leads as text blocking none (KD-372);
+// up only when it has no province; a home off the map; a gap in the realms' list passed over at the espionage reset, and a pending choice's leads as text blocking none;
 // a hero with no orders at all; the record's reckoning handed what each realm sent, a concession dated by the turn run,
 // a failing record warned and set aside, gaps; the war fronts as the threats name them, not on ground fought over, not
 // under a veil; and `resolveTurn` calling the merge, the first two around the bots' declarations, the third, each
@@ -835,8 +835,8 @@ describe('The move pools, the trackers and the sweeps: what the third stage call
     expect(seatOf(b, 1)['_blessWardBy']).toBeUndefined();
   });
 
-  test('a gap in the realms’ list is passed over at the espionage reset, and the others are reset (KD-372)', () => {
-    // before KD-372 the gap stopped the stage there (no realm is ever a gap in play: only a direct call reaches it)
+  test('a gap in the realms’ list is passed over at the espionage reset, and the others are reset', () => {
+    // without the fix, the gap stopped the stage there (no realm is ever a gap in play: only a direct call reaches it)
     const { b, tc } = fresh();
     G(b).players[1] = null as unknown as Board['G']['players'][number];
     realm(b, 2)['_spiedProvincesThisTurn'] = [4];
@@ -844,8 +844,8 @@ describe('The move pools, the trackers and the sweeps: what the third stage call
     expect([realm(b, 2)['_spiedProvincesLastTurn'], realm(b, 2)['_spiedProvincesThisTurn']]).toEqual([[4], []]);
   });
 
-  test('a pending choice whose leads are text, not a list, blocks no lead but the realm’s forgotten ones (KD-372)', () => {
-    // before KD-372 the text's leads stopped the reports after the turn
+  test('a pending choice whose leads are text, not a list, blocks no lead but the realm’s forgotten ones', () => {
+    // without the fix, the text's leads stopped the reports after the turn
     const theRealm = { forgottenDiscoveries: ['sd01'], pendingDiscoveryChoices: [{ key: 'k', options: 'sd03' }] };
     expect([...theDiscoveries.discBlockedIds(theRealm as never)]).toEqual(['sd01']);
   });
@@ -1257,7 +1257,7 @@ describe('Properties of the four stages', () => {
         });
         run(tc, [DEFAULT_DEFEND]);
         const want = sendAny
-          ? // a phase not sent (fewer than five sent) is a Defend too, since KD-372
+          ? // a phase not sent (fewer than five sent) is a Defend too
             Array.from({ length: Math.max(5, sent.length) }, (_, ph) => sent[ph] ?? 'defend: Defend')
           : Array.from({ length: 5 }, () => 'defend: Defend');
         expect(ordersOf(b.G, must(h as Character | null, 'the hero'))).toEqual(want);

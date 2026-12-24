@@ -627,7 +627,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     // ── 1. SPELLS: the per-turn school limit, and one Elemental Summon a turn
     const spells: Readonly<Partial<Record<string, { readonly school?: string | null | undefined }>>> = SPELL_DEFS_P;
     // a spell that costs its caster no casting slot (a Grand Cathedral's Bless Province) counts against no limit, as the
-    // Cast Spell order counts it (KD-164)
+    // Cast Spell order counts it
     const theRealmsGrandCathedralStands = input.view().books.wonderBlesses.Divine;
     mine.forEach((c) => {
       const o = thePlanOf(input, c);

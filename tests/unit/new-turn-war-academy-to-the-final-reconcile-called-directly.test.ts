@@ -30,7 +30,7 @@
 // mapped or of no terrain, its list of visitors kept; no graveyard, a grave whose hero is gone or that records no turn,
 // a hero of 1 HP; a world with no roll of heroes; a hero at home with no companies list; a body measured from its
 // grave; a king with no ground left, or no longer marked king; a living hero with a stale grave of the turn before
-// (left as he is since KD-055); graves on a missing realm's ground, a grave-keeping effect with no rate; bands and wanderers
+// (left as he is); graves on a missing realm's ground, a grave-keeping effect with no rate; bands and wanderers
 // standing nowhere, no mercenary list; the repair counts (the retired discoveries' on the turn's context, as the save's
 // upgrade found them); graves with no place; provinces with no list; guards bare, on a realm's land,
 // holding, fallen. Properties (fast-check): the Academy drills exactly the companies at home that may rise and whose
@@ -685,8 +685,8 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect(texts(b)).toEqual([risesIn(k, home(b), 10, true)]);
   });
 
-  test('a living Divine hero with a grave of the turn before is left as he is: not raised, the ground kept (KD-055)', () => {
-    // before KD-055 he was "raised" all the same: stripped of his companies, moved home at 10 HP, the ground spent
+  test('a living Divine hero with a grave of the turn before is left as he is: not raised, the ground kept', () => {
+    // without the fix, he was "raised" all the same: stripped of his companies, moved home at 10 HP, the ground spent
     const b = fresh();
     b.G.turn = 3;
     const h = leads(standing(b, 0, b.X), [unit('A', 'Men-at-Arms')]);

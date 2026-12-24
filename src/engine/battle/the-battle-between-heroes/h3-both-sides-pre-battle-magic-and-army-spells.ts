@@ -236,7 +236,7 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
         }
         caster.armies = asItsGuardReadsIt(caster.armies) ?? [];
         caster.armies.push(unit);
-        const rc = G.characters.find((x) => x.id === caster.id); // by his id, not his place in the list (KD-045)
+        const rc = G.characters.find((x) => x.id === caster.id); // by his id, not his place in the list
         if (rc && rc !== caster) {
           rc.armies = asItsGuardReadsIt(rc.armies) ?? [];
           rc.armies.push(unit);

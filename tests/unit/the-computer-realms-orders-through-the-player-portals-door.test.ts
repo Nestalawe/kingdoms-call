@@ -4,7 +4,7 @@
 // call; a dead hero and a hero with one phase written), then the door called as the turn calls it, after the bots' plan. Its payload, field by field; it parses
 // strictly as the portal's payload plus the bots' extension; the merged orders and plans equal the plan; no plan sent
 // for the auto plan; a conceded computer realm sends nothing and makes no realm hold; what the merge sets aside is
-// logged for the GM; a player's orders don't keep the bots' marks, nor the engine's own (KD-371). Why level 1: each case is one call on a staged
+// logged for the GM; a player's orders don't keep the bots' marks, nor the engine's own. Why level 1: each case is one call on a staged
 // world; a whole game reaches only some of them, by luck of the dice. Planted faults: in the PR.
 import { describe, expect, test } from 'vitest';
 import { strictIssues } from '../lib/strict-schema.ts';
@@ -198,8 +198,8 @@ test("a player's orders and plans don't keep the bots' marks", () => {
   );
 });
 
-test("a player's orders don't keep the engine's own marks: a unified march, a pinned hero, a cast that didn't work (KD-371)", () => {
-  // before KD-371 each was kept, and skipped or softened that hero's own order
+test("a player's orders don't keep the engine's own marks: a unified march, a pinned hero, a cast that didn't work", () => {
+  // without the fix, each was kept, and skipped or softened that hero's own order
   const { b, k1 } = staged();
   tc(b)['_botPlayerIdx'] = new Set([0, 2]);
   const marked = { ...MARCH, _unifiedWith: 4, _pinned: true, _castNotWorked: true };

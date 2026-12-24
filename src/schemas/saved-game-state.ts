@@ -61,7 +61,7 @@ export type SkillFlags = z.infer<typeof SkillFlagsSchema>;
 
 /** The eight slots an item is worn in: those the slots' room table (KC_ITEM_SLOT_CAP) names, every one and no other
  *  (the compiler holds the two together: a slot left out or one more fails to compile). An item in a slot the table
- *  doesn't name would have no room the engine could count (KD-035). */
+ *  doesn't name would have no room the engine could count. */
 const THE_SLOTS_AN_ITEM_IS_WORN_IN = {
   weapon: true,
   armour: true,
@@ -75,7 +75,7 @@ const THE_SLOTS_AN_ITEM_IS_WORN_IN = {
 
 export const ItemSchema = z.object({
   name: z.string(),
-  // text, as the content's rows type it, but only a slot of the eight (KD-035)
+  // text, as the content's rows type it, but only a slot of the eight
   slot: z
     .string()
     .refine((slot) => Object.hasOwn(THE_SLOTS_AN_ITEM_IS_WORN_IN, slot), 'a slot the room table does not name')
