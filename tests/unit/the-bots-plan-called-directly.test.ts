@@ -4030,6 +4030,40 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       '[{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"},{"action":"use_item","target":"Philosopher\'s Stone","extra":"","desc":"Use Philosopher\'s Stone"},null,{"action":"equip_items","target":"4,Band","extra":"","desc":"Don the best kit"},null]',
     );
   });
+  test('KD-509: the Stone waits for eight companies it would raise: skeletal ones (R-191) and Elite ones count for none', () => {
+    const stone = { name: "Philosopher's Stone", effect: { stat: 'promoteAll' }, tier: 4, id: 7 };
+    const hero = (armies: unknown[]) => ({
+      id: 1,
+      player: 0,
+      alive: true,
+      location: 0,
+      race: 'Human',
+      skills: {},
+      items: [stone],
+      armies,
+    });
+    const G = (c: unknown) =>
+      aWorld({
+        characters: [null, c],
+        world: { provinces: [null, aProvince({ id: 1, garrisonArmies: units(2) }), aProvince({ id: 2 })] },
+      });
+    const theDead = (n: number) => units(n).map((a) => ({ ...a, _isSkeletal: true }));
+    const elite = (n: number) => units(n).map((a) => ({ ...a, quality: 'Elite' }));
+    const living = hero(units(6));
+    const dead = hero(theDead(6));
+    const atTheTop = hero(elite(6));
+    const mixed = hero([...theDead(3), ...units(6)]);
+    expect(
+      results([
+        () => fn('botItemPre')(theInputOf(G(living), 0), living, null),
+        () => fn('botItemPre')(theInputOf(G(dead), 0), dead, null),
+        () => fn('botItemPre')(theInputOf(G(atTheTop), 0), atTheTop, null),
+        () => fn('botItemPre')(theInputOf(G(mixed), 0), mixed, null),
+      ]),
+    ).toBe(
+      '[{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"},null,null,{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"}]',
+    );
+  });
   test('R-158: a lair seeker who leads no armies casts Invisibility before the lair; one who leads armies does not', () => {
     const seeker = {
       id: 1,

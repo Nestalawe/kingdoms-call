@@ -1,4 +1,5 @@
 import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
+import { theQualityThePhilosophersStoneRaisesACompanyTo } from '../rules-on-plain-values/the-companies-the-philosophers-stone-raises-a-tier-and-whether-it-finds-one.ts';
 import {
   theCastOfInvisibilityAComputerMageGives,
   theKingAComputerMageHidesWithInvisibility,
@@ -1612,16 +1613,27 @@ export function botItemPre(
   const carried: readonly (Item | null | undefined)[] = theItemsWithGapsOf(c);
   const items = carried.filter((it): it is Item => Boolean(it));
   if (!items.length) return null;
-  // 1. Philosopher's Stone — every unit of the realm one tier up but a skeletal one (R-191), once per game
+  // 1. Philosopher's Stone — every unit of the realm one tier up but a skeletal one (R-191), once per game. It counts
+  // only the companies the Stone would raise, by the Stone's own rule (KD-509): none of the risen dead, none at the top.
   const stone = items.find((it) => thePowerAnItemWorksWhenUsed(it) === 'every unit of the realm rises a quality tier');
   if (stone) {
+    const itWouldRaise = (
+      a:
+        | { readonly quality?: string | null | undefined; readonly _isSkeletal?: boolean | null | undefined }
+        | null
+        | undefined,
+    ) =>
+      !!a &&
+      theQualityThePhilosophersStoneRaisesACompanyTo({ quality: a.quality ?? undefined, skeletal: !!a._isSkeletal }) !==
+        null;
     let units = 0;
     input.heroes().forEach((x) => {
-      units += theUnitsWithGapsOf(x).length;
+      units += theUnitsWithGapsOf(x).filter(itWouldRaise).length;
     });
     botTheProvincesOnTheMap(input).forEach((p) => {
       // its own land and garrison from its view
-      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, p)) units += botTheGarrisonAsItsViewListsIt(input, p).length;
+      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, p))
+        units += botTheGarrisonAsItsViewListsIt(input, p).filter(itWouldRaise).length;
     });
     if (units >= theResearchAndKit.theUnitsTheRealmMustHoldForThePhilosophersStoneToBeUsed)
       return {
