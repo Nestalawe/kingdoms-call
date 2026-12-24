@@ -3610,6 +3610,12 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
       "the third remembered as the ally's",
     ).toBe(false);
   });
+  test('the search for the nearest edge heads for a province beside a blank, as the edge test counts it', () => {
+    // its own first province is no edge (its only neighbour is its ally's); the ally's beside it borders a blank
+    const blank = aRowOfFour([0, 1, 1, null]);
+    expect(fn('botIsEdge')(theInputOf(blank, 0), theProvince(blank, 0)), 'the first, beside its ally').toBe(false);
+    expect(fn('botFrontierTarget')(theInputOf(blank, 0), theProvince(blank, 0)), 'the second, beside a blank').toBe(1);
+  });
   /** A row of four provinces, each as named (land or sea, holder, tax, who visited it), realm 0's hero with the
    *  companies named in the first (its own land), so the realm sees the first and the second, and the third and the
    *  fourth are blank unless visited. The strikes' weights as their own cases stage them. */

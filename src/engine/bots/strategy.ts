@@ -2039,14 +2039,19 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: APr
   const pi = input.seat;
   if (botIsEdge(input, P)) return null;
   // counted on BELIEVED ownership — staging through an ally's land can look two hops past our own
-  // border. A neighbour the realm has never mapped has no believed holder, so it isn't counted here: the search
-  // heads only for provinces with mapped open neighbours, though a host standing beside a blank is already on the
-  // edge (botIsEdge, above) and doesn't search.
+  // border. A neighbour the realm has never mapped (a blank) is open, as the edge test (botIsEdge, above) counts it:
+  // worth an open neighbour's base, no tax known.
   const openCount = (prov: AProvinceTheBotsNameByItsIdAndPlace) => {
     let n = 0;
     for (let j = 0; j < 6; j++) {
       const K = botTheNeighbourOnTheMap(input, prov, j);
-      if (!K || botMapAsKnown(input, pi)[K.id]?.terrain === 'sea') continue;
+      if (!K) continue;
+      const onTheMap = botMapAsKnown(input, pi)[K.id];
+      if (onTheMap?.terrain === 'sea') continue;
+      if (onTheMap?.terrain == null) {
+        n += theReach.theWorthOfAnOpenNeighbourOfAFrontierSearchBeforeItsTaxAdds;
+        continue;
+      }
       const ko = botBelievedOwner(input, K);
       if (ko === undefined) continue;
       if (ko == null || (ko !== pi && botRelationRaw(input, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {
