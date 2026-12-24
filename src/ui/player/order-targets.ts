@@ -108,6 +108,7 @@ import {
   type AHeroAsTheOrderFormReadsHim,
 } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import type { TheReportAsTheMapDrawsIt } from './map.ts';
+import { theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 
 /** A hero as the target fields read him: the order form's hero, with his realm, his titles' names and the share his
  *  worn items add to a march in. */
@@ -251,21 +252,9 @@ function thereOrTheTypeError<T>(x: T | null | undefined, what: string): T {
   if (x === null || x === undefined) throw new TypeError(`Cannot read properties of ${String(x)} (reading ${what})`);
   return x;
 }
-/** `value[key]` as JavaScript reads it (a value parsed from JSON): for none, the TypeError that read throws. */
-function fieldAsJavaScriptReadsIt(value: unknown, key: string): unknown {
-  if (value === null || value === undefined) {
-    throw new TypeError(`Cannot read properties of ${String(value)} (reading '${key}')`);
-  }
-  return Reflect.get(Object(value), key);
-}
 /** `value?.[key]`: none for none, else the field as JavaScript reads it. */
 function fieldIfThere(value: unknown, key: string): unknown {
-  return value === null || value === undefined ? undefined : fieldAsJavaScriptReadsIt(value, key);
-}
-/** `a || b` on values of any kind: `a` where it is truthy, else `b`. */
-function itOrElse(a: unknown, b: unknown): unknown {
-  if (a) return a;
-  return b;
+  return value === null || value === undefined ? undefined : theField(value, key);
 }
 /** A value the code splits, trims or tests the start of: words, handed back as they are; any other value throws the
  *  TypeError `.split` throws on it. */
@@ -485,10 +474,7 @@ export function getAlreadyRecruitedThisTurn(
   if (savedOrders) {
     try {
       const raw: unknown = typeof savedOrders === 'string' ? JSON.parse(savedOrders) : savedOrders;
-      parsedOrders = itOrElse(
-        fieldAsJavaScriptReadsIt(itOrElse(fieldAsJavaScriptReadsIt(raw, 'orders'), raw), String(charId)),
-        [],
-      );
+      parsedOrders = thisOrElse(theField(thisOrElse(theField(raw, 'orders'), raw), String(charId)), []);
     } catch {
       // (a draft that doesn't parse counts nothing)
     }
@@ -496,10 +482,10 @@ export function getAlreadyRecruitedThisTurn(
   for (let ph = 0; ph < upToPhaseExclusive; ph++) {
     // Check DOM first, fall back to saved
     const domAction = theValueOfTheField(`po-action-${String(charId)}-${String(ph)}`);
-    const theSavedPhase = fieldAsJavaScriptReadsIt(parsedOrders, String(ph));
-    const action = itOrElse(itOrElse(domAction, fieldIfThere(theSavedPhase, 'action')), '');
+    const theSavedPhase = theField(parsedOrders, String(ph));
+    const action = thisOrElse(thisOrElse(domAction, fieldIfThere(theSavedPhase, 'action')), '');
     if (action !== 'Recruit Armies') continue;
-    const tgt = domAction ? getOrderTarget(charId, ph) : itOrElse(fieldIfThere(theSavedPhase, 'target'), '');
+    const tgt = domAction ? getOrderTarget(charId, ph) : thisOrElse(fieldIfThere(theSavedPhase, 'target'), '');
     if (!tgt) continue;
     // The province is wherever the character stands in THIS phase (recruit happens at its
     // location).
@@ -532,11 +518,11 @@ export function getAlreadyRecruitedThisTurn(
 globalThis._draftOrdersSnapshot = {};
 export function draftOrderAt(charId: unknown, ph: number): { action: unknown; target: unknown } {
   const actEl = document.getElementById(`po-action-${String(charId)}-${String(ph)}`);
-  if (actEl) return { action: itOrElse(theValueOfAField(actEl), ''), target: getOrderTarget(charId, ph) };
-  const sv = fieldAsJavaScriptReadsIt(fieldIfThere(_draftOrdersSnapshot, String(charId)) ?? [], String(ph)) ?? {};
+  if (actEl) return { action: thisOrElse(theValueOfAField(actEl), ''), target: getOrderTarget(charId, ph) };
+  const sv = theField(fieldIfThere(_draftOrdersSnapshot, String(charId)) ?? [], String(ph)) ?? {};
   return {
-    action: itOrElse(fieldAsJavaScriptReadsIt(sv, 'action'), ''),
-    target: itOrElse(fieldAsJavaScriptReadsIt(sv, 'target'), ''),
+    action: thisOrElse(theField(sv, 'action'), ''),
+    target: thisOrElse(theField(sv, 'target'), ''),
   };
 }
 export const LAIR_POWER_RANK = { Weak: 0, Moderate: 1, Powerful: 2, Legendary: 3 };
@@ -606,9 +592,9 @@ export function defaultResearchField(c: AHeroAsTheTargetFieldsReadHim, ph: numbe
     if (d.action !== 'Research' || !d.target) return;
     const loc = predictedLocation(o.id, ph);
     if ((loc ? loc.id : o.locationId) !== hereId) return;
-    const theField = inWords(d.target);
-    const theCount = (counts[theField] ?? 0) + 1;
-    counts[theField] = theCount;
+    const theTopic = inWords(d.target);
+    const theCount = (counts[theTopic] ?? 0) + 1;
+    counts[theTopic] = theCount;
     if (theCount > bestN) {
       bestN = theCount;
       best = d.target;
@@ -805,7 +791,7 @@ export function theSpellsTheCastSpellFieldOffersAHeroInAPhase(
   const schoolCastCount: Partial<Record<string, number>> = {};
   for (let prevPh = 0; prevPh < ph; prevPh++) {
     const hisId = thereOrTheTypeError(c, "'id'").id;
-    const prevAction = itOrElse(theValueOfTheField(`po-action-${String(hisId)}-${String(prevPh)}`), '');
+    const prevAction = thisOrElse(theValueOfTheField(`po-action-${String(hisId)}-${String(prevPh)}`), '');
     if (prevAction !== 'Cast Spell') continue;
     const prevSpell = getOrderTarget(hisId, prevPh);
     if (prevSpell && _costsNoSlot(prevSpell)) continue;
@@ -864,8 +850,8 @@ function aHerosNameMarkedWanderingOnce(name: string | undefined, wandering: bool
 
 export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, saved: ASavedOrder): KcSafeHtml {
   const action = saved.action ?? '';
-  const target = itOrElse(saved.target, '');
-  const extra = itOrElse(saved.extra, '');
+  const target = thisOrElse(saved.target, '');
+  const extra = thisOrElse(saved.extra, '');
   const report = currentReport ?? {};
   const provOrderData = report.provinceOrderData ?? {};
 
@@ -1296,7 +1282,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ${
           _spHide
             ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">Success: 25% +10% per Spy level — ${unseenSuffixP(c)}.</div>`
-            : inWords(itOrElse(target, '')).startsWith('char:')
+            : inWords(thisOrElse(target, '')).startsWith('char:')
               ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: ${atLeast ? 'at least ' : ''}<strong>${charPct}%</strong> (25% +10% per Spy level${theDiscoveriesAdd ? `, and your realm's spying discoveries here` : ''})`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
               : orderChanceNote(c, 'Spy', ph)
         }`;
@@ -1451,7 +1437,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (!feats.length)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No known lairs in ${loc ? loc.name : 'this province'} to ask about — explore, or move to a province with a known lair" disabled>`;
       const chosen = new Set(
-        inWords(itOrElse(target, ''))
+        inWords(thisOrElse(target, ''))
           .split(',')
           .map((t) => t.trim())
           .filter(Boolean),
@@ -1486,7 +1472,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // standing is carrying something).
       if (held.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${skillsUnseenP(c) ? `What ${String(c.name)} carries is not yours to see — they wear and wield their own gear as they see fit` : 'Nothing to wear or wield (no weapon, armour, shield, cloak, helm, ring, amulet or combat items)'}" disabled>`;
-      const chosen = theWordsToSplit(itOrElse(target, ''))
+      const chosen = theWordsToSplit(thisOrElse(target, ''))
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean);
@@ -1745,7 +1731,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // the Wild Hunt and the Rite of Blood: only while the realm's rites are open, at a site woken for it or an ally
       const theRitesAreUsableHere = !!report.kingdom?.theRitesAreOpen && isTheSiteUsable;
       const theHuntSources = theRitesAreUsableHere ? (pd?.wildHuntSources ?? []) : [];
-      const theSavedRite = inWords(itOrElse(target, ''));
+      const theSavedRite = inWords(thisOrElse(target, ''));
       const theHuntChosen = /^wild/i.test(theSavedRite)
         ? theWildHuntSourceAnOrderBindsFrom(theHuntSources, theSavedRite)
         : undefined;
@@ -1768,7 +1754,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // Pre-select from any saved order (extra encodes "S:i,j|E:a,b").
       const _boSaved = { S: new Set<number>(), E: new Set<number>() };
       {
-        const m = /S:([0-9,]*)\|E:([0-9,]*)/.exec(inWords(itOrElse(extra, '')));
+        const m = /S:([0-9,]*)\|E:([0-9,]*)/.exec(inWords(thisOrElse(extra, '')));
         // (a group that matched always holds words)
         if (m) {
           (m[1] ?? '')
@@ -1826,7 +1812,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ${theHuntSources.map((s) => kcHtml`<option value="Wild Hunt:${String(s.id)}" ${s === theHuntChosen ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${s.type} of ${s.name ?? ''} (${String(s.cost)}g — the price of one, no wages, serve until end of ${huntUntil})</option>`)}
         ${theRitesAreUsableHere ? kcHtml`<option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Rite of Blood — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>` : ''}
       </select>
-      <input id="po-extra-${c.id}-${ph}" type="hidden" value="${itOrElse(extra, '')}">
+      <input id="po-extra-${c.id}-${ph}" type="hidden" value="${thisOrElse(extra, '')}">
       <div id="bo-block-${c.id}-${ph}" style="${theRitesAreUsableHere ? '' : 'display:none;'}margin-top:5px;border:1px solid var(--parchment-dark);border-radius:3px;padding:6px;background:#fdf5e0">
         <div style="font-size:.7rem;font-weight:600;color:#7a4a00;margin-bottom:3px">Rite of Blood — mark units to Sacrifice, and an equal number to Empower (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} quality tiers each, max Elite):</div>
         ${_boRows}
@@ -1963,7 +1949,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // Mercenary bands answer to gold, not to borders: they can be hired in ANY province this
       // character occupies, owned or not, and are never subject to the native per-turn recruit cap.
       // They are therefore listed independently of every gate below.
-      const savedSelsM = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
+      const savedSelsM = theWordsToSplit(thisOrElse(target, '')).split(',').filter(Boolean);
       const mercRows = mercsAvail.map((m) => {
         const val = `merc:${String(m.id)}`;
         const mv = theMoveTheRecruitListWrites(m);
@@ -1975,7 +1961,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // ── Recruit destination ── self (default), a friendly character standing in this province
       // this phase, or (in a controlled province) straight into the garrison.
       const _destSaved =
-        theWordsToSplit(itOrElse(target, ''))
+        theWordsToSplit(thisOrElse(target, ''))
           .split(',')
           .map((t) => t.trim())
           .find((t) => t.startsWith('to:')) ?? 'to:self';
@@ -2000,7 +1986,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       ) => kcHtml`<div id="po-target-wrap-inner-${c.id}-${ph}" style="max-height:160px;overflow-y:auto;background:#fdf8ee;border:1px solid var(--stone);border-radius:2px;padding:4px">
         ${_destRow(false)}
         ${inner}
-        <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
+        <input type="hidden" id="po-target-${c.id}-${ph}" value="${thisOrElse(target, '')}">
       </div>`;
       if (pd?.blighted) {
         // blighted land raises no living company (R-338), as the turn refuses it; its mercenaries are hired
@@ -2043,7 +2029,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${why}" disabled>`;
       }
       // Multi-select: use checkboxes rendered as a scrollable list
-      const savedSels = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
+      const savedSels = theWordsToSplit(thisOrElse(target, '')).split(',').filter(Boolean);
       return kcHtml`<div id="po-target-wrap-inner-${c.id}-${ph}" style="max-height:160px;overflow-y:auto;background:#fdf8ee;border:1px solid var(--stone);border-radius:2px;padding:4px">
         ${conditionalRecruit ? kcHtml`<div style="font-size:.68rem;color:#6a3030;background:#f7ece0;border-radius:2px;padding:3px 5px;margin-bottom:4px;line-height:1.35">⚑ ${theLoc.name} is not yours yet — plan freely. This recruit only takes effect if you <strong>control the province</strong> when the order resolves (e.g. this character seizes it in an earlier phase); otherwise it is skipped.</div>` : ''}
         ${
@@ -2080,7 +2066,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             </label>`;
           });
         })}
-        <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
+        <input type="hidden" id="po-target-${c.id}-${ph}" value="${thisOrElse(target, '')}">
       </div>`;
     }
 
@@ -2147,7 +2133,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // resolves an id-or-name token), and lose the "All items" box, which would otherwise sweep up the
       // hidden pack the player cannot see and never chose.
       const _giByName = skillsUnseenP(c);
-      const _giSaved = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
+      const _giSaved = theWordsToSplit(thisOrElse(target, '')).split(',').filter(Boolean);
       const _giAll = !_giByName && _giSaved.includes('all');
       const _giBoxes = items.map((it, i) => {
         // A granted Mithril suit is forged to its wearer and cannot be sent on (the turn's own check, src/shared/; the
@@ -2175,7 +2161,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         </label>`
         }
         ${_giBoxes}
-        <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
+        <input type="hidden" id="po-target-${c.id}-${ph}" value="${thisOrElse(target, '')}">
       </div>`;
       // Send Item can reach ANY of your living characters, wherever they stand. A recipient in
       // the SAME province gets the item at once (usable later this turn); one ELSEWHERE receives it
@@ -2209,7 +2195,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // Recruit / Pick Up (added) and Leave/Transfer / Disband (removed) orders, so an army handed
       // off or disbanded earlier no longer shows, and one gained earlier does.
       const baseArmies = projectedLedArmies(c.id, ph);
-      const savedTgts = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
+      const savedTgts = theWordsToSplit(thisOrElse(target, '')).split(',').filter(Boolean);
       // Where is this character predicted to be at this phase (accounting for earlier-phase moves)?
       const cLoc = predictedLocation(c.id, ph);
       const cLocId = cLoc ? cLoc.id : null;
@@ -2261,7 +2247,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             <input type="checkbox" value="all" id="po-leave-all-${c.id}-${ph}" ${allChk} onchange="leaveToggleAll(${kcArg(String(c.id))},${kcArg(ph)},this.checked)" style="width:auto;margin:0">
             <strong>All armies</strong>
           </label>
-          <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
+          <input type="hidden" id="po-target-${c.id}-${ph}" value="${thisOrElse(target, '')}">
         </div>
         <select id="po-extra-${c.id}-${ph}" style="margin-top:4px" onchange="setTimeout(refreshAllMoveModeNotes,0)">${recipOpts}</select>`;
       }
@@ -2280,7 +2266,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           <strong>All armies</strong>
         </label>
         ${checkboxes}
-        <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
+        <input type="hidden" id="po-target-${c.id}-${ph}" value="${thisOrElse(target, '')}">
       </div>
       <select id="po-extra-${c.id}-${ph}" style="margin-top:4px" onchange="setTimeout(refreshAllMoveModeNotes,0)">${recipOpts}</select>`;
     }
@@ -2304,7 +2290,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const armies = projectedLedArmies(c.id, ph);
       if (armies.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No armies to disband" disabled>`;
-      const savedTgts = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
+      const savedTgts = theWordsToSplit(thisOrElse(target, '')).split(',').filter(Boolean);
       const ticks = theBoxesAHandOverOrADisbandTicks(armies, savedTgts);
       const checkboxes = armies.map((a, i) => {
         const val = (a.unitName ?? '') || a.type;
@@ -2322,7 +2308,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           <strong>All armies</strong>
         </label>
         ${checkboxes}
-        <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
+        <input type="hidden" id="po-target-${c.id}-${ph}" value="${thisOrElse(target, '')}">
       </div>`;
     }
 
@@ -2342,7 +2328,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const garrArr = loc2 ? projectedGarrison(loc2.id, ph, true, c.id) : [];
       if (garrArr.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No garrison armies here to pick up (hire mercenaries via Recruit Armies)" disabled>`;
-      const savedTgts = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
+      const savedTgts = theWordsToSplit(thisOrElse(target, '')).split(',').filter(Boolean);
       const allSel = savedTgts.includes('all');
       const checkboxes = garrArr.map((a, i) => {
         const val = `g:${String(i)}`;
@@ -2358,12 +2344,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           <strong>All garrison armies (${garrArr.length})</strong>
         </label>
         ${checkboxes}
-        <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
+        <input type="hidden" id="po-target-${c.id}-${ph}" value="${thisOrElse(target, '')}">
       </div>`;
     }
 
     default:
-      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="${itOrElse(target, '')}" placeholder="Details / notes">`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="${thisOrElse(target, '')}" placeholder="Details / notes">`;
   }
 }
 

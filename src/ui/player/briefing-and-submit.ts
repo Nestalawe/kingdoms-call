@@ -21,16 +21,12 @@ import {
 } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import type { TheRealmsSeatAsThePageHoldsIt } from './map.ts';
+import { thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 
 /** The realm's seat the page holds now (`currentGamePlayer`), read again after an await: another handler may have
  *  changed it meanwhile, which the compiler's narrowing of a global doesn't see. */
 function theSeatOpenNow(): TheRealmsSeatAsThePageHoldsIt | null | undefined {
   return currentGamePlayer;
-}
-/** `a || b` on values of any kind (a field's value, a hero's mark): `a` where it is truthy, else `b`. */
-function thisOrElse(a: unknown, b: unknown): unknown {
-  if (a) return a;
-  return b;
 }
 
 // ══ THE NEW PLAYER'S BRIEFING — RACE, ALIGNMENT, TEMPER ═══════════════════════════════════

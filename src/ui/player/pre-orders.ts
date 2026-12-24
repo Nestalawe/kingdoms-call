@@ -37,6 +37,7 @@ import {
   heroHireWageOfP,
 } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
+import { theField } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 
 /** A hero as the pre-order cards hold him: the target fields' hero, with the name and temper an heir's fields write,
  *  and what a card's placeholder carries (his wage, health and encounter plan). */
@@ -271,8 +272,8 @@ export function _fillSyntheticOrderCard(fakeId: unknown, savedPhases: unknown, s
   if (!fake) return;
   const first = (fake.hiredInPhase ?? -1) + 1;
   for (let p = first; p < 5; p++) {
-    const o = aFieldOfTheDraft(savedPhases ?? [], String(p));
-    const action = o === null || o === undefined ? undefined : aFieldOfTheDraft(o, 'action');
+    const o = theField(savedPhases ?? [], String(p));
+    const action = o === null || o === undefined ? undefined : theField(o, 'action');
     if (!action) continue;
     const sel = document.getElementById(`po-action-${String(fakeId)}-${String(p)}`);
     if (
@@ -288,8 +289,8 @@ export function _fillSyntheticOrderCard(fakeId: unknown, savedPhases: unknown, s
         wrap.innerHTML = String(
           buildTargetField(fake, p, {
             action,
-            target: theFieldOrNoWords(aFieldOfTheDraft(o, 'target')),
-            extra: theFieldOrNoWords(aFieldOfTheDraft(o, 'extra')),
+            target: theFieldOrNoWords(theField(o, 'target')),
+            extra: theFieldOrNoWords(theField(o, 'extra')),
           }),
         );
       } catch {
@@ -327,23 +328,15 @@ export function _fillSyntheticOrderCard(fakeId: unknown, savedPhases: unknown, s
     }
   }
   const n = document.getElementById(`ep-notes-${String(fakeId)}`);
-  if (n instanceof HTMLInputElement) n.value = inWords(theFieldOrNoWords(aFieldOfTheDraft(savedEP, 'notes')));
+  if (n instanceof HTMLInputElement) n.value = inWords(theFieldOrNoWords(theField(savedEP, 'notes')));
   const d = document.getElementById(`ep-duel-${String(fakeId)}`);
-  if (d instanceof HTMLSelectElement && aFieldOfTheDraft(savedEP, 'duelStance'))
-    d.value = inWords(aFieldOfTheDraft(savedEP, 'duelStance'));
-}
-/** `value[key]` on a saved draft's part, parsed from JSON (any value: a hero's phases, a phase's order, an encounter
- *  plan), as JavaScript reads it: for none, the TypeError that read throws. */
-function aFieldOfTheDraft(value: unknown, key: string): unknown {
-  if (value === null || value === undefined) {
-    throw new TypeError(`Cannot read properties of ${String(value)} (reading '${key}')`);
-  }
-  return Reflect.get(Object(value), key);
+  if (d instanceof HTMLSelectElement && theField(savedEP, 'duelStance'))
+    d.value = inWords(theField(savedEP, 'duelStance'));
 }
 /** The plan's tactics as `(plan.tactics || [])` read them for `.map`: a list, none for a falsy value, and the TypeError
  *  `.map` threw for anything else. */
 function theTacticsOf(plan: unknown): readonly unknown[] {
-  const tactics = aFieldOfTheDraft(plan, 'tactics');
+  const tactics = theField(plan, 'tactics');
   if (!tactics) return [];
   if (!Array.isArray(tactics)) throw new TypeError('a saved encounter plan’s tactics are not a list');
   const list: readonly unknown[] = tactics;
@@ -381,12 +374,7 @@ export function syncAllPreOrderCards(savedOrdersHeld: unknown, savedEncounterPla
           }
           const card = document.getElementById(cardId);
           const fid = card?.getAttribute('data-fakeid');
-          if (fid)
-            _fillSyntheticOrderCard(
-              fid,
-              aFieldOfTheDraft(savedOrders, fid),
-              aFieldOfTheDraft(savedEncounterPlans, fid),
-            );
+          if (fid) _fillSyntheticOrderCard(fid, theField(savedOrders, fid), theField(savedEncounterPlans, fid));
         });
       }
     });
@@ -487,8 +475,8 @@ export function _fillResurrectCard(fakeId: unknown, saved: AResurrectCardsOrders
   if (!fake || !saved) return;
   const first = (fake.hiredInPhase ?? -1) + 1;
   for (let p = first; p < 5; p++) {
-    const o = aFieldOfTheDraft(saved.phases ?? [], String(p));
-    const action = o === null || o === undefined ? undefined : aFieldOfTheDraft(o, 'action');
+    const o = theField(saved.phases ?? [], String(p));
+    const action = o === null || o === undefined ? undefined : theField(o, 'action');
     if (!action) continue;
     const sel = document.getElementById(`po-action-${String(fakeId)}-${String(p)}`);
     if (
@@ -504,8 +492,8 @@ export function _fillResurrectCard(fakeId: unknown, saved: AResurrectCardsOrders
         wrap.innerHTML = String(
           buildTargetField(fake, p, {
             action,
-            target: theFieldOrNoWords(aFieldOfTheDraft(o, 'target')),
-            extra: theFieldOrNoWords(aFieldOfTheDraft(o, 'extra')),
+            target: theFieldOrNoWords(theField(o, 'target')),
+            extra: theFieldOrNoWords(theField(o, 'extra')),
           }),
         );
       } catch {

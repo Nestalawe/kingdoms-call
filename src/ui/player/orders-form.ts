@@ -85,6 +85,7 @@ import {
   ALIGNMENT_ABILITIES,
   type AVictorsChoice,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 
 /** The Victor's Choice's options on the form, each with its words; the numbers are its row's. */
 const THE_VICTORS_CHOICE_OPTIONS: readonly { readonly code: AVictorsChoice; readonly label: string }[] = [
@@ -126,18 +127,6 @@ export interface TheReportAsTheOrderFormHoldsIt extends TheReportAsThePreOrderCa
 /** An item the hero's block shows: the pack's item, with the words that describe it. */
 interface AnItemTheFormShows extends NonNullable<ReturnType<typeof itemsForDisplayP>[number]> {
   readonly desc?: unknown;
-}
-/** `value[key]` as JavaScript reads it (a draft parsed from JSON): for none, the TypeError that read throws. */
-function theDraftsField(value: unknown, key: string): unknown {
-  if (value === null || value === undefined) {
-    throw new TypeError(`Cannot read properties of ${String(value)} (reading '${key}')`);
-  }
-  return Reflect.get(Object(value), key);
-}
-/** `a || b` on values of any kind: `a` where it is truthy, else `b`. */
-function thisOrThat(a: unknown, b: unknown): unknown {
-  if (a) return a;
-  return b;
 }
 /** Any value but none (`null` or `undefined`): what `x || {}` gives. */
 type AValueButNone = string | number | boolean | bigint | symbol | object;
@@ -328,24 +317,24 @@ function theOrdersFormBuilt(
     } // no live orders → no running account
     // Show existing orders read-only so the player can see what they sent
     const savedOrders: unknown =
-      typeof existingOrders === 'string' ? JSON.parse(existingOrders) : thisOrThat(existingOrders, {});
-    const savedO = itOrAnEmptyRecord(thisOrThat(theDraftsField(savedOrders, 'orders'), savedOrders));
+      typeof existingOrders === 'string' ? JSON.parse(existingOrders) : thisOrElse(existingOrders, {});
+    const savedO = itOrAnEmptyRecord(thisOrElse(theField(savedOrders, 'orders'), savedOrders));
     const SEASONS_RO = KC_SEASONS.slice();
     const theSubmittedOrders = String(kcHtml`<div style="opacity:.65;pointer-events:none;user-select:none">
       <div style="font-family:Cinzel,serif;font-size:.72rem;color:var(--stone);text-transform:uppercase;letter-spacing:.08em;padding:6px 0 8px">Submitted orders (read-only):</div>
       ${chars
         .filter((c) => c.alive !== false)
         .map((c) => {
-          const cOrders = theSavedList(thisOrThat(theDraftsField(savedO, String(c.id)), []), 'cOrders.some');
+          const cOrders = theSavedList(thisOrElse(theField(savedO, String(c.id)), []), 'cOrders.some');
           return kcHtml`<div style="margin-bottom:12px;border:1px solid var(--stone);border-radius:3px;overflow:hidden">
           <div style="font-family:Cinzel,serif;font-size:.85rem;padding:6px 10px;background:var(--parchment-dark)">${c.isKing ? '👑' : '⚔'} ${c.name}</div>
           <div style="padding:6px 10px">
             ${SEASONS_RO.map((season, ph) => {
               const o = cOrders[ph];
-              const action = o ? theDraftsField(o, 'action') : undefined;
+              const action = o ? theField(o, 'action') : undefined;
               if (!o || !action || action === 'Defend' || action === 'defend')
                 return kcHtml`<div style="font-size:.78rem;padding:2px 0;color:var(--stone)">${season}: <em>Defend</em></div>`;
-              const target = theDraftsField(o, 'target');
+              const target = theField(o, 'target');
               return kcHtml`<div style="font-size:.78rem;padding:2px 0">${season}: <strong>${action}</strong>${target ? ' — ' + inWords(target) : ''}</div>`;
             })}
           </div>
@@ -384,11 +373,11 @@ function theOrdersFormBuilt(
               ${SEASONS_SY.map((season, ph) => {
                 if (ph <= from)
                   return kcHtml`<div style="font-size:.78rem;padding:2px 0;color:var(--stone)"><em>${season}: \u2014</em></div>`;
-                const o = theDraftsField(thisOrThat(ords, []), String(ph));
-                const action = o ? theDraftsField(o, 'action') : undefined;
+                const o = theField(thisOrElse(ords, []), String(ph));
+                const action = o ? theField(o, 'action') : undefined;
                 if (!o || !action || action === 'Defend' || action === 'defend')
                   return kcHtml`<div style="font-size:.78rem;padding:2px 0;color:var(--stone)">${season}: <em>Defend</em></div>`;
-                const target = theDraftsField(o, 'target');
+                const target = theField(o, 'target');
                 return kcHtml`<div style="font-size:.78rem;padding:2px 0">${season}: <strong>${action}</strong>${target ? ' \u2014 ' + inWords(target) : ''}</div>`;
               })}
             </div>
@@ -407,7 +396,7 @@ function theOrdersFormBuilt(
 
   let rawSaved: unknown;
   try {
-    rawSaved = typeof existingOrders === 'string' ? JSON.parse(existingOrders || '{}') : thisOrThat(existingOrders, {});
+    rawSaved = typeof existingOrders === 'string' ? JSON.parse(existingOrders || '{}') : thisOrElse(existingOrders, {});
   } catch {
     rawSaved = {};
   }
@@ -417,12 +406,12 @@ function theOrdersFormBuilt(
   // phase would be projected from the wrong ground. (Submissions were already turn-stamped and
   // rejected by the engine; drafts carried no stamp at all, so they were silently reused.)
   {
-    const _liveTurn = thisOrThat(
-      thisOrThat(currentReport ? thisOrThat(currentReport._liveTurn, currentReport.turn) : currentReport, turnNum),
+    const _liveTurn = thisOrElse(
+      thisOrElse(currentReport ? thisOrElse(currentReport._liveTurn, currentReport.turn) : currentReport, turnNum),
       1,
     );
-    if (theDraftsField(rawSaved, 'forTurn') != null && theDraftsField(rawSaved, 'forTurn') !== _liveTurn) {
-      const _staleTurn = theDraftsField(rawSaved, 'forTurn');
+    if (theField(rawSaved, 'forTurn') != null && theField(rawSaved, 'forTurn') !== _liveTurn) {
+      const _staleTurn = theField(rawSaved, 'forTurn');
       console.warn('Discarding draft written for turn', _staleTurn, '— this is turn', _liveTurn);
       rawSaved = {};
       const _m = document.getElementById('orders-msg');
@@ -432,21 +421,21 @@ function theOrdersFormBuilt(
         );
     }
   }
-  const savedOrders = thisOrThat(theDraftsField(rawSaved, 'orders'), rawSaved); // unwrap {orders:{...}, encounterPlans:{...}}
+  const savedOrders = thisOrElse(theField(rawSaved, 'orders'), rawSaved); // unwrap {orders:{...}, encounterPlans:{...}}
   _draftOrdersSnapshot = itOrAnEmptyRecord(savedOrders); // lets target defaults see companions' saved orders on first paint
-  const savedEncounterPlans = itOrAnEmptyRecord(theDraftsField(rawSaved, 'encounterPlans'));
+  const savedEncounterPlans = itOrAnEmptyRecord(theField(rawSaved, 'encounterPlans'));
   // the captives this turn's draft pays for (Pay the Ransom), by id
-  const theRansomsDrafted = theDraftsField(rawSaved, 'payRansoms');
+  const theRansomsDrafted = theField(rawSaved, 'payRansoms');
   const theRansomsSaved: string[] = Array.isArray(theRansomsDrafted) ? theRansomsDrafted.map(String) : [];
   // Restore any diplomacy declarations saved in this turn's draft so they survive a re-render.
-  const theDiplomacySaved = theDraftsField(rawSaved, 'diplomacy');
+  const theDiplomacySaved = theField(rawSaved, 'diplomacy');
   if (theDiplomacySaved && typeof theDiplomacySaved === 'object') diploChoices = { ...theDiplomacySaved };
-  if (theDraftsField(rawSaved, 'callReckoning') === true) reckoningCall = true;
-  const theDiscoveryChoicesSaved = theDraftsField(rawSaved, 'discoveryChoices');
+  if (theField(rawSaved, 'callReckoning') === true) reckoningCall = true;
+  const theDiscoveryChoicesSaved = theField(rawSaved, 'discoveryChoices');
   if (theDiscoveryChoicesSaved && typeof theDiscoveryChoicesSaved === 'object')
     discoveryChoices = { ...theDiscoveryChoicesSaved };
   setTimeout(renderDiscoveryChoices, 0);
-  concedeGame = theDraftsField(rawSaved, 'concede') === true;
+  concedeGame = theField(rawSaved, 'concede') === true;
   setTimeout(renderConcede, 0);
   setTimeout(renderReckoningOrders, 0); // the Reckoning control lives here too
 
@@ -491,7 +480,7 @@ function theOrdersFormBuilt(
         const _hn = _orderChars.length; // for the ▲ ▼ reorder arrows below
         const hiredPh = c.hiredInPhase ?? -1; // -1 = available all turn
         const savedEP = itOrAnEmptyRecord(
-          thisOrThat(thisOrThat(theDraftsField(savedEncounterPlans, String(c.id)), c.encounterPlan), {
+          thisOrElse(thisOrElse(theField(savedEncounterPlans, String(c.id)), c.encounterPlan), {
             tactics: ['ME'],
             notes: '',
           }),
@@ -499,17 +488,14 @@ function theOrdersFormBuilt(
         // A vow whose bond holds him to a stance (the Vow of the Banner's Challenge) leaves him that one only (the
         // others shown, greyed)
         const theStanceHisVowHoldsHimTo = theDuelStanceAVowsBondHoldsAHeroTo(c);
-        const currentTactics = theSavedList(
-          thisOrThat(theDraftsField(savedEP, 'tactics'), ['ME']),
-          'currentTactics.filter',
-        );
+        const currentTactics = theSavedList(thisOrElse(theField(savedEP, 'tactics'), ['ME']), 'currentTactics.filter');
         // Separate the pre-battle "Cast from School" choice out of the round-by-round encounter
         // tactics. CS is not an encounter tactic (it does nothing in the personal-combat loop) — it
         // only sets a random spell for the pre-battle magic phase of army battles. Stored separately in
         // the UI, then merged back into the tactics payload at submit so the GM engine is unchanged.
         const epOrdered = currentTactics.filter((t) => !String(t).toUpperCase().startsWith('CS:'));
         const epPreSchool = theSavedWords(
-          thisOrThat(
+          thisOrElse(
             currentTactics.find((t) => String(t).toUpperCase().startsWith('CS:')),
             '',
           ),
@@ -527,7 +513,7 @@ function theOrdersFormBuilt(
       })}
       <div style="padding:5px 10px 6px;background:#fdf5e0;border-bottom:1px solid var(--parchment-dark);font-size:.76rem;display:flex;flex-wrap:wrap;gap:8px;line-height:1.6">
         <span style="flex-basis:100%;width:100%;color:var(--stone)">${formatRace(c.race)} · ${(c.alignment ?? '') || '—'} · ${(c.temper ?? '') || '—'}</span>
-        <span><strong>HP:</strong> ${thisOrThat(c.hp, '–')}/${thisOrThat(c.maxHp, '–')}</span>
+        <span><strong>HP:</strong> ${thisOrElse(c.hp, '–')}/${thisOrElse(c.maxHp, '–')}</span>
         ${skillRowHTML(c, 'inline')}
         ${(() => {
           const armies = c.armies ?? [];
@@ -558,9 +544,7 @@ function theOrdersFormBuilt(
         ${SEASONS.map((season, ph) => {
           // Lock phases where hero wasn't yet hired
           const locked = hiredPh >= 0 && ph <= hiredPh;
-          const saved = itOrAnEmptyRecord(
-            theDraftsField(thisOrThat(theDraftsField(savedOrders, String(c.id)), []), String(ph)),
-          );
+          const saved = itOrAnEmptyRecord(theField(thisOrElse(theField(savedOrders, String(c.id)), []), String(ph)));
           if (locked) {
             return kcHtml`<div class="phase-order" style="opacity:.45;pointer-events:none">
               <div class="phase-label">${season}</div>
@@ -573,7 +557,7 @@ function theOrdersFormBuilt(
             <div class="phase-label">${season}</div>
             <select id="po-action-${c.id}-${ph}" onchange="onActionChange(${kcArg(String(c.id))},${kcArg(ph)},${kcArg(chars.indexOf(c))})">
               <option value="">— Choose —</option>
-              ${actionsFor(c).map((a) => kcHtml`<option value="${a}" ${theDraftsField(saved, 'action') === a ? 'selected' : ''}>${a}</option>`)}
+              ${actionsFor(c).map((a) => kcHtml`<option value="${a}" ${theField(saved, 'action') === a ? 'selected' : ''}>${a}</option>`)}
             </select>
             <div id="po-target-wrap-${c.id}-${ph}" style="position:relative">
               ${buildTargetField(c, ph, theSavedOrderAsTheFieldReadsIt(saved))}
@@ -619,7 +603,7 @@ function theOrdersFormBuilt(
               🤺 Duel stance <span style="font-weight:normal;font-family:serif;text-transform:none;letter-spacing:0;font-size:.72rem;color:#3a3224">— single combat at the start of an army battle (not encounters)</span>
             </div>
             <select id="ep-duel-${c.id}" style="font-size:.8rem;width:100%">
-              ${DUEL_STANCES.map((d) => kcHtml`<option value="${d.code}"${thisOrThat(theStanceHisVowHoldsHimTo, thisOrThat(theDraftsField(savedEP, 'duelStance'), 'refuse')) === d.code ? ' selected' : ''}${theStanceHisVowHoldsHimTo !== null && theStanceHisVowHoldsHimTo !== d.code ? ' disabled' : ''}>${d.label}</option>`)}
+              ${DUEL_STANCES.map((d) => kcHtml`<option value="${d.code}"${thisOrElse(theStanceHisVowHoldsHimTo, thisOrElse(theField(savedEP, 'duelStance'), 'refuse')) === d.code ? ' selected' : ''}${theStanceHisVowHoldsHimTo !== null && theStanceHisVowHoldsHimTo !== d.code ? ' disabled' : ''}>${d.label}</option>`)}
             </select>
             ${theStanceHisVowHoldsHimTo === null ? '' : kcHtml`<div style="font-size:.68rem;color:var(--forest);margin-top:2px">Bound by his vow: as his side's commander he always challenges the enemy commander.</div>`}
             <div style="font-size:.68rem;color:#2f281c;margin-top:2px">
@@ -635,7 +619,7 @@ function theOrdersFormBuilt(
               🕊 Victor's Choice <span style="font-weight:normal;font-family:serif;text-transform:none;letter-spacing:0;font-size:.72rem;color:#3a3224">— what ${c.name} does after each battle he wins as commander</span>
             </div>
             <select id="ep-victors-choice-${c.id}" style="font-size:.8rem;width:100%">
-              ${THE_VICTORS_CHOICE_OPTIONS.map((o) => kcHtml`<option value="${o.code}"${theVictorsChoiceAHeroTakes(theDraftsField(savedEP, 'victorsChoice')) === o.code ? ' selected' : ''}>${o.label}</option>`)}
+              ${THE_VICTORS_CHOICE_OPTIONS.map((o) => kcHtml`<option value="${o.code}"${theVictorsChoiceAHeroTakes(theField(savedEP, 'victorsChoice')) === o.code ? ' selected' : ''}>${o.label}</option>`)}
             </select>
           </div>`
               : ''
@@ -649,7 +633,7 @@ function theOrdersFormBuilt(
               ⛓ Ransom <span style="font-weight:normal;font-family:serif;text-transform:none;letter-spacing:0;font-size:.72rem;color:#3a3224">— whether ${c.name} takes the heroes he strikes down captive</span>
             </div>
             <select id="ep-take-captives-${c.id}" style="font-size:.8rem;width:100%">
-              ${THE_TAKE_CAPTIVES_OPTIONS.map((o) => kcHtml`<option value="${o.code}"${(doesAHerosPlanTakeCaptives({ takeCaptives: theDraftsField(savedEP, 'takeCaptives') === false ? false : undefined }) ? 'take' : 'slay') === o.code ? ' selected' : ''}>${o.label}</option>`)}
+              ${THE_TAKE_CAPTIVES_OPTIONS.map((o) => kcHtml`<option value="${o.code}"${(doesAHerosPlanTakeCaptives({ takeCaptives: theField(savedEP, 'takeCaptives') === false ? false : undefined }) ? 'take' : 'slay') === o.code ? ' selected' : ''}>${o.label}</option>`)}
             </select>
             <div style="font-size:.68rem;color:#2f281c;margin-top:2px">Never a king: a fallen king dies as before.</div>
           </div>`
@@ -658,7 +642,7 @@ function theOrdersFormBuilt(
 
           <div style="margin-top:6px">
             <label style="font-size:.72rem">Describe your battlecry:</label>
-            <input type="text" id="ep-notes-${c.id}" maxlength="200" value="${thisOrThat(theDraftsField(savedEP, 'notes'), '')}"
+            <input type="text" id="ep-notes-${c.id}" maxlength="200" value="${thisOrElse(theField(savedEP, 'notes'), '')}"
               placeholder="e.g. For glory and the fallen — none shall pass!"
               style="font-size:.8rem;margin-top:2px">
             <div style="font-size:.68rem;color:#2f281c;margin-top:2px">Shouted at any enemy — monster or rival — as combat begins. At most 200 letters.</div>
@@ -701,13 +685,11 @@ function theOrdersFormBuilt(
         if (hiredPh >= 0 && ph <= hiredPh) return; // locked phase — no field was rendered
         const wrap = document.getElementById(`po-target-wrap-${String(c.id)}-${String(ph)}`);
         if (!wrap) return;
-        const saved = itOrAnEmptyRecord(
-          theDraftsField(thisOrThat(theDraftsField(savedOrders, String(c.id)), []), String(ph)),
-        );
-        const action = thisOrThat(
-          thisOrThat(
+        const saved = itOrAnEmptyRecord(theField(thisOrElse(theField(savedOrders, String(c.id)), []), String(ph)));
+        const action = thisOrElse(
+          thisOrElse(
             theValueOfThePagesFieldOrNone(`po-action-${String(c.id)}-${String(ph)}`),
-            theDraftsField(saved, 'action'),
+            theField(saved, 'action'),
           ),
           '',
         );
@@ -731,12 +713,12 @@ function theOrdersFormBuilt(
       const m = /^resurrect_(\d+)_via_\d+_ph\d+$/.exec(k);
       if (!m || !Array.isArray(v)) return;
       const phases: readonly unknown[] = v;
-      const ep = itOrAnEmptyRecord(theDraftsField(savedEncounterPlans, k));
+      const ep = itOrAnEmptyRecord(theField(savedEncounterPlans, k));
       _savedRes[String(m[1])] = {
-        phases: phases.map((o) => thisOrThat(o, {})),
-        tactics: theSavedList(thisOrThat(theDraftsField(ep, 'tactics'), []), '(ep.tactics || []).join').join(','),
-        notes: thisOrThat(theDraftsField(ep, 'notes'), ''),
-        duel: thisOrThat(theDraftsField(ep, 'duelStance'), ''),
+        phases: phases.map((o) => thisOrElse(o, {})),
+        tactics: theSavedList(thisOrElse(theField(ep, 'tactics'), []), '(ep.tactics || []).join').join(','),
+        notes: thisOrElse(theField(ep, 'notes'), ''),
+        duel: thisOrElse(theField(ep, 'duelStance'), ''),
       };
     });
     try {
@@ -764,7 +746,7 @@ function theOrdersFormBuilt(
   const btn = document.getElementById('submit-btn'); // freshly rebuilt by restoreSubmitWrap above
   if (btn instanceof HTMLButtonElement) {
     btn.disabled = false;
-    btn.textContent = `Submit Orders for Turn ${inWords(thisOrThat(turnNum, 1))}`;
+    btn.textContent = `Submit Orders for Turn ${inWords(thisOrElse(turnNum, 1))}`;
   }
 }
 
@@ -781,7 +763,7 @@ export function openPreSchoolPicker(charId: unknown): void {
   const MAGIC_SCHOOLS_CS = new Set<unknown>(['white', 'elemental', 'psychic', 'necromancy']);
   const practisingCS = new Set<unknown>();
   for (let prevPh = 0; prevPh < 5; prevPh++) {
-    const prevAction = thisOrThat(theValueOfThePagesFieldOrNone(`po-action-${String(charId)}-${String(prevPh)}`), '');
+    const prevAction = thisOrElse(theValueOfThePagesFieldOrNone(`po-action-${String(charId)}-${String(prevPh)}`), '');
     if (prevAction === 'Practice Skill') {
       const prevTarget = getOrderTarget(charId, prevPh);
       if (prevTarget && MAGIC_SCHOOLS_CS.has(prevTarget)) practisingCS.add(prevTarget);
@@ -852,7 +834,7 @@ export function addEncounterTactic(charId: unknown, code: string): void {
     const MAGIC_SCHOOLS_EP = new Set<unknown>(KC_MAGIC_SCHOOLS);
     const practisingSchoolsEP = new Set<unknown>();
     for (let prevPh = 0; prevPh < 5; prevPh++) {
-      const prevAction = thisOrThat(theValueOfThePagesFieldOrNone(`po-action-${String(charId)}-${String(prevPh)}`), '');
+      const prevAction = thisOrElse(theValueOfThePagesFieldOrNone(`po-action-${String(charId)}-${String(prevPh)}`), '');
       if (prevAction === 'Practice Skill') {
         const prevTarget = getOrderTarget(charId, prevPh);
         if (prevTarget && MAGIC_SCHOOLS_EP.has(prevTarget)) practisingSchoolsEP.add(prevTarget);
@@ -861,7 +843,7 @@ export function addEncounterTactic(charId: unknown, code: string): void {
 
     // Count existing CA spells in plan per school, and track duplicates
     const epHidden = document.getElementById(`ep-tactics-${String(charId)}`);
-    const existingTactics = theSavedWords(thisOrThat(epHidden ? theValueOfAField(epHidden) : undefined, ''))
+    const existingTactics = theSavedWords(thisOrElse(epHidden ? theValueOfAField(epHidden) : undefined, ''))
       .split(',')
       .filter(Boolean);
     const epSchoolCount: Partial<Record<string, number>> = {};
@@ -1091,8 +1073,8 @@ export function epDropTactic(event: DragEvent, charId: unknown, toIdx?: number):
   } catch {
     return;
   }
-  if (inWords(theDraftsField(data, 'charId')) !== String(charId)) return; // can't drag between characters
-  const fromIdx = theDraftsField(data, 'fromIdx');
+  if (inWords(theField(data, 'charId')) !== String(charId)) return; // can't drag between characters
+  const fromIdx = theField(data, 'fromIdx');
   const hidden = document.getElementById(`ep-tactics-${String(charId)}`);
   if (!(hidden instanceof HTMLInputElement)) return;
   const tactics = hidden.value ? hidden.value.split(',').filter(Boolean) : [];
@@ -1130,7 +1112,7 @@ export function onSpellChange(charId: unknown, ph: number, selectedSpell: unknow
   if (!wrap) return;
   const char = (currentReport?.characters ?? []).find((c) => String(c.id) === String(charId)) ?? theEmptyHero();
   // the Use Item form reuses this handler for spell items — rebuild under the live action.
-  const liveAction = thisOrThat(
+  const liveAction = thisOrElse(
     theValueOfThePagesFieldOrNone(`po-action-${String(charId)}-${String(ph)}`),
     'Cast Spell',
   );
@@ -1171,7 +1153,7 @@ export async function allocateHeirSkill(charId: unknown, skill: string, delta: n
     currentReport.characters,
     false,
     currentGamePlayer?.orders,
-    thisOrThat(thisOrThat(currentReport._liveTurn, currentReport.turn), 1),
+    thisOrElse(thisOrElse(currentReport._liveTurn, currentReport.turn), 1),
   );
 }
 
@@ -1189,10 +1171,10 @@ export async function reviseOrders(): Promise<void> {
   // Update local state and rebuild form with existing orders pre-filled
   setOrdersSubmittedUI(false); // the turn is no longer submitted — say so at the top of the column
   const chars = currentReport?.characters ?? [];
-  buildOrdersForm(chars, false, gp.orders, thisOrThat(currentReport?.turn, 1));
+  buildOrdersForm(chars, false, gp.orders, thisOrElse(currentReport?.turn, 1));
   theElementWithTheId('orders-msg', HTMLElement).innerHTML =
     '<div class="msg-warning">✏ Revising orders — your previous orders are pre-filled. Make changes and resubmit.</div>';
   theElementWithTheId('submit-btn', HTMLButtonElement).disabled = false;
   theElementWithTheId('submit-btn', HTMLButtonElement).textContent =
-    `Resubmit Orders for Turn ${inWords(thisOrThat(thisOrThat(currentReport?._liveTurn, currentReport?.turn), 1))}`;
+    `Resubmit Orders for Turn ${inWords(thisOrElse(thisOrElse(currentReport?._liveTurn, currentReport?.turn), 1))}`;
 }
