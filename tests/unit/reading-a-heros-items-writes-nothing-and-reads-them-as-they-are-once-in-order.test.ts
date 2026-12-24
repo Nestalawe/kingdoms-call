@@ -1,8 +1,8 @@
 // Reading a hero's items writes nothing. `activeItems` (src/engine/items/equipment.ts), the one gate every effect read
 // goes through (a hero's effective skill among them, `effSkillOf`), reads his items as they are once in order (an item
 // he can't use off, each slot holding as many as it may: those he wears first, then the first others he carries) and
-// writes nothing to him. They are put in order where they change (`normaliseEquipment`: an item gained, lost, put on
-// or taken off) and as a save is upgraded (`upgradeGameState`).
+// writes nothing to him. They are put in order (`normaliseEquipment`) where a hero loses an item or puts one on, as
+// a save is upgraded (`upgradeGameState`) and at the turn's end.
 // What it checks: on a hero whose items are out of order (a third ring worn, a ring of another people worn, a charm of
 // no slot marked worn, a helm carried with its slot free), frozen as a report reads him, `activeItems` and
 // `effSkillOf` give what they give on a copy put in order, and nothing is written (a write to a frozen hero throws);

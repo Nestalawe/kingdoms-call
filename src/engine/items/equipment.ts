@@ -152,8 +152,8 @@ interface TheStateAsTheItemsTiersUpgradeReadsIt {
 // equipped slot items give their effect. Everything without a slot is always active.
 // `activeItems(c)` is the single gate every effect read goes through; it reads his items as they are once in order
 // (an empty slot filled with the first item held, any over-cap trimmed: normaliseEquipment) and writes nothing; they
-// are put in order where they change (an item gained, lost, put on or taken off), as a save is upgraded, and at the
-// turn's end.
+// are put in order where a hero loses an item or puts one on, as a save is upgraded, and at the turn's end; an item
+// gained is read in order by this gate until then.
 export const ITEM_SLOT_CAP = { ...KC_ITEM_SLOT_CAP }; // shield slot added 2026-09-10 · combat ×2 added 2026-09-11
 
 export const LEGENDARY_NAMES_P = new Set(LEGENDARY_ITEMS_P.map((it) => it.name));
