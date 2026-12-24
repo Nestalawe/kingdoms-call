@@ -637,6 +637,8 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
       const theKeptWorld =
         await import('../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts');
+      const { theKeyOfTheGameTheBotsKeepTheirMemoryBy } =
+        await import('../../src/engine/bots/the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
       const { theBotsKeepTheRelationsAsTheTurnBegan } = theKeptWorld;
       theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
@@ -658,6 +660,18 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const run = (pass: Pass, tc: Context, r: number, ...changes: ((copy: Context) => boolean)[]): string | null => {
         const copy = structuredClone(tc);
         copy._botPlayerIdx = new Set([r]);
+        // the copy keeps the relations as the turn began, those the real turn kept in its bots' diplomacy, before a war
+        // without warning acted: a computer realm's plan reads its pairs from them, as in a real turn (the plan's copy
+        // is made after the turn's start, so the relations it holds are those as they stand now)
+        const theTurnsKeep = theKeptWorld.theRelationsKeptAsTheTurnBegan(theKeyOfTheGameTheBotsKeepTheirMemoryBy(tc.G));
+        if (theTurnsKeep?.turn === tc.G.turn) {
+          const now = copy.G.relations;
+          copy.G.relations = Object.fromEntries(
+            Object.entries(theTurnsKeep.relations).flatMap(([k, v]) => (v == null ? [] : [[k, v]])),
+          );
+          theEngines.keepTheRelationsAsTheTurnBegan?.(copy);
+          copy.G.relations = now;
+        }
         // the copy plans from a kept world of its own, as a real turn keeps it: the world as the last turn
         // ended, before this turn's start acted, with the same changes made to it, so a change reaches the view its bots
         // read; a change of the turn's start comes after, on the copy alone, as in a real turn
