@@ -155,7 +155,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toEqual([holdsOtherLand.id]);
     const first = inItsLand.find((c) => c.id === stays.id);
     expect(first, 'not his record: a copy made of what its view shows (B-17cg)').not.toBe(live(stays.id));
-    expect(first?.armies.length, 'his companies, as many as its report counts in its land').toBe(3);
+    // his three companies, "a modest band" (3 to 5) in its report, even in its land (R-507): reckoned at its middle
+    expect(first?.armies.length, 'his companies, as many as the band its report gives reckons, never the count').toBe(
+      4,
+    );
   });
 
   test('a rival its Clairvoyance watched last turn: seen where its view draws him, through his cloak, though the turn cleared the watch (B-17cd)', () => {

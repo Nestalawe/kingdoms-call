@@ -808,9 +808,9 @@ function aCompanyItCannotMakeOut(): Character['armies'][number] {
 }
 /** R-043: the companies of the host of a hero realm `pi` sees, as its view shows them, as
  *  theCompaniesOfAHostAsTheRealmSeesThem reckons a host: in a province its spies saw, as its province intelligence lists
- *  them (kind, quality and name, no race); else as its spies' record of him gives them; else, in its own land or a
- *  chieftain's on land it has visited, as many as its report counts, each a company it can't make out; else the band's
- *  reckoning. A list its view doesn't give falls to the next. */
+ *  them (kind, quality and name, no race); else as its spies' record of him gives them; else, a chieftain's on land it
+ *  has visited and doesn't hold, as many as its report counts, each a company it can't make out; else (its own land
+ *  too: R-507) the band's reckoning. A list its view doesn't give falls to the next. */
 function theCompaniesOfAHeroItSeesAsItsViewShowsThem(
   input: TheInputAComputerRealmPlansFrom,
   pi: number,
@@ -831,7 +831,7 @@ function theCompaniesOfAHeroItSeesAsItsViewShowsThem(
   if (asTheySawThem)
     return asTheySawThem.map((a) => ({ type: a.type, quality: a.quality ?? '', race: '', unitName: '' }));
   const counted = I.owned.has(seen.location)
-    ? there?.heroesItSeesInItsOwnProvince?.find((h) => h.id === seen.id)?.armyCount
+    ? undefined // in its own land too, its view gives a rival host's band, never the count (R-507)
     : seen.player == null && seen.isNeutralGuard && I.visited.has(seen.location) && there?.neutralGuard?.leader
       ? there.neutralGuard.armyCount
       : undefined;

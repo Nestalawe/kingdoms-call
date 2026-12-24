@@ -3,7 +3,8 @@
 // band's reckoning (theCompaniesOfAHostAsTheRealmSeesThem), never his companies as the world holds them. The
 // reads: botUpdateIntel's note (its count and strength, which botRivalPower, botRememberedHostAt, the spies and the
 // mages read back), botMaxEnemyStack, botRivalPower, botRaidTarget, botHomeThreat and the hosts beside a target that
-// ride to its defence. An ally's host beside a target is counted the same way (botAllyNear). Each case stands a rival
+// ride to its defence. An ally's host beside a target is counted the same way (botAllyNear). In its own land too: its
+// report gives another realm's host there by its band (R-507). Each case stands a rival
 // host in sight of three Green companies, then of five Elite: the report
 // names the same band for both, so each read gives the same answer; one that differs still counts his companies.
 // Level 1 (unit): the reads called directly on the engine's modules, on the middle of a bot world
@@ -81,11 +82,14 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
     ).toEqual([4, 4]);
   });
 
-  test('botMaxEnemyStack counts a host on its own land by his number: there the report shows how many he leads', () => {
+  test('botMaxEnemyStack counts a host on its own land by the band too: its report gives the band there (R-507)', () => {
     const { G } = aRivalHostInSight(5, 'Elite', (b) => {
       b.own(b.X, 0);
     });
-    expect(botMaxEnemyStack(theInputAComputerRealmPlansFrom(G, 0))).toBe(5);
+    expect(
+      botMaxEnemyStack(theInputAComputerRealmPlansFrom(G, 0)),
+      'five companies, a modest band, reckoned at four',
+    ).toBe(4);
   });
 
   test("botRivalPower weighs a rival's host in sight by his band", () => {
@@ -271,8 +275,8 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
     ).toEqual([true, true]);
   });
 
-  test("botAllyNear counts an ally's host on its own land by his number: there the report shows how many he leads", () => {
+  test("botAllyNear counts an ally's host on its own land by the band too: its report gives the band there (R-507)", () => {
     const { G, at } = anAlliedHostInSight(3, 'Green', true);
-    expect(anAlliedFrontAskingOf(4, G, at), 'three companies, counted').toBe(false);
+    expect(anAlliedFrontAskingOf(4, G, at), 'three companies, a modest band, reckoned at four').toBe(true);
   });
 });

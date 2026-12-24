@@ -143,9 +143,10 @@ export interface HeroAsSeen {
   /** The name and colour of the realm he serves, as his banner shows them (undefined: he serves none). */
   realmName: AsItIs<string>;
   realmColor: AsItIs<string>;
-  /** How many units he leads: for a hero of its own (and for every hero in the list of its own provinces). */
+  /** How many units he leads: for a hero of its own only. */
   armyCount: number | null;
-  /** The rough size of his force at a glance (armySizeBand): for anyone else's hero. */
+  /** The rough size of his force at a glance (armySizeBand): for anyone else's hero, in its own provinces too (R-110,
+   *  R-507). */
   armyBand: string | null;
   /** The units he leads: in the province intelligence only, for a hero of its own or one in a province it spied. */
   armies?: ArmyAsSeen[] | null;
@@ -434,8 +435,9 @@ export interface ProvinceAsSeen {
   /** The name of the realm that holds it now, once this realm has met that realm (or the game is over), else null
    *  (R-046): a province it once visited and doesn't hold (its province intelligence). */
   theOwnersNameOnceItHasMetThem?: AsItIs<string>;
-  /** In its own provinces, the heroes it sees there (the map's sight rule, so the same heroes as heroesOnTheMap), each
-   *  with the number of units he leads (the report's list of its own provinces). */
+  /** In its own provinces, the heroes it sees there (the map's sight rule, so the same heroes as heroesOnTheMap), as
+   *  the map shows them: its own hero with the number of units he leads, anyone else's with his host's rough size
+   *  only (R-507) (the report's list of its own provinces). */
   heroesItSeesInItsOwnProvince?: HeroAsSeen[];
 }
 
@@ -712,7 +714,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     spiedThisTurn: spiedByItsLines,
   };
 
-  const heroAsSeen = (c: Character, how: 'map' | 'everyHero' | 'intelligence', spied = false): HeroAsSeen => {
+  const heroAsSeen = (c: Character, how: 'map' | 'intelligence', spied = false): HeroAsSeen => {
     const h = asSaved(c);
     const armies = h.armies ?? [];
     const own = h.player === realm;
@@ -725,8 +727,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       isNeutralGuard: !!h._isNeutralGuard,
       realmName: realmOf?.name,
       realmColor: realmOf?.color,
-      armyCount: own || how === 'everyHero' ? armies.length : null,
-      armyBand: own || how === 'everyHero' ? null : armySizeBand(armies.length),
+      armyCount: own ? armies.length : null,
+      armyBand: own ? null : armySizeBand(armies.length),
       ...(how === 'intelligence'
         ? {
             armies:
@@ -1220,7 +1222,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         ? { theOwnersNameOnceItHasMetThem: q.owner != null ? (realms[q.owner]?.name ?? null) : null }
         : {}),
       ...(owned
-        ? { heroesItSeesInItsOwnProvince: (heroesTheMapShowsHere ?? []).map((c) => heroAsSeen(c, 'everyHero')) }
+        ? { heroesItSeesInItsOwnProvince: (heroesTheMapShowsHere ?? []).map((c) => heroAsSeen(c, 'map')) }
         : {}),
     };
   };
