@@ -227,10 +227,10 @@ are erased, so no code runs in its order.
   that imports nothing, or only `src/content/`, always runs first.
 - **What files do as they load keeps its order through the page's entry** (`ui/<page>/page.ts` imports every file in
   the order the classic scripts ran). The engine's bundle (`tests/lib/engine.ts`) takes the same order. Don't reorder
-  `page.ts`. The item tables don't hang on it: they are built in `engine/items/tiers-and-hoards.ts` and then
-  re-tiered in `engine/items/equipment.ts`, which imports them, and the tiers file imports nothing that
-  reaches the equipment file, so its tables are always built first, whichever file is reached first. The no-cycle rule
-  keeps it so.
+  `page.ts`. The item tables don't hang on it: the treasury is built once, in `engine/items/equipment.ts`'s load pass
+  (the copies, the tiers, the minted items), which fills the tables `engine/items/tiers-and-hoards.ts` declares; the
+  tiers file imports nothing that reaches the equipment file, so its tables exist before they are filled, whichever
+  file is reached first. The no-cycle rule keeps it so.
 - Code that runs at top level calls only top-level helpers. A lifted engine helper may need the turn's context
   (`effStat(turnContext, c, stat)`; use `effSkillOf` outside a turn), and one handed to another as a value is wrapped
   with it (`(...a)=>f(turnContext,...a)`, as the bots' duel forecast is). Declare shared helpers as hoisted

@@ -222,7 +222,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
 /** The passes that build the treasury as the engine loads, each a named function run at once (`(function name()
  *  {…})()`), which the ratchet's helper counts at the top of its file, by the file: the registry has taken them. */
 const TAKEN_PASSES: readonly (readonly [file: string, fn: string, row: string])[] = [
-  ['src/engine/items/tiers-and-hoards.ts', '_tripleLowerTierItems', "P1-19t, the treasury: a combat item isn't copied"],
+  ['src/engine/items/equipment.ts', '_tripleLowerTierItems', "P1-19t, the treasury: a combat item isn't copied"],
 ];
 
 /** The sets of stats itemRole reads, each by its file: the skills' alone (an item effect's role is the registry's). */

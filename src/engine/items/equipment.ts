@@ -3,6 +3,7 @@ import {
   KC_ITEM_SLOT_CAP,
   LEGENDARY_ITEMS_P,
   THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH,
+  _ITEM_NAME_ALTS,
   _VARIANT_BANK,
 } from '../../content/kingdoms-call-data.ts';
 import {
@@ -48,7 +49,7 @@ import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-we
 // Its types: each parameter typed as wide as the body's guards, so each guard
 // stays. The load-time pass reads the content's rows through one wide shape (AnItemOfTheTreasury), and a table read by
 // any name is read through a typed local inside its function.
-/** A magic item of the content's tables (ALL_MAGIC_ITEMS_P, with the clones tiers-and-hoards.ts adds). */
+/** A magic item of the content's tables (ALL_MAGIC_ITEMS_P, with the copies and minted items the load pass adds). */
 type AMagicItem = (typeof ALL_MAGIC_ITEMS_P)[number];
 /** A ward as the scores read it: an armour's effect, or a rider's. */
 interface AWardAsTheScoresReadIt {
@@ -320,7 +321,39 @@ export const _VARIANT_EPITHETS = [
   'of the Second Vigil',
 ];
 
+/** The copies of each tier 1 and 2 item under its other names (_ITEM_NAME_ALTS), added to the treasury after its rows:
+ *  the first step of the treasury's load pass below. */
+function _tripleLowerTierItems() {
+  const extra: AMagicItem[] = [];
+  // the table read by any item's name
+  const altNames: Readonly<Partial<Record<string, readonly string[]>>> = _ITEM_NAME_ALTS;
+  // an item under another name, its effect copied: typed as the item it copies (a spread of the treasury's union of
+  // items would pair each item with any item's effect)
+  const underAnotherName = <AnItem extends { readonly effect: object }>(it: AnItem, nm: string): AnItem => ({
+    ...it,
+    effect: { ...it.effect },
+    name: nm,
+  });
+  ALL_MAGIC_ITEMS_P.forEach((it) => {
+    if (it.tier !== 1 && it.tier !== 2) return;
+    if (anItemIsACombatItem(it)) return; // ONE version of each combat item — no clones (their alt names stay in _ITEM_ALT_BASE so items already in saves still resolve)
+    (altNames[it.name] ?? []).forEach((nm) => {
+      extra.push(underAnotherName(it, nm)); // same effect/desc/tier, new name
+    });
+  });
+  extra.forEach((it) => ALL_MAGIC_ITEMS_P.push(it));
+}
+
+// The treasury, built once, here, as the engine loads, from the content's rows (ALL_MAGIC_ITEMS_P and the relics of
+// LEGENDARY_ITEMS_P): the copies under the items' other names; the lore of every name so far (ITEM_LORE_BY_NAME, which
+// keeps a name the pass then drops); the relics, the scores, the tiers and the items dropped; the minted versions; and
+// the tiers' lists (ITEMS_BY_TIER) with the treasury's own lore. The items' order is the draws': nothing else writes
+// it.
 (function _retierAndBalanceItems() {
+  _tripleLowerTierItems();
+  ALL_MAGIC_ITEMS_P.forEach((it) => {
+    if (it.lore) ITEM_LORE_BY_NAME[it.name] = it.lore;
+  });
   // the treasury and the relics through one wide shape (the same arrays), so the pass may write its marks on them
   const treasury: AnItemOfTheTreasury[] = ALL_MAGIC_ITEMS_P;
   const relics: readonly AnItemOfTheTreasury[] = LEGENDARY_ITEMS_P;
