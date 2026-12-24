@@ -299,7 +299,7 @@ export function botResurrectErrands(
     if (theWageHeWouldDraw && !botCanAfford(botLedger(input), 0, theWageHeWouldDraw)) return;
     let best: { c: Character; path: (number | undefined)[] } | null = null;
     for (const c of all) {
-      if (assigned.has(c.id) || c._isHeir || botSchoolLevelTheOrderCounts(input, c, 'white') < 1) continue; // its items' levels too (KD-576)
+      if (assigned.has(c.id) || c._isHeir || botSchoolLevelTheOrderCounts(input, c, 'white') < 1) continue; // its items' levels too
       if (roles.leaders.includes(c.id) && theUnitsWithGapsOf(c).length) continue; // a general with a host keeps to the war
       const hp = theHitPointsOf(c);
       if (hp < c.maxHp * theFallen.theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen) continue;

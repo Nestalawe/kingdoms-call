@@ -215,7 +215,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   cache.pins[pi] = pins;
   if (!botAtWar(input)) return pins;
   const mine = input.heroes().filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
-  const casters = mine.filter((c) => botSchoolLevelTheOrderCounts(input, c, 'elemental') >= 1); // its items' levels too (KD-576)
+  const casters = mine.filter((c) => botSchoolLevelTheOrderCounts(input, c, 'elemental') >= 1); // its items' levels too
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);
   const cands: { X: AProvinceOnTheMap; s: number }[] = [];
@@ -819,7 +819,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const k = mine.find((m) => {
               const P = botTheProvinceOnTheMap(input, m.location);
               if (!P || !botAdj(input, P, N)) return false;
-              if (botSchoolLevelTheOrderCounts(input, m, school) < 1) return false; // its items' levels too (KD-576)
+              if (botSchoolLevelTheOrderCounts(input, m, school) < 1) return false; // its items' levels too
               if (
                 (input.door.theOrdersOf(m.id) ?? []).some(
                   (x) => x?.action === THE_HERO_ORDERS.cast_spell.key && x.target === spell && Number(x.extra) === N.id,

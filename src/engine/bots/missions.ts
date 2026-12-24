@@ -1613,7 +1613,7 @@ export function botItemPre(
   const items = carried.filter((it): it is Item => Boolean(it));
   if (!items.length) return null;
   // 1. Philosopher's Stone — every unit of the realm one tier up but a skeletal one (R-191), once per game. It counts
-  // only the companies the Stone would raise, by the Stone's own rule (KD-509): none of the risen dead, none at the top.
+  // only the companies the Stone would raise, by the Stone's own rule: none of the risen dead, none at the top.
   const stone = items.find((it) => thePowerAnItemWorksWhenUsed(it) === 'every unit of the realm rises a quality tier');
   if (stone) {
     const itWouldRaise = (
@@ -2306,7 +2306,7 @@ export function botNearestOf<P extends AProvinceOnTheMap>(
   return best;
 }
 // The berths an admiral still has free, whole ones: the room his hulls leave once his column is aboard, as the turn
-// counts it under him (seaLiftOfAColumn, KD-581): a Great Turtle's two berths, a Naval 8 leader's hulls carrying double,
+// counts it under him (seaLiftOfAColumn): a Great Turtle's two berths, a Naval 8 leader's hulls carrying double,
 // light foot taking half a berth, horses and beasts a whole one, and no berth for an illusion. Below 0 where his column
 // doesn't fit.
 export function botSpareBerths(c: Character | null | undefined) {

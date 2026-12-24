@@ -1,4 +1,4 @@
-// A computer hero who knows a school only through an item plans its spells (KD-576). The Cast Spell order counts a
+// A computer hero who knows a school only through an item plans its spells. The Cast Spell order counts a
 // school at the level the turn counts it (effStat: the trained level, his items and the auras beside him), and checks
 // the trained level only for a mastery spell; so a hero with no training in White and a Holy Reliquary (+2) may cast
 // Bless. The bots' spell plans ask the same level: the cast plan (botCastPlan), the mage's errands (botMageOrders),
@@ -39,7 +39,7 @@ function asSaved(G: ReturnType<typeof keptThen>, id: number): Character {
   return c;
 }
 
-describe('a computer hero who knows a school only through an item plans its spells (KD-576)', () => {
+describe('a computer hero who knows a school only through an item plans its spells', () => {
   test('the cast plan: he blesses a province of his own with White from an item alone', () => {
     const blesses = (withTheThing: boolean) => {
       const b = aBotBoard(SEED);

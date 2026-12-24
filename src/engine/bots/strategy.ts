@@ -1476,7 +1476,7 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
 /** The level hero `c`'s school counts at in the Cast Spell order, as the turn counts it (effStat): his trained level
  *  (with `practised` levels the practice orders before add), his items, the aura of a hero of his own realm beside him,
  *  his realm's alignment's rules and its barrows. The order checks the trained level only for a mastery spell, which no
- *  plan of the bots casts; so a school known only through an item counts (KD-576). */
+ *  plan of the bots casts; so a school known only through an item counts. */
 export function botSchoolLevelTheOrderCounts(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -1786,7 +1786,7 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
 // how many fleet hulls the bot already leads across its whole roster (so it stops over-building
 // ships).
 /** The hulls of `fleetType` admiral `cmdr` raises so that his column puts to sea with `spare` hulls' room left over,
- *  the room counted as the turn counts it under him (seaLiftOfAColumn, KD-581: a Naval 8 leader's hulls carry double, a
+ *  the room counted as the turn counts it under him (seaLiftOfAColumn: a Naval 8 leader's hulls carry double, a
  *  turtle offers two berths, light foot take half a berth, horses a whole one, an illusion none); `theMost` at most. */
 function theHullsAnAdmiralsColumnStillNeeds(
   cmdr: Character,

@@ -194,7 +194,7 @@ export function botCastPlan(
   if (!where) return out;
   // each province as the realm sees it: its land, wealth and name as its view gives them
   const prov = aProvinceAsTheCasterSeesIt(input, where);
-  // a school at the level the Cast Spell order counts it: his items' levels too (KD-576)
+  // a school at the level the Cast Spell order counts it: his items' levels too
   const lvl = (s: string) => botSchoolLevelTheOrderCounts(input, c, s);
   const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(input, c, s);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {

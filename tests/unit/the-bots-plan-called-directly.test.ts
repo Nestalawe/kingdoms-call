@@ -2275,7 +2275,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       '[false,false,true,false,true,0,0,1,0,0,0,0,0,12,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"name":"","player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":""}]',
     );
   });
-  test("KD-581: an admiral counts his berths as the turn does: a Naval 8 leader's hulls carry two, light foot take half, a turtle two, horses one and an illusion none", () => {
+  test("an admiral counts his berths as the turn does: a Naval 8 leader's hulls carry two, light foot take half, a turtle two, horses one and an illusion none", () => {
     const company = (type: string, more: Record<string, unknown> = {}) => ({
       type,
       quality: 'Average',
@@ -4086,7 +4086,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       '[{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"},{"action":"use_item","target":"Philosopher\'s Stone","extra":"","desc":"Use Philosopher\'s Stone"},null,{"action":"equip_items","target":"4,Band","extra":"","desc":"Don the best kit"},null]',
     );
   });
-  test('KD-509: the Stone waits for eight companies it would raise: skeletal ones (R-191) and Elite ones count for none', () => {
+  test('the Stone waits for eight companies it would raise: skeletal ones (R-191) and Elite ones count for none', () => {
     const stone = { name: "Philosopher's Stone", effect: { stat: 'promoteAll' }, tier: 4, id: 7 };
     const hero = (armies: unknown[]) => ({
       id: 1,
@@ -4120,7 +4120,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       '[{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"},null,null,{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"}]',
     );
   });
-  test('KD-549: a general keeps siege and home-defence kit, and a scout sends the siege kit to the general and the home-defence kit to a defender', () => {
+  test('a general keeps siege and home-defence kit, and a scout sends the siege kit to the general and the home-defence kit to a defender', () => {
     const siege = { id: 31, name: 'Ram Banner', effect: { stat: 'siegeBonus', bonus: 1 }, tier: 2 };
     const home = { id: 32, name: 'Hearth Ward', effect: { stat: 'homeDefBonus', bonus: 1 }, tier: 2 };
     const aHero = (id: number, items: unknown[], more: Record<string, unknown> = {}) => ({

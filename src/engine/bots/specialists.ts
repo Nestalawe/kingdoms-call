@@ -1384,7 +1384,7 @@ export function botMageOrders(
     desc: 'Practice ' + theLabelOf(weakSch) + ' (mage)',
   };
   // idea 6: CHARM a seen wanderer in reach instead of paying his wage (court under the cap)
-  // a school at the level the Cast Spell order counts it: his items' levels too (KD-576)
+  // a school at the level the Cast Spell order counts it: his items' levels too
   const schoolLevel = (school: string) => botSchoolLevelTheOrderCounts(input, c, school);
   if (schoolLevel('psychic') >= 1) {
     const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
