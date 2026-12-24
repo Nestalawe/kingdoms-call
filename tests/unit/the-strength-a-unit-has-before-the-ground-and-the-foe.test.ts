@@ -1,11 +1,11 @@
-// The strength of a unit a hero leads before the ground and the foe (plan P1-11e38, R-135, question 45 (a)), the rule
+// The strength of a unit a hero leads before the ground and the foe (R-135), the rule
 // the army card shows: on staged heroes, units and realms, it is armStr's on no ground, with no foe and nothing of a
 // battle around it, every step handed the engine's own facts (his mastery tiers, the share his Druid shortfall leaves,
 // his realm's unit-strength effects, the items he uses, his Druid mastery, his minor titles). And the order its items'
 // steps run in is the items' registry's order of the stage "strength: the commander's items".
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played and no die drawn. A lower
 // level can't run them; a scenario would need a world in which a Druid 8 hero, a Necromancy 6 hero and the items meet,
-// which no matrix game reaches (P1-11e's Decision 9).
+// which no matrix game reaches.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // `theStrengthAUnitHasBeforeTheGroundAndTheFoe` against `armStr` (terrain none, no battle context) on every staged unit
@@ -13,7 +13,7 @@
 // the Naturalist's, the Cavalier's and the Ironclad's titles, heroes of each rival kin, in a Divine realm with eight
 // unit-strength discoveries (three that need a ground or a side, one a garrison alone) and a Pagan realm with none; the
 // items' steps in the registry's order; the items a hero uses (his race's, a slot item only worn); the mastery tier of each trained level;
-// and since P1-21n a Druid 8 hero's mastery lifting the strength his Battle Standard adds (the adds first, its figure pinned).
+// and a Druid 8 hero's mastery lifting the strength his Battle Standard adds (the adds first, its figure pinned).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';

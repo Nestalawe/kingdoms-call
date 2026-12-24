@@ -1,4 +1,4 @@
-// The Overlord page's lines no tour reaches keep their values (plan P1-16k, the page freed of its ts-nocheck line): a
+// The Overlord page's lines no tour reaches keep their values: a
 // game's turn mode of any kind, held as words, missing or unreadable; an account with no name or no email, in the list,
 // the panels, the Hand over picker and the page's messages; a suspension's length by the picker's words; a report
 // whose game is gone, whose realm has no name, with no turn and to every realm.

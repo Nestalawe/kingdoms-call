@@ -1,5 +1,5 @@
 // The march's helpers in war.ts ask which land a computer realm holds from its view of the world as the last turn
-// ended (B-17bo, R-043): the lair a hero goes to clear lies in land of his own beside him (botLairDir). The case keeps
+// ended (R-043): the lair a hero goes to clear lies in land of his own beside him (botLairDir). The case keeps
 // the world as the turn does, then takes the land from the realm in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
 // Level 1 (unit): the helper called directly on the engine's modules, on the middle of a bot world

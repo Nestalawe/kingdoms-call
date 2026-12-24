@@ -1,4 +1,4 @@
-// The tuning tool's search (B-17ah; BOT-W4, A9), with no game played: the weights a run names, the candidates drawn
+// The tuning tool's search (BOT-W4, A9), with no game played: the weights a run names, the candidates drawn
 // around today's values from a fixed seed, their ranking by the aims in order (the competence bar first, then no
 // headline figure worse, then the aimed alignment's win share, survival, the Reckoning's score), and the search itself
 // through a stand-in for the league that hands back made-up results (which candidates reach the full league, which is

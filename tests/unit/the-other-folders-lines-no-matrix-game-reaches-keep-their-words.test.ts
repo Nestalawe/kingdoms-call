@@ -1,18 +1,16 @@
-// The lines of the engine's other folders that plan P1-12d17 made facts (espionage/, realms/, magic/, world/, bots/
-// and run-turn.ts: their words now written by the views, src/views/prose/), where no game of the balance matrix
+// The lines of the engine's other folders, told as facts (espionage/, realms/, magic/, world/, bots/ and run-turn.ts:
+// their words written by the views, src/views/prose/), where no game of the balance matrix
 // reaches the line or one of its fallbacks: a spy who serves no realm, or a realm of no name, caught prying; a province
 // with no list of defenders; a Bless ward against a caster not named; the Plague on a unit of no name; a capture with
-// no conqueror and no realm named (an Evil conqueror's enslavement went in B-09f). The matrix proves the rest (the
-// GM's log byte-identical in all 120 games); each of these is proved here on the words the engine wrote before,
-// whole, as the GM's log stores them (theTurnsLinesInWords). Since plan P1-10b36 freed
-// the spy's learning, the Plague and the lair items of their ts-nocheck line, it also holds, each on the value it had
-// before: a spy on a king's home in a world with no roll of heroes or a gap in it, the owner's warning of a spy of no
-// realm, of a realm of no name or of none at his index, and a spy of no realm who lifts a secret (a TypeError); a Bless
-// ward of no realm, your own, or of no chance; the Plague of no level, with no heroes, host or garrison listed, on a
-// unit of an empty name, and spreading over no provinces or past a ward of no chance; and the lairs' stocking on what a
-// staged world lacks (a state, realms, a map's width, a guardian, features), the kinds already handed out, a second
-// round of legendaries, and the repair of two neighbouring lairs left with one effect.
-// Level 1 (unit): each is a plain function on a staged world, called directly on the engine's modules (plan P1-14a);
+// no conqueror and no realm named. The matrix proves the rest; each of these is proved here on its words, whole, as
+// the GM's log stores them (theTurnsLinesInWords). For the spy's learning, the Plague and the lair items it also
+// holds, each on its value: a spy on a king's home in a world with no roll of heroes or a gap in it, the owner's
+// warning of a spy of no realm, of a realm of no name or of none at his index, and a spy of no realm who lifts a secret
+// (a TypeError); a Bless ward of no realm, your own, or of no chance; the Plague of no level, with no heroes, host or
+// garrison listed, on a unit of an empty name, and spreading over no provinces or past a ward of no chance; and the
+// lairs' stocking on what a staged world lacks (a state, realms, a map's width, a guardian, features), the kinds
+// already handed out, a second round of legendaries, and the repair of two neighbouring lairs left with one effect.
+// Level 1 (unit): each is a plain function on a staged world, called directly on the engine's modules;
 // a static check can't run them, and no game reaches these lines. The staged values carry only the fields each reads,
 // so their type is given by assertion (`as never`) where the function's own type asks for more. The dice are fixed with kcRng.use where a line draws them.
 import '../lib/the-whole-engine.ts';
@@ -147,8 +145,8 @@ describe("the other folders' lines no matrix game reaches keep their words", () 
     });
   });
 
-  // Since plan P1-10b36 freed the three files of their ts-nocheck line: the lines of the spy's learning, the Plague,
-  // the Bless ward and the lairs' stocking that no game reaches, each on the value it had before.
+  // The lines of the spy's learning, the Plague, the Bless ward and the lairs' stocking that no game reaches, each on
+  // its value.
   describe("what a spy learns, on a king's home and in the owner's warning", () => {
     /** Thorn, a master spy (Spy 9), of the realm `player`, spies on Wendmeadow (no list of defenders or features),
      *  Esterhold's home; Varn's home is elsewhere. */

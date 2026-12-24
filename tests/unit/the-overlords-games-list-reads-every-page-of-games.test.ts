@@ -1,5 +1,5 @@
-// The Overlord's games list reads every page of games (plan P1-21p, the mutation session over P1-13e6 to P1-16d):
-// loadGames (src/ui/overlord/main.ts, on its Db since P1-17f) asks for games 200 at a time and asks again after a
+// The Overlord's games list reads every page of games:
+// loadGames (src/ui/overlord/main.ts, on its Db) asks for games 200 at a time and asks again after a
 // full page, so an Overlord with 201 games sees all 201; a short page is the last.
 // Level 1 (unit): the page's file imports in Node once its config, the `supabase` global and a Db are handed in (the
 // fake, tests/lib/fake-db.ts, under the name the page takes one by; its version never answers, so the page never

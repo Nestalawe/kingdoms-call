@@ -1,4 +1,4 @@
-// The db project's setup (tests/setup/the-local-supabase.ts; plan P1-17, Decision 6) reads the local Supabase's
+// The db project's setup (tests/setup/the-local-supabase.ts) reads the local Supabase's
 // address and keys from `supabase status`, and refuses any address but this machine's (127.0.0.1, localhost), so the
 // access layer's tests can never reach the live or the staging database; and a status without its address or keys
 // (the local Supabase not running) stops the run with the reason.

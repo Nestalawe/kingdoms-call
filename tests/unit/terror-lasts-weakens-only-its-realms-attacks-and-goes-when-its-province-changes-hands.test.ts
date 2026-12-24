@@ -1,4 +1,4 @@
-// Terror in stacks (B-09f item 2; R-307 to R-310): every battle an Evil realm's host wins, at any margin, lays a stack
+// Terror in stacks (R-307 to R-310): every battle an Evil realm's host wins, at any margin, lays a stack
 // of its Terror on the battle's province and each one beside it (at most three); each stack weakens a province's
 // defenders by a tenth, but only against that Evil realm or its allies, and no battle spends it; it lasts until the
 // province changes hands. The first Evil realm to lay Terror on a province owns it; a second realm's stacks only add to
@@ -84,7 +84,7 @@ const THE_WORLD = JSON.stringify(
   ),
 );
 const THE_REALMS = ['Grimholt', 'Esterhold', 'Brackmoor'];
-// Esterhold Druidic: a Neutral realm's Open ranks (B-09k item 4) would change its men's strength on the plain
+// Esterhold Druidic: a Neutral realm's Open ranks (R-387, R-388) would change its men's strength on the plain
 const THE_CREEDS = ['Evil', 'Druidic', 'Pagan'];
 
 const men = (n: number, who: string): ArmyInABattle[] =>

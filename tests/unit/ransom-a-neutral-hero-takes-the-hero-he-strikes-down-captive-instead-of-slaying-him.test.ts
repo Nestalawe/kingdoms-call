@@ -1,4 +1,4 @@
-// Ransom: a hero taken captive (B-09l item 4, R-400 to R-404, R-406). A hero of a Neutral realm set to take captives
+// Ransom: a hero taken captive (R-400 to R-404, R-406). A hero of a Neutral realm set to take captives
 // (his plan's setting, on unless it says false: R-400) who strikes down the hero of another realm in a fight between two
 // heroes (the death's caller says so: R-401) takes him alive instead of slaying him: 1 HP, one magic item to his captor
 // at random (R-404), held captive by the captor's realm and hero since this turn, standing with his captor; his host
@@ -6,8 +6,8 @@
 // come first (R-403). Never a king, a neutral guard or a wanderer; never by a hero of another creed, a hero set to slay,
 // or in a fight of another kind (an assassin's blade, a lair). After a battle his side wins, he takes the beaten
 // commander who lost half or more of the companies he led into it (R-402). A captive can't be hunted by an Encounter,
-// gives no orders and stands where his captor stands at the phase’s end (his wage, R-406: item 5's scenario); the save’s
-// strict check holds both new fields. The review of B-09l: a captive is not free. No order is made for him (no Defend
+// gives no orders and stands where his captor stands at the phase’s end (his wage, R-406: the ransom scenario's); the
+// save’s strict check holds both new fields. Also: a captive is not free. No order is made for him (no Defend
 // in place of a missing order, no intent in a phase), a watch he kept lays no ambush, he is not his realm's eyes, his
 // captor's realm sees him held (its Encounter list says why, no other order lists him, its report lists him with his
 // ransom) and its bots pass him by; taken at sea, his host is dispersed as a fallen hero's is at sea.
@@ -15,7 +15,7 @@
 // on a world the engine makes from a fixed seed, the dice fixed where a roll is read. Not lower: the capture writes the
 // world (the hero, his host, his items, the province's garrison), which a static test can't run; the province nearest
 // and the half are checked on plain values too. Not higher: a whole turn adds nothing the capture reads but which fight
-// it was, which each caller says (the scenario test of item 5 follows a captive across turns). Every realm's alignment is
+// it was, which each caller says (the ransom scenario test follows a captive across turns). Every realm's alignment is
 // staged (KD-691).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

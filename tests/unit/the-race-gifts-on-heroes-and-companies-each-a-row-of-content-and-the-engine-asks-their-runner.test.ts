@@ -1,9 +1,9 @@
-// The race gifts on heroes and companies (B-06af): each gift is a row of content (src/content/the-race-gifts-their-
+// The race gifts on heroes and companies: each gift is a row of content (src/content/the-race-gifts-their-
 // keys-races-and-numbers.ts) and the engine asks the race gifts' runners (src/engine/rules/the-registry-of-the-race-
 // gifts.ts):
 // - the runners give, for every pair of a realm's race and a hero's or a company's race (the four peoples, the wild's,
-//   none) and every ground, what the engine's own tests gave before B-06af: every gift of these stages is set aside
-//   (R-431), so each runner gives what a realm with no gift is given, and each effect, called directly, its old answer;
+//   none) and every ground, the figures written here by hand: every gift of these stages is set aside (R-431), so each
+//   runner gives what a realm with no gift is given, and each effect, called directly, the figure written here;
 // - Mithril Armour is set aside (R-431): its effect still names a Dwarven hero, but the runner and mithrilQualifies
 //   suit no hero; the gift set aside is named for a Dwarven hero of a Dwarven realm alone (the cause the turn's start
 //   tells when it withdraws a suit);
@@ -16,15 +16,15 @@
 //   ×1 and calls none a quick learner;
 // - Homeward Flight is set aside (R-431): its effect still gives an Elven company 30 in desert or mountain, 60 in forest
 //   or jungle and 45 elsewhere, but the runner gives no realm's company a flight home;
-// - the functions that ask them give the old figures: humanXPMult, maxHpIsOrc, hpStartOf, hpGainBand on each side of
-//   each band, mithrilQualifies (a fallen hero, a wanderer, a realm missing), and the practice's quick learners' share;
+// - the functions that ask them give the figures written here: humanXPMult, maxHpIsOrc, hpStartOf, hpGainBand on each
+// side of   each band, mithrilQualifies (a fallen hero, a wanderer, a realm missing), and the practice's quick
+// learners' share;
 // - recordBattleGraves: an Elven realm's fallen Elven company leaves its grave on every ground, and no die is drawn
 //   for it, nor for another race's company, another realm's, a realm of none, a company raised for the turn or one
 //   already fled (and a Wild Hunt's beast leaves no grave at all, R-254). The Homeward Song's own chance is in
 //   the-discovery-effects-no-matrix-game-meets-keep-their-values.
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played; only recordBattleGraves
-// draws a die, and it is fed. Each figure is the one the file gave before B-06af (the old tests, inline). The races are
-// written out here, as the old code wrote them: the test holds the rows to them.
+// draws a die, and it is fed. Each figure, and each race, is written out here by hand: the test holds the rows to them.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
@@ -57,7 +57,7 @@ const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish', 'Primal:Wolf', '', null, u
 const TERRAINS = ['desert', 'mountain', 'forest', 'jungle', 'plain', 'hills', 'sea', null, undefined] as const;
 /** A race as the message names it. */
 const named = (race: string | null | undefined) => (race === '' ? "''" : String(race));
-/** The old chance an Elven company flees home from the ground it fell on (elvenEscapeChance, before B-06af). */
+/** The chance an Elven company flees home from the ground it fell on, written by hand (Homeward Flight's effect). */
 const theOldChanceToFleeHome = (terrain: string | null | undefined) =>
   terrain === 'desert' || terrain === 'mountain' ? 30 : terrain === 'forest' || terrain === 'jungle' ? 60 : 45;
 

@@ -1,9 +1,9 @@
-// The two casting limits (plan P1-11a1: src/engine/rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts),
+// The two casting limits (src/engine/rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts),
 // called directly: the action spells of one school a hero may cast in a turn, and the combat spells of one school he
 // may cast in one personal combat, by his level in the school. Every level the callers can hand them, from below 0 to
 // past 9 (a bot's plan asks before it checks the hero has the school at all). And the one rule with the Warlock's
-// extra cast (R-123, P1-23s): one more in his best school, the one his trained level is highest in (each tied school),
-// and the Warlock title's measure. And whether a spell costs its caster no casting slot (R-124, P1-23ad): Bless Province
+// extra cast (R-123): one more in his best school, the one his trained level is highest in (each tied school),
+// and the Warlock title's measure. And whether a spell costs its caster no casting slot (R-124): Bless Province
 // in a realm whose Grand Cathedral stands, read from its row. The file imports only the content, so the test imports it
 // as it is, with no engine loaded. The whole-turn cases (lib/cast-spell-order-cases.ts, "the casting limits,
 // at each level") show the Cast Spell order and personal combat read these limits.

@@ -1,5 +1,5 @@
 // The quality a commander's Druid 8 or Necromancy 6 lifts a unit to, and the minor titles' army perks, on plain values
-// (plan P1-11e35 moved them out of armStr, so the army card can later ask the turn's own): Druid 8 lifts a Creature or
+// (outside armStr, so the army card can ask the turn's own): Druid 8 lifts a Creature or
 // a Monster one tier, Necromancy 6 a unit of the risen dead; a Naturalist or a Beastmaster lifts a Creature or a
 // Monster +5%, a Cavalier a cavalry unit, an Ironclad a heavy unit or a fleet, each rounded as it goes.
 //
@@ -7,7 +7,7 @@
 // necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts on made-up units and commanders, and armStr's call of
 // them on a staged hero. A lower level can't run a function. A fault planted in a shared function moves every caller
 // at once (the turn and, later, the card alike), so these cases pin its answers; no game of the balance matrix has a
-// Druid 8 or Necromancy 6 hero leading the units they lift (P1-11's Decision 9), so armStr's cases stage one.
+// Druid 8 or Necromancy 6 hero leading the units they lift, so armStr's cases stage one.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
@@ -178,8 +178,8 @@ describe("the minor titles' army perks", () => {
       theStrengthAUnitsCommandersMinorTitlesLiftItTo(30, 'Great Turtles', holding(['naturalist', 'ironclad'])),
     ).toEqual({ strength: 34, liftedBy: ['naturalist or beastmaster', 'ironclad'] });
   });
-  // (since B-06k a title is asked only where its perk would lift the unit: the Cavalier and the Ironclad were asked of
-  // every unit before; who holds a title is a pure read of the turn-start holders, so no value changes)
+  // (a title is asked only where its perk would lift the unit; who holds a title is a pure read of the turn-start
+  // holders, so asking fewer changes no value)
   test("the titles are asked in the turn's order, and only where the title's perk would lift the unit", () => {
     const asked: AMinorTitleWithAnArmyPerk[] = [];
     theStrengthAUnitsCommandersMinorTitlesLiftItTo(30, 'Men-at-Arms', holding([], asked));

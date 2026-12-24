@@ -1,7 +1,7 @@
 // The league read again (`npm run league -- --from FILE`): where its report and competence bar go
 // (tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts, which league-run.ts asks).
 // With `--out OUT` they go where a league played with `--out OUT` puts its own (OUT-report.md and .json, OUT's `.json`
-// dropped), not beside FILE; with `--from` alone, beside FILE as before. A report already kept where they would go is
+// dropped), not beside FILE; with `--from` alone, beside FILE. A report already kept where they would go is
 // never overwritten: the read is refused, with a message that names `--out`.
 // Level 1 (unit): the choice is a pure function of the two options and the files already kept, given here as a stand-in
 // for the disk. That the run writes where the choice says is the PR's run of `npm run league -- --from` on a league's

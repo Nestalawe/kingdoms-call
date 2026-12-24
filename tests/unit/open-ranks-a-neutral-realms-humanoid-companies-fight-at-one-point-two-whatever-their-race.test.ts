@@ -1,4 +1,4 @@
-// Open ranks (B-09k item 4, R-387, R-388): every humanoid company of a Neutral realm, led by its king or a hero or in a
+// Open ranks (R-387, R-388): every humanoid company of a Neutral realm, led by its king or a hero or in a
 // garrison with no hero, fights at ×1.2 whatever its race and the king's, in place of the kin rule's two ×1.2 and the
 // rival kin's ×0.8; and a Neutral realm's commanders lead any humanoid race with no Druid, so no Druid shortfall weakens
 // such a company. Creatures and Monsters still need their Druid, and another creed's companies keep the kin rule.

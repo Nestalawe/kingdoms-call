@@ -2,20 +2,16 @@
 // on a coastal shore sails what its hulls can carry to friendly water, and the rest falls back overland to the realm's
 // own ground, holds the province, or scatters on a hostile shore; with no friendly water the hero and the troops march
 // inland and the ships stay, out of the column of the hero the beaten copy was made from. 4,000 fuzzed coastal retreats: no crash, no malformed line, and every unit ends up
-// somewhere. Since P1-12d32 the beaten side is handed as a record (ASideOfABattle), and each line of the split, the sea
+// somewhere. The beaten side is handed as a record (ASideOfABattle), and each line of the split, the sea
 // trap's and the hulls' hold name it, led or leaderless; the hold names its claimant (a realm, a side, or none). No game
 // reaches the units the fleet can't carry nor the bound units left on the shore.
-// Level 1 (unit): navalSplitRetreat (src/engine/units/sea-lift-stranding-and-retreats.ts, plan P1-08b) is called
-// directly on a world the engine makes on its modules (since P1-14m; the bare vm before). It was
-// tests/naval-retreat.test.js, which ran one turn on the GM portal for the anchor hook to hand the function back; the
-// checks are the same.
+// Level 1 (unit): navalSplitRetreat (src/engine/units/sea-lift-stranding-and-retreats.ts) is called
+// directly on a world the engine makes on its modules.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The naval retreat split, staged cases plus 4,000 fuzzed retreats. `unit/naval-retreat.test.ts`: `navalSplitRetreat`
-// called directly on the engine's modules (P1-14m; the bare `vm` from P1-08b; before, a level-2 code-anchor test that
-// ran a turn first). Its lines are
-// facts since P1-12d5: it reads their words through the engine's `theWordsOf` (the fuzz's check for a malformed line
-// read the facts as `[object Object]` until then). Since P1-12d32 each kind of the split, `seaTrapLine` and
+// called directly on the engine's modules. Its lines are
+// facts: it reads their words through the engine's `theWordsOf`. Each kind of the split, `seaTrapLine` and
 // `navalHoldLine` name the beaten side as a record's label, led or leaderless, and the hold its claimant
 import '../lib/the-whole-engine.ts';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -81,7 +77,7 @@ type SplitRetreat = (
   noSea?: boolean,
 ) => string;
 const navalSplitRetreat = theSeaLift.navalSplitRetreat as unknown as SplitRetreat;
-/** The words the prose writes of a line's fact (plan P1-12d5: the naval split's lines are facts). */
+/** The words the prose writes of a line's fact (the naval split's lines are facts). */
 const { theWordsOf: theWordsOfAsItsModuleExportsIt } = await import('../../src/views/prose/the-words-of-each-line.ts');
 const theWordsOf = theWordsOfAsItsModuleExportsIt as unknown as (fact: unknown) => string;
 const seaTrapLine = theSeaLift.seaTrapLine as unknown as (
@@ -319,7 +315,7 @@ describe('the staged cases', () => {
   });
 });
 
-// ── The beaten side each line names (plan P1-12d32: a record, ASideOfABattle; the prose writes its label) ────
+// ── The beaten side each line names (a record, ASideOfABattle; the prose writes its label) ────
 const SIDES = [
   ['led', { heroName: 'Admiral Test', leaderless: false }, 'Admiral Test'],
   ['leaderless', { heroName: 'Admiral Test', leaderless: true }, "Admiral Test's leaderless host"],
@@ -451,9 +447,9 @@ describe.each(SIDES)('the beaten side each line names (%s)', (_, side, label) =>
   });
 });
 
-// A battle fights on a copy of the beaten hero's column. The ships the copy left behind stayed in the hero's own, so he
-// marched off with ships that also held the shore, their mark still on them, and the save's check refused every later
-// turn (a balance game of B-50d to B-50f stopped on it).
+// A battle fights on a copy of the beaten hero's column. Were the ships the copy left behind to stay in the hero's own,
+// he would march off with ships that also held the shore, their mark still on them, and the save's check would refuse
+// every later turn.
 test('the ships a beaten host leaves behind are in its hero’s column no more', () => {
   const ships = unit('Galleon Fleet');
   const foot = unit('Shieldwall Levies');

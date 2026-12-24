@@ -1,16 +1,15 @@
-// The schemas of src/schemas/ against a real game (plan P1-10a1): the balance matrix's game scripted-05, played with
+// The schemas of src/schemas/ against a real game: the balance matrix's game scripted-05, played with
 // the engine's modules imported directly (no vm), its new game and the state after each of its turns, and the orders
 // its scripted realm sent each turn, each parsed strictly (tests/lib/strict-schema.ts: an unnamed key fails too). Then
 // three planted faults in a staged copy of a state (a field of the wrong kind, an unnamed key, a missing field) and
 // two in a payload, each refused where it was planted. Level 1 (unit): one game's states parsed, about 1 s; a static
-// test can't play a game, and a whole-game simulation isn't needed to read one game's states. The same parse over
-// every game of both matrix sets (2,687 states) is the proof in P1-10a1's PR.
+// test can't play a game, and a whole-game simulation isn't needed to read one game's states.
 //
 // The types are checked too (by the compiler, which type-checks the tests): the branded ids keep a hero's id from
 // being passed as a province's.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The schemas of `src/schemas/` (P1-10a1) against a real game: the balance matrix's `scripted-05`, played with the
+// The schemas of `src/schemas/` against a real game: the balance matrix's `scripted-05`, played with the
 // engine's modules imported directly (no `vm`), its new game and the state after each of its turns to its end (its game
 // over, or the last turn; some state with a hero leading companies, an item held and a title's holder), and the orders
 // its scripted realm sent each turn, each parsed strictly (`lib/strict-schema.ts`: every object `z.strictObject`, so a

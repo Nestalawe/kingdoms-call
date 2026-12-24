@@ -1,7 +1,6 @@
-// The discoveries' effects no matrix game meets keep their values (plan P1-19's discoveries family, the tests of its
-// rows: each effect the scoping counted 0 meetings of in the 60 games of set A, where "identical" proves nothing). The
-// later rows of the family add their own cases here.
-// - P1-19aa: a realm's own-ground discoveries (`defOwn`: Sanctified Walls, +15% anywhere it holds; Bulwark of the
+// The discoveries' effects no matrix game meets keep their values (each effect counted at 0 meetings in the 60 games of
+// set A, where "identical" proves nothing).
+// - A realm's own-ground discoveries (`defOwn`: Sanctified Walls, +15% anywhere it holds; Bulwark of the
 //   Realm, +30% at its home only), in the registry's runner and in a battle against a province's defenders that a
 //   realm holds (combatVsNPC): each share where it holds, none away from home for Bulwark, the two together capped at
 //   the kind's ceiling (+30%), none when the attacker holds the province, and the realm's home asked only by an effect
@@ -11,46 +10,46 @@
 //   their case, and taken out after): a siege, own-ground, fanaticism or casting effect with no number, a siege's unit
 //   types met by no unit, a gap among the attacker's units (none but gaps: nothing), a gap in a force asked for a class
 //   of unit (no unit of it, a humanoid's neither), a unit's strength stacked past its ceiling (×1.30).
-// - P1-19ab: Homeward Song (re10: +40 to an Elven unit's chance of slipping away home; met 4 times in 1 game of the
+// - Homeward Song (re10: +40 to an Elven unit's chance of slipping away home; met 4 times in 1 game of the
 //   matrix, which no game's outcome shows), in recordBattleGraves called with its die fed: the fallen unit flees home
 //   on a roll its song lifts it past, and leaves a grave without the song. And the lines' and the fates' effects on rows
 //   the content doesn't write: a beaten unit's death cut stacked past its floor (a quarter), a side asked with none
 //   given, a flight home or a surgery with no number (Battlefield Surgery's 20%: discParam's fallback, moved as it is),
 //   and Flanking Tactics' weights when no discovery has the kind.
-// - P1-19ac: a fighter's aim steadied against each kind of foe (Saints' Relics against the undead, a hero or a guardian:
+// - A fighter's aim steadied against each kind of foe (Saints' Relics against the undead, a hero or a guardian:
 //   no game meets it; Bestiaries, Champions' Tourney, Duelling Code), in pcHitChance and pcArrowHitChance, the foe's
 //   kind asked only by an effect against the undead; Veteran Training's +1 in a hero's fighter (pcCharCombatant, his
 //   Melee, Archery and their raw levels) and on his card (extraSkillBonuses), which games meet but no test saw; Mithril
 //   Craft in his fighter; the Order of the Golden Shield in awardHpRoll (the king's gain and earned hit points doubled,
 //   no other hero's), its die fed; and an aim, a Mithril and a rise on rows the content doesn't write.
-// - P1-19ad: the spies', explorers', scholars' and resters' discoveries and Watch Houses, in their runners on a staged
+// - The spies', explorers', scholars' and resters' discoveries and Watch Houses, in their runners on a staged
 //   realm: each kind anywhere and only on the ground, coast or home its row names (a rival's cut and a rest's: no game
 //   meets them), each question asked only by an effect that needs it, the report's odds (no province, field or skill
 //   named), Disguise Techniques' and Ancient Lore's chance and share, The Long Hunt's turn (its order's case is
 //   tests/lib/explore-and-search-order-cases.ts'), Medical Arts; and each kind on a row with no number.
-// - P1-19ae: the recruits' and the realm's works' discoveries in their runners on a staged realm: Diplomatic
-//   Protocols' waiver (Holy Sites, which raised the old Consecrate's limit, retired in B-09d: R-288), Corpse-Carters'
+// - The recruits' and the realm's works' discoveries in their runners on a staged realm: Diplomatic
+//   Protocols' waiver (Holy Sites is retired with Consecrate's limit: R-288), Corpse-Carters'
 //   want of any effect (R-324), a band's price by class (no game meets these), a unit's price
 //   (each effect in turn: its gold added, then its factor, rounded up), a recruit's grade by type and class (capped at
 //   1 by discRecruitQChance), Rites of Plenty; and each kind on a row with no number.
-// - P1-19af: war's spoils and the march, in their runners on a staged realm and in the functions that ask them: Skull
+// - War's spoils and the march, in their runners on a staged realm and in the functions that ask them: Skull
 //   Tithe in a Pagan victor's blood harvest (bloodHarvest), Reign of Terror in the stacks an Evil victory leaves and its
-//   line (spreadTerror) (no game meets these but Skull Tithe, once, and no test saw it; the plunder discoveries went
-//   with the Evil plunder in B-09f), the march's discoveries for each unit they reach (a land unit of Speed
+//   line (spreadTerror) (no game meets these but Skull Tithe, once, and no test saw it; there are no plunder
+//   discoveries), the march's discoveries for each unit they reach (a land unit of Speed
 //   1–2: computeMovePoolMax and garrisonMoveRate), Signal Fires' unify points; and each kind on a row with no number.
-// - P1-19ag: the turn's end and the new turn, in their runners on a staged realm and in the functions that ask them: a
+// - The turn's end and the new turn, in their runners on a staged realm and in the functions that ask them: a
 //   province's tax by each filter (its coast and home asked only by an effect that needs them, once each filter before
 //   holds), each effect under the realm's ceiling and its row's own, its account kept across provinces; Taxation
 //   Records; interest; a unit's and a hero's wage cut in turn, never below 1g, and the heroes' ceiling; a hero's maximum
 //   HP for the king, the heroes or a skill; the gardens; the Embalmers' rate; War Academy's and Herbal Lore's chance and
 //   share; Informant Network and Arcane Observatory; and each kind on a row with no number.
-// - P1-19ah: the bots' strength estimates (botEffForce, botBattleForce, botDruidShortfall, botRecruitableTypes) with
+// - The bots' strength estimates (botEffForce, botBattleForce, botDruidShortfall, botRecruitableTypes) with
 //   Dragon Taming and Flanking Tactics, which the matrix meets in the bots' plan but no test saw: an Elder Dragon led
 //   at full strength by a Druid-0 commander whose realm holds Dragon Taming, and at a Druid shortfall of 5 without it,
 //   with no realm or no list of realms; a host's lines behind the front weighted with Flanking Tactics, for a commander
 //   of a realm that holds it only. (Messenger Birds is made sure by the code: nothing reads the set it widens.)
 //   A bot sizing up a rival's host counts neither the rival's realm's Dragon Taming and Flanking Tactics nor its own
-//   (B-17i1, R-043), unless his realm holds the Loremaster (B-17av); the rival's realm counts its own.
+//   (R-043), unless his realm holds the Loremaster; the rival's realm counts its own.
 // Level 1 (unit): the runner on a staged realm, and combatVsNPC, recordBattleGraves, the to-hit chances,
 // pcCharCombatant, extraSkillBonuses and awardHpRoll called directly (on a world the engine makes from a fixed seed, or
 // a staged realm), no turn played; whether the line is written is decided before any die is drawn (a seeded stream
@@ -786,7 +785,7 @@ describe("the fighter's and his rise's effects on rows the content doesn't write
   });
 });
 
-/** The discoveries of P1-19ad's cases, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
+/** The spies', explorers', scholars' and resters' discoveries, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
 const SPIES = {
   forgeryArts: { id: 'sd21' }, // spy +0.4, anywhere
   silentScouts: { id: 're05' }, // spy +0.5 and spying on a hero +0.5, in forest and jungle
@@ -1073,7 +1072,7 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
   });
 });
 
-/** The discoveries of P1-19ae's cases, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
+/** The recruits' and the realm's works' discoveries, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
 const WORKS = {
   diplomaticProtocols: { id: 'sd31' }, // the ban on hiring across the gulf between Divine and Undead waived
   sacredOaths: { id: 'ad05' }, // zeal +15%: none of these stages
@@ -1181,7 +1180,7 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
   });
 });
 
-/** The discoveries of P1-19af's cases, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
+/** The discoveries of war's spoils and the march, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
 const SPOILS = {
   skullTithe: { id: 'ap09' }, // a blood harvest +1g for each enemy unit destroyed
   reignOfTerror: { id: 'ae03' }, // each terror stack +0.15
@@ -1329,7 +1328,7 @@ describe("war's spoils and the march, on rows the content doesn't write (P1-19af
   });
 });
 
-/** The discoveries of P1-19ag's cases, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
+/** The discoveries of the turn's end and the new turn, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
 const THE_TURNS_END = {
   advancedAgriculture: { id: 'sd11' }, // +1 tax on a province of tax 3 or more
   frontierCharters: { id: 'sd53' }, // +1 on a province of tax 3 or less
@@ -1688,7 +1687,7 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
       world: { provinces: [] },
     });
     const theRivalsCommander = { id: 'rival', player: 1, race: 'Human', skills: {}, armies: [] };
-    // weighed by the viewer's own input: a computer realm weighs as itself (R-043, B-17cg)
+    // weighed by the viewer's own input: a computer realm weighs as itself (R-043)
     const asSeenBy = (viewerPi: number, G: object, armies: Parameters<typeof botBattleForce>[2]): number =>
       botBattleForce(
         theInputAComputerRealmPlansFrom(G as unknown as GameState, viewerPi),

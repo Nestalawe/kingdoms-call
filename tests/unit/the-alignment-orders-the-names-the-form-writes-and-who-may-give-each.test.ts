@@ -1,13 +1,13 @@
-// The alignment orders: the names the order form writes, and who may give each (plan P1-11d7: src/engine/rules-on-
+// The alignment orders: the names the order form writes, and who may give each (src/engine/rules-on-
 // plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts), called directly on the content's
 // rows. A realm of the order's creed alone may give it (Consecrate Divine, the Broker Neutral,
 // Perform Rite Pagan, Swear a Vow and Lend the King's Arm Good), and the king alone gives the Broker and Lend the
-// King's Arm (Consecrate became any hero's order in B-09d). The turn's four resolvers and the order form's list (actionsFor) both ask these two checks, so
-// a creed or a king's mark planted wrong in a row moves both sides of the parity test (the-player-portals-copies-agree-
-// with-the-engine, "the order list offers a hero exactly the orders the turn lets him give …") alike: these cases
-// write each order's creed and mark out as the books state them, and go red. The file imports only the content, so
-// the test imports it as it is, with no engine loaded.
-// Each kind of king's order is given once a turn (R-256, B-09a): the check of a realm's record of the turn each was last
+// King's Arm (Consecrate is any hero's order). The turn's four resolvers and the order form's list (actionsFor) both
+// ask these two checks, so a creed or a king's mark planted wrong in a row moves both sides of the parity test
+// (the-player-portals-copies-agree- with-the-engine, "the order list offers a hero exactly the orders the turn lets him
+// give …") alike: these cases write each order's creed and mark out as the books state them, and go red. The file
+// imports only the content, so the test imports it as it is, with no engine loaded.
+// Each kind of king's order is given once a turn (R-256): the check of a realm's record of the turn each was last
 // given, and the king's orders the form's once-a-turn list names.
 // Level 1 (unit): three functions of a row and a creed, a rank or a realm's record, and the form's names.
 import '../lib/the-whole-engine.ts';

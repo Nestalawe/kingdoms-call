@@ -1,16 +1,16 @@
 // The bots' checks of a hero read the realm's view of the world as the last turn ended where it answers as they do
-// (B-17bj, B-17cn, R-043): whether it has word that a hero fell, the skills its spies told it, and which rival heroes
+// (R-043): whether it has word that a hero fell, the skills its spies told it, and which rival heroes
 // it sees and where, come from the copy of the world the turn kept as it loaded the save; the roll lines' own rule for
 // those skills reads the world as it stands. How it stands with a realm it has met comes from its Diplomacy card in that
-// view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). A rival its Clairvoyance watched last
-// turn is seen where its view draws him, though the turn's start cleared the watch (B-17cd); its own war of this turn
-// is laid over its view, and a rival is seen as that view draws him (B-17cd). A rival commander carries the things its spies'
-// record of him names, none without a record, and no companion's aura lifts him (B-17bw); a commander of its own is
-// lifted by a companion's aura beside him, and his Druid waivers are his own realm's (B-17cg). A wanderer is known by his
-// best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
-// among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
-// the middle of the fame band the report tells it in, never its level (B-17bx's review). A hunter and a duel stance
-// weigh a hero out of sight by the realm and crown the realm's note of him gives (B-17cb). A hunter's duel copy of a
+// view; with one it never met, as no card shows it: neutral. A rival its Clairvoyance watched last
+// turn is seen where its view draws him, though the turn's start cleared the watch; its own war of this turn
+// is laid over its view, and a rival is seen as that view draws him. A rival commander carries the things its spies'
+// record of him names, none without a record, and no companion's aura lifts him; a commander of its own is
+// lifted by a companion's aura beside him, and his Druid waivers are his own realm's. A wanderer is known by his
+// best skill where it sees him, by his whole sheet beside a hero of its own. A Neutral king's Broker chooses
+// among the wanderers its view lists for hire, by the best skill the list shows. A best skill seen is read as
+// the middle of the fame band the report tells it in, never its level. A hunter and a duel stance
+// weigh a hero out of sight by the realm and crown the realm's note of him gives. A hunter's duel copy of a
 // rival hero takes his realm's creed as its card shows it and no race no report shows, even where its record of the
 // heroes it has met names his (R-243).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
@@ -352,7 +352,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       'the realm it never met, at war with it as the turn began',
     ).toBe(neutral);
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 3), 'a realm with no entry').toBe(neutral);
-    // the relations as they stand are as the turn kept them: the rules it asks read the world itself (B-17cg)
+    // the relations as they stand are as the turn kept them: the rules it asks read the world itself
     expect(
       botTheWorldWithTheRelationsTheRealmKnows(G, theInputAComputerRealmPlansFrom(G, 0)),
       'the world for the rules it asks',
@@ -430,7 +430,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 1), 'the met realm').toBe(atWar);
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 2), 'the realm it never met').toBe(neutral);
-    // no relations kept this turn: the rules it asks read the world itself (B-17cg)
+    // no relations kept this turn: the rules it asks read the world itself
     expect(botTheWorldWithTheRelationsTheRealmKnows(G, theInputAComputerRealmPlansFrom(G, 0))).toBe(G);
   });
 
@@ -514,7 +514,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     b.must(G.players[0], 'realm 0').alignment = 'Good';
     const theirs = b.must(G.players[1], 'realm 1');
     theirs.alignment = 'Druidic';
-    // a Druid-0 commander of realm 1, of no creed of his own, leading Great Bears (a Creature: no waiver since B-09i)
+    // a Druid-0 commander of realm 1, of no creed of his own, leading Great Bears (a Creature: no waiver)
     const commander = b.hero({ player: 1, at: b.X });
     const bears = [{ type: 'Great Bears', race: 'Primal', quality: 'Average' }];
     const led = () => botEffForce(theInputAComputerRealmPlansFrom(G, 1), commander, bears, 1);

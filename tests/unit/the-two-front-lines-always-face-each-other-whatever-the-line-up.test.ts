@@ -1,15 +1,12 @@
-// The two front lines always face each other (R-091; Toby's batch of 2026-10-12, item 18; plan P1-14j, the old
-// `battle-fronts-meet` script). A unit in the front may stand with nobody opposite only when every unit of the enemy's
-// front already has someone opposite it: the narrower front stands wholly inside the wider one's span (two fronts of
-// the same size stand column for column). The line-up may still reorder a line, but never slide it sideways so that
-// both ends hang free.
+// The two front lines always face each other (R-091; a maintainer's batch of 2026-10-12, item 18). A unit in the front
+// may stand with nobody opposite only when every unit of the enemy's front already has someone opposite it: the
+// narrower front stands wholly inside the wider one's span (two fronts of the same size stand column for column). The
+// line-up may still reorder a line, but never slide it sideways so that both ends hang free.
 //   • 400 deploys of made-up sides (a fixed generator of their own, not the game's dice): none leaves a front unit
-//     unfaced while an enemy front unit is unfaced too (on the build before item 18, 64 of these 400 did), and more
-//     than 100 of them still shift a line;
-//   • one hand-built deploy that used to slide: five against five on the plains, both lines faced column for column,
-//     with either side scouting, at Tactical 0 and 3.
-// The old script booted the GM portal to call battleDeploy as its global; "the GM portal boots" is the import now, and
-// "no page errors" is this file throwing nothing (an unexpected console.error fails it: tests/setup/each.ts).
+//     unfaced while an enemy front unit is unfaced too, and more than 100 of them still shift a line;
+//   • one hand-built deploy that would slide without the rule: five against five on the plains, both lines faced column
+//     for column, with either side scouting, at Tactical 0 and 3.
+// An unexpected console.error fails it (tests/setup/each.ts).
 // Level 1 (unit): the deploy and the line-up (battleDeploy, battleBestSwap) are pure functions of the two sides, the
 // ground and the roll, with no dice, called on the engine's modules. Not a scenario: a battle would only add its dice.
 //
@@ -62,7 +59,7 @@ const show = (g: BattleGrid) =>
 
 describe('the two fronts meet, whatever the line-up', () => {
   test('400 deploys of made-up sides: none leaves a front unit with nobody opposite while an enemy front unit has nobody opposite too', () => {
-    // The old script's generator, as it was: a linear congruential one from seed 7 (not the game's dice, so the 400
+    // The generator: a linear congruential one from seed 7 (not the game's dice, so the 400
     // sides are the same on every seed).
     let seed = 7;
     const rnd = () => {

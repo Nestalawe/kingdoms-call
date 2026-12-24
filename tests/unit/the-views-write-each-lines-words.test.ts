@@ -1,26 +1,25 @@
-// The views write each line's words (plan P1-12c3: P1-12's Decisions of 2026-10-24, Decisions 2 and 3). A typed line
+// The views write each line's words. A typed line
 // records a fact (src/engine/battle/the-facts-a-battles-lines-record.ts: a force drawn up for battle, the place of a
 // battle's losses tally), and theTurnsLinesInWords (src/views/prose/the-words-of-each-line.ts) writes the turn's lines
-// in words: a fact's words as the engine wrote them before, a battle's lines with their kinds' tiers ('k' key,
-// 'd' detail; since P1-12d34), its losses tally where its casualty lists begin, and every line in the form the GM's log is stored in,
-// key for key, with no fact left in it and its fact's kind last (since P1-12d39).
+// in words: a fact's words, a battle's lines with their kinds' tiers ('k' key, 'd' detail), its losses tally where its
+// casualty lists begin, and every line in the form the GM's log is stored in, key for key, with no fact left in it and
+// its fact's kind last.
 // Level 1 (unit): forceMarker, emitBattle and the words pass are called on a context made in the test; nothing else of
 // the turn runs, and every case is a staged battle the test writes. Whole games (the balance matrix and every realm's
 // report, both sets) prove the same words and the same stored log in play.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The views write each line's words (P1-12c3; plan P1-12's Decisions of 2026-10-24, 2 and 3): `theWordsOf` a force
-// drawn up for battle is the header's machine form the engine wrote before, its keys in their order (a chieftain's
-// force too; since P1-12d20 its verb written from its values, and empty for a force with none; since P1-12d29 its name
+// The views write each line's words: `theWordsOf` a force
+// drawn up for battle is the header's machine form, its keys in their order (a chieftain's
+// force too; its verb written from its values, and empty for a force with none; its name
 // written from the force's record in every form, the leaderless check's copy of those words the same, and a fallen
 // commander's host named "<his name>'s leaderless host" as the check finds him), and the place of a battle's tally has no words of its own; `theTurnsLinesInWords` gives a battle's lines
-// their kinds' tiers (since P1-12d34: a casualty list's line 'k' before the first header and 'd' after, the fortune 'd'
+// their kinds' tiers (a casualty list's line 'k' before the first header and 'd' after, the fortune 'd'
 // when a side brings no strength, whatever words the names hold; a line with no fact 'k') and puts its losses tally
 // where its casualty lists begin, every line with the fight's audience, hero and place; a battle with nothing to tally has no tally line, one whose lines are all for one realm
 // alone files no tally place, two battles side by side keep their own; the GM's log in words has the 17 keys in their
-// order and its kind last (P1-12d39), no fact and no tier left to work out, and a line that holds its words already is
-// stored as it is, with no kind. Red on the
-// plants of the row's PR (a force's words without `guard`, the tally always last, every tier `'k'`). Level 1:
+// order and its kind last, no fact and no tier left to work out, and a line that holds its words already is
+// stored as it is, with no kind. Level 1:
 // `forceMarker`, `emitBattle` and the words pass on a context made in the test
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -89,7 +88,7 @@ function newContext(): TurnContext {
 const company = (unitName: string): Army => ({ type: 'Men-at-Arms', quality: 'Veteran', race: 'Human', unitName });
 const FORD = { id: 4, name: 'Greyford' } as unknown as Province;
 
-/** The forces the headers name (P1-12d29: records; the prose writes the names): Aldric of Red, Brann of Blue, and the
+/** The forces the headers name (records; the prose writes the names): Aldric of Red, Brann of Blue, and the
  *  chieftain who guards Greyford. */
 const ALDRIC_OF_RED = {
   kind: 'a hero, with the realm he serves',
@@ -109,7 +108,7 @@ const THE_CHIEFTAIN_OF_GREYFORD = {
 } as const;
 
 /** How Aldric's host comes on at Greyford, and how Brann's and the chieftain's stand there, as the headers' verbs tell
- *  it (P1-12d20: its values; the prose writes the words). */
+ *  it (its values; the prose writes the words). */
 const ATTACKS_GREYFORD = {
   itsVerbs: 'an attack',
   verbIndex: 3,
@@ -211,7 +210,7 @@ describe("a fact's words are the engine's words before P1-12c3", () => {
     );
   });
 
-  // P1-12d29: the force a header names is a record, and the prose writes its name; forceMarker's leaderless check reads
+  // The force a header names is a record, and the prose writes its name; forceMarker's leaderless check reads
   // a copy of those words (theNameAForcesHeaderIsCheckedBy), pinned here to the prose's over every form.
   const theNameInTheHeader = (fact: AForceDrawnUpForBattle): unknown =>
     (JSON.parse(theWordsOf(fact).slice('⚑FORCE⚑'.length)) as { name: unknown }).name;
@@ -220,7 +219,7 @@ describe("a fact's words are the engine's words before P1-12c3", () => {
     const tc = newContext();
     const forms: [TheForceABattlesHeaderNames, string][] = [
       [ALDRIC_OF_RED, 'Aldric (Red)'],
-      // a hero who serves no realm: no brackets (P1-23a), and " (wandering)" cut
+      // a hero who serves no realm: no brackets, and " (wandering)" cut
       [
         {
           kind: 'a hero, with the realm he serves',
@@ -471,7 +470,7 @@ describe("the GM's log in words is stored in the form it had, each line's kind a
   });
 
   test('a line that holds its words already is stored as it is, in its place among the rest', () => {
-    // emit files every line as a fact (P1-12d18); a line holding its words, as the GM's log stores it, is made here
+    // emit files every line as a fact; a line holding its words, as the GM's log stores it, is made here
     // from one emit filed.
     const tc = newContext();
     const told: EventButItsWords = {

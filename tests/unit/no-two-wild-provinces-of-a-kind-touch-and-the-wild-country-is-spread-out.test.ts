@@ -256,9 +256,9 @@ describe('a map staged so it cannot allow it: the province pass called directly'
 });
 
 describe('how much of the land is wild: the province pass called directly on an open map', () => {
-  // R-253, by a maintainer's answer of 8 December: about as much of a new world is wild as before R-253 (22% to 25%),
-  // only placed apart. An open 8×5 map of plain land, nothing tailored: the pass makes wild exactly its share of the
-  // 40 cells, rounded (9 at 23.5%; 12 at the 30% the batch first built).
+  // R-253, by a maintainer's answer of 8 December: about 22% to 25% of a new world is wild, only
+  // placed apart. An open 8×5 map of plain land, nothing tailored: the pass makes wild exactly its share of the
+  // 40 cells, rounded (9 at 23.5%).
   test.each([0, 0.5, 0.999])(
     'on the die %s: the share of the land the pass makes wild, and it is 22% to 25%',
     (die) => {

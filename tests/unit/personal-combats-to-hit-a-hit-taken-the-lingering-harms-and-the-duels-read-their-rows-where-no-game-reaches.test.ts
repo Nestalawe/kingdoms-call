@@ -1,6 +1,6 @@
 // Personal combat's to-hit, a blow, a hit taken, the lingering harms and the duels read their rows' figures where no
-// game of the matrix reaches, or where one reaches them but no case would tell a figure changed by a little (B-06bn:
-// the numbers of personal combat's to-hit, wounds, stuns and courage, its helpers and its duels moved to content's rows,
+// game of the matrix reaches, or where one reaches them but no case would tell a figure changed by a little (the
+// numbers of personal combat's to-hit, wounds, stuns and courage, its helpers and its duels are content's rows,
 // src/content/kingdoms-call-data.ts, each named for its rule). Each case is worked out by hand from the rule, and the
 // figures are written here as literals, so a row's figure changed fails a case:
 // - a blow's chance to hit is 30% and 10% a level of the striker's Melee to level 5, then 5% a level: 85% at Melee 6,

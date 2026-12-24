@@ -1,15 +1,15 @@
-// The world each creed is made in (plan P1-19's alignment abilities family, row P1-19ay1), read from its rows
+// The world each creed is made in, read from its rows
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts) through
 // src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts:
 // the ritual stones placed only with a Pagan in the game, the wild country a capital opens beside (a Pagan's ritual
 // stones, a Druidic's Creatures, an Evil's Monsters), a king's (and an heir's) first skill a level more, the Undead
-// king's skeletal companies (2 since B-09g, R-257), the wanderers' deck of alignments and a Druidic wanderer's Druid, and the alignments one
-// realm a game may hold (the join form and the bots' setup). Each reader is pinned to the literals the engine wrote
-// before the row; then a seeded world of seven realms, one of each creed, and the same world with its Pagan made Good,
-// read what world creation made of them with no die (so on any seed); Garreth the Independent is of the content's creed
-// (P1-19bb5), with the wanderers' deck stood in to deal another; and the bots' setup (GM turn zero with bots, which
+// king's skeletal companies (2, R-257), the wanderers' deck of alignments and a Druidic wanderer's Druid, and the
+// alignments one realm a game may hold (the join form and the bots' setup). Each reader is pinned to literals written
+// here; then a seeded world of seven realms, one of each creed, and the same world with its Pagan made Good,
+// read what world creation made of them with no die (so on any seed); Garreth the Independent is of the content's
+// creed, with the wanderers' deck stood in to deal another; and the bots' setup (GM turn zero with bots, which
 // the balance matrix doesn't play) never deals a second Divine or Undead realm. The wild country a capital opens beside
-// needs a free neighbour, which a world may not have: so (P1-21t) a planted copy of src/ gives every capital one, and
+// needs a free neighbour, which a world may not have: so a planted copy of src/ gives every capital one, and
 // records each wild host the pass raises there: a Druidic capital's is a Creature, an Evil one's a Monster, on any seed.
 //
 // Level 1 (unit): the readers called directly, and generateNewGame and generateBotSetups called on the engine's
@@ -64,7 +64,7 @@ test("each reader of the world gives what the engine's literals gave before the 
   expect(each(doesACapitalOfTheAlignmentOpenBesideTheRitualStones)).toEqual(asBefore((a) => a === 'Pagan'));
   expect(each(doesACapitalOfTheAlignmentOpenBesideCreatures)).toEqual(asBefore((a) => a === 'Druidic'));
   expect(each(doesACapitalOfTheAlignmentOpenBesideMonsters)).toEqual(asBefore((a) => a === 'Evil'));
-  // R-257 (B-09g): an Undead king starts with 2 skeletal companies (Average Shieldwall Levies), every other king none
+  // R-257: an Undead king starts with 2 skeletal companies (Average Shieldwall Levies), every other king none
   expect(each(theSkeletalCompaniesAKingOfTheAlignmentStartsWith)).toEqual(asBefore((a) => (a === 'Undead' ? 2 : 0)));
   const oldKingsSkill: Readonly<Partial<Record<string, string>>> = {
     Divine: 'white',
@@ -135,14 +135,14 @@ test('a seeded world of every creed: the kings start with their creed’s skill 
   expect(
     KC_ALIGNMENTS.filter((a) => kingOf(w, a).king.armies.some((u) => (u as { _isSkeletal?: unknown })._isSkeletal)),
   ).toEqual(['Undead']);
-  // and they are of the risen dead's race (P1-19bb2: the content's THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS)
+  // and they are of the risen dead's race (the content's THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS)
   expect(
     kingOf(w, 'Undead')
       .king.armies.filter((u) => (u as { _isSkeletal?: unknown })._isSkeletal)
       .map((u) => u.race),
     "the Undead king's skeletal companies' race",
   ).toEqual(['Undead', 'Undead']);
-  // R-257 (B-09g): the Undead king leads 2 skeletal companies, each of Average Shieldwall Levies
+  // R-257: the Undead king leads 2 skeletal companies, each of Average Shieldwall Levies
   expect(
     kingOf(w, 'Undead')
       .king.armies.filter((u) => (u as { _isSkeletal?: unknown })._isSkeletal)
@@ -163,7 +163,7 @@ test('a seeded world of every creed: the kings start with their creed’s skill 
 });
 
 test("Garreth the Independent is of the content's creed, whatever the deck deals him; every other neutral guard is the deck's", () => {
-  // the wanderers' deck stood in: Divine alone, so the creed the deck deals Garreth is never his own (P1-19bb5)
+  // the wanderers' deck stood in: Divine alone, so the creed the deck deals Garreth is never his own
   const theDeck = vi.mocked(theWanderingHeroesDeckOfAlignments);
   theDeck.mockClear();
   theDeck.mockReturnValueOnce(['Divine']);
@@ -215,7 +215,7 @@ describe('every capital given a free neighbour (a planted copy of src/), on KC_S
         raised.push({ alignment, armyTypes: armyTypes ?? [] });
       });
       planted = plantedSrc({
-        // the homes' stage (S9 of the world's making), in its own file since B-06y
+        // the homes' stage (S9 of the world's making), in its own file
         'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
           plantBefore(
             // the free neighbours of a capital: its own when it has some, else every cell beside it (never none)

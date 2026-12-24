@@ -2,9 +2,9 @@
 // in words or none, a map too small for its realms or for its share of sea, a sea so wide its names run out, a setup
 // whose king or kingdom has no name of its own, a king's skills in the join form's own words, a race the land tables
 // don't hold (its names the Human ones), and an eleventh realm, past the ten colours; each race's heartland and the
-// fleet its home offers, content's, and the strongest neutral mix of a province of no race (B-06ad). Each case reads what the world records: the share, the
-// warnings to the GM, the provinces' names, the realms' and kings' names, the king's skills and home roster, a realm's
-// colour. And (plan P1-21i, the mutation session of 2026-11-05) the crowded maps again on a planted copy of src/ in
+// fleet its home offers, content's, and the strongest neutral mix of a province of no race. Each case reads what the
+// world records: the share, the warnings to the GM, the provinces' names, the realms' and kings' names, the king's
+// skills and home roster, a realm's colour. And the crowded maps again on a planted copy of src/ in
 // which no home finds a prosperous neighbour, so each forces one: never a cell an earlier king was promised.
 //
 // Level 1 (unit): generateNewGame called directly on the engine's modules, the dice seeded (kcRng), no turn played.
@@ -151,7 +151,7 @@ test("a race the land tables don't hold opens with the levies, a galleon for a N
   expect(home?.armyTypes).toEqual(['Shieldwall Levies', 'Galleon Fleet']);
 });
 
-// B-06ad: the land name pools by race (content's) hold no Gnomish names, so a Gnomish province reads its names as a
+// The land name pools by race (content's) hold no Gnomish names, so a Gnomish province reads its names as a
 // province of no race does, the Human ones (THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS); a Gnomish home and the
 // neighbours re-raced to its king's race are such provinces.
 test("a province of a race the name pools don't hold takes the first half of its name from the Human pool", () => {
@@ -170,9 +170,9 @@ test("a province of a race the name pools don't hold takes the first half of its
   ).toEqual([]);
 });
 
-// B-06ad: each humanoid race's heartland and the one fleet its home offers are content's, as the world's making read
-// them before (SIGNATURE_TERRAIN_P, and HOME_FLEET_BY_RACE, a copy of the first of each race's coastal fleets); a race
-// content doesn't list offers none, and a Naval king of one opens with the galleon (the case above).
+// Each humanoid race's heartland and the one fleet its home offers are content's (SIGNATURE_TERRAIN_P, and
+// theFleetAHomeOfItsRaceOffers: the first of each race's coastal fleets); a race content doesn't list offers none, and
+// a Naval king of one opens with the galleon (the case above).
 test("each race's heartland, and the fleet a home of each race offers, are content's", () => {
   expect(SIGNATURE_TERRAIN_P).toEqual({ Human: 'plain', Elven: 'forest', Dwarven: 'mountain', Orcish: 'desert' });
   expect(
@@ -181,7 +181,7 @@ test("each race's heartland, and the fleet a home of each race offers, are conte
   ).toEqual(['Galleon Fleet', 'Elven Galleys', 'Dwarf Ironclads', 'Orcish Longships', undefined, undefined]);
 });
 
-// B-06ad: the strongest neutral mix (S15) called directly on a made world's neutral province turned raceless, its one
+// The strongest neutral mix (S15) called directly on a made world's neutral province turned raceless, its one
 // company of no race and of a type the province doesn't offer: each slot of the new mix is a new company, of the race
 // a province of no race reads as (THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS), Human. No world makes one: a
 // land province always has a race, and so do its companies.
@@ -211,7 +211,7 @@ test('an eleventh realm, past the ten colours, takes the fallback colour', () =>
   expect(colours[10]).toBe(REALM_COLOUR_FALLBACK);
 });
 
-// The alignments' ladder (plan P1-19av2): each king's two starting heroes are dealt an alignment within one step of his
+// The alignments' ladder: each king's two starting heroes are dealt an alignment within one step of his
 // (the ladder's steps, by its rungs' order). Ten realms of the five middle alignments, so no step is cut at an end: every
 // hero is within one step, and with twenty heroes dealt some are one step off (the deal is spread, not his own).
 test("a king's two starting heroes are dealt alignments within one step of his own", () => {
@@ -286,7 +286,7 @@ describe('a crowded home with no prosperous neighbour (a planted copy of src/ in
   beforeAll(
     async () => {
       planted = plantedSrc({
-        // the homes' stage (S9 of the world's making), in its own file since B-06y
+        // the homes' stage (S9 of the world's making), in its own file
         'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
           replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', 'prospNbr', 'null'),
       });

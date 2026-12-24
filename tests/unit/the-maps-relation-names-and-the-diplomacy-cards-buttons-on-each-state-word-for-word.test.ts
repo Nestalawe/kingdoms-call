@@ -1,4 +1,4 @@
-// The map's relation names and the Diplomacy card's buttons on each state, word for word (B-06bu): the player portal
+// The map's relation names and the Diplomacy card's buttons on each state, word for word: the player portal
 // names how two realms stand through content's relation rows (the three states, the Treat, and the map's name for each
 // state), and writes the same words it wrote when it held them as text. A province's popup names its owner's standing
 // (Neutral, Allied, Enemy, each in its colour); the Diplomacy card shows each realm's badge, the buttons open to its
@@ -135,7 +135,7 @@ describe("the Diplomacy card's badges and buttons on each standing", () => {
     });
   });
 
-  // R-275 (B-09c2 item 8): a Good realm allies with no Evil or Undead realm
+  // R-275: a Good realm allies with no Evil or Undead realm
   const NO_ALLIANCE =
     '<em style="font-size:.78rem;color:#3a3224">A Good realm never allies with an Evil or Undead realm.</em>';
   const theCardOfCreeds = (own: string, theirs: Record<string, string>, choices: Record<number, string> = {}) => {

@@ -1,5 +1,5 @@
-// The reports read a realm of none and a fallen hero of none as the alignment its row names (B-06, T7, the rules pulled
-// out: Run 3e's portal row, B-06br), THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS (Neutral), through the engine's helper
+// The reports read a realm of none and a fallen hero of none as the alignment its row names,
+// THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS (Neutral), through the engine's helper
 // (theAlignmentARealmReadsAs, src/engine/rules-on-plain-values/):
 // - a wandering hero's hire price, in the hero sightings (what each realm may see's otherHeroAsSeen) and in the hire
 //   data the order form reads (its provinceAsSeen), for a realm of no alignment or of an empty one: the price a realm of

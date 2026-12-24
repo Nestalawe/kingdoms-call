@@ -1,4 +1,4 @@
-// The game's dice and the engine's clock (P1-07): src/engine/rng.ts and src/engine/clock.ts, each run on its own in a
+// The game's dice and the engine's clock: src/engine/rng.ts and src/engine/clock.ts, each run on its own in a
 // fresh sandbox, as the GM portal runs them first of all its scripts (each a module that imports nothing, run as a
 // classic script: tests/lib/source.ts's scriptOf takes its `export` keywords off).
 // - kcRng() given a seed plays exactly the sequence of the tests' seededRandom (tests/lib/boot.ts) for that seed, so
@@ -11,7 +11,7 @@
 // Level 1 (unit): each file's code runs alone, with no page around it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `src/engine/rng.ts` and `src/engine/clock.ts` on their own, each in a fresh sandbox (P1-07; modules that import
+// `src/engine/rng.ts` and `src/engine/clock.ts` on their own, each in a fresh sandbox (modules that import
 // nothing, run as classic scripts): `kcRng()` given a seed plays exactly the tests' `seededRandom` sequence (2,000
 // numbers; seeds 0, 1, 1234, the default, one above 2³², the largest); given no seed it seeds itself once from
 // `crypto.getRandomValues`, and never asks when given one; `kcRng.seed(n)` starts again from `n`; `kcRng.use(fn)` draws

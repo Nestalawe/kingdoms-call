@@ -1,5 +1,5 @@
-// The titles at the turn's end (plan P1-08k6: src/engine/titles/, the last two stages lifted out of resolveTurn's own
-// body), called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The titles at the turn's end (src/engine/titles/, the last two stages of resolveTurn), called directly on the
+// engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/titles-at-the-turns-end-in-a-whole-turn plays through a whole turn (lib/titles-at-the-turns-end-cases.ts),
 // here played through the two stages alone, as resolveTurn calls them once the new turn is done (the counter moved on,
@@ -18,7 +18,7 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // `imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy` and
-// `titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn` (P1-08k6), called directly, the turn moved on first and every
+// `titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn`, called directly, the turn moved on first and every
 // line filed after the phases, as `resolveTurn` calls them once the new turn is done: the whole-turn cases through the
 // two stages alone (but the five only a whole turn stages: the treasuries after the taxes and wages, espionage worked
 // by an order); then, with the helpers they call stood in by recorders (vi.spyOn on each one's module: the calls from
@@ -35,24 +35,24 @@
 // the graveyard; a fallen hero of the realm and a hero standing nowhere giving no eyes; skills with no label, equal
 // skills in their order; Grave-sight past a gap and a missing province; every act the Spymaster's ledger holds (a king,
 // no name, no realm, its own agents, ground elsewhere, a province gone, the roll by hero most acts first, two heroes of
-// one name; an agent of no letters no name in its facts, B-06p); the Hierophant, the Deathpriest and the Spymaster
-// telling nothing of the realms the holder hasn't met, not even how many (B-06p); a province no realm mapped and a
+// one name; an agent of no letters no name in its facts); the Hierophant, the Deathpriest and the Spymaster
+// telling nothing of the realms the holder hasn't met, not even how many; a province no realm mapped and a
 // missing one; the beast censuses past the fallen, gaps, other realms'
 // ground and a hero with no companies list; title changes for a hero the roll no longer has, a realm missing from the
 // list, a hero of no realm, a title a save records held by a realm and no hero, a hero who changes realms holding his
-// title, a realm with no living king taking or holding a realm's title; and the lines no matrix game reaches
-// (P1-10b35): a met realm of no name and heroes and provinces of none on every title's board, a world with no roll of
+// title, a realm with no living king taking or holding a realm's title; and the lines no matrix game reaches: a met
+// realm of no name and heroes and provinces of none on every title's board, a world with no roll of
 // heroes, graveyard, provinces, ledger or record of the titles, a holder of no tax base, a gap among the provinces, a
 // garrison with no companies list; the standings, the title race, the minor titles, a hero's bonuses and the
 // Reckoning's reads on plain worlds that lack a part (a legendary relic's point, a hero of a realm the list doesn't
 // hold, a bot's claim with no bots, turn or heroes), and the Reckoning's bar by the number of realms, six or more
-// reading its own bar (P1-21x). Properties (fast-check): the Throne goes to the first realm of the
+// reading its own bar. Properties (fast-check): the Throne goes to the first realm of the
 // largest tax base and tells it its own share rounded down, each realm it met rounded and how many it hasn't; the
 // Loremaster copies exactly the fresh discovery the die picks of those a met realm holds and it lacks, or none; the
 // Archmage names, per school, the living mage of the highest level outside its realm, of a met realm or none, the most
 // skilled of equals, the first of those; a title is won only by the realm now holding it when it changed hands or
 // titles are first public, lost only by the realm that held it to another or to nobody, never both, nothing lost the
-// first public turn. Planted faults: in the PR (P1-08k6)
+// first public turn.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -913,7 +913,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     expect([gains(o), losses(o)]).toEqual([{}, {}]);
   });
 
-  // ── The lines no matrix game reaches (plan P1-10b35: the two files freed of their ts-nocheck line) ──
+  // ── The lines no matrix game reaches ──
   test('a met realm with no name is “Player <n>” on every title’s board, and a hero standing nowhere or a province of no name is in “unknown”', () => {
     const b = fresh();
     firstPublic(b);
@@ -1122,7 +1122,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
 });
 
 // ── The standings, the title race, the minor titles, a hero's bonuses and the Reckoning on worlds no game holds ──────
-// (plan P1-10b35: titles/reckoning.ts freed of its ts-nocheck line, each called on a plain world)
+// (titles/reckoning.ts, each called on a plain world)
 const standingsOf = theReckoning.computeStandings as Fn;
 const raceFor = theReckoning.titleRaceFor as Fn;
 const minorOf = theReckoning.computeMinorTitles as Fn;

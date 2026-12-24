@@ -1,5 +1,5 @@
 // 2026-10-11 (the maintainer: the winged riders are soldiers of their race): Eagle Riders, Noble Griffons and Wyvern
-// Riders are no longer Creatures or Monsters. They need Druid 1 to lead, like every racial troop (waived for their own
+// Riders are not Creatures or Monsters. They need Druid 1 to lead, like every racial troop (waived for their own
 // race), have no place among the flyers Dragon Taming leads, and their own strikes land one time in two whatever the
 // commander's Druid.
 //
@@ -7,9 +7,8 @@
 // modules). Not lower: the agreement between the class lists and the Druid ladder is a property of the data, not of
 // one line of text.
 //
-// Until plan P1-14z this was tests/flyers-soldiers.test.js, which read the data file in a vm and called getDruidLevel
-// and primalStrikeChance on the booted GM and player pages. Its table checks are here, as they were; its checks on the
-// booted pages (getDruidLevel and the strike's chance, and each page booting) stay page checks, in
+// The table checks are here; the checks on the booted pages (getDruidLevel and the strike's chance, and each page
+// booting) are page checks, in
 // tests/page/the-gm-and-player-pages-type-druid-strike-and-home-roster-rules-answer-as-the-rosters-decide.test.ts,
 // which says why.
 import '../lib/the-whole-engine.ts';

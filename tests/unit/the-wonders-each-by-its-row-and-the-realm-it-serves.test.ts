@@ -1,4 +1,4 @@
-// The Wonders, each by its row (plan P1-19bb3): THE_WONDERS, beside the alignment abilities' rows, gives each Grand
+// The Wonders, each by its row: THE_WONDERS, beside the alignment abilities' rows, gives each Grand
 // Design its slug and the alignment it serves, one for each of KC_GRAND_DESIGNS's texts; and theWonderServesTheRealm
 // (src/engine/discoveries.ts), which the battles' and the orders' Wonders ask by their rows, answers as gdActive did by
 // the row's alignment, for a realm of each alignment, with its Wonder raised or not, its province held or lost, or raised

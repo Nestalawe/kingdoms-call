@@ -4,7 +4,7 @@
 //   a planted-fault test of engine-purity.test.ts at its 5 s limit in three runs of three (5.4 s to 6.0 s); 4 at once
 //   passed, but its nearest test reached 4.9 s of 5 s on a busy run; 3 at once never passed 2.9 s of 5 s in three runs
 //   (the figures: vitest.config.mts's comment).
-// - Elsewhere: P1-01d's measures (8 on a 14-core laptop, 2 on CI's 4-core runners) stand.
+// - Elsewhere: the measures (8 on a 14-core laptop, 2 on CI's 4-core runners) stand.
 // Level 1 (unit): a pure function on made-up computers; no file, no run.
 import { describe, expect, test } from 'vitest';
 import { testFilesAtOnce } from '../lib/the-test-files-at-once.mts';
@@ -14,7 +14,7 @@ const on = (platform: string, cores: number, kcJobs?: string) => testFilesAtOnce
 describe('the test files run at once', () => {
   test('on a Mac or Linux: two fewer than the cores, at least 2 (no more than the cores) and at most 8', () => {
     for (const platform of ['darwin', 'linux']) {
-      // 1 core, 2, 4 (CI's runners), 6, 14 (the laptop P1-01d measured), 16, 32.
+      // 1 core, 2, 4 (CI's runners), 6, 14 (the laptop measured), 16, 32.
       expect(
         [1, 2, 4, 6, 14, 16, 32].map((cores) => on(platform, cores)),
         platform,

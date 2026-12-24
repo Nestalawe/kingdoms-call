@@ -1,5 +1,5 @@
 // The player page's map symbols, popups, diplomacy panel, Move notice, succession panel and hero order on the values
-// handed them (plan P1-16d): the lines P1-16d changed that the screen tours don't reach, or reach only in part (npm run
+// handed them: the lines that the screen tours don't reach, or reach only in part (npm run
 // proof:tours), each run here on the value that reaches it, so a fault planted in one is red.
 // - map-symbols.ts: the terrain icons, a description as bullets, a chieftain's label, the popup's owner line, a marker
 //   drawn as geometry or a glyph (in the hex and in HTML), the legend, the race badge, the lairs, the graves, the
@@ -9,7 +9,7 @@
 //   crossing short of lift, the footnote),
 //   the direction a fresh Move opens on, the succession panel, the hero order (held, applied, the blocks and buttons),
 //   a tactic's label and the encounter plan's rows.
-// Level 1 (unit): the page's two files import in Node (P1-13e8); their functions called on plain values, the page's
+// Level 1 (unit): the page's two files import in Node; their functions called on plain values, the page's
 // parts on a jsdom document set as the page's own. A page test would boot the whole page to reach each one.
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';

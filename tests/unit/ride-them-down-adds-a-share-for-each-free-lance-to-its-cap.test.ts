@@ -1,12 +1,11 @@
-// Ride Them Down adds a share for each Free Lances company to its cap (plan P1-19's second slice, row P1-19j): a
+// Ride Them Down adds a share for each Free Lances company to its cap: a
 // winning force's Free Lances add +6% each to every beaten unit's death roll, to +18%, in open country only (plain and
 // desert, as both books write it); on rough ground they find no room and add nothing, unless the commander carries the
 // War-Horn of the Plains, which gives the full +18% on any ground. Other units, and the holes the battle code leaves in
-// a force, add nothing. rideThemDownBonus keeps its name and signature, so this passes on the code before the registry
-// took it, as after.
+// a force, add nothing.
 // Why: no race test checks the share (planted at +5% a company, every race and beast script stays green), and the
-// balance matrix sees it only as hashes that changed (39 games of 60 on plan P1-19's scoping).
-// Level 1 (unit): the engine's function called directly (plan P1-14a) on plain values; nothing else runs. Not lower: the
+// balance matrix sees it only as hashes that changed.
+// Level 1 (unit): the engine's function called directly on plain values; nothing else runs. Not lower: the
 // share is a value the code works out, which a syntax tree can't evaluate.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

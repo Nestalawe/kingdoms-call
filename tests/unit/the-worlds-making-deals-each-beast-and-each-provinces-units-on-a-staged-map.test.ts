@@ -13,8 +13,8 @@
 //   - a neutral province's mix (bestNeutralMix, on a Dwarven mountain province offering Dwarven Guard and Mountain
 //     Guns, two Average defenders): the most effective mix is one of each, so a mix of types is something a neutral
 //     province fields.
-// The whole-world tests check every province they find on worlds made from KC_SEED; these cases replace the counts
-// they once made of what the dice dealt there (since B-31's sweep): scenario/the-new-creatures-are-dealt-…,
+// The whole-world tests check every province they find on worlds made from KC_SEED; these cases check, on a staged
+// map, what those tests don't count of what the dice deal: scenario/the-new-creatures-are-dealt-…,
 // scenario/shark-waters-are-half-the-poor-seas-…, simulation/an-ordinary-province-offers-two-or-three-units-…,
 // simulation/every-neutral-province-fields-the-most-effective-mix-….
 //

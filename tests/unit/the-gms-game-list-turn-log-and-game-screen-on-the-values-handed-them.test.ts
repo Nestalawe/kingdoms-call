@@ -1,5 +1,5 @@
-// The GM page's game list, turn log and game screen on the values handed them (plan P1-16s): the lines P1-16s changed
-// in src/ui/gm/game-list.ts, turn-log.ts and game-detail.ts that the screen tours and the matrix don't reach, or reach
+// The GM page's game list, turn log and game screen on the values handed them: the lines typed in
+// src/ui/gm/game-list.ts, turn-log.ts and game-detail.ts that the screen tours and the matrix don't reach, or reach
 // only in part, each pinned to the value it gave before the files were typed: the list's empty and archived halves, the
 // New Game form's hints and its checks, a game made, archived and restored, the invite pickers (an account of empty
 // name), the last turn's chronicle on odd lines (a force's rows, a line that is no object, a phase between the whole

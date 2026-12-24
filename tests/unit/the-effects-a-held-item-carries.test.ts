@@ -1,13 +1,13 @@
-// The items' index, on plain values (plan P1-11e37b moved it out of the items' registry, so the army card can later
-// find the effects the report's items carry): which effects a held copy of an item carries, by its effect's key, a
+// The items' index, on plain values (outside the items' registry, so its other callers can find the effects an item
+// carries): which effects a held copy of an item carries, by its effect's key, a
 // field of its own that is set, its base name (a second name counting as its base's), its armour's ward, its riders'
 // ward and each rider above 0, its combat use and a field of its effect that is set, in that order; whether it is worn
 // as armour; and the effects a hero's items carry, each once.
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-effects-a-held-item-carries.ts on made-up
 // copies of items. A lower level can't run a function. A fault planted in a shared function moves every caller at once
-// (each of the registry's runners, and later the card), so these cases pin its answers; each item's own effects, found
-// this way, are pinned in tests/unit/each-magic-item-states-the-numbers-its-effect-has.test.ts.
+// (each of the registry's runners, and the engine's other callers), so these cases pin its answers; each item's own
+// effects, found this way, are pinned in tests/unit/each-magic-item-states-the-numbers-its-effect-has.test.ts.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {

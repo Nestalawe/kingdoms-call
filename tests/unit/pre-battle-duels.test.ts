@@ -1,4 +1,4 @@
-// Properties of the duel before a battle (preBattleDuel, lifted out of resolveTurn in plan P1-08g), fast-check seeded
+// Properties of the duel before a battle (preBattleDuel), fast-check seeded
 // from KC_SEED, over made-up commanders: their stances, tempers, Melee and hit points, a realm's hero or a local
 // chieftain on the defending side, the real record or the battle's pooled copy of it:
 //   • each host's morale is 1 or 0.8 (−20%), never both 0.8: only one commander can refuse, fall or run, and an
@@ -8,19 +8,18 @@
 //     morale and the battle report gets no line;
 //   • a bot realm's commander never fights a duel with a local chieftain (the maintainer, 2026-09-28): he refuses
 //     the chieftain's challenge, and his host takes the usual −20% for it.
-// Level 1 (unit): preBattleDuel called directly on the engine's modules (since P1-14m; the bare vm before), on a fresh
+// Level 1 (unit): preBattleDuel called directly on the engine's modules, on a fresh
 // turn's context for each input (a duel can kill, and a death changes the world). The matrix runs it about 7,600
 // times a set; these say what holds for any input, not only the matrix's games.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Properties (fast-check, P1-08g) of the duel before a battle (`preBattleDuel`), over made-up commanders (stance,
+// Properties (fast-check) of the duel before a battle (`preBattleDuel`), over made-up commanders (stance,
 // temper, Melee, hit points; a realm's hero or a local chieftain defending; the real record or the battle's pooled
 // copy): each host's morale is 1 or 0.8 and never both 0.8, each shaken host is told once, at most one commander is
 // slain and he is the one whose record died; nobody rides out when neither challenges or against a commander already
 // dead (no line, the world unchanged); a bot realm's commander never duels a local chieftain, and his host is shaken
-// when he refuses one (the maintainer, 2026-09-28). Called directly on the engine's modules (P1-14m; the bare `vm`
-// before) on a fresh context for each input; it reads the narrative's words (`theWordsOf` on a fact: the duel's lines
-// record facts since P1-12c5)
+// when he refuses one (the maintainer, 2026-09-28). Called directly on the engine's modules on a fresh context for
+// each input; it reads the narrative's words (`theWordsOf` on a fact: the duel's lines record facts)
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import { expect, test } from 'vitest';

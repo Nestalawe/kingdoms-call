@@ -1,11 +1,9 @@
-// The turn's seed, passed in (plan P1-08m): resolveTurn(state, rows, turn, seed) makes the dice of its seed
-// (kcRngStream(seed), src/engine/rng.ts) once, lends them for the turn and again for the Spy-stealth step (P1-12b2: it
-// was part of buildReports() until then), whose rolls carry on from the turn's, and gives back the dice in use before
-// after each, also when it throws. The reports draw no dice (P1-12b2); since P1-12b3 they are the views' (buildReports,
-// on what the turn hands over for them), lent none, so they would draw from the dice in use: they draw none. With no
-// seed
-// (every other test's turn), the turn plays on the dice in use, as a test fixes them. Until P1-08m the shell
-// (src/ui/gm/turn-shell.ts) lent the dice itself, around both calls (P1-18e); these tests hold what it did.
+// The turn's seed, passed in: resolveTurn(state, rows, turn, seed) makes the dice of its seed
+// (kcRngStream(seed), src/engine/rng.ts) once, lends them for the turn and again for the Spy-stealth step, whose rolls
+// carry on from the turn's, and gives back the dice in use before after each, also when it throws. The reports draw no
+// dice; they are the views' (buildReports, on what the turn hands over for them), lent none, so they would draw from
+// the dice in use: they draw none. With no seed (every other test's turn), the turn plays on the dice in use, as a test
+// fixes them. These tests hold the turn to what lending the seed's dice around both calls from outside gives.
 // One turn of the balance matrix's scripted-05 (lib/matrix-game.ts), with every hero a Spy 5 so that the Spy-stealth
 // step rolls a die for each: stealth drawn from other dice than the turn's shows in who moved unseen.
 // - The same seed plays the same turn, log, reports and telemetry, whatever the dice in use were; another seed plays
@@ -15,22 +13,22 @@
 // - The dice in use come back after the turn, after the stealth, after the reports, and after a turn, a stealth step
 //   or reports that throw.
 // - With no seed, the turn and its stealth draw from the dice in use; with one, never; the reports, never.
-// Level 1 (unit): resolveTurn on the engine's modules, each engine a fresh set of them with its own dice (until P1-14m,
-// each a bare vm, lib/engine.ts). The shell's call of it is the page's: its test is in tests/page/turn-shell.test.ts.
+// Level 1 (unit): resolveTurn on the engine's modules, each engine a fresh set of them with its own dice. The shell's
+// call of it is the page's: its test is in tests/page/turn-shell.test.ts.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The turn's seed, passed in (P1-08m): one turn of `scripted-05` (`lib/matrix-game.ts`), every hero a Spy 5 so the
-// Spy-stealth step rolls a die each (it was part of `buildReports()` until P1-12b2), through `resolveTurn(state, rows,
+// The turn's seed, passed in: one turn of `scripted-05` (`lib/matrix-game.ts`), every hero a Spy 5 so the
+// Spy-stealth step rolls a die each, through `resolveTurn(state, rows,
 // turn, seed)` on the engine's modules (each engine a fresh set). The same seed plays the same world, log, reports and telemetry whatever the dice in
 // use were; another seed another turn; seed 0 as seed 1 and the seed as an unsigned 32-bit integer, as `kcRngStream`
 // reads them; the result's keys in order (the state, the log, the Spy-stealth step, `whatTheReportsRead`). The turn and
-// its reports are the ones the shell played by lending the seed's dice around both calls (P1-18e), the stealth carrying
+// its reports are the ones the shell played by lending the seed's dice around both calls, the stealth carrying
 // on from the turn's dice whatever is drawn between. The dice in use come back after the turn, after the stealth, after
 // the reports, and after a save it can't read, a stage that throws, a stealth step that throws, reports that throw and
 // a second call of either. With no seed (or `null`) the turn and its stealth draw from the dice in use, which stay in
-// use; with one, never; the reports (the views', lent no dice since P1-12b3), never. Property (fast-check): for any
-// seed and dice in use, the turn is the seed's and the dice in use carry on as if it had not run. Fails on the base
-// where it needs the seed (10 of 16). Planted faults: in the PR (P1-08m). Level 1: the engine alone; the shell's call
+// use; with one, never; the reports (the views', lent no dice), never. Property (fast-check): for any
+// seed and dice in use, the turn is the seed's and the dice in use carry on as if it had not run. Level 1: the engine
+// alone; the shell's call
 // is `turn-shell`'s. TypeScript, in `unit/`
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
@@ -57,7 +55,7 @@ interface Built {
 }
 
 /** A new engine whose dice in use are the stream of `diceSeed` (as a page's are, from its KC_RNG_SEED): a fresh set of
- *  the engine's modules (vi.resetModules), beside the ones made before, as each vm was its own. Each function a test
+ *  the engine's modules (vi.resetModules), beside the ones made before, each set its own. Each function a test
  *  stands in comes with its stand-in on its module (vi.spyOn, the function named), which reaches its calls from other
  *  files: the stage after the phases is called from run-turn.ts, perkTier in the Spy-stealth step from run-turn.ts,
  *  buildTurnReport from the views' buildReports. */
@@ -212,15 +210,15 @@ describe('the same seed plays the same turn', () => {
       'log',
       'spyStealthAndInvisibilityStampedForTheReports',
       'whatTheReportsRead',
-      // P1-15d: the places the save differs from this build's schema, for the shell's message
+      // the places the save differs from this build's schema, for the shell's message
       'whereTheSaveDiffersFromThisBuildsSchema',
     ]);
   });
 });
 
 describe('the dice the shell lent the turn and its reports until P1-08m', () => {
-  // The shell's way (P1-18e): the seed's dice lent around resolveTurn, then lent again around the stealth and the
-  // reports (buildReports() until P1-12b2), the page drawing its own between the two. One stream, carried on: the
+  // The shell's way: the seed's dice lent around resolveTurn, then lent again around the stealth and the
+  // reports, the page drawing its own between the two. One stream, carried on: the
   // stealth draws where the turn stopped.
   let asTheShellLentThem: { played: Played; turnDrew: number; stealthDrew: number };
   beforeAll(async () => {

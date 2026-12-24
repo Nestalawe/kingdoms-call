@@ -1,12 +1,12 @@
-// The order form's spells and where their marks must stand (plan P1-11c2: the two files of src/engine/rules-on-plain-
+// The order form's spells and where their marks must stand (the two files of src/engine/rules-on-plain-
 // values/, spells-the-order-form-offers-each-school-aim-and-mastery-level.ts and whether-a-spells-mark-must-stand-in-
 // the-casters-province.ts), called directly: each table the folder makes of the content's spells, in its order, and
 // whether a spell's mark must stand in the caster's province, for every spell. The tables written out are the order
 // form's own (src/ui/player/: SPELLS_BY_SCHOOL, SPELL_TO_SCHOOL, SPELL_REQ_LEVEL, PHASE_SPELLS, _hsPhase,
-// ENCOUNTER_VALID, in their order; NEEDS_PROV and NEEDS_CHAR, which the form only asks `has` of, in the content's), so
-// P1-11c3 can swap them in with no screen changed. The files import only the content, so the test imports them as they
-// are, with no engine loaded. The whole-turn cases (lib/cast-spell-order-cases.ts, "a mark gone before the spell is
-// shaped") show the Cast Spell order asks the mark check.
+// ENCOUNTER_VALID, in their order; NEEDS_PROV and NEEDS_CHAR, which the form only asks `has` of, in the content's). The
+// files import only the content, so the test imports them as they are, with no engine loaded. The whole-turn cases
+// (lib/cast-spell-order-cases.ts, "a mark gone before the spell is shaped") show the Cast Spell order asks the mark
+// check.
 // Level 1 (unit): functions of the content's tables.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
@@ -100,7 +100,7 @@ const THE_MASTERY_LEVELS = {
   "Death's Dominion": 9,
 };
 /** The spells whose mark must stand in the caster's province: each hero-aimed action spell but Resurrect and
- *  Clairvoyance (the 11 of plan P1-11c's measurement, and Invisibility, R-480). */
+ *  Clairvoyance (11 spells, and Invisibility, R-480). */
 const THE_MARK_MUST_STAND_HERE = [
   'Charm',
   'Oratory',

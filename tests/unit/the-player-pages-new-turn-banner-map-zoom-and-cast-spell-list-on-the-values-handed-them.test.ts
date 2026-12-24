@@ -1,10 +1,10 @@
-// The player page's new-turn banner, map zoom and Cast Spell list on the values handed them (plan P1-21p, the mutation
-// session over P1-13e6 to P1-16d): three lines its moves carried that no test read, each run here so a fault in it is
-// red. The banner's refresh hides the banner (report.ts, refreshOpenReport); each zoom click sizes the map by the level
-// it sets, not the one before (map.ts, mapZoom); a hero whose level in a school is just the level a mastery spell needs
-// is offered it, and one level short is not (order-targets.ts, theSpellsTheCastSpellFieldOffersAHeroInAPhase).
-// Level 1 (unit): the page's files import in Node (P1-13e8) once its config and the `supabase` global are stood in; the
-// functions are called on a jsdom document set as the page's own. A page test would boot the whole page to reach each.
+// The player page's new-turn banner, map zoom and Cast Spell list on the values handed them: three
+// lines no other test reads, each run here so a fault in it is red. The banner's refresh hides the banner (report.ts,
+// refreshOpenReport); each zoom click sizes the map by the level it sets, not the one before (map.ts, mapZoom); a hero
+// whose level in a school is just the level a mastery spell needs is offered it, and one level short is not
+// (order-targets.ts, theSpellsTheCastSpellFieldOffersAHeroInAPhase). Level 1 (unit): the page's files import in Node
+// once its config and the `supabase` global are stood in; the functions are called on a jsdom document set as the
+// page's own. A page test would boot the whole page to reach each.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
 

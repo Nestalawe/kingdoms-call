@@ -1,5 +1,5 @@
-// The balance matrix's game runner (tools/balance/play.ts's playGame, on the fake since P1-17s1) hashes what each turn
-// and the game wrote, read from the right rows (plan P1-21, the mutation session of 2026-11-17 over P1-17s1):
+// The balance matrix's game runner (tools/balance/play.ts's playGame, on the fake) hashes what each turn
+// and the game wrote, read from the right rows:
 // - each turn's telemetry column is the hash of the telemetry rows that turn wrote, and of no other turn's, counted from
 //   the telemetry table's own length (a turn writes more GM log rows than telemetry rows, so a count taken on another
 //   table cuts the window in the wrong place);
@@ -10,7 +10,7 @@
 // Db the runner hands it: one GM log row more than the telemetry each turn, then the two results tables and the game
 // finished on turn 2. The page saves the made-up version-1 save (tests/fixtures/saves/version-1.json) unchanged, so the
 // runner's checks (the invariants, the save's check) pass on it. The real GM portal would take minutes to finish a
-// game, and its rows can't be known ahead. The bots' statistics and results (B-17d, B-17ax) are read from the same game.
+// game, and its rows can't be known ahead. The bots' statistics and results are read from the same game.
 // A game played unchecked (the base's side of a replay) runs none of the runner's checks, as a stricter one, mocked,
 // shows.
 import fs from 'node:fs';
@@ -62,7 +62,7 @@ const aTelemetryRow = (turn: number) => ({
 /** The statistics' result and the Hall of Fame's entry the made-up page writes when its game ends. */
 const A_RESULT = { game_id: 'G1', player_index: 0, is_bot: true, place: 1 };
 const AN_ENTRY = { game_id: 'G1', game_name: 'Made-up Matrix', winner_name: 'Realm0' };
-/** The bots' record the made-up page keeps each turn for its realm 0 (B-17b's, as the bots' page keeps it). */
+/** The bots' record the made-up page keeps each turn for its realm 0 (as the bots' page keeps it). */
 const A_RECORD = {
   turn: 1,
   realm: 0,
@@ -139,7 +139,7 @@ test(
   },
 );
 
-// B-17d: the runner sums the page's telemetry and the bots' record into the bots' statistics, by the game's alignments
+// The runner sums the page's telemetry and the bots' record into the bots' statistics, by the game's alignments
 // and races (its three realms all Neutral Humans: each slice counts the three, realm 0's figures over two turns)
 test(
   "the bots' statistics are the page's telemetry and record, summed by alignment and race",
@@ -159,7 +159,7 @@ test(
   },
 );
 
-// B-17ax: the runner adds each bot realm's results from the game's end and the telemetry (the made-up save has no
+// The runner adds each bot realm's results from the game's end and the telemetry (the made-up save has no
 // `gameOver`, so no realm won; realm 0 holds a province at the last turn, turn 2, the others have no row)
 test(
   "the bots' results are the game's end and the page's telemetry, summed by alignment",

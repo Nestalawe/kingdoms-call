@@ -1,4 +1,4 @@
-// Where the time goes (B-48c, tools/where-the-time-goes/): a transcript's time is summed by kind of work, and the
+// Where the time goes (tools/where-the-time-goes/): a transcript's time is summed by kind of work, and the
 // table holds totals only, never a command or any text of a session (a session may hold a player's report).
 // - A shell command's kind: the first kind that matches (a sleep, the tests, the lint, the type check, CI's `gh`, git);
 //   another tool by its name; a question to the person as a person's wait.

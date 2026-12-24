@@ -1,4 +1,4 @@
-// The computer realms' orders through the player portal's door (B-17o2), level 1: the bots' planned turn staged by
+// The computer realms' orders through the player portal's door, level 1: the bots' planned turn staged by
 // hand on a board of three realms (the plan's output, as the bots write it: a hero's phases with a Search's marks and
 // an empty phase, his plan with the bots' marks, a king on the engine's auto plan, the declarations and the Reckoning
 // call; a dead hero and a hero with one phase written), then the door called as the turn calls it, after the bots' plan. Its payload, field by field; it parses
@@ -66,8 +66,7 @@ const SEARCH = {
 };
 const MARCH = { action: 'Move', target: '7', extra: '', desc: 'March to the Barrow' };
 const THE_EMPTY_PHASE = { action: 'defend', target: '', extra: '', desc: 'Defend' };
-/** A thief's plan as the bots write it: their stance first, a battlecry, then the steal-and-flee tactics (an Evil
- *  hero's doctrine went in B-09f). */
+/** A thief's plan as the bots write it: their stance first, a battlecry, then the steal-and-flee tactics. */
 const A_THIEFS_PLAN = {
   duelStance: 'refuse',
   _botStance: true,

@@ -1,32 +1,30 @@
-// The sides of a battle between heroes, in the lines no matrix game reaches, are named by their commanders (plan
-// P1-12d22: P1-12d's battle slice, Decision 6). By the matrix's coverage of both sets (npm run proof:unreached on the
-// row), no game reaches a defender's Grand Stratagem or Feigned Retreat, an attacker storming ashore in a Raid the
-// Coast, the sanctuary wards of a province sapping either side, or a winner's corsairs closing the sea lanes to the
-// loser, in a battle between two heroes' hosts. This plays each, with both commanders alive and with both slain before
-// the battle (each side then fights on as "<name>'s leaderless host"), and reads each line's words: the side each line
-// names is the one it names in play. The corsairs' lines need a Corsair company, which no realm raises any more
-// (and since R-147 none holds the sea lanes: KD-517 parks the lines' removal), so whether a force holds the sea
-// lanes and where a beaten force can fall back to are stood in (vi.spyOn, the registry's aForceHoldsTheSeaLanes and retreatOptions): the winner holds them, and the
-// loser could fall back to a sea or a land province. The realm discoveries' line can't be played: what discoveries add
-// to the whole army (whatARealmsDiscoveriesAddToTheWholeArmy, discoveryArmyBonus before P1-19aa) is always 0 (Parked).
-// Since the mutation session of 2026-10-31, also a line the matrix reaches but no test read: an Evil defender's monsters'
-// savage fury names the defender's side (every die at 0.99, so neither side is seized by zeal, which takes its place).
-// Since the mutation session of 2026-11-01: a defender's fanatical zeal comes from his own realm's fanaticism
-// discoveries, never the attacker's (Righteous Fervour, +30% defending, held by one realm or the other; both realms
-// Neutral, 0% since B-09k, and every die at 0.25, so a side is seized at 30% and not at 0%).
-// Since B-09d (item 1), consecrated ground no longer doubles a defender's chance of zeal: a Divine defender on his
-// realm's consecrated ground rolls his discoveries' share alone (Sacred Oaths' 15%, every die at 0.2: not seized; at
-// 0.1, seized in the usual words, with no altars); and each side's chance is its own realm's creed's (since B-09k, when Neutral's 10% went: a Neutral side's
-// discovery share against an Undead side, which rolls none, every die at 0.1).
-// Since B-09b (R-262): a Good defender's whole chance of zeal is his realm's discoveries' share (Righteous Fervour's
-// 30%), seized at a die of 0.25 and not at 0.5; the attacker, at Good's 0%, never.
-// Since P1-12d31, the pursuits' lines (no game reaches a Shield Fort leaving the Manticore Pride or the Shark Shoals
-// nothing, nor the Shark Shoals tearing into the beaten): each names the winner and the loser, with the War-Horn's and
-// the no-room lines before them naming each side. Which pursuits each force makes and whether a Shield Fort holds are
-// stood in (vi.spyOn, movement's pursuitsOfTheBeaten and shieldFortHolds): every pursuit, each adding a tenth.
-// Since P1-10b25, also a mark no game reaches: under the attacker's Lightning Advance the defender's companies fight with
-// no terrain bonus (his strength before the fortune of the battle falls; the Men-at-Arms' ×1.1 on the plain).
-// The battle keeps its name and signature, so this passes on the code before the row (P1-12d22's base), as after.
+// The sides of a battle between heroes, in the lines no matrix game reaches, are named by their commanders. By the
+// matrix's coverage of both sets (npm run proof:unreached), no game reaches a defender's Grand Stratagem or Feigned
+// Retreat, an attacker storming ashore in a Raid the Coast, the sanctuary wards of a province sapping either side, or a
+// winner's corsairs closing the sea lanes to the loser, in a battle between two heroes' hosts. This plays each, with
+// both commanders alive and with both slain before the battle (each side then fights on as "<name>'s leaderless host"),
+// and reads each line's words: the side each line names is the one it names in play. The corsairs' lines need a Corsair
+// company, which no realm raises (and since R-147 none holds the sea lanes: KD-517 parks the lines' removal), so
+// whether a force holds the sea lanes and where a beaten force can fall back to are stood in (vi.spyOn, the registry's
+// aForceHoldsTheSeaLanes and retreatOptions): the winner holds them, and the loser could fall back to a sea or a land
+// province. The realm discoveries' line can't be played: what discoveries add to the whole army
+// (whatARealmsDiscoveriesAddToTheWholeArmy) is always 0 (Parked). Also a line the matrix reaches but no test read: an
+// Evil defender's monsters' savage fury names the defender's side (every die at 0.99, so neither side is seized by
+// zeal, which takes its place). A defender's fanatical zeal comes from his own realm's fanaticism discoveries, never
+// the attacker's (Righteous Fervour, +30% defending, held by one realm or the other; both realms Neutral, 0%, and every
+// die at 0.25, so a side is seized at 30% and not at 0%).
+// Consecrated ground doesn't double a defender's chance of zeal: a Divine defender on his realm's consecrated ground
+// rolls his discoveries' share alone (Sacred Oaths' 15%, every die at 0.2: not seized; at 0.1, seized in the usual
+// words, with no altars); and each side's chance is its own realm's creed's (R-262: a Neutral side's discovery share
+// against an Undead side, which rolls none, every die at 0.1).
+// R-262: a Good defender's whole chance of zeal is his realm's discoveries' share (Righteous Fervour's 30%), seized at
+// a die of 0.25 and not at 0.5; the attacker, at Good's 0%, never.
+// The pursuits' lines (no game reaches a Shield Fort leaving the Manticore Pride or the Shark Shoals nothing, nor the
+// Shark Shoals tearing into the beaten): each names the winner and the loser, with the War-Horn's and the no-room lines
+// before them naming each side. Which pursuits each force makes and whether a Shield Fort holds are stood in
+// (vi.spyOn, movement's pursuitsOfTheBeaten and shieldFortHolds): every pursuit, each adding a tenth.
+// Also a mark no game reaches: under the attacker's Lightning Advance the defender's companies fight with no terrain
+// bonus (his strength before the fortune of the battle falls; the Men-at-Arms' ×1.1 on the plain).
 // Level 1 (unit): combatVsChar called directly on a world the engine makes from a fixed seed; no turn is played. Not
 // lower: the lines sit inside combatVsChar, and their words in the views. Not higher: a whole turn adds dice and orders
 // before the battle, and the flags these lines read are set by orders no bot gives.
@@ -308,7 +306,7 @@ describe.each([false, true])('a battle between heroes, both commanders slain bef
   ] as const)(
     "a defender's fanatical zeal comes from his own realm's discoveries: Righteous Fervour held by %s's realm",
     (_, theRealmThatHoldsIt, theDefenderIsSeized) => {
-      // Both realms Neutral (0% each since B-09k, R-262); Righteous Fervour (ag09) adds 30% to its realm's side when it
+      // Both realms Neutral (0% each, R-262); Righteous Fervour (ag09) adds 30% to its realm's side when it
       // defends. Every die at 0.25: a side with 30% is seized by zeal, a side with 0% is not, so the defender is seized
       // only when his own realm holds it, and the attacker never (the discovery adds nothing to the side that attacks).
       const shown = aBattle(
@@ -405,7 +403,7 @@ describe.each([false, true])(
       ['Undead', 'Neutral'],
       ['Neutral', 'Undead'],
     ] as const)('the attacker %s, the defender %s: only the Neutral side is seized', (atkCreed, defCreed) => {
-      // No creed gives a chance of its own since B-09k (R-262), so each side holds its role's zeal discovery: the
+      // No creed gives a chance of its own (R-262), so each side holds its role's zeal discovery: the
       // attacker's realm War Chants (ro07, 15% attacking), the defender's Righteous Fervour (ag09, 30% defending).
       // Every die at 0.1: the Neutral side is seized at its discovery's share; the Undead side never rolls zeal, whatever
       // its discoveries add (R-213), so a side read at the other's creed would swap the line.
@@ -440,9 +438,9 @@ describe.each([false, true])(
     ] as const)(
       "his chance of zeal is his realm's discoveries' share alone, not doubled: every die at %s, seized %s",
       (die, seized) => {
-        // Both realms Divine (0% since B-09d); the defender's realm holds Sacred Oaths (ad05, +15%), owns the field and
-        // has consecrated it. Undoubled, 15% doesn't seize him at a die of 0.2 and does at 0.1; doubled (the old rule),
-        // 30% would at 0.2 too, and in the altars' words. The attacker, at 0%, never is.
+        // Both realms Divine (0%); the defender's realm holds Sacred Oaths (ad05, +15%), owns the field and
+        // has consecrated it. Undoubled, 15% doesn't seize him at a die of 0.2 and does at 0.1; doubled (which it
+        // isn't), 30% would at 0.2 too, and in the altars' words. The attacker, at 0%, never is.
         const shown = aBattle(
           { atk: companies(2, 'Average'), def: companies(2, 'Average') },
           slain,
@@ -491,7 +489,7 @@ describe('a battle between heroes, in a mark no game reaches (plan P1-10b25)', (
   });
 });
 
-// Since batch 5 (its battle lines): the lines before the battle name a commander slain in the duel by his leaderless
+// The lines before the battle name a commander slain in the duel by his leaderless
 // host, as every later line does: the volley's head line, here the attacker's two companies of archers.
 describe.each([false, true])("the volley's line before the battle, both commanders slain before it: %s", (slain) => {
   test("the attacker's archery names his side as every other line does", () => {
@@ -507,7 +505,7 @@ describe.each([false, true])("the volley's line before the battle, both commande
   });
 });
 
-// Since the review of batch 5: a beaten side with nowhere to retreat names each company cut down as its side's, by its
+// A beaten side with nowhere to retreat names each company cut down as its side's, by its
 // leaderless host when its commander fell before the battle, never as if he still led it (where it could fall back to
 // stood in as nowhere; the beaten keep every company in the battle's fates, then every die is 0.1, under the 15%).
 describe.each([false, true])('a trapped side, both commanders slain before the battle: %s', (slain) => {

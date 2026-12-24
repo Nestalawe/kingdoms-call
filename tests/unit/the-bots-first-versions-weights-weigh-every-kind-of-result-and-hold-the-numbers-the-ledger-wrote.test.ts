@@ -1,27 +1,27 @@
-// The bots' first version's weights weigh every kind of result, and hold the numbers the ledger wrote (B-06h, T7: the
+// The bots' first version's weights weigh every kind of result, and hold the numbers the ledger wrote (T7: the
 // rules pulled out, the bots' worth of gold). The weights file is keyed by the kind of result a rule hands a bot
 // (AKindOfResultABotWeighs), never by the effect, and ends `satisfies TheWeightsOfABotVersion`, the type of its Zod
-// schema (B-17q: src/schemas/the-weights-of-a-bot-version-…ts, each kind an object of its names). Here, as types the
+// schema (src/schemas/the-weights-of-a-bot-version-…ts, each kind an object of its names). Here, as types the
 // compiler checks: the file weighs every kind and no other, it meets the schema's type, and it fails it with a kind
 // missing, a name misspelt or a weight not a number, each a constant whose type holds only while that is so (no
 // comment that waives an error). Then the file parsed with the schema's strict version: no issue; and in every kind,
 // each name missing or in words gives one on that name, and one more name one on the kind. Then the gold's weights,
-// each the number botLedger wrote before T7, a title's (B-06r), each the number botTargetTitles and botSpecialistRoles
-// wrote, and an alignment ability's (P1-19bb8), each the number botHeroCap, botSpecialistRoles and the scholar's orders
-// wrote, and a race gift's (B-06ah), each the number botTuning's race overlays wrote, a temper's (B-06aj), each the
-// number botDuelRating and the war bar's table (BOT_WAR.temper) wrote, and a point of a host's strength's (B-06bq),
-// each the number botBattleForce, botGuessDefence and botMarginFor wrote, a war's (B-17r), each the number BOT_WAR
-// wrote, a lair's (B-17r), each the number the BOT_LAIR_* names wrote, and a realm's tuning (B-17r), each the number
-// BOT_TUNING and BOT_DIFFICULTY wrote; then B-17s's: a duel's (BOT_DUEL, BOT_DUEL_WITHOUT_A_FORECAST), the Spring
-// pass's (BOT_P1, BOT_PIN_EDGE), a rival's hero's assumed skills' (BOT_ASSUMED_SKILLS), and the names B-17s added to the gold
+// each the number botLedger wrote before T7, a title's, each the number botTargetTitles and botSpecialistRoles
+// wrote, and an alignment ability's, each the number botHeroCap, botSpecialistRoles and the scholar's orders
+// wrote, and a race gift's, each the number botTuning's race overlays wrote, a temper's, each the
+// number botDuelRating and the war bar's table (BOT_WAR.temper) wrote, and a point of a host's strength's,
+// each the number botBattleForce, botGuessDefence and botMarginFor wrote, a war's, each the number BOT_WAR
+// wrote, a lair's, each the number the BOT_LAIR_* names wrote, and a realm's tuning, each the number
+// BOT_TUNING and BOT_DIFFICULTY wrote; then a duel's (BOT_DUEL, BOT_DUEL_WITHOUT_A_FORECAST), the Spring
+// pass's (BOT_P1, BOT_PIN_EDGE), a rival's hero's assumed skills' (BOT_ASSUMED_SKILLS), and the names added to the gold
 // (the fleets' caps), the war (BOT_ALLY_ALIGN_DIST), the lair (BOT_RUMOUR_FUND_PER_SLAYER) and the tuning
-// (BOT_MAX_FIGHTS), and B-17t's: the court's wants, a hero's aptitudes and a specialist's work (bots/specialists.ts,
-// part 1), and B-17u's: a thief's targets, the roles' work, a mage's work, a defender's post and a host's march (part
-// 2), and B-17v's: an infiltration's and a consecration's, the signature orders', a research pick's and a slayer's kit,
-// and an allied front's, a host's margin and the slayer's ladder (bots/missions.ts, part 1), and B-17w's: a lair plan's
+// (BOT_MAX_FIGHTS), and the court's wants, a hero's aptitudes and a specialist's work (bots/specialists.ts,
+// part 1), and a thief's targets, the roles' work, a mage's work, a defender's post and a host's march (part
+// 2), and an infiltration's and a consecration's, the signature orders', a research pick's and a slayer's kit,
+// and an allied front's, a host's margin and the slayer's ladder (bots/missions.ts, part 1), and a lair plan's
 // and the hunting gate's, a fleet's and an airborne column's strikes, a mastery challenge's and a duel stance's, a
-// leaderless host's and a slayer's lessons (bots/missions.ts, part 2), and B-17x's: a general's worth, the roles' posts
-// and the recruiting and the court's size (bots/strategy.ts, part 1), and B-17ao's: a muster's worths, a hero's practice, the bots' reach and a lair's rating (bots/strategy.ts, part 2), and B-17z's: a fallen hero's raising, a companion's, a split's and a muster's, a hero's preparations, a column's reach and an unarmed hero's roles (bots/movement.ts), and B-17aa's: a war's powers, bar and assaults (bots/war.ts) and the Spring pass's orders, urgencies, safe step and second front (bots/phase-one.ts), and B-17ab's: an alignment's overlay of the tuning (bots/intel.ts), a muster's and a practice pairing's (bots/economy.ts), and the names added to a duel's and a rival's hero's skills' (bots/intel.ts, the plan), and B-17y's: a cast's aims, a duel's rating, a raid's and a hunt's worths, a court's cross-training, a guardian's rating, a free phase's choices and a spy's targets (bots/spellcraft.ts), each in its place: a
+// leaderless host's and a slayer's lessons (bots/missions.ts, part 2), and a general's worth, the roles' posts
+// and the recruiting and the court's size (bots/strategy.ts, part 1), and a muster's worths, a hero's practice, the bots' reach and a lair's rating (bots/strategy.ts, part 2), and a fallen hero's raising, a companion's, a split's and a muster's, a hero's preparations, a column's reach and an unarmed hero's roles (bots/movement.ts), and a war's powers, bar and assaults (bots/war.ts) and the Spring pass's orders, urgencies, safe step and second front (bots/phase-one.ts), and an alignment's overlay of the tuning (bots/intel.ts), a muster's and a practice pairing's (bots/economy.ts), and the names added to a duel's and a rival's hero's skills' (bots/intel.ts, the plan), and a cast's aims, a duel's rating, a raid's and a hunt's worths, a court's cross-training, a guardian's rating, a free phase's choices and a spy's targets (bots/spellcraft.ts), each in its place: a
 // change of one is a change of the bots' play (the balance matrix), never a refactor.
 //
 // Level 1 (unit): the weights module and its schema are imported, its numbers read and parsed; its types are the
@@ -96,7 +96,6 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  // six fewer since B-09b: Call to Arms' five, the Banner's one
   expect(theNamesChecked, 'the names checked, every kind').toBe(585);
 });
 

@@ -1,8 +1,7 @@
-// The turn's context and the helpers lifted out of resolveTurn with it (plan P1-08a), called directly on the engine's
-// modules (since P1-14m; the bare vm before).
+// The turn's context and its helpers, called directly on the engine's modules.
 // - createTurnContext holds the turn's state, slot rows and turn, and an empty log; emit files a line under the hero
 //   and the phase the context names as it is when the line is written, not as it was when the context was made. It
-//   is a plain object, whole at birth (plan P1-10b51): every field holds its start value, the one the tests' list of
+//   is a plain object, whole at birth: every field holds its start value, the one the tests' list of
 //   them writes (tests/lib/the-fields-resolve-turn-adds-to-the-turns-context.ts), and none is left to be set later.
 // - The title lookups the balance matrix never runs (charHoldsTitle, playerHoldsTitle: nothing calls them today), and
 //   charMinor beside them: true for the holder only.
@@ -11,17 +10,16 @@
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The turn's context and the helpers lifted with it (P1-08a), called directly on the engine's modules (P1-14m; through
-// `lib/engine.ts` before): `createTurnContext` holds the state, the slot rows, the turn and an empty log, and is a
-// plain object, whole at birth: every field its start value, as the tests' list of them writes it (the bot realms read from the
-// rows; red while it made only the first four, P1-10b51); `emit` files a line under the hero and phase the context names when the line is written (a hero's own, then
-// the phase being resolved, then End of Turn once the phases are over); the title lookups the balance matrix never runs
-// (`charHoldsTitle`, `playerHoldsTitle`: nothing calls them today) and `charMinor` are true for the holder only; and,
-// as a property (fast-check), two realms stand to each other as they do the other way round, are never both at war and
-// allied, a realm is itself and a missing realm is neutral, whatever `G.relations` holds. Each check fails on a planted
-// fault: `log` ignoring the phase, `charHoldsTitle` comparing the realm, `playerHoldsTitle` without its guard,
-// `relationBetween` keying a pair one way only. Level 1: each function is called on a context made in the test; nothing
-// else of the turn runs
+// The turn's context and its helpers, called directly on the engine's modules: `createTurnContext` holds the state, the
+// slot rows, the turn and an empty log, and is a plain object, whole at birth: every field its start value, as the
+// tests' list of them writes it (the bot realms read from the rows); `emit` files a line under the hero and phase the
+// context names when the line is written (a hero's own, then the phase being resolved, then End of Turn once the phases
+// are over); the title lookups the balance matrix never runs (`charHoldsTitle`, `playerHoldsTitle`: nothing calls them
+// today) and `charMinor` are true for the holder only; and, as a property (fast-check), two realms stand to each other
+// as they do the other way round, are never both at war and allied, a realm is itself and a missing realm is neutral,
+// whatever `G.relations` holds. Each check fails on a planted fault: `log` ignoring the phase, `charHoldsTitle`
+// comparing the realm, `playerHoldsTitle` without its guard, `relationBetween` keying a pair one way only. Level 1:
+// each function is called on a context made in the test; nothing else of the turn runs
 import '../lib/the-whole-engine.ts';
 import { types } from 'node:util';
 import fc from 'fast-check';
@@ -105,11 +103,11 @@ describe('createTurnContext', () => {
 
   test('emit files a line under the hero and the phase the context names when it is written', () => {
     // A world holds its heroes (every saved state has `characters`): emit looks up the realm of the hero whose order is
-    // resolving (P1-12c1). Hero 7 isn't among them, so he serves no realm and keeps his lines.
+    // resolving. Hero 7 isn't among them, so he serves no realm and keeps his lines.
     const tc = turnContext({ turn: 1, players: [], characters: [] });
     const restore = quiet();
     const emit = emitAsItsModuleExportsIt as unknown as (tc: TurnContext, event: Record<string, unknown>) => void;
-    // A line is a fact (P1-12d18): one of a kind that holds no values.
+    // A line is a fact: one of a kind that holds no values.
     const A_LINE = { kind: "a battle's losses, tallied from its lines" };
     const line = (place?: Record<string, unknown>) => {
       emit(tc, {

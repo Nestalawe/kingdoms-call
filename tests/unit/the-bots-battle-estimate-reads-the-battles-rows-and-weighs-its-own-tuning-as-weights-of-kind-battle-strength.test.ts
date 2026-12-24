@@ -1,5 +1,5 @@
 // The bots' battle estimate reads the battle's rows, and weighs its own tuning as weights of kind battleStrength
-// (B-06bq, T7, the rules pulled out: the battles' family). Where the bots' figure is the battle's rule, it is the row's:
+// (T7, the rules pulled out: the battles' family). Where the bots' figure is the battle's rule, it is the row's:
 // Tactical's rise a level (0.2) and its most (×2.0), Naval's rise (0.2), the defender's edge (×1.25, BOT_DEF_BONUS) and
 // a Druid shortfall's step (0.2, the row the rule itself reads, strengthLeftByADruidShortfall). Where the bots' figure
 // differs, or the battle has no rule, it is the first version's weights, each as the bot wrote it: Tactical and Naval

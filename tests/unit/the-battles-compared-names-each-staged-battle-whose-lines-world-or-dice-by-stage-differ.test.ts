@@ -8,7 +8,7 @@
 //   matched whatever its indentation;
 // - a stage whose anchor a side holds nowhere, or in two places, stops the proof, and every stage of src/'s list is
 //   found once in src/ as it is now (the list's own file aside), each battle's in order; a tree with no list of its
-//   own (a base from before B-06bl) is read with this tree's;
+//   own (an older base) is read with this tree's;
 // - two sides' battles differ on the lines, the world, the turn's log or another field of the turn's context, the dice
 //   in all or one stage's dice, or a throw (both throwing alike is the same), each named by its stream;
 // - the grid: every ground, both battles, the defender led and leaderless, from land, a landing and a raid on the
@@ -315,7 +315,7 @@ function aPlantedCopy(plant: APlant): string {
 }
 
 /** The battle between heroes' magic and army spells (H3) and its archery, Flak and Breach (H4), each its stage's call:
- *  each stage's text is in a file of its own (B-06bg, B-06bh), so the swap moves the two calls, which combatVsChar makes
+ *  each stage's text is in a file of its own, so the swap moves the two calls, which combatVsChar makes
  *  one after the other. */
 const MAGIC_AND_ARMY_SPELLS =
   '  bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(turnContext, atk, def, theSetUp);';
@@ -352,7 +352,7 @@ const THE_FORTUNE_MOVED: APlant = {
       new: '  const _fort = theFortuneOfTheBattleAgainstTheDefenders();',
     },
     {
-      // (the head of the stage the fortune's text is in, the-battle-against-the-defenders/n8-to-n10-…, since B-06bc)
+      // (the head of the stage the fortune's text is in, the-battle-against-the-defenders/n8-to-n10-…)
       old: 'export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstTheDefenders(',
       new: "import { theFortuneOfTheBattleAgainstTheDefenders } from '../the-fortune-of-both-battles-moved.ts';\nexport function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstTheDefenders(",
     },
@@ -361,7 +361,7 @@ const THE_FORTUNE_MOVED: APlant = {
       new: '  const _fortP = theFortuneOfTheBattleBetweenHeroes();',
     },
     {
-      // (the head of the stage the fortune's text is in, the-battle-between-heroes/h5-to-h7-…, since B-06bi)
+      // (the head of the stage the fortune's text is in, the-battle-between-heroes/h5-to-h7-…)
       old: 'export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBattleBetweenHeroes(',
       new: "import { theFortuneOfTheBattleBetweenHeroes } from '../the-fortune-of-both-battles-moved.ts';\nexport function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBattleBetweenHeroes(",
     },
@@ -385,7 +385,7 @@ const PLANTS: readonly APlant[] = [
   {
     name: "an extra draw at the end of the battle between heroes' fortune",
     edits: [
-      // (the fortune's stage, the-battle-between-heroes/h5-to-h7-…, since B-06bi, reads no die of its own: the draw
+      // (the fortune's stage, the-battle-between-heroes/h5-to-h7-…, reads no die of its own: the draw
       // brings its import)
       {
         old: 'export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBattleBetweenHeroes(',

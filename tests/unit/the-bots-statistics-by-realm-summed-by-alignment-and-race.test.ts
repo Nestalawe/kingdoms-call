@@ -1,4 +1,4 @@
-// The bots' statistics (B-17d, BOT-S1 and S2: tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts):
+// The bots' statistics (BOT-S1 and S2: tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts):
 // each bot realm's figures of a game summed by its alignment and by its race, each a [sum, count] statistic the noise
 // rule judges as any slice; the vm half's ability uses joined to the page's games by id and seat (run.ts); and the
 // balance report, which counts a statistic only one side has as no difference and leads its bots' section with its

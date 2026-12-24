@@ -1,8 +1,7 @@
-// The lines of src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts that plan
-// P1-10b7 changed to free it of the ts-nocheck line (statements that keep every value: P1-10b's Decision 2 and Choice 1)
-// and that no game of the balance matrix reaches. The matrix proves the others (both sets, every realm's report
-// identical); these are proved here, each on the value it had before (worked out by the file as it was, with its
-// ts-nocheck line):
+// The lines of src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts written to
+// free it of the ts-nocheck line (statements that keep every value) that no game of the balance matrix reaches. The
+// matrix proves the others (both sets, every realm's report identical); these are proved here, each on the value the
+// file with its ts-nocheck line gave:
 // - a list the stage guards, missing (the heroes, the world's provinces, a realm's provinces or heroes, a hero's
 //   companies, a garrison), reads as an empty one: the same lines and the same state, in the Charm's return, the
 //   treasury, the taxes (the Merchant's Ledger, the Castellan, the Free City Charter), the wages (the Druid's half
@@ -14,7 +13,7 @@
 //   tiers don't hold, ranked as Average when a realm can't pay; a company of a type no table prices (2g of wages, and
 //   2g off the debt when it goes: only the required scenario's made-up companies meet it, which no baseline compares);
 //   a skeletal ship kept for its troops, looked at again.
-// Level 1 (unit): the stage is one function, called directly on the engine's modules (plan P1-14a) with a turn's
+// Level 1 (unit): the stage is one function, called directly on the engine's modules with a turn's
 // context of its own: the state, the GM's log and the phase. The dice are fixed for each call (kcRng.use). The states
 // are staged with the fields the stage reads, so their type is given by assertion, as the views' unit cases give a
 // staged world's.
@@ -94,7 +93,7 @@ function winter(G: Obj, die = 0.99) {
   } finally {
     kcRng.use(was);
   }
-  // the lines in words, as the views write them and the GM's log stores them (since P1-12d16 they are facts)
+  // the lines in words, as the views write them and the GM's log stores them
   return { lines: theTurnsLinesInWords(turnContext.turnLog).gmLog.map((l) => l.text), G };
 }
 /** The state as JSON, with each list in `lists` (a path of keys, `*` for every element) written [] where it is missing,

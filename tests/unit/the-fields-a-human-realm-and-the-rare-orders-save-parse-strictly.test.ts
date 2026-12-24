@@ -1,9 +1,9 @@
 // What a human realm's orders and the orders no bot gives write into the save, parsed strictly against the saved
-// state's schema (plan P1-15b2; tests/lib/strict-schema.ts: a key the schema doesn't name fails, and so does a field it
+// state's schema (tests/lib/strict-schema.ts: a key the schema doesn't name fails, and so does a field it
 // requires that the save lacks). The schema was written from the matrix's states, where every realm but the scripted
 // one is a bot and the scripted one sends no encounter plans and only four kinds of order, so it didn't know these. On
-// staging, two empty turns of a game with two human realms made P1-15d's check name every human hero's encounter plan
-// (`characters.N.encounterPlan._botStance: missing`): the first cases are that turn, through the merge.
+// staging, two empty turns of a game with two human realms made the save's check at load name every human hero's
+// encounter plan (`characters.N.encounterPlan._botStance: missing`): the first cases are that turn, through the merge.
 // - an encounter plan as the player portal sends it (src/ui/player/briefing-and-submit.ts, doSubmitOrders: tactics,
 //   notes and a duel stance; an older form's Evil doctrine is ignored) and the merge keeps it (encounterPlanAsAPlanHasIt,
 //   src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts): one turn of the matrix's game
@@ -15,20 +15,20 @@
 // - the rare orders' fields, each staged as its writer writes it (the writer's file named) on the matrix's own turn 1
 //   of scripted-05, which parses strictly before anything is staged, so each case is red on its own field alone.
 // Level 1 (unit): three turns by direct import and values parsed, about 2 s; a static test can't parse a save. Red on its
-// base (P1-15c), where the schema names none of these.
+// base, where the schema names none of these.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // What a human realm's orders and the orders no bot gives write into the save, parsed strictly against the saved
 // state's schema (`lib/strict-schema.ts`). The staging case first: one turn of `scripted-05` played by `resolveTurn`,
 // its scripted realm sending the player portal's untouched form (every hero Defend, the default encounter plan), its
-// realm Good and then Evil (an older form's conquest doctrine, `evilMode`, ignored since B-09f): every hero's plan as
+// realm Good and then Evil (an older form's conquest doctrine, `evilMode`, ignored): every hero's plan as
 // the merge keeps it, and the save parses strictly; a hero hired with a plan card (`applyPendingSynthPlan`). Then every key of `MASTERY_ORDER_KEYS`
 // named by the schema, so a new mastery order can't slip past, and each one's once-a-turn stamp; and the rare orders'
 // fields, each staged on the matrix's own turn (which parses strictly as it is) as its writer writes it: Release Hero's
 // `_releasedBy` on the hero and his grave (`recordHeroGrave` called), a Moderate or Legendary lair cleared,
 // Clairvoyance's and a wandering hero's spied entry, the Grand Design, a win by elimination, every realm conceded, a
-// Wild Calling's beasts (a game without `botDiplomacy`, required since P1-15f5, is version 2's step's: `a-saved-games-
-// old-shapes-…`). Red on its base (P1-15c: 27 of 35; the 7 mastery orders the
+// Wild Calling's beasts (a game without `botDiplomacy`, which the schema requires, is version 2's step's: `a-saved-
+// games-old-shapes-…`). Red on its base (27 of 35; the 7 mastery orders the
 // bots give and the matrix's turn itself pass). Level 1: three turns by direct import and values parsed, about 2 s; a
 // static test can't parse a save. TypeScript, in `unit/`
 import '../lib/the-whole-engine.ts';

@@ -1,9 +1,9 @@
-// The commander's items no game of the balance matrix carries keep their values (plan P1-19m, the items family's first
-// row): armStr's magic items went into the rule registry's "strength: the commander's items" (the items' registry,
+// The commander's items no game of the balance matrix carries keep their values: armStr's magic items are the rule
+// registry's "strength: the commander's items" (the items' registry,
 // src/engine/rules/the-registry-of-magic-item-effects.ts), and the matrix proves those its games meet (the Golden Spur,
 // the Legionnaire's Mark, the Eagle-Eye Pendant, the Engineer's Blueprint, the Black Sceptre, the Tide-Caller's Horn:
 // both sets, every realm's report identical). These five it meets in no game, so they are proved here, each on the
-// value it has: the Battle Standard's +4 (its own text's, since R-148), the
+// value it has: the Battle Standard's +4 (its own text's, R-148), the
 // Sea Chart of the Deep's +1 and the Admiral's Spyglass' +2 for the fleets the bearer leads (and none for a unit that
 // isn't a fleet; a second name of the Spyglass counts as it), the Chalice of Dawn's ×1.15 for a Divine realm's armies
 // (and ×1 for another realm's); and, since a step is rounded as it goes, the stage's order: the Standard's +4 before
@@ -11,12 +11,12 @@
 // tests/unit/the-unit-strength-lines-no-matrix-game-reaches-keep-their-values.test.ts.
 // And the battle's Druid check (druIdPenaltyMult, through armStr and the side's shortfall line) on the Druid every rule
 // counts (R-120, R-121): beside his king wearing the Crown of Command (in no matrix game), a Druid 3 commander's Cave
-// Trolls fight at full strength; with the Crown elsewhere, or its wearer gone by the battle's phase (Toby's proviso: a
-// cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two levels short,
-// ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does (R-159): his Druid 4,
-// his Titan Warbeasts ×0.8.
-// Level 1 (unit): armStr called directly on the engine's modules (plan P1-14a), with no turn played; no die is drawn.
-// The matrix meets none of the five, so no lower level and no game sees them (P1-19's scoping: the Standard +3 and the
+// Trolls fight at full strength; with the Crown elsewhere, or its wearer gone by the battle's phase (a maintainer's
+// proviso: a cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two
+// levels short, ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does
+// (R-159): his Druid 4, his Titan Warbeasts ×0.8.
+// Level 1 (unit): armStr called directly on the engine's modules, with no turn played; no die is drawn.
+// The matrix meets none of the five, so no lower level and no game sees them (the Standard +3 and the
 // Spyglass +1 planted change 0 of 60 games). The items are the content's copies, after the engine's load-time pass.
 // A hero is staged with the fields armStr reads, so his type is given by assertion, as in the unit-strength cases.
 import '../lib/the-whole-engine.ts';
@@ -94,7 +94,7 @@ describe("the commander's items no matrix game carries", () => {
 // A commander of realm 0 (Elves; Neutral), standing in province 5, beside his realm's other heroes as the state holds
 // them. His Druid is the level the mastery, the army card and a cast count (effStat): a Crown of Command worn by a hero
 // of his realm in his province adds 1, a Curse spell on him takes off what it halved; a battle's Curse halves it whole.
-// The Crown is read where its wearer stands when the battle is fought (Toby's proviso to question 13).
+// The Crown is read where its wearer stands when the battle is fought (a maintainer's proviso to question 13).
 /** A hero of realm 0, an Elf (no unit here is of his race), in province 5, of Druid `druid`. */
 const commander = (druid: number, more: object = {}): HeroInABattle =>
   ({

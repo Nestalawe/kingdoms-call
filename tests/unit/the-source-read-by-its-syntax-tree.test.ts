@@ -1,10 +1,9 @@
-// The tests' way of reading the site's code (tests/lib/source.ts, plan P1-09a) reads the same whatever the layout: for
+// The tests' way of reading the site's code (tests/lib/source.ts) reads the same whatever the layout: for
 // every file of the site's own code, its canonical layout (compactOf) and its strings (stringsOf) are the same as
 // written and once Prettier has laid it out otherwise (lines a half as long and the other quotes: unlike the
-// repository's own settings, which P1-09c applies to src/, it changes every file, before that row and after), and so
-// is each helper's answer on a few real files. A declaration with `export` in front, and a TypeScript file, read as the
-// classic script they will be after the module switch (P1-09d) and the rename (P1-09e). A TypeScript file's canonical
-// layout is the one its JavaScript has. A page's scripts (pageScripts, and so pageStrings, compactPage and
+// repository's own settings, which apply to src/, it changes every file), and so is each helper's answer on a few real
+// files. A declaration with `export` in front, and a TypeScript file, read as a classic script's. A TypeScript file's
+// canonical layout is the one its JavaScript has. A page's scripts (pageScripts, and so pageStrings, compactPage and
 // fileDeclaring) are every file the page runs but the files every page shares, not only those its entry names.
 // Level 1 (unit): the helpers on src/ and on copies of it made here, in a temporary folder.
 import fs from 'node:fs';
@@ -206,7 +205,7 @@ describe('a module, a TypeScript file and a declared global, read as the classic
     "import { g } from './g.js';\nexport const A={a:'x'};\nexport function f(n){ return A.a+n; }\nexport let hits=[f(1)];\nexport { g };\n";
   const asTypeScript =
     "import { g } from './g.ts';\nexport const A: Record<string, string> = { a: 'x' };\nexport function f(n: number): string {\n  return A['a'] + n;\n}\nexport let hits: string[] = [f(1)];\nexport type T = number;\nexport { g };\n";
-  // a page variable its files and tests share, as a declared global (plan P1-09b): read as a declaration too
+  // a page variable its files and tests share, as a declared global: read as a declaration too
   const asDeclaredGlobal = "const A={a:'x'};\nfunction f(n){ return A.a+n; }\nglobalThis.hits=[f(1)];\n";
   const files = {
     'dense.js': dense,
@@ -223,7 +222,7 @@ describe('a module, a TypeScript file and a declared global, read as the classic
     expect(compactDeclaration(path.join(copy, name), 'f')).toMatch(/^(export )?function f\(n\)\{return A/);
     expect(stringsOf(path.join(copy, name)).filter((s) => s === 'x')).toEqual(['x']);
   });
-  // P1-09e renamed every file of src/ .ts with no type in it: each piece must read byte for byte as it did as .js (a
+  // A file of src/ named .ts with no type in it: each piece must read byte for byte as it would named .js (a
   // test matches `30`, not `"use strict";\n(30);\n`, the reprint transpileModule would give).
   test('a .ts file with no types reads as the same text named .js, byte for byte', () => {
     const text = "import { g } from './g.ts';\nexport const N = 30;\nexport const L = [\n  'a',\n  'b',\n];\n";
@@ -264,7 +263,7 @@ describe('the planting helpers put the line in the same place in either layout',
     expect(planted(pretty).map((p) => p.map((i) => i > 0))).toEqual(planted({}).map((p) => p.map((i) => i > 0)));
   });
   test('replaceInitializer replaces the one value', () => {
-    // the homes' stage (S9 of the world's making), in its own file since B-06y
+    // the homes' stage (S9 of the world's making), in its own file
     const file = 'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts';
     const code = fs.readFileSync(path.join(SRC, file), 'utf8');
     const out = replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', '_freeNbrs', '[]');

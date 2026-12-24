@@ -1,9 +1,9 @@
 // The march (runBotMovement) asks which land a computer realm holds from its view of the world as the last turn ended
-// (B-17bo, R-043): the muster, the garrison left behind, holding a threatened Rich province, a general's stop to
+// (R-043): the muster, the garrison left behind, holding a threatened Rich province, a general's stop to
 // recruit and where he goes to, an unarmed hero's walk to raise levies and where to, a fighter running down an unarmed
 // rival, and the fleet left in harbour. Each case plays the march twice on the same seeded board:
 // once as the turn kept it, once after the saved game has taken all its land from the realm. A realm's orders that
-// differ between the two follow the saved game, not its view. Two more cases (B-17cb) change the world as it stands
+// differ between the two follow the saved game, not its view. Two more cases change the world as it stands
 // after the turn kept it: a spy makes for a rival's capital as its map shows the crown, and a raider cloaks himself
 // before land its map shows as a rival's.
 // Level 1 (unit): the march called directly on the engine's modules, on the middle of a bot world
@@ -50,7 +50,7 @@ function aBoard(): ABoard {
 }
 
 /** Realm 0 Druidic, whatever creed the seed dealt it: the heroes of a Neutral realm who lead no companies buy unclaimed
- *  land by Trade Pact before any other errand (B-50d). */
+ *  land by Trade Pact before any other errand. */
 function itsHeroesBuyNoLand(b: ABoard): void {
   b.must(b.G.players[0], 'realm 0')['alignment'] = 'Druidic';
 }

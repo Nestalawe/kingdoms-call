@@ -1,15 +1,14 @@
-// The hit and round lines no game of the balance matrix reaches keep their values (plan P1-10b12, P1-10's Choice 2 of
-// 2026-10-29: the cases P1-19r extends). The lines P1-10b12 changed to free personal-combat/to-hit-wounds-stuns-and-
-// courage.ts and melee-flight-and-archery.ts of the ts-nocheck line that no game reaches give the value each gave
-// before (worked out by the rules as the files had them, with their ts-nocheck line):
+// The hit and round lines no game of the balance matrix reaches keep their values. The lines written to free
+// personal-combat/to-hit-wounds-stuns-and-courage.ts and melee-flight-and-archery.ts of the ts-nocheck line that no
+// game reaches give the value the files with their ts-nocheck line gave:
 // - a value the code guards, missing: no fighter, foe, target, status, narrative, wards, names, hero, grade, school,
 //   raw level, round, lingering list, pending rise or its list, striker, realm or foe's kind; a gap in a list;
 // - a number a `||` gave its fallback for, which `??` alone would keep: a 0 or a missing Mithril ward, open guard's
 //   percentage, nature's factor, count of guards used, round, raw level; a grade or temper the tables lack;
-// - the wards no game sees take effect (P1-19's count: a block, a first hit, a resist, a dodge, the Warbringer worn),
+// - the wards no game sees take effect (a block, a first hit, a resist, a dodge, the Warbringer worn),
 //   a hit's cap, the Mithril ward, and a fighter of no status, which throws where it threw;
-// - and what each ward does that no game of the matrix sees (plan P1-19r, which moved them into the items' registry,
-//   extends these: P1-19's count: a buckler, a cap, a low-HP cut, thorns, a second wind; and the arrow and spell
+// - and what each ward does that no game of the matrix sees (the wards in the items' registry: a buckler, a cap, a
+//   low-HP cut, thorns, a second wind; and the arrow and spell
 //   blocks, the flat and spell cuts, and a round's fresh ward, sloughing and regeneration), each from a ward table or
 //   a merge as the fight builds it.
 // Level 1 (unit): each is a plain function on a staged fighter, called on the engine's modules (tests/lib/
@@ -116,7 +115,7 @@ describe('the stuns and the courage test', () => {
     expect(pcStunWard(null)).toBe(0);
     expect(pcStunWard(undefined)).toBe(0);
   });
-  // since P1-12d19 a daze is handed its source, a record, not its words
+  // a daze is handed its source, a record, not its words
   const daze = { kind: "a guardian's special's daze", specialName: 'Made-up Daze' } as const;
   test('a stun turned with no narrative, on no wards, and by wards of no names', () => {
     expect(pcStunTurned(fighter({ arm: { names: ['Signet'], stunImmune: true } }), null, daze)).toBe(true);
@@ -216,7 +215,7 @@ describe('a hit taken', () => {
     expect([hit(f, 8), f._openGuardUsed, hit(f, 8)]).toEqual([4, 1, 8]);
     expect([hit(guard(0), 8), hit(guard(25), 8)]).toEqual([4, 6]);
   });
-  // (plan P1-19r) a plain fighter of 20 HP; a spell ('Fireball') meets no temper, nature or perk of his
+  // a plain fighter of 20 HP; a spell ('Fireball') meets no temper, nature or perk of his
   test('a buckler worn: a melee blow deals 1 less, not an arrow; a blow and an arrow have 5% less chance to hit', () => {
     const arm = pcArmourMerge(null, { ward: 'buckler' }, 'Bronze Buckler');
     expect([hit(fighter({ arm }), 4), hit(fighter({ arm }), 4, 'arrow')]).toEqual([3, 4]);
@@ -321,11 +320,11 @@ describe('the start of a round', () => {
     const once = 30 - pcPenaltyFade(30);
     expect(kinds(round(f, 0))).toEqual(['a fighter shrugs off the daze, held steady by their armour']);
     expect([f.status.hitPenalty, f.status.stun]).toEqual([once - pcPenaltyFade(once), 0]);
-    // a draw of half is not under half: the daze holds (plan P1-19r)
+    // a draw of half is not under half: the daze holds
     const g = fighter({ arm: { names: ['Steadfast Harness'], resist: true }, status: status({ stun: 1 }) });
     expect([kinds(round(g, 0.5)), g.status.stun]).toEqual([[], 1]);
   });
-  // (plan P1-19r) a hero: his regeneration doesn't fade with the fight
+  // a hero: his regeneration doesn't fade with the fight
   test('as a round starts: a fresh round ward, every lingering harm sloughed off, and a hero regenerates', () => {
     const f = fighter({
       kind: 'character',

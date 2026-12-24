@@ -82,7 +82,7 @@ function partOf(part: number, of: number, games = theShare(GAMES, { part, of }))
 }
 
 describe('the join', () => {
-  // B-31's sweep: --join on a folder that isn't there printed Node's stack trace.
+  // B-31's sweep: --join on a folder that isn't there names it in a sentence, not in Node's stack trace.
   test("a folder that isn't there is named in a sentence; one that is can be read", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-parts-'));
     try {

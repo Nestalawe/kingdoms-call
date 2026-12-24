@@ -1,12 +1,12 @@
-// The report's copy of the sight rule gives what it gave before, and the bots read the view it makes (B-06bw: the sets
-// both read come from one rule in src/engine/sight/; since F-5 the bots' sets are those of the realm's view).
+// The report's copy of the sight rule gives the sets written here, and the bots read the view it makes (the sets both
+// read come from one rule in src/engine/sight/; the bots' sets are those of the realm's view).
 // One staged world, two realms with made-up names, every input written here; on it, each copy's province sets and
-// heroes are asserted as each gave them on the base, in the order each set holds them:
+// heroes are asserted as written here, in the order each set holds them:
 // - the report's copy: playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts) for realm 0, its sets, each
 //   province's flags, the heroes it lists and the dead it knows of;
 // - the bots' copy: what a bot realm knows (botIntel, src/engine/bots/intel.ts), its sets, and the heroes it accounts
 //   for (it reads them from its view, so it keeps no context for the hero rule). No turn kept this world, so the realm's input makes its view on the spot
-//   (F-5, a maintainer's answer of 7 December): the bots' sets are those of that view, the report's own (its land as
+//   (a maintainer's answer of 7 December): the bots' sets are those of that view, the report's own (its land as
 //   its record lists it, its spies' province of the turn the world ended with, the heroes the report lists).
 // A change to either copy, or to the rule both read, fails a case.
 //
@@ -48,7 +48,7 @@ const army = () => ({ type: 'Shieldwall Levies', quality: 'Average', race: 'Huma
  *  holds 14 and its `_spiedProvincesLastTurn` 21; its `_clairCharThisTurn` names realm 1's hero in 19. Realm 1 (Varn)
  *  holds 3 and 21; its heroes stand in 19, 13, 15, 20 and 23; a wanderer stands in 17. The two realms are at war; five
  *  graves lie in 7, 12, 14, 21 and 0. With `aThirdHeroOfItsOwn`, a third hero of realm 0 stands in 8. With
- *  `watchFires` (B-09c1, R-274), the two realms stand at war (realm 0 is Good), its `_provMemory` holds 9 too (2 off its
+ *  `watchFires` (R-274), the two realms stand at war (realm 0 is Good), its `_provMemory` holds 9 too (2 off its
  *  land), and a hero of realm 1 leading a company stands there, Melee 3 his best. */
 function stagedWorld({ aThirdHeroOfItsOwn = false, watchFires = false } = {}): GameState {
   const provinces = Array.from({ length: COLS * ROWS }, (_, id) => ({

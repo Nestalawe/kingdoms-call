@@ -1,22 +1,20 @@
-// The lines of src/engine/battle/lines.ts that plan P1-10b4 changed to type them (statements that keep every value:
-// P1-10b's Decision 2 and Choice 1) and that no game of the balance matrix reaches. The matrix proves the others (both
-// sets, every realm's report identical); these are proved here, each on the value it had before (worked out by the
-// file as it was, with its ts-nocheck line):
+// The lines of src/engine/battle/lines.ts that no game of the balance matrix reaches. The matrix proves the others
+// (both sets, every realm's report identical); these are proved here, each on its value:
 // - a ground the tables don't hold (the front's width, the width line's words): the matrix's provinces hold only the
 //   six grounds the tables name;
-// - Flanking Tactics' lines when the data file's row has no list of four (its fallback's figures since B-06ay2, which
-//   moved them to content);
+// - Flanking Tactics' lines when the data file's row has no list of four (its fallback's figures);
 // - a row with no unit on it (the grid's place, the grid print's short code), or one whose type no table names;
 // - the grid print's side label when there is none;
 // - a cell or a grid with a part missing (typeOfX, abilityHas), a facing table that is missing, and a shot at a unit
 //   with no type (abilityBack);
-// - battleFacedClauses on a grid with no units, or with holes and rows without a unit, and (since plan P1-12d28, which
-//   hands the enemy's side as a record) an enemy company when no enemy side is handed: named alone;
+// - battleFacedClauses on a grid with no units, or with holes and rows without a unit, and (the enemy's side handed as
+//   a
+//   record) an enemy company when no enemy side is handed: named alone;
 // - battleScout on exploration figures that are missing or not numbers;
 // - battleLineTotal told a ground that is ''.
-// Level 1 (unit): pure functions called directly on the engine's modules (plan P1-14a), with no turn played. Since plan
-// P1-12d4 the grid's lines and a unit's facing hold values, and the prose writes their words: each line's words are
-// read through the words pass (theWordsOf), the same words as the fields held before.
+// Level 1 (unit): pure functions called directly on the engine's modules, with no turn played. The grid's
+// lines and a unit's facing hold values, and the prose writes their words: each line's words are read through the
+// words pass (theWordsOf).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
@@ -121,7 +119,7 @@ describe("the grid print's side label", () => {
     const g = battleGrid([{ a: army('Men-at-Arms'), base: 4 }], 2, 'plain', {});
     /** The side's label in the words of its first grid line, "📊 <label> 1st │ …". */
     const label = (l: string | null | undefined) => {
-      // the side a label names (plan P1-12d30: a record, whose label the prose writes), or none
+      // the side a label names (a record, whose label the prose writes), or none
       const line = battleGridLines(l == null ? l : { heroName: l, leaderless: false }, g, true)[0];
       return line ? /^📊 (.{8}) 1st │/u.exec(theWordsOf(line))?.[1] : undefined;
     };
@@ -174,7 +172,7 @@ describe('a cell or a grid with a part missing, and a facing table that is missi
 
 describe('battleFacedClauses on a grid with no units, holes, or rows without a unit', () => {
   test('no grid, or no list of units, gives an empty map', () => {
-    /** The enemy side, as the battle hands it (a side's record since plan P1-12d28). */
+    /** The enemy side, as the battle hands it (a side's record). */
     const gorbash = { heroName: 'Gorbash', leaderless: false };
     expect(battleFacedClauses(null, gorbash).size).toBe(0);
     expect(battleFacedClauses({}, gorbash).size).toBe(0);

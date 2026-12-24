@@ -4,11 +4,11 @@
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts) hold only what a game can hold.
 // Level 1 (unit): the boards on the engine's modules. Not lower: a board is a world the engine makes, then staged.
 // - A hero stood on either board with companies and no grade asked leads companies of a grade the game knows
-//   (KC_QUALITY_TIERS): until B-31's sweep they were "Regular", which no rule reads, so a Blood Offering or a battle's
-//   grade bonus did nothing to them.
+//   (KC_QUALITY_TIERS), so a Blood Offering or a battle's grade bonus reads them (a grade no rule reads, as "Regular",
+//   would leave them untouched).
 // - The turn's board made from two seeds starts its realms alike: each Divine, Human, with no discoveries and 20g, its
-//   home away from the middle, and no realm has visited or explored a province of the middle. Until B-31's sweep the
-//   board kept the realms as the seed dealt them, so a case leaning on them passed on one seed and failed on another.
+//   home away from the middle, and no realm has visited or explored a province of the middle, so a
+//   case leaning on them gives the same answer on every seed.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { KC_QUALITY_TIERS } from '../../src/content/kingdoms-call-data.ts';

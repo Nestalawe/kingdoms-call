@@ -1,12 +1,13 @@
-// The economy's registry, a province's tax and a realm's gold beyond it (B-06c): each runner of its five stages of
-// turnEnd gives what Early Winter's collection and the report's forecast wrote inline before, on every case. A
+// The economy's registry, a province's tax and a realm's gold beyond it: each runner of its five stages of turnEnd
+// gives what the inline lines it replaced in Early Winter's collection and the report's forecast gave, on every case. A
 // province's tax this turn: an Earthquake or a Sabotage of this turn leaves nothing, a Bless of this turn its own
 // measure (×1.6 where it recorded none, or a measure of 0), rounded, in that order, and a mark of another turn counts
 // for nothing; while a mark lasts: an enslaved province that still resents it a gold less, never below nothing; from the
 // realm's Wonder: 2 more on a province that keeps a garrison while the Free City Charter stands (asked once a province);
 // a hero's minor titles: the Cutpurse's 2, the Champion of the People's 2, the Castellan's gold for every 5 provinces
 // rounded down (none below 5, the provinces asked only of the Castellan), in that order, which title gives each asked of
-// the minor titles' registry (B-06m) as the turn asks it; a hero's mastery: the Thief network's 5. Each old line is written here as it was, and the runner is compared with it.
+// the minor titles' registry as the turn asks it; a hero's mastery: the Thief network's 5. Each inline line is written
+// here, and the runner is compared with it.
 // Level 1 (unit): the runners are functions on plain values; a static test can't run them, and Early Winter's cases
 // (tests/lib/early-winter-cases.ts) and the report's (tests/unit/realm-reports.test.ts) hold the callers.
 import '../lib/the-whole-engine.ts';

@@ -1,4 +1,4 @@
-// The league's deals (B-17ae: tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): a deal
+// The league's deals (tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): a deal
 // is a map rung, a mode, an alignment rotation, a race rotation, a sea share and a seed, played twice on its seed, the
 // seats' versions swapped. Over a rung and mode's seven alignment rotations each version plays each alignment in each
 // seat equally often; the quick league is 112 games, the full 448 a round; each seat's weights are its version's. And

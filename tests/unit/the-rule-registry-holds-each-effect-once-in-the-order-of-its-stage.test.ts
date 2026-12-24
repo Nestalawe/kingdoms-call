@@ -1,71 +1,66 @@
-// The rule registry holds each effect once, in the order of its stage (plan P1-19, Decisions 2 and 3): every effect an
+// The rule registry holds each effect once, in the order of its stage: every effect an
 // entry names at a stage is in that stage's order exactly once, and each order names only entries with an effect at its
 // stage (an effect left out of its order would never run; one named twice would run twice). Each content row's unit,
 // each unit it counts, reaches or counts as, is a unit type, and no two rows share a name. The compiler checks the rest: a content row
 // with no entry, an entry with no row, and an entry on a stage or a hook point with no signature yet fail to compile
 // (tests/static/the-rule-registry-fails-to-compile-when-an-effect-and-its-content-row-part.test.ts).
-// Since P1-19m the items' registry (src/engine/rules/the-registry-of-magic-item-effects.ts) is held to the same: each
+// The items' registry (src/engine/rules/the-registry-of-magic-item-effects.ts) is held to the same: each
 // effect once in its stage's order (THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS), each order naming only entries with an
 // effect there, each content row with its entry and each entry with its row; each unit a row reaches is a unit type,
-// the realm it needs an alignment, and no two rows share a name. Since P1-19u the spells' registry
+// the realm it needs an alignment, and no two rows share a name. The spells' registry
 // (src/engine/rules/the-registry-of-spell-effects.ts) is held to the same: each effect once in its stage's order
 // (THE_ORDER_OF_EACH_STAGE_OF_THE_SPELLS), each order naming only entries with an effect there, each content row with
 // its entry and each entry with its row; each row's name is a spell of SPELL_DEFS_P and its fn that spell's, and no two
-// rows share a name. Since P1-19y each stage of "orderValidity" (the Cast Spell order's checks) holds the spells whose
-// row sets its flag (`asAnOrder`), and no other, so a flag and its entry can't part. Since P1-19aa the discoveries'
+// rows share a name. Each stage of "orderValidity" (the Cast Spell order's checks) holds the spells whose
+// row sets its flag (`asAnOrder`), and no other, so a flag and its entry can't part. The discoveries'
 // registry (src/engine/rules/the-registry-of-discovery-effects.ts) is held to the same: each effect once in its stage's
 // order (THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES), each order naming only entries with an effect there, each content
 // row (a kind of effect) with its entry and each entry with its row; each row's kind is a kind of an effect of
 // SAGE_DISCOVERIES_P, and no two rows share a kind; and every kind of SAGE_DISCOVERIES_P has its row or is listed as
-// not yet taken (THE_KINDS_NOT_YET_TAKEN, which each row of the family shortens, to none), so a kind added to content
-// with no entry is found. Since P1-19ai the guardian perks' registry (src/engine/rules/the-registry-of-guardian-perks.ts)
+// not yet taken (THE_KINDS_NOT_YET_TAKEN, empty), so a kind added to content
+// with no entry is found. The guardian perks' registry (src/engine/rules/the-registry-of-guardian-perks.ts)
 // is held to the same: each effect once in its stage's order (THE_ORDER_OF_EACH_STAGE_OF_THE_GUARDIAN_PERKS), each order
 // naming only entries with an effect there, each content row (a kind of perk) with its entry and each entry with its
 // row; each row's kind is a kind of a perk of MONSTERS_P, no two rows share a kind, and every kind of MONSTERS_P has its
 // row; a row names the items' effect of its own ward or rider exactly when an item carries it; and an entry with no
 // stage is a kind whose row names the items' effect, or one listed as still read inline (THE_PERKS_STILL_READ_INLINE,
-// which P1-19aj emptied), and no listed kind has a stage. Since P1-19at1 the alignment abilities' registry
+// empty), and no listed kind has a stage. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) is held to the same: each effect once in its stage's order
 // (THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES), each order naming only entries with an effect there, each
 // content row with its entry and each entry with its row; each row's alignment is one, its key, read as words, is no
 // discovery's name and no discovery effect's slug, and the alignment orders' keys are its rows given as an order
-// (since P1-19aw1; their entries have no stage). Its
-// runner of "turnEnd: a realm's alignment adds to its tax" gives a Neutral realm a fifth of its provinces' income,
-// rounded down, and any other realm nothing, as neutralTradeGold (which Early Winter and the report ask) did before.
-// Since P1-19at2 its runner of "turnEnd: a realm's consecrated ground raises a province's tax" gives a province's tax
-// ×1.5, rounded to the nearest gold, as Early Winter and the report wrote it, whatever realm holds the ground (it is
-// handed no alignment: the consecration list gates it). Since P1-19au1 its runners of the battles' zeal and fervour give
-// what both battles wrote before: each creed's chance of zeal as the old table (Neutral's for an alignment none holds, 0.1 before B-09k; Good's 0 since B-09b and Divine's since B-09d, R-262;
-// the doubling on consecrated ground went in B-09d), and zeal's ×1.3; the dead fear nothing's ×1.5 on a skeletal company
-// (B-09g, R-325); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
-// Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
-// ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
-// Druidic realm's whole force in forest or jungle (B-09i, R-352; the Reign of Fear went in B-09f, the Deathless
-// March in B-09g), each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
-// its runner of the prices gives what the
-// engine wrote before: Neutral's 2g off a mercenary band (Divine's Bless at 2 by the king and 1.8 by another went
-// in B-09d, and Neutral's Sage level × 5 in B-09k; the Druid waivers went: an Evil realm's Monsters' in B-09f, R-304, a
-// Druidic realm's Creatures' in B-09i, R-351). Since P1-19aw2 its runner of who may give an alignment order refuses as
-// each resolver did: Consecrate the king before the creed, Broker the creed first, the others the creed.
-// Since P1-19ax1 its runners of Divine grace and the Blood Harvest (the Divine Rest went in B-09d; the conquest
-// doctrine in B-09f, for Evil's Terror after its victory) give each creed what the engine's checks gave: Divine one
-// turn in death and half health, Pagan 1g a foe, Evil its Terror; null or false for every other creed and for none.
-// Since P1-19ax2 an Undead hero as undead in personal combat, and the
-// shared readers of war without warning and the risen dead's hand-over (a broken alliance's war and the doctrine
-// went in B-09f), as the
-// engine's and the page's checks gave them.
-// Since B-06c the economy's registry (src/engine/rules/the-registry-of-the-economys-rules.ts) is held to the same:
+// (their entries have no stage). Its
+// runner of "turnEnd: a realm's alignment adds to its tax" gives what neutralTradeGold (which Early Winter and the
+// report ask) gives.
+// Its runner of "turnEnd: a realm's consecrated ground raises a province's tax" gives a province's tax
+// ×1.3, rounded to the nearest gold (R-289), whatever realm holds the ground (it is
+// handed no alignment: the consecration list gates it). Its runners of the battles' zeal and fervour give
+// each creed's chance of zeal, 0 for every creed (R-262), Neutral's for an alignment none holds, and zeal's ×1.3; the
+// dead fear nothing's ×1.5 on a skeletal company (R-325); savage fury's ×1.5 attacking and ×1.25 defending, its own
+// whole-force factor (R-313).
+// Its runners of the other battle factors give Shield of the Realm's 1.5, Home of the Wild's 1.5 to a
+// Druidic realm's whole force in forest or jungle (R-352), each to its creed alone; consecrated ground gives an
+// attacker no factor. Its runner of the prices gives a Neutral realm a mercenary band at half its price and a tier
+// higher, and any other realm, or a realm of none, neither. Its runner of who may give an alignment order refuses as
+// each resolver's own checks do: Broker the creed first, then the king; Consecrate and Perform Rite the creed alone.
+// Its runners of Divine grace and the Blood Harvest give each creed what the engine's checks give: Divine its fallen
+// hero back at the turn after next's start, a king at the next turn's start, at half health (R-491); Pagan 2g a foe
+// destroyed and an even chance a company rises (R-375); Evil its Terror after a victory; null or false for every
+// other creed and for none. An Undead hero is undead in personal combat, and the
+// shared readers of war without warning and the risen dead's hand-over give what the
+// engine's and the page's checks give.
+// The economy's registry (src/engine/rules/the-registry-of-the-economys-rules.ts) is held to the same:
 // each effect once in its stage's order (THE_ORDER_OF_EACH_STAGE_OF_THE_ECONOMY), each order naming only entries with an
 // effect there, each content row with its entry and each entry with its row, no two rows' name, and every entry at a
 // stage (its runners' values: tests/unit/the-economys-registry-a-provinces-tax-and-a-realms-gold-beyond-it.test.ts).
-// Since B-06i the minor titles' registry (src/engine/rules/the-registry-of-the-minor-titles-perks.ts) is held to the
+// The minor titles' registry (src/engine/rules/the-registry-of-the-minor-titles-perks.ts) is held to the
 // same: each effect once in its stage's order (THE_ORDER_OF_EACH_STAGE_OF_THE_MINOR_TITLES), each order naming only
 // entries with an effect there, each content row (a minor title, MINOR_TITLES) with its entry and each entry with its
 // row, and no two rows' key or name.
-// Since B-06o the Imperial Titles' registry (src/engine/rules/the-registry-of-the-imperial-titles-effects.ts) is held
+// The Imperial Titles' registry (src/engine/rules/the-registry-of-the-imperial-titles-effects.ts) is held
 // to the same, on TITLE_DEFS' rows (no two rows' key or name, the entries in the rows' order), and each stage's order
-// is the rows' order of the titles in it (the title intelligence's: one board after another, as each block ran).
-// Since B-06ae the race gifts' registry (src/engine/rules/the-registry-of-the-race-gifts.ts) is held to the same: each
+// is the rows' order of the titles in it (the title intelligence's: one board after another).
+// The race gifts' registry (src/engine/rules/the-registry-of-the-race-gifts.ts) is held to the same: each
 // effect once in its stage's order (THE_ORDER_OF_EACH_STAGE_OF_THE_RACE_GIFTS), each order naming only entries with an
 // effect there, each content row with its entry and each entry with its row, no two rows' name, and each row's race a
 // humanoid race (its runners' values: tests/unit/the-race-gifts-each-a-row-of-content-and-the-battles-ask-their-
@@ -442,7 +437,7 @@ test("planted in the spells' registry, an entry left out of its order, a row wit
   ]);
 });
 
-/** Each stage of the Cast Spell order's checks, by the flag of a spell's row (`asAnOrder`) it reads (plan P1-19y). */
+/** Each stage of the Cast Spell order's checks, by the flag of a spell's row (`asAnOrder`) it reads. */
 const THE_FLAG_OF_EACH_CHECK = {
   'a charmed hero will not turn it on his lord': 'aCharmedHeroWillNotTurnItOnHisLord',
   'a spell that costs no casting slot': 'aGrandCathedralFreesItsSlot',
@@ -504,8 +499,7 @@ const THE_KINDS_IN_CONTENT: ReadonlySet<string> = new Set(
   ]).flatMap((e) => (e.kind === undefined ? [] : [e.kind])),
 );
 
-/** The kinds of SAGE_DISCOVERIES_P the discoveries' registry hasn't taken yet: each row of the family took its own off
- *  (plan P1-19's discoveries family, rows ab to ah), to none. */
+/** The kinds of SAGE_DISCOVERIES_P the discoveries' registry hasn't taken yet: none. */
 const THE_KINDS_NOT_YET_TAKEN: readonly string[] = [];
 
 /** What a kind's row breaks: its kind a kind of an effect of SAGE_DISCOVERIES_P. */
@@ -553,7 +547,7 @@ test("planted in the discoveries' registry, an entry left out of its order, a ro
     ...DISCOVERY_ORDERS,
     strength: { ...DISCOVERY_ORDERS['strength'], "a realm's discoveries add to a siege": [] },
   };
-  // every kind has its row since P1-19ah, so a row with no entry whose kind is a discovery's is Messenger Birds' row
+  // every kind has its row, so a row with no entry whose kind is a discovery's is Messenger Birds' row
   // under another slug (its entry left with no row), and the planted list names its kind
   const withoutMessengerBirds: DiscoveryRows = Object.fromEntries(
     Object.entries(DISCOVERY_ROWS).filter(([slug]) => slug !== 'messenger-birds'),
@@ -615,8 +609,8 @@ const THE_ITEMS_EFFECT_OF_EACH_WARD_AND_RIDER: ReadonlyMap<string, string> = new
   }),
 );
 
-/** The kinds of perk whose effect is still read inline, with no stage in the registry and no items' effect: none since
- *  P1-19aj took the guardian's own wards (the stun ward, the lingering-harm ward, the ward against one school). */
+/** The kinds of perk whose effect is still read inline, with no stage in the registry and no items' effect: none (the
+ *  guardian's own wards, the stun ward, the lingering-harm ward and the ward against one school, have their stages). */
 const THE_PERKS_STILL_READ_INLINE: readonly string[] = [];
 
 /** What a perk kind's row breaks: its kind a kind of a perk of MONSTERS_P, and the items' effect it names that of its
@@ -696,7 +690,7 @@ test("planted in the guardian perks' registry, an entry left out of its order, a
     'planted-perk has a content row and no entry',
     'thorns has an entry and no content row',
   ]);
-  // the guardian's own wards' stages taken away again, as before P1-19aj
+  // the guardian's own wards' stages taken away (planted)
   const withTheOwnWardsInline: Entries = {
     ...PERK_ENTRIES,
     'a-ward-against-one-school': {},
@@ -724,9 +718,7 @@ const THE_DISCOVERIES_NAMES: ReadonlySet<string> = new Set([
   ...SAGE_DISCOVERIES_P.map((d) => d.name.toLowerCase()),
   ...Object.keys(DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS).map((slug) => slug.replace(/-/g, ' ')),
 ]);
-/** The alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c1; Harvest the
- *  Field went in B-09g), each a row given as an order (plan P1-19's alignment abilities family, row
- *  P1-19aw1). */
+/** The alignment orders' keys, each a row given as an order. */
 const THE_ORDERS_KEYS = [
   'consecrate',
   'broker',
@@ -781,61 +773,60 @@ const ABILITIES_REGISTRY = (entries: Entries, orders: Orders, rows: AbilityRows)
   );
 
 /** The abilities read in src/engine/rules-on-plain-values/, which the player portal shares and which may import only
- *  src/content, so their entries have no stage (P1-19ax2: war
- *  without warning, the risen dead's hand-over; P1-19ay1: the world). */
+ *  src/content, so their entries have no stage (war without warning, the risen dead's hand-over, the world). */
 const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'war-without-warning-of-an-evil-realm',
   'war-without-warning-of-an-undead-realm',
   'the-risen-dead-follow-only-the-undead',
-  // B-09c2 item 8 (R-275): the creeds that may not ally, read by the turn, the bots and the Diplomacy card
+  // R-275: the creeds that may not ally, read by the turn, the bots and the Diplomacy card
   'a-good-realm-allies-with-no-evil-or-undead-realm',
-  // B-09c2 item 9 (R-276): the realms an ally's sight shows, read by the view for each realm
+  // R-276: the realms an ally's sight shows, read by the view for each realm
   'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy',
-  // B-09c2 item 10 (R-277): whose land a host on Defend rides out to and whose battle a host joins
+  // R-277: whose land a host on Defend rides out to and whose battle a host joins
   'a-good-realm-and-its-ally-defend-each-others-land',
-  // B-09c2 item 12 (R-278): the gifts of friendship Early Winter pays and the report forecasts
+  // R-278: the gifts of friendship Early Winter pays and the report forecasts
   'a-good-realm-and-its-ally-exchange-gifts-of-friendship',
-  // B-09f item 7 (R-315): the Tribute of Fear Early Winter takes and the report forecasts
+  // R-315: the Tribute of Fear Early Winter takes and the report forecasts
   'tribute-of-fear',
-  // B-09h item 6: Grave Goods, which Early Winter takes and the report forecasts
+  // Grave Goods, which Early Winter takes and the report forecasts
   'grave-goods',
-  // B-09h item 7 (R-342, R-343): Lichdom, which the hero's death and the new turn ask
+  // R-342, R-343: Lichdom, which the hero's death and the new turn ask
   'lichdom',
-  // B-09h item 8 (R-344 to R-348): the soul taken, which the hero's death, the new turn and Resurrect ask
+  // R-344 to R-348: the soul taken, which the hero's death, the new turn and Resurrect ask
   'the-soul-is-taken',
   // batch C item 8 (R-489): the fallen rise Undead, which Resurrect, the bots' raising and the realm's report ask
   'the-fallen-rise-undead',
-  // B-09h item 9 (R-349): Desecrate, which the capture asks
+  // R-349: Desecrate, which the capture asks
   'desecrate',
-  // B-09f item 9: Casting down the altars, read by the capture of consecrated ground
+  // Casting down the altars, read by the capture of consecrated ground
   'casting-down-the-altars',
-  // B-09f item 8 (R-304): Beast-masters, read by the beast command the engine and the player portal share
+  // R-304: Beast-masters, read by the beast command the engine and the player portal share
   'the-beast-masters-of-an-evil-realm',
-  // B-09i item 4 (R-355): Beast mastery, read by the mastery the battle, the army card and the bots share
+  // R-355: Beast mastery, read by the mastery the battle, the army card and the bots share
   'beast-mastery',
-  // B-09k item 4 (R-387, R-388): Open ranks, read by the kin rule the battle, the army card and the bots share
+  // R-387, R-388: Open ranks, read by the kin rule the battle, the army card and the bots share
   'open-ranks',
-  // B-09i item 6 (R-357): Beast-friend, read by the beast command Beast-masters shares
+  // R-357: Beast-friend, read by the beast command Beast-masters shares
   'beast-friend',
-  // B-09i item 7 (R-358): The Wood Provides, read by the wages on plain values
+  // R-358: The Wood Provides, read by the wages on plain values
   'the-wood-provides',
-  // B-09i item 8: Healers' fees, read by Early Winter on plain values
+  // Healers' fees, read by Early Winter on plain values
   'healers-fees',
-  // B-09i item 9 (R-360): Green healing, read after the phases on plain values
+  // R-360: Green healing, read after the phases on plain values
   'green-healing',
-  // B-09j item 2 (R-366 to R-369): the Rite of Awakening, read by Perform Rite, Early Winter and the report on plain values
+  // R-366 to R-369: the Rite of Awakening, read by Perform Rite, Early Winter and the report on plain values
   'the-rite-of-awakening',
-  // B-09j item 3 (R-371): the Rite of Supplanting, read by Perform Rite on plain values
+  // R-371: the Rite of Supplanting, read by Perform Rite on plain values
   'the-rite-of-supplanting',
-  // B-09j item 9 (R-380, R-381): the Rite of the Ley, read by Perform Rite, the report and the bots on plain values
+  // R-380, R-381: the Rite of the Ley, read by Perform Rite, the report and the bots on plain values
   'the-rite-of-the-ley',
-  // B-09j item 11 (R-384): the ancestors' watch, read by the realm's view on plain values
+  // R-384: the ancestors' watch, read by the realm's view on plain values
   'the-ancestors-watch',
-  // B-09h item 5 (R-341): the standing dead, read by the crumbling after the phases on plain values
+  // R-341: the standing dead, read by the crumbling after the phases on plain values
   'the-standing-dead',
-  // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values
+  // R-336, R-337: the barrow dead, read by the new turn's graves step on plain values
   'the-barrow-dead',
-  // P1-19ay1: the world, which world creation asks at no stage of a turn (the join form shares the last two)
+  // the world, which world creation asks at no stage of a turn (the join form shares the last two)
   'a-divine-king-starts-with-white-magic',
   'a-druidic-king-starts-with-druid',
   'an-evil-king-starts-with-druid',
@@ -855,8 +846,8 @@ test("the alignment abilities' registry holds each effect once, in the order of 
   expect(ABILITIES_REGISTRY(ABILITY_ENTRIES, ABILITY_ORDERS, ABILITY_ROWS)).toEqual([]);
   expect(Object.keys(ABILITY_ENTRIES).length).toBeGreaterThan(0);
   const ordered = new Set(Object.values(ABILITY_ORDERS).flatMap((stages) => Object.values(stages).flat()));
-  // (the orders' entries are at orderValidity: who may give each, P1-19aw2, in the rows' order; and Swear a Vow's the
-  // bond of the vow a hero holds too, B-09b)
+  // (the orders' entries are at orderValidity: who may give each, in the rows' order; and Swear a Vow's the bond of the
+  // vow a hero holds too)
   const theOrders = Object.keys(ABILITY_ROWS).filter((slug) => isGivenAsAnOrder(ABILITY_ROWS[slug] ?? {}));
   expect(theOrders).toEqual(THE_ORDERS_KEYS);
   expect(ABILITY_ORDERS['orderValidity']).toEqual({
@@ -882,7 +873,7 @@ test("planted in the alignment abilities' registry, an entry left out of its ord
   };
   const rows: AbilityRows = {
     ...ABILITY_ROWS,
-    'parish-dues': { alignment: 'Divine' }, // discovery ad04's name since B-09d (R-289; Tithes is now an ability's)
+    'parish-dues': { alignment: 'Divine' }, // discovery ad04's name (R-289; Tithes is an ability's)
     'province-tax': { alignment: 'Neutral' },
     broker: { alignment: 'Neutral' },
     'planted-ability': { alignment: 'Mercantile' },
@@ -948,18 +939,17 @@ test('the runner of "a realm\'s consecrated ground raises a province\'s tax" and
 
 test("the runner of \"a realm's alignment gives a side its chance of zeal\" gives each creed's chance as the old table did, and Neutral's to any other", () => {
   const theOldTable: Readonly<Record<string, number>> = {
-    Divine: 0, // since B-09d (R-262): 0.5 before
-    Good: 0, // since B-09b (R-262): 0.4 before
-    Druidic: 0, // since B-09i (R-351): 0.2 before
-    Neutral: 0, // since B-09k (R-262): 0.1 before
-    Pagan: 0, // since B-09j (R-262): 0.15 before
-    Evil: 0, // since B-09f (R-262): 0.25 before
+    Divine: 0, // R-262
+    Good: 0, // R-262
+    Druidic: 0, // R-351
+    Neutral: 0, // R-262
+    Pagan: 0, // R-262
+    Evil: 0, // R-262
     Undead: 0.0,
   };
   for (const alignment of KC_ALIGNMENTS)
     expect(theChanceOfZealARealmsAlignmentGivesASide(alignment), alignment).toBe(theOldTable[alignment]);
-  // a realm of none, or none given, fights as Neutral; an alignment none holds reads Neutral's row too (B-09k: the old
-  // `?? 0.1` repeated Neutral's figure)
+  // a realm of none, or none given, fights as Neutral; an alignment none holds reads Neutral's row too
   expect([null, undefined, '', 'Mercantile'].map((a) => theChanceOfZealARealmsAlignmentGivesASide(a))).toEqual([
     0, 0, 0, 0,
   ]);
@@ -982,7 +972,7 @@ test("a side's whole chance of zeal is its creed's and its discoveries' share, n
     expect(theChanceOfZealOfASide(alignment, 0.15), alignment).toBeCloseTo(
       alignment === 'Undead' ? 0 : theChanceOfZealARealmsAlignmentGivesASide(alignment) + 0.15,
     );
-  expect(theChanceOfZealOfASide(null, 0.15)).toBeCloseTo(0.15); // a realm of none reads Neutral's 0 (B-09k)
+  expect(theChanceOfZealOfASide(null, 0.15)).toBeCloseTo(0.15); // a realm of none reads Neutral's 0
   expect(theChanceOfZealOfASide('Evil', -0.5)).toBe(0);
 });
 
@@ -1012,7 +1002,7 @@ test("savage fury is an Evil force's with a Monster in it, ×1.5 attacking and �
       const align = (alignment ?? '') || 'Neutral';
       const monster = theForce.some((a) => a.type === 'Cave Trolls');
       const said = `${String(alignment)}, ${what}`;
-      // Savage Fury (B-09f, R-313): a whole-force factor of its own, an Evil force with a Monster in it, ×1.5
+      // Savage Fury (R-313): a whole-force factor of its own, an Evil force with a Monster in it, ×1.5
       // attacking and ×1.25 defending
       for (const isItAttacking of [true, false])
         expect(
@@ -1056,10 +1046,10 @@ test("the runners of the other battle factors give each creed what the engine's 
   const creeds = [...KC_ALIGNMENTS, 'Neutral', null, undefined] as const;
   for (const a of creeds) {
     const said = String(a);
-    // Shield of the Realm (B-09b; Righteous Defence's ×1.1 before it): a Good realm's defenders of its own province
+    // Shield of the Realm: a Good realm's defenders of its own province
     // fight at ×1.5
     expect(theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(a), said).toBe(a === 'Good' ? 1.5 : null);
-    // Home of the Wild (B-09i, R-352): a Druidic realm's whole force, any company, attacking or defending, ×1.5 in a
+    // Home of the Wild (R-352): a Druidic realm's whole force, any company, attacking or defending, ×1.5 in a
     // forest or jungle province
     for (const terrain of ['forest', 'jungle', 'plain', null])
       for (const isItAttacking of [true, false])
@@ -1083,8 +1073,8 @@ test("the runner of the prices gives each creed what the engine's checks gave be
   const creeds = [...KC_ALIGNMENTS, null, undefined] as const;
   for (const a of creeds) {
     const said = String(a);
-    // the League hires best (B-09k, in the 2g discount's place): a Neutral realm pays half a band's price, and the band
-    // joins it a tier higher; a realm of no creed, as the 2g discount was, gets neither
+    // the League hires best: a Neutral realm pays half a band's price, and the band joins it a tier higher; a realm of
+    // no creed gets neither
     expect(theShareOfAMercenaryBandsPriceARealmsAlignmentPays(a), said).toBe(a === 'Neutral' ? 0.5 : 1);
     expect(theTiersARealmsAlignmentLiftsAHiredBand(a), said).toBe(a === 'Neutral' ? 1 : 0);
   }
@@ -1099,22 +1089,22 @@ test("the runners of Divine grace, the Blood Harvest and Terror after a victory 
     expect(theReturn, said).toEqual(
       a === 'Divine' ? { theTurnsUntilTheReturn: 2, theTurnsUntilAKingsReturn: 1, theShareOfHealth: 0.5 } : null,
     );
-    // Fellowship of the Table at rest (B-09c1, R-271): a Good realm's hero with a companion beside him, double
+    // Fellowship of the Table at rest (R-271): a Good realm's hero with a companion beside him, double
     for (const theCompanionsBesideHim of [0, 1, 3])
       expect(
         theFactorARealmsAlignmentMultipliesARestsWholeHealBy(a, { theCompanionsBesideHim }),
         `${said}, ${String(theCompanionsBesideHim)} companions`,
       ).toBe(a === 'Good' && theCompanionsBesideHim > 0 ? 2 : null);
-    // the Blood Harvest: `alignment !== 'Pagan'` returns; then `destroyed * (its gold (2, B-09j) + the discoveries')`,
+    // the Blood Harvest: `alignment !== 'Pagan'` returns; then `destroyed * (its gold (2) + the discoveries')`,
     // and an even chance a foe that a company of the victor's rises (R-375)
     expect(whatARealmsAlignmentClaimsForEachFoeDestroyed(a), said).toEqual(
       a === 'Pagan' ? { theGold: 2, theChanceACompanyRises: 0.5 } : null,
     );
-    // Terror after a victory (B-09f: the conquest doctrine went): both battles' `alignment === 'Evil'`
+    // Terror after a victory: both battles' `alignment === 'Evil'`
     expect(doesARealmsAlignmentLayTerrorAfterItsVictory(a), said).toBe(a === 'Evil');
   }
   // a Divine realm's return: a hero at the turn after next's start, a king at the next turn's start (R-491), and half
-  // health as the old literals gave it
+  // health
   const theDivineReturn = theReturnARealmsAlignmentGivesItsFallen('Divine') ?? {
     theTurnsUntilTheReturn: 0,
     theTurnsUntilAKingsReturn: 0,
@@ -1164,7 +1154,7 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
     "in personal combat outside a battle's duel",
     'in a battle',
   ] as const;
-  /** Fellowship of the Table's levels (B-09c1 items 2 and 4): in a battle, 1 to his Tactical for each companion trained
+  /** Fellowship of the Table's levels: in a battle, 1 to his Tactical for each companion trained
    *  in it; against a lair's guardians, half his best companion's Melee, rounded up. */
   const theFellowshipsLevels = (
     theSkill: string,
@@ -1176,7 +1166,7 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
       : theSkill === 'melee' && theSituation === "against a lair's guardians"
         ? Math.ceil(Math.max(0, ...theCompanions) / 2)
         : 0;
-  /** The levels each vow's boon adds to a skill in a situation (B-09b items 7 to 11), for a Good realm's hero. */
+  /** The levels each vow's boon adds to a skill in a situation, for a Good realm's hero. */
   const theVowsLevels = (
     vow: AVow | null,
     theSkill: string,
@@ -1194,7 +1184,7 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
     theTrainedLevel >= 1
       ? 1
       : 0);
-  // B-09h (R-335): an Undead realm's barrows, none and two
+  // R-335: an Undead realm's barrows, none and two
   for (const theBarrowsHisRealmHolds of [0, 2] as const)
     for (const theVowHeHolds of [null, ...THE_VOWS] as const)
       for (const theTrainedLevelsOfHisCompanions of [[], [0], [1, 0, 3]] as const)
@@ -1253,8 +1243,8 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
                         ? theSkill === 'druid' && theTrainedLevel >= 1
                           ? 1
                           : 0
-                        : // B-09k item 3: a Neutral realm's (and a realm of none, which reads as Neutral) his Sage;
-                          // B-09l item 1 (Guilds, R-399): his Spy and Thief
+                        : // a Neutral realm's (and a realm of none, which reads as Neutral) his Sage;
+                          // Guilds (R-399): his Spy and Thief
                           a === 'Neutral' || !a
                           ? (theSkill === 'sage' || theSkill === 'spy' || theSkill === 'thief') && theTrainedLevel >= 1
                             ? 1
@@ -1312,8 +1302,7 @@ test("the vow whose bond forbids a skill to rise: the Lore's, for every skill bu
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {
-  // each resolver before P1-19aw2: Call to Arms and Broker the creed, then the king; Harvest the Field (gone in
-  // B-09g) and Perform Rite the creed alone; Consecrate, the king and then the creed until B-09d made it any hero's order: the creed alone
+  // each resolver's own checks: Broker the creed, then the king; Perform Rite and Consecrate the creed alone
   const theOldChecks = {
     consecrate: ['Divine'],
     broker: ['Neutral', 'king'],

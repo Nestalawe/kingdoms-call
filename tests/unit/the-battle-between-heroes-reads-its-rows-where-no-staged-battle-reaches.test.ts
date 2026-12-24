@@ -1,4 +1,4 @@
-// The battle between heroes reads its rows' figures where no staged battle reaches (B-06bk: its numbers moved to
+// The battle between heroes reads its rows' figures where no staged battle reaches (its numbers are
 // content's rows, src/content/kingdoms-call-data.ts, each named for its rule). The battle proof's grid (npm run
 // proof:battles) never fights under Sanctuary or a Feigned Retreat, and its defending hero always has a realm, so a
 // row's figure changed there leaves every staged battle the same, and no game of the matrix reaches them either

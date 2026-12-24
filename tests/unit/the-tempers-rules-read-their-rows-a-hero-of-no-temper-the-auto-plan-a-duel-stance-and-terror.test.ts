@@ -1,4 +1,4 @@
-// The tempers' rules read their rows (B-06ai, T7, the rules pulled out: the tempers' family), each figure as it was: a
+// The tempers' rules read their rows, each figure kept: a
 // hero of no temper fights as Brave (content's constant, read by effTemper and temperOf, which reads a name no row has
 // as Brave's row); a hero's auto plan (a neutral's or a bot's) keeps an exit and five actions when his temper's row
 // says so (Cautious, Cowardly) and charges, firing once, when it says so (Berserk); a commander with no orders answers

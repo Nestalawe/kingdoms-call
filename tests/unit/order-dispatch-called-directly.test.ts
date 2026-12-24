@@ -1,5 +1,5 @@
-// processOrder itself (plan P1-08j9: src/engine/orders/, lifted out of resolveTurn), called directly on the engine's
-// modules (since P1-14m; the bare vm before) on the middle of a bot world
+// processOrder itself (src/engine/orders/), called directly on the engine's
+// modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/order-dispatch-in-a-whole-turn.test.ts plays through a whole turn (lib/order-dispatch-cases.ts), here one
 // phase at a time, the heroes in the turn's own order of a phase (phaseInitCompare), with the same dice; then, with
@@ -14,17 +14,17 @@
 // Level 1: one function, called with what the phase loop hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `processOrder` itself (P1-08j9), called directly: the whole-turn cases one phase at a time (the heroes in the phase's
+// `processOrder` itself, called directly: the whole-turn cases one phase at a time (the heroes in the phase's
 // own order, `phaseInitCompare`); then, with every order's own function stood in by a recorder (vi.spyOn on its
 // module), what it hands each: every order name the game knows reaches its own function once with the values it reads
 // (so none is left without a resolver in the hero orders' registry), a name in capitals or with spaces, an unknown,
 // empty or missing name as a Defend, a name every object holds as a key (`constructor`) as nothing (no resolver of the
-// registry's, P1-10z), a missing target or extra as empty, a wanderer with no realm, the log's context his while the
+// registry's), a missing target or extra as empty, a wanderer with no realm, the log's context his while the
 // order runs; no hero, a fallen one or no order does nothing; the superseded order (the leader named, or "another
 // hero"); the battle lock's foes one by one (an enemy, a wanderer, a leaderless host: held; a fallen enemy, one with no
 // companies or elsewhere, an ally, his own realm's: not), a neutral garrison (not on his own ground), the line's
 // fields, a stale flag, no companies, every other order; each kind's own row, and the rows' sets (the masteries, a
-// seized hero's refusals, the cast of a mastery spell, the battle lock) the engine's (B-06an: the checks before an
+// seized hero's refusals, the cast of a mastery spell, the battle lock) the engine's (the checks before an
 // order read its row); each charm refusal (and not spent, and told before a spent mastery); a hero under a charm this
 // turn not released and his spell item not cast; a mastery order or spell refused to a hero who joined this turn (and
 // to a seized one: its spell too), not to one who joined earlier; each mastery's charge to this turn and second
@@ -32,10 +32,10 @@
 // spell item by id, number or name (and an unknown spell, another power, none, one not carried); a bot's Practice read
 // from the season's start, a comrade's level too, a fallen or idle comrade, the order copied not changed, a fleet to
 // drill, a player's hero, a wanderer or no skill named; a bot's Search on a save missing his HP. each mastery's level
-// as a number (P1-11d11: a hero one level short of the 20 refused, told; one at it not refused); Properties: at most
+// as a number (a hero one level short of the 20 refused, told; one at it not refused); Properties: at most
 // one order function runs for any order and none after a refusal, which clears the log's context; a mastery runs at
 // most once a turn however five seasons are given; a bot's switched Practice names a skill below 5, or is a Defend.
-// Planted faults: in the PR (P1-08j9)
+// Planted faults: in the PR that made the function
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import { companies, item } from '../lib/item-and-army-order-cases.ts';
@@ -712,7 +712,7 @@ describe('the battle lock: a Move or an Encounter out of a province whose battle
     },
   );
 
-  // B-06an: the orders the lock pins are their rows' (pinnedByTheBattleLock)
+  // The orders the lock pins are their rows' (pinnedByTheBattleLock)
   test('every other order the game knows is not held: only a Move, a Forced March (R-429), a Night Attack (a Move by night, R-314) and an Encounter (a Pursue reads as one)', () => {
     const theMarches = ['move', 'forced_march', 'night_attack', 'encounter'];
     const notHeld = Object.keys(HANDED).filter((a) => !theMarches.includes(a));

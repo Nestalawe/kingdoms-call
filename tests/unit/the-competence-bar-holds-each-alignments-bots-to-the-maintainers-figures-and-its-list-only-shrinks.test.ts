@@ -1,11 +1,11 @@
-// The competence bar (B-17ag: tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts):
+// The competence bar (tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts):
 // the new version's bots of each alignment held to the maintainers' figures of 2 and 3 December, mode by mode: a win
 // share fails only when clearly (its gap's whole 99% range) more than 10 points below the seven alignments' average; a
 // main order fails only when its share's whole 99% range lies below half its alignment's games, a battle-time ability
 // below a tenth; every ability used in some game or on BOT-S3's list; the figures today's bots miss, a win share among
 // them, listed until clearly (their whole 99% range) meeting their bar (the list only shrinks); the quick league only
 // reports. The cases at 49 and 9 in 100 failed before a maintainer's answer of 3 December, which judges a share
-// "clearly" as a win share is (B-17ba). Level 1 (unit): the bar is a pure function of the league's results, so made-up results
+// "clearly" as a win share is. Level 1 (unit): the bar is a pure function of the league's results, so made-up results
 // with a known answer pin it; a verdict on real league games hangs on the seeds (balance-paired.test.ts's rule). The
 // classes' keys are the registry's slugs at level 0 (their `satisfies` and types): the compiler holds them.
 import { describe, expect, test } from 'vitest';

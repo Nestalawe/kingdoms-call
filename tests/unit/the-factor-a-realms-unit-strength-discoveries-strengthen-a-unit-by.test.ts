@@ -1,12 +1,12 @@
-// The factor a realm's unit-strength discoveries (`unitStr`) strengthen a unit by, on plain values (plan P1-11e36 moved
-// the kind's effect and its runner's product out of the discoveries' registry, so the army card can later ask the
-// turn's own): each effect gives `1 + pct` to a unit it reaches (its type, class, race and quality; led by the king; the
+// The factor a realm's unit-strength discoveries (`unitStr`) strengthen a unit by, on plain values (the kind's effect
+// and its runner's product, outside the discoveries' registry, so its other callers ask the turn's own): each effect
+// gives `1 + pct` to a unit it reaches (its type, class, race and quality; led by the king; the
 // ground; the side; a garrison standing alone), nothing to one it doesn't, and the product is capped at ×1.30.
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-factor-a-realms-unit-strength-discoveries-
 // strengthen-a-unit-by.ts on made-up effects and units, the registry's entry and stage that hand them on, and the
 // registry's runner on a realm holding the content's own discoveries. A lower level can't run a function. A fault
-// planted in a shared function moves every caller at once (the turn and, later, the card alike), so these cases pin
+// planted in a shared function moves every caller at once, so these cases pin
 // its answers; an effect with no share (`pct`) is on no content row and in no matrix game (proof:unreached).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

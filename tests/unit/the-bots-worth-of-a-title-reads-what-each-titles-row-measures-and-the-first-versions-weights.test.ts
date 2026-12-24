@@ -1,4 +1,4 @@
-// The bots' worth of a title reads what each title's row measures, and the first version's weights (B-06r, T7: the
+// The bots' worth of a title reads what each title's row measures, and the first version's weights (T7: the
 // rules pulled out, the bots' worth of a title). The titles a realm chases (botTargetTitles), the skill a hero trains
 // towards them (botTitleFocusSkill), the specialists a chased title wants (botSpecialistRoles) and the Warlock's cast
 // (botCastLimit), on what no matrix game is sure to hand them: from the standings, a title the realm holds, a rival's
@@ -218,7 +218,7 @@ test("the Warlock's cast: one more in his best school, none in another, none for
     'his best school': limit(theWarlock, 'psychic'),
     'another school': limit(theWarlock, 'white'),
     'another hero': limit(another, 'psychic'),
-    // before the titles are public (turn 4) no holder is worked out, and its Titles card lists none (B-17cg)
+    // before the titles are public (turn 4) no holder is worked out, and its Titles card lists none
     'no holders worked out': botCastLimit(
       theInputAComputerRealmPlansFrom(aWorld([theWarlock], { turn: 4 }), 0),
       theWarlock as unknown as Character,

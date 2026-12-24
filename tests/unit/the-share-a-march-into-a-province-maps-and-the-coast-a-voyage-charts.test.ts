@@ -1,5 +1,5 @@
-// The share a march maps on plain values (plan P1-11e6 moved it out of the turn's Move order, so the order form's
-// Explore note can ask the same rules): every march into a province maps 10% of it, and 5% a level of the marcher's
+// The share a march maps on plain values (outside the turn's Move order, so the order form's Explore note can ask the
+// same rules): every march into a province maps 10% of it, and 5% a level of the marcher's
 // Explorer as the turn counts it, and the share his worn items add, and at March 6 or more 2% a company he leads; a
 // realm's share of a province stops at 100%. A hero who sails into a sea at Naval 6 or more, leading ships, charts 5%
 // of each land province beside it.

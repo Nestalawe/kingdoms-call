@@ -1,18 +1,18 @@
-// The player portal's races and tempers read content (B-06, T7, the rules pulled out: Run 3a's portal row, B-06ak):
+// The player portal's races and tempers read content:
 // - each primal sub-race's class as players read it (PRIMAL_SUBRACE_CLASS, src/ui/player/skills-and-projections.ts)
 //   comes from its unit's class in content (KC_UNIT_CLASS, through the engine's two sets of beasts), with the two names
-//   an older report holds: the same table the portal wrote by hand before, entry for entry; formatRace and the army
-//   label's class word give what they gave over every sub-race, a bare `Primal`, a sub-race no beast has, every unit
-//   type and none;
+//   an older report holds: the same table as the hand-written one below, entry for entry; formatRace and the army
+//   label's class word give what the hand-written ones give over every sub-race, a bare `Primal`, a sub-race no beast
+//   has, every unit type and none;
 // - the order form's practice note asks whether a hero is a quick learner (isAHeroAQuickLearnerByHisRaceAndHisRealms,
 //   src/engine/rules-on-plain-values/), which gives the race gifts' runner's answer
 //   (doesAGiftOfHisRealmsRaceQuickenAHerosLearning) over every pair of races: no hero, Quick learners being set
 //   aside (R-431);
 // - a fallen hero of no temper on the report (src/views/turn-report.ts) shows the temper a hero of no temper fights
 //   with, Brave (THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH); one of a temper keeps his.
-// The old table, the old functions and the old test are written here as they were, so each case holds the new code to
-// the portal's words before B-06ak.
-// Level 1 (unit): the portal's file imports in Node (P1-13e8), the engine's runner on its modules, and the report built
+// A table and two functions written by hand are kept here as the reference, so each case holds the code to the
+// portal's words, word for word.
+// Level 1 (unit): the portal's file imports in Node, the engine's runner on its modules, and the report built
 // by buildTurnReport on a world the engine makes on its modules (tests/lib/a-staged-turn-on-the-engines-modules.ts)
 // from KC_SEED, the fallen hero staged by the test. No matrix game holds a hero of no temper.
 import '../lib/the-whole-engine.ts';
@@ -40,7 +40,7 @@ import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engi
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-/** The portal's table before B-06ak, as it was written by hand. */
+/** The portal's class table, written by hand: the reference. */
 const THE_OLD_TABLE: Readonly<Record<string, string>> = {
   'Stone Giant': 'Creature',
   'Forest Ent': 'Creature',
@@ -64,7 +64,7 @@ const THE_OLD_TABLE: Readonly<Record<string, string>> = {
   Shark: 'Monster',
 };
 
-/** formatRace before B-06ak, as it was written. */
+/** formatRace written by hand: the reference. */
 function theOldFormatRace(race: string | null | undefined, unitType?: string | null): string {
   if (!race) return 'Uninhabited';
   if (race.startsWith('Primal')) {
@@ -76,7 +76,7 @@ function theOldFormatRace(race: string | null | undefined, unitType?: string | n
   return race;
 }
 
-/** The army label's class word before B-06ak, as it was written. */
+/** The army label's class word written by hand: the reference. */
 const theOldClassWord = (type: string): string | null =>
   CREATURE_ARMIES.has(type) ? 'Creature' : MONSTER_ARMIES.has(type) ? 'Monster' : null;
 

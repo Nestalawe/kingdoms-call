@@ -1,5 +1,5 @@
-// The bots' tempers weigh a hero's duel worth and the war bar as weights of kind temper (B-06aj, T7, the rules pulled
-// out: the tempers' family), each with the bot's own figures as they were: botDuelRating adds Berserk 6, Brave 4,
+// The bots' tempers weigh a hero's duel worth and the war bar as weights of kind temper (T7, the rules pulled
+// out: the tempers' family), each with the bot's own figures: botDuelRating adds Berserk 6, Brave 4,
 // Cautious 5 and any other temper (Cowardly, none, the guardians' None, a name no row has) 0, from the first version's
 // `temper` weights, against the chain it wrote inline; it reads the hero's own temper, not the one his items give him
 // (KD-467: a Cowardly hero in a Berserk war-mask rates as Cowardly). The war bar's table (BOT_WAR.temper, read by the
@@ -36,7 +36,7 @@ const aHeroOfTheTemper = (temper: string | undefined, items: readonly object[] =
   // `as`: a hero made of the few fields botDuelRating reads, as it reads them
   ({ hp: 20, maxHp: 20, skills: { melee: 1 }, temper, items }) as unknown as Character;
 
-/** The temper's part of the figure as the bot wrote it before B-06aj, its numbers and its tempers written in. */
+/** The temper's part of the figure as an oracle, its numbers and its tempers written in. */
 const asTheBotWroteIt = (t: string) => (t === 'Berserk' ? 6 : t === 'Brave' ? 4 : t === 'Cautious' ? 5 : 0);
 
 describe("botDuelRating: a hero's temper, by the temper weights", () => {

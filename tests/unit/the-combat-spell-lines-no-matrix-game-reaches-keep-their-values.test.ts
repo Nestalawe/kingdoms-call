@@ -1,25 +1,24 @@
-// The combat spell and guardian power lines no game of the balance matrix reaches keep their values (plan P1-10b16).
-// The lines P1-10b16 changed to free personal-combat/combat-spells-and-guardian-abilities.ts and
-// personal-combat/resolve-personal-combat.ts of the ts-nocheck line that no game reaches, or reaches only in part, give
-// the value each gave before (worked out by the rules as the files had them, with their ts-nocheck line):
+// The combat spell and guardian power lines no game of the balance matrix reaches keep their values.
+// The lines of personal-combat/combat-spells-and-guardian-abilities.ts and personal-combat/resolve-personal-combat.ts
+// that no game reaches, or reaches only in part, give the value worked out by their rules:
 // - a spell cast in a fight: one of no name (no school, nothing told), a school's limit reached, Spiritwrack's shrug
 //   by the guardian's grade (none for a hero), Invisibility's cut to the foe's aim (the larger of the two, a NaN read
 //   as none), Curse on the best of Melee, Archery and the best school, and Charm against a king, a mind lately swayed,
-//   a will that resists it (or doesn't) and a guardian, and (the mutation session of 2026-10-31) the dice it draws: no
+//   a will that resists it (or doesn't) and a guardian, and the dice it draws: no
 //   die for the will of a foe never charmed;
 // - a guardian's power: an older save's damage range (no weight), a range of nothing, a power that raises his Melee,
 //   and a power that kills outright (or never);
 // - the fight: a Druid's beast ward halved by a curse on his Druid, or gone with it, his Druid counted to 5 for it
-//   (the mutation session of 2026-10-31), and a Mirror Shard that makes the
+//   and a Mirror Shard that makes the
 //   illusion harder to see through;
-// - since P1-19w, the combat spells that harm, through the spells' registry, where no game meets them, or meets them
+// - the combat spells that harm, through the spells' registry, where no game meets them, or meets them
 //   only in a forecast: Fireball's line (its share shown rounded down, its rounds, a ward's cut; a target with no
 //   status burns not, and the line gives three rounds), Spiritwrack's (its rounds, a longer silence kept, the melee
 //   halved, the shrug by the grade, none for the mirror image of a Powerful guardian), a level past 5 counted to 5
 //   (Lightning Bolt's dice), Holy Symbol's heal for a caster of no maximum HP (of 20), Telekinetic Storm's
 //   recoil (the caster takes a quarter of the hit back, whether or not it deals any), and the Death's Finger Ring's ×1.1
 //   on Hand of Death's bite (the items' registry), and its chance missed;
-// - since P1-19x, the other combat spells, through the spells' registry, where no game meets them, or meets them only in
+// - the other combat spells, through the spells' registry, where no game meets them, or meets them only in
 //   part: Control Undead's grip on the undead (its rounds counted to 5, its line, the caster's name for the grip a ward
 //   turns) and its line for the living, Invisibility's line and its +15% to a thief's steal (pcAct), Mirror Image cast
 //   with no fight (a forecast's bare cast) and again while an image fights, the phantom it conjures (its share of the
@@ -50,7 +49,7 @@ const { anOlderSavesShapesMendedOnce } =
   await import('../../src/engine/saves/version-2-an-older-saves-shapes-mended-once.ts');
 // the engine's dice, the fresh module the functions above draw from (to count the dice a spell draws)
 const { kcRng } = await import('../../src/engine/rng.ts');
-// since P1-12d19 a daze's and a lingering harm's source is a record; the words, read through the prose
+// a daze's and a lingering harm's source is a record; the words, read through the prose
 const { theWordsOfTheSourceOfADaze, theWordsOfTheSourceOfALingeringHarm } =
   await import('../../src/views/prose/the-words-of-a-personal-combats-lines.ts');
 
@@ -248,7 +247,7 @@ describe("a guardian's power", () => {
   test("an older save's damage range (no weight, no words) is rolled by the dice; a range of nothing strikes no blow", () => {
     const struck = (dmg: number[], dice: number) => {
       const foe = aHero();
-      // the special as version 2's step leaves it (plan P1-15f6): a range of nothing given the weight 0
+      // the special as version 2's step leaves it: a range of nothing given the weight 0
       const special = { name: 'Old Claw', dmg };
       anOlderSavesShapesMendedOnce({ world: { provinces: [{ features: [{ monster: { spells: [special] } }] }] } });
       const narrative = usePower(aGuardian(), foe, special, dice);

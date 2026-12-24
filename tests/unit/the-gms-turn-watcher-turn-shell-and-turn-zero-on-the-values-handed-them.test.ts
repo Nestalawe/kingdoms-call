@@ -1,5 +1,5 @@
-// The GM page's auto-turn watcher, turn shell and Turn 0 on the values handed them (plan P1-16t): the lines P1-16t
-// changed in src/ui/gm/auto-turn.ts, turn-shell.ts and turn-zero.ts that the screen tours and the matrix don't reach,
+// The GM page's auto-turn watcher, turn shell and Turn 0 on the values handed them: the lines typed
+// in src/ui/gm/auto-turn.ts, turn-shell.ts and turn-zero.ts that the screen tours and the matrix don't reach,
 // or reach only in part, each pinned to the value it gave before the files were typed: the watcher's lease, its tick
 // (no games, a game with no realms, a deadline, a pause, another tab's lease, a run that fails, the open game kept up to
 // date), its timer and the sign-in; the shell's refusals (no game, no realms, the load's words), the watcher's

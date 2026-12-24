@@ -1,8 +1,8 @@
 // R-478 and R-479 (batch D item 13, 2026-12-21): a hero or guardian bound by Spiritwrack keeps his spells, powers and
 // bow shots for later. While he is bound, his plan stands still: each bound turn he makes a plain attack at half
 // strength, and the spell, power or shot he reached for waits; once free he takes it, and the rest of his plan follows
-// in order. A plain attack he reaches while bound he makes as before. Only Spiritwrack holds: a scroll or bell that
-// binds a foe's powers keeps the old rule (the action is lost, and he attacks instead). The binding counts his own
+// in order. A plain attack he reaches while bound he makes as usual. Only Spiritwrack holds: a scroll or bell that
+// binds a foe's powers keeps the other rule (the action is lost, and he attacks instead). The binding counts his own
 // turns, not the round's start, so a one-round wrack always takes his next action, however fast he is; a Powerful or
 // Legendary guardian rolls to tear free after each bound turn but the last.
 // Level 1 (unit): pcAct and pcRoundStart called directly on the engine's modules (tests/lib/personal-combat.ts), the

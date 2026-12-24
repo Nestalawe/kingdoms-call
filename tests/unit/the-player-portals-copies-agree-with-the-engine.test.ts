@@ -1,164 +1,83 @@
-// Since P1-11e43 this test keeps only the copies below "The copies, imported" (since P1-13e12 each imported from its
-// page file, with no vm; the checks and the values in
-// tests/lib/the-worlds-and-the-checks-of-the-portals-forecasts-and-copies-against-the-turn.ts): the order form's
-// forecasts, ledger, Practice Skill note and order list are checked, imported with no vm, by
-// tests/unit/the-order-forms-forecasts-agree-with-the-turn.test.ts; the 11 projection cases and the values' reach by
-// tests/unit/the-rules-the-shared-door-hands-the-portal-answer-alike-on-the-report-and-the-state.test.ts; and the
-// turn report's flying carry and druidNeedP's shortfall cases are dropped (each checked one call twice). The account
-// below is of the checks as they were built, where each now runs.
-// The player portal's copies of the engine's rules agree with the engine, and the report hands the portal what the
-// engine reads (P1-11a2, P1-11a4). P1-11a4 swapped
-// the 16 copies that agreed for the engine's own functions (the portal imports them through src/shared/), so their
-// swap cases went with them; for the 9 whose value the report makes from the state, the truth case stays as a
-// projection case: the engine's function on the report's value and on the state's, the same answer (and for the beast
-// command, which P1-11b3 swapped, and the sea lift, P1-11b4's). For effMagicLvl, a copy that stays, the truth: the copy
-// on the report's value, against the level the report sends. For the copies that read the realm, the report's shape or
-// the world (P1-11b1: the Druid a hero needs, the army card's Druid and sea lines, the turn report's flying carry, the
-// Explore forecast and its march-in share), the truth too (since P1-11b3 the Druid ones call the engine's rule with the
-// portal's level of the hero's Druid; since R-120 they agree beside a Crown; since R-125 the Explore forecast, the
-// march-in share and the sea note agree; since P1-11d14 the Explore forecast asks the engine's rule, with what the
-// report gives it). Since P1-11c1, the order form's Cast Spell tables against
-// the content's spells, its target field and its casting count against the engine's Cast Spell order, and the army
-// card's kin and feud against the battle's armStr. Since P1-11d1, the march: the portal's three hex steps (the engine's
-// own since P1-11d6, handed through src/shared/: projection cases) against the engine's step, where the form says a hero
-// will stand after his Moves and Forced Marches against where the turn leaves him, and the share marching in maps
-// against the turn's (they agree since R-128, but for the forecast limits it accepts, pinned). Since P1-11d2, what a
-// hero holds: what the form says he will carry and lead, and a garrison hold, after his orders, against the turn's
-// phases (they agree since R-129, the Stone used too). Since P1-11d3, the orders: the
-// order list's names against the turn's, the orders it offers a hero against those the turn lets him give, and the
-// creed orders' fields against their rows and the turn (they agree since R-131, R-132 and R-133). Since P1-11d4, gold
-// and practice: the treasury ledger against what the turn spends and Early Winter charges, the Practice Skill note
-// against the chance the turn rolls, and the comrades a hero's field counts as practising beside him against the
-// turn's (they agree since R-134, but for its forecast limit, pinned: the Host-Leader on a report that doesn't name
-// him). And each engine function leaves its input as it was.
+// The player portal's copies of the engine's rules agree with the engine. Each copy is imported from its page file
+// (src/ui/player/), with no vm, the page's globals it reads staged; the engine's functions are imported directly; the
+// checks and the values are in tests/lib/the-worlds-and-the-checks-of-the-portals-forecasts-and-copies-against-the-
+// turn.ts. The order form's forecasts, ledger, Practice Skill note and order list are checked by
+// tests/unit/the-order-forms-forecasts-agree-with-the-turn.test.ts; the rules the portal takes through src/shared/, on
+// the report's value and on the state's, by
+// tests/unit/the-rules-the-shared-door-hands-the-portal-answer-alike-on-the-report-and-the-state.test.ts.
 // Level 1 (unit): pure functions on values, from a game played with the engine's modules imported directly and a world
 // staged through the report's own projection. No page is needed, and a static test can't compare what two functions
 // answer.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// (Since P1-11e43 the projection cases, the march's forecast, what a hero holds, the order list, the ledger and the
-// Practice Skill note are the two tests named above; the flying carry and druidNeedP's shortfall cases are dropped.)
-// The player portal's copies of the engine's rules that are left, and the engine's functions it now calls in their
-// place (P1-11a2, P1-11a4). The copies are imported from `src/ui/player/` (since P1-13e12), the page's globals they
-// read staged; the engine's functions are imported directly, with no `vm`. The
-// values: the balance matrix's game scripted-05, played with the engine's modules imported directly (its scripted
+// The values: the balance matrix's game scripted-05, played with the engine's modules imported directly (its scripted
 // realm's report after every turn, and the state it was built from), and a staged world handed through the report's own
 // projection (`buildTurnReport`): every catalogue item (and each race-bound one under the race's old name), held by a
 // hero of every race and alignment; every unit type at every quality, plain, skeletal, summoned for the turn or of the
 // Wild Hunt; every column of one to three units of each kind (flyers, winged beasts, fleets, sea beasts, cavalry, light
-// and heavy foot, creatures, monsters), led with and without Naval 8 (and at Naval 7, a fleet among them); a hero beside one wearing the Crown of Command.
-// P1-11a4 swapped the 16 copies that agreed for the engine's functions, so their swap cases went; for the 9 whose value
-// the report makes from the state (`unitTypeOf`, `unitBaseStrength`, `isLegendaryItem`, `itemSlot`, `itemRaceOf`,
-// `itemUsableBy`, `topSkillOf` with `skillFameLabelM`, `isAirCarriable`, `getFlyCapability`), a projection case: the
-// engine's function on the report's value and on the state's, at 0 differences; P1-11b3's tenth,
-// `countsAgainstBeastCommand` for the retired `beastCommandCountP` (on the report's unit, its flags as the realm sees
-// them, against `beastCommandCount` on the state's); and P1-11b4's eleventh, `seaLiftOfAColumn` for `poSeaAnalysis`'s
-// own lift (on every column under its leader, the mastery worked out as `getSeaCapability` does: its answer and every
-// figure the Move notice reads, and on the state's side `getSeaCapability`'s answer; until P1-11b4 a truth case of
-// `poSeaAnalysis`'s cap). For a copy that stays, the truth (the copy on the report's value, against what the engine
-// sends): `effMagicLvl` is the report's effective level of each magic school, the Crown of Command's aura too (R-120:
-// it adds the aura the report sends), and on staged heroes (two Dreamstones, a trained White 7) the level the turn
-// casts at and its third cast's limit (R-135: it asks the turn's rule with the report's items and aura). P1-11b1 added the truth of the copies that read the realm, the report's shape or the world,
-// on six more staged worlds for the Druid rule (realm 0 Good, Druidic or Evil, with and without Dragon Taming; a hero
-// of every race, alignment and Druid level 0 to 5, beside a Crown of Command and away from it, with one unit of each
-// Druid level and class, of his race and of none, alive and skeletal) and one for exploring (a hero of each Explorer
-// level, the Loremaster and the Trailblazer, in every land terrain, under three realms): `druidNeedP`'s shortfall against the battle's
-// `druIdPenaltyMult`, and the army card's Druid shortfall and mastery lines (read by their statements) against it and
-// `druidMasteryGain`, agree, beside a Crown too (R-120: the battle counts its aura, as the portal does; since P1-11b3
-// both call the engine's Druid rule through `src/shared/`, so these check the level of the hero's Druid each side feeds
-// it); the Explore
-// forecast (`exploreGainFor`) is what `resolveExploreOrder` maps, the Loremaster's too (R-125), in a realm with no
-// discovery that adds to exploring, with The Compass and with Star Charts (since P1-11d14 both ask the folder's
-// `theShareOfAProvinceAnExploreOrderMaps`, so these check what each feeds it); its march-in share
-// (`exploreMoveGainBefore`, on a staged march into the capital) is what `resolveMoveOrder` maps, for a hero with no
-// Traveller's Cloak, one worn and one carried as a spare (R-125: a worn one alone); the army card's sea note is
-// `getSeaCapability`'s answer, a Naval 8 hero's too (R-125), and on staged columns of flyers beside too few hulls, its
-// words written out (R-135: the card asks `seaLiftOfAColumn`); its upkeep, on staged columns under a Druid 6 hero and a
-// Druidic Wonder, is what Early Winter charges (R-135); its strength of a unit, on staged columns under Druid 8, Druid 3
-// and Necromancy 6 heroes and with items, is armStr's with no ground and no battle (R-135), and with War Drums and under
-// the king too (since P1-11z2 the card counts the unit-strength discoveries its realm's report carries). Every engine function leaves its input as it was (the values are frozen, so a write
-// throws). P1-11c1 (P1-11c, before the form takes its tables and its check from the engine's side): the order
-// form's eight Cast Spell tables (`order-chances.ts` run whole, the others read by their declarations) are the ones
-// `SPELL_DEFS_P` makes, each as the form reads it (a list in its order, a map, a set), but an Encounter plan lists the
-// combat spells of three schools in its own order (pinned); the target field (`spellSecondaryHtml`, on a staged report
-// with a hero of each kind in the caster's province and in another) offers a hero in the caster's province alone for
-// exactly the 11 spells of the spells' registry's "a spell's mark must stand in the province", and for Resurrect (its
-// body's province, its own rule: pinned); the form's casting count (`theSpellsTheCastSpellFieldOffersAHeroInAPhase`,
-// which `buildTargetField` calls, the page's fields stood in) greys a spell out exactly where `resolveCastSpellOrder`
-// blocks it (White Magic 1 to 5, every list of up to three earlier casts of Holy Symbol, Bless Province and Oratory),
-// the Warlock's extra cast too (R-123: both ask the one rule, the form with the title its hero's minorHeld lists, which
-// the report writes on the holder the turn counts), and
-// in a realm with a Grand Cathedral (R-124: both ask the one rule of a spell that costs no slot, the form with the Wonder
-// its realm's report says stands, the report built by the engine from a world with and without it); the army card's strength
-// of a unit (`theArmyCardsFiguresOfAColumn`'s, which `renderReportView` calls) is `armStr`'s, kin and feud with it, and a Druid shortfall in the
-// battle's order (R-122: taken off the unit's base first, rounded down, then kin and feud). Since P1-11c4 the target field's six lists that look in the caster's
-// province ask the engine's mark check (through `src/shared/`), so a case pins the heroes each of the 13 spells aimed
-// at a hero offers on the staged report. P1-11d1 (P1-11d; since P1-11d6 the three call the engine's hex step, so
-// these are projection cases: what the portal makes of it): the portal's three hex tables (`predictedLocation`, the
-// Move field's directions (`theMoveFieldsDirectionsFromWhereAHeroStandsInAPhase`, which `buildTargetField` calls),
-// `lastMoveDirOf`, each run as the page runs it on the orders staged in its fields) step where `neighborInDir` and
-// `getNeighborsP` do, from every province of a staged map; on a staged world with no guards (`marchingWorld`), where
-// `predictedLocation` says a hero will stand is where `processOrder` leaves him for a compass step, a province next
-// door, a Forced March next door or by direction, a
-// Move by a province's bare number (R-128) and his own province, and since P1-11e10 for a march the turn refuses (ships
-// over land, too little lift for the sea, a neutral realm's border, the war declared this turn: then a Search Lair after
-// it names where he stands) and those it lets through, and since P1-11e11 for a march past his pace (the report's pools,
-// a step spending the one the turn's rule names: on land, at sea, a voyage past his land pace), and since P1-11e12 for
-// one step toward a far province (the turn's route on the report's map, round a neutral or unmet realm's province, none
-// for a fleet inland or Men-at-Arms to a far sea, a step past his pace; a Search Lair after it); and the share `exploreMoveGainBefore` counts a march
-// as mapping is the turn's at March 6 and 0 leading companies, at Explorer 7 and for a sea sailed into, and since
-// P1-11e13 for a Travelworn Drape (the share his card gives) and Naval 6's charting of the coast. P1-11d2 (P1-11d, before any of it is shared):
-// on a staged world with no guards (`holdingWorld`, each case on its own province), what `predictedItems`,
-// `projectedLedArmies` and `projectedGarrison` (with `_projRecruitUnits`) say a hero will
-// carry and lead, and a garrison hold, as the season after his orders begins, is what the turn's phases leave them
-// (played one at a time, its loop's four stages each): items handed over beside him, sent by courier and passed on;
-// companies recruited (a band and the province's, a garrison company, into the garrison, under a comrade), handed over,
-// left and taken up, taken up as a comrade leaves them, disbanded, a Mithril suit sent with "all" (it stays on him: since
-// P1-11e18, R-129), a beast past a leader's beast command (recruited, handed over, taken up), a band of garrison troops
-// hired, companies taken up (the turn's last first), risen dead handed to a comrade (to their graves: since P1-11e19);
-// and since P1-11e20 each season's items handed over in the turn's order of its heroes (a comrade marching in first, a
-// chain of hand-overs, the quicker hero first; a comrade beside him who marches away after), and since P1-11z1 a chain
-// of company hand-overs in one season; and the Philosopher's Stone used, destroyed once it finds a company to raise
-// (R-129).
-// P1-11d3 (P1-11d, before the creed and king check and the masteries' table are shared): each of the 46 names of the
-// order list (`ACTIONS`) is the order `normaliseAction` reads it as, none read as a Defend but Defend; on staged heroes of
-// realm 0 (its report as the engine builds it under each creed, and with its Wonder raised), the list `actionsFor`
-// offers is what `processOrder` lets him give (no refusal the list restates): each of the 20 masteries from its level
-// and not one below, the five creeds' orders to their own realm and the king's to the king, Research by the trained
-// Sage, Steal by the Thief the turn counts (his gloves' too: since P1-11e21, R-130), Release Hero but by the king, the
-// Grand Design until it is raised, and every order of a hero seized by a charm or hired this turn (each with the card
-// the page makes him); the creed
-// orders' fields (`buildTargetField`, its words and its marks) say what the rows and the turn say: the
-// Broker's price, the Wild Hunt's beasts, grade, price and term, the Blood
-// Offering's marks and grades, where a king may consecrate (his home and his limit the report's since P1-11e25), and the
-// Wild Hunt's term with The Long Hunt
-// (the turn's and the report's since P1-11e26), and the Blood Offering's rows and hint (since P1-11e27, R-133: a
-// company the rite never takes is locked, and the hint names what the turn gives and raises, a side left empty too).
-// P1-11d4 (P1-11d, before the ledger's wages, the practice chance and the co-trainer are shared): on staged heroes
-// of realm 0 (its report as the engine builds it from each world), what the treasury ledger (`computeOrderLedgerP`)
-// says the orders will spend and add to the wages is what the turn takes from the treasury in their phase and adds to
-// Early Winter's wages (each hero who served before at his wage without them): a company of the province, two at the
-// capital, a garrison company, a mercenary band, a wandering hero, Supply Depots under its cap, a Druid 5 hero's beast,
-// and since P1-11e29 (R-134) a Druid 6 hero's beast (half price and half wage), a beast under a Druidic Wonder (half
-// wage) and a company under the Host-Leader where the report names him (1g less), and since P1-11e30 (R-134) the upkeep
-// and hero-wage discoveries' savings shared under their caps (Supply Depots past its cap, Granaries, Inspiring
-// Leadership), the Wild Hunt; pinned where it can't (a forecast limit, R-134): a company under
-// the Host-Leader on a report that doesn't name him (the titles not yet public); the Practice Skill note (`orderChanceNote`)
-// quotes the chance `processOrder` rolls at Melee 0 to 4, for a Human hero of another realm and with the practice
-// discoveries, and since P1-11e28 (R-134) for a Human of a Human realm (the turn's x1.5, which it names) and at Melee 5
-// (it says no roll is made, as the turn makes none); and the
-// comrades a hero's Practice Skill field counts as practising beside him (`practiceCompanionSkill`) are the turn's
-// co-trainers: of his realm, alive, in his province that season (marched there or away the season before too), at the
-// same skill, of any level. Since P1-21n (each red on its mutant of the 2026-11-07 session): the march-in share of an
-// Explorer counting above his trained level, the Send Item field's Mithril suit greyed however its items are ticked, the
-// army card's half beast wage and Druid 8 quality read from his trained Druid, and the ledger's wage of a beast mustered
-// to a comrade read from the comrade's column. Since B-31's sweep: the Recruit field's Creature and Monster tags;
-// the Move field with no way into a hex the map holds no province in, and the Cast Spell rows after a Psychic practice:
-// its spells offered, the Warlock's extra cast in the school it makes his best; the army card's sea note on
-// half a hull and an airborne column, and its upkeep of a company with no wage given.
-// Level 1: pure functions on values; no page is needed, and a static test can't compare what two functions answer.
-// Planted faults: in the PRs (P1-11a2, P1-11a4, P1-11b1, P1-11b2, P1-11b3, P1-11b4, P1-11c1, P1-11c4, P1-11d1, P1-11d2,
-// P1-11d3, P1-11d4, P1-11d14)
+// and heavy foot, creatures, monsters), led with and without Naval 8 (and at Naval 7, a fleet among them); a hero
+// beside one wearing the Crown of Command.
+// - A copy that stays, against what the engine sends: `effMagicLvl` is the report's effective level of each magic
+//   school, the Crown of Command's aura too (R-120: it adds the aura the report sends), and on staged heroes (two
+//   Dreamstones, a trained White 7) the level the turn casts at and its third cast's limit (R-135: it asks the turn's
+//   rule with the report's items and aura).
+// - The copies that read the realm, the report's shape or the world, on six more staged worlds for the Druid rule
+//   (realm 0 Good, Druidic or Evil, with and without Dragon Taming; a hero of every race, alignment and Druid level 0
+//   to 5, beside a Crown of Command and away from it, with one unit of each Druid level and class, of his race and of
+//   none, alive and skeletal) and one for exploring (a hero of each Explorer level, the Loremaster and the Trailblazer,
+//   in every land terrain, under three realms): the army card's Druid shortfall and mastery lines (read by their
+//   statements) agree with the battle's `druIdPenaltyMult` and `druidMasteryGain`, beside a Crown too (R-120: the
+//   battle counts its aura, as the portal does; both call the engine's Druid rule through `src/shared/`, so these
+//   check the level of the hero's Druid each side feeds it); the Explore forecast (`exploreGainFor`) is what
+//   `resolveExploreOrder` maps, the Loremaster's too (R-125), in a realm with no discovery that adds to exploring, with
+//   The Compass and with Star Charts (both ask the folder's `theShareOfAProvinceAnExploreOrderMaps`, so these check
+//   what each feeds it); its march-in share (`exploreMoveGainBefore`, on a staged march into the capital) is what
+//   `resolveMoveOrder` maps, for a hero with no Traveller's Cloak, one worn and one carried as a spare (R-125: a worn
+//   one alone); the army card's sea note is `getSeaCapability`'s answer, a Naval 8 hero's too (R-125), and on staged
+//   columns of flyers beside too few hulls, its words written out (R-135: the card asks `seaLiftOfAColumn`); its
+//   upkeep, on staged columns under a Druid 6 hero and a Druidic Wonder, is what Early Winter charges (R-135); its
+//   strength of a unit, on staged columns under Druid 8, Druid 3 and Necromancy 6 heroes and with items, is armStr's
+//   with no ground and no battle (R-135), and with War Drums and under the king too (the card counts the unit-strength
+//   discoveries its realm's report carries).
+// - The order form's eight Cast Spell tables (`order-chances.ts` run whole, the others read by their declarations) are
+//   the ones `SPELL_DEFS_P` makes, each as the form reads it (a list in its order, a map, a set), but an Encounter plan
+//   lists the combat spells of three schools in its own order (pinned); the target field (`spellSecondaryHtml`, on a
+//   staged report with a hero of each kind in the caster's province and in another) offers a hero in the caster's
+//   province alone for exactly the 12 spells of the spells' registry's "a spell's mark must stand in the province",
+//   and for Resurrect (its body's province, its own rule: pinned); the field's six lists that look in the caster's
+//   province ask the engine's mark check (through `src/shared/`), so a case pins the heroes each of the 14 spells
+//   aimed at a hero offers on the staged report; the form's casting count
+//   (`theSpellsTheCastSpellFieldOffersAHeroInAPhase`, which `buildTargetField` calls, the page's fields stood in)
+//   greys a spell out exactly where `resolveCastSpellOrder` blocks it (White Magic 1 to 5, every list of up to three
+//   earlier casts of Holy Symbol, Bless Province and Oratory), the Warlock's extra cast too (R-123: both ask the one
+//   rule, the form with the title its hero's minorHeld lists, which the report writes on the holder the turn counts),
+//   and in a realm with a Grand Cathedral (R-124: both ask the one rule of a spell that costs no slot, the form with
+//   the Wonder its realm's report says stands, the report built by the engine from a world with and without it); the
+//   army card's strength of a unit (`theArmyCardsFiguresOfAColumn`'s, which `renderReportView` calls) is `armStr`'s,
+//   kin and feud with it, and a Druid shortfall in the battle's order (R-122: taken off the unit's base first, rounded
+//   down, then kin and feud).
+// - The march: the portal's three hex tables (`predictedLocation`, the Move field's directions
+//   (`theMoveFieldsDirectionsFromWhereAHeroStandsInAPhase`, which `buildTargetField` calls), `lastMoveDirOf`, each run
+//   as the page runs it on the orders staged in its fields) call the engine's hex step, so these are projection cases:
+//   they step where `neighborInDir` and `getNeighborsP` do, from every province of a staged map; and the share
+//   `exploreMoveGainBefore` counts a march as mapping is the turn's at March 6 and 0 leading companies, at Explorer 7
+//   and for a sea sailed into, for a Travelworn Drape (the share his card gives) and Naval 6's charting of the coast.
+// - What a hero holds: the Send Item field's Mithril suit sent with "all" stays on him (R-129).
+// - The creed orders' fields (`buildTargetField`, its words and its marks) say what the rows and the turn say: the
+//   Broker's price, the Wild Hunt's beasts, grade, price and term, the Blood Offering's marks and grades, where a king
+//   may consecrate (his home and his limit the report's), the Wild Hunt's term with The Long Hunt (the turn's and the
+//   report's), and the Blood Offering's rows and hint (R-133: a company the rite never takes is locked, and the hint
+//   names what the turn gives and raises, a side left empty too).
+// - The comrades a hero's Practice Skill field counts as practising beside him (`practiceCompanionSkill`) are the
+//   turn's co-trainers: of his realm, alive, in his province that season (marched there or away the season before
+//   too), at the same skill, of any level.
+// - The march-in share of an Explorer counting above his trained level, the Send Item field's Mithril suit greyed
+//   however its items are ticked, the army card's half beast wage and Druid 8 quality read from his trained Druid, and
+//   the ledger's wage of a beast mustered to a comrade read from the comrade's column. The Recruit field's Creature and
+//   Monster tags; the Move field with no way into a hex the map holds no province in, and the Cast Spell rows after a
+//   Psychic practice: its spells offered, the Warlock's extra cast in the school it makes his best; the army card's
+//   sea note on half a hull and an airborne column, and its upkeep of a company with no wage given.
+// - Every engine function leaves its input as it was (the values are frozen, so a write throws).
 import '../lib/the-whole-engine.ts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
@@ -274,7 +193,7 @@ function withThePagesGlobals<T>(globals: ThePagesGlobals, fn: () => T): T {
   }
 }
 
-/** The orders staged for a check: by hero, then by phase, each { action, target } and since P1-11d1 its recipient or
+/** The orders staged for a check: by hero, then by phase, each { action, target } and its recipient or
  *  comrade (`extra`). */
 type TheOrdersStaged = Readonly<Record<string, unknown>>;
 
@@ -392,7 +311,7 @@ function playerPortalCopies(): Copies {
     exploreQueuedOn: (report, orders, heroId, ph, provId) =>
       onTheOrders(report, orders, () => call(orderTargets, 'exploreQueuedBefore')(heroId, ph, provId)),
     // where the hero `heroId` will stand once his orders of the phases before `upTo` are carried out (its id, or
-    // null); since P1-11e10 with the declarations of war the form holds (by realm), if any
+    // null); with the declarations of war the form holds (by realm), if any
     predictedLocationOn: (report, orders, heroId, upTo, declarations) =>
       onTheOrders(
         report,
@@ -421,7 +340,7 @@ function playerPortalCopies(): Copies {
         );
         return { options: (Array.isArray(dirOpts) ? dirOpts : []).map(String), blockedNorth, blockedSouth };
       }),
-    // what the hero `heroId` will carry once his realm's orders of the phases before `upTo` are carried out (P1-11d2):
+    // what the hero `heroId` will carry once his realm's orders of the phases before `upTo` are carried out:
     // each item's name, in the order of his pack
     predictedItemsOn: (report, orders, heroId, upTo) =>
       onTheOrders(report, orders, () => {
@@ -429,23 +348,23 @@ function playerPortalCopies(): Copies {
         return (Array.isArray(items) ? items : []).map((it: unknown) => (isObj(it) ? it['name'] : undefined));
       }),
     // the companies the hero `heroId` will lead, and those the province `provId` will hold unled, as each phase `upTo`
-    // begins (P1-11d2): each as the projection writes it
+    // begins: each as the projection writes it
     projectedLedArmiesOn: (report, orders, heroId, upTo) =>
       onTheOrders(report, orders, () => call(thePagesSide, 'projectedLedArmies')(heroId, upTo)),
     projectedGarrisonOn: (report, orders, provId, upTo) =>
       onTheOrders(report, orders, () => call(thePagesSide, 'projectedGarrison')(provId, upTo)),
-    // the companies the Pick Up field of the hero `heroId` offers in the phase `ph` (P1-11e17): the province
+    // the companies the Pick Up field of the hero `heroId` offers in the phase `ph`: the province
     // `provId`'s garrison as the phase begins, with what his comrades leave in it that phase
     thePickUpFieldsGarrisonOn: (report, orders, provId, ph, heroId) =>
       onTheOrders(report, orders, () => call(thePagesSide, 'projectedGarrison')(provId, ph, true, heroId)),
-    // The order list the form offers the hero (or the card) `c` (P1-11d3): each order's name, in the list's order;
+    // The order list the form offers the hero (or the card) `c`: each order's name, in the list's order;
     // every name the list may hold (ACTIONS); and the mastery orders' table it reads, each order with its skill and
     // its level.
     actionsForOn: (report, c) => onTheOrders(report, {}, () => call(thePagesSide, 'actionsFor')(c)),
     theOrderListsNames: () => theLedger.ACTIONS.slice(),
     theMasteryOrdersOfTheList: () =>
       Object.entries(l79Orders.L79_ORDERS).map(([name, o]) => ({ name, skill: o.skill, level: o.lvl })),
-    // The companies the Move note counts in the column of the hero `heroId` marching in the phase `ph` (P1-11d8):
+    // The companies the Move note counts in the column of the hero `heroId` marching in the phase `ph`:
     // each by its name, those the orders before it raise or bind among them.
     theMoveNotesColumnOn: (report, orders, heroId, ph) =>
       onTheOrders(report, orders, () => {
@@ -454,20 +373,20 @@ function playerPortalCopies(): Copies {
         return (Array.isArray(armies) ? armies : []).map((a: unknown) => String(isObj(a) ? a['unitName'] : a));
       }),
     // The target field of the order `saved` ({ action, target, extra }) the hero `c` gives in the phase `ph`, as the
-    // form builds it, on the orders staged (P1-11d3: the creed orders' fields): its markup.
+    // form builds it, on the orders staged (the creed orders' fields): its markup.
     theTargetFieldOn: (report, orders, c, ph, saved) =>
       onTheOrders(report, orders, () => String(call(orderTargets, 'buildTargetField')(c, ph, saved))),
-    // What the treasury ledger says the orders staged will spend, and add to the wages (P1-11d4): its two sums.
+    // What the treasury ledger says the orders staged will spend, and add to the wages: its two sums.
     theLedgerOn: (report, orders) =>
       onTheOrders(report, orders, () => {
         const ledger = call(thePagesSide, 'computeOrderLedgerP')();
         return isObj(ledger) ? { spend: ledger['spend'], 'new wages': ledger['newWages'] } : null;
       }),
-    // The note under the Practice Skill order of the hero `c` in the phase `ph`, its skill as staged (P1-11d4): its
+    // The note under the Practice Skill order of the hero `c` in the phase `ph`, its skill as staged: its
     // markup.
     thePracticeNoteOn: (report, orders, c, ph) =>
       onTheOrders(report, orders, () => String(call(thePagesSide, 'orderChanceNote')(c, 'Practice Skill', ph))),
-    // The skill a comrade practises beside the hero `c` in the phase `ph`, as his field reads it (P1-11d4), or ''.
+    // The skill a comrade practises beside the hero `c` in the phase `ph`, as his field reads it, or ''.
     thePracticeCompanionOn: (report, orders, c, ph) =>
       onTheOrders(report, orders, () => call(orderTargets, 'practiceCompanionSkill')(c, ph)),
     // the army card's four (skills-and-projections.ts's figures, which renderReportView calls), with the page's
@@ -488,10 +407,10 @@ function playerPortalCopies(): Copies {
       }),
     // its strength for one unit `a` of the hero `c`, as its line shows it ("str …"): the unit's kin (its realm's
     // king's and its leader's), a rival kin's leader, a Druid shortfall and the Druid mastery, in the battle's order
-    // since R-122 (P1-11c1): the shortfall off the unit's base strength first, then its kin, then the mastery
+    // (R-122): the shortfall off the unit's base strength first, then its kin, then the mastery
     armyCardUnitStrength: (a, c, report) => atRest(() => theArmyCardsFiguresOfAUnit(a, c, report)['bs']),
     // its upkeep for the column `arr` the hero `c` leads, as its "💰 Upkeep" figure gives it: the wage it adds for
-    // each unit (P1-11e34)
+    // each unit
     armyCardUpkeep: (arr, c, report) => atRest(() => theArmyCardsFigures(arr, c, report)['totalCost']),
   };
   for (const name of COPY_FUNCTIONS)
@@ -569,7 +488,8 @@ function theOrderFormsSpells(): TheOrderFormsSpells {
 
 let copies: Copies;
 let values: Samples;
-/** `make`'s answer, made once (the P1-11b1 checks: each runs on about 90,000 Druid cases or a few hundred others). */
+/** `make`'s answer, made once (the Druid and exploring checks: each runs on about 90,000 Druid cases or a few hundred
+ *  others). */
 function lazily<T>(make: () => T): () => T {
   let kept: { value: T } | null = null;
   return () => (kept ??= { value: make() }).value;
@@ -598,7 +518,7 @@ const creedFields = lazily(() => theCreedFieldsAgainstTheRowsAndTheTurn(copies))
 const coTrainers = lazily(() => theCoTrainersAgainstTheTurn(copies));
 let worldValues: WorldSamples;
 // The values, in one hook with a whole game's limit (the game, then the samples with the staged world, then the staged
-// worlds of P1-11b1: 12.1 s together on a runner, past a hook's 10 s).
+// worlds for the Druid rule and exploring: 12.1 s together on a runner, past a hook's 10 s).
 beforeAll(
   () => {
     copies = playerPortalCopies();
@@ -622,16 +542,15 @@ const objectsOf = (x: unknown): Record<string, unknown>[] =>
   Array.isArray(x) ? x.filter((v): v is Record<string, unknown> => typeof v === 'object' && v !== null) : [];
 
 describe('a copy that stays (it reads the report’s shape)', () => {
-  // poSeaAnalysis's cap, the other copy P1-11a2 checked the truth of here, counts through seaLiftOfAColumn since
-  // P1-11b4: a projection case above.
+  // poSeaAnalysis's cap counts through seaLiftOfAColumn: a projection case of the shared door's test.
   test("effMagicLvl is the report's effective level of each magic school, the Crown of Command's aura too (R-120)", () => {
     // The order form offers spells by effMagicLvl (a school's level, the hero's items and the aura the report says he
     // stands in); the turn casts at the report's skillEff, which counts the aura of a Crown of Command worn by a hero
-    // of his realm in his province (a Curse too, but a Curse ends with the turn, so no report shows one). Since R-120
+    // of his realm in his province (a Curse too, but a Curse ends with the turn, so no report shows one). By R-120
     // the two agree beside a Crown too.
     const list = effMagicLvlAgainstTheReport(copies, values);
     expect(list.filter((x) => x.aura !== 0).length).toBeGreaterThan(0);
-    // the Vow of the Lore's level on each school of a hero sworn to it (B-09b, item 11): the form shows it too
+    // the Vow of the Lore's level on each school of a hero sworn to it: the form shows it too
     expect(list.filter((x) => x.rules !== 0).map((x) => [x.school, x.rules, x.report])).toEqual(
       ['white', 'psychic', 'illusory', 'elemental', 'necromancy'].map((school) => [school, 1, 3]),
     );
@@ -639,10 +558,9 @@ describe('a copy that stays (it reads the report’s shape)', () => {
   });
 
   test('effMagicLvl is the level the turn casts at: a trained level counts to 5, two items of one name once (R-135)', () => {
-    // No matrix game trains a school past 5 or holds two of one item, so the heroes are staged. The form added every
-    // item and took a trained 7 as 7: a Psychic 2 hero with two Dreamstones was offered a third Psychic cast the turn
-    // refuses, and White 7 read "Lv7" where the turn counts 5. Since R-135 it asks the turn's own rule, with the items
-    // and the aura the report counts.
+    // No matrix game trains a school past 5 or holds two of one item, so the heroes are staged. By R-135 the form asks
+    // the turn's own rule, with the items and the aura the report counts: a Psychic 2 hero with two Dreamstones is
+    // offered no third Psychic cast, and a trained White 7 counts as 5, as the turn counts it.
     const list = effMagicLvlOnStagedHeroes(copies, theForm());
     expect(list.map((x) => x.engine)).toEqual([3, 5, 6, true]);
     expect(differences(list)).toEqual([]);
@@ -695,35 +613,32 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
   });
 
   test("the Explore order's forecast is what the order maps, the Loremaster's too (R-125)", () => {
-    // The turn's Explore order gives the Loremaster no more ("Loremaster explore bonus removed"); since R-125 the
-    // forecast doesn't either (it added 5%: Explorer 2 in desert, 78 for 75).
+    // The turn's Explore order gives the Loremaster no more than another hero; by R-125 the forecast doesn't either.
     const list = exploreForecast();
     expect(list.filter((x) => x.loremaster).length).toBeGreaterThan(0);
     expect(differences(list)).toEqual([]);
   });
 
   test("the march-in share the Explore forecast counts is what the Move order maps, a Traveller's Cloak only when worn (R-125)", () => {
-    // The Move order counts a worn item's +20% alone (activeItems); the forecast counted any Traveller's Cloak the hero
-    // held, a spare in his pack too (30 for 10 at Explorer 0). Since R-125 it counts a worn one alone, by its name (a
-    // cloak of another name: since R-128).
+    // The Move order counts a worn item's +20% alone (activeItems); by R-125 the forecast counts a worn Traveller's
+    // Cloak alone, not a spare in his pack, by its name (a cloak of another name: R-128).
     const list = marchIn();
     for (const cloak of ['none', 'worn', 'carried']) expect(list.filter((x) => x.cloak === cloak).length).toBe(2);
     expect(differences(list)).toEqual([]);
   });
 
   test("the army card's sea note is getSeaCapability's answer, a Naval 8 hero's too (R-125)", () => {
-    // The card halved the hulls a column needs at an effective Naval of 8, which stops at 5, so it never did: a Naval 8
-    // hero read "needs 2 hulls, has 1" where the turn let the column sail. Since R-125 it reads his trained Naval, as
-    // the turn's mastery does.
+    // By R-125 the card halves the hulls a column needs by his trained Naval, as the turn's mastery does (an effective
+    // Naval stops at 5, so it would never reach 8).
     const list = seaNote();
     for (const naval of [7, 8]) expect(list.filter((x) => x.naval === naval).length).toBeGreaterThan(0);
     expect(differences(list)).toEqual([]);
   });
 
   test("the army card's sea note pools the flyers' lift with the hulls, as the turn does (R-135)", () => {
-    // No matrix game leads humanoid flyers beside too few hulls, so the columns are staged, at Naval 0 and 8. The card
-    // counted the hulls alone: Eagle Riders and a Galleon Fleet with two Knights read "needs 2 hulls, has 1" where the
-    // turn sails them (a hull and a flyer). Since R-135 it asks the turn's seaLiftOfAColumn, as the Move note does.
+    // No matrix game leads humanoid flyers beside too few hulls, so the columns are staged, at Naval 0 and 8. By R-135
+    // the card asks the turn's seaLiftOfAColumn, as the Move note does: it pools the flyers' lift with the hulls (Eagle
+    // Riders and a Galleon Fleet with two Knights sail, on a hull and a flyer).
     const list = stagedSeaNote();
     expect(list).toHaveLength(12);
     for (const verdict of ['sea', 'land']) expect(list.filter((x) => x.engine === verdict).length).toBeGreaterThan(1);
@@ -731,10 +646,10 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
   });
 
   test("the army card's upkeep is the wages the turn charges: a Druid 6 leader's beasts, or a Druidic Wonder's, pay half (R-135)", () => {
-    // No matrix game has a Druid 6 hero leading beasts, so the columns are staged. The card summed each unit's whole
-    // wage: two Thunderbirds under a Druid 6 hero read 8g where Early Winter charges 4g. Since R-135 it halves a beast's
-    // wage as the turn does (e23's rule, with the report's Wonder flag); a skeleton, a summons and a Wild Hunt beast as
-    // before. The figures are written out too: both sides ask the same halving. Since R-472 a Good realm's companies a
+    // No matrix game has a Druid 6 hero leading beasts, so the columns are staged. By R-135 the card halves a beast's
+    // wage as the turn does, with the report's Wonder flag (two Thunderbirds under a Druid 6 hero: 4g, as Early Winter
+    // charges); a skeleton, a summons and a Wild Hunt beast are not halved. The figures are written out too: both
+    // sides ask the same halving. By R-472 a Good realm's companies a
     // hero leads pay in full on its own ground too: Shield of the Realm halves only those stationed with no hero (the
     // other columns are staged in a Neutral realm, whose creed cuts no wage).
     const list = theArmyCardsUpkeepAgainstTheTurn(copies);
@@ -758,12 +673,10 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
 
   test("the army card's strength of a unit is the turn's before the ground and the foe: Druid 8, Necromancy 6, his items, the realm's discoveries (R-135)", () => {
     // No matrix game has a Druid 8 hero leading beasts, a Necromancy 6 hero leading skeletons, or a hero leading with
-    // items that lift his units, so the columns are staged. The card counted the unit's base strength, a Druid shortfall,
-    // its kin and the Druid mastery: Thunderbirds under a Druid 8 hero read "str 40" where the battle's armStr, with no
-    // ground and no battle, gives 59. Since R-135 it asks the turn's steps in armStr's order. Since P1-11z2 it
-    // counts the realm's unit-strength discoveries too, from the effects its report carries: Men-at-Arms under a hero of
-    // a realm with War Drums read 17 where the turn gives 18, and Free Lances under a king with Household Knights 17
-    // where it gives 20.
+    // items that lift his units, so the columns are staged. By R-135 the card asks the turn's steps
+    // in armStr's order (Thunderbirds under a Druid 8 hero: 59, as armStr gives with no ground and no battle), and it
+    // counts the realm's unit-strength discoveries too, from the effects its report carries (Men-at-Arms under a hero
+    // of a realm with War Drums: 18; Free Lances under a king with Household Knights: 20).
     const list = theArmyCardsStrengthAgainstTheTurn(copies);
     expect(differences(list)).toEqual([]);
     expect(list.map((x) => [...(x.on as string[]), x.engine])).toEqual([
@@ -859,7 +772,7 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
     // Each as the form reads it: a list it shows in its order (every spell by school, the action spells, those offered
     // a hero of unseen levels), a map (each spell's school, the mastery spells' levels), a set it asks (the spells
     // aimed at a province, at a hero), and the combat spells an Encounter plan offers, by school.
-    // Since P1-11c3 the form makes each by the engine folder's function (the static test names which): this case runs
+    // The form makes each by the engine folder's function (the static test names which): this case runs
     // the form's own declarations, so a table made by another function than its own reads as a difference here.
     const list = theFormsSpellTablesAgainstTheContent(theForm());
     expect(list).toHaveLength(8);
@@ -893,7 +806,7 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
   });
 
   test('each of the 14 spells aimed at a hero offers exactly these heroes on the staged report, in the caster’s province and out of it (pinned)', () => {
-    // Since P1-11c4 the field's six lists that look in the caster's province ask the engine's mark check (through
+    // The field's six lists that look in the caster's province ask the engine's mark check (through
     // src/shared/), so the case above compares the check with itself there: this one pins what each list offers. The
     // staged report has the caster and a hero of each kind in province 100, and one of each in province 200. A spell
     // whose row lost its flag would offer the heroes of province 200 too.
@@ -1037,13 +950,12 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
 describe('the march: where the order form says a hero will stand, and what marching in maps (P1-11d1)', () => {
   test("the portal's three hex tables step where the engine's does, from every province of the map", () => {
     // predictedLocation (where every later phase's form says he stands), the Move field (its six directions, each the
-    // province one step that way, none off the map) and lastMoveDirOf (the direction a fresh Move opens on) each called
-    // a table of the six steps by the parity of a row of their own until P1-11d6; they call the engine's hex step now
-    // (src/shared/), so this is a projection case: each hands it the province, the map's size and the direction, and
-    // reads its answer (a place, or null past the top or bottom row) as the turn does, which steps by neighborInDir and
-    // reads a province next door by getNeighborsP. From every province of the staged map (8 by 7): its rows of each
-    // parity, the top and bottom rows (a step off the map: the turn's "icy wastes", where he stays) and both ends of a
-    // row (the map wraps east to west).
+    // province one step that way, none off the map) and lastMoveDirOf (the direction a fresh Move opens on) call
+    // the engine's hex step (src/shared/), so this is a projection case: each hands it the province, the map's size and
+    // the direction, and reads its answer (a place, or null past the top or bottom row) as the turn does, which steps
+    // by neighborInDir and reads a province next door by getNeighborsP. From every province of the staged map (8 by 7):
+    // its rows of each parity, the top and bottom rows (a step off the map: the turn's "icy wastes", where he stays)
+    // and both ends of a row (the map wraps east to west).
     const list = hexSteps();
     expect(differences(list)).toEqual([]);
     const of = (table: string) => list.filter((x) => x.table === table);
@@ -1072,8 +984,8 @@ describe('the march: where the order form says a hero will stand, and what march
     // The turn adds the share his worn items add (a Travelworn Drape is a Traveller's Cloak by another name: its 20%),
     // 2% for each company led at March 6 or more (its mastery; on the companies he leads as he marches in, a company
     // disbanded in an earlier phase not among them: R-169), 5% a level of his Explorer as it counts (to 5), and sailing into a sea at Naval 6
-    // with ships 5% of each land province beside it (not one further off, not a sea, not with flyers alone). Since
-    // P1-11e13 the forecast reads the share his card gives and charts the coast too, on the ships he leads as he sails
+    // with ships 5% of each land province beside it (not one further off, not a sea, not with flyers alone). The
+    // forecast reads the share his card gives and charts the coast too, on the ships he leads as he sails
     // (R-169: Orcish Longships he recruited a season before).
     const list = marchesIn();
     expect(list.map((x) => x.kind)).toEqual([...THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT]);
@@ -1109,8 +1021,7 @@ describe('the march: where the order form says a hero will stand, and what march
   });
 
   test('a hero whose card gives no share of his worn items marches in with the share the items he wears add, as the turn counts it (R-446)', () => {
-    // A report written before the card gave the share (P1-11e8) holds no figure for it. Until R-446 the form counted
-    // none, as for a hero with no cloak (a forecast limit, R-128); it reads the items he wears at each march now (an
+    // An older report holds no figure for the share. By R-446 the form reads the items he wears at each march (an
     // Equip Items order earlier in the turn may change them), so the card's figure is not needed.
     const { given, notGiven, noCloak } = theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(copies);
     expect([given, notGiven]).toEqual([30, 30]);
@@ -1176,15 +1087,15 @@ describe('the orders: what the order form offers a hero, and what the creed orde
     // province (2g), the Rite of the Wild Hunt (two Veteran Stone
     // Giants at the price of one, serving one turn beyond this; two with The Long Hunt, the report's; the row's one on
     // a report older than its term), a Blood Offering marked on two companies (the first given, the second raised two
-    // grades), and since P1-11e27 (R-133) on a bound beast (its row locked), with nothing marked or a side left empty
+    // grades), and (R-133) on a bound beast (its row locked), with nothing marked or a side left empty
     // (the hint: the turn gives the first company it may and raises the next; so does the Move note's column after it),
-    // by a hero leading one it may take (no offering); and since B-09d a Consecrate's chain, White and price (R-281 to
+    // by a hero leading one it may take (no offering); and a Consecrate's chain, White and price (R-281 to
     // R-283): beside the capital (it consecrates, for 5g) and in it (refused), a captured seat of tax 10 and a province
     // far from both (beside neither), beside holy ground (it consecrates, at five held), on holy ground, by a hero of
     // White 0 or of White 2 under a Curse of 2 (his White too low), with 4g in the treasury, and with the capital lost
     // (beside it: beside neither; beside holy ground: it consecrates; in it: not his realm's); a report older than its
     // home's field knows the capital by its crown marker. And the Move note, the phase after a Rite of the Wild Hunt,
-    // counts as many bound beasts in the column as the rite binds (P1-11d8: the row's number).
+    // counts as many bound beasts in the column as the rite binds (the row's number).
     const list = creedFields().filter((x) =>
       (THE_CREED_FIELDS_THE_TURN_AGREES_WITH as readonly string[]).includes(x.kind),
     );

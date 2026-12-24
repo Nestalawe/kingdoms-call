@@ -1,4 +1,4 @@
-// The gold a lair's hoard holds, drawn from its guardian's band, on plain values (B-06g, T7: the rules pulled out): a
+// The gold a lair's hoard holds, drawn from its guardian's band, on plain values: a
 // whole number from the guardian's power's band in content's table (Weak 5-8, Moderate 12-18, Powerful 20-30,
 // Legendary 40-60), its least on a die of 0 and its most on a die just below 1, or 1 to 5 for a power the table
 // doesn't list; the engine's name for the table (ENCOUNTER_CLEAR_GOLD_BANDS) is content's same object; and the Sage 6's

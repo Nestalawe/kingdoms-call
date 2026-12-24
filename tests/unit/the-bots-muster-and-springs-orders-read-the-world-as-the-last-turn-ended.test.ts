@@ -1,9 +1,9 @@
 // The muster and Spring's orders ask which land a computer realm holds from its view of the world as the last turn ended
-// (B-17bn, R-043): the hosts a Flood could pin (botPins), the muster's weighing of a garrison where a host stands, the
-// safe step a hero falls back to (botSafeStep; an ally's province there as its map shows the holder, B-17cb), the levy a hero leaving raises into its garrison (botGarrisonLevy) and
+// (R-043): the hosts a Flood could pin (botPins), the muster's weighing of a garrison where a host stands, the
+// safe step a hero falls back to (botSafeStep; an ally's province there as its map shows the holder), the levy a hero leaving raises into its garrison (botGarrisonLevy) and
 // how short an own province is of defenders (botDefenceNeed); and a general's attack target softened in Spring where
 // its map shows another holding it, Spring's feint and second front, and the safe step's worth, each by the holder and
-// wealth its map shows (B-17cb). Each case keeps the world as the
+// wealth its map shows. Each case keeps the world as the
 // turn does, then changes the world as it stands, and asks again: an answer that follows the change is a read still on
 // the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world

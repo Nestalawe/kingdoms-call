@@ -1,34 +1,33 @@
-// playerEvents (src/views/every-realms-report-and-the-lines-each-realm-reads.ts, plan P1-12b3: the lines a realm reads,
-// taken out of buildReports, which P1-08d lifted out of resolveTurn), called directly on the engine's modules (since
-// P1-14m; the bare vm before). The balance matrix runs it every turn, for every realm; this test pins the rule at its
-// heart on its own.
+// playerEvents (src/views/every-realms-report-and-the-lines-each-realm-reads.ts: the lines a realm reads), called
+// directly on the engine's modules. The balance matrix runs it every turn, for every realm; this test pins the rule at
+// its heart on its own.
 // - Property (fast-check): from any turn's log, each realm reads exactly the lines the rule allows, in the log's
 //   order. A line written for everyone but some realms (notFor) never reaches them. Otherwise a realm reads a
 //   line sent to it, one its own realm did, one about its own hero (filed under that hero), and a public line with no
 //   province (the world is told) or in one of its own provinces. Nothing else: no other realm's private business, and
 //   no public line from a province it has no eyes on (no hero stood there and no spy saw it, as on this context).
-// - Its Clairvoyance feed (P1-21b): a realm watching another realm's hero by Clairvoyance reads every line about him
+// - Its Clairvoyance feed: a realm watching another realm's hero by Clairvoyance reads every line about him
 //   from the phase the watch began (the phase it was cast), not before, each once, and where he stands as the turn
 //   ends (no such line once he has fallen). No other test and no game of the balance matrix builds a report with a
 //   Clairvoyance watch.
-// - Its spy feed (R-118, P1-23d): a realm that spied a province reads, from the next phase on, what another realm's
+// - Its spy feed (R-118): a realm that spied a province reads, from the next phase on, what another realm's
 //   heroes do there (a line with a deed) or anyone there could see (a public line, a battle's included), never their
 //   realm's own news (a line told to it with no deed: a hit-point rise, a curse felt), a line with no reader, or a line
 //   that excepts it. No game of the matrix writes a line that excepts a spying realm in its feed. Its lines name a
 //   realm as the chronicle's lines do (R-046): a spy's lines, in the words the prose writes, read in another realm's
 //   feed.
-// - Both feeds pass over a line by its kind, as the words pass hands it beside each stored line (P1-12d36): a force
+// - Both feeds pass over a line by its kind, as the words pass hands it beside each stored line: a force
 //   drawn up for battle, and in the Clairvoyance feed the roll lines too; any other kind is read, whatever its words
 //   open with. Every other line here is staged with no kind (null), as a line with no fact. Each line is staged with
-//   its whole audience beside it too, the one emit stores so (the gate reads it: B-18f).
+//   its whole audience beside it too, the one emit stores so (the gate reads it).
 // - A force drawn up for battle carries its kind into the realm's chronicle, and no other line does, whatever its words
 //   open with and whatever lines the realm can't read come before it: the pages draw a force's rows by it alone.
 // - Each line carries the names its words still write (R-251), whose each is kept only where the realm may know it: a
 //   hidden face's realm for his own realm alone, an unmet realm's on a line it is no party to for none (R-046).
-// - One realm's report (buildTurnReport, src/views/turn-report.ts, P1-10b30) on its view (playerView) of a world
+// - One realm's report (buildTurnReport, src/views/turn-report.ts) on its view (playerView) of a world
 //   staged for it, which no game of the matrix builds: a Good realm's Wonder's tax, Enslave's gold off the tax, the
-//   minor titles' gold and the Thief network (B-06c), the Host-Leader's cut, titles not yet public or another realm's
-//   hero holding them (B-06d, B-06m), a skeleton's wage, a Wonder's realm
+//   minor titles' gold and the Thief network, the Host-Leader's cut, titles not yet public or another realm's
+//   hero holding them, a skeleton's wage, a Wonder's realm
 //   wherever the map shows it, and the hero it watches by Clairvoyance and the heroes beside a province it spied, each
 //   in a province it has never seen.
 // Level 1 (unit): each function is called on a world (and a turn's sight) made in the test; nothing else of the turn
@@ -799,7 +798,7 @@ describe("one realm's report on a world staged for it", () => {
     expect([withIt.sdGrand - without.sdGrand, withIt.baseTaxIncome - without.baseTaxIncome]).toEqual([2, 2]);
   });
 
-  // B-06c: the forecast asks the collector's runners for Enslave, the minor titles' gold and the Thief network, lines
+  // The forecast asks the collector's runners for Enslave, the minor titles' gold and the Thief network, lines
   // no matrix game may reach (the Wonder's is the case above)
   test("an enslaved province's resentment comes off the forecast, a gold while it lasts, never below nothing", () => {
     const S = world();
@@ -979,12 +978,12 @@ describe("one realm's report on a world staged for it", () => {
     expect(titlesOf(2).reckoning).toMatchObject({ threshold: 0.55, blocShare: claimants.myOwnShare });
   });
 
-  // B-06d: the forecast asks the collector's runner for the Host-Leader's cut, a line no matrix game may reach
+  // The forecast asks the collector's runner for the Host-Leader's cut, a line no matrix game may reach
   test('the Host-Leader in the forecast: a gold less for each company he leads that draws a wage, none below 1g (R-172), once titles are public', () => {
     const theWages = (heLeads: Hero['armies'], heHoldsIt: boolean) => {
       const S = world();
       delete realmOf(S, 0)._lastWages;
-      // (each world is drawn afresh: realm 0 of no creed that cuts a wage, Shield of the Realm's half since B-09b)
+      // (each world is drawn afresh: realm 0 of no creed that cuts a wage, as Shield of the Realm halves one)
       realmOf(S, 0).alignment = 'Neutral';
       const king = kingOf(S, 0);
       king.armies = heLeads;
@@ -1006,13 +1005,13 @@ describe("one realm's report on a world staged for it", () => {
     expect(withoutHim).toBe(without + 1);
     expect(theWages(withASkeleton, true)).toEqual([withoutHim - 3, 3]);
   });
-  // B-06m: which title cuts the wages is the minor titles' registry's; the report keeps its own holders and its check
+  // Which title cuts the wages is the minor titles' registry's; the report keeps its own holders and its check
   // of the titles being public
   test("the Host-Leader in the forecast cuts nothing while titles aren't public, nor as another realm's hero", () => {
     const theWages = (titlesPublic: boolean, theHolder: 'ours' | 'theirs') => {
       const S = world();
       delete realmOf(S, 0)._lastWages;
-      // (each world is drawn afresh: realm 0 of no creed that cuts a wage, Shield of the Realm's half since B-09b)
+      // (each world is drawn afresh: realm 0 of no creed that cuts a wage, as Shield of the Realm halves one)
       realmOf(S, 0).alignment = 'Neutral';
       const king = kingOf(S, 0);
       king.armies = [0, 1, 2].map(() => ({ type: 'Gilded Lances', quality: 'Average' }));

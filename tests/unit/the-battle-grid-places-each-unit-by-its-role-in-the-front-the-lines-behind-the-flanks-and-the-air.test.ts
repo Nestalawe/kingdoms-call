@@ -1,4 +1,4 @@
-// The battle grid (R-089, battle lines I: rows and columns; plan P1-14j, the old `battle-grid` script): where each unit
+// The battle grid (R-089, battle lines I: rows and columns): where each unit
 // stands and at what multiplier, on rows made by the test (tests/lib/hand-made-battle-lines.ts).
 //   • battleRole: the four winged riders and the flying beasts fight from the air, cavalry are cavalry (but foot at
 //     sea), ranged units are ranged, everything else is foot, and a row with no unit falls back on its `fly` flag;
@@ -11,9 +11,8 @@
 //     KC_SEED reach every width); battleFrontWidth is the middle of it;
 //   • battleGridLines and battleGridStage print the grid and the ladder's stage; battleWidthLine's words name the
 //     ground; battleLineTotal (the bots' entry point) is the grid's total.
-// The old script booted the GM portal to call these as its globals; "the GM portal boots" and "X() is declared at
-// module level" are the imports now, and "no page errors" is this file throwing nothing (an unexpected console.error
-// fails it: tests/setup/each.ts).
+// Each function is imported from the engine's modules, and the file throws nothing (an unexpected console.error fails
+// it: tests/setup/each.ts).
 // Level 1 (unit): pure functions of the rows, the width and the ground, called on the engine's modules. Not static: it
 // runs the placing. Not a scenario: a battle would only add its dice on top.
 //
@@ -45,7 +44,7 @@ import { aRow, aSide, plannedDice, rows, withTheDice } from '../lib/hand-made-ba
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-/** The grid print of a side, in words (a side as the lines take it: a record since P1-12d30). */
+/** The grid print of a side, in words (a side as the lines take it: a record). */
 const lines = (heroName: string, g: BattleGrid, defender: boolean) =>
   battleGridLines(aSide(heroName), g, defender).map(theWordsOf);
 const typeOf = (u: BattleGrid['units'][number]) => u.row.a?.type;
@@ -161,8 +160,8 @@ describe("winged riders: capped at the enemy's units in line and in the air, nev
   const eagles = () => rows([['Eagle Riders', 6, 12]]);
 
   test('6 Eagles against 2 Levies: one on the open flank at ×1, cap 2 for the five in the air → 54', () => {
-    // 2026-10-11 (Toby, the unit abilities: Stoop on the Horses): on open ground an Eagle holds a flank slot no rider
-    // fills, at ×1 and outside the cap; the cap still counts the enemy's units in line and in the air.
+    // 2026-10-11 (a maintainer, the unit abilities: Stoop on the Horses): on open ground an Eagle holds a flank slot
+    // no rider fills, at ×1 and outside the cap; the cap still counts the enemy's units in line and in the air.
     const g = battleGrid(eagles(), 6, 'plain', { enemy: rows([['Shieldwall Levies', 2]]) });
     expect(g.cap).toBe(2);
     expect(g.flanks).toHaveLength(1);
@@ -203,8 +202,7 @@ describe("winged riders: capped at the enemy's units in line and in the air, nev
       {},
     );
     expect(g.front.filter(Boolean)).toHaveLength(6);
-    // Stricter than the old script, whose six in the front held whoever stood there: the six are the Levies, and
-    // both Eagles are on the open flank (Stoop on the Horses) or in the air.
+    // The six in the front are the Levies, and both Eagles are on the open flank (Stoop on the Horses) or in the air.
     expect(g.front.map((x) => x?.r.a?.type)).toEqual(Array.from({ length: 6 }, () => 'Shieldwall Levies'));
     expect([...g.flanks, ...g.fly].map((x) => x.r.a?.type)).toEqual(['Eagle Riders', 'Eagle Riders']);
   });

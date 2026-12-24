@@ -1,22 +1,20 @@
-// claude_npcparity_0927.js — proves the two 2026-09-27 PvP/NPC parity fixes actually fire inside combatVsNPC
+// The two PvP/NPC parity rules of 27 September fire inside combatVsNPC
 // (battles against NEUTRAL province defenders), and that neither one leaks outside its conditions (R-063):
 //   (A) ELF Ambush        — Forest Wardens in an ATTACKING force silence a neutral garrison's answering volley in
-//                           forest and jungle, as they already did against a player. Nothing changes outside forest
+//                           forest and jungle, as they do against a player. Nothing changes outside forest
 //                           and jungle.
 //   (B) DWARF Shield Fort — a Guard-heavy force beaten by a neutral garrison takes no Ride Them Down losses and falls
 //                           back in good order instead of demoting; and a Guard-heavy neutral GARRISON that loses
 //                           gives no broken backs to ride down and takes no pinned-against-their-own-ground losses.
-// Level 1 (unit): combatVsNPC called directly on the engine's modules (since P1-14m; the bare vm before), on a world
-// staged for each battle, in the second phase. Plan P1-08g: this was tests/npc-parity.test.js, a scenario-level script that booted the GM
-// portal, ran a turn and took combatVsNPC from the "  // 4. Run all 5 phases" hook. Same cases, same numbers of
-// battles, same checks. The dice are the engine's, seeded from KC_SEED; every count a check needs above zero comes up
-// in about a third of the battles or more, so 120 battles never miss it.
+// Level 1 (unit): combatVsNPC called directly on the engine's modules, on a world
+// staged for each battle, in the second phase. The dice are the engine's, seeded from KC_SEED; every count a check
+// needs above zero comes up in about a third of the battles or more, so 120 battles never miss it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Elf Ambush and Shield Fort fire against neutral garrisons, and only where they should (R-063).
-// `unit/npc-parity.test.ts`: `combatVsNPC` called directly on the engine's modules (P1-14m; the bare `vm` from P1-08g;
-// before, a level-2 code-anchor test that ran a turn first) on a world staged for each battle, the same 460 battles and
-// 20 checks; it reads the narrative's words (`theWordsOf` on a fact: a battle against a province's defenders records facts since P1-12c6)
+// `unit/npc-parity.test.ts`: `combatVsNPC` called directly on the engine's modules on a world staged for each battle,
+// 460 battles and 20 checks; it reads the narrative's words (`theWordsOf` on a fact: a battle against a province's
+// defenders records facts)
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
@@ -52,7 +50,7 @@ quietEngineLog(engine);
 const { theWordsOf: theWordsOfAsItsModuleExportsIt } = await import('../../src/views/prose/the-words-of-each-line.ts');
 const { combatVsNPC: combatVsNPCAsItsModuleExportsIt } =
   await import('../../src/engine/battle/battles-against-province-defenders.ts');
-/** A line's words: its words, or a fact's, which the views write (theWordsOf, src/views/prose/, P1-12c6). */
+/** A line's words: its words, or a fact's, which the views write (theWordsOf, src/views/prose/). */
 const theWordsOf = theWordsOfAsItsModuleExportsIt as unknown as (fact: unknown) => string;
 const wordsOf = (line: unknown): string => (typeof line === 'string' ? line : theWordsOf(line));
 const combatVsNPC = combatVsNPCAsItsModuleExportsIt as unknown as (

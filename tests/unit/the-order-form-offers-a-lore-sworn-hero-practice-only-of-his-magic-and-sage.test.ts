@@ -1,8 +1,8 @@
-// The order form offers a Lore-sworn hero Practice only of his magic and Sage (B-09b, item 11: the Vow of the Lore's
+// The order form offers a Lore-sworn hero Practice only of his magic and Sage (the Vow of the Lore's
 // bond). The turn refuses a Practice of a skill the bond lets no rise (theVowWhoseBondForbidsASkillToRise, read from the
 // vow's row); the order form's Practice Skill field, asking the same rule through src/shared/, lists only the skills he
 // may still raise: the five schools of magic and Sage. A hero of no vow, or of another vow, is offered every skill.
-// Level 1 (unit): order-targets.ts imports in Node (P1-13e8); its field is called on a staged report and hero, written
+// Level 1 (unit): order-targets.ts imports in Node; its field is called on a staged report and hero, written
 // into a jsdom document set as the page's own. A page test would boot the whole page to reach the one field.
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';

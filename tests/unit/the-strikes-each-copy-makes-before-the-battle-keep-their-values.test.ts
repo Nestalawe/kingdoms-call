@@ -1,4 +1,4 @@
-// The strikes each copy makes before the battle keep their values (plan P1-19's spells family, row P1-19v). A unit's
+// The strikes each copy makes before the battle keep their values. A unit's
 // strike before an army battle is written in three copies (a hero's units' between two heroes' hosts, a hero's units'
 // against a province's neutral guards, the guards' own units' against him); what it may do is the spells' registry's
 // effect at "strength: a unit strikes before the battle", and what a commander's items add to its chance the items'
@@ -6,11 +6,10 @@
 // runners: each unit's strikes from the content's tables (a winged rider's first, else a beast's that deal damage),
 // whom each strikes and its damage range, the chance (a flying unit's one in two whatever the Druid; any other's 30%
 // and 10% a Druid level, with what the items add, to 90%), the items asked only when the chance counts them, the line
-// each copy writes, and a winged rider's quiet miss. And primalStrikeChance (which the battles asked until P1-19v, and
-// the GM page and the tests still call) with each totem carried: no game of the matrix meets one (P1-19's scoping).
+// each copy writes, and a winged rider's quiet miss. And primalStrikeChance (which the GM page and the tests call)
+// with each totem carried: no game of the matrix meets one.
 // Level 1 (unit): the effects and runners are plain functions, called directly. Not lower: the values are what the
-// code computes, which a syntax tree can't evaluate. It reads the registry's runner of the strikes, which the code
-// before P1-19v doesn't have; the totems' cases call primalStrikeChance alone, so they pass before P1-19v as after.
+// code computes, which a syntax tree can't evaluate. The totems' cases call primalStrikeChance alone.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';

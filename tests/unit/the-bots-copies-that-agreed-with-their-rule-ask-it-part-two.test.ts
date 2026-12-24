@@ -1,6 +1,6 @@
-// B-17m: the bots' copies of the Defend zone and the season's five orders, which agreed with their rules, ask the
-// rule or one named number (the default of 20 hit points they had went with R-194: a hero always has his maximum).
-// The Defend zone (`botZoneOf`) is the set the rule `inDefendZone` gives a hero holding the post in a province: the old
+// The bots' copies of the Defend zone and the season's five orders, which agree with their rules, ask the rule or one
+// named number (no default of hit points: R-194, a hero always has his maximum).
+// The Defend zone (`botZoneOf`) is the set the rule `inDefendZone` gives a hero holding the post in a province: the
 // map's six steps (`botTheNeighbourOnTheMap`) are the oracle. The number is pinned where the engine's own code writes it.
 // (The infiltration's reach and a neutral province's defence by tax are in the tests of their own: the reach stays, a
 // copy that differs; the tax guess is in the battle estimate's.)

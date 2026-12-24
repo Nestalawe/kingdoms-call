@@ -1,34 +1,31 @@
-// The sides and the defenders a battle names, in the lines no matrix game reaches, are the ones it names in play (plan
-// P1-12d23: P1-12d's battle slice, Decision 6). By the matrix's coverage of both sets (npm run proof:unreached on the
-// row), no game reaches, in a battle against a province's defenders: a province held by its neutral defenders with no
-// guard to lead them, nor by a realm's garrison with none, that repels the attacker (the line and the defenders'
-// casualties name "the defenders of <province>" and "the garrison of <province>", and, since P1-12d28, so does the
-// clause of whom the attacker's company faced, "facing the defenders of <province>'s Company 0", and since P1-12d29 the
-// defenders' force header, "The defenders of <province>" or "<realm>'s garrison at <province>"); an attacker storming
-// ashore in a Raid the Coast; his corsairs taking his beaten force back to the ships; his Control Undead turning a
-// defending unit.
-// Since the mutation session of 2026-11-01, also a line the matrix reaches but no test read: the attacker's company
+// The sides and the defenders a battle names, in the lines no matrix game reaches, are the ones it names in play. By
+// the matrix's coverage of both sets (npm run proof:unreached), no game reaches, in a battle against a province's
+// defenders: a province held by its neutral defenders with no guard to lead them, nor by a realm's garrison with none,
+// that repels the attacker (the line and the defenders' casualties name "the defenders of <province>" and "the garrison
+// of <province>", and so do the clause of whom the attacker's company faced, "facing the defenders of <province>'s
+// Company 0", and the defenders' force header, "The defenders of <province>" or "<realm>'s garrison at <province>"); an
+// attacker storming ashore in a Raid the Coast; his corsairs taking his beaten force back to the ships; his Control
+// Undead turning a defending unit.
+// Also a line the matrix reaches but no other test reads: the attacker's company
 // cut down in the rout when the province's defenders repel him and he has nowhere to retreat (no retreat, stood in;
 // the beaten keep every company in the battle's fates, stood in, and from then on every die is 0.1, under the 15%).
 // Nor, in a battle between two heroes' hosts: the defender's realm holding its own ground the harder, or the beaten
 // attacker's Dwarven Guard holding a Shield Fort with no road out. This plays each, the attacker (or both commanders)
 // alive and slain before the battle (each side then fights on as "<name>'s leaderless host"), and reads each line's
-// words. What no bot order sets is stood in (vi.spyOn): a force that holds the sea lanes (no realm raises Corsairs any
-// more, and since R-147 none holds them: KD-517), where a beaten force can fall back to, a realm's defOwn discovery (since P1-19aa the share the
-// discoveries' registry's runner gives, stood in where discSum's was), a Shield Fort and the losses a beaten force takes (so that it keeps a company to hold the fort with); Control Undead's dice are fed in order from
-// the moment the hero's spell is chosen (pickBattleSpell, stood in, which calls the real one): the cast roll, then the
-// unit drawn. Every other die is a seeded stream's.
-// The battles keep their names and signatures, so this passes on the code before the row (P1-12d23's base), as after
-// (but the defOwn case, restaged by P1-19aa on the runner, which its base doesn't have).
-// Since P1-10b24, also two more no game reaches against a province's defenders: under the attacker's Lightning
+// words. What no bot order sets is stood in (vi.spyOn): a force that holds the sea lanes (no realm raises Corsairs, and
+// by R-147 none holds them: KD-517), where a beaten force can fall back to, a realm's defOwn discovery (the share the
+// discoveries' registry's runner gives, stood in), a Shield Fort and the losses a beaten force takes (so that it keeps
+// a company to hold the fort with); Control Undead's dice are fed in order from the moment the hero's spell is chosen
+// (pickBattleSpell, stood in, which calls the real one): the cast roll, then the unit drawn. Every other die is a
+// seeded stream's. Also two more no game reaches against a province's defenders: under the attacker's Lightning
 // Advance the defenders fight with no terrain bonus (their strength in the turn's record falls; the Men-at-Arms' ×1.1 on
 // the plain), and a guard slain before the battle (the duel's outcome stood in) leaves a sergeant of the garrison to take
 // up the banner.
-// Since P1-21h, a repelled attacker who marched out of the map's first province (its id 0) falls back to it, though the
+// Also a repelled attacker who marched out of the map's first province (its id 0) falls back to it, though the
 // other ground open to him (stood in) is richer.
-// Since P1-12d33, also the record the turn's statistics keep of a battle against a province's defenders, in the two
+// Also the record the turn's statistics keep of a battle against a province's defenders, in the two
 // forms no game reaches ('pvp': a realm's hero leading them, stood in as realm 1's king; 'neutral') and the garrison's,
-// read through the views' theStatisticsOfTheTurn, which P1-12d33 adds (so those cases need its code).
+// read through the views' theStatisticsOfTheTurn.
 // Level 1 (unit): combatVsNPC and combatVsChar called directly on a world the engine makes from a fixed seed; no turn
 // is played. Not lower: the lines sit inside the two battles, and their words in the views. Not higher: a whole turn
 // adds dice and orders before the battle, and the flags these lines read are set by orders no bot gives.
@@ -128,7 +125,7 @@ interface WhatTheBattleShows {
   readonly def: string;
   readonly realm1: string;
   readonly province: string;
-  /** The battles the turn's statistics record (P1-12d33), and the two commanders' ids. */
+  /** The battles the turn's statistics record, and the two commanders' ids. */
   readonly battles: readonly ABattleAsTheStatisticsRecordIt[];
   readonly atkId: number | string;
   readonly defId: number | string;
@@ -219,8 +216,8 @@ function aBattle(
   };
 }
 
-/** The names the battle's force headers give (the header's machine form: the force a header names, a record since
- *  P1-12d29, written by the prose). */
+/** The names the battle's force headers give (the header's machine form: the force a header names, a record written
+ *  by the prose). */
 const theHeadersNames = (words: readonly string[]): unknown[] =>
   words
     .filter((w) => w.startsWith('⚑FORCE⚑'))
@@ -286,7 +283,7 @@ describe.each([false, true])('a battle against a province with no guard, the att
   });
 
   // Whom the attacker's company faced (battleFacedClauses, read at the deploy and handed to rollUnitFates as `faced`):
-  // a company of the defenders, named as their owner (plan P1-12d28: the owner handed as a record, not words).
+  // a company of the defenders, named as their owner (the owner handed as a record, not words).
   test.each([
     ['its neutral defenders', 'the defenders of', () => undefined],
     ["a realm's garrison", 'the garrison of', (f: Province) => Object.assign(f, { owner: 1 })],
@@ -342,7 +339,7 @@ describe.each([false, true])('a battle against a province with no guard, the att
 });
 
 // The turn's statistics keep each battle's record (ui/gm/hall-of-fame.ts writes it into turn_events), its kind and the
-// defending realm by who defends the province (P1-12d33). By the matrix's coverage, no game reaches two of its forms: a
+// defending realm by who defends the province. By the matrix's coverage, no game reaches two of its forms: a
 // realm's hero leading the defenders ('pvp', his realm defending) and a province's own defenders with no guard and no
 // realm holding it, or held by the attacker's own realm ('neutral').
 describe("the turn's statistics record a battle against a province's defenders by who defends it", () => {
@@ -467,14 +464,14 @@ describe("a battle against a province's defenders, in the lines no game reaches 
   });
 });
 
-// Since P1-19au2, the battle factors of a realm's alignment the alignment abilities' registry took, which only the matrix
-// pinned, at both battles (`def`: combatVsChar, realm 1's king defending; `defenders`: combatVsNPC, realm 1's garrison
-// or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker (gone since B-09d: no line, no
-// factor), Shield of the Realm (Righteous Defence before B-09b), Home of
-// the Wild (the realm's or only the commander's creed), the Reign of Fear (gone since B-09f: no line, no step) and the
-// Deathless March (gone since B-09g: a beaten host of skeletons alone has nowhere to retreat, as any other). Each is read in the
-// battle's lines (its own line, and its factor in the strength ladder), none hangs on a die, and each is shown not to
-// act for a creed that doesn't hold it. They pass on the row's base as on the row.
+// The battle factors of a realm's alignment the alignment abilities' registry holds, which no other test pins, at both
+// battles (`def`: combatVsChar, realm 1's king defending; `defenders`: combatVsNPC, realm 1's garrison
+// or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker (there is none: no line, no
+// factor), Shield of the Realm, Home of
+// the Wild (the realm's or only the commander's creed), the Reign of Fear (there is none: no line, no step) and the
+// Deathless March (there is none: a beaten host of skeletons alone has nowhere to retreat, as any other). Each is read
+// in the battle's lines (its own line, and its factor in the strength ladder), none hangs on a die, and each is shown
+// not to act for a creed that doesn't hold it.
 /** The realms' creeds and what else the staging sets on them (each realm's discoveries none). */
 const theRealms = (G: World, ...each: readonly Record<string, unknown>[]): void => {
   const realms = (G as unknown as { players: Record<string, unknown>[] }).players;
@@ -606,7 +603,7 @@ describe.each(['def', 'defenders'] as const)(
         );
         expect(aLineHolds(shown.words, '× Home of the Wild ×1.5')).toBe(wild);
         expect(aLineHolds(shown.words, 'host fights on its wild ground (×1.5)')).toBe(wild);
-        // no step of each unit now: the units' figure is the same with or without it
+        // no step of each unit: the units' figure is the same with or without it
         expect(aLineHolds(shown.words, 'Home of the Wild ×1.5 (2 units)')).toBe(false);
       },
     );

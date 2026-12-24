@@ -1,4 +1,4 @@
-// The Wild Hunt at a usable ritual site (B-09j items 7 and 16; R-376 to R-379, R-214, R-239). A hero of a Pagan realm
+// The Wild Hunt at a usable ritual site (R-376 to R-379, R-214, R-239). A hero of a Pagan realm
 // binds two beasts at a woken ritual site sacred to his realm or to an allied Pagan realm (R-376), only while at least
 // one woken site is sacred to his realm (R-377), in a province a realm holds with no company there of a realm neither
 // his own nor allied (R-378; an ally's garrison or host doesn't stop it). The

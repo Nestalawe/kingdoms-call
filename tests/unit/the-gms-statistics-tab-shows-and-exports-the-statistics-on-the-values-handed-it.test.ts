@@ -1,4 +1,4 @@
-// The GM page's statistics tab on the values handed it (plan P1-16r): the lines P1-16r changed in
+// The GM page's statistics tab on the values handed it: the lines typed in
 // src/ui/gm/stats-tab.ts that the screen tours and the matrix don't reach, or reach only in part, each pinned to the
 // value it gave before the file was typed: the four exports (the turns, the battles and the results as CSV, the turns as
 // JSON for the bots' training), "Forget deleted games' data", the load's refusals and its empty answers, the filters, and

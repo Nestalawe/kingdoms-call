@@ -1,10 +1,10 @@
-// Trade Pact on another realm's land (B-09l item 3; R-395, R-396, R-397): the same order, on a humanoid province another
+// Trade Pact on another realm's land (R-395, R-396, R-397): the same order, on a humanoid province another
 // realm holds, any realm, allies too, at war, at peace or allied (R-395), with none of that realm's companies standing
 // in it (no garrison, no host of its heroes; a lone hero of it stops nothing). It costs 3g for each point of its tax; the
 // realm that held it gets half, rounded down (R-396), and both realms read a line; the province is captured as a march
 // takes it (setProvinceOwner). No war starts and no alliance breaks (R-395). Never a realm's home province (R-397).
 // Refused with a line, the world and both treasuries as they were: a garrison there, a host of the holder's there, a
-// home province, his own realm's province, a treasury short of the price. The review of B-09l: the seller reads the
+// home province, his own realm's province, a treasury short of the price. And the seller reads the
 // pact's line alone (no capture's line), the pact meets the two realms (R-046), and a province where a battle is
 // unresolved is refused.
 // Level 1 (unit): the resolver called directly on a world the engine makes from a fixed seed
@@ -100,7 +100,7 @@ describe('a Neutral hero buys another realm’s humanoid province none of its co
       met: [r.realm['_encountered'], r.hollowmere['_encountered']],
     }).toEqual({
       fact: [15, 1, 7],
-      // the seller reads the pact's line alone, not also a capture's (B-09l review)
+      // the seller reads the pact's line alone, not also a capture's
       told: false,
       gold: [15, 17],
       owner: 0,

@@ -1,5 +1,5 @@
 // The bots read a realm of none (an empty alignment, or a realm off the list) as the content says
-// (THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS, Neutral; plan P1-19bb6): botAlignOf; the strength estimates (botEffForce,
+// (THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS, Neutral): botAlignOf; the strength estimates (botEffForce,
 // botBattleForce, botDruidShortfall), whose Druid waivers a realm of none doesn't get, its fervour (botFervourMult) and
 // the kinds it raises first (botRecruitableTypes' effOf); the Hire Hero order's wage (botHireOrder) and the order
 // hygiene's check of it (runBotOrderHygiene); and the set-up's two picks of a bot's alignment, which take Neutral when

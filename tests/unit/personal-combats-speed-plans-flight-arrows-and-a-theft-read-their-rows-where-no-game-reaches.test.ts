@@ -1,7 +1,7 @@
 // Personal combat's speed, a change of range, the plans, a hero's hit points, the mastery perks, a flight, a rebirth,
 // an arrow and a theft read their rows' figures where no game of the matrix reaches, or where one reaches them but no
-// case would tell a figure changed by a little (B-06bo: the numbers of personal combat's speed, encounter plans and
-// combatants, its melee, flight and archery, and its tactics moved to content's rows, src/content/kingdoms-call-data.ts,
+// case would tell a figure changed by a little (the numbers of personal combat's speed, encounter plans and
+// combatants, its melee, flight and archery, and its tactics are content's rows, src/content/kingdoms-call-data.ts,
 // each named for its rule). Each case is worked out by hand from the rule, and the figures are written here as
 // literals, so a row's figure changed fails a case:
 // - a guardian's speed by his pace is 3, 2 and 1, one of a pace the table holds not 2, a hero's 2 and his bonus, no

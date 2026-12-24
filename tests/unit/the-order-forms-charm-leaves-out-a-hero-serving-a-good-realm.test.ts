@@ -1,9 +1,9 @@
-// The order form's Charm leaves out a hero serving a Good realm (B-09b, item 12: Loyal hearts, R-260). The turn refuses
+// The order form's Charm leaves out a hero serving a Good realm (Loyal hearts, R-260). The turn refuses
 // a Charm on any hero whose realm's creed is Loyal hearts' (doesARealmsAlignmentShieldItsHeroesFromCharm, the registry's
 // runner); the order form's list of a Charm's marks leaves him out, its note on an empty list and the spell's hint say
 // so, and the portal's copy of the rule (src/ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-
 // from-its-rows.ts) gives the runner's answer for every creed and a realm of none.
-// Level 1 (unit): titles.ts imports in Node (P1-13e8); its spell field is called on a staged report, written into a
+// Level 1 (unit): titles.ts imports in Node; its spell field is called on a staged report, written into a
 // jsdom document set as the page's own. A page test would boot the whole page to reach the one field.
 import '../lib/the-whole-engine.ts';
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';

@@ -1,7 +1,7 @@
-// The guardian perks no matrix game meets keep their values (plan P1-19's guardian perks, from P1-19ai): each line of
+// The guardian perks no matrix game meets keep their values: each line of
 // the perks' registry, or of a resolver it took, that no game of the balance matrix reaches (or reaches only in part),
 // and each perk a game never meets acting, has a case here on a staged guardian, red on a fault planted in it. The
-// matrix (npm run balance) sees the rest. Later rows of the family add theirs.
+// matrix (npm run balance) sees the rest.
 // - A guardian's card (monsterTraits, through "a guardian's perks: what his card turns"): a perk that turns spells keeps
 //   the hidden spell multiplier of his nature at 1 or below (no guardian fought in any game carries one beside an
 //   undead, fiend or armoured nature: the table test, tests/unit/no-guardian-resists-and-is-weak-to-the-same-thing-on-its-card-or-behind-it.test.ts, sees it only through the table's
@@ -18,8 +18,8 @@
 //   wards that turn every stun clear a stun he is under, a lesser stun ward doesn't; a whole lingering-harm ward sloughs
 //   off every lingering harm, a lesser one turns its share of each tick; each line names his perk. And the runners of
 //   the stun ward and the tick keep each between 0 and a full ward's 100, none worn 0, with the ward the line names.
-// - What a rider does in a fight (P1-19ak: the items' rider rows, which a guardian's perk of the same rider reaches;
-//   each the matrix sees in some games, and no test saw before: the burn at any range, drain without its fade, the
+// - What a rider does in a fight (the items' rider rows, which a guardian's perk of the same rider reaches; each the
+//   matrix sees in some games, and no other test sees: the burn at any range, drain without its fade, the
 //   damage bonus off, the aura and the bonus to hit off an arrow): the aura laid on his foe as the fight opens, beside
 //   a penalty the foe carries; the burn only at melee range, its line naming his perk; the aura's penalty and his
 //   bonus on a blow's and an arrow's chance; the damage bonus on a blow, and a special's weight multiplying it; the

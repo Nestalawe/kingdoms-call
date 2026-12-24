@@ -1,7 +1,6 @@
-// The cast chance, lair grade and battle spell lines no game of the balance matrix reaches keep their values (plan
-// P1-10b15). The lines P1-10b15 changed to free chances-and-lair-grades.ts and magic/pre-battle-spell-choice.ts of the
-// ts-nocheck line that no game reaches, or reaches only in part, give the value each gave before (worked out by the
-// rules as the files had them, with their ts-nocheck line):
+// The cast chance, lair grade and battle spell lines no game of the balance matrix reaches keep their values. The
+// lines of chances-and-lair-grades.ts and magic/pre-battle-spell-choice.ts that no game reaches, or reaches only in
+// part, give the value worked out by their rules:
 // - the primal strike's bonus: an item's `primalStrike` of its own (an older item's) and an effect naming the stat
 //   both add; an item of neither, or an effect of no bonus, adds nothing; no Druid level counts as 0;
 // - the cast chance: no options read as none; a spell worked from an item is at least level 3, at 95%; a guard given no

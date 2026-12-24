@@ -1,5 +1,5 @@
-// The set-up (plan P1-08k7: src/engine/turn/, the first two stages lifted out of resolveTurn's own body), called
-// directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The set-up (src/engine/turn/, the first two stages of resolveTurn), called
+// directly on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/set-up-and-order-merge-in-a-whole-turn plays through a whole turn (lib/set-up-and-order-merge-cases.ts),
 // here played through the two stages alone, as resolveTurn calls them (the context given the slot rows and the turn
@@ -16,16 +16,16 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // `turnStartRepairsAndAFreshSlateOfOrdersForEveryHero` and
-// `mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans` (P1-08k7), called directly, the context given
+// `mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans`, called directly, the context given
 // the slot rows and the turn run, as `resolveTurn` calls them: the whole-turn cases through the two stages alone,
 // reading the world and the context's collectors (`staleOrderWarnings`, `diploDeclarations`, `safeStartRefused`,
 // `discoveryChoicePicks`, `reckoningCalls`, `playerMessages`), but for the turn's record of orders (the reports');
 // then, with the helpers they call stood in by recorders (vi.spyOn on each one's module: the calls from other files),
-// what each is handed: none of the turn-start repairs (the save's upgrade's since P1-15f2), the count of tags the
+// what each is handed: none of the turn-start repairs (they are the save's upgrade's), the count of tags the
 // upgrade took off kept on the save as it gives it, then each living realm hero's realm noted; Safe Start asked once
 // per realm sending declarations, of the save and the turn run; `resolveTurn` calling the repairs, then the merge, once
 // each with its context, before any line is logged and before the first phase, the six collectors in the context as the
-// merge returns (the merge makes them since P1-08l2), and its later stages reading what the merge collected. Then what
+// merge returns (the merge makes them), and its later stages reading what the merge collected. Then what
 // a whole turn can't stage: the turn run differing from the save's turn (stale orders, the concession's date, a
 // research choice, Safe Start all judged by the turn run); a slot row for a realm the save doesn't have ("a player"'s
 // stale orders, its order of heroes and concession going nowhere, its Reckoning call refused with them); the per-turn lists missing
@@ -40,9 +40,9 @@
 // once a row of orders read comes at or after its concession, one sent for another turn refused, concessions told
 // before refusals; declarations taken unless Safe Start holds, under it a realm refused exactly when it offers a Treat
 // or declares war, declarations that aren't a table never read. The merge's one-realm step
-// (`mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans`, B-17o1), called directly with a staged payload:
+// (`mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans`), called directly with a staged payload:
 // one realm's orders write that realm's orders, plan, declarations and messages and nothing for another realm; stale
-// orders from a realm the save doesn't have are told as "a player"'s. Planted faults: in the PR (P1-08k7)
+// orders from a realm the save doesn't have are told as "a player"'s. Planted faults: in the PR that made the stages
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -132,7 +132,7 @@ describe.each(DIRECT_CASES)('%s, the two stages called directly', (_, cases) => 
   });
 });
 
-// ── One realm's orders, merged by the step the merge's loop calls (B-17o1) ───────────────────────────────────────
+// ── One realm's orders, merged by the step the merge's loop calls ───────────────────────────────────────
 const mergeOneRealm = theSetUp.mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans as Fn;
 const THE_SIX_COLLECTORS = [
   'staleOrderWarnings',
@@ -304,7 +304,7 @@ describe('The set-up: what it calls', () => {
           logged.push((t['turnLog'] as unknown[]).length);
         }
         const r = original(...a);
-        // the six collectors, as the merge leaves them on the context (it makes them since P1-08l2)
+        // the six collectors, as the merge leaves them on the context (it makes them)
         if (recorded && f === MERGE)
           collectors.push(
             ...[
@@ -365,8 +365,8 @@ describe('The set-up: what it calls', () => {
       r: unknown,
       t: number,
     ) => { state: string; log: { text: string }[] };
-    // the turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords, P1-12c3):
-    // since P1-12d15 a line the merge held is a fact, its words there alone
+    // the turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords):
+    // a line the merge held is a fact, its words there alone
     const theTurnsLinesInWords = engine.theTurnsLinesInWords as (log: unknown) => {
       gmLog: { text: string }[];
     };

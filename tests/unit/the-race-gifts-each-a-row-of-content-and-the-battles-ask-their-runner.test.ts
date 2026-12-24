@@ -1,7 +1,7 @@
-// The race gifts in a battle (B-06ae): each gift is a row of content (src/content/the-race-gifts-their-keys-races-and-
+// The race gifts in a battle: each gift is a row of content (src/content/the-race-gifts-their-keys-races-and-
 // numbers.ts) and the battles ask the race gifts' runners (src/engine/rules/the-registry-of-the-race-gifts.ts):
 // - the runners give, for every pair of a realm's race and a company's or a province's race (the four peoples, the
-//   wild's, none), every ground and every side, what the engine's own tests gave before B-06ae: Raiders' Muster's flag
+//   wild's, none), every ground and every side, the answers written here by hand: Raiders' Muster's flag
 //   for an Orcish realm's win in an Orcish province;
 // - the War-spoils are set aside (R-431): their effect still names an Orcish company, but the runners answer no for
 //   every realm, and markOrcAttackWin stamps no company and tells no plunder;
@@ -10,8 +10,7 @@
 //   company of either is its figure with no gift (an Elven realm's Stag Riders in the woods 15, a Dwarven realm's
 //   Ironhoof Rams defending the plain 14), with no reason of a gift on the ladder;
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played; none draws a die. Each
-// figure is the one the file gave before B-06ae (the battle's own tests, inline). The races are written out here, as
-// the old code wrote them: the test holds the rows to them.
+// figure, and each race, is written out here by hand: the test holds the rows to them.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../src/content/the-race-gifts-their-keys-races-and-numbers.ts';

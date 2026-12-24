@@ -1,5 +1,5 @@
-// The Elven units' abilities on the battle grid, and in the volley before the battle (2026-10-11, Toby, the unit
-// abilities, R-095; plan P1-14l, the old `abilities-elven` script): each a matchup and one more.
+// The Elven units' abilities on the battle grid, and in the volley before the battle (the unit abilities, R-095): each
+// a matchup and one more.
 //   Forest Wardens   Woodland Skirmish (×1.15 in forest and jungle, on the unit met) · Ambush (unchanged, but see Eyes of
 //                    the Forest)
 //   Elven Bowmen     Volley at the Charge (×1.25 shooting cavalry from the second line) · Woodland Volley (unchanged)
@@ -14,13 +14,11 @@
 //                    like an archer)
 //                    No Hold the Gate (R-144): defending, hit from the side at a line's end (the Human units' file)
 // Grids placed and faced from rows made by the test (tests/lib/hand-made-battle-lines.ts), each side's strengths the
-// old script's table; each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes, since P1-12d4).
+// table below; each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes).
 // The volley's helpers (abilityMissileUnits, archeryBlockedBy, missileTargetPool) are called on units made by the
-// test, each with a quality, a race and a name where the old gave its type alone (the types ask; none of the three
-// reads them but a target's quality, which the old gave). The old script booted the GM portal to call these as its
-// globals; "the GM portal boots" is the imports now, and any page error is this file throwing (an unexpected
-// console.error fails it: tests/setup/each.ts). Each scene also asks how many of a type it faced, where the old asked
-// only that every one it found was so (a scene that faced none passed).
+// test, each with a type, a quality, a race and a name (the types ask; none of the three reads them but a target's
+// quality). The engine's modules are imported, and any page error is this file throwing (an unexpected console.error
+// fails it: tests/setup/each.ts). Each scene also asks how many of a type it faced, so a scene that faced none fails.
 // Level 1 (unit): the grid, the facing and the volley's helpers are pure functions, called on the engine's modules.
 // Not static: they compute the figures. Not a scenario: nothing here needs a battle's dice.
 //
@@ -38,7 +36,7 @@ import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import { theWordsOfWhyAUnitFacesAsItDoes } from '../../src/views/prose/the-words-of-a-battles-lines.ts';
 import { fight as fightOnTheHandMadeTable, type AFacedGrid, type ASidesUnits } from '../lib/hand-made-battle-lines.ts';
 
-/** The units' final strengths in these scenes (the old script's table; a type it doesn't name is 8). */
+/** The units' final strengths in these scenes (a type it doesn't name is 8). */
 const BASE: Readonly<Record<string, number | undefined>> = {
   'Forest Wardens': 8,
   'Elven Bowmen': 10,
@@ -69,7 +67,7 @@ const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesA
 const whyOf = (g: AFacedGrid, type: string) => faced(g, type).map(why).join(' | ');
 /** A unit of a type as a force lists it. */
 const aUnit = (type: string): ArmyInABattle => ({ type, quality: 'Average', race: '', unitName: type });
-/** Within the old script's 1e-6. */
+/** Within 1e-6. */
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 describe('Woodland Skirmish: Wardens ×1.15 in forest and jungle, facing anyone', () => {

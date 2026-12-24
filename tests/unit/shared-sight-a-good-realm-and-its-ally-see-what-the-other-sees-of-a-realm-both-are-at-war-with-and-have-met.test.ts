@@ -1,4 +1,4 @@
-// B-09c2, item 9: shared sight (R-276). A Good realm and its ally each see what the other sees of a realm both are at
+// Shared sight (R-276). A Good realm and its ally each see what the other sees of a realm both are at
 // war with: its heroes, the hosts they lead and its garrisons. Only of a realm both have met (R-046: a realm never met
 // stays unnamed), never a hero Invisibility hides (even where the ally's Clairvoyance pierces it), and not between
 // realms at peace, nor between allies neither of which is Good.

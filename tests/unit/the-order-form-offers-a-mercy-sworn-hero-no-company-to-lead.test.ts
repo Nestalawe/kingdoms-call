@@ -1,9 +1,9 @@
-// The order form offers a Mercy-sworn hero no company to lead (B-09b, item 10: the Vow of Mercy's bond). The turn
+// The order form offers a Mercy-sworn hero no company to lead (the Vow of Mercy's bond). The turn
 // refuses a Recruit Armies that would bring companies to his own column and any Pick Up Army of his
 // (theVowWhoseBondForbidsAHeroToLeadCompanies, read from the vow's row); the order form, asking the same rule through
 // src/shared/, leaves Pick Up Army off his order list and "this character" off his recruit's Muster to, so he can still
 // recruit into the garrison or for a comrade beside him. A hero of no vow, or of another vow, is offered both.
-// Level 1 (unit): the order list's file and order-targets.ts import in Node (P1-13e8); their functions are called on a
+// Level 1 (unit): the order list's file and order-targets.ts import in Node; their functions are called on a
 // staged report and hero, the field written into a jsdom document set as the page's own. A page test would boot the
 // whole page to reach each.
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';

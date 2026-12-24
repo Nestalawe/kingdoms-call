@@ -1,4 +1,4 @@
-// The league's report (B-17af: tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
+// The league's report (tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
 // each version's figures by alignment and mode (the win share, the Reckoning's score, still in the game and holding
 // land at turns 10 and 20, each ability's use), and the seven alignments' average, each judged by the noise rule
 // paired deal by deal; the answer first, in game terms; the share of games with no winner beside every win share.

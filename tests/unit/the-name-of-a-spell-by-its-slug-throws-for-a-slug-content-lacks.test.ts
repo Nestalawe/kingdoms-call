@@ -1,4 +1,4 @@
-// The name of a spell, by its slug (plan P1-19an: src/engine/bots/the-name-of-a-spell-by-its-slug.ts), called directly:
+// The name of a spell, by its slug (src/engine/bots/the-name-of-a-spell-by-its-slug.ts), called directly:
 // every spell of the game has a slug the lookup answers with the name SPELL_DEFS_P keys it by (so a bot's order, which
 // holds that name as its `target`, is the one it had when the bot wrote the name), the fifteen spells the bots name
 // among them, and a slug the content doesn't hold throws, whatever it is (one that is only a name, one of an object's

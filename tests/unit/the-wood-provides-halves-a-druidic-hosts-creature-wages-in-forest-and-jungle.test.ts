@@ -1,4 +1,4 @@
-// The Wood Provides (B-09i item 7, R-358, R-359): the Creature companies in a host of a Druidic realm that stands in a
+// The Wood Provides (R-358, R-359): the Creature companies in a host of a Druidic realm that stands in a
 // forest or jungle province as the turn ends draw half wages; Monsters pay in full, and a garrison is no host. Its half
 // is the Druid 6 leader's half, never a second one: a company already at half pays half, not a quarter. One rule on plain
 // values, which Early Winter, the report, the army card, the ledger and the bots' upkeep ask.

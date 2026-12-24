@@ -2,15 +2,14 @@
 // every live Creature and Monster's family, type, cost, base strength, move rate, Druid level and terrain multipliers,
 // read from the content's tables and the engine's; terrain written once (the always-on terrain multipliers of Stone
 // Giants, Forest Ents, Cave Trolls and the Titans' Colossal Bulk are gone from unitAbilityMult, the others stay); the
-// crowns in the one function that applies the Druid shortfall (no crown waives it: Evil's Monsters' waiver went in
-// B-09f, R-304, Druidic's Creatures' in B-09i, R-351: they need their Druid as anyone's); the player portal's mirror of it, and its speeds built from the one primal table. (The summoning tier
-// tables went with Awaken the Wild and Call from the Pit on 2026-10-12, item 22:
+// crowns in the one function that applies the Druid shortfall (no crown waives it: Evil's Monsters, R-304, and
+// Druidic's Creatures, R-351, need their Druid as anyone's); the player portal's mirror of it, and its speeds built
+// from the one primal table. (There are no summoning tier tables, as there is no Awaken the Wild or Call from the Pit:
 // tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-a-turn-… checks they are gone.) The books' words of the
 // same roster are tests/static/the-rulebooks-and-the-player-portal-give-each-beast-as-the-wild-roster-table-decides.test.ts.
-// With them (until plan P1-14z the plain-value checks of the scripts shark-waters and new-creatures): the Shark Shoals
-// a primal sea beast and no hull, shark waters named from their own pool; the Creature bank (content's, one list since
-// B-06t) dealing the new land beasts by terrain, and the Great Turtles' and the Unicorn Herd's classes. The shortfall on
-// the shoals and Whale Lore stay on the booted GM page, in
+// With them: the Shark Shoals a primal sea beast and no hull, shark waters named from their own pool; the Creature bank
+// (content's, one list) dealing the new land beasts by terrain, and the Great Turtles' and the Unicorn Herd's classes.
+// The shortfall on the shoals and Whale Lore stay on the booted GM page, in
 // tests/page/the-gm-page-gives-the-shark-shoals-their-druid-shortfall-and-whale-lore-its-turtles.test.ts, which says
 // why. Their worlds and turns are tests/scenario/shark-waters-are-half-the-poor-seas-and-a-realm-raises-its-shoals-there.test.ts and
 // tests/scenario/the-new-creatures-are-dealt-by-terrain-and-the-turtles-are-raised-in-their-own-sea.test.ts.
@@ -20,11 +19,7 @@
 // called on plain values. Not lower: the agreement between the tables is a property of the data, not of one line of
 // text, and the rules are computed.
 //
-// Until plan P1-14z this was tests/primal-roster.test.js, which ran the data file in a vm, read TERRAIN_MODS by its
-// first declaration in the GM page's source, and called the rules on the booted GM and player pages. Its checks on
-// the tables, unitAbilityMult and druIdPenaltyMult are here, as they were ("the GM portal declares TERRAIN_MODS" and
-// "TERRAIN_MODS evaluates on its own" are the import). Its checks on the booted player page (PRIMAL_ARMY_SPEEDS,
-// druidNeedP, and each page booting) stay page checks, in
+// The checks on the booted player page (PRIMAL_ARMY_SPEEDS, druidNeedP, and each page booting) are page checks, in
 // tests/page/the-gm-and-player-pages-type-druid-strike-and-home-roster-rules-answer-as-the-rosters-decide.test.ts, which says why.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
@@ -187,7 +182,7 @@ describe("the engine's rules", () => {
     expect(near(rocs, 1.3), `got ×${String(rocs)}`).toBe(true);
   });
 
-  // The two crowns, in the one function that applies the Druid shortfall (R-304, B-09f: an Evil realm's waiver went).
+  // The two crowns, in the one function that applies the Druid shortfall (R-304: an Evil realm has no waiver).
   const pen = (realmsAlignment: string | null, druid: number, unit: string, herosAlignment = 'Neutral') =>
     druIdPenaltyMult(
       { race: 'Orcish', alignment: herosAlignment, skills: { druid }, items: [] },
@@ -227,11 +222,9 @@ describe("the engine's rules", () => {
   });
 });
 
-// The sea beasts and the new Creatures (2026-10-13, Creatures and Monsters III and IV). Until plan P1-14z these were the
-// plain-value checks of tests/shark-waters.test.js and tests/new-creatures.test.js, on the booted GM page; each is kept
-// as it was. The sea names' choice is read by its syntax tree (tests/lib/source.ts) from the world's making's set-up
-// (S0, which makes the naming functions since B-06v), as the scripts read it from the GM page's code; the sea names'
-// pools and the Creature bank are content's, imported (B-06t).
+// The sea beasts and the new Creatures (2026-10-13, Creatures and Monsters III and IV). The sea names' choice is read
+// by its syntax tree (tests/lib/source.ts) from the world's making's set-up (S0, which makes the naming functions); the
+// sea names' pools and the Creature bank are content's, imported.
 describe('the sea beasts and the new Creatures', () => {
   test('the Shark Shoals are a primal sea beast (they swim, carry nothing, and are raised only at sea) and no hull', () => {
     expect(KC_UNIT_CLASS.primalSea).toContain('Shark Shoals');
@@ -247,7 +240,7 @@ describe('the sea beasts and the new Creatures', () => {
       const gm = compactOf('engine/world/the-worlds-making/s00-the-set-up-the-maps-grid-and-the-provinces-names.ts');
       expect(THE_HALVES_OF_A_SEAS_NAME_BY_THE_KIND_OF_SEA.shark.pre.length).toBeGreaterThan(0);
       expect(gm).toMatch(/NAME_SEA_BY_TYPE=THE_HALVES_OF_A_SEAS_NAME_BY_THE_KIND_OF_SEA;/);
-      // the race is the wild's sub-race of the shark, made by its helper since B-06ad
+      // the race is the wild's sub-race of the shark, made by its helper
       expect(theWildsSubRaceOf('Shark'), "the shark's sub-race").toBe('Primal:Shark');
       expect(gm).toMatch(/race===theWildsSubRaceOf\('Shark'\)\)\s*kind='shark'/);
     },

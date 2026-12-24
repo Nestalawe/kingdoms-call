@@ -1,11 +1,11 @@
-// Regenerating Hide saves a beaten troll below its chance and not at it (plan P1-19d): a Cave Trolls company that fails
+// Regenerating Hide saves a beaten troll below its chance and not at it: a Cave Trolls company that fails
 // its death roll after a lost battle lives when Regenerating Hide's die falls just under 30%, the chance both books give
 // (the content's row holds it, and tests/static/each-unit-abilitys-name-and-numbers-are-in-both-books.test.ts holds the
 // row to the books), and dies when the die falls at 30%. The die is drawn only when its condition holds: after a lost
 // battle, by a Cave Trolls company that failed its death roll; a victory, or another unit, draws one die and no more.
 // The beasts' abilities test (the-beasts-battle-line-abilities-…) feeds the hide 0.1 and 0.5 only, so a chance anywhere
 // between passed it; this pins the boundary.
-// Level 1 (unit): rollUnitFates called directly on the engine's modules (plan P1-14a), with its own dice, no turn
+// Level 1 (unit): rollUnitFates called directly on the engine's modules, with its own dice, no turn
 // played. Not lower: the chance is a value the code compares, which a syntax tree can't evaluate; not higher: the
 // balance matrix never reaches it (no Cave Trolls fail a death roll in a lost battle in its games), so a chance of 31%
 // changes no game of it.
@@ -29,7 +29,8 @@ function theNumberJustUnder(x: number): number {
 const aCompany = (type: string): ArmyInABattle => ({ type, quality: 'Veteran', race: 'Primal', unitName: '' });
 
 /** One company's fate after a battle, with the dice given: whether it died, the fates of the lines said (each a unit's
- *  fate in the battle since plan P1-12d27, its fate a slug), and how many dice it drew. Every roll fails the death roll (dieAt 1), and nothing demotes or promotes. */
+ *  fate in the battle, its fate a slug), and how many dice it drew. Every roll fails the death roll (dieAt 1), and
+ *  nothing demotes or promotes. */
 function theFateOf(type: string, won: boolean, dice: readonly number[]) {
   let drawn = 0;
   const rng = () => dice[drawn++] ?? Number.NaN;

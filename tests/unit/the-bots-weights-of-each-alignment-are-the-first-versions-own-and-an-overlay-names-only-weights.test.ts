@@ -1,4 +1,4 @@
-// The bots' weights of each alignment are the first version's own, and an overlay names only weights (B-17ac, BOT-W3).
+// The bots' weights of each alignment are the first version's own, and an overlay names only weights (BOT-W3).
 // A bot reads the weights of a kind through its realm's alignment
 // (theWeightsOfThisKindABotOfThisAlignmentReads): the first version's, each name its alignment's overlay sets taking
 // the overlay's number. Every alignment's overlay is empty, so every alignment reads, in every kind, exactly the

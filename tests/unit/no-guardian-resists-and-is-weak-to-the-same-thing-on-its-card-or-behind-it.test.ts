@@ -11,9 +11,6 @@
 // rows on the engine's modules (tests/lib/the-whole-engine.ts first). Not lower: the hidden multipliers are computed,
 // and whether they push against the card is a property of the function and the table together. monsterTraits reads no
 // dice, so the outcome is the same on every seed.
-//
-// Until plan P1-14z this was tests/guardian-traits.test.js, which called monsterTraits in the engine's bundle run in a
-// vm (tests/lib/engine.ts, pinned to seed 1). Its checks are here, one for one.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { MONSTERS_P } from '../../src/content/kingdoms-call-data.ts';

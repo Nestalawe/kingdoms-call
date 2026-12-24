@@ -1,6 +1,6 @@
 // A computer realm's ledger and its war helpers read its own books, land and heroes from its view of the world as the
-// last turn ended (B-17bl, R-043): its chest and its income (botLedger; a Pagan realm's with the gold its woken ritual
-// sites pay it, B-09j item 18), whether a met rival has fallen (botAtWar), how
+// last turn ended (R-043): its chest and its income (botLedger; a Pagan realm's with the gold its woken ritual
+// sites pay it), whether a met rival has fallen (botAtWar), how
 // many land provinces it holds (botLandCount), its wage bill (botUpkeep), its own strength (botOwnPower), whether it
 // still has free land on its border (botStillExpanding), a rival province on its border as a prize (botWarPrize), and
 // where its economy raises troops (runBotEconomy), on a march's spare phase too. Each case keeps the world as the turn does, then changes the world as it stands, and asks
@@ -174,7 +174,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     });
     const prize = b.must(b.ring2[0], 'a province');
     b.own(prize, 1);
-    // beside only its heroes: its holder as they last saw it, the memory a turn writes (B-17cb)
+    // beside only its heroes: its holder as they last saw it, the memory a turn writes
     b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
       [String(prize.id)]: { turn: 11, terrain: 'plain', owner: 1, tax: 1, armyTypes: [] },
     };

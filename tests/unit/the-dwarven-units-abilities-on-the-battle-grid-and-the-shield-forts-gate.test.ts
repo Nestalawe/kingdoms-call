@@ -1,6 +1,6 @@
-// The Dwarven units' abilities on the battle grid, and the Shield Fort's gate (2026-10-11, Toby, the unit abilities,
-// R-095; plan P1-14l, the old `abilities-dwarven` script): each a matchup and one more.
-//   Dwarven Guard        Unbreakable (foot facing them ×0.85; never hit from the side) · Shield Fort (now when at
+// The Dwarven units' abilities on the battle grid, and the Shield Fort's gate (the unit abilities, R-095): each a
+// matchup and one more.
+//   Dwarven Guard        Unbreakable (foot facing them ×0.85; never hit from the side) · Shield Fort (when at
 //                        least half the FRONT LINE is Guard, a Dwarf Garrison counting: shieldFortHolds)
 //   Ironwood Crossbows   Armour-Piercing (×1.25 shooting a unit of base strength 6 or more) · Punch Through (unchanged)
 //   Mountain Guns        Bombard (×1.15 from the second line, whatever they shoot) · Bombardment (unchanged)
@@ -11,12 +11,10 @@
 //                        Fort)
 //                        No Hold the Gate (R-144): defending, hit from the side at a line's end (the Human units' file)
 // Grids placed and faced from rows made by the test (tests/lib/hand-made-battle-lines.ts), each side's strengths the
-// old script's table; each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes, since P1-12d4).
+// table below; each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes).
 // The Shield Fort's gate (shieldFortHolds) is called on front lines and forces made by the test, and on placed grids.
-// The old script booted the GM portal to call these as its globals; "the GM portal boots" and "shieldFortHolds() is
-// declared at module level" are the imports now, and any page error is this file throwing (an unexpected
-// console.error fails it: tests/setup/each.ts). Each scene also asks how many of a type it faced, where the old asked
-// only that every one it found was so (a scene that faced none passed).
+// The engine's modules are imported, and any page error is this file throwing (an unexpected console.error fails it:
+// tests/setup/each.ts). Each scene also asks how many of a type it faced, so a scene that faced none fails.
 // Level 1 (unit): the grid, the facing and the gate are pure functions, called on the engine's modules. Not static:
 // they compute the figures. Not a scenario: nothing here needs a battle's dice.
 //
@@ -40,7 +38,7 @@ import {
   type ASidesUnits,
 } from '../lib/hand-made-battle-lines.ts';
 
-/** The units' final strengths in these scenes (the old script's table; a type it doesn't name is 8). */
+/** The units' final strengths in these scenes (a type it doesn't name is 8). */
 const BASE: Readonly<Record<string, number | undefined>> = {
   'Dwarven Guard': 12,
   'Ironwood Crossbows': 8,
@@ -73,7 +71,7 @@ const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesA
 const whyOf = (g: AFacedGrid, type: string) => faced(g, type).map(why).join(' | ');
 /** A unit of a type as a force lists it. */
 const aUnit = (type: string): ArmyInABattle => ({ type, quality: 'Average', race: '', unitName: type });
-/** Within the old script's 1e-6. */
+/** Within 1e-6. */
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 describe('Unbreakable: foot facing Guard ×0.85; the Guard are never hit from the side', () => {

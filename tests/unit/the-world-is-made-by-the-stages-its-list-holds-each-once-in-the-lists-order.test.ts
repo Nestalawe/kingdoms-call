@@ -1,5 +1,5 @@
-// The world is made by the stages its list holds (src/engine/world/the-worlds-making/the-stages-in-the-order-they-run.ts,
-// B-06ab), each once, in the list's order:
+// The world is made by the stages its list holds
+// (src/engine/world/the-worlds-making/the-stages-in-the-order-they-run.ts), each once, in the list's order:
 // - generateNewGame takes the stages' functions from the list as it starts (not as its module loads), one name an
 //   entry, each its entry's function's own name, in the list's order, and generate.ts imports none from a stage's file;
 // - generateNewGame calls each of them once, in the list's order (a stage dropped, added or moved fails it);

@@ -1,34 +1,34 @@
-// The recruit, hire and realm's works orders' own functions (plan P1-08j3: src/engine/orders/, the third family taken
-// out of processOrder), called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a
-// bot world (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
+// The recruit, hire and realm's works orders' own functions (src/engine/orders/, a family of processOrder's), called
+// directly on the engine's modules on the middle of a bot world
+// (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/recruit-hire-and-realm-works-orders-in-a-whole-turn.test.ts plays through a whole turn
 // (lib/recruit-hire-and-realm-works-order-cases.ts), here one phase at a time; then what the dice decide (fixed here),
 // what the turn's end would change (a garrison drilled, a band moving on), and what the balance matrix never reaches:
 // mercenaries hired by a Recruit order, a recruit's grade from a discovery or a Wonder, the Druid's rise from a beast
-// raised, the orders written for a hired hero, the Broker's refusals, Consecrate's price and the capital, the carters' discount
-// and the Undead Wonder, and Awaken Grove, Wild Calling and Grand Design, which no bot gives. Level 1: one function,
-// called with what processOrder hands it.
+// raised, the orders written for a hired hero, the Broker's refusals, Consecrate's price and the capital, the carters'
+// discount and the Undead Wonder, and Awaken Grove, Wild Calling and Grand Design, which no bot gives. Level 1: one
+// function, called with what processOrder hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The twelve functions (`resolveRecruitArmiesOrder`, `resolveHireHeroOrder`, `landHirePreOrders`,
 // `resolveConsecrateOrder`, `resolveBrokerOrder`, `resolveRemovedCallToArmsOrder`,
-// `resolveRemovedAwakenTheWildAndCallFromThePitOrders`, `resolveRemovedHarvestTheFieldOrder`, `resolveAwakenGroveOrder`,
-// `resolveWildCallingOrder`, `resolveGrandDesignOrder`, P1-08j3; `resolveSwearAVowOrder`, B-09b), called directly on
-// the engine's modules on the same
+// `resolveRemovedAwakenTheWildAndCallFromThePitOrders`, `resolveRemovedHarvestTheFieldOrder`,
+// `resolveAwakenGroveOrder`, `resolveWildCallingOrder`, `resolveGrandDesignOrder`; `resolveSwearAVowOrder`), called
+// directly on the engine's modules on the same
 // cases one phase at a time, then on what the dice decide (fixed) and what the balance matrix never reaches: a
 // recruit's grade from Superior
-// Forging or the Druidic Wonder, Blessed levies' Veterans on a Divine realm's consecrated ground (B-09d), the Druid's rise from a beast raised, a Whale Cohort or Shark Shoals raised Primal
-// whatever folk the province holds (P1-19ao), a province of no race's recruits Human (B-06ac), the running cost of an order, a garrison two a
-// season, bands hired by a Recruit (named four ways, a band not named passed over, Black Market's discount, a band
-// unpaid staying, a stale one skipped by its old id), the written orders' cards (the hirer's own first, never a
-// rival's), a wanderer dead earlier in the turn or a hero already serving not hired, the Broker's refusals, its
-// last-season hire and its word bought from a province only explored, Consecrate's 5g paid only when it hallows and the
-// capital never hallowed itself (B-09d), the province's own
+// Forging or the Druidic Wonder, Blessed levies' Veterans on a Divine realm's consecrated ground, the Druid's rise from
+// a beast raised, a Whale Cohort or Shark Shoals raised Primal whatever folk the province holds, a province of no
+// race's recruits Human, the running cost of an order, a garrison two a season, bands hired by a Recruit (named four
+// ways, a band not named passed over, Black Market's discount, a band unpaid staying, a stale one skipped by its old
+// id), the written orders' cards (the hirer's own first, never a rival's), a wanderer dead earlier in the turn or a
+// hero already serving not hired, the Broker's refusals, its last-season hire and its word bought from a province only
+// explored, Consecrate's 5g paid only when it hallows and the capital never hallowed itself, the province's own
 // garrison company, the carters' discount and the Undead Wonder, the Grove's Ents, Wild Calling's even chance per beast
 // (a die of 50 wins, 51 loses) with the room it leaves and each place it tears beasts from named once (the settling of
 // the province after it stood in for), the onlookers told the realm by name, and the Grand Design's Wonder by creed,
-// once (P1-10b20 added the cases its proof asked for), Call to Arms refused as an order no more (B-09b), and Mithril Armour on a hire and on the Broker's for a Dwarven
-// hero of a Dwarven realm only (B-06af). Since B-31's sweep: a column's pace after a muster or a band hired,
+// once, Call to Arms refused as an order (a removed one), and Mithril Armour on a hire and on the Broker's for a
+// Dwarven hero of a Dwarven realm only. Also (B-31's sweep): a column's pace after a muster or a band hired,
 // and the king named in a Broker order's line when it names no target.
 // 192 planted faults in the functions and their calls: 191 turn at least one of the two tests red, and every test goes
 // red for at least one; the one left can't change the game (the Wild Calling's own-realm guard, which the next guard
@@ -181,8 +181,8 @@ interface Roll {
   skill: string;
   base: unknown;
 }
-// every experience roll, recorded as it starts by the board's recorder (a stand-in for trySkillGain on its module,
-// plan P1-08c): the orders call it from other files
+// every experience roll, recorded as it starts by the board's recorder (a stand-in for trySkillGain on its module):
+// the orders call it from other files
 const recording = recordExperienceRolls(engine);
 const rollsIn = (body: () => void): Roll[] => recording(body).xp;
 
@@ -247,7 +247,7 @@ describe('Recruit Armies, called directly', () => {
     expect(units(h.armies)).toEqual(['Veteran Great Bears', 'Average Shieldwall Levies']);
   });
 
-  // B-09d's Blessed levies: a Divine realm's humanoid companies (the discoveries' "humanoid": racial soldiers and
+  // Blessed levies: a Divine realm's humanoid companies (the discoveries' "humanoid": racial soldiers and
   // flyers, no beasts, no fleets) recruited on its own consecrated ground muster Veteran, whatever the die (staged high,
   // where any roll would give Average)
   test('Blessed levies: men raised on a Divine realm’s consecrated ground muster Veteran; beasts, unhallowed ground and other creeds do not', () => {
@@ -312,7 +312,7 @@ describe('Recruit Armies, called directly', () => {
   });
 
   // A province of no race (its race empty, or not given) raises companies of the race content says one reads as
-  // (THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS, Human: B-06ac); no seeded game holds one.
+  // (THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS, Human); no seeded game holds one.
   test('a province of no race raises Human companies', () => {
     for (const race of ['', undefined]) {
       const b = fresh();
@@ -426,7 +426,7 @@ describe('Recruit Armies, called directly', () => {
     }).toEqual({ paid: 2, wage: 4, itsTypesPrice: 4 });
   });
 
-  // B-09k item 5: a discovery's cut is not named as a creed's (the line once called any cut a "Neutral discount")
+  // A discovery's cut is not named as a creed's: the line names no creed
   test('Black Market takes 3g off a band of beasts (never below 1g), and nothing off men; the line names no creed', () => {
     const hire = (type: string) => {
       const b = fresh();
@@ -607,8 +607,8 @@ describe('Hire Hero, called directly', () => {
     expect(textOf(b, h)).toContain('none matching that description');
   });
 
-  // P1-23b: a wanderer slain earlier in the turn still stood in the province, unsworn, and was hired (seen with
-  // KC_SEED=7 and KC_SEED=3 in turn-fuzz, and in the balance matrix's set A, bots-27, turn 15)
+  // A wanderer slain earlier in the turn still stands in the province, unsworn, and is none to be hired (a fault the
+  // turn fuzz and the balance matrix once met)
   test('a wanderer who died earlier in the turn is none to be hired: no gold spent, no oath', () => {
     const b = fresh();
     const w = wanderer(b, b.X);
@@ -626,7 +626,7 @@ describe('Hire Hero, called directly', () => {
     expect(textOf(b, h)).toContain('none matching that description');
   });
 
-  // B-06af: Mithril Armour's row of the race gifts (its runner asked on the hire); the gift is set aside (R-431), so
+  // Mithril Armour's row of the race gifts (its runner asked on the hire); the gift is set aside (R-431), so
   // no hire is suited
   test.for([
     ['Dwarven', 'Dwarven', []],
@@ -685,7 +685,7 @@ describe('Broker, called directly', () => {
     expect((b.G.turnOrders[w.id] ?? [])[2]?.action).toBe('explore');
   });
 
-  // B-06af: Mithril Armour's row of the race gifts (its runner asked on the Broker's hire); the gift is set aside
+  // Mithril Armour's row of the race gifts (its runner asked on the Broker's hire); the gift is set aside
   // (R-431), so no hire is suited
   test.for([
     ['Dwarven', 'Dwarven', []],
@@ -1061,8 +1061,8 @@ describe('Grand Design, called directly', () => {
 });
 
 test("every order of the family is a function of its own, its entry in the hero orders' registry only calls it, and landHirePreOrders is top-level", () => {
-  // read in one layout whatever the file's (tests/lib/source.ts, plan P1-09a); processOrder hands an order to its
-  // kind's entry (B-06ao), keyed by its row's key
+  // read in one layout whatever the file's (tests/lib/source.ts); processOrder hands an order to its
+  // kind's entry, keyed by its row's key
   const dispatch = compactDeclaration(DISPATCH, 'processOrder');
   const src = compactDeclaration(REGISTRY, 'THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS');
   const turn = compactDeclaration('engine/run-turn.ts', 'resolveTurn');

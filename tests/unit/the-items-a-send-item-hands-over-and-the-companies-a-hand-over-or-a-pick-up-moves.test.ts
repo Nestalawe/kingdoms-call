@@ -1,5 +1,5 @@
-// What a hero holds, on plain values (plan P1-11e14 moved these rules out of the item orders' Send Item and the army
-// orders' Leave/Transfer and Pick Up, so the order form's forecast of what a hero will hold can ask the same rules):
+// What a hero holds, on plain values (the rules the item orders' Send Item and the army orders' Leave/Transfer and Pick
+// Up ask, so the order form's forecast of what a hero will hold can ask the same rules):
 // the places in his pack a Send Item hands over (highest first) and the Mithril suit that stays; whether risen dead
 // follow a hand-over, and where they go if not; which companies a leader takes under his beast command's room; the
 // places in a garrison a Pick Up takes ("all" and "g:N", the last first); the companies a hand-over's or a Disband's

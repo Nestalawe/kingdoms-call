@@ -1,4 +1,4 @@
-// The Rite of Awakening (B-09j item 2; R-366 to R-370). Perform Rite is one order with its rites to choose, and R-008's
+// The Rite of Awakening (R-366 to R-370). Perform Rite is one order with its rites to choose, and R-008's
 // one rite a province a turn covers them all (R-366). A hero of a Pagan realm, in a province his realm holds, wakes its
 // ritual site for 5g, found or not (R-367); the site is then sacred to his realm, and it is woken once (R-368). Each
 // woken site pays 3g every turn, with the taxes, to the realm it is sacred to, whoever holds its province (R-369), and

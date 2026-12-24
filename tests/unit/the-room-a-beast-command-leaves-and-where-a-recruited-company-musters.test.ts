@@ -1,5 +1,5 @@
-// What a hero holds, on plain values (plan P1-11e15 moved these rules beside countsAgainstBeastCommand, so the order
-// form's forecast of what a hero will hold can ask the same rules): the room a leader's beast command leaves (his
+// What a hero holds, on plain values (these rules stand beside countsAgainstBeastCommand, so the order form's
+// forecast of what a hero will hold can ask the same rules): the room a leader's beast command leaves (his
 // Druid less the beasts he leads, never below none); where a company a Recruit Armies order raises or hires musters
 // (the garrison, the garrison because the column it would join is full, or the column); and whether a mercenary band
 // of beasts is not hired into a full column.

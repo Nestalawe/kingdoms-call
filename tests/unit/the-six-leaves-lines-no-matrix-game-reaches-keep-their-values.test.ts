@@ -1,8 +1,7 @@
-// The lines of the six files plan P1-10b5 freed of the ts-nocheck line (src/engine/battle/fortune.ts, grand-design.ts,
-// names.ts, titles/perks.ts, world/map-helpers.ts, heroes/charms-and-neutrals.ts) that it changed to type them
-// (statements that keep every value: P1-10b's Decision 2 and Choice 1) and that no game of the balance matrix reaches.
-// The matrix proves the others (both sets, every realm's report identical); these are proved here, each on the value it
-// had before (worked out by the files as they were, with their ts-nocheck line):
+// The lines of six files (src/engine/battle/fortune.ts, grand-design.ts, names.ts, titles/perks.ts,
+// world/map-helpers.ts, heroes/charms-and-neutrals.ts) that were typed while keeping every value and that no game of
+// the balance matrix reaches. The matrix proves the others (both sets, every realm's report identical); these are
+// proved here, each on its value:
 // - the Wonder's and the home province's reads on a realm or a state with a part missing (no realm, no discoveries, a
 //   gap among them, a Wonder that is sited, no home province, no land, a home province with no column);
 // - a spy who serves no realm, a march that leaves no figure, an item with no id, a hero with no pack;
@@ -11,7 +10,7 @@
 // - Wraith's Touch (no matrix game raises Wraiths), a province's name lookup;
 // - the names' fallbacks: an alignment, a category or a guardian the tables don't name, a name or a category that is
 //   missing or '', the heroes' safety net once every name is taken, a lair's last resort, a map with a gap.
-// Level 1 (unit): pure functions called directly on the engine's modules (plan P1-14a), with no turn played. None of
+// Level 1 (unit): pure functions called directly on the engine's modules, with no turn played. None of
 // them depends on the dice: a draw is from a list of one, or the dice are given.
 import '../lib/the-whole-engine.ts';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -258,7 +257,7 @@ describe("Wraith's Touch, and a province's name by id", () => {
     const enemy = [null, unit('Green'), unit('Veteran'), unit('Elite')];
     applyWraithTouch([unit('Elite', { _isWraith: true })], enemy, narr);
     expect(enemy.map((a) => a?.quality)).toEqual([undefined, 'Green', 'Veteran', 'Crack']);
-    // the line in words, as the views write it (since P1-12d17 it is a fact)
+    // the line in words, as the views write it (it is a fact)
     expect(narr.map((l) => (typeof l === 'string' ? l : theWordsOf(l)))).toEqual([
       "  ☠ Wraith's Touch withers the Elite Levies — permanently reduced from Elite to Crack.",
     ]);
@@ -287,7 +286,7 @@ describe("the names' fallbacks", () => {
     expect(_pickUnusedNamePart(undefined, ['Aldwin'], new Set(['Aldwin']))).toBe(null);
   });
   test("Garreth's escape names him, or 'The wanderer' where he has no name", () => {
-    // The escape is a fact since plan P1-12d5: its words are the prose's.
+    // The escape is a fact: its words are the prose's.
     const words = (ch: { name?: string } | null) => theWordsOfTheWanderersEscape(_garrethEscapeLine(ch));
     expect(words(null).startsWith('\u{1F340} The wanderer ')).toBe(true);
     expect(words({ name: '' }).startsWith('\u{1F340} The wanderer ')).toBe(true);

@@ -1,17 +1,14 @@
 // 2026-10-12 (the maintainer's batch, item 21; ruling R-102): Evil's lingering Terror stacks at most three times (−30% at the
 // base −10% a stack). A fourth decisive victory nearby adds nothing, and an older save holding five stacks demoralises
 // by three.
-// Level 1 (unit): spreadTerror and weakenTheDefendersByTheTerrorThere (consumeTerror before B-09f;
-// src/engine/battle/evil-terror.ts, plan P1-08c) are called directly in
-// a world the engine makes on its modules (since P1-14m; the bare vm before). This was tests/terror-three-stacks.test.js,
-// which ran one turn on the GM portal for the "  // 4. Run all 5 phases" hook to hand them back; the checks are the
-// same.
+// Level 1 (unit): spreadTerror and weakenTheDefendersByTheTerrorThere
+// (src/engine/battle/evil-terror.ts) are called directly in a world the engine makes on its modules.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 21 (2026-10-12), once `battle-tweaks`' fourth block: Terror stacks at most three times (five victories leave
+// Terror stacks at most three times (five victories leave
 // three stacks, three demoralise by −30%, a save holding five reads as three). `unit/terror-three-stacks.test.ts`:
-// `spreadTerror` and `consumeTerror` called directly on the engine's modules (P1-14m; the bare `vm` from P1-08c; before,
-// a code-anchor test that ran a turn first); it reads the Terror line's words (`theWordsOf` on a fact, since P1-12c6)
+// `spreadTerror` and `weakenTheDefendersByTheTerrorThere` called directly on the engine's modules; it reads the
+// Terror line's words (`theWordsOf` on a fact)
 import '../lib/the-whole-engine.ts';
 import { afterAll, expect, test } from 'vitest';
 import {
@@ -30,7 +27,7 @@ const { theWordsOf: theWordsOfAsItsModuleExportsIt } = await import('../../src/v
 const theTerror = await import('../../src/engine/battle/evil-terror.ts');
 const { TERROR_MAX_STACKS } =
   await import('../../src/engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts');
-/** A line's words: its words, or a fact's, which the views write (theWordsOf, src/views/prose/, P1-12c6). */
+/** A line's words: its words, or a fact's, which the views write (theWordsOf, src/views/prose/). */
 const theWordsOf = theWordsOfAsItsModuleExportsIt as unknown as (fact: unknown) => string;
 const wordsOf = (line: unknown): string => (typeof line === 'string' ? line : theWordsOf(line));
 afterAll(restoreLog);

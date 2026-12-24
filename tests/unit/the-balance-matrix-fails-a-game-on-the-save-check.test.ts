@@ -1,5 +1,5 @@
-// The balance matrix fails a game on the save's check (plan P1-15e1, P1-15e's Decision 3;
-// tools/balance/a-game-fails-on-the-save-check.ts, which tools/balance/play.ts calls after every turn and after the
+// The balance matrix fails a game on the save's check
+// (tools/balance/a-game-fails-on-the-save-check.ts, which tools/balance/play.ts calls after every turn and after the
 // last):
 // - a turn's GM log with no `[Save check]` line finds nothing; with one, each place it names is found, as the check
 //   named it, and a count of places it doesn't name ("and 2 more") is found too;
@@ -7,7 +7,7 @@
 //   as it is finds nothing; with a key the schema doesn't know (a battle's mark left on a company), that place;
 // - the list of known places: each entry is anchored and names its Parked entry; an entry lets exactly its place through
 //   (in a line and in the last save) and no other place, not even its path with another kind, nor a count.
-// - the turn's line, written from its fact by the views (since P1-12d15 the line is a fact: the-words-of-the-new-turns-
+// - the turn's line, written from its fact by the views (the line is a fact: the-words-of-the-new-turns-
 //   lines.ts), is the line the other cases stage, begins as the matrix reads it (THE_SAVE_CHECKS_LINE_BEGINS), and the
 //   matrix finds its places in it: no game writes the line, so a change to its words that the matrix's reading misses is
 //   caught here alone.
@@ -25,9 +25,9 @@
 // mark left on a company, that place, never its value. The known places: each entry anchored and naming its Parked
 // entry; an entry lets exactly its place through, in a line and on the last save, and no other (the same path with
 // another kind, another field, another path), nor a count. The staged lines are the engine's own words
-// (`whatTheSavesCheckFoundInWords`); since P1-12d15 a case checks that the views' words of the turn's fact (`theWordsOf`)
+// (`whatTheSavesCheckFoundInWords`); a case checks that the views' words of the turn's fact (`theWordsOf`)
 // are the staged line, begin with `THE_SAVE_CHECKS_LINE_BEGINS`, and give the matrix its places (red on a planted
-// prefix). Fails on its base (no module); planted on the module, each red: the line check
+// prefix). Planted on the module, each red: the line check
 // taken out, the last save not checked, a count let through, the known list ignored, an entry matched by its path
 // alone, the places not split, the full stop kept. Level 1: both checks are functions of a log and of a save; a static
 // test can't parse a save. The matrix's run is the row's proof, not a test. TypeScript, in `unit/`

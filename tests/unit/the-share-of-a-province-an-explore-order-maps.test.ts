@@ -1,4 +1,4 @@
-// The share of a province an Explore order maps (plan P1-11d14: src/engine/rules-on-plain-values/the-share-of-a-
+// The share of a province an Explore order maps (src/engine/rules-on-plain-values/the-share-of-a-
 // province-an-explore-order-maps.ts, theShareOfAProvinceAnExploreOrderMaps), called directly: the ground's share ×
 // (Explorer + 1), Explorer counted to 5, ×1.05 for the Trailblazer, × the realm's discoveries' factor, rounded down and
 // capped at 100. The turn's resolveExploreOrder and the order form's exploreGainFor both ask it; the parity test (the-

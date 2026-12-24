@@ -1,4 +1,4 @@
-// B-09k item 10: the computer realms hire mercenary bands. A bot's hero who musters weighs each land band its
+// The computer realms hire mercenary bands. A bot's hero who musters weighs each land band its
 // realm's view shows where he stands, at the quality it joins at and for the gold his realm pays for it (a Neutral
 // realm's half, a tier higher, and Condottieri's ×1.5), against the best company the province raises; a band at least
 // as good for its gold, which the ledger can pay, goes into his Recruit order as `merc:<id>`, ahead of the levies.

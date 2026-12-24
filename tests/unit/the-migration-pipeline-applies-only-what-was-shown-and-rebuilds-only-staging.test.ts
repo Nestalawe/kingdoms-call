@@ -1,6 +1,6 @@
 // The migration pipeline's logic (.github/scripts/migrations.ts), with no database or GitHub involved: which changes to
 // supabase/migrations/ are allowed, what each database gets, what is shown before production is approved, and the
-// staging rebuild. Moved from the old script tests/migrations.test.js (P1-14z), check for check.
+// staging rebuild.
 // Level 1 (unit): the script's pure functions on made-up lists, and its staging rebuild run against a stand-in Supabase
 // CLI in a temporary folder (a made-up database address; nothing is reached). Static can't: it runs code.
 //
@@ -317,7 +317,7 @@ describe('what the approving maintainer is shown, and what each database reports
   });
 });
 
-// ---- Staging follows the pull request (P0-33): `reset staging` rebuilds the staging database ----
+// ---- Staging follows the pull request: `reset staging` rebuilds the staging database ----
 
 const STAGING_REF = 'yquaxxzdepqquitlgxkh';
 const LIVE = 'yymsnsrpggpgmzgcfrys';

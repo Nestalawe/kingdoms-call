@@ -1,11 +1,11 @@
-// The phase pipeline and the province bookkeeping (lifted out of resolveTurn in plan P1-08i1), called directly on the
-// engine's modules (since P1-14m; the bare vm before). Properties (fast-check, seeded from KC_SEED) over made-up
+// The phase pipeline and the province bookkeeping, called directly on the
+// engine's modules. Properties (fast-check, seeded from KC_SEED) over made-up
 // phases: a few realms (0 and 1 at war, 0 and 2 allied, 1 and 2 at peace), their heroes on a small map with orders of
 // every kind the ordering reads.
 // - normaliseAction: every order name in PHASE_ACTION_MAP gives its action, whatever its case and spacing; anything
 //   else, or no order, is Defend. Each alignment order's name as the form writes it gives its key (staged).
-//   Since B-06al (the map built from the hero orders' rows), staged: the map holds each name and its kind as it did
-//   before the rows, written here, in the same order.
+//   Staged: the map, built from the hero orders' rows, holds each name and its kind as written here, in the same
+//   order.
 // - buildPhaseIntents: one intent for each hero who may act this phase (alive, a realm's, not hired or charmed this
 //   phase or later), with its order's action; only a Move has a destination, and a Move to a province is a step to a
 //   neighbour (the province itself when it is next door).
@@ -24,10 +24,10 @@
 //   won and holds the province, waits while the province is still contested, and otherwise stays with its hero.
 // - noteEntered and flushIntrusionNotifications: staged cases (the one line per sighting, its seasons as a range).
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs. The matrix runs
-// all of them (updateProvinceMemory too, which has no test here: what a realm remembers is the turn report's, P1-12).
-// Since P1-10b34 (the file freed of its ts-nocheck line), staged: a hero with no order this phase (none at all, or none
+// all of them (updateProvinceMemory too, which has no test here: what a realm remembers is the turn report's).
+// Staged: a hero with no order this phase (none at all, or none
 // in this phase's slot) intends a Defend and acts in its tier, after a mover however quick he is.
-// Since P1-11e16 (the order's rules on plain values), staged: who must act first as phaseDependencies reads it from the
+// Staged: who must act first as phaseDependencies reads it from the
 // world (a Leave Army to a comrade or a foe, a comrade marching in to his giver, a pursuit under way or called off).
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
@@ -254,13 +254,13 @@ function stage(p: Phase) {
   const G = tc.G as unknown as { world: { provinces: Province[] }; characters: Character[] };
   return { tc, provinces: G.world.provinces, characters: G.characters };
 }
-/** The turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords, P1-12c3):
- *  since P1-12d15 a phase's lines are facts, their words there alone. */
+/** The turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords):
+ *  a phase's lines are facts, their words there alone. */
 const theTurnsLinesInWords = engine.theTurnsLinesInWords as unknown as (log: unknown) => { gmLog: Line[] };
 const lines = (tc: TurnContext) => theTurnsLinesInWords(tc.turnLog).gmLog;
 
-/** Every name the turn reads an order by and the kind it reads as, in the map's order, written here as the map held
- *  them before the hero orders' rows (B-06al) built it, so the rows give the same names, kinds and order. */
+/** Every name the turn reads an order by and the kind it reads as, in the map's order, written here by hand, so the
+ *  hero orders' rows that build the map must give the same names, kinds and order. */
 const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readonly [name: string, kind: string])[] = [
   ['move', 'move'],
   ['explore', 'explore'],
@@ -318,11 +318,11 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['harvest the field', 'harvest_field'],
   ['rite', 'rite'],
   ['perform rite', 'rite'],
-  // (Swear a Vow's names, B-09b: an order the rows added since)
+  // (Swear a Vow's names)
   ['swear_vow', 'swear_vow'],
   ['swear a vow', 'swear_vow'],
   ['swear vow', 'swear_vow'],
-  // (Lend the King's Arm's names, B-09c1)
+  // (Lend the King's Arm's names)
   ['lend_arm', 'lend_arm'],
   ["lend the king's arm", 'lend_arm'],
   ['lend arm', 'lend_arm'],
@@ -331,28 +331,28 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['crusade', 'proclaim_crusade'],
   ['end_crusade', 'end_crusade'],
   ['end crusade', 'end_crusade'],
-  // (Spread Dread's names, B-09f)
+  // (Spread Dread's names)
   ['spread_dread', 'spread_dread'],
   ['spread dread', 'spread_dread'],
-  // (Night Attack's names, B-09f)
+  // (Night Attack's names)
   ['night_attack', 'night_attack'],
   ['night attack', 'night_attack'],
-  // (Bind the Bones' names, B-09g)
+  // (Bind the Bones' names)
   ['bind_bones', 'bind_bones'],
   ['bind the bones', 'bind_bones'],
   ['bind bones', 'bind_bones'],
-  // (Blight the Land's names, B-09h)
+  // (Blight the Land's names)
   ['blight_land', 'blight_land'],
   ['blight the land', 'blight_land'],
   ['blight land', 'blight_land'],
-  // (Hidden Paths' names, B-09i)
+  // (Hidden Paths' names)
   ['hidden_paths', 'hidden_paths'],
   ['hidden paths', 'hidden_paths'],
-  // (Grow the Wild's names, B-09i)
+  // (Grow the Wild's names)
   ['grow_wild', 'grow_wild'],
   ['grow the wild', 'grow_wild'],
   ['grow wild', 'grow_wild'],
-  // (Call the Mist's names, B-09j)
+  // (Call the Mist's names)
   ['call_mist', 'call_mist'],
   ['call the mist', 'call_mist'],
   ['awaken the wild', 'awaken_wild'],
@@ -918,7 +918,7 @@ describe('province bookkeeping', () => {
   });
 });
 
-// ── P1-10b34: the lines of the pipeline no game of the balance matrix reaches, each on the value it had before ──
+// ── The lines of the pipeline no game of the balance matrix reaches, each on its value ──
 describe('a hero with no order this phase (P1-10b34)', () => {
   /** Hero 1 (realm 0, the quicker: March 3) and hero 2 (realm 1), side by side, each with a Move this phase; then hero
    *  1's orders taken away as `orders` says: all of them, or this phase's alone. */

@@ -1,6 +1,5 @@
 // The staging deploy's logic (.github/scripts/staging.ts), with no GitHub involved: the kc-config.js it writes for the
-// staging site, the comments it posts on pull requests, the test accounts it signs up, and its wait for CI. Moved from
-// the old script tests/staging.test.js (P1-14z), check for check.
+// staging site, the comments it posts on pull requests, the test accounts it signs up, and its wait for CI.
 // Level 1 (unit): the script's pure functions, and its sign-up and wait on stand-ins for the network and the clock;
 // the config it writes is run in an empty vm to read its value. Static can't: it runs code.
 //
@@ -13,7 +12,7 @@
 // staging seed uses only their addresses); staging goes only once CI's ci and db jobs have passed on the commit (other
 // checks don't count, the newest run of a job decides, a failure stops it, the time limit gives up with a message).
 // `unit/staging-waits-for-the-newest-ci-run-on-the-commit.test.ts` checks which run's jobs are read, and that no job
-// yet means wait (the old script's check of that is not repeated here).
+// yet means wait (not repeated here).
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -171,7 +170,7 @@ describe("staging's comments on a pull request", () => {
   });
 });
 
-// ---- The test accounts (P0-33): signed up through the site's own sign-up, then signed in ----
+// ---- The test accounts: signed up through the site's own sign-up, then signed in ----
 
 interface ACallToTheStandInAuth {
   url: string;

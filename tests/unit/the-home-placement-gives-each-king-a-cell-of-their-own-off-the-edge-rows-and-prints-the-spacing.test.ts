@@ -15,9 +15,6 @@
 // computed. Not on a whole world: generateNewGame makes the whole map after the homes, and the runs (200 a size, or
 // 1,000 under KC_FULL, in npm run test:full) would take minutes. The cut code draws its dice from a kcRng stream of its
 // own (src/engine/rng.ts's kcRngStream), seeded from KC_SEED, so a run repeats from its seed.
-//
-// Until plan P1-14z this was tests/home-placement.test.js, which drew its dice from an unseeded Math.random and took
-// its run count from the old runner's list (RUNS). Its checks and its printed table are here, as they were.
 import '../lib/the-whole-engine.ts';
 import vm from 'node:vm';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -84,7 +81,7 @@ beforeAll(() => {
     'eligibleCells',
     'homeCells',
   );
-  // the placement's check of each cell and layout it has made sure of, a function the stages share (B-06v)
+  // the placement's check of each cell and layout it has made sure of, a function the stages share
   const theOneMadeSure = sourceOf(
     'engine/world/the-worlds-making/what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts',
     ['theOneMadeSure'],

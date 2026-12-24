@@ -1,4 +1,4 @@
-// The order form's forecasts (plan P1-11e41) imported and called as they are, with no vm: the forecasts' file reads no
+// The order form's forecasts imported and called as they are, with no vm: the forecasts' file reads no
 // page field and no currentReport, but the report and the orders the form holds handed to it. On a staged report (a map
 // of eight provinces, two heroes of one realm) and orders written as the page's snapshot holds them, each forecast's
 // answer is pinned: where a hero will stand (a Move by province and by direction, his pace, a neutral border and a war
@@ -9,15 +9,15 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line): each forecast of
 // src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts on the report and the orders
-// handed in, its answer pinned, each red on a fault planted in the line it reads (P1-11e41's PR); since P1-21n an Undead
-// realm's war without warning, a comrade's hand-over from another province left out of the Move note, a leave to the
-// garrison of companies recruited the phase before, beasts mustered to a comrade by his beast command's room, and an
-// earlier Blood Offering's company read as the offering began (each red on its mutant of the 2026-11-07 session); since
-// P1-16b, which typed the file, a target field that isn't words, the province's name, Naval 8's hulls, a Recruit's boxes
-// trimmed, a same-phase hand-over by name, an earlier Skeletal Armies' graves and a Blood Offering's company by name
-// (each red on a fault planted in the line it reads); since P1-19ba1 the beasts an earlier Rite of the Wild Hunt binds,
-// at its row's grade; since P1-23ax a hand-over and a Pick Up out on open water (R-171); and theOrdersTheFormHolds (the page's side) reading each field, a Recruit's boxes and the form's declarations, a field the
-// form doesn't show absent; since B-09f an Evil realm's war declared on its ally, not in force this turn (R-305).
+// handed in, its answer pinned, each red on a fault planted in the line it reads: an Undead realm's war without
+// warning, a comrade's hand-over from another province left out of the Move note, a leave to the garrison of companies
+// recruited the phase before, beasts mustered to a comrade by his beast command's room, and an earlier Blood
+// Offering's company read as the offering began; a target field that isn't words, the province's name, Naval 8's
+// hulls, a Recruit's boxes trimmed, a same-phase hand-over by name, an earlier Skeletal Armies' graves and a Blood
+// Offering's company by name; the beasts an earlier Rite of the Wild Hunt binds, at its row's grade; a hand-over and a
+// Pick Up out on open water (R-171); and theOrdersTheFormHolds (the page's side) reading each field, a Recruit's boxes
+// and the form's declarations, a field the form doesn't show absent; an Evil realm's war declared on its ally, not in
+// force this turn (R-305).
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   theColumnAHeroMarchesWithInAPhase,
@@ -161,11 +161,11 @@ describe('where a hero will stand, on the orders handed in', () => {
     expect(where(report, ordersOf(march, { 1: 'enemy' }), 1, 1)).toBe(2);
   });
   test("a Move whose target field holds a value that isn't words throws the TypeError the march's reading of it threw", () => {
-    // (P1-16b: the form's fields hold words; a number there is read as before, not as words)
+    // (the form's fields hold words; a number there is not read as words)
     expect(() => where(aReport(), ordersOf({ 1: [{ action: 'Move', target: 2 }] }), 1, 1)).toThrow(TypeError);
   });
   test("where he will stand is the province's id and name, a province of no name read as Unknown", () => {
-    // (P1-16b: the name as `prov.name || 'Unknown'` read it)
+    // (the name, as `prov.name || 'Unknown'` reads it)
     const march = ordersOf({ 1: [{ action: 'Move', target: 'prov:2' }] });
     const place = (report: unknown): unknown =>
       whereAHeroStandsAfterTheOrdersBefore(
@@ -178,7 +178,7 @@ describe('where a hero will stand, on the orders handed in', () => {
     expect(place(nameless)).toEqual({ id: 2, name: 'Unknown' });
   });
   test('the Move notice counts a hull double from Naval 8, not below, nor with no Naval given', () => {
-    // (P1-16b: `(navalRaw || 0) >= 8`)
+    // (`(navalRaw || 0) >= 8`)
     expect([8, 7, null, undefined].map((naval) => poSeaAnalysis([], naval).navalL8)).toEqual([
       true,
       false,
@@ -219,7 +219,7 @@ describe('what a hero will lead and carry, and a garrison hold, on the orders ha
     expect(types(whatAHeroLeadsAsAPhaseBegins(aReport(), orders, 2, 1))).toEqual(['Spearmen']);
   });
   test("a Recruit's boxes are read as words, trimmed; a box of no words (or a falsy value) raises nothing", () => {
-    // (P1-16b: a box's value as `String(v || '').trim()` read it)
+    // (a box's value, as `String(v || '').trim()` reads it)
     const orders = ordersOf({
       1: [{ action: 'Recruit Armies', target: 'Spearmen', recruit: { musterTo: null, ticked: [' Spearmen ', '', 0] } }],
     });
@@ -284,7 +284,7 @@ describe('what a hero will lead and carry, and a garrison hold, on the orders ha
     expect(names(armies)).toEqual(['First Spears', 'Bowmen', 'Second Spears']);
   });
   test("the column the Move note counts holds the companies a comrade's hand-over of the same phase names, and no other", () => {
-    // (P1-16b: the companies taken from his column by name, one each)
+    // (the companies taken from his column by name, one each)
     const orders = ordersOf({
       1: [{ action: 'Move', target: 'prov:2' }],
       2: [{ action: 'Leave/Transfer Army', target: 'Second Spears', extra: '1' }],
@@ -299,7 +299,7 @@ describe('what a hero will lead and carry, and a garrison hold, on the orders ha
     expect(names(armies)).toEqual(['First Spears', 'Bowmen', 'Second Spears']);
   });
   test('the column the Move note counts holds the graves an earlier Skeletal Armies raises, by his Necromancy', () => {
-    // (P1-16b: his level as the turn counts it, effSkillP: Necromancy 3 raises two)
+    // (his level as the turn counts it, effSkillP: Necromancy 3 raises two)
     const report = aReport();
     const aldo = report.characters[0];
     if (!aldo) throw new Error('the staged report has no first hero');
@@ -316,7 +316,7 @@ describe('what a hero will lead and carry, and a garrison hold, on the orders ha
     expect(names(armies)).toEqual(['First Spears', 'Bowmen', grave, grave]);
   });
   test("the column the Move note counts holds the beasts an earlier Rite of the Wild Hunt binds: its row's number, at its row's grade", () => {
-    // (P1-19ba1: the beasts and their grade read from the rite's row, as the field's words and the turn read them)
+    // (the beasts and their grade read from the rite's row, as the field's words and the turn read them)
     const report = aReport();
     const staged = {
       ...report,
@@ -433,7 +433,7 @@ describe('what the later phases read of the earlier ones, on the orders handed i
     expect(theColumn(report, orders, 1, 2).armies).toEqual(['Bowmen']);
   });
   test('the Move note takes out the company the Blood Offering gave by its name, not the first of its type', () => {
-    // (P1-16b: each company matched by `(unitName || type)`)
+    // (each company matched by `(unitName || type)`)
     const report = aReport();
     report.characters[0]?.armies.push({ type: 'Spearmen', quality: 'Average', unitName: 'Third Spears' });
     const orders = ordersOf({

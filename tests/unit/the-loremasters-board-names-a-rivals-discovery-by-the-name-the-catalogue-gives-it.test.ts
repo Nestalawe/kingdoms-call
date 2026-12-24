@@ -1,6 +1,6 @@
 // R-453: a realm holding a discovery renamed since it was made reads the new name at once. The Loremaster's board
-// (THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LORE.lore) names each met rival's discoveries: a
-// save of before batch 5 holds "Primal Accord" (sd78), which the board names "Wild Accord", the catalogue's name, and a
+// (THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LORE.lore) names each met rival's discoveries: an
+// older save holds "Primal Accord" (sd78), which the board names "Wild Accord", the catalogue's name, and a
 // discovery whose id the catalogue no longer holds keeps the name saved with it.
 //
 // Level 1 (unit): the board's rule called directly on a staged world of two realms; nothing else runs. The spy's copy

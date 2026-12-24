@@ -1,4 +1,4 @@
-// The wanderer's escape (plan P1-12d5, P1-12's Decisions of 2026-10-26, Decision 4): the engine draws which of its five
+// The wanderer's escape: the engine draws which of its five
 // sentences a line tells, with one die where the line is told (_garrethEscapeLine, src/engine/names.ts), and the fact
 // holds the index; the prose writes the words (src/views/prose/the-words-of-the-wanderers-escape.ts), the same words
 // the engine wrote before, for each index. The matrix reaches the line 17 times in its 120 games; this proves every

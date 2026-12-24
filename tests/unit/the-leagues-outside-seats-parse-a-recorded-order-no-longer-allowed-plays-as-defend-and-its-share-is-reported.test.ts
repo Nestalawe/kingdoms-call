@@ -1,11 +1,12 @@
-// The league's outside seats (B-17ai: tools/the-league/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts):
+// The league's outside seats (tools/the-league/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts):
 // a seat is named as a bot version (a weights file, or newest), `scripted`, or "recording <file>"; the scripted realm
 // holds realm 0 of every deal and a recording its own game's deal, each the same in both games of a deal while the
 // versions swap on the other realms; a recorded order the changed game no longer allows is played as Defend and
 // counted, and past its last turn the recorded realm Defends; the report gives the share refused beside its answer.
 // Level 1 (unit): each part is a pure function of a staged report, a stand-in form's verdicts and made-up results. The
-// booted form's own verdicts are B-17ak1's tests'; a league with outside seats on real games hangs on the seeds, so no
-// test asserts its verdict (the PR quotes a run).
+// booted form's own verdicts are
+// tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts's; a league with
+// outside seats on real games hangs on the seeds, so no test asserts its verdict (the PR quotes a run).
 import { describe, expect, test } from 'vitest';
 import type { TheFormsVerdict } from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
 import type { AnOrdersFile } from '../../tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts';

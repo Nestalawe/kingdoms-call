@@ -1,4 +1,4 @@
-// The Rite of Supplanting (B-09j item 3; R-371). A hero of a Pagan realm, in a province his realm holds, takes over a
+// The Rite of Supplanting (R-371). A hero of a Pagan realm, in a province his realm holds, takes over a
 // woken ritual site sacred to another Pagan realm that is not its ally, for 5g: the site is sacred to his realm from
 // then on, and it is the province's one rite that turn (R-008, R-366). It is refused at an unwoken site, at one sacred
 // to his realm or to an ally, in a province his realm doesn't hold, with under 5g, and as a second rite there that turn;

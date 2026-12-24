@@ -1,14 +1,14 @@
 // The items that lift one kind of company a commander leads name every unit the battle lifts, and the siege items say
-// the defenders' fortifications are halved, as the battle does (R-149). Before P1-23w the Golden Spur's, the
-// Legionnaire's Mark's, the Eagle-Eye Pendant's and the Engineer's Blueprint's kin named fewer units (two lances of
-// seven, one infantry of four) and five siege items said "Siege bonus +1"; a copy already in a running game takes its
-// row's words at the turn's start (the path R-153 built, its list of effects now naming these five).
+// the defenders' fortifications are halved, as the battle does (R-149). An older copy in a running game, whose Golden
+// Spur, Legionnaire's Mark, Eagle-Eye Pendant or Engineer's Blueprint names fewer units (two lances of seven, one
+// infantry of four), or whose siege item says "Siege bonus +1", takes its row's words at the turn's start (the path
+// R-153 built, its list of effects naming these five).
 //
 // Level 1 (unit): every item in play carrying the effect (the engine's load-time pass makes the list, so the whole
 // engine is imported), its desc and lore, and the lore a copy without its own shows, against the units the battle
 // lifts read from the same table the battle reads (each effect's row's `reaches`, read by the strength a led unit has
 // after its commander's items); then migrateItemTiers, the save's upgrade pass that re-stamps the items by name at the
-// head of every turn, on a staged state holding an old copy (its words before P1-23w) in a hero's items, a
+// head of every turn, on a staged state holding an old copy (its older words) in a hero's items, a
 // lair's hoard and an older save's vault. Not lower: the rows and the pass are the texts and the re-stamp. No dice.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
@@ -59,7 +59,7 @@ describe("each siege item says the defenders' fortifications are halved when its
   });
 });
 
-/** Old copies with their words before P1-23w: one of each of the five effects, its effect and its words. */
+/** Old copies with their older words: one of each of the five effects, its effect and its words. */
 const THE_OLD_COPIES = [
   {
     name: 'Golden Spur',

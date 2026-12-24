@@ -1,4 +1,4 @@
-// playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts, plan P1-12b4: P1-12's Decision 11, part 1): what one
+// playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts): what one
 // realm may see of the world, the province sections of its report read only this. One case for each sight rule the
 // view applies, on a small world made here, so each rule is pinned on its own (the balance matrix's every-realm half
 // checks the report built from the view, whole games, every realm):
@@ -9,33 +9,32 @@
 // - the features it knows; what its lines of the turn show (spied by its lines, battles witnessed, province events);
 //   an Evil realm's Terror; the heroes of its own provinces (those it sees there, as its map does); Illusory Terrain;
 // - and it writes nothing to the world;
-// - (P1-12b5) its own heroes, alive or fallen this turn, and where they stand named; the heroes it sees (the map's
+// - its own heroes, alive or fallen this turn, and where they stand named; the heroes it sees (the map's
 //   sight rule, a wanderer's public facts, why a hero can't be encountered) and those beside its own (the hiring list's
 //   sight, the Charm card); the heroes it has ever seen still alive in a realm's service; the dead it knows of; the
 //   mercenaries where it sees; the realms (named once met, its diplomacy only with those it has encountered, every
 //   realm named once the game is over); the titles (hidden before turn 5, then worked out from the whole world; last
 //   turn's minor titles of its own heroes only, and the bonuses they give); its books; the portal's lookup tables;
-// - (P1-19ae) what it is quoted, by its discoveries: an Undead wanderer's wage for a Divine realm with Diplomatic
+// - what it is quoted, by its discoveries: an Undead wanderer's wage for a Divine realm with Diplomatic
 //   Protocols (none without), and in its report a band's price (no game's realm holds them) and no price of Harvest the Field.
-// - (P1-19af) how fast its units march, by its discoveries: its king's column in its report and its garrison's unit in
+// - how fast its units march, by its discoveries: its king's column in its report and its garrison's unit in
 //   the view, each a point faster for a march discovery that reaches it (the skeletal dead's: the garrison's only).
-// - (P1-23ad, R-124) whether its Grand Cathedral stands, as the turn counts it: in the view's books, and in its report's
+// - (R-124) whether its Grand Cathedral stands, as the turn counts it: in the view's books, and in its report's
 //   kingdom only while it stands (the order form counts its free Bless Province), never in another realm's report.
-// - (P1-11z2) the unit-strength effects of its own discoveries, in its report's kingdom for the army card's
+// - the unit-strength effects of its own discoveries, in its report's kingdom for the army card's
 //   strength (R-135): its own, in the order it holds them, no other kind's, and never another realm's.
-// - (B-06bx) the reads that ask the alignments' rows, for a realm of each creed and of none: the province part only
+// - the reads that ask the alignments' rows, for a realm of each creed and of none: the province part only
 //   some creeds read, in its view and its report (and the report's own ask, whatever its view holds), and its books'
 //   three Wonders.
 // Level 1 (unit): the function is called on a world made in the test, on the engine's modules; no turn runs.
-// refactor-only: P1-12b4 adds the function (the base has none), and P1-12b5 its second part; each case is red on a
-// sight fault planted in it.
+// Each case is red on a sight fault planted in it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `playerView` (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`, P1-12b4 and P1-12b5, P1-12's Decision 11: what one
+// `playerView` (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`: what one
 // realm may see of the world, from which, with the lines it reads, its report is built alone), called on a 6 × 4 world
 // made in the test, on the engine's modules. One case for each sight rule it applies: its own provinces whole (the
 // founding capital, the garrison's race and march); a province once visited as it is now, its owner named only once met
-// or once the game is over (R-046; P1-23's entry 2, fixed), and its report's intelligence reading "an unknown realm"
+// or once the game is over (R-046), and its report's intelligence reading "an unknown realm"
 // before, its guard counted but not shown; the ring next to those (the order forms' facts, not the owner or garrison);
 // a hero of its own there (the heroes the sight rule shows, a rough size for another realm's, none under Invisibility;
 // the wanderers it could hire); spied (the garrison's units, not their race); next to a spied one (the map's glance,
@@ -43,9 +42,9 @@
 // Clairvoyance; unseen (its place on the map only); the features it knows (discovered with the treasure, explored far
 // enough without it, a ritual site in its own land); what its lines show (spied by its lines, battles witnessed,
 // province events named; none with no turn); the heroes of its own provinces: those its sight rule shows there, as its
-// map does, not one under Invisibility nor a wanderer slipping by unspotted, and its report's list of them the same
-// (P1-23's entry 4, fixed); Illusory Terrain (the map fooled, the order forms not, as the report has it); an Evil
-// realm's Terror; and it writes nothing to a frozen world. P1-12b5's cases: its own heroes whole, alive or fallen this
+// map does, not one under Invisibility nor a wanderer slipping by unspotted, and its report's list of them the same;
+// Illusory Terrain (the map fooled, the order forms not, as the report has it); an Evil
+// realm's Terror; and it writes nothing to a frozen world. Also: its own heroes whole, alive or fallen this
 // turn (and the province where one fell named); the heroes it sees by the map's sight rule (a wanderer's public facts,
 // none of a realm's hero's, why one can't be encountered); those beside its own by the hiring list's sight (the Charm
 // card of an unarmed wanderer only, charmed last turn marked); the heroes it has ever seen still alive in a realm's
@@ -53,21 +52,21 @@
 // now; the realms (named once met, its diplomacy only with one it has encountered, every realm named once the game is
 // over); the titles (hidden before turn 5, then worked out from the whole world, with their holders' names); last
 // turn's minor titles of its own heroes only, and the bonuses they give; its books (by the provinces' records); the
-// portal's lookup tables (every realm, every named hero but the cloaked). P1-19ae's cases: what it is quoted by its
+// portal's lookup tables (every realm, every named hero but the cloaked). Also: what it is quoted by its
 // discoveries (Diplomatic Protocols' wage for an Undead wanderer it sees or could hire; in its report, a band's price
-// by the discoveries for its class, and no Harvest the Field's price since B-09g). P1-19af's: how fast its units march by its
-// discoveries (its king's column in the report, its garrison's unit in the view). P1-23ad's: whether its Grand Cathedral
+// by the discoveries for its class, and no Harvest the Field's price). Also: how fast its units march by its
+// discoveries (its king's column in the report, its garrison's unit in the view). Also: whether its Grand Cathedral
 // stands (sited and held, or raised before Wonders were sited), in its books and in its report's kingdom, and nothing
-// there once lapsed, before it is raised, for another alignment's Wonder, or in another realm's report. P1-11z2's: the
+// there once lapsed, before it is raised, for another alignment's Wonder, or in another realm's report. Also: the
 // unit-strength effects of its own discoveries in its report's kingdom (its own, in the order it holds them, no other
-// kind's, an empty list with none), and never another realm's. B-06bx's: for a realm of each creed and of none, the
+// kind's, an empty list with none), and never another realm's. Also: for a realm of each creed and of none, the
 // province part only some creeds read (`THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ`), in its view and its report's map,
-// and the report's own ask of it on a view that holds it; and its books' three Wonders, raised and held. Batch C's (R-493):
+// and the report's own ask of it on a view that holds it; and its books' three Wonders, raised and held. Also (R-493):
 // Divine Grace's forecast of its own fallen (the turn, and the holy province the return would pick now, each taking
 // one; none with no holy ground, a bound soul or a lost grace), written nowhere, and in no rival's view or report. Level 1
 // because the function is called on a world made in the test; the every-realm half of `npm run balance` checks the
-// report built from it. Each case is red on a sight fault planted in the view (16 plants in P1-12b4, 19 in P1-12b5,
-// one or more cases each); several of P1-12b5's change no report, because the report's own sections still ask the
+// report built from it. Each case is red on a sight fault planted in the view (one or more cases each); several
+// change no report, because the report's own sections ask the
 // same of what they read: only this test sees what the view holds beyond what the report reads
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
@@ -114,7 +113,7 @@ const hero = (id: number, player: number | null, location: number, extra: Record
  *  realm 1's hero leading three units, an Invisible one and a wanderer; it spied 21 (realm 1's); a wanderer stands in
  *  22, next to it; it remembers 10; it watches realm 1's hero in 19 by Clairvoyance. Realm 1 (Varn, Evil) holds 3, 8
  *  (its capital, next to realm 0's land) and 21; a Terror grips 5; battles were fought in 18 and 23.
- *  (P1-12b5) Realm 0's hero fell this turn in 23, another long ago; realm 1's cloaked hero stands in 2; realm 0 owns 2
+ *  Realm 0's hero fell this turn in 23, another long ago; realm 1's cloaked hero stands in 2; realm 0 owns 2
  *  by the province's record only; five graves, four mercenaries; realm 0 is at war with realm 1, which it hasn't met
  *  (`encountered`: it has); last turn's Swift is realm 0's hero 1, its Sea-Wolf realm 1's hero 2. */
 function world({ turn = TURN, encountered = [] as number[], gameOver = false } = {}) {
@@ -419,8 +418,8 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     ]);
   });
 
-  // The features show spread evenly, feature n of N at ceil(100 × n / N) percent; the old sum, ceil(100 / N) × n,
-  // asked 102% for the third of three
+  // The features show spread evenly, feature n of N at ceil(100 × n / N) percent; a sum of ceil(100 / N) × n
+  // would ask 102% for the third of three
   test('a province explored to 100% shows every one of its three features; at 99%, the first two', () => {
     const shown = (explored: number) => {
       const { state } = world();
@@ -542,7 +541,7 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
 
   test('the heroes it sees, by the map’s sight rule: a wanderer’s public facts, why a realm’s hero can’t be encountered', () => {
     // 3 and 4 are under Invisibility, 11 stands where it doesn't see; 8 stands where only its lines spied, but leads
-    // armies next to its capital, so it sees him (B-09a); travelling alone there, he is not seen
+    // armies next to its capital, so it sees him; travelling alone there, he is not seen
     expect(ids(view.heroesItSees)).toEqual([2, 5, 6, 7, 8]);
     const alone = world();
     Object.assign(alone.state.characters[8] ?? {}, { armies: [] });
@@ -907,7 +906,7 @@ describe("whether realm 0's Grand Cathedral stands (P1-23ad: the order form coun
   });
 });
 
-// B-06bx: the view's and the report's reads of the alignments' rows, for a realm of each creed and of none. The world
+// The view's and the report's reads of the alignments' rows, for a realm of each creed and of none. The world
 // is made by hand (no die is cast and no seed reaches it): realm 0's alignment is the one given, and its discoveries.
 describe("realm 0's view and report ask the alignments' rows as they asked a creed's name (B-06bx), for each creed and none", () => {
   const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead', '', undefined] as const;

@@ -1,16 +1,16 @@
-// The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
-// (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
+// The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed,
+// each with the bot's own conditions and numbers: the signature order a king gives by his
 // realm's creed (botSignaturePre: Consecrate, Broker, Swear a Vow, each by its order's row; none for an
-// Evil king; B-09j: a Pagan realm's hero wakes the held ritual site he stands in when the treasury pays; B-09i, R-361: a Druidic king who leads companies in forest or jungle next to another realm's
-// land takes the hidden paths; B-09j, R-382: a Pagan king calls the mist when a host of his stands at or beside a woken site
-// sacred to his realm next to a realm at war with it; B-09h, R-338: an Undead realm's hero blights the province he stands in, of the
-// lowest tax his realm could blight, when the treasury pays beyond the wages; B-09f, R-312: an Evil realm's hero with nothing better to do, not the king and
+// Evil king; a Pagan realm's hero wakes the held ritual site he stands in when the treasury pays; R-361: a Druidic king who leads companies in forest or jungle next to another realm's
+// land takes the hidden paths; R-382: a Pagan king calls the mist when a host of his stands at or beside a woken site
+// sacred to his realm next to a realm at war with it; R-338: an Undead realm's hero blights the province he stands in, of the
+// lowest tax his realm could blight, when the treasury pays beyond the wages; R-312: an Evil realm's hero with nothing better to do, not the king and
 // leading no companies, spreads dread in a province his realm doesn't hold where its view shows no Terror),
 // Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
 // by its row's creed; the order hygiene's hand-over (runBotOrderHygiene), which keeps the risen dead only with a comrade
 // who is Undead himself or serves an Undead realm (the-risen-dead-follow-only-the-undead); and the cast plan's Bless
-// (botCastPlan), which no hero leaves to his king since the Divine blessing went (B-09d): every creed's Bless is the same;
-// and the cast plan's Charm, never aimed at a hero whose realm's creed shields him (loyal hearts, B-09b). No matrix game shows which creed reads which row: the balance games hold the bots' plans only as a whole.
+// (botCastPlan), which no hero leaves to his king: every creed's Bless is the same;
+// and the cast plan's Charm, never aimed at a hero whose realm's creed shields him (loyal hearts). No matrix game shows which creed reads which row: the balance games hold the bots' plans only as a whole.
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
 // them, and which creed each answers for is what they hand on.
@@ -29,7 +29,7 @@ const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead
 
 /** A row of four plains provinces of realm 0, east to west (the map wraps): its king stands in Ashford (0), with
  *  graves, a ritual site and a wild kind; its home is Brindle (2), two steps away, where a Neutral wanderer stands;
- *  Barrow (1), beside Ashford, is holy ground (a Divine realm's Consecrate grows beside it, B-09d). */
+ *  Barrow (1), beside Ashford, is holy ground (a Divine realm's Consecrate grows beside it). */
 const aKingdom = (alignment: string) => {
   const aProvince = (id: number, name: string, more: Record<string, unknown> = {}) => ({
     id,
@@ -69,7 +69,7 @@ const aKingdom = (alignment: string) => {
       rows: 1,
       provinces: [ashford, aProvince(1, 'Barrow'), aProvince(2, 'Brindle'), aProvince(3, 'Coldwater')],
     },
-    // its grave lore knows Ashford's graves, as its report's Graveyards Known lists them (B-17bz)
+    // its grave lore knows Ashford's graves, as its report's Graveyards Known lists them
     players: [{ alignment, homeProvinceId: 2, gold: 50, consecratedProvIds: [1], _graveIntel: { '0': { turn: 2 } } }],
     characters: [king, wanderer],
   };
@@ -141,7 +141,7 @@ describe("botSignaturePre: an Evil realm's hero with nothing better to do spread
 describe('botSignaturePre: an Undead king binds the bones when he can pay for every skeletal company with him and still meet the wages (B-09g, R-329)', () => {
   /** The king of the creed given in Ashford, leading the skeletal companies of the grades given, with a ledger of the
    *  budget and wages given: his order, and the budget left. Ashford is blighted already, so the Undead realm's other
-   *  order, Blight the Land (B-09h), is not given there in its place. */
+   *  order, Blight the Land, is not given there in its place. */
   const theOrderOf = (
     creed: string,
     grades: string[],
@@ -285,7 +285,7 @@ describe('theRitesOnceTheMarchIsPlanned: a Pagan king calls the mist for a host 
 describe('botSignaturePre: a Druidic hero grows the plains or desert of his realm he stands in (B-09i, R-363, R-364)', () => {
   /** King Aldric (trained Druid 2, or the level given) of a realm of the creed given, in Ashford (the realm's, or
    *  Esterhold's) of the ground given, with the gold given to spend: the order and its target. From turn 6 he leads three
-   *  companies there, and Esterhold, at war with his realm, holds Coldwater beside it, but as the test says (B-50p). */
+   *  companies there, and Esterhold, at war with his realm, holds Coldwater beside it, but as the test says. */
   const theOrderOf = (
     creed: string,
     { ground = 'plain', druid = 2, budget = 50, hisRealms = true, turn = 6, companies = 3, atWar = true } = {},
@@ -361,7 +361,7 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
   test("a Pagan host at a ritual site with a fight ahead binds the wild kind; a host of any other creed doesn't", () => {
     const theRites = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
-      // its ritual site woken for realm 0 (B-09j: the Wild Hunt needs it)
+      // its ritual site woken for realm 0 (the Wild Hunt needs it)
       for (const f of G.world.provinces[ashford.id]?.features ?? []) Object.assign(f, { sacredTo: 0 });
       const rite = botRitePre(
         theInputAComputerRealmPlansFrom(G, 0),

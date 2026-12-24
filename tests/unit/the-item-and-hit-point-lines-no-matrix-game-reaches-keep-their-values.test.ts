@@ -1,8 +1,7 @@
-// The lines of the two files plan P1-10b10 freed of the ts-nocheck line (src/engine/items/equipment.ts and
-// heroes/skills-and-hp.ts), changed by statements that keep every value (P1-10's Decisions of 2026-10-29, Decision 2),
-// that no game of the balance matrix reaches. The matrix proves the others (both sets, every realm's report identical);
-// these are proved here, each on the value it had before (worked out by the files as they were, with their ts-nocheck
-// line):
+// The lines of the two files freed of the ts-nocheck line (src/engine/items/equipment.ts and heroes/skills-and-hp.ts),
+// changed by statements that keep every value, that no game of the balance matrix reaches. The matrix proves the others
+// (both sets, every realm's report identical); these are proved here, each on the value the files with their ts-nocheck
+// line gave:
 // - a value the code guards, missing: no item, effect, stat, hero, list (of items, heroes, realms, provinces, features,
 //   discoveries or perks), a gap in a list, no name, no skills, no realms to fall back on, no rise, no maximum, no hp;
 // - a number a `||` gave its fallback for, which `??` alone would keep: a 0 in each of a combat item's fallbacks (the
@@ -11,8 +10,8 @@
 //   of a name no spell has, a held discovery the table doesn't know, a guardian the table doesn't know;
 // - the functions no game calls: rollMagicItem (an unstocked hoard's roll) and itemFallbackOk (a spent tier's
 //   fallback), and the passes of an older save (its items' words, a guardian table behind, a discovery since retired);
-// - since the mutation session of 2026-10-31, a gained item of no slot that the hero's race can't use: carried unused.
-// Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules (plan P1-14a); a
+// - a gained item of no slot that the hero's race can't use: carried unused.
+// Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules; a
 // static check can't run them, and no game reaches these lines. The dice are fixed with kcRng.use where a line draws
 // them. A case that stages a content table (a spell with a level, an empty tier) puts it back as it was.
 import '../lib/the-whole-engine.ts';
@@ -255,7 +254,7 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
   });
 
   test("a gained item's note: no hero, list or items, a gap, nothing gained, no room in a slot of no words", () => {
-    // the engine settles the slots and records how the hero carries each item; the prose writes the note (P1-12d21)
+    // the engine settles the slots and records how the hero carries each item; the prose writes the note
     const theNote = (...a: Parameters<typeof settleTheItemsAHeroGained>) =>
       theWordsOfTheItemsAHeroGained(settleTheItemsAHeroGained(...a));
     const ring = aRing('A Gained Ring');
@@ -526,7 +525,7 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
     const ward: APerk = { name: 'Hard Hide', fx: { ward: 'meleeDR', amt: 1 } };
     const nothing: APerk = { name: 'Nothing' };
     expect(guardianPassives({ passives: [null, nothing, ward] })).toEqual([ward]);
-    // an older save's one perk: version 2's step turns it into the list (plan P1-15f6), which the reader then reads
+    // an older save's one perk: version 2's step turns it into the list, which the reader then reads
     const anOlderSavesGuardian = (passive: APerk) => {
       const monster: { passive?: APerk; passives?: APerk[] } = { passive };
       anOlderSavesShapesMendedOnce({ world: { provinces: [{ features: [{ monster }] }] } });

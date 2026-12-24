@@ -1,4 +1,4 @@
-// Who faces whom (R-090, battle lines II; plan P1-14j, the old `battle-facing` script): the facing pass on two grids
+// Who faces whom (R-090, battle lines II): the facing pass on two grids
 // placed from rows made by the test (tests/lib/hand-made-battle-lines.ts).
 //   • a front unit against the enemy unit opposite: cavalry v ranged ×1.25, cavalry v infantry ×0.85, infantry v
 //     cavalry ×1.15, infantry v a ranged unit in the front ×1.25, anything else ×1;
@@ -9,14 +9,12 @@
 //     ranged units ×0.75); rough ground has no riders to turn anything;
 //   • an enemy with no front (all winged riders) faces nobody; at sea the same rules place the hulls;
 //   • every row is stamped `_faced`, its army is not; the ladder's stage groups the matchups that moved a figure.
-// 2026-10-11 (Toby, the unit abilities, R-095): the units these scenes use bring their abilities to the same figures:
-// Spear Hedge (cavalry facing Levies at most ×0.75), Shieldwall (Levies with an archer behind ×1.25), Bodkin Points
-// (Longbows shoot cavalry at ×1), Harriers (Free Lances duel at ×1.15), Wolves Panic Horses (Wargs facing cavalry
-// ×1.25) and Stoop on the Horses (an Eagle holds an open flank slot no rider fills). Each expectation names the plain
-// matchup and the ability on top; the plain figures are kept on units that carry no ability there (Goblins, Black
-// Arrows). The old script booted the GM portal to call these as its globals; "the GM portal boots", "X() is declared
-// at module level" and "BATTLE_FACING is declared" are the imports now, and "no page errors" is this file throwing
-// nothing (an unexpected console.error fails it: tests/setup/each.ts).
+// 2026-10-11 (a maintainer, the unit abilities, R-095): the units these scenes use bring their abilities to the same
+// figures: Spear Hedge (cavalry facing Levies at most ×0.75), Shieldwall (Levies with an archer behind ×1.25), Bodkin
+// Points (Longbows shoot cavalry at ×1), Harriers (Free Lances duel at ×1.15), Wolves Panic Horses (Wargs facing
+// cavalry ×1.25) and Stoop on the Horses (an Eagle holds an open flank slot no rider fills). Each expectation names the
+// plain matchup and the ability on top; the plain figures are kept on units that carry no ability there (Goblins, Black
+// Arrows). An unexpected console.error fails it (tests/setup/each.ts).
 // Level 1 (unit): what faces what is a pure function of the two placed grids and the ground, called on the engine's
 // modules. Not static: it runs the facing. Not a scenario: a battle would only add its dice on top.
 //

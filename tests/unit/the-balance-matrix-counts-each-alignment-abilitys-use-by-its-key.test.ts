@@ -1,11 +1,12 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 107 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
-// kind of rule counts for the realm it should and only for a realm of its ability's alignment (the risen dead's refusal:
-// any realm, B-31's sweep): a line's kind, from the place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
-// each order is no use: A14); a fact, from what the fact records; the state,
-// from the world after the turn; the set-up, once a realm at the world's making. No key is not countable yet (the home
-// of the wild's lines name its side since B-09i). The count over the matrix's 60 games is in the pull request.
-// What a played turn hands the count (every-realm.ts's theTurnAsTheCountReadsIt) is read as the count reads it.
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts): each
+// of the 107 keys has one counting rule, and a map that leaves one out isn't the map's type. Each kind of rule counts
+// for the realm it should and only for a realm of its ability's alignment (the risen dead's refusal: any realm, B-31's
+// sweep): a line's kind, from the place the line names the realm; an order that takes effect, from the lines it writes
+// when it does (each refusal of each order is no use: A14); a fact, from what the fact records; the state, from the
+// world after the turn; the set-up, once a realm at the world's making. Every key is countable (the home of the wild's
+// lines name its side). The count over the matrix's 60 games is in the pull request. What a played turn hands the count
+// (every-realm.ts's theTurnAsTheCountReadsIt) is read as the count reads it.
 // Level 1 (unit): pure functions on made-up turns; no game is played.
 import { describe, expect, test } from 'vitest';
 import type { AlignmentAbilitySlug } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -462,7 +463,7 @@ describe('each kind of rule', () => {
         targets: [3],
       });
     expect(theUsesOf('neutral-trade', aTurn({ lines: [tax(2), tax(0)] })), 'a turn with trade').toEqual({ 3: 1 });
-    // B-09d's Blessed levies: each recruit order that musters a company as a Veteran on consecrated ground
+    // Blessed levies: each recruit order that musters a company as a Veteran on consecrated ground
     const recruit = (blessedLevies: number) =>
       aLine({
         kind: 'a hero recruits companies',
@@ -728,7 +729,7 @@ describe('each kind of rule', () => {
       });
     const lines = [aLift('Wren', 'quest'), aLift('Bram', 'champion'), aLift('Osric', 'quest')];
     expect(theUsesOf('the-vow-of-the-quest', aTurn({ before, lines })), "Wren's one lair").toEqual({ 4: 1 });
-    // the same line for the Champion (B-09b item 9): Bram's one fight with another hero
+    // the same line for the Champion: Bram's one fight with another hero
     expect(theUsesOf('the-vow-of-the-champion', aTurn({ before, lines })), "Bram's one fight").toEqual({ 4: 1 });
   });
   test("by a fact: each hero a fight's opening fills with holy wrath (B-09e): his realm, found by his name; a realm of another creed's, none", () => {
