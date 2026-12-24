@@ -97,7 +97,7 @@ describe("the commander's items no matrix game carries", () => {
 
 // ── The War Drum of the Ancients: each unit its bearer leads fights a quality tier higher at its chance ──
 // Both battles' set-ups ask the items' registry ("strength: a commander's items lift a unit he leads a quality tier")
-// once for each unit, handing the dice; no matrix game's commander carries the Drum into a battle (B-33, KD-037).
+// once for each unit, handing the dice; no matrix game's commander carries the Drum into a battle.
 describe('the War Drum of the Ancients no matrix game carries into a battle', () => {
   /** Dice that give the numbers handed, in turn, and count the dice drawn. */
   const dice = (...numbers: number[]) => {
