@@ -157,6 +157,7 @@ describe("the database's probes (startup.ts)", () => {
     expect(await quietly(() => startup.probeGameMeta())).toBe(false);
     expect(textOf('msg-games')).toContain('Disk-IO fix not active');
     expect(page.getElementById('msg-games')?.innerHTML).toContain('<code>games.meta</code> column');
+    expect(textOf('msg-games')).toContain('this copy of the site is ahead of its database: tell a maintainer.');
     expect(turnMode.metaPatch({})).toEqual({});
     answers['oneGamesMeta'] = { data: [], error: null };
     expect(await startup.probeGameMeta()).toBe(true);
