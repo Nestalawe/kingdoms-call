@@ -18,6 +18,7 @@
 // the one value import of src/schemas/ from src/: every other is `import type` (tests/static/pages-build.test.ts,
 // .dependency-cruiser.mts).
 import { z } from 'zod';
+import type { KC_ITEM_SLOT_CAP } from '../content/kingdoms-call-data.ts';
 import { CharacterIdSchema, ProvinceIdSchema, RealmIndexSchema } from './ids-of-provinces-heroes-and-realms.ts';
 
 export const SkillLevelsSchema = z.object({
@@ -58,9 +59,27 @@ export const SkillFlagsSchema = z.object({
 });
 export type SkillFlags = z.infer<typeof SkillFlagsSchema>;
 
+/** The eight slots an item is worn in: those the slots' room table (KC_ITEM_SLOT_CAP) names, every one and no other
+ *  (the compiler holds the two together: a slot left out or one more fails to compile). An item in a slot the table
+ *  doesn't name would have no room the engine could count (KD-035). */
+const THE_SLOTS_AN_ITEM_IS_WORN_IN = {
+  weapon: true,
+  armour: true,
+  shield: true,
+  cloak: true,
+  helm: true,
+  ring: true,
+  amulet: true,
+  combat: true,
+} as const satisfies Record<keyof typeof KC_ITEM_SLOT_CAP, true>;
+
 export const ItemSchema = z.object({
   name: z.string(),
-  slot: z.string().optional(),
+  // text, as the content's rows type it, but only a slot of the eight (KD-035)
+  slot: z
+    .string()
+    .refine((slot) => Object.hasOwn(THE_SLOTS_AN_ITEM_IS_WORN_IN, slot), 'a slot the room table does not name')
+    .optional(),
   desc: z.string(),
   lore: z.string(),
   effect: z.object({

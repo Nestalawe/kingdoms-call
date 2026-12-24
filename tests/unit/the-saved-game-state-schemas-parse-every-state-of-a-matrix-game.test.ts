@@ -160,6 +160,20 @@ describe('planted faults are refused, where they are', () => {
     expect(GameStateSchema.safeParse(s).success).toBe(true);
   });
 
+  test("a value no slot holds: an item in a slot the slots' room table doesn't name (KD-035)", () => {
+    // before KD-035 any text passed as a slot, and the engine gave such a slot no room it could count (NaN)
+    const s = last();
+    const hero = (s['characters'] as Obj[]).find((c) => (c['items'] as unknown[] | undefined)?.length);
+    if (!hero) throw new Error('no hero holding an item in the last state');
+    const at = (s['characters'] as Obj[]).indexOf(hero);
+    const item = (hero['items'] as Obj[])[0];
+    if (item) item['slot'] = 'belt';
+    expect(strictIssues(GameStateSchema, s)).toEqual([
+      expect.stringMatching(new RegExp(`^characters\\.${String(at)}\\.items\\.0\\.slot: custom `)),
+    ]);
+    expect(GameStateSchema.safeParse(s).success).toBe(false);
+  });
+
   test('a missing field: a province without its terrain', () => {
     const s = last();
     delete ((s['world'] as Obj)['provinces'] as Obj[])[3]?.['terrain'];
