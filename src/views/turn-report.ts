@@ -147,7 +147,9 @@ import {
   aHerosTitlesCutHisRealmsCompanyWages,
   heHoldsAMinorTitleThatGivesHisRealmTheGold,
   theLevelsAHerosTitlesAddToHisSageInResearch,
+  theMovePointsAHerosTitlesAddToHisPool,
 } from '../engine/rules/the-registry-of-the-minor-titles-perks.ts';
+import { theMovePoolsOfAColumn } from '../engine/rules-on-plain-values/the-move-pools-a-column-marches-and-sails-by-and-the-pool-a-step-spends.ts';
 import {
   THE_REPORTS_ODDS_NAME_NO_PROVINCE,
   THE_REPORTS_PRACTICE_NAMES_NO_SKILL,
@@ -483,37 +485,29 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     const SEA_UNIT_TYPES = new Set(KC_UNIT_CLASS.sea);
     // Winged units cross sea without a fleet (matches AERIAL_TYPES in the engine).
     const AERIAL_UNIT_TYPES = new Set(KC_UNIT_CLASS.aerial);
-    const landArmiesRep = armies.filter((a) => !SEA_UNIT_TYPES.has(a.type));
-    const seaArmiesRep = armies.filter((a) => SEA_UNIT_TYPES.has(a.type));
-    const trueLandRep = armies.filter((a) => !SEA_UNIT_TYPES.has(a.type) && !AERIAL_UNIT_TYPES.has(a.type));
-    let effSpd =
-      armies.length === 0 ? 5 : landArmiesRep.length > 0 ? Math.min(...landArmiesRep.map((a) => repSpd(a))) : 0;
-    // Sea speed: use fleets if present; else all-flying/empty forces cross by air at their land
-    // speed. The squadron sails at its SLOWEST ship and a lone hero takes passage at a
-    // flat 5 — both as the engine does.
-    let effSeaSpd =
-      seaArmiesRep.length > 0
-        ? Math.min(...seaArmiesRep.map((a) => repSpd(a)))
-        : armies.length === 0
-          ? 5
-          : trueLandRep.length === 0
-            ? landArmiesRep.length > 0
-              ? Math.min(...landArmiesRep.map((a) => repSpd(a)))
-              : 5
-            : 0;
-    // ── FLYING CARRY (getFlyCapability, engine/rules-on-plain-values/) ── If the humanoid flyers can lift every
-    // foot soldier in the force (1 each, nothing grounded left behind), the column takes to the
-    // air: it moves at the flyers' pace (carried infantry do not slow it) and crosses sea
-    // freely. (A column all of whose units fly is not carried: it gets the flyers' pace below.)
+    // (the titles he holds, by this turn's holders, R-446)
+    const heHoldsTheTitle = (theTitle: string) => _minT[theTitle]?.charId === c.id;
+    // the column's pace on land and at sea: the turn's move pools (theMovePoolsOfAColumn, which computeMovePoolMax
+    // asks), handed the speed table, his March and Naval as they count, his realm's road discoveries, and the move
+    // points his minor titles add (the Swift's on land, the Sea-Wolf's at sea: the minor titles' registry's). A column
+    // whose flyers lift every foot soldier takes to the air: it moves at the flyers' pace and crosses sea freely.
+    const thePools = theMovePoolsOfAColumn({
+      companies: armies,
+      theSpeedOfEachType: ARMY_SPEED_P,
+      whatHisMarchAddsOnLand: Number(marchSpeedBonus(marchLvl)),
+      whatHisNavalAddsToAShipOfTheSpeed: (base) => Number(navalSpeedBonus(base, navalLvl)),
+      // (the rule reads a skeletal company by the engine's mark, `_isSkeletal`; the report's own unit carries
+      // `skeletal`: handed over as the rule reads it, so Tireless March counts for the skeletal dead)
+      whatHisRealmsDiscoveriesAddTo: _repPl
+        ? (a) => whatARealmsDiscoveriesAddToAMarch(_repPl, { theUnit: { ...a, _isSkeletal: a.skeletal } })
+        : null,
+      theMovePointsHisTitlesAddOnLand: theMovePointsAHerosTitlesAddToHisPool('land', heHoldsTheTitle),
+      theMovePointsHisTitlesAddAtSea: theMovePointsAHerosTitlesAddToHisPool('sea', heHoldsTheTitle),
+    });
+    const effSpd = thePools.land,
+      effSeaSpd = thePools.sea;
     {
       const canFlyRep = getFlyCapability(armies) && !armies.every((a) => AERIAL_UNIT_TYPES.has(a.type));
-      if (canFlyRep) {
-        const flyerSpeeds = armies.filter((a) => AERIAL_UNIT_TYPES.has(a.type)).map((a) => repSpd(a));
-        if (flyerSpeeds.length) {
-          effSpd = Math.min(...flyerSpeeds);
-          effSeaSpd = effSpd;
-        }
-      }
       // the force's FLYING pace for the army summary line — the slowest flyer when the whole column
       // takes to the air (all winged, or the flyers carry every foot soldier); 0 when anything is
       // left on the ground.
@@ -539,10 +533,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         a.moveRate = repSpd(a) + (_sea ? (_seawolf ? 1 : 0) : _swift ? 1 : 0);
         a.moveKind = _sea ? 'sea' : AERIAL_UNIT_TYPES.has(a.type) ? 'air' : 'land';
       });
-      // the column pace quoted in the orders header must match computeMovePoolMax, which adds the
-      // Swift / Sea-Wolf +1 to the land / sea pool (whenever that pool exists).
-      if (_swift && effSpd > 0) effSpd += 1;
-      if (_seawolf && effSeaSpd > 0) effSeaSpd += 1;
     }
     return {
       id: c.id,
