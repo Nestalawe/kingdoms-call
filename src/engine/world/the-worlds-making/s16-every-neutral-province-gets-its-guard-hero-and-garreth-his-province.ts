@@ -40,16 +40,15 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
 }: WhatTheNeutralHeroesRead) {
   // Neutral heroes — one per non-home land province, and per sea province that has defenders,
   // leading the province's neutral armies (so sea provinces actually fight when entered) neutral
-  // heroes now start with a spread of skills (INCLUDING magic schools) so they are more useful —
-  // one skill at level 2 and one at level 1, dealt round-robin from NEUTRAL_SKILL_POOL so the
+  // heroes start with a spread of skills (INCLUDING magic schools) so they are more useful —
+  // one skill at level 2 and one at level 1, dealt from reshuffled decks of NEUTRAL_SKILL_POOL so the
   // skills are spread evenly across the whole neutral-hero population rather than clustered.
   // the order is the tie-break (content's row says why)
   const NEUTRAL_SKILL_POOL = THE_NEUTRAL_HEROES_SKILLS_IN_THEIR_TIE_BREAK_ORDER;
-  // neutral-hero traits are DEALT FROM RESHUFFLED DECKS rather than rolled. The old round-robin
-  // cursor spread skills evenly but in province-id order, so the same skill recurred in a fixed
-  // stride down the map; alignment/race/temper were independent rolls, which on a normal map easily
-  // produced runs of identical results. A deck guarantees the intended proportions over every pass
-  // and a fresh random ORDER each pass.
+  // neutral-hero traits are DEALT FROM RESHUFFLED DECKS rather than rolled: a round-robin cursor in
+  // province-id order would repeat the same skill in a fixed stride down the map, and independent rolls
+  // of alignment/race/temper easily produce runs of identical results on a normal map. A deck guarantees the
+  // intended proportions over every pass and a fresh random ORDER each pass.
   const _mkDeck = <Card>(cards: readonly Card[]) => {
     let d: Card[] = [];
     return () => {
@@ -60,7 +59,7 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
   const _dealPrimary = _mkDeck(NEUTRAL_SKILL_POOL);
   const _dealSecondary = _mkDeck(NEUTRAL_SKILL_POOL);
   // Alignment mix: Divine/Undead 5%, Good/Evil 10%, Druidic/Pagan 20%, Neutral 30% — encoded as a
-  // 20-card deck (1/2/4/6/4/2/1) so every 20 neutral heroes hit the mix exactly (the ladder's column: P1-19ay1).
+  // 20-card deck (1/2/4/6/4/2/1) so every 20 neutral heroes hit the mix exactly (the ladder's column).
   const _dealAlign = _mkDeck(theWanderingHeroesDeckOfAlignments());
   const _dealRace = _mkDeck(RACES_P);
   const _dealTemper = _mkDeck(TEMPERS_P.slice(0, THE_NEUTRAL_HEROES.theTempersOneIsDealtFrom));
@@ -107,7 +106,7 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
       const _wanderersSkill = theSkillAWandererOfTheAlignmentIsSureOf(wAlign);
       if (_wanderersSkill !== undefined && !hSkills[_wanderersSkill]) hSkills[_wanderersSkill] = 1;
       const _isGarreth = lp.id === _garrethProvId;
-      // Garreth/the Independent are Neutral-pool names — keep it consistent (his creed: the content's, P1-19bb5)
+      // Garreth/the Independent are Neutral-pool names — keep it consistent (his creed: the content's)
       if (_isGarreth) wAlign = GARRETH_THE_INDEPENDENT.theCreedHeIsMadeOf;
       const baseName = _isGarreth ? 'Garreth the Independent' : nextHeroName(wAlign);
       const h: AHeroAsTheWorldMakesHim = {
@@ -143,7 +142,7 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
       h.pay = theWageOfAHeroInService(KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, h); // wandering default; the hire desk quotes alignment + skill premium
       allChars.push(h);
       lp.characters.push(hid);
-      // Province still keeps neutralDefenders for backward-compat intel display, but armies actually
-      // live on the hero now
+      // The province keeps neutralDefenders for backward-compat intel display, but armies actually
+      // live on the hero
     });
 }

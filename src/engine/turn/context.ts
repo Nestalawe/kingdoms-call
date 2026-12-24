@@ -1,19 +1,19 @@
-// ── THE TURN'S CONTEXT (plan P1-08a, 2026-10-18) ────
-// What the helpers lifted out of resolveTurn (src/engine/run-turn.ts) used to reach through its closure: the state
+// ── THE TURN'S CONTEXT ────
+// What the turn's helpers share with resolveTurn (src/engine/run-turn.ts): the state
 // being changed, the GM's log and its collectors, and the phase being resolved. resolveTurn makes one each turn, just
 // after it parses the save, and passes it first to every lifted helper that needs it; a helper that needs none keeps
 // its arguments. An object (the state, a collector) joins it by reference. A value resolveTurn changes as the turn goes
 // on (_logCtx, _currentPhase, _afterPhases) is read and written as turnContext.<name> everywhere, so every reader sees
-// the value as it is now. No dice and no clock: the dice are still kcRng's (plan P1-08m).
+// the value as it is now. No dice and no clock: the dice are kcRng's.
 //   G                         the game's state, parsed: the working copy the turn changes
 //   freshPlayers              the game's slot rows, as loaded
 //   expectedTurnToRun         the turn being run
 //   whatTheSavesUpgradeFound  what the save's upgrade found as the turn began (none, for a test's context)
-// It is whole at birth (plan P1-10b51): every field of TurnContext holds its start value, the one resolveTurn gave it
+// It is whole at birth: every field of TurnContext holds its start value, the one resolveTurn gave it
 // before the first phase, as tests/lib/the-fields-resolve-turn-adds-to-the-turns-context.ts writes them; the stages
-// that make a field afresh each turn (the move pools, the merge's records) still do. The lifted code keeps
-// resolveTurn's two-space indent (plan P1-08's Decisions).
-// TurnContext, below the function, is the context's type (plan P1-10a2); LogLine, the type of a line of the log, is the
+// that make a field afresh each turn (the move pools, the merge's records) make it then. The helpers keep
+// resolveTurn's two-space indent.
+// TurnContext, below the function, is the context's type; LogLine, the type of a line of the log, is the
 // events file's.
 import type { Dispatch, PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
@@ -30,7 +30,7 @@ import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { isBotRow } from '../bots/setup.ts';
 
-// Generic in the state it is handed (plan P1-10b37): resolveTurn hands it the parsed save, and a test the part of a
+// Generic in the state it is handed: resolveTurn hands it the parsed save, and a test the part of a
 // world it stages. Its return is TurnContext, its state the one handed.
 export function createTurnContext<TheState>(
   G: TheState,
@@ -62,14 +62,14 @@ export function createTurnContext<TheState>(
     // what the save's upgrade found (a retired discovery taken, a hero carried over to the earned-HP pool): the turn's
     // end tells the GM and the realms, and the save keeps none of it
     whatTheSavesUpgradeFound,
-    // ── MERCENARY BAND IDS (P1-18b, 2026-10-18) ── a band made this turn is `merc_t<turn>_<n>`, counted
+    // ── MERCENARY BAND IDS ── a band made this turn is `merc_t<turn>_<n>`, counted
     // afresh each turn: no clock and no dice, so the turn's dice don't depend on how many bands it makes.
     // The `merc_` prefix is what the hire code tests for, and an older save's `merc_<ms>_<b36>` ids can't
     // meet these. The turn is the one being run (expectedTurnToRun), not G.turn, which advances mid-turn.
     _mercIds: { n: 0 },
-    // ── TELEMETRY (2026-09-25) ── the situation of every realm BEFORE anything happens this turn, and
+    // ── TELEMETRY ── the situation of every realm BEFORE anything happens this turn, and
     // the facts for the statistics the turn files in its order (battles, lair fights, captures, deaths, spells:
-    // recordForTheStatistics, plan P1-12d33). Written to turn_events after the save, one row per realm — see
+    // recordForTheStatistics). Written to turn_events after the save, one row per realm — see
     // writeTurnTelemetry at the end of runTurn.
     _tel: {
       pre: {},
@@ -81,8 +81,8 @@ export function createTurnContext<TheState>(
     // resumed stalled battle. This map lets that report re-file the fight under THIS player's own
     // commander who fought there.
     battleCommanders: {},
-    // 2026-10-08 (Toby item 7): every character who stood in a field battle, by id → the phase it was
-    // fought in. That is both leaders AND every armed character of either side standing on the ground,
+    // Every character who stood in a field battle, by id → the phase it was fought in (a maintainer's decision
+    // of 8 October 2026). That is both leaders AND every armed character of either side standing on the ground,
     // so a general pooled in as a reinforcement counts too. ONE BATTLE PER PHASE reads it: a chase
     // already under way waits when its hunter has fought this phase — as the attacker OR the defender.
     fieldBattlePhase: {},
@@ -102,10 +102,10 @@ export function createTurnContext<TheState>(
     // span phases, so a per-phase cap alone isn't enough). Cleared at every loop boundary between
     // fights.
     _combatSkillProv: null,
-    // 2026-10-13 (item 6, Toby): while a pre-battle duel is fought, each duellist's id → the foe's name,
-    // so a skill rise earned in it can say so (resolveDuel sets it; trySkillGain reads it).
+    // While a pre-battle duel is fought, each duellist's id → the foe's name, so a skill rise earned in it can say so
+    // (resolveDuel sets it; trySkillGain reads it; a maintainer's decision of 13 October 2026).
     _duelFoes: null,
-    _battleSeq: 0, // 2026-09-23d: numbers each emitted battle so the player portal can fold it (emitBattle)
+    _battleSeq: 0, // numbers each emitted battle so the player portal can fold it (emitBattle)
     // while a duel against a LOCAL CHIEFTAIN (a neutral guard) is resolving, this holds
     // {used:false}. The FIRST skill advance of that duel closes it for every skill — melee, archery and
     // thief could each roll before, so one chieftain could train three skills at once. Unlike
@@ -182,14 +182,14 @@ function nothingTheSavesUpgradeFound(): WhatTheSavesUpgradeFound {
   };
 }
 
-// ── THE CONTEXT'S TYPES (plan P1-10a2) ────
+// ── THE CONTEXT'S TYPES ────
 // Types only: the build erases them, so the engine's files are the same with them. They are checked against the code
 // that reads them in each file. A key of a hero, a province or a realm here is a plain number (the brands are the saved
 // state's, src/schemas/).
 
 /** A slot row of the game (game_players) as the turn reads it: the realm's index; its player's account (a bot has
- *  none); the orders it sent, as JSON or parsed, in the form of src/schemas/orders-a-realm-submits.ts or the older form
- *  (not parsed yet: P1-17 parses rows at the edge); its last report (a row fetched without it reads as a bot's). */
+ *  none); the orders it sent, as JSON or parsed, in the form of src/schemas/orders-a-realm-submits.ts or
+ *  the older form; its last report (a row fetched without it reads as a bot's). */
 export interface TheGamesSlotRow {
   player_index: number;
   user_id?: string | null | undefined;
@@ -282,7 +282,7 @@ export interface TurnContext {
   _battleSeq: number;
   /** While a duel against a local chieftain is fought: whether it has trained a skill yet. */
   _chieftainDuelGain: { used: boolean } | null;
-  /** Skill rises held back to the end of the phase: each line's words or fact (since P1-12d12, a hero's experience
+  /** Skill rises held back to the end of the phase: each line's words or fact (a hero's experience
    *  line's fact) and its place (afterBattleIn: the province of the battle it follows). */
   _deferredSkillLogs: [AFactNotForOneRealmAlone, EventButItsWords & { afterBattleIn?: number | undefined }][];
   /** A simulated fight is running (the odds of a lair, a bot's forecast): no skill may rise. */
@@ -301,7 +301,7 @@ export interface TurnContext {
   /** The heroes Invisibility hides at the start of each phase (R-155, R-158): by phase, a Set of their ids. A spy who
    *  stays reads nothing a hero does in a phase he was hidden as it began. */
   hiddenByInvisibilityByPhase: Set<number>[];
-  /** Whether the Spy-stealth step has run (it comes first, P1-12b2), and whether what the reports read has been handed
+  /** Whether the Spy-stealth step has run (it comes first), and whether what the reports read has been handed
    *  over (whatTheReportsRead, once a turn). */
   _reports: { stealthRolled: boolean; built: boolean };
   /** The provinces each realm's heroes entered this phase, by realm. */

@@ -1,4 +1,4 @@
-// ── THE FACTS THE LINES OF WHAT A SPY LEARNS RECORD (plan P1-12d17: P1-12's Decisions of 2026-10-30, Decision 2) ──
+// ── THE FACTS THE LINES OF WHAT A SPY LEARNS RECORD ──
 // The lines a successful spy's report writes (espionage/what-a-spy-learns.ts, applySpySuccess, for the Spy order and
 // the Neutral Broker's paid intelligence alike): who holds the province, its tax and its defenders; on a king's home,
 // the crown's tax income and its heroes, the roll to lift a discovery from its archives and the secret copied; and the

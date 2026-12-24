@@ -1,7 +1,7 @@
-// ── THE FACTS THE LINES OF RELATIONS AND CAPTURES RECORD (plan P1-12d17: P1-12's Decisions of 2026-10-30, Decision 2) ─
+// ── THE FACTS THE LINES OF RELATIONS AND CAPTURES RECORD ──
 // The lines a province changing hands writes (realms/relations-and-captures.ts): its consecration broken, the altars
 // cast down by the conquering column (and the units that rise a level for it), the realm that lost it told who took
-// it (an Evil conqueror's doctrine, its enslavement and its plunder, went in B-09f). Each kind holds plain values: a hero's, a realm's, a province's or a unit's name as the world holds it
+// it. Each kind holds plain values: a hero's, a realm's, a province's or a unit's name as the world holds it
 // (null where the line falls back: the prose writes "an unknown commander", "an enemy realm"), a unit's type and
 // quality as the world holds them, counts and gold, the units that rose (each a copy of its name and its new quality,
 // as the line is told), and a flag for the clause the line chooses. The prose writes every word
@@ -23,7 +23,7 @@ export type TheFactOfARelationsAndCapturesLine =
       readonly realmName: string;
     }
   | {
-      /** B-09h (Desecrate, R-349): holy ground an Undead realm takes is never holy again. */
+      /** Desecrate (R-349): holy ground an Undead realm takes is never holy again. */
       readonly kind: 'holy ground an Undead realm takes is desecrated for good';
       readonly provinceName: string;
     }
@@ -63,7 +63,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_RELATIONS_AND_CAPTURES_LINE: Readonl
   'a realm is told a province has been captured from it': "its event's",
 };
 
-// ── A PROVINCE CHANGING HANDS, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
+// ── A PROVINCE CHANGING HANDS, FOR THE STATISTICS ──
 // Not a line: the record the turn's statistics keep of each province that changes hands (ui/gm/hall-of-fame.ts writes
 // it into turn_events). setProvinceOwner files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
 // never into the GM's log.

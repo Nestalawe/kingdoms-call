@@ -16,8 +16,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 
-// Its types (plan P1-10b32): each parameter typed from what its callers pass and as wide as the body's guards (plan
-// P1-10's Decision 2), so each guard stays.
+// Its types: each parameter typed from what its callers pass and as wide as the body's guards, so each guard stays.
 /** A defender's name armyUnitName draws (it always draws or composes one): throws for none. */
 function theDefendersNameDrawn(name: string | undefined): string {
   if (name === undefined) throw new TypeError('armyUnitName drew no name');
@@ -35,9 +34,9 @@ interface ABattleAsItsSpoilsAreTold {
 // ── ORC WAR-SPOILS ── Flag the Orcish units of an Orcish realm that just won a battle as part of
 // an ATTACKING force. The wage pass at end of turn halves that turn's upkeep for any unit stamped
 // with the current turn (stale stamps from earlier turns are simply ignored).
-// 2026-09-24 (Toby item 3): when `battle` is passed, a closing line is appended to its narrative
-// naming how many Orcish units earned the spoils — so it is called BEFORE emitBattle. The line is a fact (since
-// P1-12d14: the-facts-the-war-spoils-line-records.ts), its words written in the views.
+// 2026-09-24 (a maintainer's decision): when `battle` is passed, a closing line is appended to its narrative
+// naming how many Orcish units earned the spoils — so it is called BEFORE emitBattle. The line is a fact
+// (the-facts-the-war-spoils-line-records.ts), its words written in the views.
 export function markOrcAttackWin(
   ch: Pick<Character, 'player' | 'name' | 'armies'> | null | undefined,
   gs: Pick<GameState, 'players' | 'turn'>,
@@ -71,7 +70,7 @@ export function markOrcAttackWin(
 // applied to their promotion CHANCE (2× for qualifying units, else 1×).
 // Unit drilling table — the chance per drill that a unit rises one quality tier, multiplied by the
 // drilling skill level. Read by Practice Tactical / Naval and by the end-of-turn GARRISON DRILL,
-// which drills every garrisoned unit as a commander of GARRISON_DRILL_LEVEL would (2026-09-23c, Toby:
+// which drills every garrisoned unit as a commander of GARRISON_DRILL_LEVEL would (a maintainer, 2026-09-23:
 // land and air units as if by Tactical 1, fleets and sea-beasts as if by Naval 1).
 export const UNIT_DRILL_BASE = { Green: 0.05, Average: 0.04, Veteran: 0.03, Crack: 0.02, Elite: 0 };
 export const GARRISON_DRILL_LEVEL = 1;
@@ -80,7 +79,7 @@ export function humanXPMult(
   ownerPi: number | null | undefined,
   gs: TheRealmsAsADrillReadsThem,
 ): number {
-  // Drillmasters is a row of the race gifts (B-06af), asked through their runner
+  // Drillmasters is a row of the race gifts, asked through their runner
   return ownerPi != null
     ? theFactorTheGiftsOfItsRealmsRaceQuickenACompanysDrillBy(gs.players[ownerPi]?.race, { theCompanysRace: a?.race })
     : 1;
@@ -91,9 +90,8 @@ export function rP(a: number, b: number) {
 }
 // Starting neutral defender count by wealth tier. MUST use the SAME tax thresholds as the
 // player-facing wealth label (tax>=7 Rich / tax>=4 Prosperous / else Poor) — otherwise a province
-// shown as "Prosperous"
-// (e.g. tax 3) quietly fell into the poor band and was defended by a single unit. Rich 3-4 / Prosperous 2-3 / Poor 1-2.
-// 2026-09-21 (Toby): the Poor/Prosperous cut moved from tax 3 to tax 4, so the bands now read
+// shown as "Prosperous" would be defended like a poor one. Rich 3-4 / Prosperous 2-3 / Poor 1-2.
+// The Poor/Prosperous cut is at tax 4 (a maintainer, 2026-09-21), so the bands read
 // Poor 2-3 · Prosperous 4-6 · Rich 7-10 — matching the rulebook and the 'Poor is 2-3 tax' rule.
 // The LABEL and the GARRISON BAND must move together or a province shown as Poor is defended like
 // a Prosperous one (the bug this single source of truth exists to prevent).
@@ -167,7 +165,7 @@ function theStrengthOfAHostWithNoCommanderAndNoRealmOnTheBattleGrid(
     tac: 0,
   });
 }
-// 2026-10-13 (Toby, item 13): a neutral province's starting army is the MOST EFFECTIVE mix of the
+// 2026-10-13 (a maintainer's decision): a neutral province's starting army is the MOST EFFECTIVE mix of the
 // units it offers, not a random draw. Every mix of `slots` units (repeats allowed) from the
 // province's own land types (no garrisons, no ships) is scored with the strength of a host with no
 // commander and no realm on the battle grid (above): each unit's base strength and quality on the

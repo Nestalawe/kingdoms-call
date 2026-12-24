@@ -59,14 +59,15 @@ type TheTurnsOrdersAsThePipelineReadsThem = Readonly<
   Partial<Record<string, readonly (TurnOrder | null | undefined)[]>>
 >;
 
-// ── THE PHASE PIPELINE: INTENTS, DEPENDENCY ORDERING, MOVEMENT INTERLOCKS (plan P1-08i1: lifted out of resolveTurn) ────
+// ── THE PHASE PIPELINE: INTENTS, DEPENDENCY ORDERING, MOVEMENT INTERLOCKS ────
 // Before anyone acts in a phase: what every acting character intends to do (buildPhaseIntents), the order they act in
-// (orderPhaseActors: initiative in tiers, the AK [3.0] dependencies first, its rules on plain values since P1-11e16:
+// (orderPhaseActors: initiative in tiers, the AK [3.0] dependencies first, its rules on plain values:
 // rules-on-plain-values/the-order-the-heroes-act-in-a-phase-…), and the defenders an enemy column pins by arriving
 // before they can march out (applyMoveInterlocks). PHASE_ACTION_MAP turns an order's name into the action key
-// processOrder and the pipeline share (on plain values since P1-11e20, with normaliseAction: rules-on-plain-values/
-// the-kind-of-order-each-name-of-an-order-reads-as.ts). They take the turn's context first (src/engine/turn/context.ts). A pinned column's line is a fact (since P1-12d15: the-facts-a-phases-lines-record.ts), its
-// words written in the views.
+// processOrder and the pipeline share (on plain values, with normaliseAction: rules-on-plain-values/
+// the-kind-of-order-each-name-of-an-order-reads-as.ts). They take the turn's context first
+// (src/engine/turn/context.ts). A pinned column's line is a fact (the-facts-a-phases-lines-record.ts), its words
+// written in the views.
 // ════
 // PHASE PIPELINE — intent table, dependency ordering, movement interlocks
 // ════
@@ -130,7 +131,7 @@ export function actingThisPhase(turnContext: Pick<TurnContext, 'G'>, ph: number)
   const { G } = turnContext;
   return (asItsGuardReadsIt(G.characters) ?? []).filter((c: HeroInABattle) => {
     if (c.player === null || !c.alive) return false;
-    // a hero held captive does not act: no intent, no Defend, no watch (Ransom, B-09l review)
+    // a hero held captive does not act: no intent, no Defend, no watch (Ransom)
     if (isAHeroHeldCaptive(c)) return false;
     if (c.hiredInPhase != null && c.hiredInPhase >= 0 && ph <= c.hiredInPhase) return false;
     // A charmed ENEMY hero is under your banner (c.player already swapped) but must not act on
@@ -306,7 +307,7 @@ export function orderPhaseActors(
   const heroes = [...intents.values()].map(({ c }) => ({
     id: c.id,
     action: normaliseAction((turnOrders[c.id] ?? [])[ph]),
-    // each hero's skills as he counts them (a lent King's Arm among them: B-09c1, R-473)
+    // each hero's skills as he counts them (a lent King's Arm among them: R-473)
     skills: theSkillsAHeroCounts(c),
     c,
   }));
@@ -318,8 +319,8 @@ export function orderPhaseActors(
 // been ordered to move away and haven't yet moved out of the province, stay for the battle
 // instead, unless they are sent to an adjacent province by a general who has Defend orders."
 //
-// Because every order used to resolve in isolation, two armies ordered into each other's
-// provinces simply swapped places — marching straight through one another with no battle. The
+// Were every order resolved in isolation, two armies ordered into each other's provinces
+// would simply swap places — marching straight through one another with no battle. The
 // head-on swap is just the most visible case of the general rule, so both are handled here: a
 // defender is pinned whenever an armed enemy is due to arrive in his province BEFORE he leaves.
 // "Before he leaves" is decided by initiative, so a fast general still gets clear in time.

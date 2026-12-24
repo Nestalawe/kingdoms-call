@@ -46,7 +46,7 @@ import type { TurnContext } from '../turn/context.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { AFighterInAPersonalCombat, AFightersSchools, AGuardiansSpecial } from './helpers.ts';
 
-// Its types (plan P1-10b16): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays; a fighter is AFighterInAPersonalCombat (helpers.ts), and a value the code guards here but reads unguarded
 // elsewhere is read through asItsGuardReadsIt (rules-on-plain-values/).
 /** A Mirror Image in a fight: who cast it, on whom, the phantom that fights the victim and the rounds it has left. */
@@ -80,7 +80,7 @@ function aDamageRangeAsTheDiceReadIt(range: readonly number[] | null | undefined
   return [Number(range[0]), Number(range[1])];
 }
 
-// ── PERSONAL COMBAT: COMBAT SPELLS AND GUARDIAN ABILITIES (plan P1-08e: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: COMBAT SPELLS AND GUARDIAN ABILITIES ────
 // A spell cast in a personal fight (pcCastCombatSpell, with the spell-balance figures above it) and a guardian's
 // special ability (pcMonsterSpecial). Both take the turn's context first (src/engine/turn/context.ts).
 // --- Combat spell dispatch (per-school CSV effects slot in here) ------------- Returns true if
@@ -94,10 +94,10 @@ function aDamageRangeAsTheDiceReadIt(range: readonly number[] | null | undefined
 // the set. First, the best spells did not read the caster: Fireball, Psychic Blast, Telekinetic
 // Storm and Invisibility were identical at school level 1 and level 5, so a dabbler got a
 // master's spell. Second, White had no way to convert an action into an advantage at all. Each
-// spell keeps what it does; the numbers are what changed. Each spell's numbers, and what it does once it takes hold,
-// are the spells' registry's (plans P1-19w and P1-19x: src/content/spell-effects-their-names-numbers-and-words.ts and
+// spell's numbers, and what it does once it takes hold,
+// are the spells' registry's (src/content/spell-effects-their-names-numbers-and-words.ts and
 // src/engine/rules/spells/, the spells that harm and the others).
-export const PC_CAST_BASE = SPELL_CAST_BASE; // personal-combat casting is 30 + school level × 10 · 2026-09-11: every path now shares SPELL_CAST_BASE
+export const PC_CAST_BASE = SPELL_CAST_BASE; // personal-combat casting is 30 + school level × 10: every path shares SPELL_CAST_BASE
 export function pcCastCombatSpell(
   turnContext: TurnContext,
   caster: AFighterInAPersonalCombat,
@@ -169,10 +169,10 @@ export function pcCastCombatSpell(
                 whereHeCasts: 'duel',
               })
             : 0),
-      ); // sd27 Arcane Codex + cast discoveries now apply in personal combat too (were pre-battle/action-phase only) · item 2: base 30 in PERSONAL combat (since 2026-09-11 every phase's, SPELL_CAST_BASE)
-  // ── SCHOOL WARD (2026-10-14, batch item 7) ── a guardian's ward against this school takes its
+      ); // sd27 Arcane Codex + cast discoveries apply in personal combat too · base 30 (every phase's, SPELL_CAST_BASE)
+  // ── SCHOOL WARD ── a guardian's ward against this school takes its
   // points off the (already capped) cast chance; never below 5. A guardian is never warded against
-  // the school it is weak to. (The guardian perks' registry, plan P1-19aj.)
+  // the school it is weak to. (The guardian perks' registry.)
   const _schoolWard = whatAGuardiansWardAgainstASchoolDoesToACast({
     theTargetsWards: targetAsGuarded?.arm,
     theSchool: school,
@@ -184,7 +184,7 @@ export function pcCastCombatSpell(
   // narrate the cast as a deliberate ATTEMPT, so both outcomes read clearly — the reader sees the
   // character reach for the spell, then whether the weave holds or collapses.
   // show the roll alongside the chance, and say what the chance IS (a cast, not a "hold").
-  // 2026-09-10 item 1: use the canonical d100 (1–100, success on roll<=chance) so a roll equal to
+  // use the canonical d100 (1–100, success on roll<=chance) so a roll equal to
   // the chance succeeds, matching every other percentage check in the engine.
   const _castRoll = d100();
   telSpell(turnContext, caster.ref, spellName, school, lvl, castChance, _castRoll, 'duel');
@@ -220,8 +220,8 @@ export function pcCastCombatSpell(
       });
   }
 
-  // ----- effects: the spells' registry's (plans P1-19w and P1-19x) -----
-  // the target's hero as a Charm reads him (a guardian has none of these): the same object, guarded as before
+  // ----- effects: the spells' registry's -----
+  // the target's hero as a Charm reads him (a guardian has none of these): the same object, guarded
   const theTargetsHero = targetAsGuarded ? asItsGuardReadsIt<AHeroAsACharmReadsHim>(targetAsGuarded.ref) : null;
   const theTargetIsAHero = targetAsGuarded?.kind === 'character';
   const theSteps = whatACombatSpellDoesAsItTakesHold(spellName, {
@@ -233,7 +233,7 @@ export function pcCastCombatSpell(
       maxHp: target.maxHp,
       isUndeadOrAFiend: target.isUndead || pcFoeCat(target) === 'fiend',
       theGuardiansGrade: target.kind === 'monster' ? String(target.power) : null,
-      theShareHisWardsCutABurnBy: theShareAFightersWardsCutASpellsBurnBy(target.arm), // the ward's effect in the items' registry (plan P1-19r)
+      theShareHisWardsCutABurnBy: theShareAFightersWardsCutASpellsBurnBy(target.arm), // the ward's effect in the items' registry
       hp: target.hp,
       isUndead: target.isUndead,
       melee: target.melee,
@@ -247,7 +247,7 @@ export function pcCastCombatSpell(
       },
     },
     theFightsMirrorImage: !state ? 'there is no fight' : state.mirror ? 'an image fights' : 'no image fights',
-    // the items' registry (plan P1-19w): a guardian's hoard or a hero's active items, as hasItemBase read them
+    // the items' registry: a guardian's hoard or a hero's active items, as hasItemBase read them
     whatTheCastersItemsChange: () =>
       whatAHerosItemsChangeInHisCombatSpells(activeItems(theCastersHeroOrGuardianAsGuarded)),
   });
@@ -256,20 +256,18 @@ export function pcCastCombatSpell(
   // small skill-up chance — pass narrative so the "X rises to level N" line appears at the end of
   // the encounter report, not emitted ahead of it at the top of the phase.
   if (caster.kind === 'character' && theCastersHeroOrGuardianAsGuarded) {
-    // 2026-09-21 (found with Toby's "Illusory 3 … rises to level 1"): after the roll this used to
-    // write the RAW trained level back into the fighter's school — `ref.skills[school]||…` — so a
-    // mage casting on item bonuses (Illusory 0 + a +3 diadem) dropped to Illusory 1 for the rest of
-    // the fight the moment the skill rose, and a trained 6+ mage jumped past the level-5 cap. The
-    // level in play is re-read exactly as pcCharCombatant built it, and only when it actually rose.
+    // after the roll the level in play is re-read exactly as pcCharCombatant built it, and only when it actually rose:
+    // writing the RAW trained level back would drop a mage casting on item bonuses (Illusory 0 + a +3 diadem) to
+    // Illusory 1 for the rest of the fight, and lift a trained 6+ mage past the level-5 cap.
     const _lvB = theTrainedLevelTheSaveHolds(theCastersHeroOrGuardianAsGuarded, school);
-    pcCombatXP(turnContext, caster, school, narrative); // 2026-09-29: per successful cast, until the first success
+    pcCombatXP(turnContext, caster, school, narrative); // per successful cast, until the first success
     if (theTrainedLevelTheSaveHolds(theCastersHeroOrGuardianAsGuarded, school) > _lvB)
       caster.school[school] = Math.max(caster.school[school] || 0, effStat(turnContext, caster.ref, school));
   }
   return true;
 }
 
-/** What a combat spell does, step by step, as the spells' registry returns it (plans P1-19w and P1-19x): each step
+/** What a combat spell does, step by step, as the spells' registry returns it: each step
  *  applied with the function the spell's case called, in order, and its line written with the facts its kind records
  *  (each line's fields in the order the case wrote them). A chance, or a will against a Charm, is rolled here, where
  *  the case rolled it. */
@@ -403,7 +401,7 @@ function applyTheStepsOfACombatSpell(
               ref: target.ref,
               hp: step.theImagesHp,
               maxHp: step.theImagesHp,
-              school: { ...target.school }, // a spread of none is no field, as a spread of {} was
+              school: { ...target.school }, // a spread of none is no field, as a spread of {} is
               specials: (asItsGuardReadsIt(target.specials) ?? []).slice(),
               tactics: [...step.theImagesPlan],
               tacIdx: 0,
@@ -436,7 +434,7 @@ function applyTheStepsOfACombatSpell(
   }
 }
 
-/** The line of a combat spell that has no other step to write it (plan P1-19x), its fields in the order the spell's case
+/** The line of a combat spell that has no other step to write it, its fields in the order the spell's case
  *  wrote them. */
 function writeTheLineOfACombatSpell(
   caster: AFighterInAPersonalCombat,
@@ -611,7 +609,7 @@ export function pcMonsterSpecial(
     // if the special ALSO struck a blow, the daze is a rider on that blow and grips from the next
     // round. A special that does nothing but daze still takes hold at once.
     // the target's stun ward is asked as the daze LANDS — a deferred rider that a ward turns is
-    // never queued at all (batch item 3).
+    // never queued at all.
     if (pcStunTurned(foe, narrative, { kind: "a guardian's special's daze", specialName: sp.name })) {
       /* turned */
     } else if (
@@ -652,9 +650,9 @@ export function pcMonsterSpecial(
     }
   }
   // ── Stat swings ──
-  // 2026-10-08 (Toby item 2): "hero −1 melee for next round" used to lower `melee`, which neither
-  // to-hit (pcHitSkill) nor damage (meleeRaw) reads for a hero, so it did nothing. It is now a
-  // status both read, lasting one round: a rider on a landed blow bites from the next round.
+  // "hero −1 melee for next round" is a status both to-hit (pcHitSkill) and damage (meleeRaw) read, not a lower
+  // `melee`, which neither reads for a hero. It is a status lasting one round: a rider on a landed blow bites from the
+  // next round.
   if (/hero\s*[-−]1 melee/i.test(eff)) {
     const _chill = () => {
       foe.status.meleeDown = 1;
@@ -712,7 +710,7 @@ export function pcMonsterSpecial(
     foe.status.incomingDmgBonus =
       (foe.status.incomingDmgBonus || 0) +
       KC_A_GUARDIANS_POWER_IN_PERSONAL_COMBAT.theDamageABlowGainsAgainstAFoeWhoseArmourIsIgnored;
-  // ── Halving (Sept 2026: replaced Finger of Death's 10% instant kill) — a chance to cut the
+  // ── Halving — a chance to cut the
   // foe's CURRENT HP in half.
   const hv = /(\d+)% halves current hp/i.exec(eff);
   if (hv && foe.hp > 1 && kcRng() * 100 < parseInt(String(hv[1]))) {
@@ -732,7 +730,7 @@ export function pcMonsterSpecial(
     foe.hp = 0;
     narrate(narrative, { kind: 'the foe is struck down where they stand', foeName: foe.name });
   }
-  // A demigod was still routed by a Banshee a quarter of the time. It is now a real contest (see
+  // A real contest (see
   // pcCourageChance): nerve comes from martial mastery, temper and faith, and the creature's own
   // stature sets how hard it presses.
   if (/courage test or flee/i.test(eff) && !foe.neverFlees) {

@@ -1,13 +1,13 @@
-// ── kcRng: the game's dice (P1-07) ────
+// ── kcRng: the game's dice ────
 // Every random number the site's own code draws comes from kcRng(): dice, shuffles, bot choices, the world map, id
 // suffixes. Nothing calls Math.random (lint refuses it: eslint.config.js, its cases planted in
 // tests/static/harness.test.ts). One generator per page: sfc32, seeded through splitmix32 so nearby seeds give
 // unrelated streams. It is exactly the generator and seeding of seededRandom in tests/lib/boot.ts, so a seed plays the
 // sequence the tests have always played.
 // It is seeded once, as the page loads: from KC_RNG_SEED when the page was given one before its scripts ran (the
-// tests' bootJsdom sets it), or else from crypto.getRandomValues (the live site). Each turn plays from its own seed
-// (P1-18e): the turn's shell (src/ui/gm/turn-shell.ts) draws it from these dice and hands it to resolveTurn, which lends
-// itself kcRngStream(seed) with kcRng.use and gives the page its own dice back (P1-08m, src/engine/run-turn.ts).
+// tests' bootJsdom sets it), or else from crypto.getRandomValues (the live site). Each turn plays from its own seed:
+// the turn's shell (src/ui/gm/turn-shell.ts) draws it from these dice and hands it to resolveTurn, which lends
+// itself kcRngStream(seed) with kcRng.use and gives the page its own dice back (src/engine/run-turn.ts).
 //   kcRng()         the next number in [0, 1)
 //   kcRng.seed(n)   starts again from seed n (any number; read as an unsigned 32-bit integer, 0 as 1)
 //   kcRng.use(fn)   draws from fn from now on (a turn's dice, a test's fixed dice) and returns what it drew from before:

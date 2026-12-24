@@ -1,4 +1,4 @@
-// ── THE FACTS A SILENT HERO'S SEASON LINE RECORDS (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS A SILENT HERO'S SEASON LINE RECORDS ──
 // No silent season (turn/log-line-helpers.ts, noteSilentHeroes): a living realm hero with no line of his own in a phase
 // gets one saying where the season leaves him: he left one province and ended the season in another, or he remains
 // where he is. Each kind holds the hero's and the provinces' names as the world holds them (a province's null where the

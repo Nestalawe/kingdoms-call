@@ -158,7 +158,7 @@ export function _escapesTheEnd(ch: Pick<Character, '_unkillable'> | null | undef
   return !!ch?._unkillable;
 }
 // The line he slips the blow with: which of its sentences a die picks, here, in its place (the prose writes the words:
-// src/views/prose/the-words-of-the-wanderers-escape.ts; plan P1-12d5).
+// src/views/prose/the-words-of-the-wanderers-escape.ts).
 export function _garrethEscapeLine(
   ch: { readonly name?: string | undefined } | null | undefined,
 ): TheFactOfTheWanderersEscape {
@@ -249,23 +249,23 @@ export function seedUsedHeroNames(gameState: {
     keepAHerosNameBack(c.name);
   });
 }
-// every guardian special's castChance raised +20 (was 30–55%, now 50–75%). The share of a fighter's most HP no single
+// The share of a fighter's most HP no single
 // hit may take (PC_HIT_CAP_FRAC, R-248) is its rule's: rules-on-plain-values/no-single-hit-takes-more-than-half-a-
 // fighters-most-hp.ts.
-// 2026-10-08 (Toby item 2): a guardian's melee blow rolls a base that grows with its tier, then adds
-// its Melee (+1 a level since 2026-10-14, item 20; a hero's blow adds ⌈Melee ÷ 2⌉) (pcMeleeDamage). Heroes keep 1–3. A special's damage is
+// A maintainer's decision of 8 October 2026: a guardian's melee blow rolls a base that grows with its tier, then adds
+// its Melee (+1 a level; a hero's blow adds ⌈Melee ÷ 2⌉) (pcMeleeDamage). Heroes keep 1–3. A special's damage is
 // that same blow × the special's weight, so it grows with the tier too.
 export const GUARDIAN_MELEE_BASE = { Weak: [1, 3], Moderate: [2, 5], Powerful: [3, 7], Legendary: [4, 9] };
 // the mirror of the rule above, pointing the other way — A LEGENDARY CREATURE CANNOT BE FELLED BY
-// ONE BLOW. Measured on the 2026-09-15 build, the whole Legendary band collapsed from a 43% hero
+// ONE BLOW. Without it, a measured build saw the whole Legendary band swing from a 43% hero
 // win rate to 97% across a SINGLE rung of hero progression: the rung that first hands out tier-4
 // relics. The Vial of the Riven Sky rolls 26–36 damage in one action against an 82 HP Kraken, and
-// the great blades hit nearly as hard, so the band was decided by which relic the player happened
+// the great blades hit nearly as hard, so the band would be decided by which relic the player happened
 // to be carrying rather than by the fight. Capping a single hit at a share of the creature's own
 // total blunts exactly that burst and leaves an ordinary sword arm alone, which turns the top band
 // back into a long fight. Applied in pcMonsterCombatant and merged as a ward, so a creature that
 // already declares a cap of its own (Kraken, Elder Titan) is unaffected.
-// Its figure is the guardian perks' content (plan P1-19ai).
+// Its figure is the guardian perks' content.
 export const GUARDIAN_BODY_CAP_PCT = THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS.theCapOfEachGrade;
 // One name for one lair, drawn from the guardian's own pool, never repeated in the world. `used` is
 // the live set of names already given out. Falls back to a place-suffixed form
@@ -284,7 +284,8 @@ export const LAIR_NAME_CONNECTIVES_P = [
   'hard by',
 ];
 // A lair's BASE name: its name without the place qualifier or a number ("Wolf Den beneath Karnholt (2)"
-// → "Wolf Den"). 2026-10-13 (item 4, Toby): no province holds two lairs with the same base name.
+// → "Wolf Den"). A maintainer's decision of 13 October 2026 (item 4): no province holds two lairs with the same
+// base name.
 export function lairBaseNameP(name: string | null | undefined, provName: string | null | undefined) {
   let b = (name ?? '').replace(/ \(\d+\)$/, '');
   if (provName) {
@@ -328,13 +329,12 @@ export function pickLairNameP(
     used.add(pick);
     return pick;
   }
-  // ── 2026-09-15: NO LAIR IS EVER A NUMBERED DUPLICATE ────
-  // The old fallback went straight from "this guardian's own pools are exhausted" to `${base} of
-  // ${provName}`, and if THAT was taken too it appended "(2)", "(3)"… — which is how "⭐ Chittering
-  // Deep of Runedrift (2)" happened. Two lairs in one province with guardians of the same category
-  // is entirely ordinary on a large map, so the numbered form was reachable in normal play. There
-  // are now three widening steps before a number is even considered, and between them they make a
-  // collision vanishingly unlikely:
+  // ── NO LAIR IS EVER A NUMBERED DUPLICATE ────
+  // Two lairs in one province with guardians of the same category is entirely ordinary on a large map,
+  // so going straight from "this guardian's own pools are exhausted" to `${base} of ${provName}`, then
+  // "(2)", "(3)"…, would give a "Chittering Deep of Runedrift (2)" in normal play. Three widening steps
+  // come before a number is even considered, and between them they make a collision vanishingly
+  // unlikely:
   //
   // 1. Borrow from EVERY category of the right element (land or sea), not just this guardian's.
   // One guardian's pool is a dozen names; the element's whole stock is a hundred or more.
@@ -423,7 +423,7 @@ export function renameLairsThematicP(
   });
   let n = 0;
   gs.world.provinces.forEach((p) => {
-    const bases = new Set<string>(); // 2026-10-13 (item 4): one lair per base name in a province
+    const bases = new Set<string>(); // one lair per base name in a province
     if (!p) return; // a gap in the map has no features (it read none)
     (p.features ?? []).forEach((f) => {
       if (!f || f.ritualSite || !f.monster) return;
@@ -484,4 +484,4 @@ export const MONSTER_CAT_ITEM_USE = {
   elemental: 'none',
   construct: 'none',
 };
-export const _TRINKET_SLOTS = new Set(['ring', 'amulet', 'cloak', 'helm', 'combat']); // combat items added 2026-09-11 as 'consumable' (they had no slot before, so were always wieldable); renamed to the Combat Item slot 2026-09-14
+export const _TRINKET_SLOTS = new Set(['ring', 'amulet', 'cloak', 'helm', 'combat']); // the Combat Item slot ('combat')

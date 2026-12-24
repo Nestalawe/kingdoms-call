@@ -1,4 +1,4 @@
-// ── THE FACTS THE DEFEND WATCH'S LINES RECORD (plan P1-12d14: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS THE DEFEND WATCH'S LINES RECORD ──
 // The lines a hero on a Defend order writes while he keeps watch (units/defend-ride-outs-ambushes-and-
 // reinforcements.ts): a general stranded on drowned ground, holding his own gate, held by an unresolved battle, riding
 // out to meet a column (runDefendReactions) and told when no battle came of it (reconcileDefendRideOuts), riding in to
@@ -8,7 +8,7 @@
 // values: a hero's, a province's or a realm's name as the world holds it (null where the line falls back: the prose
 // writes "their realm"), the names of the heroes a column marches with (copied as the line is told: the prose joins
 // them), a flag for each clause the line chooses, and the ambush's Spy level, chance and roll (the prose writes the
-// mark), and the realm's name a raiser's tag is written from (since P1-12d25). The prose writes every word
+// mark), and the realm's name a raiser's tag is written from. The prose writes every word
 // (src/views/prose/the-words-of-the-defend-watchs-lines.ts). Each is filed on its own, with the audience its event names (its event's): no audience changes. The lines
 // of the fight an ambush springs are personal combat's, and the slain line a hero's death's.
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
@@ -40,7 +40,7 @@ export type TheFactOfADefendWatchsLine =
       provinceName: string;
     }
   | {
-      /** Shield of the Realm's ride-out (B-09b, R-264): a host on Defend rides beyond next door. */
+      /** Shield of the Realm's ride-out (R-264): a host on Defend rides beyond next door. */
       kind: 'a defender rides out across his realm under the Shield of the Realm';
       heroName: string;
       /** The heroes leading the columns marching in (the prose joins them with "and"). */

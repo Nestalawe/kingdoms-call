@@ -1,4 +1,4 @@
-// ── THE BARROW DEAD: GRAVES THAT KEEP AND FILL IN A BARROW (B-09h item 3, R-336, R-337) ────
+// ── THE BARROW DEAD: GRAVES THAT KEEP AND FILL IN A BARROW (R-336, R-337) ────
 // Graves never rot in a province that holds a barrow, whoever holds it (R-337): the new turn's rot step asks
 // doTheGravesOfAProvinceRot. And at that step, after the rot, each barrow a realm of the barrow dead's creed (its row,
 // 'the-barrow-dead') holds tops its graves up to the row's count, a humanoid province's or a creature or monster one's,

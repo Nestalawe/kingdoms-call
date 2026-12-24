@@ -1,12 +1,12 @@
-// ── VERSION 2: AN OLDER SAVE'S SHAPES MENDED ONCE (plan P1-15f5, 2026-11-08) ────
+// ── VERSION 2: AN OLDER SAVE'S SHAPES MENDED ONCE (2026-11-08) ────
 // The numbered step of version 2 (THE_NUMBERED_STEPS_OF_THE_UPGRADE, upgrade-a-saved-game-and-check-it.ts). On a save
 // below version 2, once, after the upgrade's passes and before the check, each shape an older build wrote that a reader
 // worked out as it read it is given the value that reader works out, so the save meets the saved state's schema. The
-// readers of 1 to 5 no longer read the older shape (plan P1-15f6): this step is the only place that does.
+// readers of 1 to 5 read only the new shape: this step is the only place that reads the older one.
 //   1. a feature's treasure held as `{ gold }` (sea features before v1054) becomes the number, as featureTreasure read it;
 //   2. a guardian's single perk (`passive`) becomes its list (`passives`, as guardianPassives read it), and goes;
 //   3. a guardian's special with no weight (`dmgW`) and no damage range that deals damage is given the weight 0, as the
-//      fight reads it, and a special with a weight loses the range it no longer reads (`dmg`);
+//      fight reads it, and a special with a weight loses the range the fight doesn't read (`dmg`);
 //   4. a lair's items left by the fallen (`lairItems`) go into its hoard, as the stocking (ensureLairHoard) moves them;
 //      a stocked lair's cached clearing gold (`_clearGold`, never read once the hoard is stocked) goes;
 //   5. a stocked lair with no record of its first hoard (`_hoardGoldOrig`) is given its hoard, as a theft reads it;

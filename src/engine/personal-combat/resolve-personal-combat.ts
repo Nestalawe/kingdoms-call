@@ -58,7 +58,7 @@ import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { AFatalMark, AFighterInAPersonalCombat } from './helpers.ts';
 import type { AMirrorImageInAFight } from './combat-spells-and-guardian-abilities.ts';
 
-// Its types (plan P1-10b16): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays; a fighter is AFighterInAPersonalCombat (helpers.ts), and a value the code guards here but reads unguarded
 // elsewhere is read through asItsGuardReadsIt (rules-on-plain-values/).
 /** The fight's state as an action reads it (pcAct's, tactics-combat-items-and-actions.ts). */
@@ -141,7 +141,7 @@ type AHeroOrGuardianAsHisItemsAreAsked = object & NonNullable<Parameters<typeof 
 /** Each fighter and his foe, in the order the fight takes them. */
 type EachFighterAndHisFoe = readonly (readonly [me: AFighterInAPersonalCombat, foe: AFighterInAPersonalCombat])[];
 
-// ── PERSONAL COMBAT: THE FIGHT (plan P1-08e: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: THE FIGHT ────
 // resolvePersonalCombat runs a whole personal fight between two combatants, round by round. It takes the turn's
 // context first (src/engine/turn/context.ts).
 // --- Main entry: run a personal combat between two combatants ---------------- Combat runs up to
@@ -172,7 +172,7 @@ export function resolvePersonalCombat(
   const maxRounds = (opts.maxRounds ?? 0) || theFightsFigures.theMostRoundsOfAFightWhoseCallerNamesNone;
   const narrative: NarrativeLine[] = [];
   A._foeCat = pcFoeCat(B);
-  B._foeCat = pcFoeCat(A); // 2026-09-10 armour: nature-keyed wards (Serpent-Scale / Grave-Iron) read the striker's kind
+  B._foeCat = pcFoeCat(A); // nature-keyed wards (Serpent-Scale / Grave-Iron) read the striker's kind
   A._foe = B;
   B._foe = A; // guardian weaknesses need the striker (race / realm alignment). Personal combat is strictly 1v1, so one pointer is enough.
   A._armFirstHitUsed = false;
@@ -187,7 +187,7 @@ export function resolvePersonalCombat(
   B._roundWardLeft = 0;
   A._openGuardUsed = 0;
   B._openGuardUsed = 0;
-  // Holy wrath (B-09e, R-301): every fight between two heroes, the duel before a battle too; its line opens the fight
+  // Holy wrath (R-301): every fight between two heroes, the duel before a battle too; its line opens the fight
   narrateAll(narrative, eachHeroTakesUpHisHolyWrath(turnContext, A, B));
   const state: TheFightAsItIsKept = {
     fledBy: null,
@@ -233,7 +233,7 @@ export function resolvePersonalCombat(
         pName: me.passiveName,
         pDesc: me.passiveDesc,
       });
-    // the items' registry's since plan P1-19ak: "personalCombat: the fight opens: a fighter's aura hinders his foe"
+    // the items' registry's: "personalCombat: the fight opens: a fighter's aura hinders his foe"
     const theFoesAuraPenalty = theAuraPenaltyAFightersAuraLaysOnHisFoe({
       theRiders: me,
       theFoesAuraPenaltySoFar: foe.status.auraPenalty,
@@ -266,7 +266,7 @@ export function resolvePersonalCombat(
   // One "mirror round": the victim fights their phantom (an even duel) while the caster
   // concentrates. Shared by the round-start mirror branch and the same-round hook below.
   const _mirrorExchange = () => {
-    // called only with an illusion fighting (both callers test it first); the old destructuring threw without one
+    // called only with an illusion fighting (both callers test it first); without one it throws
     if (!state.mirror) throw new TypeError("Cannot destructure property 'caster' of 'state.mirror' as it is null.");
     const { caster, victim, phantasm } = state.mirror;
     narrate(narrative, {
@@ -328,7 +328,7 @@ export function resolvePersonalCombat(
   // Step marks for Beg-for-Mercy narration: any death not caused through pcTakeHit (lingering
   // harm, auras, thorns) is pinned to the START of the step that caused it.
   const _stepMark = () => ({ n: narrative.length, a: A.hp, b: B.hp });
-  // item 16: the lowest each side's HP has fallen, so a wound later healed in the fight still counts
+  // the lowest each side's HP has fallen, so a wound later healed in the fight still counts
   A._hpStart = A.hp;
   B._hpStart = B.hp;
   A._hpLow = A.hp;
@@ -365,7 +365,7 @@ export function resolvePersonalCombat(
     // soaked).
     if (state.range === 'melee')
       for (const [me, foe] of eachFighterAndHisFoe) {
-        // the items' registry's since plan P1-19ak: "personalCombat: a melee round: his burn"
+        // the items' registry's: "personalCombat: a melee round: his burn"
         const theBurn = theHarmAFightersBurnSearsHisFoeWith(me);
         if (theBurn !== null && me.hp > 0 && foe.hp > 0) {
           const theSear = aHitHeldToHalfHisMostHp(foe, theBurn.theHarm, narrative); // a hit, held to half (R-248)
@@ -387,7 +387,7 @@ export function resolvePersonalCombat(
     // caster concentrates (no other actions). Each round the victim may disbelieve.
     if (state.mirror) {
       const { caster, victim, phantasm } = state.mirror;
-      // Disbelief chance (the spells' registry, plan P1-19x): a hero's by all his skill levels together; a guardian,
+      // Disbelief chance (the spells' registry): a hero's by all his skill levels together; a guardian,
       // tougher, harder to fool; a Mirror Shard's half (the items' registry).
       const theVictimsHero = asItsGuardReadsIt<AHeroAsTheFightReadsHim>(victim.ref);
       const casterAsGuarded = asItsGuardReadsIt(caster);
@@ -429,7 +429,7 @@ export function resolvePersonalCombat(
       _sm = _stepMark();
       const _mirrorBefore = theFightAsItIsNow(state).mirror;
       pcAct(turnContext, actor, foe, narrative, state);
-      // 2026-09-10 item 2: if this action just conjured a Mirror Image and the victim has NOT yet
+      // if this action just conjured a Mirror Image and the victim has NOT yet
       // acted this round (caster held the initiative), the victim's action goes against the
       // phantom at once — they must not get a free swing at the concentrating caster before the
       // illusion takes hold.
@@ -459,7 +459,7 @@ export function resolvePersonalCombat(
               foeHp: Math.max(0, Math.round(foe.hp)),
             });
         }
-        /* 2026-09-23: announced before the armour line, as the counterattack */ free--;
+        /* announced before the armour line, as the counterattack */ free--;
       }
       actor._freeAttacks = 0;
       // Rebirth (Phoenix and kin): a banked resurrection is spent the moment it falls.
@@ -551,12 +551,11 @@ export function resolvePersonalCombat(
   });
   // ── Begging for Mercy (AK §2.4): a Cowardly fighter felled in combat may plead and be spared,
   // fleeing the field instead of dying. It works best against Good/similar alignments. ──
-  // NARRATION (2026-09-21, Toby): the plea is told JUST BEFORE the killing blow, not after the
+  // NARRATION: the plea is told JUST BEFORE the killing blow, not after the
   // fighter has already been described falling. `_fatalMark` (set in pcTakeHit, or by the round's
   // step marks) says where that blow began in the narrative. Granted → the blow is stayed: the
   // lines of the blow are dropped (private skill-rise markers are kept) and the coward escapes.
   // Refused → the plea is spliced in before the blow, which then falls as already written.
-  // The odds, the roll and every consequence are exactly as before — only the telling moved.
   let _mercyShift: [index: number, inserted: number][] = []; // [index, lines inserted] — keeps a second combatant's mark true after a splice
   const _mercyAt = (fm: AFatalMark | null | undefined) => {
     let at = fm?.arr === narrative && fm.idx <= narrative.length ? fm.idx : narrative.length;
@@ -576,7 +575,7 @@ export function resolvePersonalCombat(
     if (cbt.hp <= 0 && cbt.kind === 'character' && temperOf(cbt.temper).mercy && !state.fledBy && !cbt._begged) {
       const theFoesHero = asItsGuardReadsIt<AHeroAsTheMercyReadsHim>(foe.ref);
       const foeAlign = (foe.alignment ?? '') || (theFoesHero?.alignment ?? '');
-      // the ladder's mercy, by the foe's own alignment (P1-19av2); one of none, the fight's row's (B-06bp)
+      // the ladder's mercy, by the foe's own alignment; one of none, the fight's row's
       const mercy =
         theChanceAFoeOfThisAlignmentSparesAPlea(foeAlign) ?? theFightsFigures.theChanceAFoeOfNoAlignmentSparesAPlea;
       const _r = kcRng() * 100,
@@ -586,7 +585,7 @@ export function resolvePersonalCombat(
       const _blow = !!fm?.blow; // a struck blow (not lingering harm or an aura)
       const at = _mercyAt(fm);
       const who = cbt.name,
-        // The foe as the lines' facts hold him (plan P1-12d25): the prose writes "the <name>" or "The <name>" for a
+        // The foe as the lines' facts hold him: the prose writes "the <name>" or "The <name>" for a
         // guardian, else his name (theLabelOfAFighter).
         foeWho: AFighterOfAPersonalCombat = { name: foe.name, isAGuardian: foe.kind === 'monster' };
       const _odds = { mercy, shown: _shown, granted: _granted };
@@ -657,7 +656,7 @@ export function resolvePersonalCombat(
                     ]);
         if (_blow) {
           // the killing blow never landed: drop its lines, keep the owner's private skill markers (a skill rise's
-          // words; a line for one realm alone, another area's fact). Since P1-12c4 the fight's own lines are facts of
+          // words; a line for one realm alone, another area's fact). The fight's own lines are facts of
           // personal combat's kinds, none of whose words starts with those markers: a kind check, not a test of words.
           const tail = takeBackLinesFrom(narrative, at);
           const kept = tail.filter((x): boolean =>
@@ -699,7 +698,7 @@ export function resolvePersonalCombat(
               if (!hisNameIsWords(theFoesHero)) throw new TypeError('a hero of no name');
               const _gn = settleTheItemsAHeroGained(theFoesHero, [_lost]);
               if (_gn) narrate(narrative, { kind: 'a gained item noted', theItemsHeGained: _gn });
-            } // item 10
+            }
           }
         }
       } else {
@@ -759,13 +758,11 @@ export function resolvePersonalCombat(
   }
   // Skill gains: the victor who landed blows improves the matching skill; a thief who stole
   // improves Thief. Pass the encounter narrative so these lines appear at the END of the
-  // encounter report (like battle-driven gains) instead of being emitted mid-resolution — which
-  // landed them ABOVE the encounter report, i.e. at the top of the phase in the player Chronicle.
-  // 2026-09-29 (Toby): melee/archery experience is now rolled per successful hit as it lands
-  // (pcCombatXP) — the old single end-of-fight roll for the victor is retired.
+  // encounter report (like battle-driven gains), not above it at the top of the phase in the player Chronicle.
+  // Melee and archery experience is rolled per successful hit as it lands (pcCombatXP).
   if (state.stoleBy?.kind === 'character' && asItsGuardReadsIt(state.stoleBy.ref))
     trySkillGain(turnContext, state.stoleBy.ref, 'thief', SKILLGAIN_STD, narrative);
-  // ── 2026-10-08 (Toby item 16): WOUNDS HARDEN TOO ── every hero who took at least 1 HP of damage in
+  // ── WOUNDS HARDEN TOO ── every hero who took at least 1 HP of damage in
   // the fight rolls for maximum HP at its end, as the winner always has. The winner is left to the
   // win award (awardWinHp: kill, lair cleared, a duel's field held), which rolls once with +1 for the
   // victory, so no hero rolls twice for one fight. A hero who has fallen does not roll; forecasts
@@ -773,12 +770,12 @@ export function resolvePersonalCombat(
   _noteLow();
   if (!turnContext._pcSimulating) {
     const _winSide = winner ?? (opts.heldFieldWins && state.fledBy ? (state.fledBy === A ? B : A) : null);
-    // 2026-10-14 (batch item 12, Toby): ANY HERO WHO WINS A FIGHT rolls for Melee experience at the
+    // ANY HERO WHO WINS A FIGHT rolls for Melee experience at the
     // standard rate, on top of the rolls for each blow, arrow or spell that landed (trySkillGain's
     // own guards keep it to one rise of a skill a phase and a turn).
     if (_winSide?.kind === 'character' && asItsGuardReadsIt(_winSide.ref) && _winSide.hp > 0)
       trySkillGain(turnContext, _winSide.ref, 'melee', SKILLGAIN_STD, narrative);
-    // 2026-10-14 (batch item 11, Toby): a hero who LOSES a fight and lives — beaten and spared, or
+    // A hero who LOSES a fight and lives — beaten and spared, or
     // fled — learns a little: Melee at the small frequent-action rate.
     for (const X of [A, B]) {
       if (X.kind !== 'character' || !asItsGuardReadsIt(X.ref) || X.hp <= 0 || X === _winSide) continue;

@@ -1,4 +1,4 @@
-// ── THE BARROWS, PLACED IN A WORLD WITH AN UNDEAD REALM (B-09h item 1, R-331 to R-334; batch E item 18, R-502) ────
+// ── THE BARROWS, PLACED IN A WORLD WITH AN UNDEAD REALM (R-331 to R-334, R-502) ────
 // A barrow is a site with no guardian (as a Pagan ritual site): hidden until a realm finds it by exploring (its
 // province's holder always knows it), never cleared, never searched. Placed only when an Undead realm plays (R-332):
 // first, for each Undead realm, one a land province one or two hexes from its capital, never a capital, one no realm

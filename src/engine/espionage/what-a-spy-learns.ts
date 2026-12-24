@@ -41,13 +41,13 @@ interface AWarningAsTheSpyWritesIt {
   byName: string;
   turn: number;
 }
-/** The realm an index names where the code reads it unguarded: there is one (else the old read threw a TypeError). */
+/** The realm an index names where the code reads it unguarded: there is one (else it throws a TypeError). */
 function theRealmTheIndexNames(realm: Realm | undefined): Realm {
   if (realm === undefined) throw new TypeError('no realm at this index');
   return realm;
 }
 
-// ── WHAT A SPY LEARNS (plan P1-08c: lifted out of resolveTurn) ────
+// ── WHAT A SPY LEARNS ────
 // Everything a successful spy learns about a province, for the Spy order and the Neutral Broker's paid intelligence
 // alike. It takes the turn's context first (src/engine/turn/context.ts).
 // Returns {won, narrative:[strings]} ── PAGAN: Blood Harvest ── After a battle a Pagan character
@@ -57,7 +57,7 @@ function theRealmTheIndexNames(realm: Realm | undefined): Realm {
 // which are fought as a garrison copy through the same function).
 // Everything a SUCCESSFUL spy learns about a province — shared by the Spy action and the Neutral
 // Broker's paid remote intelligence (identical effect by design).
-// Its figures are content's row (THE_FIGURES_OF_A_SPYS_SUCCESS, B-06bv).
+// Its figures are content's row (THE_FIGURES_OF_A_SPYS_SUCCESS).
 export function applySpySuccess(turnContext: TurnContext, c: Character, sprov: AProvinceAsTheSpyReadsIt) {
   const { G } = turnContext;
   const figures = THE_FIGURES_OF_A_SPYS_SUCCESS;
@@ -66,7 +66,7 @@ export function applySpySuccess(turnContext: TurnContext, c: Character, sprov: A
   if (actingP) {
     actingP._spiedProvincesThisTurn ??= [];
     if (!actingP._spiedProvincesThisTurn.includes(sprov.id)) actingP._spiedProvincesThisTurn.push(sprov.id);
-    // 2026-10-15 (Toby, D2): a province spy shows every character there and the army units each
+    // A maintainer's decision of 15 October 2026: a province spy shows every character there and the army units each
     // leads (the report's province intel), and the characters in the provinces around it — but no
     // hero's skills. Those take a Spy on the hero.
   }

@@ -1,9 +1,9 @@
-// ── THE STOP: THE SAVE'S CHECK BEFORE A TURN (plan P1-15f8, P1-15's Decision 8 and Choice 1, option 1) ────
+// ── THE STOP: THE SAVE'S CHECK BEFORE A TURN ────
 // The GM page's shell (src/ui/gm/turn-shell.ts) runs this on the save it has just loaded, before the turn: the save
 // upgraded and checked on a copy (upgrade-a-saved-game-and-check-it.ts), the loaded save untouched. A place the check
 // names that is not on the short known list below stops the turn before it runs: the shell puts the orders back and
-// its message names each place. A known place lets the turn run, and the GM is told as before (the turn's end writes
-// the `[Save check]` line, and the message says it too). resolveTurn still checks and tells (the balance matrix fails a
+// its message names each place. A known place lets the turn run, and the GM is told (the turn's end writes
+// the `[Save check]` line, and the message says it too). resolveTurn checks and tells too (the balance matrix fails a
 // game on any place), so the tests' staged worlds, which aren't whole saves, still play.
 // The known list holds the Parked leaks of a battle's marks, each a field a turn of today's build can still save (none
 // reported live): a garrison company's dead mark. And the marks a save written before their fix may hold: a garrison
@@ -16,7 +16,7 @@
 // from dice of its own, lent for the check and given back, so the page's dice, and the seed the shell then draws for
 // the turn, are as without the check.
 // A save the upgrade refuses (not a game in play, from a newer build, not a save at all) gives no place here: the turn
-// refuses it as before, in its own words, and the shell puts the orders back.
+// refuses it, in its own words, and the shell puts the orders back.
 import { kcRng, kcRngStream } from '../rng.ts';
 import { refuseASaveThatIsNotAGameInPlay, upgradeGameState } from './upgrade-a-saved-game-and-check-it.ts';
 

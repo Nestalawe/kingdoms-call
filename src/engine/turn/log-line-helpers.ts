@@ -1,10 +1,10 @@
-// ── LINES IN THE GM'S LOG (plan P1-08a: lifted out of resolveTurn) ────
+// ── LINES IN THE GM'S LOG ────
 // The spell records, the silent heroes' line and a realm's name tag. Each takes the turn's context first
 // (src/engine/turn/context.ts). The helpers that write a line of a
 // fight's narrative, to a hero or a province's owner, or a private line with a public twin are in
-// events-and-their-audiences.ts (plan P1-12a2), beside emit, the one door into the GM's log. At the end, the
-// telemetry's two snapshots of a realm, its situation and its orders (telRealmSnapshot, telOrdersFor: moved from
-// src/views/turn-report.ts in plan P1-12b1, so the engine imports no view), which read no turn context.
+// events-and-their-audiences.ts, beside emit, the one door into the GM's log. At the end, the telemetry's two
+// snapshots of a realm, its situation and its orders (telRealmSnapshot, telOrdersFor: here, not in the views, so the
+// engine imports no view), which read no turn context.
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { emit, recordForTheStatistics } from './events-and-their-audiences.ts';
 import { THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -15,8 +15,8 @@ import { LEGENDARY_NAMES_P } from '../items/equipment.ts';
 import type { UnitOfATypeAndQuality } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import type { TurnContext } from './context.ts';
 
-// Its types (plan P1-10b18): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
-// stays: the telemetry's snapshots read a loaded state, any save's, and guard every list in it.
+// Its types: each parameter typed as wide as the body's guards, so each guard stays: the telemetry's snapshots read a
+// loaded state, any save's, and guard every list in it.
 /** A fighter a spell record names: whose he is and his id (a hero's copy may hold it as words; a guardian has
  *  neither). */
 interface AHeroAsASpellRecordNamesHim {
@@ -116,7 +116,7 @@ interface APhaseAsTheOrdersRecordHoldsIt {
 }
 /** A spell worked in a battle or a duel, as the statistics record it: its phase; the caster's realm and id (as his
  *  copy holds it); the spell, its school and the caster's level in it; the chance, whether the roll landed, and where
- *  it was worked ('battle' or 'duel'). Not a line: ui/gm/hall-of-fame.ts writes it into turn_events (plan P1-12d33). */
+ *  it was worked ('battle' or 'duel'). Not a line: ui/gm/hall-of-fame.ts writes it into turn_events. */
 export interface ASpellWorkedInAFightAsTheStatisticsRecordIt {
   ph: number | null;
   pi: number;
@@ -128,14 +128,14 @@ export interface ASpellWorkedInAFightAsTheStatisticsRecordIt {
   ok: boolean;
   ctx: string;
 }
-/** A spell worked in a battle or a duel, for the statistics: the record, as it was kept before it was a fact. */
+/** A spell worked in a battle or a duel, for the statistics: the record, as the statistics keep it. */
 export interface TheFactOfASpellWorkedInAFightForTheStatistics {
   kind: 'a spell worked in a battle or a duel, for the statistics';
   record: ASpellWorkedInAFightAsTheStatisticsRecordIt;
 }
-// A spell worked inside a battle or a duel (2026-10-09, Toby item 5): only the Cast order logged its
-// casts, so pre-battle, defender and duel magic never reached the spell records. ctx says where. Filed through
-// recordForTheStatistics (plan P1-12d33).
+// A spell worked inside a battle or a duel: pre-battle, defender and duel magic reach the spell records too, not only
+// the Cast order's casts (a maintainer's decision of 9 October 2026). ctx says where. Filed through
+// recordForTheStatistics.
 export const telSpell = (
   turnContext: Pick<TurnContext, '_tel' | '_logCtx' | '_currentPhase'>,
   ch: (object & AHeroAsASpellRecordNamesHim) | null | undefined,
@@ -165,14 +165,14 @@ export const telSpell = (
   } catch (_te) {}
 };
 
-// ── NO SILENT SEASON (2026-10-09, Toby item 1) ────
+// ── NO SILENT SEASON (a maintainer's decision of 9 October 2026) ────
 // Every hero of a realm has at least one line in every season of his Chronicle. A hero can still
 // be moved or swept into a fight by code that files its lines under someone else (a veiled march,
 // a pooled host, a stalled battle resumed by the strongest force); his season then read as if he
 // did nothing. Run at the end of each phase: a living realm hero with no line of his own for the
 // phase — by charId, by charIds, or as a commander of one of its battles (the same tests the report
-// uses to file a line under him) — gets a plain line saying where the season leaves him. The line is a fact (since
-// P1-12d15: the-facts-a-silent-heros-season-line-records.ts), each province's name as the world holds it (none where
+// uses to file a line under him) — gets a plain line saying where the season leaves him. The line is a fact
+// (the-facts-a-silent-heros-season-line-records.ts), each province's name as the world holds it (none where
 // the line says "the field"), its words written in the views.
 export function noteSilentHeroes(
   turnContext: TurnContext,
@@ -219,7 +219,7 @@ export function noteSilentHeroes(
 }
 
 // A realm's name as a line's fact holds it for the tag after a hero's name, or null for no realm: the prose writes
-// " (Westmarch)" (theRealmsTag, the realm works' prose; plan P1-12d25: realmTag moved there as its words).
+// " (Westmarch)" (theRealmsTag, the realm works' prose, writes its words).
 export function theNameOfAPlayersRealm(
   turnContext: { readonly G: { readonly players: readonly { readonly name: string }[] } },
   pi: number | null | undefined,

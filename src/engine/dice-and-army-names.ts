@@ -7,12 +7,12 @@ import type { GameState } from '../schemas/saved-game-state.ts';
 // d100() returns an integer 1–100. A percentage check SUCCEEDS when the rolled number is LESS THAN
 // OR EQUAL TO the chance, so a roll exactly equal to the % of success is a success (e.g. rolling 30
 // against a 30% chance succeeds). This gives exactly `chance` winning faces out of 100 and makes
-// the displayed integer roll honest (no float rounding artefact where a shown "30" was really 30.4
-// and missed).
+// the displayed integer roll honest (no float rounding artefact where a shown "30" is really 30.4
+// and misses).
 export function d100() {
   return Math.floor(kcRng() * 100) + 1;
 }
-// 2026-09-10 item 1: pctRoll(chance) — the ONE way to make a displayed percentage check. Rounds the
+// pctRoll(chance) — the ONE way to make a displayed percentage check. Rounds the
 // chance to an integer first so the shown "N%" and the pass/fail test agree exactly; a roll equal
 // to the chance succeeds. The roll is shown by fmtRoll (src/views/prose/the-words-of-a-roll-a-host-and-a-skill-shown.ts).
 export function pctRoll(chance: number) {
@@ -128,8 +128,7 @@ export function seedUsedArmyNames(gameState: GameState) {
   });
 }
 
-// ── LIFTED OUT OF resolveTurn (plan P1-08a) ── a random whole number from a to b. It reads no turn state. (Its random
-// pick went with its last caller, P1-12d20: an attack's verb is drawn by its index.) The host described for a battle
+// ── A RANDOM WHOLE NUMBER FROM a TO b ── It reads no turn state. The host described for a battle
 // line is describeArmy's, in the prose (src/views/prose/the-words-of-a-roll-a-host-and-a-skill-shown.ts).
 export function rng(a: number, b: number) {
   return Math.floor(kcRng() * (b - a + 1)) + a;

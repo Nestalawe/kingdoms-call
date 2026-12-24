@@ -81,7 +81,7 @@ interface AnItemAsItsEffectIsGuarded {
   readonly effect?: Item['effect'] | null | undefined;
 }
 
-// ── PERSONAL COMBAT: LAIR GUARDIANS AND THE ODDS (plan P1-08f: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: LAIR GUARDIANS AND THE ODDS ────
 // What a guardian's nature makes it weak or strong against (monsterTraits), the guardian as a combatant
 // (pcBuildGuardian), the odds Hunting Rumours reads to a hero (simulateLairOdds) and a hero's fight with a lair's
 // guardian (resolveEncounter). pcBuildGuardian, simulateLairOdds and resolveEncounter take the turn's context first
@@ -109,9 +109,8 @@ export function monsterTraits(m: AGuardianAsItsTraitsAreRead) {
     /knight|basilisk|rock|stone|gargoyle|ironclad|carapace|turtle|crab|colossus|mummif/.test(n);
   const beast = cat === 'beast' || cat === 'vermin';
   const theTraits = KC_A_GUARDIANS_HIDDEN_TRAITS_IN_PERSONAL_COMBAT;
-  // Sept 2026 guardian balance pass: the melee swings were the main driver of tier outliers
-  // (armoured giants and constructs at ×0.65 melee were effectively 50% tougher than their HP;
-  // beasts at ×1.2 were paper). Narrowed to ×0.8 / ×1.1; the spell and arrow swings keep their
+  // the melee swings are kept narrow (×0.8 / ×1.1), as wider ones make outliers of a tier (armoured giants
+  // and constructs at ×0.65 melee fight as if 50% tougher than their HP); the spell and arrow swings keep their
   // flavour.
   if (undead) {
     mods.spell += theTraits.theRiseAnUndeadsSpellTakes;
@@ -130,13 +129,13 @@ export function monsterTraits(m: AGuardianAsItsTraitsAreRead) {
   if (beast && !undead) {
     mods.melee += theTraits.theRiseABeastsBladeTakes;
   } // soft-bodied, blades bite
-  // 2026-10-08 (Toby item 4): A GUARDIAN NEVER RESISTS AND IS WEAK TO THE SAME THING, and what is
+  // A GUARDIAN NEVER RESISTS AND IS WEAK TO THE SAME THING, and what is
   // on its card wins. These hidden multipliers are never shown to a player, so where one pushes
   // against the creature's passive (its hide turns blows, it shrugs off arrows or spells) or
   // against its weakness (arrows, a school of magic), the hidden one is dropped.
   {
     // guardianPassives keeps only the perks that have riders, so each `fx` is there; the approaches his perks turn are
-    // the guardian perks' registry's (plan P1-19ai)
+    // the guardian perks' registry's
     const _fxs = guardianPassives(m).map((p) => p.fx),
       kind = m.weak?.kind,
       turned = theApproachesAGuardiansPerksTurn(_fxs);
@@ -150,7 +149,7 @@ export function monsterTraits(m: AGuardianAsItsTraitsAreRead) {
   for (const k of approaches)
     mods[k] = Math.max(theTraits.theLeastOfEachApproach, Math.min(theTraits.theMostOfEachApproach, mods[k]));
   const pacifiable = beast && !undead && !demon;
-  // the table read by any speed; it holds no 0, so `??` gives what `||` gave (its figures: content's row, B-06bp)
+  // the table read by any speed; it holds no 0 (its figures: content's row)
   const closeRoundsBySpeed: Readonly<Partial<Record<string, number>>> = theTraits.theRoundsToReachMeleeByHisPace;
   const closeRounds =
     closeRoundsBySpeed[(m.speed ?? '') || 'medium'] ?? theTraits.theRoundsToReachMeleeAtAPaceTheTableHoldsNot;
@@ -162,7 +161,7 @@ export function monsterTraits(m: AGuardianAsItsTraitsAreRead) {
 // handles only the framing (scene description) and the feature-level consequences
 // (treasure stolen, monster cleared, hero slain).
 // Returns {won, fled, damageToHero, heroHpAfter, heroKilled, narrative:[...strings]} ── THE
-// GUARDIAN AS A COMBATANT (2026-09-17 (late)) ── factored out of resolveEncounter so the Hunting
+// GUARDIAN AS A COMBATANT ── factored out of resolveEncounter so the Hunting
 // Rumours simulation builds the guardian EXACTLY as a real lair fight does — hoard items wielded,
 // nature-based vulnerabilities, pacifiable flag. `m` may be the live feature.monster (a real
 // fight) or a deep copy of it (a simulation); the hoard is read from the feature either way.
@@ -189,7 +188,7 @@ export function pcBuildGuardian(
       _wield.forEach((it) => {
         const theItemAsGuarded: AnItemAsItsEffectIsGuarded = it;
         const e: Partial<Item['effect']> = theItemAsGuarded.effect ?? {};
-        const _does = whatAHoardsItemDoesForTheGuardianWhoWieldsIt(it); // its hit points and its gauntlets: the items' registry (plan P1-19s)
+        const _does = whatAHoardsItemDoesForTheGuardianWhoWieldsIt(it); // its hit points and its gauntlets: the items' registry
         if (e.stat === 'melee') mon.melee = (mon.melee || 0) + (Number(e.bonus) || 0);
         else if (e.stat === 'archery') mon.archery = (mon.archery || 0) + (Number(e.bonus) || 0);
         else if (_does.theHpItAddsAtFullHealth !== undefined && mon.hp >= mon.maxHp) {
@@ -214,7 +213,7 @@ export function pcBuildGuardian(
   return mon;
 }
 
-// ── HUNTING RUMOURS: THE ODDS (2026-09-17 (late), Toby item 3) ────
+// ── HUNTING RUMOURS: THE ODDS ────
 // "The likelihood the hero has of defeating the guardian" is MEASURED, not estimated: the real
 // personal-combat engine fights the lair RUMOUR_SIM_FIGHTS times in the background, on deep
 // copies of the hero and the guardian, and the kill rate is banded into one of five narrative
@@ -255,7 +254,7 @@ export function simulateLairOdds(
       // the copy's id is a string: the fighter's hero may be such a copy (AHeroAsAFightTakesHim)
       const hc: AHeroAsAFightTakesHim = aCopyMadeThroughJson(heroSrc);
       hc.id = `rumour_sim_${String(i)}`; // no live character carries this id
-      hc._theHeroItStandsFor = c.id; // so the hero himself is never the copy's companion (Fellowship of the Table, B-09c1)
+      hc._theHeroItStandsFor = c.id; // so the hero himself is never the copy's companion (Fellowship of the Table)
       hc.encounterPlan = { tactics: ownPlan ?? autoEncounterPlan(turnContext, hc), duelStance: 'accept', _auto: true };
       const mc = aCopyMadeThroughJson(m0);
       mc._hpFull ??=
@@ -340,10 +339,10 @@ export function resolveEncounter(
     });
   }
   pushBattlecry(narrative, c, `the ${m.name}`);
-  // a sworn hero's vow that lifts his skills against a lair's guardians (B-09b: the Quest) says so
+  // a sworn hero's vow that lifts his skills against a lair's guardians (the Quest) says so
   const theVowsLine = theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(turnContext, c, "against a lair's guardians");
   if (theVowsLine) narrate(narrative, theVowsLine);
-  // a hero whose companions raise his Melee there (B-09c1: Fellowship of the Table) says so
+  // a hero whose companions raise his Melee there (Fellowship of the Table) says so
   const theCompanionsLine = theLineOfAHerosCompanionsWhoRaiseHisMeleeInAFight(
     turnContext,
     c,
@@ -451,7 +450,7 @@ export function resolveEncounter(
     });
   }
 
-  // ── 2026-09-10: the guardian heals to FULL at the end of every combat. Wounds no longer carry
+  // ── the guardian heals to FULL at the end of every combat. Wounds don't carry
   // between searches in a turn — each challenger faces the creature whole.
   if (!won) {
     // m is the lair's guardian or the stand-in above: never missing

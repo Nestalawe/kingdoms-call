@@ -1,4 +1,4 @@
-// ── THE FACTS A DEFEND WATCH MET IN BATTLE'S LINES RECORD (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS A DEFEND WATCH MET IN BATTLE'S LINES RECORD ──
 // The lines the turn's battle records write when a battle ends a hero's Defend watch (turn/mercenary-ids-and-battle-
 // records.ts): his Defend order fulfilled, once the threat has been met in battle (completeDefendWatches), or his watch
 // broken by a defeat (noteBattleLoss). Each kind holds the hero's name as the world holds it; the prose writes the words
@@ -26,8 +26,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_DEFEND_WATCH_MET_IN_BATTLES_LINE: Re
   "a defender's watch is broken by a defeat": "its event's",
 };
 
-/** Each kind's tier in a battle's lines (plan P1-12d34): the short account's, as their words gave when the views read
- *  the tiers from them. */
+/** Each kind's tier in a battle's lines: the short account's. */
 export const THE_TIER_OF_EACH_KIND_OF_A_DEFEND_WATCH_MET_IN_BATTLES_LINE: Readonly<
   Record<TheFactOfADefendWatchMetInBattlesLine['kind'], Extract<TheTierOfAKindOfABattlesLine, 'k'>>
 > = {

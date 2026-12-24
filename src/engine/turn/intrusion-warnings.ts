@@ -8,13 +8,13 @@ import {
 } from './events-and-their-audiences.ts';
 import type { TurnContext } from './context.ts';
 
-// ── INTRUSION WARNINGS (plan P1-08b: lifted out of resolveTurn) ────
+// ── INTRUSION WARNINGS ────
 // After each phase, the warnings a realm gets of enemy heroes in its land or beside its own heroes, each one its map
 // would show (R-182: the sight rule, enemyCharVisibleTo, on the phase's positions and the provinces it has spied so far:
 // Invisibility, a mist and a lone lurker's spotting roll hide him; a province spied beside his shows him). It takes the turn's
 // context first (src/engine/turn/context.ts): the state, the seasons' names and the turn's warnings so far
-// (_intrusionAcc), which flushIntrusionNotifications (plan P1-08i1, below) writes into the log after the phases, each
-// line a fact (since P1-12d15: the-facts-the-intrusion-warnings-lines-record.ts), its words written in the views.
+// (_intrusionAcc), which flushIntrusionNotifications (below) writes into the log after the phases, each line a fact
+// (the-facts-the-intrusion-warnings-lines-record.ts), its words written in the views.
 // ── INTRUSION NOTIFICATIONS ────
 // After each phase resolves, scan for situations where players need to be notified about things
 // happening in their territory or in provinces where their heroes are present.
@@ -44,7 +44,7 @@ export function generateIntrusionNotifications(turnContext: TurnContext, ph: num
         const inKnownProv = targetKnownProvs.has(ac.location);
         if (!inKnownProv) return; // target doesn't know about this province
 
-        // 2026-10-15 (Toby, D1): the same rough size the map gives, whatever the watcher's Spy
+        // the same rough size the map gives, whatever the watcher's Spy (a maintainer's decision of 15 October 2026)
         const forceDesc = armySizeBand((asItsGuardReadsIt(ac.armies) ?? []).length);
 
         // Accumulate the sighting; a single consolidated line per (target, hero, province) is
@@ -81,7 +81,7 @@ export function flushIntrusionNotifications(turnContext: TurnContext) {
   _intrusionAcc.forEach((rec) => {
     const s = [...rec.phases].sort((a, b) => a - b);
     const lastPh = s[s.length - 1];
-    // Each line is a fact (since P1-12d15: the-facts-the-intrusion-warnings-lines-record.ts): the phases he was seen in
+    // Each line is a fact (the-facts-the-intrusion-warnings-lines-record.ts): the phases he was seen in
     // and each one's name (as SEASONS reads it), each force size seen and the last (as forceByPhase reads it: none for
     // no phase); its words are written in the views.
     if (rec.branch === 'own') {

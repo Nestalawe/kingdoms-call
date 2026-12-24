@@ -1,4 +1,4 @@
-// ── THE FACTS THE LINES AFTER THE PHASES RECORD (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS THE LINES AFTER THE PHASES RECORD ──
 // The lines the turn writes once its five phases are played (turn/after-the-phases-stand-offs-the-dead-graves-couriers-
 // mass-healing-cowards-and-location-names.ts): skeletal companies crumbling with no necromancer to hold them, a
 // necromancer sensing graves underfoot, a neutral hero's lesson, a consecration broken, a courier's parcel delivered or
@@ -7,9 +7,9 @@
 // way home. Each kind holds plain values: a hero's, a realm's, a province's, an item's or a company's name as the world
 // holds it (null where the line falls back: the prose writes "the realm", "safety"), counts and hit points, the
 // companies that crumbled (each a record of where: under a hero, or left to garrison a province), and a flag for each
-// clause the line chooses, and how the hero a parcel reaches carries each item (since P1-12d21 a record,
-// TheItemsAHeroGained). One field holds words still: a neutral hero's lesson, written by heroes/charms-and-
-// neutrals.ts (progressNeutralHeroes hands its words to the turn through a parameter, and a case pins them: Parked).
+// clause the line chooses, and how the hero a parcel reaches carries each item (a record, TheItemsAHeroGained). One
+// field holds words still: a neutral hero's lesson, written by heroes/charms-and-neutrals.ts (progressNeutralHeroes
+// hands its words to the turn through a parameter, and a case pins them: Parked).
 // The prose writes every other word (src/views/prose/the-words-of-the-lines-after-the-phases.ts). Each is filed on its
 // own, with the audience its event names (its event's): no audience changes.
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -101,7 +101,7 @@ export type TheFactOfALineAfterThePhases =
       /** None: Invisibility hides the healer from the healed hero's realm (R-158, R-119): an unseen friend. */
       healerName: string | null;
       healedName: string;
-      /** The vow that tends (B-09b: the Vow of Mercy). */
+      /** The vow that tends (the Vow of Mercy). */
       vow: AVow;
       /** The healer tends his own wounds ("them", "their"). */
       healsHimself: boolean;
@@ -119,7 +119,7 @@ export type TheFactOfALineAfterThePhases =
       thePlague: boolean;
     }
   | {
-      /** B-09i item 9 (R-360): a Druidic realm's hero ends the turn in forest or jungle. */
+      /** R-360: a Druidic realm's hero ends the turn in forest or jungle. */
       kind: 'Green healing mends a hero in the wood';
       heroName: string;
       hpGained: number;

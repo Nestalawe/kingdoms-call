@@ -52,10 +52,9 @@ import type { Dispatch } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character, GameState, Realm } from '../../schemas/saved-game-state.ts';
 import type { ADiscoverysRow } from '../../content/discovery-effects-their-kinds-numbers-and-words.ts';
 
-// ── BEFORE THE FIRST PHASE: WAR WITHOUT WARNING, RESEARCH CHOICES, MESSAGES, MOVE POOLS AND DEFAULT DEFEND (plan
-// P1-08k8: four stages taken out of resolveTurn's own body, before the phase loop) ──────────────────────────────────
+// ── BEFORE THE FIRST PHASE: WAR WITHOUT WARNING, RESEARCH CHOICES, MESSAGES, MOVE POOLS AND DEFAULT DEFEND ──────────
 // Once the realms' orders are merged and the turn's log is ready, four stages, in this order, each once a turn, with the bots'
-// code (plan P1-08l) and the turn's start values between them in resolveTurn:
+// code and the turn's start values between them in resolveTurn:
 //   1. the relations made ready (an alliance between a Good realm and an Evil or Undead one ending in peace, told to
 //      both: R-275), then last turn's research choices settled: each bot realm picks for itself, and each
 //      realm pursues the lead it picked (or one its scholars choose by the die) and forgets the other for good;
@@ -68,14 +67,12 @@ import type { ADiscoverysRow } from '../../content/discovery-effects-their-kinds
 //      each), and the Grand Cathedral's ward;
 //   4. once the bots have planned, every living realm hero's empty phase set to Defend, the orders recorded for the
 //      turn's statistics, and the hosts standing on a war front as the turn begins.
-// Each takes the turn's context (src/engine/turn/context.ts) and nothing else: they read the merge's collectors from it
-// (plan P1-08k7), and the third and fourth make the values the phases read and join them to it (the move pools,
-// SEASONS, the trackers, the war fronts). Each line they write is a fact (since P1-12d15: the-facts-the-lines-before-
-// the-first-phase-record.ts), its words written in the views. The bodies keep resolveTurn's indent (plan P1-08's
-// Decisions). The comment
-// above the bots' research picks describes the war without warning (the second stage) and the bots' declarations,
-// which resolveTurn makes between the first two; the notes on the army tables and the title perks are older: both
-// moved as they were.
+// Each takes the turn's context (src/engine/turn/context.ts) and nothing else: they read the merge's collectors from
+// it, and the third and fourth make the values the phases read and join them to it (the move pools, SEASONS, the
+// trackers, the war fronts). Each line they write is a fact (the-facts-the-lines-before-the-first-phase-record.ts), its
+// words written in the views. The bodies keep resolveTurn's indent. The comment above the bots' research picks
+// describes the war without warning (the second stage) and the bots' declarations, which resolveTurn makes between the
+// first two.
 
 /** The realms, where the code tests the list for a gap. */
 function theRealmsOf(G: Pick<GameState, 'players'>): readonly (Realm | null | undefined)[] {
@@ -105,7 +102,7 @@ function itOrADefend(o: unknown): unknown {
 /** A hero whose plan holds his tactics (the turn's statistics record them). */
 type AHeroWithPlannedTactics = Character & { encounterPlan: { tactics: string[] } };
 
-/** R-275 (B-09c2 item 8): each alliance between a Good realm and an Evil or Undead one (an older save's, made before
+/** R-275: each alliance between a Good realm and an Evil or Undead one (an older save's, made before
  *  the rule) ends in peace as the turn begins, its creeds read from their rows, with a line to both realms. */
 function anAllianceTheCreedsForbidEndsInPeace(turnContext: TurnContext): void {
   const { G } = turnContext;
@@ -231,7 +228,7 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
     const _npW = theRealmsOf(G).length;
     for (let a = 0; a < _npW; a++) {
       const pa = G.players[a];
-      if (!pa || !doesAnAlignmentDeclareWarWithoutWarning(pa.alignment)) continue; // their rows (P1-19ax2)
+      if (!pa || !doesAnAlignmentDeclareWarWithoutWarning(pa.alignment)) continue; // their rows
       const decl = diploDeclarations[a] ?? {};
       for (let b = 0; b < _npW; b++) {
         if (b === a || decl[b] !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) continue;
@@ -268,7 +265,7 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
             kind: 'an Evil or Undead realm declares war without warning',
             declarer: { realmName: pa.name || null, seat: a },
             foe: { realmName: (G.players[b]?.name ?? '') || null, seat: b },
-            undead: doesAnAlignmentDeclareWarWithoutWarningAsTheDead(pa.alignment), // its row (P1-19bb5)
+            undead: doesAnAlignmentDeclareWarWithoutWarningAsTheDead(pa.alignment), // its row
           },
           audience: { actor: null, realms: [a, b] },
           hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -278,9 +275,6 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
       }
     }
   }
-
-  // (Sept 2026: the Task-12 max-HP cap, raiseMaxHp and hpCapFor were removed — maximum HP is now a
-  // derived stat; see computeMaxHp / syncMaxHp at module level.)
 
   // ── LIVE TITLE PERKS + MINOR TITLES ── Determine who holds each Title going into this turn
   // (once, so a perk applies all turn). Function declarations (hoisted) + an EARLY computation so
@@ -315,8 +309,8 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
   });
   theLinesTheOrderMergeHeldLogged(turnContext, staleOrderWarnings);
 
-  // ── GM-REMOVED REALMS (2026-09-26, Toby item 4) ── The GM can take a player out of a game at any
-  // stage; the realm concedes there and then (in game_state) and its seat at the table is deleted.
+  // ── GM-REMOVED REALMS (a maintainer's decision of 26 September 2026) ── The GM can take a player out of a game at
+  // any stage; the realm concedes there and then (in game_state) and its seat at the table is deleted.
   // The world is told here, on the first turn resolved after the removal, in the same words a
   // voluntary concession uses — removeGmRemovalQueue holds the indices waiting to be announced.
   if (Array.isArray(G._gmRemovedRealms) && G._gmRemovedRealms.length) {
@@ -473,12 +467,12 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   const _intrusionAcc: TurnContext['_intrusionAcc'] = new Map();
   turnContext._intrusionAcc = _intrusionAcc;
 
-  // Items 6 & 7 — per-turn spy tracking. Reset the "provinces spied THIS turn" set on every player
+  // Per-turn spy tracking. Reset the "provinces spied THIS turn" set on every player
   // at the start of resolution (used to gate non-controlled army DETAIL to spied provinces only).
   // _spiedHeroSkills is NOT reset — it persists across turns and is refreshed on each new spy.
-  // 2026-09-17: keep the OUTGOING set as _spiedProvincesLastTurn before clearing it. The bots' intel
-  // layer reads last turn's set from the world the turn kept (B-17cm); this record serves only a world no turn kept.
-  // 2026-09-17: THE SPYMASTER'S LEDGER. Every
+  // Keep the OUTGOING set as _spiedProvincesLastTurn before clearing it. The bots' intel
+  // layer reads last turn's set from the world the turn kept; this record serves only a world no turn kept.
+  // THE SPYMASTER'S LEDGER. Every
   // successful act of espionage against a province is filed here as {byPi, provId, kind}, cleared
   // with the rest of the espionage scratch each turn. It is the RAW record \u2014 disguise and
   // counter-intelligence rolls do not touch it, because the Spymaster's whole perk is seeing what
@@ -489,9 +483,9 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
     p._spiedProvincesLastTurn = (p._spiedProvincesThisTurn ?? []).slice();
     p._spiedProvincesThisTurn = [];
     p._clairCharThisTurn = null;
-    // Hidden Paths (B-09i, R-362) holds until this turn's orders: the king gives it again, or his host is seen
+    // Hidden Paths (R-362) holds until this turn's orders: the king gives it again, or his host is seen
     delete p._hiddenPathsThisTurn;
-    // Call the Mist (B-09j, R-382) holds to the turn's end and its views: the king calls it again, or it lifts
+    // Call the Mist (R-382) holds to the turn's end and its views: the king calls it again, or it lifts
     delete p._mistThisTurn;
     p._spiedHeroSkills ??= {};
   }); // _clairCharThisTurn: 2026-09-12 Clairvoyance reveal (one per realm)
@@ -502,10 +496,9 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
     delete c._pursuit;
     delete c._defendReactedPhase;
   });
-  // "The province they attacked from" is a fact about THIS turn's marching. It was never cleared,
-  // so a character who attacked out of some far-off province turns ago and later lost a battle
-  // elsewhere "retreated" straight back to that stale, distant province (five hexes in one case).
-  // Every retreat site now also refuses a non-adjacent _attackedFrom; this sweep stops the
+  // "The province they attacked from" is a fact about THIS turn's marching. Left from an earlier turn, it would send
+  // a character who attacked out of some far-off province and later lost a battle elsewhere "retreating" straight back
+  // to that stale, distant province. Every retreat site also refuses a non-adjacent _attackedFrom; this sweep stops the
   // stale value existing at all.
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     delete c._attackedFrom;
@@ -539,7 +532,7 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   grantMithrilToDwarves(G);
 
   // The lairs renamed and the guardians re-measured on an old world (once each, behind their flags) are the upgrade's
-  // (src/engine/saves/, plan P1-15f1), with the retired Library struck: what it counted is told here, as it was.
+  // (src/engine/saves/), with the retired Library struck: what it counted is told here, as it was.
   const { lairsRenamed: _rn, guardiansCut: _gh } = turnContext.whatTheSavesUpgradeFound;
   if (_rn > 0)
     emit(turnContext, {
@@ -559,10 +552,10 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
     });
 
   // GRAND DESIGN — Divine (Grand Cathedral): the capital is permanently warded
-  // (Plague/Earthquake/Flood/Part Sea turned aside). 2026-09-14: the ward lies over the province
-  // the CATHEDRAL STANDS IN, not over a capital id frozen at game start. gdActive already requires
-  // the realm to still hold that ground, which also fixes the old bug where a Divine realm that
-  // lost its capital kept warding it for its conqueror.
+  // (Plague/Earthquake/Flood/Part Sea turned aside). The ward lies over the province
+  // the CATHEDRAL STANDS IN, not over a capital id frozen at game start. gdActive requires
+  // the realm to still hold that ground, so a Divine realm that lost its capital doesn't ward it
+  // for its conqueror.
   (asItsGuardReadsIt(G.players) ?? []).forEach((pl, pi) => {
     if (theWonderServesTheRealm(turnContext, pi, 'grand-cathedral')) {
       const capitalsId = pl.gdProvinceId ?? homeProvinceIdFor(G, pi);
@@ -577,7 +570,7 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
 }
 
 /** The lines the order merge held until the turn's log was ready, logged in the order held: to the GM alone, but a
- *  concession's (🏳), which the world sees. Called once the log is ready, and by the computer realms' door (B-17o2) for
+ *  concession's (🏳), which the world sees. Called once the log is ready, and by the computer realms' door for
  *  what the merge set aside from their orders. */
 export function theLinesTheOrderMergeHeldLogged(turnContext: TurnContext, lines: readonly string[]): void {
   lines.forEach((w) => {
@@ -596,7 +589,7 @@ export function missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheS
   const { G, _tel, diploDeclarations, reckoningCalls, expectedTurnToRun } = turnContext;
   // (each hero's phases as the merge wrote them: a realm's list of anything, or five empty phases)
   const turnOrders: Partial<Record<string, readonly unknown[]>> = G.turnOrders;
-  // 3. Default any missing orders to Defend (a hero held captive gives none, not even a Defend: Ransom, B-09l review)
+  // 3. Default any missing orders to Defend (a hero held captive gives none, not even a Defend: Ransom)
   (asItsGuardReadsIt(G.characters) ?? [])
     .filter((c) => c.player !== null && c.alive && !isAHeroHeldCaptive(c))
     .forEach((c) => {

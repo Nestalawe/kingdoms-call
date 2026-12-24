@@ -1,4 +1,4 @@
-// ── THE FACTS A STRANDING AT SEA'S LINES RECORD (plan P1-12d14: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS A STRANDING AT SEA'S LINES RECORD ──
 // The lines a column on open water writes when its hulls can no longer carry all it leads (units/sea-lift-stranding-
 // and-retreats.ts, settleStrandedAtSea): the bound units that dissolve, and the units put ashore to join a garrison of
 // the realm's, left holding the sea province (claiming it when it is unowned and undefended), or lost at sea. Each kind

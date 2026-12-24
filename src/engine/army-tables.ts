@@ -14,11 +14,11 @@ import type { OrderKind } from './rules-on-plain-values/the-kind-of-order-each-n
 
 // ── A UNIT AND A HERO IN A BATTLE ────
 // A battle writes marks on its units and its commanders that last for that battle only, and wipes them at the battle's
-// end, before the state is saved (2026-09-27: `_flakTargeted` was never wiped, so it was saved, and a flyer harried
-// once was immune to Flak Screen for the rest of the game). The turn's marks (below each type's battle marks) last the
-// turn, and the new turn wipes them before the save. Neither kind is in the saved state's schema: a save that holds
-// one fails the strict parse in the schemas' tests. An Army passes where an ArmyInABattle is wanted (each mark is
-// optional), so no caller changes.
+// end, before the state is saved (a `_flakTargeted` left unwiped would be saved, and a flyer harried once would be
+// immune to Flak Screen for the rest of the game). The turn's marks (below each type's battle marks) last the turn, and
+// the new turn wipes them before the save. Neither kind is in the saved state's schema: a save that holds one fails the
+// strict parse in the schemas' tests. An Army passes where an ArmyInABattle is wanted (each mark is optional), so no
+// caller changes.
 /** A unit in a battle: an army and the marks the battle writes on it. */
 export type ArmyInABattle = Army & {
   /** The strength the enemy's arrows have taken off it this battle (missileCapReached caps it). */
@@ -39,7 +39,7 @@ export type ArmyInABattle = Army & {
   /** A strength loss meant to last the whole turn (applyPrebattleDamage). Set by nothing today (Parked: the dead
    *  marks); wiped by the new turn. */
   _turnStrReduction?: number;
-  // The turn's marks Early Winter reads (plan P1-10b7).
+  // The turn's marks Early Winter reads.
   /** A unit summoned for the turn (an elemental of Summon Elemental, the Grove of Awaken Grove): it draws no wage and
    *  is never disbanded for one. Set where it is summoned; the new turn removes the unit itself. */
   _temporary?: boolean;
@@ -74,7 +74,7 @@ export type HeroInABattle = Character & {
   /** A resumed battle's first clash (a war front's, a ride-out's), not a carry-on round. Set and cleared with
    *  `_resumeBattle`. */
   _openingClash?: boolean;
-  // The turn's marks Early Winter reads (plan P1-10b7): the Charm spell sets all three when it seizes an enemy hero's
+  // The turn's marks Early Winter reads: the Charm spell sets all three when it seizes an enemy hero's
   // command for the rest of the turn (beside the saved _charmTempControl and _charmOriginalPlayer).
   /** The phase from which he acts on his charmer's orders (actingThisPhase). Wiped by Early Winter, when he returns
    *  to his own lord. */
@@ -95,14 +95,14 @@ export type ProvinceInABattle = Province & {
 // MASTER UNIT TABLES — single source of truth
 // ════
 // Cost is BOTH the recruitment price and the per-turn wage: a unit costs its price again every turn it exists. The
-// table is content's (KC_EACH_UNIT_TYPES_PRICE_AND_WAGE, B-06b: the humanoid units' and the primal units' in one
+// table is content's (KC_EACH_UNIT_TYPES_PRICE_AND_WAGE: the humanoid units' and the primal units' in one
 // place); ARMY_COST_MASTER is the same object, not a copy, so the engine's readers and the price rule on plain values
 // (thePriceOfACompanyOfAType) read one table. DO NOT re-inline a local copy.
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts holds it to the roster.
 export const ARMY_COST_MASTER: Record<string, number> = KC_EACH_UNIT_TYPES_PRICE_AND_WAGE;
-// 2026-10-11 (Toby, the army roster): land move rates by kind — garrisons 1; line foot, archers and
-// guns 2; heavy horse and the special foot (Wardens, Berserkers, Shadow Archers) 3; light horse 4;
-// the winged riders 5 (Gyrocopters 4).
+// The army roster (a maintainer's decision of 11 October 2026): land move rates by kind — garrisons 1;
+// line foot, archers and guns 2; heavy horse and the special foot (Wardens, Berserkers, Shadow Archers) 3;
+// light horse 4; the winged riders 5 (Gyrocopters 4).
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts holds this table to the decided roster.
 export const ARMY_SPEED_MASTER: Record<string, number> = {
   // ── Human ──
@@ -178,15 +178,15 @@ export function theMarkOfADroppedDisbandedUnitWiped(a: ArmyInABattle): void {
 
 // ── SKILLS ────
 // The level training stops counting at (5), the highest a skill can reach (9) and the skills whose bonuses stack past 5:
-// a rule on plain values since plan P1-11e32, beside the level a hero's skill counts at.
+// a rule on plain values, beside the level a hero's skill counts at.
 export {
   ITEM_UNCAPPED_SKILLS,
   SKILL_BENEFIT_CAP,
   SKILL_MAX,
 } from './rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 export const SKILL_LABELS = { ...KC_SKILL_LABELS };
-// ── ONE-SOURCE ENGINE TABLES (2026-09-27, Toby: collapse to one source) ──────────────────────────
-// GM-only tables that had been re-typed at every site that needed them. Each old site now reads
+// ── ONE-SOURCE ENGINE TABLES (a maintainer's decision of 27 September 2026: one source) ──────────
+// GM-only tables, each held once: every site that needs one reads
 // the one below. (Tables BOTH portals need live in kingdoms-call-data.ts as KC_*.)
 // Personal-combat tactic codes a duel keeps from an encounter plan (Steal, Talk, Scout and the rest
 // are lair-only and dropped). FI / FIRE / ARROW is ARCHERY — the code the player portal writes for
@@ -219,7 +219,7 @@ export const BATTLE_MAGIC_SPELL_NAMES = [
   'Control Undead',
 ];
 // (The chance an army is seized by fanatical zeal, by the realm's alignment, is each creed's zeal row: the alignment
-// abilities' registry, P1-19au1.)
+// abilities' registry.)
 // Lair guardian grade as a number ('' = unknown). The bot's lair ladder and its target sorting.
 export const GUARDIAN_POWER_RANK = { '': 0, Weak: 1, Moderate: 2, Powerful: 3, Legendary: 4 };
 // Steal from a lair: the success penalty (percentage points) for the guardian's grade.
@@ -233,31 +233,31 @@ export const NPC_SCHOOL_SPELL = {
   illusory: 'Mirror Image',
 };
 
-// ── ONCE PER TURN (mastery) ── the 20 L7/L9 mastery ORDERS; each may be attempted only once per
-// turn per character (mirrors the mastery-spell once-per-turn rule in the cast handler). The content's rows' keys, in
-// their order (the masteries' names are the prose's: MASTERY_ORDER_LABEL) (src/content/mastery-orders-their-keys-names-skills-and-levels.ts, P1-11d10): a row's key that
-// is no kind of order fails to compile. The order dispatch reads each hero order's row (aMasteryOrder, B-06an), these
-// keys' rows. No code of src/ reads the set now: the order dispatch's unit test and the save's parse test read it, and
-// its `satisfies` check holds each key to a kind of order.
+// ── ONCE PER TURN (mastery) ── the 20 L7/L9 mastery ORDERS; each may be attempted only once per turn per character
+// (mirrors the mastery-spell once-per-turn rule in the cast handler). The content's rows' keys, in their order (the
+// masteries' names are the prose's: MASTERY_ORDER_LABEL)
+// (src/content/mastery-orders-their-keys-names-skills-and-levels.ts): a row's key that is no kind of order fails to
+// compile. The order dispatch reads each hero order's row (aMasteryOrder), these keys' rows. No code of src/ reads the
+// set: the order dispatch's unit test and the save's parse test read it, and its `satisfies` check holds each key to a
+// kind of order.
 export const MASTERY_ORDER_KEYS = new Set<string>(
   Object.values(THE_MASTERY_ORDERS).map((order) => order.key) satisfies readonly OrderKind[],
 );
-// Alignment-signature orders, by engine action key: the content's rows' keys, in their order (plan P1-19's alignment
-// orders, Decision 3). What a charmed enemy hero may not be made to do, with the masteries: the order dispatch reads
-// each hero order's row (aSeizedHeroRefusesIt and aMasteryOrder, B-06an), these keys' rows among them. A row's key that is no kind of
-// order fails to compile. Awaken the Wild and Call from the Pit removed 2026-10-12 (item 22), Call to Arms in B-09b. No code of src/ reads the
-// set now: the order dispatch's unit test reads it, and its `satisfies` check holds each key to a kind of order.
+// Alignment-signature orders, by engine action key: the content's rows' keys, in their order. What a charmed enemy hero
+// may not be made to do, with the masteries: the order dispatch reads each hero order's row (aSeizedHeroRefusesIt and
+// aMasteryOrder), these keys' rows among them. A row's key that is no kind of order fails to compile. No code of src/
+// reads the set: the order dispatch's unit test reads it, and its `satisfies` check holds each key to a kind of order.
 export const ALIGNMENT_ORDER_KEYS = new Set<string>(
   Object.values(THE_ALIGNMENT_ORDERS).map((order) => order.key) satisfies readonly OrderKind[],
 );
-// SAFE START (2026-09-29): a setup option. While on, no realm may Treat or declare war until the
+// SAFE START: a setup option. While on, no realm may Treat or declare war until the
 // orders for Turn SAFE_START_TURN — player declarations are discarded (with a private notice) and bots
 // make none. `turn` is the turn being resolved (games.turn when its orders are run).
 export const SAFE_START_TURN = 6;
 export function safeStartLocked(gs: Pick<GameState, 'safeStart'> | null | undefined, turn: unknown): boolean {
   return !!gs?.safeStart && (Number(turn) || 0) < SAFE_START_TURN;
 }
-// BOTS' reading of Safe Start (2026-09-29): true while even NEXT turn is still locked, so no war can
+// BOTS' reading of Safe Start: true while even NEXT turn is still locked, so no war can
 // touch the realm before its next orders — the bot posts no defenders and leaves the capital
 // ungarrisoned, putting every hero and levy into expansion. On the last locked turn (Turn
 // SAFE_START_TURN−1) this turns false, so the defenders and the capital garrison are raised in time
@@ -279,20 +279,20 @@ export const LEGACY_UNIT_RENAMES: Readonly<Record<string, string>> = {
   Longbowmen: 'Yeoman Longbows',
   Knights: 'Gilded Lances',
   Crossbowmen: 'Ironwood Crossbows',
-  // 2026-10-13 (Toby, Creatures and Monsters II): Giant Eagles became Thunderbirds (the elves already ride
-  // eagles) and Kraken Tentacles Eldritch Kraken; Leviathan Pods were replaced by the Dread Hydras, a LAND
-  // Monster, so a running game's Leviathan companies become Eldritch Kraken (a land beast cannot swim) and
-  // Leviathan waters Kraken waters (LEGACY_RACE_RENAMES below).
+  // Creatures and Monsters II (a maintainer's decision of 13 October 2026): Giant Eagles became Thunderbirds (the elves
+  // already ride eagles) and Kraken Tentacles Eldritch Kraken; Leviathan Pods were replaced by the Dread Hydras, a LAND
+  // Monster, so a running game's Leviathan companies become Eldritch Kraken (a land beast cannot swim) and Leviathan
+  // waters Kraken waters (LEGACY_RACE_RENAMES below).
   'Giant Eagles': 'Thunderbirds',
   'Kraken Tentacles': 'Eldritch Kraken',
   'Leviathan Pods': 'Eldritch Kraken',
 };
-// A province's (or a company's) primal race string, where the beast it names was renamed: an old save's words, content's
-// (B-06ag).
+// A province's (or a company's) primal race string, where the beast it names was renamed: an old save's words,
+// content's.
 export const LEGACY_RACE_RENAMES: Readonly<Record<string, string>> =
   AN_OLD_SAVES_RACES_OF_THE_WILD_WHOSE_BEAST_WAS_RENAMED;
 // The saved state as migrateLegacyUnitNames reads it: today's, or an older save's, so any field it reads may be
-// missing (the guards below say so). P1-15 types the old saves; until then their shape is declared here, with only the
+// missing (the guards below say so). An old save's shape is declared here, with only the
 // fields this function reads. Today's GameState passes.
 interface UnitOfAnOldSave {
   type?: string | null;

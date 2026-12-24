@@ -28,9 +28,9 @@ import type {
   Province,
 } from '../../schemas/saved-game-state.ts';
 
-// ── THE TITLES AT THE TURN'S END (plan P1-08k6: the last stages taken out of the end of resolveTurn's body) ─────────
+// ── THE TITLES AT THE TURN'S END ─────────
 // Once the new turn is done (new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-
-// final-reconcile.js: the final reconcile and the stranded guards), two stages, in this order, each once a turn:
+// final-reconcile.ts: the final reconcile and the stranded guards), two stages, in this order, each once a turn:
 //   1. the title intel: from turn 5 (TITLES_PUBLIC_FROM_TURN), or once the game is over, the realm holding each title
 //      is told what it shows of the realms it has met (the Throne, the Vaultkeeper, the Grand Marshal, the Sea Lord,
 //      the Monster-Bane, the Loremaster, who may copy one rival's fresh discovery, the Archmage, the Hierophant, the
@@ -38,9 +38,8 @@ import type {
 //      Beastlord and the Wildwarden), with one line for the realms it hasn't met;
 //   2. the title changes: each realm's titles won and lost since last turn's snapshot (every title held, the first
 //      turn they are public), for the report, and this turn's snapshot.
-// Each was an immediately-invoked function in resolveTurn; each is a named function now, taking the turn's context
-// (src/engine/turn/context.ts) and nothing else: it reads no value of the phase loop's. The bodies keep resolveTurn's
-// indent inside the function they were (plan P1-08's Decisions).
+// Each is a named function, taking the turn's context (src/engine/turn/context.ts) and nothing else: it reads no value
+// of the phase loop's. The bodies keep resolveTurn's indent.
 
 // ── IMPERIAL TITLE INTEL (Items 1, 2, 4) ── Titles are AWARDED here, AFTER all turn resolution
 // (combat, conquest, tax, resurrection, wandering-drift) and the final reconcile — so this ONE
@@ -48,11 +47,11 @@ import type {
 // the holders board and each report's gains/losses therefore never disagree on who holds what.
 // Each rival / piece of intel is its OWN line, and any character named carries their province.
 // Gated: nothing emits before Titles go public (turn 5), unless the game is over: then it emits.
-// Every line is a fact (plan P1-12d13): the title intelligence's kinds (titles/the-facts-the-title-intelligence-lines-
+// Every line is a fact: the title intelligence's kinds (titles/the-facts-the-title-intelligence-lines-
 // record.ts), each holding a realm as the line names it, a province's name as the world holds it (null where it has
 // none), counts and figures; the prose writes the words, each line's "[The Throne] " first
 // (src/views/prose/the-words-of-the-title-intelligence-lines.ts).
-// Its types (plan P1-10b35): the state is the saved game's (a list the code guards read through asItsGuardReadsIt, a
+// Its types: the state is the saved game's (a list the code guards read through asItsGuardReadsIt, a
 // gap among them through a callback typed as wide as its guard).
 export function imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy(turnContext: TurnContext) {
   const { G } = turnContext;
@@ -70,7 +69,7 @@ export function imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremaster
     const h = TH[key];
     return h?.playerIndex ?? null;
   };
-  // 2026-09-24 (Toby item 5): a title tells its holder nothing about a realm the crown has not
+  // A maintainer's decision of 24 September 2026: a title tells its holder nothing about a realm the crown has not
   // yet MET (player._encountered — the same list that gates Treat / Declare War). Unmet realms
   // are neither named nor measured; one closing line per title says how many stay in the dark.
   const met = (pi: number, i: number) => i === pi || (G.players[pi]?._encountered ?? []).includes(i);
@@ -85,7 +84,7 @@ export function imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremaster
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });
   };
-  // Each title's board (B-06o, B-06p): each title's effect, in the registry of the Imperial Titles' effects, gives its
+  // Each title's board: each title's effect, in the registry of the Imperial Titles' effects, gives its
   // board's lines in the order its block wrote them; each is written for the holder's realm alone, what the
   // Deathpriest's Grave-sight finds filed under the realm's Graveyards Known just before its line; then the
   // Loremaster's scholars copy one fresh discovery a met realm made, if there is one his realm lacks (the one die of
@@ -195,7 +194,7 @@ interface TheTitlesRecordAsTheChangesWriteIt {
 
 // ── TITLE CHANGES ── compare this turn's holders to last turn's snapshot so each player's report
 // can announce titles their characters/realm newly won this turn (with how + effect).
-// Its types (plan P1-10b35): the turn's record of the titles is written through a view of the same record (its snapshot
+// Its types: the turn's record of the titles is written through a view of the same record (its snapshot
 // by any title's key, empty when the standings fail; a gain's realm none where its index names no realm): the saved
 // schema is unchanged.
 export function titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContext: TurnContext) {
@@ -266,7 +265,7 @@ export function titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContex
         name: t.name,
         kingdomLevel: !!t.kingdomLevel,
         vacant: cur.playerIndex == null,
-        newHolderIndex: cur.playerIndex ?? null, // 2026-09-27 item 3: lets the report withhold the name of a realm this player has not met
+        newHolderIndex: cur.playerIndex ?? null, // lets the report withhold the name of a realm this player has not met
         newHolderName: cur.playerIndex != null ? pName(cur.playerIndex) : null,
         newCharName: t.kingdomLevel || cur.charId == null ? null : chName(cur.charId),
       });

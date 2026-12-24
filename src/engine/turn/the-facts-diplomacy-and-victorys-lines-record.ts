@@ -1,4 +1,4 @@
-// ── THE FACTS DIPLOMACY'S AND VICTORY'S LINES RECORD (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS DIPLOMACY'S AND VICTORY'S LINES RECORD ──
 // The lines of the turn's diplomacy and of victory (turn/diplomacy-resolution-and-victory-the-reckoning-elimination-
 // concession-and-the-announcement.ts): an overture sent, unanswered or of an alliance so few kings may not forge; a
 // Treat for an alliance the creeds forbid, refused (R-275); war,
@@ -10,7 +10,7 @@
 // "Realm 2", "A king", "the claimant", "the enemy"), a share of the world and a bar as fractions (the prose rounds them
 // for reading: dispFloor), the bar's percentages, counts and turns, a title's key (the prose writes its name), and a
 // flag for each clause the line chooses. The prose writes every word (src/views/prose/the-words-of-diplomacy-and-
-// victorys-lines.ts); the game's end's words stay exactly as they were, since the player page reads them from the stored
+// victorys-lines.ts); the game's end's words stay fixed, since the player page reads them from the stored
 // log (its banner and standings). Each is filed on its own, with the audience its event names (its event's): no
 // audience changes.
 import type { TheAudienceOfAKindOfLine } from './events-and-their-audiences.ts';

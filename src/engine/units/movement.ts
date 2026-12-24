@@ -15,11 +15,10 @@ import { theCommandersItemsLetHisRidersRunTheBeatenDownOnAnyGround } from '../ru
 type ForceUnit = Pick<Army, 'type'> | null | undefined;
 
 // ── MARCH AND NAVAL SPEED BONUS ────
-// 2026-10-13 (Toby, item 14): one rate of advance. Every unit a hero leads gains the same bonus
-// from March (on land) or Naval (at sea), whatever its base move: +0/+0/+1/+1/+2/+3 at levels 0–5
-// (the old "slow column" ladder; the "fast column" ladder +0/+1/+1/+2/+2/+2 is gone). Flyers gain
-// nothing from March. Kept at module top level so the engine, the turn report and the bots all
-// read the same table.
+// 2026-10-13 (a maintainer's decision): one rate of advance. Every unit a hero leads gains the same bonus
+// from March (on land) or Naval (at sea), whatever its base move: +0/+0/+1/+1/+2/+3 at levels 0–5.
+// Flyers gain nothing from March. Kept at module top level so the engine, the turn report and the bots
+// all read the same table.
 export const MARCH_NAVAL_BONUS = [0, 0, 1, 1, 2, 3];
 export function marchSpeedBonus(marchLevel: number | null | undefined): number | undefined {
   return MARCH_NAVAL_BONUS[Math.max(0, Math.min(5, Number(marchLevel) || 0))];
@@ -40,20 +39,20 @@ export function garrisonMoveRate(
   const sea = GARRISON_SEA_TYPES_R.has(a.type);
   const air = GARRISON_AIR_TYPES_R.has(a.type);
   let road = 0;
-  // (the discoveries' registry's since plan P1-19af: "movementCost: a realm's discoveries add to a march")
+  // (the discoveries' registry's: "movementCost: a realm's discoveries add to a march")
   if (!sea && !air && base <= 2 && pl) road = whatARealmsDiscoveriesAddToAMarch(pl, { theUnit: a });
   return { moveRate: base + road, moveKind: sea ? 'sea' : air ? 'air' : 'land' };
 }
 export function navalSpeedBonus(baseSpeed: number, navalLevel: number | null | undefined): number | undefined {
-  // baseSpeed is no longer used (item 14: one rate)
+  // baseSpeed is unused (one rate of advance)
   return MARCH_NAVAL_BONUS[Math.max(0, Math.min(5, Number(navalLevel) || 0))];
 }
 
 // ── THE ROUT ── The pursuits a winning force makes of the beaten: the rule registry's "fate: the winner runs the
-// beaten down" (plan P1-19j: Ride Them Down, Run Them Down, the Manticores' pursuit and Feeding Frenzy, in that order),
-// handed whether the commander carries the War-Horn of the Plains (asked only for a force with Free Lances, as before:
+// beaten down" (Ride Them Down, Run Them Down, the Manticores' pursuit and Feeding Frenzy, in that order),
+// handed whether the commander carries the War-Horn of the Plains (asked only for a force with Free Lances:
 // reading a commander's items tidies them), as the items' registry's "fate: the commander's riders run the beaten down
-// on any ground" answers it (plan P1-19n). The battles add the fractions to each beaten unit's death roll, unless a
+// on any ground" answers it. The battles add the fractions to each beaten unit's death roll, unless a
 // Shield Fort holds, and write each pursuit's line.
 export function pursuitsOfTheBeaten(
   force: readonly ForceUnit[] | null | undefined,
@@ -93,16 +92,16 @@ export function rideThemDownBonus(
   );
 }
 // Telekinetic Storm (battle magic) HALVES the effectiveness of a commander's Tactical bonus for the
-// battle (it no longer negates it). `_tacticalMult` defaults to 1; the spell sets it to 0.5. We
+// battle (it does not negate it). `_tacticalMult` defaults to 1; the spell sets it to 0.5. We
 // halve
 // only the bonus ABOVE 1 so the result is always a bonus (never a penalty): ×1.6 → ×1.3, etc.
 export function tacMulted(bonus: number, cmdr: HeroInABattle | null | undefined): number {
   const m = cmdr?._tacticalMult ?? 1;
   return 1 + (bonus - 1) * m;
 }
-// DWARF — Shield Fort's gate (2026-10-11, Toby, the unit abilities): the rule registry's "fate: the beaten force holds"
-// (plan P1-19j): at least half the FRONT LINE is Dwarven Guard, a Dwarf Garrison counting as Guard (Deep Halls). Without
-// a placed grid (an estimate) it reads half the force, as it did before.
+// DWARF — Shield Fort's gate (a maintainer, 2026-10-11, the unit abilities): the rule registry's "fate: the beaten
+// force holds": at least half the FRONT LINE is Dwarven Guard, a Dwarf Garrison counting as Guard (Deep Halls). Without
+// a placed grid (an estimate) it reads half the force.
 export function shieldFortHolds(
   force: readonly ForceUnit[] | null | undefined,
   grid: { readonly front?: (GridCell | null | undefined)[] } | null | undefined,

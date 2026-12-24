@@ -63,16 +63,15 @@ function aUnitStillStanding(a: AUnitAsTheSeaLiftMarksIt | null | undefined): a i
   return !!a && !a._died && !a._disbanded;
 }
 
-// ── SEA LIFT, STRANDING AND RETREATS (plan P1-08b: lifted out of resolveTurn) ────
+// ── SEA LIFT, STRANDING AND RETREATS ────
 // How far a column falls short of the lift to stay at sea (seaLiftShortfall; whether it can put to sea,
 // getSeaCapability, is in movement-pools.ts), who is put ashore when the hulls can no longer
 // carry it (stranding), where a beaten force may fall back and which ground it prefers, and a fleet's retreat to water
 // with the hulls left ashore (naval holds). settleStrandedAtSea, retreatValue, bestRetreat, retreatOptions,
 // _navalLeaveBehind, navalHoldLine and navalSplitRetreat take the turn's context first (src/engine/turn/context.ts);
-// the rest read no turn state. Their lines are facts, their words written in the views: the stranding's since P1-12d14
-// (the-facts-a-stranding-at-seas-lines-record.ts), the rest's since P1-12d5 (the-facts-the-sea-lifts-battle-lines-
-// record.ts).
-// ── STRANDED AT SEA (2026-09-23c, Toby) ──────────────────────────────────────────────────────
+// the rest read no turn state. Their lines are facts, their words written in the views: the stranding's
+// (the-facts-a-stranding-at-seas-lines-record.ts), the rest's (the-facts-the-sea-lifts-battle-lines-record.ts).
+// ── STRANDED AT SEA (a maintainer, 2026-09-23) ─────────────────────────────
 // A column standing on open water must stay CARRIED: its hulls (and humanoid flyers) must lift
 // every land unit it leads — the rule getSeaCapability applies to putting to sea. When hulls are
 // lost (sunk in battle, Breach and Swamp, demoted away, given away) the land units that can no
@@ -87,8 +86,7 @@ function aUnitStillStanding(a: AUnitAsTheSeaLiftMarksIt | null | undefined): a i
 export function isOpenSea(prov: { readonly terrain: string; readonly _flood?: unknown } | null | undefined): boolean {
   return !!prov && prov.terrain === 'sea' && !prov._flood;
 }
-// The light foot, which a sea lift berths at half a land unit's room (B-17ct: it was the bots', in
-// src/engine/bots/war.ts; it stays its own set until KD-580).
+// The light foot, which a sea lift berths at half a land unit's room (it stays its own set until KD-580).
 const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot);
 // 0 exactly when getSeaCapability(armies) !== 'land'; otherwise a positive measure of the lift
 // missing — berths short for units only a hull can take (in half-hulls, ×1000), then foot left
@@ -303,15 +301,15 @@ export function settleStrandedAtSea(turnContext: TurnContext, ph: number, cause?
 }
 // Where a beaten force may LEGALLY fall back (2026-09-23c). Adjacent only: own or allied ground it
 // could enter as a move — so a column at sea whose surviving hulls can no longer carry it may still
-// come ashore on friendly land beside it, but cannot sail on into another sea province (Toby's
-// ruling: with no friendly shore alongside it has nowhere to retreat and fights on). Also the SEA
+// come ashore on friendly land beside it, but cannot sail on into another sea province (a
+// maintainer's ruling: with no friendly shore alongside it has nowhere to retreat and fights on). Also the SEA
 // PROVINCE IT CAME FROM when that water is unowned and undefended — a beaten landing falls back to
-// its ships (Toby's ruling) — provided the force can still be carried there. Sea provinces a realm
-// owns were already friendly ground.
-// ── RETREAT DESTINATION VALUE (2026-09-26, Toby item 1) ───────────────────────────────────
-// A beaten force used to fall back on whatever came first out of retreatOptions — effectively map
-// order, so a general could abandon a rich province for a worthless one standing right beside it.
-// Where there is a CHOICE, the most valuable ground now wins. Value is the province's tax base
+// its ships (a maintainer's ruling) — provided the force can still be carried there. Sea provinces a realm
+// owns are friendly ground already.
+// ── RETREAT DESTINATION VALUE (a maintainer, 2026-09-26) ─────────────────
+// Falling back on whatever came first out of retreatOptions (map order) a general could abandon a rich
+// province for a worthless one standing right beside it, so where there is a CHOICE, the most valuable
+// ground wins. Value is the province's tax base
 // first (the one number the game already uses for a province's worth), then own ground ahead of
 // an ally's, then the hero's own capital, then a friendly garrison already standing there, and
 // finally province id so the result is deterministic rather than map-order chance.
@@ -378,7 +376,7 @@ export function retreatOptions(
     }),
   );
 }
-// 2026-10-09 (Toby item 10): a beaten force NEVER falls back into a FLOODED province. It may fall
+// 2026-10-09 (a maintainer's decision): a beaten force NEVER falls back into a FLOODED province. It may fall
 // back onto a sea province PARTED into dry ground, but only when no province of ordinary land is open
 // to it. (Open sea stays open to a fleet: that is not magic ground.) A flooded province parted again carries
 // no Flood mark (R-084: the parting lifts it), so it is parted ground here.
@@ -389,14 +387,14 @@ export function preferDryGround<P extends AProvinceAsARetreatReadsIt>(
   const ordinary = open.filter((p) => p.terrain !== 'sea' && !p._partSea);
   return ordinary.length ? open.filter((p) => !p._partSea) : open;
 }
-// ── NAVAL RETREAT: THE FLEET MAKES FOR WATER (2026-09-27, Toby item 3) ─────────────────────
-// A beaten force that has SHIPS on a coastal shore no longer falls back as one body.
+// ── NAVAL RETREAT: THE FLEET MAKES FOR WATER (a maintainer, 2026-09-27)
+// A beaten force that has SHIPS on a coastal shore does not fall back as one body.
 //   • Friendly water alongside → the hulls sail there carrying the hero and as many land and
 //     flying units as their lift allows. `pickStrandedUnits` decides exactly who fits (weakest
 //     left ashore first) — the same rule the stranding sweep already uses, so the two can never
 //     disagree about what a column can carry.
 //   • Whatever will not fit falls back overland to an adjacent province of the realm's OWN if
-//     there is one, joining its garrison (they have no commander any more). Otherwise they hold
+//     there is one, joining its garrison (they have no commander left). Otherwise they hold
 //     the ground and fight again.
 //   • NO friendly water, but friendly land → the hero and every land / flying unit march inland;
 //     the SHIPS stay and fight on. Hulls cannot be dragged overland.
@@ -408,8 +406,8 @@ export function preferDryGround<P extends AProvinceAsARetreatReadsIt>(
 // garrison to join and no commander left, so they scatter as mercenaries: the same fate the
 // engine already gives a fallen commander's host on hostile ground. Its skeletal companies crumble there instead
 // (R-215).
-// The lines of the split are facts (units/the-facts-the-sea-lifts-battle-lines-record.ts, plan P1-12d5):
-// `whyTheyAreLeftBehind` is the reason (WhyUnitsAreLeftBehind), whose words the prose writes, and since P1-12d32 `cName`
+// The lines of the split are facts (units/the-facts-the-sea-lifts-battle-lines-record.ts):
+// `whyTheyAreLeftBehind` is the reason (WhyUnitsAreLeftBehind), whose words the prose writes, and `cName`
 // is the beaten side as a record (ASideOfABattle), whose label the prose writes.
 export function _navalLeaveBehind(
   turnContext: TurnContext,
@@ -435,7 +433,7 @@ export function _navalLeaveBehind(
   if (!real.length) return false;
   takeTheseOffEveryOtherHerosColumn(turnContext, real, ch);
   if (prov.owner === owner) {
-    // 2026-09-27 (Toby): TAG THE HULLS LEFT ASHORE. These units are now sitting in the province's
+    // 2026-09-27 (a maintainer's decision): TAG THE HULLS LEFT ASHORE. These units are sitting in the province's
     // garrison array, but they are NOT the standing garrison — they are a beaten force's ships,
     // left contesting the ground. The post-battle garrison book-keeping (which replaces the array
     // wholesale, and marches the garrison inland with a routed defender) would otherwise delete
@@ -466,7 +464,7 @@ export function _navalLeaveBehind(
     });
     return true;
   }
-  // R-215, R-326 (B-09g): the risen dead never become mercenaries: a skeletal company left here crumbles where it
+  // R-215, R-326: the risen dead never become mercenaries: a skeletal company left here crumbles where it
   // stands, and leaves no grave
   const theDead = real.filter((a) => a._isSkeletal),
     theLiving = real.filter((a) => !a._isSkeletal);
@@ -507,7 +505,7 @@ function takeTheseOffEveryOtherHerosColumn(turnContext: TurnContext, gone: reado
     if (h !== ch) refreshMovePool(turnContext, h);
   });
 }
-// ── HULLS LEFT ASHORE, AFTER THE BATTLE (2026-09-27, Toby) ───────────────────────────────────
+// ── HULLS LEFT ASHORE, AFTER THE BATTLE (a maintainer, 2026-09-27) ─────────
 // Units _navalLeaveBehind stranded in a province, still flying their own realm's colours. They
 // live in prov.garrisonArmies but must be kept out of every "the garrison retreats with the
 // hero" sweep, and they count as forces still holding the ground when the winner tries to claim
@@ -529,7 +527,7 @@ export function clearNavalHold(prov: AProvinceAsItsHullsAreRead | null | undefin
   });
 }
 // claimant: whose the ground is not while the hulls lie there (a realm's name, or a side as a record, ASideOfABattle,
-// since P1-12d32: the prose writes its label); null: the hunter's.
+// whose label the prose writes); null: the hunter's.
 export function navalHoldLine(
   turnContext: Pick<TurnContext, 'G'>,
   prov: Pick<Province, 'name'>,
@@ -548,7 +546,7 @@ export function navalHoldLine(
     claimantName: claimant,
   };
 }
-// The naval split itself (its rule above): `cName` is the beaten side as a record (ASideOfABattle, since P1-12d32).
+// The naval split itself (its rule above): `cName` is the beaten side as a record (ASideOfABattle).
 export function navalSplitRetreat(
   turnContext: TurnContext,
   ch: AHeroAsARetreatMovesHim | null | undefined,
@@ -694,7 +692,7 @@ export function navalSplitRetreat(
   return ''; // nothing to fall back on at all — the ordinary rules decide
 }
 // The line (its fact) that explains WHY a beaten force at sea cannot fall back (null when that is not why). `name` is the
-// beaten side as a record (ASideOfABattle, since P1-12d32), whose label the prose writes.
+// beaten side as a record (ASideOfABattle), whose label the prose writes.
 export function seaTrapLine(
   name: ASideOfABattle,
   ch: ALeaderAsTheSeaLiftReadsHim,

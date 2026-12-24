@@ -1,4 +1,4 @@
-// ── THE FACTS THE TITLE INTELLIGENCE LINES RECORD (plan P1-12d13: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS THE TITLE INTELLIGENCE LINES RECORD ──
 // The lines the title intelligence writes at the turn's end (titles/title-intel-for-each-holder-and-the-titles-won-
 // and-lost-this-turn.ts, imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy): what each title tells
 // the realm holding it of itself and of the realms it has met (the Throne's tax shares, the Vaultkeeper's treasuries,
@@ -39,9 +39,9 @@ export type ATitleThatCountsTheRealmsNotMet =
   'throne' | 'vault' | 'marshal' | 'sea' | 'monster' | 'lore' | 'arch' | 'carto' | 'beast' | 'wild';
 
 /** What a line of the title intelligence records (each title's board records the kinds its effects' file declares:
- *  the Throne's, the Vaultkeeper's, the Cartographer's, the Beastlord's and the Wildwarden's, B-06o; the Grand
+ *  the Throne's, the Vaultkeeper's, the Cartographer's, the Beastlord's and the Wildwarden's; the Grand
  *  Marshal's, the Sea Lord's, the Monster-Bane's, the Loremaster's, the Archmage's, the Hierophant's, the
- *  Deathpriest's and the Spymaster's, B-06p); the line for the realms not met and the Loremaster's copy are the title
+ *  Deathpriest's and the Spymaster's); the line for the realms not met and the Loremaster's copy are the title
  *  intelligence's own. */
 export type TheFactOfATitleIntelligenceLine =
   | TheFactOfALineOfABoardOfRivalRealms

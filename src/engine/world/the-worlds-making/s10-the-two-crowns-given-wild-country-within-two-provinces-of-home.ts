@@ -61,7 +61,7 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
   monstersByTerrain,
   theWildBeastsOnTheMap,
 }: WhatTheWildCountryNearTheTwoCrownsReads) {
-  // ── WILD COUNTRY NEAR THE TWO CROWNS (2026-10-13, Toby item 12) ── A Druidic king must have at
+  // ── WILD COUNTRY NEAR THE TWO CROWNS (a maintainer, 2026-10-13) ── A Druidic king must have at
   // least one land CREATURE province within two provinces of home, and an Evil king a land MONSTER
   // province, so each crown can reach its speciality early. The alignment pass above only tries to
   // put one beside the home, and it can find no free neighbour; later homes' cap passes can also

@@ -1,30 +1,29 @@
-// ── THE FACTS A PERSONAL COMBAT'S LINES RECORD (plan P1-12c4: P1-12's Decisions of 2026-10-24, Decisions 5 and 6) ────
+// ── THE FACTS A PERSONAL COMBAT'S LINES RECORD ────
 // Every line of a personal combat (a duel, an Encounter, a lair's guardian, a thief's attempt: src/engine/personal-
 // combat/) records a fact, and the views write its words after perception (src/views/prose/the-words-of-a-personal-
-// combats-lines.ts): the engine no longer writes those words itself. One kind per sentence, one field per value the
+// combats-lines.ts): the engine doesn't write those words itself. One kind per sentence, one field per value the
 // sentence was written with, worked out where the line is told and in the sentence's order, so the words are the same
-// by construction. Since P1-12d2 (P1-12's Decisions of 2026-10-26, Decision 2) a field holds a value, never words: a
+// by construction. A field holds a value, never words: a
 // plural, a mark, a clause chosen by a flag, a joined list are written in the prose from the count, the roll and the
 // chance, the flag, the list (copied as the line is told: below). The fighters' labels (`who`, `foeWho`: "The Barrow
-// Wight") are records since P1-12d25 (AFighterOfAPersonalCombat); how a hero carries an item he gained is a record since P1-12d21
+// Wight") are records (AFighterOfAPersonalCombat); how a hero carries an item he gained is a record
 // (TheItemsAHeroGained, src/engine/items/equipment.ts). What a daze or a lingering harm comes from, which a caller
-// hands in through a parameter, is a record of its names since P1-12d19 (TheSourceOfADaze, TheSourceOfALingeringHarm:
-// src/engine/rules/the-registry-of-content-effects.ts, beside the combat spells' steps that name one). P1-12d's next
-// slice merges the kinds into facts by sense.
+// hands in through a parameter, is a record of its names (TheSourceOfADaze, TheSourceOfALingeringHarm:
+// src/engine/rules/the-registry-of-content-effects.ts, beside the combat spells' steps that name one).
 //
 // Each kind's audience is written once, by its type (THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE): the
 // fight's (whoever the fight's lines are written for: emitNarrLine files them with the fight's event), or its hero's
 // realm alone. Two kinds are for one realm alone, inside any fight's narrative: a hero's hit-point rise
 // (heroes/experience-skill-rises-and-earned-hp.ts) and the surgeons' line for a fallen duellist's own realm
 // (battle/pre-battle-duels.ts); each names its realm. The rise names its hero, his name and a copy of the rise (its
-// words: hpGainLine, in the prose); the surgeons' line holds the values a hero's death records for it (P1-12d5).
+// words: hpGainLine, in the prose); the surgeons' line holds the values a hero's death records for it.
 import type { TheAudienceOfAKindOfLine, TheTierOfAKindOfABattlesLine } from '../turn/events-and-their-audiences.ts';
 import type { TheItemsAHeroGained } from '../items/equipment.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheSourceOfADaze, TheSourceOfALingeringHarm } from '../rules/the-registry-of-content-effects.ts';
 export type { TheSourceOfADaze, TheSourceOfALingeringHarm } from '../rules/the-registry-of-content-effects.ts';
 
-/** A fighter as a line names him (plan P1-12d25: the battle slice's Decision 6): his name as the fight holds it, and
+/** A fighter as a line names him: his name as the fight holds it, and
  *  whether he is a guardian, whom a line names "the <name>" ("The <name>" where the sentence begins with him). The
  *  prose writes the label (theLabelOfAFighter). */
 export interface AFighterOfAPersonalCombat {
@@ -35,7 +34,7 @@ export interface AFighterOfAPersonalCombat {
 /** A value a line's words are written with: a name, a number, or words themselves. */
 export type AValueInALinesWords = string | number | boolean | null;
 
-// ── WHAT A LINE'S WORDS READ, COPIED AS THE LINE IS TOLD (plan P1-12d2: P1-12's Decisions of 2026-10-26, Decision 2) ──
+// ── WHAT A LINE'S WORDS READ, COPIED AS THE LINE IS TOLD ──
 // A fact holds plain values only, never a part of the world and never words the engine composed: the views write the
 // words (src/views/prose/the-words-of-a-personal-combats-lines.ts) after the turn, when the fighters and their items
 // may have changed. So what a line's words read of a fighter, an item list or a hit-point rise is copied here, as the
@@ -398,7 +397,7 @@ export type TheFactOfAPersonalCombatsLine =
       wieldedItemNames: readonly string[];
     }
   | { kind: 'the hero enters the feature'; cName: string; featureName: string; provName: string }
-  // B-09b: a sworn hero's vow lifts his Melee or Archery for this fight (the Quest at a lair, the Champion against
+  // A sworn hero's vow lifts his Melee or Archery for this fight (the Quest at a lair, the Champion against
   // another hero outside a battle's duel): the levels more than he counts them anywhere else
   | {
       kind: "a sworn hero's vow lifts his skills for the fight";
@@ -407,7 +406,7 @@ export type TheFactOfAPersonalCombatsLine =
       theMeleeLevelsMore: number;
       theArcheryLevelsMore: number;
     }
-  // B-09e: a hero serving a Divine realm fights a hero of a realm it crusades against in holy wrath (R-301, R-302): the
+  // A hero serving a Divine realm fights a hero of a realm it crusades against in holy wrath (R-301, R-302): the
   // levels his Melee counts more in this fight (0 at its ceiling) and the share more harm, as a percentage, of his blows
   | {
       kind: 'holy wrath fills a hero for the fight';
@@ -416,7 +415,7 @@ export type TheFactOfAPersonalCombatsLine =
       theMeleeLevelsMore: number;
       theShareOfHarmMore: number;
     }
-  // B-09c1: a hero's companions raise his Melee against a lair's guardians (Fellowship of the Table, R-270): the levels,
+  // A hero's companions raise his Melee against a lair's guardians (Fellowship of the Table, R-270): the levels,
   // and the companion of the best Melee, whose Melee the rule reads
   | {
       kind: "a hero's companion fights beside him against a lair's guardians";
@@ -425,7 +424,7 @@ export type TheFactOfAPersonalCombatsLine =
       companionName: string | null;
       theMeleeLevelsMore: number;
     }
-  // B-09b: a round a sworn hero's plan gives to a spell, in a fight his vow's bond forbids him spells (the Champion's,
+  // A round a sworn hero's plan gives to a spell, in a fight his vow's bond forbids him spells (the Champion's,
   // against another hero outside a battle's duel): he fights on instead
   | {
       kind: "a sworn hero's vow forbids him a spell, and he fights on";
@@ -1258,8 +1257,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: {
   'the surgeons reach a fallen duellist too late, for his realm alone': "its hero's realm alone",
 };
 
-/** Each kind's tier when it is told in a battle's lines (a duel before the battle, a chase fought as one; plan
- *  P1-12d34): what each kind's words gave when the views read the tiers from them, for the names a game writes. */
+/** Each kind's tier when it is told in a battle's lines (a duel before the battle, a chase fought as one), for
+ *  the names a game writes. */
 export const THE_TIER_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: Readonly<
   Record<TheFactOfAPersonalCombatsLine['kind'], Extract<TheTierOfAKindOfABattlesLine, 'k' | 'd'>>
 > = {

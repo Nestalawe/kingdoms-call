@@ -62,7 +62,7 @@ import type {
   TheWardsAFighterWears,
 } from './helpers.ts';
 
-// Its types (plan P1-10b12): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays; a fighter is AFighterInAPersonalCombat (helpers.ts), and a table read by any name is read through a typed local
 // inside its function.
 /** A fighter as his skill for the to-hit and his blow are read: his status and his hero may be missing (the code
@@ -111,22 +111,22 @@ type AFighterAsHisRoundStarts = Omit<AFighterInAPersonalCombat, 'status'> & {
   readonly status: Omit<AFightersStatus, 'dot'> & { dot?: ALingeringHarm[] | null | undefined };
 };
 
-// ── PERSONAL COMBAT: TO-HIT, WOUNDS, STUNS AND COURAGE (plan P1-08e: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: TO-HIT, WOUNDS, STUNS AND COURAGE ────
 // The melee to-hit and damage, how a ward or a guardian's passive is named, the one door every stun lands through,
 // the courage test against terror, the fading self-sustain of a long fight, a hit taken (pcTakeHit) and the start of
 // each round (pcRoundStart). pcHitChance and pcTakeHit take the turn's context first (src/engine/turn/context.ts); the rest read no turn
 // state.
-// --- Small helpers ---------------------------------------------------------- 2026-09-10: MELEE
-// to-hit is base 30% + 10% per point of the striker's OWN Melee (counted to 5), with NO deduction
-// for the defender's skill. Tempers, penalties, wards and items apply on top as before; the same
-// formula serves characters and guardians alike. Skill above 5 still lands heavier blows
-// (pcMeleeDamage) but does not raise the hit chance.
-// mastery past level 5 is no longer thrown away. The RAW to-hit runs 30% + 10%/level to level 5,
+// --- Small helpers ---------------------------------------------------------- MELEE
+// to-hit is base 30% + 10% per point of the striker's OWN Melee to level 5 (less beyond it: below),
+// with NO deduction for the defender's skill. Tempers, penalties, wards and items apply on top; the
+// same formula serves characters and guardians alike. Skill above 5 also lands heavier blows
+// (pcMeleeDamage).
+// Mastery past level 5 counts: the RAW to-hit runs 30% + 10%/level to level 5,
 // then +5%/level beyond it (L5 80, L6 85, L7 90, L8 95, L9 100), and every temper bonus, penalty,
 // aura and ward is applied to THAT real figure. Only the FINAL result is clamped, to a hard 80% —
 // so a Melee 6 hero meeting a −15% guardian hits at 75%, not 65%, while a Melee 5 hero meeting
 // the same guardian hits at 65%. No melee or arrow ever exceeds 80%, temper bonuses included.
-// Their figures are content's row (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT, B-06bn).
+// Their figures are content's row (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT).
 export const PC_MELEE_HIT_BASE = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theChanceWithNoSkill,
   PC_MELEE_HIT_PER_LVL = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theRiseEachLevelGivesToTheLevelNamed,
   PC_HIT_SKILL_CAP = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theLevelTheFullRiseStopsAt,
@@ -136,7 +136,7 @@ export const PC_MELEE_HIT_BASE = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.the
 // Skill counted for to-hit: the character's RAW level (1–9) where known, else the combatant's
 // stat
 // (guardians carry their melee/archery straight). effStat caps at 5, so meleeRaw is what carries
-// mastery into the hit chance now that levels past 5 are worth something.
+// mastery into the hit chance, where levels past 5 are worth something.
 export function pcHitSkill(cbt: AFighterAsHisBlowIsRead, which: string) {
   const raw = which === 'archery' ? cbt.archeryRaw : cbt.meleeRaw;
   const base = which === 'archery' ? cbt.archery || 0 : cbt.melee || 0;
@@ -162,14 +162,14 @@ export function pcHitChance(
   chance -= temperOf(defender.temper).defence;
   chance -= attacker.status.hitPenalty || 0;
   chance -= attacker.status.hitPenaltyFixed || 0; // "for the rest of the fight" penalties (Flash Powder, Clinging Pitch)
-  // the items' registry's since plan P1-19ak: "personalCombat: a blow's or an arrow's chance to hit: the aura's
+  // the items' registry's: "personalCombat: a blow's or an arrow's chance to hit: the aura's
   // penalty" and "… his bonus"
   chance -= whatTheAuraOnAStrikerTakesOffHisChanceToHit(attacker.status); // a guardian's passive aura (Dread / Petrifying…) — never decays
   chance += whatAStrikersBonusAddsToHisChanceToHit(attacker.status); // Elixir of Focus and kin
   chance -= Number(defender.status.toHitReduce) || 0; // Invisibility: flat \u221225 to hit (floored at 40 below)
   chance -= whatAFightersWardsTakeOffAChanceToHitHim(defender.arm); // Quicksilver Mail: −10% to be hit
   if (attacker.player != null)
-    // the discoveries' registry's since plan P1-19ac: "personalCombat: a realm's discoveries steady a fighter's aim"
+    // the discoveries' registry's: "personalCombat: a realm's discoveries steady a fighter's aim"
     chance += whatARealmsDiscoveriesAddToAFightersAim(turnContext.G.players[attacker.player], {
       whatTheFoeIs: defender.kind,
       theFoesKind: () => pcFoeCat(defender),
@@ -179,20 +179,19 @@ export function pcHitChance(
   // Testing found the +14 Cautious guard was doing nothing above about Melee 4: a Melee 6 Berserk
   // raws 85+18=103, and subtracting 14 still leaves 89, which the 80% cap flattens anyway. The
   // signature stat of the defensive temper was inert against exactly the opponents it exists to
-  // survive. A temper's GUARD now also lowers the hard ceiling for anyone swinging at them, so
+  // survive. A temper's GUARD also lowers the hard ceiling for anyone swinging at them, so
   // the maximum melee hit chance is 80% against a Berserk, 76% against a Brave, 74% against a
   // Cowardly and 66% against a Cautious — a defensive stance is worth something no matter how
   // good the attacker is. This is deliberately NOT extended to a guardian's dodge passive or to
-  // Invisibility: Toby's rule is that those come off the REAL figure, so mastery beats them. A
+  // Invisibility: a maintainer's rule is that those come off the REAL figure, so mastery beats them. A
   // trained stance is a different thing from being hard to see, and only the stance moves the
   // cap.
   const _guardCap = Math.max(0, temperOf(defender.temper).defence || 0);
   return Math.max(PC_HIT_MIN, Math.min(PC_HIT_MAX - _guardCap, dispFloor(chance))); // hard ceiling, applied AFTER every modifier
 }
 export function pcMeleeDamage(attacker: AFighterAsHisBlowIsRead, defender: unknown) {
-  // Sept 2026 redesign: blows scale with the striker's OWN skill (+ceil(Melee/2)).
-  // 2026-09-26: base roll cut from 2–5 to 1–3 and the skill-gap bonus (+max(0, yourMelee − theirMelee))
-  // removed — out-skilling a foe now shows up only in hit chance, not in damage per blow.
+  // Blows scale with the striker's OWN skill (+ceil(Melee/2)), with no bonus for out-skilling the foe: that shows
+  // only in the hit chance, not in damage per blow.
   // For characters the bonus reads the RAW skill level (1–9, `meleeRaw`) — combat hit-chance
   // stays on the 0–5 scale, but mastery past 5 lands heavier blows. Guardians use their melee
   // stat.
@@ -203,7 +202,7 @@ export function pcMeleeDamage(attacker: AFighterAsHisBlowIsRead, defender: unkno
     KC_A_BLOWS_DAMAGE_IN_PERSONAL_COMBAT.theLeastAHerosBaseRoll,
     KC_A_BLOWS_DAMAGE_IN_PERSONAL_COMBAT.theMostAHerosBaseRoll,
   ]; // a guardian's base grows with its tier (each row a list: never falsy)
-  // 2026-10-14 (Toby, item 20): a guardian adds +1 for every level of its Melee; a hero still adds ⌈Melee ÷ 2⌉.
+  // A guardian adds +1 for every level of its Melee; a hero still adds ⌈Melee ÷ 2⌉.
   let dmg = Math.max(
     1,
     rng(Number(_base[0]), Number(_base[1])) +
@@ -214,18 +213,16 @@ export function pcMeleeDamage(attacker: AFighterAsHisBlowIsRead, defender: unkno
   );
   if ((attacker.status?.meleeHalvedRounds ?? 0) > 0)
     dmg = Math.max(1, Math.floor(dmg / KC_A_BLOWS_DAMAGE_IN_PERSONAL_COMBAT.theNumberAHalvedBlowIsDividedBy));
-  // 2026-09-12b: the defender's temper soak MOVED to pcTakeHit. It is a reduction like any other
-  // ward, and applying it here put it outside the half-damage floor — a Cautious hero in Mithril
-  // was still taking 1-damage hits because the guard had already scraped the blow down before
-  // pcTakeHit ever saw its "original" value. Every reduction now lives in one place.
+  // The defender's temper soak is applied in pcTakeHit, not here: it is a reduction like any other ward, so it sits
+  // inside the half-damage floor with every other reduction, in one place.
   dmg += theDamageAStrikersItemsAddToHisBlow(
     attacker.ref ? activeItems(attacker.ref) : [],
     attacker.gauntlets === true,
-  ); // Warbringer Gauntlets: +2 damage per successful melee attack (a guardian wielding them too; the items' registry, plan P1-19s)
-  // the items' registry's since plan P1-19ak: "personalCombat: a blow's damage: his bonus"
+  ); // Warbringer Gauntlets: +2 damage per successful melee attack (a guardian wielding them too; the items' registry)
+  // the items' registry's: "personalCombat: a blow's damage: his bonus"
   const _riderBonus = theDamageAStrikersRiderAddsToHisBlow(attacker);
   if (_riderBonus) dmg += _riderBonus; // guardian passive (Brute Strength, Savage Jaws…)
-  // Holy wrath (B-09e, R-302): the whole blow by its factor, rounded up, before every ward and the half cap (pcTakeHit)
+  // Holy wrath (R-302): the whole blow by its factor, rounded up, before every ward and the half cap (pcTakeHit)
   const theFactor = attacker.theFactorHisHolyWrathMultipliesHisBlowsBy;
   if (theFactor !== undefined) dmg = Math.ceil(dmg * theFactor);
   return dmg;
@@ -239,22 +236,21 @@ export const PC_CHANNEL = {
   counterattack: 'melee',
   arrow: 'archery',
 };
-// ── STUNS LAND THROUGH ONE DOOR (2026-10-14, batch item 3) ────
-// "Cannot be stunned" used to be honoured only at the start of the NEXT round, so a stun cast by a
-// fighter holding the initiative still cost the "unstunnable" one that round's action, and a stun
-// riding on a blow (promoted after the round-start check) cost one more. Every stun now arrives
+// ── STUNS LAND THROUGH ONE DOOR ────
+// "Cannot be stunned" is honoured as a stun lands, not at the start of the NEXT round, so an "unstunnable" fighter
+// loses no action to a stun cast by a foe holding the initiative or riding on a blow. Every stun arrives
 // through pcLandStun, which asks the target's ward first. pcStunWard is the chance (0–100) that a
 // stun is shrugged off as it lands; 100 means it never takes hold.
 export function pcStunWard(t: AFighterAsHisStunWardIsRead) {
   const a = t?.arm;
   if (!a) return 0;
-  // his items' refusal, else his perks' chance (the guardian perks' registry, plan P1-19aj)
+  // his items' refusal, else his perks' chance (the guardian perks' registry)
   return aFightersWardsRefuseAStunOrATerror(a)
     ? THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS.aFullWard.value
     : theStunWardAGuardiansPerksGiveHim(a).theChance;
 }
 // pcStunTurned rolls the ward once and says so when it turns the stun, naming what the daze comes from (its source, a
-// record: plan P1-12d19).
+// record).
 export function pcStunTurned(
   target: AFighterAsAStunLandsOnHim,
   narrative: NarrativeLine[] | null | undefined,
@@ -290,7 +286,7 @@ export function pcLandStun(
   return true;
 }
 // ── COURAGE ────
-// A terror ability ("hero must pass courage test or flee") is now a contest, not a coin flip.
+// A terror ability ("hero must pass courage test or flee") is a contest, not a coin flip.
 // NERVE comes from three places a player can actually build:
 // · martial mastery — the better of the hero's RAW Melee / Archery (1–9), 5 points a level;
 // · temper — a Berserk barely notices, a Coward is half gone before the roll;
@@ -299,7 +295,7 @@ export function pcLandStun(
 // warding stun/hold (the Signet of the Sleepless Crown) refuses the grip outright — handled by
 // the caller. The band is 10–70%: nobody is ever immune by statistics alone, and nobody is ever
 // helpless. A Melee 1 novice of Brave temper breaks on 40%; a Melee 9 master with White 2 on 10%.
-// Their figures are content's row (KC_THE_CHANCE_A_FIGHTER_BREAKS_BEFORE_A_TERROR, B-06bn).
+// Their figures are content's row (KC_THE_CHANCE_A_FIGHTER_BREAKS_BEFORE_A_TERROR).
 export const PC_TERROR_BASE = KC_THE_CHANCE_A_FIGHTER_BREAKS_BEFORE_A_TERROR.theChanceBeforeHisNerve,
   PC_TERROR_PER_LVL = KC_THE_CHANCE_A_FIGHTER_BREAKS_BEFORE_A_TERROR.theFallEachLevelOfHisBetterMartialSkillGives,
   PC_TERROR_MIN = KC_THE_CHANCE_A_FIGHTER_BREAKS_BEFORE_A_TERROR.theLeast,
@@ -317,24 +313,23 @@ export function pcCourageChance(
       KC_THE_CHANCE_A_FIGHTER_BREAKS_BEFORE_A_TERROR.theLevelsOfWhiteMagicCounted,
       Number(foe.school?.white) || 0,
     );
-  const stature = terrorOfPower[actor?.ref?.power ?? ''] ?? 0; // the table holds no NaN; a grade '' is the key '' as before
+  const stature = terrorOfPower[actor?.ref?.power ?? ''] ?? 0; // the table holds no NaN; a grade '' is the key ''
   const c =
     PC_TERROR_BASE +
     stature -
     PC_TERROR_PER_LVL * nerve -
     faith +
-    // (a name like an object's own key, `constructor`, shifts nothing, where before B-06ai it gave NaN: no temper is
-    // named so)
+    // (a name like an object's own key, `constructor`, shifts nothing: no temper is named so)
     (theRowOfATemperByItsName(foe.temper)?.terrorsCourageMod ?? 0);
   return Math.max(PC_TERROR_MIN, Math.min(PC_TERROR_MAX, Math.round(c)));
 }
 // ── SELF-SUSTAIN FADE ────
 // (Measured: Marsh Hydra went from a 21% win rate to 90% across three rungs of hero.) The sustain
-// now fades as the fight runs long — full for four rounds, half to eight, nothing after — so
+// fades as the fight runs long — full for four rounds, half to eight, nothing after — so
 // grinding one down is a race against the clock and the curve is a slope instead of a cliff.
 // Deliberately NOT applied to characters: a hero's Troll-Hide, Carapace or Ninefold Band is worn
 // equipment the player paid for, and this is a fix for guardian pacing, not an item nerf.
-// Their figures are the guardian perks' content (plan P1-19ai).
+// Their figures are the guardian perks' content.
 export const PC_SUSTAIN_FULL_ROUNDS =
     THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS.theSustainsFade.theRoundsAtFullStrength,
   PC_SUSTAIN_HALF_ROUNDS = THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS.theSustainsFade.theRoundsAtHalfStrength;
@@ -381,9 +376,9 @@ export function pcTakeHit(
   const channelOf: Readonly<Partial<Record<string, string>>> = PC_CHANNEL;
   const schoolOfSpell: Readonly<Partial<Record<string, string>>> = PC_SPELL_SCHOOL_MAP;
   const kindsChannel = channelOf[kind]; // PC_CHANNEL[kind], read once
-  // Beg-for-Mercy narration (2026-09-21): remember WHERE in the narrative a character's fatal blow
+  // Beg-for-Mercy narration: remember WHERE in the narrative a character's fatal blow
   // began, so a Cowardly plea can be told just before that blow lands (see resolvePersonalCombat).
-  const _mkHpIn = target.hp, // (a missing target throws on its status below, as before)
+  const _mkHpIn = target.hp, // (a missing target throws on its status below)
     _mkIdx = asItsGuardReadsIt(narrative)?.length ?? 0;
   // Mirror images soak a hit first.
   if (target.status && target.status.mirrorImages > 0) {
@@ -402,8 +397,8 @@ export function pcTakeHit(
   // the fight in full; the Tower Shield blocks one melee blow or arrow in five.
   const _arm = target.arm ?? null,
     _chan = (kindsChannel ?? '') || 'spell';
-  // each ward's effect in the items' registry, in its stage's order (plan P1-19r): the shields' chances are rolled here,
-  // where they were, and only when the ward and the channel hold
+  // each ward's effect in the items' registry, in its stage's order: the shields' chances are rolled here,
+  // and only when the ward and the channel hold
   for (const _done of whatAFightersWardsDoToAHitBeforeAllElse({
     theWards: _arm,
     theChannel: _chan,
@@ -636,7 +631,7 @@ export function pcTakeHit(
         armourNames: aListAsTheLineTellsIt(_arm.names),
       });
   }
-  // ── DAMAGE FLOOR ── every reduction above is now collectively limited: a landed attack keeps
+  // ── DAMAGE FLOOR ── every reduction above is collectively limited: a landed attack keeps
   // at least HALF of what it came in at. Outright negations (mirror image, first-hit cuirass,
   // shield block, a ward that drinks the whole blow) returned long before this and are untouched
   // — this floors REDUCTION, never PREVENTION.
@@ -731,10 +726,10 @@ export function pcRoundStart(cbt: AFighterAsHisRoundStarts, narrative: Narrative
   // Harness: aim penalties fade twice as fast and half of all stuns are shrugged off.
   cbt._roundNo = (Number(cbt._roundNo) || 0) + 1;
   if (cbt.arm) {
-    const _wards = whatAFightersWardsDoAsARoundStarts(cbt.arm); // each ward's effect in the items' registry (plan P1-19r)
+    const _wards = whatAFightersWardsDoAsARoundStarts(cbt.arm); // each ward's effect in the items' registry
     if (_wards.theFreshWardThisRound !== undefined) cbt._roundWardLeft = _wards.theFreshWardThisRound; // Shield of the Ward-Saints: a fresh ward each round
     // a guardian's perks beside his items: wards that turn every stun clear a stun he is under, and a whole
-    // lingering-harm ward sloughs off every lingering harm (the guardian perks' registry, plan P1-19aj)
+    // lingering-harm ward sloughs off every lingering harm (the guardian perks' registry)
     const _perks = whatAGuardiansPerksDoAsARoundStarts({
       theWards: cbt.arm,
       theChanceHisWardsTurnAStun: pcStunWard(cbt),
@@ -792,8 +787,7 @@ export function pcRoundStart(cbt: AFighterAsHisRoundStarts, narrative: Narrative
     }
   }
   // Damage-over-time
-  // a guardian's lingering-harm ward (dotWard, batch item 7) takes its share off every tick (the guardian perks'
-  // registry, plan P1-19aj)
+  // a guardian's lingering-harm ward (dotWard) takes its share off every tick (the guardian perks' registry)
   const _harmWard = theLingeringHarmWardAGuardiansPerksGiveHim(cbt.arm);
   const _dw = _harmWard.theShareItTurns;
   (cbt.status.dot ?? []).forEach((d) => {

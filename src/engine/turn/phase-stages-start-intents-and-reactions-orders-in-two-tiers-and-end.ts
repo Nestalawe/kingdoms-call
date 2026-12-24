@@ -48,7 +48,7 @@ import { advancePursuit } from '../heroes/pursuits-and-the-catch-roll.ts';
 import { flagEnemyStandoffs, resolveWarFronts } from '../battle/war-fronts-and-enemy-stand-offs.ts';
 import { processOrder } from '../orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts';
 
-// ── THE FOUR STAGES OF A PHASE (plan P1-08k1: the first stages taken out of resolveTurn's phase loop) ────────────
+// ── THE FOUR STAGES OF A PHASE ────────────
 // resolveTurn plays the turn's five phases (seasons) in a loop. Each phase runs these four stages in order, with the
 // phase's intents (buildPhaseIntents) declared between the first and the second:
 //   1. the start of the phase: the season's line, Herbal Lore's dressing of last phase's wounds, who stands where and
@@ -63,8 +63,8 @@ import { processOrder } from '../orders/order-dispatch-the-checks-before-a-hero-
 //   4. the end of the phase: skill rises told, a standing Defend cancelled by a later Move, intrusions told, the hosts
 //      of fallen commanders dispersed, and the map and each realm's view of it brought up to date.
 // Each takes the turn's context first (src/engine/turn/context.ts), then the loop's values it reads: the phase, the
-// intents, where every hero stood as the phase began. The bodies keep the loop's indent (plan P1-08's Decisions). Each
-// line they write is a fact (since P1-12d15: the-facts-a-phases-lines-record.ts), its words written in the views.
+// intents, where every hero stood as the phase began. The bodies keep the loop's indent. Each line they write is a fact
+// (the-facts-a-phases-lines-record.ts), its words written in the views.
 
 /** The heroes' orders for the turn as the stages read and write them while the turn runs (the saved state holds them
  *  cleared, as nulls): by hero (or none), then by phase (or none). */
@@ -84,7 +84,7 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
   // (rounded, never less than 1). `_hpAtPhaseStart` is the HP snapshot taken here each phase; it
   // persists in the saved state, so wounds taken in the final phase of a turn heal at the start
   // of the next. Only the wounds of that one fight are treated — it is not a standing
-  // regeneration. (The share: the discoveries' registry's since plan P1-19ag, "turnStart: a realm's discoveries dress
+  // regeneration. (The share: the discoveries' registry's, "turnStart: a realm's discoveries dress
   // a fighter's wounds", asked last, as the check of its id was, or nothing.)
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     // (his HP and his snapshot read once: nothing between the test and the sums changes them)
@@ -253,13 +253,13 @@ export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, 
     const c = asItsGuardReadsIt(it.c);
     if (!c || !c.alive || c.player == null) return;
     if (c._pursuit?.active) return;
-    if (defendSpentThisPhase(turnContext, c, ph)) return; // item 15: already fought this phase (a resumed battle) — no new watch until a later Defend
+    if (defendSpentThisPhase(turnContext, c, ph)) return; // already fought this phase (a resumed battle) — no new watch until a later Defend
     if (c._defend?.active && c._defend.setPhase === ph) return;
     const _carried = Boolean(c._defend?.active); // a watch already kept from an earlier phase simply continues
     c._defend = { centre: c.location, active: true, setPhase: ph, preActivated: true, carried: _carried };
     delete c._defendReactedPhase;
   });
-  // (the Defend ride-out itself is NOT made here any more — see flushDefendStep below: it waits
+  // (the Defend ride-out itself is NOT made here — see flushDefendStep below: it waits
   // until every non-moving order of the phase, including any aimed at the general, has resolved)
   runReinforcementArrivals(turnContext, ph, intents);
   intents.forEach((it) => {
@@ -417,7 +417,7 @@ export function endPhaseSkillRisesFallenCommandersAndProvinceMemory(
     disperseDeadCharArmies(turnContext, dc);
   });
 
-  // Ransom (B-09l item 4): each captive's host left with him falls back, and he stands with his captor
+  // Ransom: each captive's host left with him falls back, and he stands with his captor
   theCaptivesWhoseCaptorOrRealmFellAreFreed(turnContext); // R-405: a captor fallen this phase frees his captive
   theCaptivesSettleAtThePhasesEnd(turnContext, disperseDeadCharArmies);
 

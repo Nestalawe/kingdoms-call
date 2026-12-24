@@ -101,7 +101,7 @@ interface TheThreatToAProvince {
   readonly players: Set<number | null>;
 }
 
-// ── THE DEFEND WATCH: RIDE-OUTS, AMBUSHES AND REINFORCEMENTS (plan P1-08i2: lifted out of resolveTurn) ────
+// ── THE DEFEND WATCH: RIDE-OUTS, AMBUSHES AND REINFORCEMENTS ────
 // What a hero on a Defend order does while he keeps watch, each phase: a general rides out to meet an enemy column
 // marching into a neighbouring province of his realm, or one as far as his realm's alignment lengthens his ride-out (Shield of
 // the Realm's 2: R-264) (runDefendReactions, before the marches), or a host raised or
@@ -110,11 +110,11 @@ interface TheThreatToAProvince {
 // who marches in (runDefendAmbush); and a column already marching to its own invaded province is hurried in ahead of
 // the invader (runReinforcementArrivals). resolveTurn's phase loop calls them, and resolveUnitGainInProvince calls
 // defendAnswerUnitGain. They take the turn's context first (src/engine/turn/context.ts). Each line they write is a fact
-// (since P1-12d14: the-facts-the-defend-watchs-lines-record.ts), its words written in the views.
+// (the-facts-the-defend-watchs-lines-record.ts), its words written in the views.
 // ── DEFEND (AK [3.15]) ────
 // A general ordered to Defend keeps watch for the REST OF THE TURN. He reacts to an enemy
-// invasion of a province that is adjacent to both where he is standing and the centre of the
-// 7-province area he was assigned, marching there to fight alongside the defenders. Reacting
+// invasion of the province he stands in or of one within his reach (THE_PROVINCES_A_DEFEND_WATCH_REACHES;
+// Defend takes no target), marching there to fight alongside the defenders. Reacting
 // costs a movement point, and once his movement is spent he can no longer react.
 //
 // This runs as a pre-pass each phase, before any order resolves, so the reacting general is
@@ -135,7 +135,7 @@ interface TheMapADefendZoneIsReadOn {
 /** The provinces a watch reaches from where its general stands, of itself: next door. */
 const THE_PROVINCES_A_DEFEND_WATCH_REACHES = 1;
 /** The provinces a host on the Defend order of the realm rides out across: the watch's own, or what the realm's
- *  alignment lengthens it to (Shield of the Realm's 2: B-09b, R-264). */
+ *  alignment lengthens it to (Shield of the Realm's 2: R-264). */
 export function theProvincesAHostOnDefendRidesOutAcross(theRealm: { readonly alignment?: string } | null | undefined) {
   return theProvincesARealmsHostOnDefendRidesOutAcross(theRealm?.alignment) ?? THE_PROVINCES_A_DEFEND_WATCH_REACHES;
 }
@@ -150,8 +150,7 @@ export function inDefendZone(
 ): boolean {
   const { G } = turnContext;
   // the watch guards the province the character stands in plus its neighbours within his reach — he
-  // rides out to any incursion there. (The old 7-province
-  // centre-up-to-two-away zone is gone; Defend no longer takes a target.)
+  // rides out to any incursion there. (Defend takes no target.)
   const d = c._defend;
   if (!d?.active || !P) return false;
   if (P.id === c.location) return true; // already standing on it — nothing to react to
@@ -374,7 +373,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
 
     // a general on Defend rides out to meet ANY incursion in his watch, however heavy — a player
     // may want to force a battle purely to slow an opponent down. He answers the heaviest threat
-    // within reach; his own strength is no longer a gate (still worked out above, for the sort
+    // within reach; his own strength is no gate (still worked out above, for the sort
     // tie-break flavour where several threats are equal).
     cands.sort((a, b) => b.str - a.str);
     const target = cands[0];
@@ -529,9 +528,9 @@ export function defendBattleLocked(
 // realm who is on Defend in an adjacent province, has not yet reacted this phase, has a movement
 // point of the right kind and can cross the terrain marches in AT ONCE. He is then standing in
 // the province when resolveUnitGainInProvince counts the defenders, so the new host must beat
-// him (with the garrison at his side and the defender's edge) to take the ground. This replaces
-// the old sequence — province falls unopposed, general rides out after every order to retake it
-// as the ATTACKER. runDefendMaterializedReactions remains as the end-of-phase safety net.
+// him (with the garrison at his side and the defender's edge) to take the ground. So the province
+// does not fall unopposed only for the general to ride out after every order and retake it as
+// the ATTACKER. runDefendMaterializedReactions remains as the end-of-phase safety net.
 // Returns the generals who rode in.
 export function defendAnswerUnitGain(
   turnContext: TurnContext,
@@ -903,7 +902,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       if (e._enteredProvThisPhase !== e.location) return false; // must have MARCHED IN this phase (a real incursion)
       if (e._encounteredThisPhase != null) return false;
       if (e._vanishTurn === G.turn) return false; // THIEF L9 Vanish: no ambush lands on a vanished quarry
-      if (isAHeroHeldCaptive(e)) return false; // a captive can't be hunted (Ransom, B-09l item 4)
+      if (isAHeroHeldCaptive(e)) return false; // a captive can't be hunted (Ransom)
       if (isHiddenByInvisibilityFrom(turnContext, e, c.player)) return false; // R-119: Invisibility passes him by
       if (e.isKing && !c.isKing) return false; // a crowned head is not waylaid by a lone hero — only a king may ambush a king
       if (isHiddenChar(turnContext, e)) return false; // Cloak of Many Faces & the like leave no trail

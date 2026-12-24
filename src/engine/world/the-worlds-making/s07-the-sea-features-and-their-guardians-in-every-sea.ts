@@ -23,9 +23,8 @@ export interface WhatTheSeaFeaturesRead {
 export function theSeaFeaturesAndTheirGuardiansInEverySea({ provinces }: WhatTheSeaFeaturesRead) {
   // ── UNIFIED SEA FEATURES & GUARDIANS (item: every sea province gets 1-2 sea-themed features,
   // each guarded by a sea creature; wide pools keep even the largest maps varied). Applies to ALL
-  // sea provinces — primal, whale AND open water — so open ocean is now worth exploring too.
-  // Tougher guardians lurk in richer waters. This is the single source of sea features (the old
-  // primal-only one-feature block above was removed).
+  // sea provinces — primal, whale AND open water — so open ocean is worth exploring too.
+  // Tougher guardians lurk in richer waters. This is the single source of sea features.
   {
     const SEA_FEATURE_NAMES = THE_SEA_FEATURES_NAMES;
     const _seaMons = MONSTERS_P.filter((m) => SEA_GUARDIAN_NAMES.has(m.name)); // shared module-level set

@@ -21,8 +21,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { Army, Character, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
-// Its types (plan P1-10b32): each parameter typed from what its callers pass and as wide as the body's guards (plan
-// P1-10's Decision 2), so each guard stays.
+// Its types: each parameter typed from what its callers pass and as wide as the body's guards, so each guard stays.
 /** A province as a realm remembers it, as the code writes it: the name and colour of a realm its owner's index names
  *  none of are left undefined, as JavaScript reads them. */
 type AProvinceAsItIsRemembered = Omit<NonNullable<Realm['_provMemory']>[string], 'ownerName' | 'ownerColor'> & {
@@ -32,7 +31,7 @@ type AProvinceAsItIsRemembered = Omit<NonNullable<Realm['_provMemory']>[string],
 /** A hero a realm has seen, as its record holds him. */
 type AHeroAsARealmHasSeenHim = NonNullable<Realm['seenCharIntel']>[string];
 
-// ── PROVINCE BOOKKEEPING AND RALLIED GARRISONS (plan P1-08i1: lifted out of resolveTurn) ────
+// ── PROVINCE BOOKKEEPING AND RALLIED GARRISONS ────
 // Once a contest ends, the garrison troops a defending hero rallied go home or stay with him (settleRalliedGarrisons).
 // The provinces a realm's characters entered this phase (noteEntered, into the context's enteredThisPhase, which
 // resolveTurn empties at each phase's start and end), each province's list of characters rebuilt from where they stand
@@ -72,8 +71,7 @@ export function settleRalliedGarrisons(turnContext: TurnContext): void {
         _returnedByProv[homeId] = (_returnedByProv[homeId] ?? 0) + 1;
         changed = true;
       } else {
-        // The hero left the province (retreated with them) or lost it — they stay in his host
-        // now.
+        // The hero left the province (retreated with them) or lost it — they stay in his host.
         delete a._garrisonOf;
         changed = true;
       }
@@ -123,15 +121,14 @@ export const noteEntered = (
 // The character ended up listed in the province they had left and missing from the one they were
 // in.
 //
-// Rather than patch each site (and wait for the next one to drift), `location` is now the single
+// Rather than patch each site (and wait for the next one to drift), `location` is the single
 // source of truth and this pass rebuilds every array from it. Cheap, total, and it retires the
 // whole class of bug.
 export function reconcileProvinceCharacters(turnContext: Pick<TurnContext, 'G'>) {
   const { G } = turnContext;
-  // The DEAD are kept, at the location they fell. Nothing previously removed a corpse from this
-  // array and one reader (the GM's province panel) lists ids without an alive check, so dropping
-  // them here would quietly delete bodies from the map. Readers that want only the living already
-  // filter for themselves.
+  // The DEAD are kept, at the location they fell: one reader (the GM's province panel) lists ids without an
+  // alive check, so dropping them here would quietly delete bodies from the map. Readers that want only the
+  // living already filter for themselves.
   const byProv = new Map<number, number[]>();
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
     if (!c || asItsGuardReadsIt(c.location) == null) return;
@@ -169,7 +166,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
       if (pv?.owner === pi) core.add(pv.id);
     });
     (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
-      // a hero held captive is not his realm's eyes (Ransom, B-09l review): his own card says where he is held
+      // a hero held captive is not his realm's eyes (Ransom): his own card says where he is held
       if (c.player === pi && c.alive && !isAHeroHeldCaptive(c) && asItsGuardReadsIt(c.location) != null)
         core.add(c.location);
     });
@@ -240,7 +237,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
         lastLocName: sp ? sp.name : '?',
       };
     });
-    // ── SPY EXPERIENCE (2026-09-21, Toby): spotting a hidden enemy in your own land. ──
+    // ── SPY EXPERIENCE (a maintainer, 2026-09-21): spotting a hidden enemy in your own land. ──
     // A lone enemy (at war, leading no column, not Invisible, with Spy 1+ to hide by) standing in a
     // province this realm owns is "spotted" by the realm's character standing there — or, if none
     // is, by the realm's watchers in neighbouring owned provinces when the ordinary Spy contest
@@ -324,7 +321,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
             cleared: f.cleared,
             ritualSite: !!f.ritualSite,
             barrow: !!f.barrow,
-            // a woken ritual site: the realm it is sacred to as last seen, by its name (B-09j, R-370)
+            // a woken ritual site: the realm it is sacred to as last seen, by its name (R-370)
             ...(f.sacredTo != null ? { sacredToRealmName: G.players[f.sacredTo]?.name ?? '' } : {}),
             power: f.monster?.power ?? '',
           })),

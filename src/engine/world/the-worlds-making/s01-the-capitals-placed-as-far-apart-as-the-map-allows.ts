@@ -82,11 +82,10 @@ export function theCapitalsPlacedAsFarApartAsTheMapAllows({
   // every pair of capitals. The map ladder (sizemap) is sized so this is reliably achievable at
   // each player count.
   const KING_MIN_SPACING = THE_CAPITALS.theLeastHexesBetweenTwoCapitals; // >=3 neutral hexes between capitals
-  // 2026-09-27 (Toby item 1): capitals are now placed as FAR APART AS THE MAP ALLOWS, not merely
-  // "far enough". The previous pass drew up to 1,200 farthest-point layouts, kept every one that
-  // reached the floor of 4, and then chose among them AT RANDOM — so a world that could have seated
-  // its kings 6 hexes apart routinely seated them at 4, and the spread was uneven because only the
-  // single tightest pair was ever looked at. Three changes:
+  // 2026-09-27 (a maintainer's decision): capitals are placed as FAR APART AS THE MAP ALLOWS, not merely
+  // "far enough". Choosing AT RANDOM among the layouts that reach the floor of 4 would seat kings 4 hexes
+  // apart where 6 would fit, and looking only at the single tightest pair would leave the spread uneven.
+  // Three things guard it:
   //   1. SCORED, not merely floor-tested. `layoutScore` is a lexicographic triple —
   //      [minimum pairwise distance, −(number of pairs sitting at that minimum), Σ each king's
   //      nearest-neighbour distance]. The first term is the guarantee, the second breaks up

@@ -27,16 +27,16 @@ import type {
   TheWardsAFighterWears,
 } from '../rules/the-registry-of-content-effects.ts';
 
-// ── A FIGHTER IN A PERSONAL COMBAT, HIS STATUS AND HIS RIDERS (plan P1-10b11, P1-10's Choice 1 of 2026-10-29) ── types
+// ── A FIGHTER IN A PERSONAL COMBAT, HIS STATUS AND HIS RIDERS ── types
 // only. A fighter is made fresh for each fight (pcCharCombatant for a hero, pcMonsterCombatant for a guardian, in
 // speed-encounter-plans-and-combatants.ts) and never saved, so these are plain interfaces, not schemas. One shape every
 // function of the fight reads: the fields both builders set are required; a field only one kind of fighter has, or one
 // the fight writes later, is optional, so a read of it that the code guards stays guarded. They are declared here, in
 // the file of the wards' merge, not in a file of their own: a file under src/ that no page bundles fails the harness
 // (tests/static/pages-build.test.ts, "every file under src/ is in a page"). The wards he wears, a ward and the riders as
-// the merge reads them are the items' registry's stage types since plan P1-19q (src/engine/rules/ imports nothing from
+// the merge reads them are the items' registry's stage types (src/engine/rules/ imports nothing from
 // here: npm run lint:arch), and are exported from here too, by the same names, as are what a daze or a lingering harm
-// comes from since P1-12d19 (a combat spell's step names it there).
+// comes from (a combat spell's step names it there).
 export type {
   AWardAsTheMergeReadsIt,
   TheRidersOfAnItemOrAPerk,
@@ -207,9 +207,9 @@ export interface AFighterInAPersonalCombat {
   perkTrueshot?: boolean | undefined;
   perkElemArmour?: boolean | undefined;
   /** The factor each of his melee blows is multiplied by in this fight, from the holy wrath he took up as it opened
-   *  (B-09e, R-302: eachHeroTakesUpHisHolyWrath), or none. */
+   *  (R-302: eachHeroTakesUpHisHolyWrath), or none. */
   theFactorHisHolyWrathMultipliesHisBlowsBy?: number | undefined;
-  /** The vow whose bond forbids him every spell in this fight (B-09b: the Champion's), or none. */
+  /** The vow whose bond forbids him every spell in this fight (the Champion's), or none. */
   theVowThatForbidsHisSpells?: AVow | undefined;
   /** His once-a-fight potions and scrolls (a guardian's too, from a hoard he wields). */
   combatItems?: Item[] | undefined;
@@ -261,7 +261,7 @@ export interface AFighterInAPersonalCombat {
   _hpLow?: number | undefined;
 }
 
-// Its types (plan P1-10b11): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays.
 /** A fighter as his status is read where the code guards it (a fighter with no status, or no list there). */
 interface AFighterAsHisStatusIsGuarded {
@@ -344,7 +344,7 @@ interface TheStateAsTheMithrilPassesReadIt {
 // Divine/Good; constructs shatter under Elemental force; fey wither under Necromancy or cold
 // dwarven iron; giants are easily deceived; dragons' vast prideful minds open to Psychic magic.
 // The figures of a weakness, the damage floor and the lingering harms are content's row
-// (KC_A_WEAKNESS_THE_DAMAGE_FLOOR_AND_THE_LINGERING_HARMS_IN_PERSONAL_COMBAT, B-06bn).
+// (KC_A_WEAKNESS_THE_DAMAGE_FLOOR_AND_THE_LINGERING_HARMS_IN_PERSONAL_COMBAT).
 export const PC_WEAK_MULT =
   KC_A_WEAKNESS_THE_DAMAGE_FLOOR_AND_THE_LINGERING_HARMS_IN_PERSONAL_COMBAT.theTimesAWeaknessMetRaisesTheHarm;
 // the Talk/Parley encounter tactic is withdrawn. Set true to bring it back — see the 'TA' case in
@@ -353,18 +353,17 @@ export const PARLEY_ENABLED: ASwitchTurnedOnOrOff = false;
 // the Scout encounter tactic is withdrawn too. Same pattern — the mechanic below is intact; see the
 // 'SC' case in pcRunTactic for what else to restore alongside it.
 export const SCOUT_ENABLED: ASwitchTurnedOnOrOff = false;
-// ── HUNTING RUMOURS (2026-09-17 (late), Toby item 3) ── the order that replaces most of what Scout
-// did, bought in the taverns rather than read off the beast. Cost per lair by grade. 2026-09-23d
-// (Toby): every fact paid for is LEARNED — the old 50% + 10%/Spy roll per fact is retired.
+// ── HUNTING RUMOURS ── the order that replaces most of what Scout did, bought in the taverns rather than read off
+// the beast. Cost per lair by grade. Every fact paid for is LEARNED, with no roll.
 export const RUMOUR_COST_BY_POWER = { ...KC_RUMOUR_COST_BY_POWER };
 // ── DAMAGE FLOOR ────
-// No stack of REDUCTIONS may now take a landed attack below HALF of what it would have dealt.
+// No stack of REDUCTIONS may take a landed attack below HALF of what it would have dealt.
 // Outright PREVENTION is untouched: a mirror image, a first-hit cuirass or a
 // shield block still stops a blow completely — they return before the floor is ever considered.
 export const PC_DMG_FLOOR_FRACTION =
   KC_A_WEAKNESS_THE_DAMAGE_FLOOR_AND_THE_LINGERING_HARMS_IN_PERSONAL_COMBAT.theLeastShareOfALandedBlowTheReductionsLeave;
 // ── LINGERING EFFECTS ────
-// Nothing that ticks or clings lasts a whole fight any more. Every damage-over-time is clamped to
+// Nothing that ticks or clings lasts a whole fight. Every damage-over-time is clamped to
 // three rounds at the point it is applied (guardian specials, spells, items and Impalement all run
 // through pcPushDot), and a to-hit penalty always burns off inside three rounds however deep it is.
 export const PC_MAX_LINGER_ROUNDS =
@@ -399,9 +398,7 @@ export function pcPushDot(
   cbt.status.dot.push(e);
   return e;
 }
-/** Whether two lingering harms come from the same source (plan P1-12d19): both from none, or of one kind and one name.
- *  Until P1-12d19 a harm's identity was its label's words; the words are one kind's name in one phrase, and no content
- *  item, guardian's special or spell is named like another kind's words, so the same words were the same source. */
+/** Whether two lingering harms come from the same source: both from none, or of one kind and one name. */
 export function theSameSourceOfALingeringHarm(
   a: TheSourceOfALingeringHarm | null,
   b: TheSourceOfALingeringHarm | null,
@@ -529,7 +526,7 @@ export function noteLairRumour(
   pl._lairRumours[lairRumourKey(provId, idx)] = rec;
 }
 // ── ARMOUR ── fold every worn armour item into one ward table for personal combat. Flat reductions add, percentages
-// take the best, flags OR: each ward's own effect in the items' registry (plan P1-19q), which a guardian's perk of the
+// take the best, flags OR: each ward's own effect in the items' registry, which a guardian's perk of the
 // same ward reaches too; a guardian's perks' own three wards are merged here (the guardian family's, later). Used by
 // pcCharCombatant, by pcApplyFx (an item's rider, a guardian's perk) and by a guardian wielding a hoard's armour
 // (resolveEncounter).
@@ -540,8 +537,8 @@ export function pcArmourMerge(
 ): TheWardsAFighterWears {
   a ??= { names: [] };
   e ??= {};
-  // the items' registry (plan P1-19q), then a guardian perk's own graded ward (2026-10-14, batch item 7: the guardian
-  // perks' registry, plan P1-19aj); a ward of neither is not worn
+  // the items' registry, then a guardian perk's own graded ward (the guardian perks' registry); a ward of neither is
+  // not worn
   const set = whatAWardSetsInTheWardsAFighterWears(e, a) ?? whatAGuardiansOwnWardSetsInTheWardsHeWears(e, a);
   if (!set) return a;
   Object.assign(a, set);
@@ -555,7 +552,7 @@ export function pcArmourOf(
   let a: TheWardsAFighterWears | null = null;
   const seen = new Set<string>();
   (items ?? []).forEach((it) => {
-    if (!it || !anItemIsWornAsArmour(it)) return; // the items' registry (plan P1-19q)
+    if (!it || !anItemIsWornAsArmour(it)) return; // the items' registry
     const base = (_ITEM_ALT_BASE[it.name] ?? '') || it.name;
     if (seen.has(base)) return;
     seen.add(base); // a clone of the same piece counts once
@@ -569,7 +566,7 @@ export function applyItemMaxHp(
   item: { readonly effect?: { readonly stat?: string | undefined } | null | undefined } | null | undefined,
 ) {
   if (!ch) return;
-  if (item?.effect && !anItemChangesAHerosMaximumHp(item)) return; // the items' registry (plan P1-19p)
+  if (item?.effect && !anItemChangesAHerosMaximumHp(item)) return; // the items' registry
   syncMaxHp(ch, undefined); // no realms: syncMaxHp reads maxHpPlayers' (its second argument was left out)
 }
 export function grantMithrilTo(
@@ -586,10 +583,9 @@ export function grantMithrilTo(
 // ── MITHRIL IS NOT LOOT ────
 // A suit is a PERSONAL granted relic: every qualifying dwarf is re-issued one at the start of each
 // turn. So if a suit ever CHANGES HANDS the original wearer simply receives a fresh one next turn
-// and the copies multiply — that is how a dwarven king came to be wearing two. The suit is now
-// untransferable on every path (inheritance, a killer's spoils, mercy-price, theft, Send Item), and
-// the sweep below is the self-healing net for saves made before that was true: at most ONE suit per
-// character, and none at all in hands that do not qualify.
+// and the copies would multiply. So the suit is untransferable on every path (inheritance, a killer's spoils,
+// mercy-price, theft, Send Item), and the sweep below is the self-healing net for a save that holds more: at most
+// ONE suit per character, and none at all in hands that do not qualify.
 export function isMithril(it: AnItemAsTheseReadIt | null | undefined) {
   return anItemIsTheMithrilSuit(it);
 }
@@ -599,7 +595,7 @@ export function transferableItems<AnItem extends AnItemAsTheseReadIt | null | un
 ): AnItem[] {
   return (items ?? []).filter((it) => !isMithril(it));
 }
-// Items handed to a killer by handleHeroDeath this session (2026-09-23c). Battles are fought on
+// Items handed to a killer by handleHeroDeath this session. Battles are fought on
 // shallow COPIES, and syncLeaderCopy writes the copy's fields back onto the real commander after
 // the fight — `items` included. Loot landed on the real record mid-battle is therefore re-added by
 // syncLeaderCopy if the copy's item list does not carry it. Item objects are fresh per turn (the
@@ -611,12 +607,12 @@ export function mithrilQualifies(
 ) {
   if (!ch || ch.alive === false || ch.player == null) return false;
   const pl = gs?.players?.[ch.player]; // his realm, read once
-  return doesAGiftOfHisRealmsRaceSuitAHeroInMithril(pl?.race, { theHerosRace: ch.race }); // Mithril Armour's row (B-06af)
+  return doesAGiftOfHisRealmsRaceSuitAHeroInMithril(pl?.race, { theHerosRace: ch.race }); // Mithril Armour's row
 }
 /** The living heroes of a realm who wear a suit of mithril that the sweep is about to withdraw because the gift that
  *  suited them is set aside (R-431): each with the gift's name, for his realm to be told. A suit taken for any other
- *  reason (a second suit, hands no gift of the realm's would suit) is none of these: the sweep takes it without a line,
- *  as before. Asked before the sweep (grantMithrilToDwarves). */
+ *  reason (a second suit, hands no gift of the realm's would suit) is none of these: the sweep takes it without a line.
+ *  Asked before the sweep (grantMithrilToDwarves). */
 export function theHeroesWhoseMithrilAGiftSetAsideWithdraws<
   AHero extends AHeroAsMithrilQualifiesHim & { readonly items?: readonly AnItemAsTheseReadIt[] | null | undefined },
 >(

@@ -78,7 +78,7 @@ import {
 } from './two-wild-provinces-of-a-kind-never-touch.ts';
 
 // ══ REALM COLOURS — COLOUR-BLIND SAFE ════
-// (B-17ct: the world's making deals them, here; they were in src/engine/bots/intel.ts.)
+// (The world's making deals them, here.)
 // The ten realm colours, and the one fallback for an eleventh seat. Chosen by search rather than by
 // eye: every pair was measured with CIEDE2000 under normal vision AND under simulated protanopia,
 // deuteranopia and tritanopia (Machado 2009, severity 1.0), and the set maximises the SMALLEST of
@@ -154,9 +154,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
   const playerStarts: AProvinceAsTheWorldIsMadeIt[] = [];
   const allChars: AHeroAsTheWorldMakesHim[] = [];
 
-  // 2026-09-28 (Toby item 1): realm colours are dealt from a SHUFFLED palette. They used to be
-  // REALM_COLOURS[player index], and humans always take the lowest indices (bots are appended after
-  // them), so a player alone against bots was Rose (pink) in every game. shuffleP is the unbiased
+  // 2026-09-28 (a maintainer's decision): realm colours are dealt from a SHUFFLED palette. Humans always
+  // take the lowest indices (bots are appended after them), so REALM_COLOURS[player index] would make a
+  // player alone against bots Rose (pink) in every game. shuffleP is the unbiased
   // Fisher-Yates at module top level; the palette's rules (terrain clearance, luma spacing) are
   // properties of the set, not of the seat, so any order keeps them.
   const _realmColourDeal = shuffleP(REALM_COLOURS);
@@ -192,8 +192,8 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         const nb = provinces[nr * cols + nc];
         return nb?.terrain === 'sea';
       });
-      // 2026-09-25 (Toby): a coastal capital ALWAYS offers its race's fleet, at every sea share (was an
-      // 80% roll). backfillHomeRosters applies the same rule to games already running.
+      // 2026-09-25 (a maintainer's decision): a coastal capital ALWAYS offers its race's fleet, at every
+      // sea share. backfillHomeRosters applies the same rule to games already running.
       if (homeCoastal) {
         const homeFleets: Readonly<Partial<Record<string, readonly string[]>>> =
           THE_FLEETS_A_HUMANOID_RACE_BUILDS_ON_A_COAST; // by any race's name
@@ -296,16 +296,16 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     if (homeLandNbrs.length && !homeLandNbrs.some((n) => n.race === sp.race))
       _reRaceProvince(theOneMadeSure(homeLandNbrs[0]), sp.race);
 
-    // ── Tasks 6 & 7: alignment starting primal neighbour ── Pagan kings open beside a PRIMAL
+    // ── Alignment starting primal neighbour ── Pagan kings open beside a PRIMAL
     // FOREST or JUNGLE province that holds a RITUAL SITE (somewhere to Perform Rites from turn
     // one). Druidic kings open beside a PRIMAL CREATURE province (Eagles, Ents, Giants, Rocs — a wild
-    // host led by Druid since B-09i, R-351, as in any realm), and since 2026-10-13 (the owner, Creatures and
+    // host led by Druid, R-351, as in any realm), and (the owner's decision of 13 October 2026, Creatures and
     // Monsters I) Evil kings beside a PRIMAL MONSTER province (Trolls, Basilisks, Manticores… — led by
-    // Druid since B-09f, R-304, as in any realm)
+    // Druid, R-304, as in any realm)
     // We convert a free neighbour, preferring one that is NOT the king's own-race homeland
     // guaranteed above.
     {
-      // the wild country a capital of the realm's alignment opens beside, from its rows (P1-19ay1)
+      // the wild country a capital of the realm's alignment opens beside, from its rows
       const _align = sp.alignment;
       const _besideTheStones = doesACapitalOfTheAlignmentOpenBesideTheRitualStones(_align),
         _besideCreatures = doesACapitalOfTheAlignmentOpenBesideCreatures(_align),
@@ -506,9 +506,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
 
     // Build king skills
     const kingSkills: Partial<Record<string, number>> = { ...A_KING_AND_HIS_HEROES.theKingsSkills };
-    // his alignment's skill a level more, from its row (P1-19ay1): Divine White, Druidic Druid, Evil Druid (2026-10-13,
-    // Toby: the mirror — an Evil king drives his Monsters from turn one), Pagan Explorer (the old faith walks the wild
-    // places), Undead Necromancy
+    // his alignment's skill a level more, from its row: Divine White, Druidic Druid, Evil Druid (2026-10-13,
+    // a maintainer: the mirror — an Evil king drives his Monsters from turn one), Pagan Explorer (the old faith
+    // walks the wild places), Undead Necromancy
     const _kingsSkill = theSkillAKingOfTheAlignmentStartsWith(sp.alignment);
     if (_kingsSkill)
       kingSkills[_kingsSkill.theSkill] = (kingSkills[_kingsSkill.theSkill] ?? 0) + _kingsSkill.theLevelsMore;
@@ -594,7 +594,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     ABILITIES_P.forEach((ab) => {
       king.aptitude[ab] = rP(A_KING_AND_HIS_HEROES.eachAptitude.theLeast, A_KING_AND_HIS_HEROES.eachAptitude.theMost);
     });
-    // Undead kings get 2 skeletal companies in addition to normal starting armies (its row: P1-19ay1; R-257, B-09g)
+    // Undead kings get 2 skeletal companies in addition to normal starting armies (its row; R-257)
     for (let i = 0; i < theSkeletalCompaniesAKingOfTheAlignmentStartsWith(sp.alignment); i++) {
       king.armies.push({
         type: 'Shieldwall Levies',
@@ -613,7 +613,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     // hero at his side (who would lead his native troops at −20%).
     const _RACE_RIVAL: Readonly<Partial<Record<string, string>>> = { ...KC_RIVAL_RACE };
     const heroIds: number[] = [];
-    // each is dealt an alignment within the ladder's steps of the king's (P1-19av2: one), by the rungs' order
+    // each is dealt an alignment within the ladder's steps of the king's, by the rungs' order
     const _within = THE_LADDER_OF_THE_ALIGNMENTS.theNumbers.theStepsAKingsHeroesAreDealtWithin.value;
     for (let h = 0; h < A_KING_AND_HIS_HEROES.theHeroesARealmStartsWith; h++) {
       const hid = allChars.length;
@@ -657,7 +657,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
       ABILITIES_P.forEach((ab) => {
         hero.aptitude[ab] = rP(A_KING_AND_HIS_HEROES.eachAptitude.theLeast, A_KING_AND_HIS_HEROES.eachAptitude.theMost);
       });
-      // Same wage formula as every other hero (theWageOfAHeroInService, B-06d): 3 starting skill points → 1g.
+      // Same wage formula as every other hero (theWageOfAHeroInService): 3 starting skill points → 1g.
       hero.pay = theWageOfAHeroInService(KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, hero);
       allChars.push(hero);
       best.characters.push(hid);

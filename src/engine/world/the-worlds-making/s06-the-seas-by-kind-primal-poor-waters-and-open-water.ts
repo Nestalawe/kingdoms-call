@@ -51,10 +51,10 @@ export function theSeasByKindPrimalPoorWatersAndOpenWater({
         p.armyTypes = [chosen];
         p.race = theWildsSubRaceOf(chosen.replace(/s$/, '').replace('Eldritch Kraken', 'Kraken')); // 'Primal:Sea Giant' / 'Primal:Kraken'
         // Primal seas are Prosperous waters — tax 4-6, same band as prosperous land. (Capped at 6:
-        // tax 7 displays as "Rich", so the old rP(4,7) was quietly minting rich sea provinces.)
+        // tax 7 displays as "Rich".)
         p.tax = rP(THE_SEAS_BY_KIND.thePrimalSeasTax.theLeast, THE_SEAS_BY_KIND.thePrimalSeasTax.theMost);
-        // Defender count and quality (2026-10-13: both primal sea beasts are Druid 4; the Druid-5 Leviathans
-        // are gone, so no sea is guarded by Veterans alone any more).
+        // Defender count and quality (2026-10-13: both primal sea beasts are Druid 4, so no sea is
+        // guarded by Veterans alone).
         const defCount = neutralDefCount(p.tax); // p.tax set to 4-6 above -> Prosperous 2-3
         const defQuality = kcRng() < THE_SEAS_BY_KIND.theChanceAPrimalSeasDefendersAreVeterans ? 'Veteran' : 'Average';
         // a name once drawn here and read by nothing: its die is still drawn, for a beast with names

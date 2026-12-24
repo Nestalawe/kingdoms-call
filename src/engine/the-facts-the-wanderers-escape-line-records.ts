@@ -1,10 +1,10 @@
-// ── THE FACT THE WANDERER'S ESCAPE RECORDS (plan P1-12d5: P1-12's Decisions of 2026-10-26, Decisions 2, 4 and 6) ──
+// ── THE FACT THE WANDERER'S ESCAPE RECORDS ──
 // One neutral hero each game is the wanderer who cannot fall (names.ts, _escapesTheEnd): whenever a killing blow
 // should land on him, a line says he slipped it. Its sentence is one of five, picked by a die where the line is told
 // (_garrethEscapeLine): the die stays in the engine, in its place, so every draw after it is the same, and the fact
-// holds which sentence (Decision 4); the prose writes the words (src/views/prose/the-words-of-the-wanderers-escape.ts).
+// holds which sentence; the prose writes the words (src/views/prose/the-words-of-the-wanderers-escape.ts).
 // The line is filed on its own by every caller but the duel before a battle, which tells it in the battle's
-// narrative: its audience is its event's (in a fight's narrative, the fight's), as a kind filed on its own (Decision 6).
+// narrative: its audience is its event's (in a fight's narrative, the fight's), as a kind filed on its own.
 // No rules or help text mentions him: an Easter egg only.
 import type { TheAudienceOfAKindOfLine, TheTierOfAKindOfABattlesLine } from './turn/events-and-their-audiences.ts';
 
@@ -26,8 +26,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_WANDERERS_ESCAPE: Readonly<
   'the wanderer slips a killing blow': "its event's",
 };
 
-/** Each kind's tier when it is told in a battle's lines (the duel before it; plan P1-12d34): the short account's, as
- *  its words gave when the views read the tiers from them. */
+/** Each kind's tier when it is told in a battle's lines (the duel before it): the short account's. */
 export const THE_TIER_OF_EACH_KIND_OF_THE_WANDERERS_ESCAPE: Readonly<
   Record<TheFactOfTheWanderersEscape['kind'], Extract<TheTierOfAKindOfABattlesLine, 'k'>>
 > = {

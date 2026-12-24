@@ -95,12 +95,12 @@ interface TheStateAsTheGuardiansHealingReadsIt {
 export const MASS_HEALING_PCT = 0.5; // WHITE L6 Mass Healing heals this share of max HP per character
 export function primalStrikeItemBonus(c: ACommanderAsThePrimalStrikeReadsHim) {
   if (!c || typeof activeItems !== 'function') return 0;
-  // the items' registry's "strength: a commander's items add to a strike's chance" (plan P1-19v: the totems)
+  // the items' registry's "strength: a commander's items add to a strike's chance" (the totems)
   return whatTheCommandersItemsAddToAStrikesChance(activeItems(c));
 }
-// 2026-10-11 (Toby): the winged riders' own strikes (a Griffon's Screech Dive, a Wyvern's Acid Spit) are
-// soldiers' work, not beast-craft: a flat chance in two, whatever the commander's Druid. The chance and its numbers are
-// the spells' registry's (plan P1-19v: theChanceOfAUnitsStrikeBeforeTheBattle, the content's numbers).
+// A maintainer's decision of 11 October 2026: the winged riders' own strikes (a Griffon's Screech Dive, a Wyvern's Acid
+// Spit) are soldiers' work, not beast-craft: a flat chance in two, whatever the commander's Druid. The chance and its
+// numbers are the spells' registry's (theChanceOfAUnitsStrikeBeforeTheBattle, the content's numbers).
 export function primalStrikeChance(
   druidLvl: number | null | undefined,
   commander: ACommanderAsThePrimalStrikeReadsHim,
@@ -153,9 +153,9 @@ export function assignLairGrades(
   const wantLeg = Math.min(lairs.length, relicCount);
   const legs: typeof lairs = [];
   const pool = lairs.slice();
-  // 2026-09-21: a king's OWN province never holds a Legendary lair. The farthest-point walk
+  // A king's OWN province never holds a Legendary lair. The farthest-point walk
   // starts far from home but, on a crowded map with 22 relics to place, it could still reach a
-  // capital — an audit found an Archdemon sitting in a home province on turn one. Home lairs sit
+  // capital, and put an Archdemon in a home province on turn one. Home lairs sit
   // out the walk (whenever the rest of the world has enough lairs to carry all 22 relics) and
   // rejoin the pool for the ordinary grading below.
   const _homeIdSet = new Set(homes.map((h) => h.id));
@@ -195,14 +195,12 @@ export function assignLairGrades(
   _homeHeld.forEach((L) => pool.push(L)); // home lairs back in for ordinary grading
 
   // 3: the rest, graded by distance from home.
-  // ── 2026-09-14: A MIX AT EVERY DISTANCE ────
-  // So a king's home country held nothing but Weak lairs and the deep wilds nothing but Powerful
-  // ones - no variety at any distance, and no chance of a nasty surprise on your own doorstep or an
-  // easy win far from home.
-  //
-  // Now, two rules:
+  // ── A MIX AT EVERY DISTANCE ────
+  // Grades by distance alone would give a king's home country nothing but Weak lairs and the deep wilds
+  // nothing but Powerful ones - no variety at any distance, and no chance of a nasty surprise on your own
+  // doorstep or an easy win far from home. So, two rules:
   // a) HOME BAND (a home province or any province adjacent to one): exactly 60% Weak, 30% Moderate,
-  // 10% Powerful, assigned by lot within the band. This is Toby's rule and it holds on every map,
+  // 10% Powerful, assigned by lot within the band. This is a maintainer's rule and it holds on every map,
   // whatever shape the world turns out to be.
   // b) EVERYTHING FURTHER OUT: ranked by distance, but with a deliberate JITTER added to the rank
   // before the cut, so the grades SHADE into one another instead of falling in clean rings. Weak
@@ -251,7 +249,7 @@ export function assignLairGrades(
   // Moderate+Powerful climbs 40% → 40% → 84% → 96%. Less blur puts a cliff at d≈3.5; much more and
   // the gradient washes out into noise.
   //
-  // Note one deliberate consequence of Toby's rule: because the home band is PINNED at 10% Powerful
+  // Note one deliberate consequence of the maintainer's rule: because the home band is PINNED at 10% Powerful
   // while the global Powerful stock is only 12%, the near marches just beyond home end up with
   // FEWER Powerful lairs (~5%) than the home band itself. A king's own doorstep therefore hides the
   // occasional real monster while the settled country a province or two out is the tamest ground in
@@ -266,11 +264,11 @@ export function assignLairGrades(
     delete L._rank;
   });
 
-  // ── HOME WEAK-LAIR GUARANTEE (2026-09-21) ── World gen promises every king at least one WEAK
+  // ── HOME WEAK-LAIR GUARANTEE ── World gen promises every king at least one WEAK
   // lair in his own province, and seeds one there — but this function runs afterwards and re-grades
   // every lair in the world. The home band is 60/30/10 BY LOT across ALL home-band lairs pooled
-  // together, so a particular capital could draw nothing but Moderate/Powerful (an audit measured
-  // ~7-10% of homes). Fix by SWAPPING grades with a Weak lair elsewhere, so the 22-Legendary count
+  // together, so a particular capital could draw nothing but Moderate/Powerful (about 7-10% of homes
+  // would). So it SWAPS grades with a Weak lair elsewhere, so the 22-Legendary count
   // and the world's Weak/Moderate/Powerful totals are exactly what they were.
   homes.forEach((h) => {
     const mine = lairs.filter((L) => L.p === h);
@@ -287,8 +285,8 @@ export function assignLairGrades(
   });
 
   // Re-draw each guardian from the beasts of its lair's new standing.
-  // 2026-10-13 (item 4, Toby): never two of the same guardian in one province. A beast already
-  // keeping a lair in this province is left out of the draw; only if that would leave nothing at
+  // A maintainer's decision of 13 October 2026 (item 4): never two of the same guardian in one province. A beast
+  // already keeping a lair in this province is left out of the draw; only if that would leave nothing at
   // all does the ladder below reach another standing for one.
   const seaMons = MONSTERS_P.filter((m) => SEA_GUARDIAN_NAMES.has(m.name));
   const landMons = MONSTERS_P.filter((m) => !SEA_GUARDIAN_NAMES.has(m.name));
@@ -319,7 +317,7 @@ export function assignLairGrades(
 
 export function LAIR_TIER_ROLL() {
   const r = kcRng() * 100;
-  // 2026-09-10 item 6: shifted toward the easy end (was 40/32/20/8) — more Weak and Moderate lairs.
+  // Weighted toward the easy end: more Weak and Moderate lairs.
   return r < 48 ? 'Weak' : r < 84 ? 'Moderate' : r < 96 ? 'Powerful' : 'Legendary';
 }
 export const MAGIC_L8_SCHOOLS = KC_MAGIC_SCHOOLS.slice();
@@ -330,9 +328,8 @@ export const MAGIC_L8_SCHOOLS = KC_MAGIC_SCHOOLS.slice();
 // bearer's FIRST Necromancy spell each turn a certainty. The action-phase caster reads this, and so
 // does the player's order form — so the odds a player is quoted are the odds that will be rolled.
 // `chars` is the character list used to resolve the Crown of Command aura (see
-// skillBonusBreakdown). 2026-09-11: EVERY spell roll — action phase, pre-battle magic (NPC and PvP)
-// and personal combat — is now 30 + school level × 10 (+ discoveries / L8 mastery), capped 95. Was
-// 20 outside personal combat.
+// skillBonusBreakdown). EVERY spell roll — action phase, pre-battle magic (NPC and PvP)
+// and personal combat — is 30 + school level × 10 (+ discoveries / L8 mastery), capped 95.
 export const SPELL_CAST_BASE = 30;
 export function castChanceFor(
   c: AHeroAsTheCastChanceReadsHim,
@@ -362,9 +359,9 @@ export function castChanceFor(
       reason: 'item',
     };
   if (opts.necroAuto) return { level: lvl, chance: 100, reason: 'necroAuto' };
-  const arcane = 0; // sd27 Arcane Codex is now an ordinary `cast` effect (kept as a field for old callers)
+  const arcane = 0; // sd27 Arcane Codex is an ordinary `cast` effect (kept as a field for old callers)
   const l8 = typeof magicL8CastBonus === 'function' ? magicL8CastBonus(c) : 0;
-  // the discoveries' registry's since plan P1-19ac: "aHerosStanding: a realm's discoveries add to a caster's chance"
+  // the discoveries' registry's: "aHerosStanding: a realm's discoveries add to a caster's chance"
   const disc = whatARealmsDiscoveriesAddToACastersChance(player, { theSchool: school, whereHeCasts: 'action' });
   return {
     level: lvl,
@@ -382,15 +379,15 @@ export function castChanceFor(
     disc,
   };
 }
-// 2026-10-15 (Toby, D7): a hero guarding a neutral province casts at the same odds as a player's hero —
-// 30% + 10% a level (the school as effSkillOf counts it: training to 5, items on top), the mastery bonus,
-// at most 95%. A guard holds no Sage discoveries. (Was 30% + 15% a level, at most 90%.)
+// A maintainer's decision of 15 October 2026 (D7): a hero guarding a neutral province casts at the same odds as a
+// player's hero — 30% + 10% a level (the school as effSkillOf counts it: training to 5, items on top), the mastery
+// bonus, at most 95%. A guard holds no Sage discoveries.
 export function guardCastChance(
   c: AHeroAsTheCastChanceReadsHim,
   school: string,
   chars: TheHeroesAsTheCastChanceReadsThem,
 ) {
-  // NaN for no hero, as before; a guard serves no realm, so no realm's alignment raises his school
+  // NaN for no hero; a guard serves no realm, so no realm's alignment raises his school
   const lvl = Number(effSkillOf(c, school, chars ?? [], undefined));
   if (lvl <= 0) return 0;
   return Math.min(
@@ -404,7 +401,7 @@ export function magicL8CastBonus(c: Parameters<typeof skillLevel>[0]) {
   return 10 * MAGIC_L8_SCHOOLS.filter((sc) => theTrainedLevelAMasteryReads(c, sc) >= 8).length;
 }
 
-// ── LIFTED OUT OF resolveTurn (plan P1-08b) ── lair guardians heal between turns. It takes the turn's context first
+// ── LAIR GUARDIANS HEAL BETWEEN TURNS ── It takes the turn's context first
 // (src/engine/turn/context.ts).
 // Feature guardians keep their wounds across phases within a turn (so a second searcher meets the
 // creature the first one bloodied) but recover fully between turns — a whole year passes.

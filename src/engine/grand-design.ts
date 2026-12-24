@@ -61,7 +61,7 @@ export function homeProvinceIdFor(gs: StateAsTheseRead | null | undefined, playe
   return theHomeARealmWithoutOneIsGiven(gs, playerIndex);
 }
 /** The home a realm of an older save, with no homeProvinceId, is given: its first province, else its king's place, else
- *  none. The save's upgrade writes it once, and so freezes it (src/engine/saves/, plan P1-15f3); homeProvinceIdFor
+ *  none. The save's upgrade writes it once, and so freezes it (src/engine/saves/); homeProvinceIdFor
  *  reads it, and writes nothing. */
 export function theHomeARealmWithoutOneIsGiven(gs: StateAsTheseRead | null | undefined, playerIndex: number) {
   const pl = (gs?.players ?? [])[playerIndex];
@@ -93,8 +93,8 @@ export function homeFounderOf(gs: StateAsTheseRead | null | undefined, provId: n
 }
 
 // What a realm's alignment adds to its tax (Neutral's Markets: +20% of province tax income, rounded down), asked
-// by the end-of-turn collector and the Tax Income forecast alike. The alignment abilities' registry's since plan
-// P1-19at1 ("turnEnd: a realm's alignment adds to its tax"), its share in the ability's row.
+// by the end-of-turn collector and the Tax Income forecast alike. The alignment abilities' registry's
+// ("turnEnd: a realm's alignment adds to its tax"), its share in the ability's row.
 export function neutralTradeGold(
   pl: Pick<RealmAsTheseRead, 'alignment'> | null | undefined,
   income: number | null | undefined,
@@ -105,7 +105,7 @@ export function neutralTradeGold(
 // Resting place for a fallen MONARCH awaiting Resurrect (item: dead kings resurrectable). The body
 // is borne home: it lies in the player's home province while they still hold it, else in their
 // wealthiest remaining province. Returns null only if the dynasty holds no land at all (extinct).
-// 2026-10-08 (Toby item 1): this is worked out ONCE, when the king dies (handleHeroDeath), and
+// A maintainer's decision of 8 October 2026: this is worked out ONCE, when the king dies (handleHeroDeath), and
 // stored on the grave. The body then stays there, even if that province is captured later; every
 // reader uses the stored `g.location`, so the map, the Resurrect list and the engine always agree.
 export function monarchRestProvId(gs: StateAsTheseRead | null | undefined, playerIndex: number) {

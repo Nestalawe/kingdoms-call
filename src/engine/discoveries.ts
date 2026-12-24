@@ -43,12 +43,12 @@ import type { TurnContext } from './turn/context.ts';
 import type { WhatEachCappedEffectHasPaid } from './rules/the-registry-of-content-effects.ts';
 import type { Army, Character, Province } from '../schemas/saved-game-state.ts';
 
-// Its types (plan P1-10b8): a discovery's effect has one shape, TheEffectOfADiscovery (since plan P1-19aa in
+// Its types: a discovery's effect has one shape, TheEffectOfADiscovery (in
 // src/content/discovery-effects-their-kinds-numbers-and-words.ts, beside the kinds the registry holds), which the
 // registry's runners hand their effects. A value the body guards (`pl &&`, `|| []`, `|| 0`) is typed as wide as the
-// guard, so each guard stays (plan P1-10b's Decision 3), though a state the turn hands always holds it. What each capped
+// guard, so each guard stays, though a state the turn hands always holds it. What each capped
 // effect has paid so far this collection (WhatEachCappedEffectHasPaid, a Map, one per realm per collection) is the
-// registry's type since plan P1-19ag.
+// registry's type.
 /** A province's place and ground, which discProvCoastal reads. */
 type AProvinceOnTheMap = Pick<Province, 'row' | 'col' | 'terrain'>;
 /** The map as discProvCoastal reads it. */
@@ -78,8 +78,8 @@ export const RESEARCH_HIDDEN_CATS = new Set(['Heroic', 'Special']);
 // character's ordinary Sage discovery chance. Divisor 5 with a 10% ceiling.
 export const HIDDEN_DISCOVERY_DIVISOR = 5;
 export const HIDDEN_DISCOVERY_CAP_PCT = 10;
-// ── RESEARCH CHOICE (2026-09-21, Toby) ── a successful Research order no longer hands over one random
-// discovery: it turns up TWO in the chosen field, held on the realm as a pending choice
+// ── RESEARCH CHOICE (a maintainer's decision of 21 September 2026) ── a successful Research order hands over no
+// single random discovery: it turns up TWO in the chosen field, held on the realm as a pending choice
 // (`pl.pendingDiscoveryChoices`: {key, turn, charId, charName, category, options:[id,id]}). In the
 // NEXT turn's orders the player keeps one; the other is FORGOTTEN for good (`pl.forgottenDiscoveries`,
 // ids) and never comes up again from Research, a Breakthrough or the Grand Library. No choice sent
@@ -95,8 +95,7 @@ export function discBlockedIds(pl: ARealmAsTheDiscoveriesReadIt | null | undefin
 // ── Discovery eligibility & generic effect readers ────
 // Race/alignment discoveries carry `race` / `alignment`; a realm can only research, breakthrough,
 // Grand-Library or steal (spy) a discovery it is eligible for. Their effects are data-driven
-// (`effect.kind`) and found by the discoveries' registry's runners at the hooks (plan P1-19aa to P1-19ag; the readers
-// discEffectsOf, discSumOf, discEff, discSum and discParam went with their last callers, P1-19ag). The table of the
+// (`effect.kind`) and found by the discoveries' registry's runners at the hooks. The table of the
 // discoveries by id is the registry's, which finds a realm's effects of a kind by it.
 export { DISC_BY_ID, theNameOfADiscoveryARealmHolds };
 /** Whether a discovery may be offered to any realm: its row is in the table and isn't retired (R-140). The pools
@@ -113,14 +112,14 @@ export function discEligible(
   if (d.alignment && pl?.alignment !== d.alignment) return false;
   return true;
 }
-// (A discovery may carry a second, smaller effect, `effect2` (2026-09-21 rebalance): the registry finds either slot.)
-// sd14 Taxation Records: +pct% of province income (integer maths, rounded down), capped. (The discoveries' registry's
-// since plan P1-19ag: "turnEnd: a realm's discoveries add to the realm's tax", the first discovery of the content with
+// (A discovery may carry a second, smaller effect, `effect2`: the registry finds either slot.)
+// sd14 Taxation Records: +pct% of province income (integer maths, rounded down), capped. (The discoveries' registry's:
+// "turnEnd: a realm's discoveries add to the realm's tax", the first discovery of the content with
 // the effect; whether a realm holds one is its other runner, which the callers ask first.)
 export function taxRecordsGold(income: number | null | undefined, capG: number | null | undefined) {
   return theGoldADiscoveryAddsToTheRealmsTax({ theIncome: income, theCeiling: capG });
 }
-// ── TAX-BONUS CEILING (Toby 2026-09-24) ─────────────────────────────────────────────────────
+// ── TAX-BONUS CEILING (a maintainer's decision of 24 September 2026) ────────────────────────
 // No single source of extra TAX INCOME may pay more than 5% of the realm's BASE tax income — the
 // bare sum of its provinces' tax, before consecration, Bless, enslavement, earthquakes, discoveries
 // or anything else. It binds each province-tax discovery, Taxation Records, and the magic items
@@ -173,7 +172,7 @@ export function discProvCoastal(
 // Every province-tax discovery is capped: at `capG` (5% of the realm's base tax income) and, if its row still carries a
 // fixed `max`, at that too. Its filters: minTax / maxTax (the province's own tax), terrains, race (the province's
 // folk), ownRace / foreign (folk of / not of the king's race), coastal, garrisoned, home (the realm's founding capital).
-// (The discoveries' registry's since plan P1-19ag: "turnEnd: a realm's discoveries add to a province's tax", its coast
+// (The discoveries' registry's: "turnEnd: a realm's discoveries add to a province's tax", its coast
 // and home asked only by an effect that needs them.)
 export function discTaxAdd(
   pl: ARealmAsTheDiscoveriesReadIt | null | undefined,
@@ -199,9 +198,9 @@ export function discTaxAdd(
   );
 }
 // `upkeep` discoveries: the wage of one army after every matching cut (minimum 1g per unit). The
-// per-turn ceiling on what a single upkeep discovery may save is now the SAME 5%-of-base-income cap
-// the tax discoveries use (2026-09-26, Toby): `capG` replaces whatever fixed `max` the row carried,
-// so Goblin Warrens' old flat 1g becomes 5% of the realm's base tax income and grows with the realm.
+// per-turn ceiling on what a single upkeep discovery may save is the SAME 5%-of-base-income cap
+// the tax discoveries use (a maintainer's decision of 26 September 2026): `capG` replaces whatever fixed `max` the
+// row carries, so Goblin Warrens' flat 1g becomes 5% of the realm's base tax income and grows with the realm.
 // `acc` tracks what each capped effect has already saved this turn.
 // It hands back the wage `w` it is given when there is no realm, no unit or a skeleton.
 export function discUpkeepWage(
@@ -212,7 +211,7 @@ export function discUpkeepWage(
   capG: number | null | undefined,
 ): number {
   if (!pl || !a || a._isSkeletal) return w;
-  // (the discoveries' registry's since plan P1-19ag: "turnEnd: a realm's discoveries cut a unit's wage", each in turn)
+  // (the discoveries' registry's: "turnEnd: a realm's discoveries cut a unit's wage", each in turn)
   return theWageARealmsDiscoveriesLeaveAUnit(pl, { theUnit: a }, w, acc, capG);
 }
 // Hero wage after discoveries: `heroWage` cuts (optionally only for heroes of given alignments) then
@@ -224,7 +223,7 @@ export function discHeroWage(
   acc: WhatEachCappedEffectHasPaid,
   capG: number | null | undefined,
 ) {
-  // (the discoveries' registry's since plan P1-19ag: "turnEnd: a realm's discoveries cut a hero's wage", then "… cap a
+  // (the discoveries' registry's: "turnEnd: a realm's discoveries cut a hero's wage", then "… cap a
   // hero's wage", each in turn)
   return aHerosWageAfterTheCutsAndTheCeilings(
     (w) => theWageARealmsDiscoveriesCutsLeaveAHero(pl, { theHerosAlignment: h.alignment }, w, acc, capG),
@@ -269,7 +268,7 @@ export function discMaxHpFor(
     | undefined,
 ) {
   if (!pl || !ch) return 0;
-  // (the discoveries' registry's since plan P1-19ag: "aHerosStanding: a realm's discoveries add to maximum HP")
+  // (the discoveries' registry's: "aHerosStanding: a realm's discoveries add to maximum HP")
   return whatARealmsDiscoveriesAddToAHerosMaximumHp(pl, {
     isHeTheKing: !!ch.isKing,
     theLevelsOfHisSkills: ch.skills ?? {},
@@ -292,17 +291,18 @@ export function discMaxHpPartsFor(
 }
 // Chance (0..1) that a newly raised unit of this type starts one tier higher (`recruitQ`).
 export function discRecruitQChance(pl: ARealmAsTheDiscoveriesReadIt | null | undefined, armyType: string) {
-  // (the discoveries' registry's since plan P1-19ae: "orderOutcome: a realm's discoveries raise a recruit's quality")
+  // (the discoveries' registry's: "orderOutcome: a realm's discoveries raise a recruit's quality")
   return Math.min(1, whatARealmsDiscoveriesAddToARecruitsChanceOfAHigherGrade(pl, { theUnitsType: armyType }));
 }
 // Per-terrain explore multiplier from `explore` discoveries (shipped in the report so the player
-// portal's preview no longer parses description text).
+// portal's preview needn't parse description text).
 export function discExploreMult(pl: ARealmAsTheDiscoveriesReadIt | null | undefined, terrain: string) {
-  // (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to exploring", the rule
+  // (the discoveries' registry's: "orderOutcome: a realm's discoveries add to exploring", the rule
   // the Explore order reads)
   return theFactorARealmsDiscoveriesMultiplyExploringBy(pl, { theGround: terrain });
 }
-// Garrison units always muster into the province garrison when recruited (2026-09-23c, Toby).
+// Garrison units always muster into the province garrison when recruited (a maintainer's decision of
+// 23 September 2026).
 export function isGarrisonUnitType(t: string) {
   return DISC_CLS_SETS.garrison.has(t);
 }
@@ -316,15 +316,15 @@ export function realmRecruitCost(
   armyType: string,
   baseCost: number | null | undefined,
 ) {
-  // sd16 Shipbuilding is now an ordinary `recruitCost` factor effect (cls fleet); each effect in turn (the discoveries'
-  // registry's since plan P1-19ae: "orderOutcome: a realm's discoveries cut a unit's price")
+  // sd16 Shipbuilding is an ordinary `recruitCost` factor effect (cls fleet); each effect in turn (the discoveries'
+  // registry's: "orderOutcome: a realm's discoveries cut a unit's price")
   const c = theUnitsPriceARealmsDiscoveriesLeave(pl, { theUnitsType: armyType }, Number(baseCost) || 2);
   return Math.max(1, c);
 }
 /** The price the Recruit Armies order charges for one company of a type: the type's price, cut by the realm's
  *  discoveries (realmRecruitCost), then halved (rounded down) for a beast when the hero who gives the order holds
  *  Druid 6 as a mastery reads it (a Druidic realm's creed level counts: R-356), then doubled for a Creature or a
- *  Monster while an Embargo holds the realm in `theTurn` (B-09k item 9, R-392). The order charges it, and the bots plan
+ *  Monster while an Embargo holds the realm in `theTurn` (R-392). The order charges it, and the bots plan
  *  their recruits with it. */
 export function thePriceTheRecruitOrderChargesForACompany(
   theRealm: (ARealmAsTheDiscoveriesReadIt & ARealmAsAnEmbargoReadsIt) | null | undefined,
@@ -337,7 +337,7 @@ export function thePriceTheRecruitOrderChargesForACompany(
     theDruidMasteryTierOf(theRecruiter, theRealm?.alignment) > 0 && aCompanyIsABeastADruidHalves(theType)
       ? thePriceADruidPaysForABeast(thePrice)
       : thePrice;
-  // an Embargo on the realm this turn (B-09k item 9): a Creature's or a Monster's price doubled, last; not its wage
+  // an Embargo on the realm this turn (R-392): a Creature's or a Monster's price doubled, last; not its wage
   return isARealmUnderAnEmbargo(theRealm, theTurn)
     ? thePriceOfACompanyUnderAnEmbargo(thePriceAfterTheDruid, theType)
     : thePriceAfterTheDruid;
@@ -348,12 +348,11 @@ export function thePriceTheRecruitOrderChargesForACompany(
 // opts.auto — called by the auto-turn watcher: no confirm dialog, status goes to the watcher banner
 // opts.game — the game row to run (defaults to currentGame); the watcher may run a game the GM
 // isn't viewing
-// ── PENDING SYNTHETIC ENCOUNTER PLANS (2026-09-21) ────
+// ── PENDING SYNTHETIC ENCOUNTER PLANS ────
 // A pre-order card for a hero a realm only INTENDS to take into service (hired_/resurrect_/charm_)
-// carries an encounter plan as well as orders. The plan used to be written onto the real character
-// at ingestion, so a player who lost the race — or never landed the cast at all — still set that
-// hero's combat stance, and an encounter plan PERSISTS from turn to turn. Plans on synthetic cards
-// are now held here and applied only inside the branch where the hero actually enters service.
+// carries an encounter plan as well as orders. An encounter plan PERSISTS from turn to turn, so one written onto the
+// real character at ingestion would set his combat stance for a player who lost the race, or never landed the cast.
+// Plans on synthetic cards are held here and applied only inside the branch where the hero actually enters service.
 export function applyPendingSynthPlan(
   G: { readonly _pendingSynthPlans?: unknown } | null | undefined,
   hero: { readonly id?: unknown; encounterPlan?: unknown } | null | undefined,
@@ -371,18 +370,17 @@ export function applyPendingSynthPlan(
   return true;
 }
 
-// ── LIFTED OUT OF resolveTurn (plan P1-08a) ── the discovery helpers, and _isHumanoidRace (the Plague's victims). Each
+// ── THE TURN'S DISCOVERY HELPERS ── and _isHumanoidRace (the Plague's victims). Each
 // takes the turn's context first (src/engine/turn/context.ts), but _isHumanoidRace, which reads none
-// (discFanaticApplies, and discoveryArmyBonus's body, are the discoveries' registry's since plan P1-19aa; discDuelVs's
-// rule, since P1-19ac).
+// (discFanaticApplies, and discoveryArmyBonus's body, are the discoveries' registry's, and so is discDuelVs's
+// rule).
 // ── DISCOVERY EFFECT HELPERS ────
-// (hasDisc, which asked whether a realm held a discovery by its id, went with its last caller in plan P1-19ah: every
-// discovery's effect is found by its kind, through the discoveries' registry.)
+// (Every discovery's effect is found by its kind, through the discoveries' registry.)
 export function gdActive(turnContext: Pick<TurnContext, 'G'>, playerIdx: number, align: string | null | undefined) {
   const { G } = turnContext;
   return gdActiveFor(G, playerIdx, align);
 }
-/** Whether a Wonder serves a realm (P1-19bb3), asked by the Wonder's row (its slug in THE_WONDERS): the realm is of the
+/** Whether a Wonder serves a realm, asked by the Wonder's row (its slug in THE_WONDERS): the realm is of the
  *  row's alignment, has raised its Grand Design, and still holds the Wonder's province (gdActive's rule, by that
  *  alignment). */
 export function theWonderServesTheRealm(
@@ -399,7 +397,7 @@ export function dragonTamed(
   heroChar: Pick<Character, 'player'> | null | undefined,
   army: Pick<Army, 'type'> | null | undefined,
 ) {
-  // (the discoveries' registry's since plan P1-19aa: "strength: a realm's discoveries let a beast follow without its
+  // (the discoveries' registry's: "strength: a realm's discoveries let a beast follow without its
   // Druid")
   const { G } = turnContext;
   return !!(
@@ -419,8 +417,8 @@ export function discUnitMult(
   heroChar: Pick<Character, 'isKing'> | null | undefined,
 ) {
   if (pi == null || !army) return 1;
-  // the discoveries' registry's since plan P1-19aa: "strength: a realm's discoveries strengthen a unit", the product
-  // capped at the kind's ceiling (Toby 2026-09-21)
+  // the discoveries' registry's: "strength: a realm's discoveries strengthen a unit", the product
+  // capped at the kind's ceiling (a maintainer's decision of 21 September 2026)
   const { G } = turnContext;
   return theFactorARealmsDiscoveriesStrengthenAUnitBy(G.players[pi], {
     theUnit: army,
@@ -437,7 +435,7 @@ export function discPromo(
   army: AUnitAsTheDiscoveriesReadIt | null | undefined,
 ) {
   if (pi == null || !army) return 0;
-  // (the discoveries' registry's since plan P1-19ab: "fate: a realm's discoveries promote a unit")
+  // (the discoveries' registry's: "fate: a realm's discoveries promote a unit")
   const { G } = turnContext;
   return whatARealmsDiscoveriesAddToAUnitsPromotion(G.players[pi], { theUnit: army });
 }
@@ -449,7 +447,7 @@ export function discDeathMult(
   side: string | null | undefined,
 ) {
   if (pi == null || !army) return 1;
-  // (the discoveries' registry's since plan P1-19ab: "fate: a realm's discoveries spare a beaten unit", never below the
+  // (the discoveries' registry's: "fate: a realm's discoveries spare a beaten unit", never below the
   // kind's floor, a quarter)
   const { G } = turnContext;
   return theMultiplierARealmsDiscoveriesLeaveOnABeatenUnitsDeath(G.players[pi], { theUnit: army, theSide: side });
@@ -479,7 +477,7 @@ export function discAvailableFor(turnContext: Pick<TurnContext, 'G'>, pi: number
   return SAGE_DISCOVERIES_P.filter((d) => !known.has(d.id) && !_blk.has(d.id) && discEligible(d, pl));
 } // forgotten + awaiting-choice ids excluded (research choice)
 
-// The four humanoid races, content's (B-06ag), as the Plague asks of a company's race.
+// The four humanoid races, content's, as the Plague asks of a company's race.
 const theHumanoidRaces: ReadonlySet<string | null | undefined> = new Set(KC_HUMANOID_RACES);
 export function _isHumanoidRace(r: string | null | undefined) {
   return theHumanoidRaces.has(r);

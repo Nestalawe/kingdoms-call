@@ -38,8 +38,8 @@ import type {
   Realm,
 } from '../../schemas/saved-game-state.ts';
 
-// Its types (plan P1-10b35): each parameter typed from what its callers pass and as wide as the body's guards (plan
-// P1-10's Decision 2), so each guard stays: the standings read a world whose lists, and a gap in them, may be missing.
+// Its types: each parameter typed from what its callers pass and as wide as the body's guards, so each guard stays:
+// the standings read a world whose lists, and a gap in them, may be missing.
 
 /** A hero as the titles count him: the saved hero, his items (a gap among them too) and his companies a list a guard
  *  may find missing. */
@@ -82,7 +82,7 @@ function theRealmsFigureOnTheBoard(figures: readonly number[], index: number): n
   if (figure === undefined) throw new TypeError(`reckoningWinner: no figure for realm ${String(index)}`);
   return figure;
 }
-/** A realm's row on the standings at its index: each realm has one (a hero's realm with none throws, as before). */
+/** A realm's row on the standings at its index: each realm has one (a hero's realm with none throws). */
 function theRealmsRowOnTheStandings(standings: readonly ARealmsStanding[], index: number): ARealmsStanding {
   const row = standings[index];
   if (row === undefined) throw new TypeError(`computeStandings: no realm ${String(index)} on the standings`);
@@ -114,7 +114,7 @@ export function _legendaryNames() {
   return new Set((asItsGuardReadsIt(ITEMS_BY_TIER[4]) ?? []).map((it) => it.name));
 }
 /** A hero's merit towards each Imperial Title a hero holds, by its key, in the rows' order: each as its row measures it
- *  (TITLE_DEFS' `howTheHolderIsFound`, B-06n), his skills raised by the items he uses and his deeds a count of his
+ *  (TITLE_DEFS' `howTheHolderIsFound`), his skills raised by the items he uses and his deeds a count of his
  *  `tm` (none if not yet written). */
 export function _charTitleMerit(c: AHeroAsTheTitlesCountHim): AHerosMeritTowardsEachTitle {
   const schools: readonly (string | undefined)[] = _MAGIC_SCHOOLS;
@@ -133,16 +133,15 @@ export function _charTitleMerit(c: AHeroAsTheTitlesCountHim): AHerosMeritTowards
 }
 // A realm's Reckoning bloc = THAT REALM AND ITS OWN DIRECT ALLIES. Nobody else.
 //
-// ROOT CAUSE of "the bloc maths makes no sense once players can ally freely". Toby's own example:
-// in a 4-realm game A is allied with B and C, and B is separately allied with D. Those are two
-// blocs (A+B+C, and B+D), but the
-// closure walked A→B→D and returned all four realms as ONE bloc holding 100% of the world, so every
-// one of them could Call the Reckoning on the strength of an alliance that half of them were not
+// Why not the closure of the alliances (a maintainer's example): in a 4-realm game A is allied with
+// B and C, and B is separately allied with D. Those are two blocs (A+B+C, and B+D), but the
+// closure walks A→B→D and returns all four realms as ONE bloc holding 100% of the world, so every
+// one of them could Call the Reckoning on the strength of an alliance that half of them are not
 // party to — including realms actively at war with each other. Measured over 30,000 random mature
 // worlds the closure made a claim callable in 53% of them against 44.6% for direct allies, with an
 // average "bloc" of 3.3 realms.
 //
-// A claim is now carried by the realms the claimant is ACTUALLY allied to. An ally's own alliances
+// A claim is carried by the realms the claimant is ACTUALLY allied to. An ally's own alliances
 // are that ally's business; they bring themselves to the claim, not their friends. Each of those
 // allies also raises the bar (reckoningAllyStepPct), so a bloc is a real commitment rather than a
 // free ride, and a bloc padded with tiny passengers is worse than no bloc at all.
@@ -168,7 +167,7 @@ export function computeStandings(state: TheWorldAsTheStandingsReadIt): {
 } {
   const players = state.players ?? [];
   const chars = (state.characters ?? []).filter(aLivingHeroTheTitlesCount);
-  // Reckoning tax base counts EVERY province — land AND sea (owned sea now carries features,
+  // Reckoning tax base counts EVERY province — land AND sea (owned sea carries features,
   // guardians and real tax, so a fleet realm's waters DO count toward the Reckoning). Both the
   // per-player share (numerator) and the world total (denominator) include sea.
   const taxByPlayer = players.map((p, pi) =>
@@ -181,9 +180,8 @@ export function computeStandings(state: TheWorldAsTheStandingsReadIt): {
   }, 0);
   const goldByPlayer = players.map((p) => (p?.gold ?? 0) || 0);
   const perChar: Partial<Record<string, AHerosMeritTowardsEachTitle>> = {};
-  // the per-alignment \u00d71.25 lane boost is gone (see ALIGN_TITLE_BOOST's obituary above). A
-  // character's merit is now exactly what their deeds, skills and holdings come to, whatever creed
-  // their realm follows.
+  // no alignment boost (see NO ALIGNMENT TITLE BOOST, in perks.ts): a character's merit is exactly
+  // what their deeds, skills and holdings come to, whatever creed their realm follows.
   chars.forEach((c) => {
     perChar[String(c.id)] = _charTitleMerit(c);
   });
@@ -447,7 +445,7 @@ export function runBotReckoning(
   G: TheWorldAsTheReckoningReadsIt & { readonly reckoning?: object | null | undefined },
   botIdxSet: ReadonlySet<number> | null | undefined,
   reckoningCalls: Set<number> | null | undefined,
-  // whether the realm may call it, as its own view shows it (B-17bk): null where the turn kept no view
+  // whether the realm may call it, as its own view shows it: null where the turn kept no view
   mayCallAsItsViewShows: (pi: number) => boolean | null = () => null,
 ) {
   if (!botIdxSet?.size || !reckoningCalls) return;
@@ -528,8 +526,8 @@ export function extraSkillBonuses(
       add(sk, nameOf(key), delta, kind, scope);
     });
   });
-  // Veteran Training — a realm-wide Heroic discovery, +1 melee/archery in personal combat (the discoveries' registry's
-  // since plan P1-19ac: "personalCombat: a realm's discoveries add to a fighter's skills", as pcCharCombatant asks it).
+  // Veteran Training — a realm-wide Heroic discovery, +1 melee/archery in personal combat (the discoveries' registry's:
+  // "personalCombat: a realm's discoveries add to a fighter's skills", as pcCharCombatant asks it).
   const pl = state?.players && c.player != null ? state.players[c.player] : null;
   const _veteranLevels = theLevelsARealmsDiscoveriesAddToAFightersSkills(pl);
   if (_veteranLevels) {
