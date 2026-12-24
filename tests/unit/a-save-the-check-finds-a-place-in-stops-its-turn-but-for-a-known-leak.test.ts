@@ -322,7 +322,7 @@ describe('the known list', () => {
     expect(THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON.map((k) => k.parked)).toEqual([
       cuts,
       cuts,
-      'A garrison company can keep `_died` in the save',
+      "A save written before the new turn dropped a garrison's fallen companies may hold one: its next turn drops it",
       'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
       theShips,
       theShips,
