@@ -15,7 +15,7 @@ import {
   type TheInputAComputerRealmPlansFrom,
 } from '../bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { whileThisRealmsSeatPlays } from '../bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { TITLES_PUBLIC_FROM_TURN, TITLE_PERKS_ENABLED } from '../titles/perks.ts';
+import { TITLES_PUBLIC_FROM_TURN, theTitlePerksAreOn } from '../titles/perks.ts';
 import { computeMinorTitles, computeStandings } from '../titles/reckoning.ts';
 import { telOrdersFor } from './log-line-helpers.ts';
 import { DISC_BY_ID, discMayBeOffered, theWonderServesTheRealm } from '../discoveries.ts';
@@ -90,10 +90,6 @@ type ARealmsPendingChoice = NonNullable<Realm['pendingDiscoveryChoices']>[number
 function theLeadPursued(d: ADiscoverysRow | undefined): ADiscoverysRow {
   if (d === undefined) throw new TypeError("Cannot read properties of undefined (reading 'id')");
   return d;
-}
-/** Whether the title perks are live (a rule's switch, on today), read as a flag. */
-function theTitlePerksAreOn(): boolean {
-  return TITLE_PERKS_ENABLED;
 }
 /** A hero's empty phase as the default reads it: as it is where it holds an order, else a Defend. */
 function itOrADefend(o: unknown): unknown {

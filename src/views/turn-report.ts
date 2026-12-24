@@ -85,6 +85,7 @@ import {
   itemAcquiredThisTurn,
   perkTier,
   theDruidMasteryTierOf,
+  theTitlePerksAreOn,
   theTrainedLevelAMasteryReads,
 } from '../engine/titles/perks.ts';
 import {
@@ -1308,7 +1309,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     castellanG = 0,
     _hostLeaderChar: Character | null = null;
   try {
-    if (!_titlesPublic) throw new Error('titles-hidden'); // Item: title perks (incl. their tax gold) take effect only once Titles are revealed at turn 5 — matching the gated end-of-turn collection.
+    if (!_titlesPublic) throw new Error('titles-hidden');
+    // nor while the title perks are switched off, as the turn gives no holder then (KD-440)
+    if (!theTitlePerksAreOn()) throw new Error('title-perks-off'); // Item: title perks (incl. their tax gold) take effect only once Titles are revealed at turn 5 — matching the gated end-of-turn collection.
     const _std = view.titles.holders ?? {};
     const _min = view.titles.minor ?? {};
     const _holdsTitle = (key: string) => _std[key]?.playerIndex === playerIndex;

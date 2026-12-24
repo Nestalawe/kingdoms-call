@@ -117,7 +117,12 @@ export const RELIC_PRIZE_EACH = KC_THE_RECKONINGS_NUMBERS.theLegacyEachLegendary
 // tier is two relics of each kind, so the relic pool
 // is worth ~22 points against 100 points of Titles.
 export const TITLES_PUBLIC_FROM_TURN = KC_THE_RECKONINGS_NUMBERS.theFirstTurnTheTitlesArePublic; // standings hidden turns 1–4 (clarification #10)
-export const TITLE_PERKS_ENABLED = true; // live perks while a Title is held (from turn 5)
+const TITLE_PERKS_ENABLED = true; // live perks while a Title is held (from turn 5)
+/** Whether the title perks are live (the rule's switch, on today): the turn and the report's forecast read it
+ *  through this, so a test can turn it off (KD-440). */
+export function theTitlePerksAreOn(): boolean {
+  return TITLE_PERKS_ENABLED;
+}
 
 // Dominance threshold (share of world tax base) to Call the Reckoning — scales with player count
 // (#1). THE WORLD TIRES OF WAR. If no Reckoning has been called by the END of turn 15,
