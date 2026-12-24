@@ -459,7 +459,7 @@ const VARIATIONS: readonly AVariation[] = [
     at: ['plan'],
     // a realm at peace sizes up no rival hero, and the pinned games hold no war: a war is staged on both copies
     stage: (tc, s) => aWarStagedIfNone(tc, s.realm),
-    // B-17i (2) on every turn (KD-572): from turn 5 each raise moves the Titles card's race, so (2) is tried on turns 3
+    // B-17i (2) on every turn: from turn 5 each raise moves the Titles card's race, so (2) is tried on turns 3
     // and 4 alone. Here the rival heroes not spied on, in the order of their ids, swap in pairs (the first with the
     // second, the third with the fourth, ...) all they hold out of sight: every skill but Spy, which the sight rule reads
     // (the Druid among them), their hit points and their temper. A swap that moves the race is undone. Each hero is in
