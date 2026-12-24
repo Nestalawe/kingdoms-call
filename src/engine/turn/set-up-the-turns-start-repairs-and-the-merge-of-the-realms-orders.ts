@@ -280,12 +280,20 @@ export const THE_BOTS_MARKS_ON_AN_ORDER = [
 /** The bots' marks on a plan: the duel stance is the bots' own; the tactics are a thief's steal-and-flee, or a
  *  king's plan with no Flee. */
 export const THE_BOTS_MARKS_ON_A_PLAN = ['_botStance', '_botTactics'] as const;
-/** A phase's order without the bots' marks (itself when it carries none). */
+/** The engine's own marks on a phase's order, which only the turn writes: a march unified with its leader's, a hero
+ *  pinned in his province, and a cast that didn't work. A player's order never keeps them (KD-371). */
+const THE_ENGINES_OWN_MARKS_ON_AN_ORDER = ['_unifiedWith', '_pinned', '_castNotWorked'] as const;
+/** The marks a player's order never keeps: the bots' and the engine's own. */
+const THE_MARKS_A_PLAYERS_ORDER_NEVER_KEEPS: readonly string[] = [
+  ...THE_BOTS_MARKS_ON_AN_ORDER,
+  ...THE_ENGINES_OWN_MARKS_ON_AN_ORDER,
+];
+/** A phase's order without the marks a player's order never keeps (itself when it carries none). */
 function anOrderWithoutTheBotsMarks(o: unknown): unknown {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
-  if (!THE_BOTS_MARKS_ON_AN_ORDER.some((m) => Object.hasOwn(o, m))) return o;
+  if (!THE_MARKS_A_PLAYERS_ORDER_NEVER_KEEPS.some((m) => Object.hasOwn(o, m))) return o;
   const fields = itOrAnEmptyObject(o);
-  return Object.fromEntries(Object.entries(fields).filter(([k]) => !THE_BOTS_MARKS_ON_AN_ORDER.some((m) => m === k)));
+  return Object.fromEntries(Object.entries(fields).filter(([k]) => !THE_MARKS_A_PLAYERS_ORDER_NEVER_KEEPS.includes(k)));
 }
 /** A realm's order of its heroes in its column as it sent it, kept to its own living heroes (by id, as text), each
  *  once, in the order sent. */
@@ -316,7 +324,8 @@ function anOrderInAFormTheGameUses(sent: unknown): boolean {
   const fields = itOrAnEmptyObject(sent);
   return THE_FIELDS_OF_AN_ORDER_READ_AS_TEXT.every((k) => fields[k] === undefined || typeof fields[k] === 'string');
 }
-/** A player's phases without the bots' marks on any order (the list as it was sent when none carries one). */
+/** A player's phases without the bots' marks or the engine's own on any order (the list as it was sent when none
+ *  carries one). */
 function theBotsMarksTakenOff(phases: readonly unknown[]): readonly unknown[] {
   const without = phases.map(anOrderWithoutTheBotsMarks);
   return without.every((o, i) => o === phases[i]) ? phases : without;
