@@ -1783,12 +1783,10 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
   } // believed owner, not the true one
   return false;
 }
-// how many fleet hulls the bot already leads across its whole roster (so it stops over-building
-// ships).
 /** The hulls of `fleetType` admiral `cmdr` raises so that his column puts to sea with `spare` hulls' room left over,
  *  the room counted as the turn counts it under him (seaLiftOfAColumn: a Naval 8 leader's hulls carry double, a
  *  turtle offers two berths, light foot take half a berth, horses a whole one, an illusion none); `theMost` at most. */
-function theHullsAnAdmiralsColumnStillNeeds(
+export function theHullsAnAdmiralsColumnStillNeeds(
   cmdr: Character,
   fleetType: string,
   spare: number,
@@ -1804,6 +1802,8 @@ function theHullsAnAdmiralsColumnStillNeeds(
   }
   return Math.max(0, theMost);
 }
+// how many fleet hulls the bot already leads across its whole roster (so it stops over-building
+// ships).
 export function botFleetHullCount(input: TheInputAComputerRealmPlansFrom) {
   let h = 0;
   input.heroes().forEach((c) => {

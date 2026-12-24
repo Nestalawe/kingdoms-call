@@ -301,6 +301,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botTitleFocusSkill: theBotsSpellcraft.botTitleFocusSkill,
   runBotActions: theBotsSpellcraft.runBotActions,
   botAssumedChar: theBotsStrategy.botAssumedChar,
+  theHullsAnAdmiralsColumnStillNeeds: theBotsStrategy.theHullsAnAdmiralsColumnStillNeeds,
   botAtWar: theBotsStrategy.botAtWar,
   botCoastalFleetType: theBotsStrategy.botCoastalFleetType,
   botCoastalPorts: theBotsStrategy.botCoastalPorts,
@@ -2296,37 +2297,15 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       ],
       'his spare berths: none; one; one; none; none; none',
     ).toEqual([0, 1, 1, 0, 0, 0]);
-    // the hulls he raises at his port, in a realm of twelve provinces (it wants six hulls at most): one for each
-    // berth his column still needs, and one spare
-    const theHullsHeRaises = (armies: unknown[], naval = 1) => {
-      const provinces = Array.from({ length: 12 }, (_, id) =>
-        aProvince({ id, col: id, armyTypes: id === 0 ? ['Galleon Fleet'] : [] }),
-      );
-      const c = {
-        id: 1,
-        player: 0,
-        alive: true,
-        location: 0,
-        race: 'Human',
-        _botRole: 'admiral',
-        skills: { naval },
-        armies,
-      };
-      const prov = provinces[0];
-      const tokens = fn('botFieldRecruitTokensCore')(
-        theInputOf(aWorld({ world: { provinces }, characters: [c] }), 0),
-        c,
-        prov,
-        aLedger({ budget: 1000, upkeepCap: 1000, diag: {} }),
-      ) as readonly string[];
-      const fleet = tokens.find((t) => t.startsWith('Galleon Fleet|'));
-      return fleet ? Number(fleet.split('|')[1]) : 0;
-    };
+    // the hulls his column still needs, one for each berth and one spare (six at most), before the most of a kind a
+    // province raises in a turn caps what he raises at his port
+    const theHullsHisColumnNeeds = (armies: unknown[], naval = 1) =>
+      fn('theHullsAnAdmiralsColumnStillNeeds')({ id: 1, player: 0, skills: { naval }, armies }, 'Galleon Fleet', 1, 6);
     expect(
       [
-        theHullsHeRaises(these(4, 'Pike Squares')),
-        theHullsHeRaises(these(4, 'Shieldwall Levies')),
-        theHullsHeRaises(these(4, 'Pike Squares'), 8),
+        theHullsHisColumnNeeds(these(4, 'Pike Squares')),
+        theHullsHisColumnNeeds(these(4, 'Shieldwall Levies')),
+        theHullsHisColumnNeeds(these(4, 'Pike Squares'), 8),
       ],
       'four heavy foot (pikes): five hulls; four light foot: three; four heavy foot under Naval 8: three',
     ).toEqual([5, 3, 3]);
