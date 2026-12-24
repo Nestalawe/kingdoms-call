@@ -10,8 +10,9 @@ turn reads it.
   `resolveTurn` calls it on the save it has just parsed, before the turn's context is made. It runs six passes, in this
   order: `migrateMaxHpV2` (which calls `migrateLairGuardiansV2`), `backfillHomeRosters` (after a realm with no
   `homeProvinceId` is given its first province, else its king's place), `retireCorsairPools`, `retireDiscoveries`,
-  `migrateLegacyUnitNames` and `migrateItemTiers`. Each pass runs on every turn and is safe to repeat; it also mends
-  what the turn before wrote (a hero hired last turn gets his earned-HP pool).
+  `migrateLegacyUnitNames` and `migrateItemTiers`, then every hero's items put in order (`normaliseEquipment`: a read
+  of them writes nothing). Each pass runs on every turn and is safe to repeat; it also mends what the turn before wrote
+  (a hero hired last turn gets his earned-HP pool).
 - **Then the three old flags' passes**: an old world's lairs renamed once (`renameLairsThematicP`, behind
   `_lairNamesV3`), its guardians made 5 HP frailer once (behind `_guardianHpV2`), and the retired Library (`sd30`)
   struck from every realm. Each runs on every load behind its flag, not as a numbered step: a world without the flag

@@ -81,6 +81,7 @@ import { theRecordsOfTheDiplomacyAnOlderSaveIsGiven } from './version-3-the-reco
 import { theBarrowsARunningWorldIsGiven } from './version-4-the-barrows-a-running-world-is-given.ts';
 import { everyProvinceTheOldPartSeaFaultLeftAsPlainsTurnedBackToSea } from './version-5-a-province-the-old-part-sea-fault-left-as-plains-turned-back-to-sea.ts';
 import { whereASavedGameDiffersFromThisBuildsSchema } from '../../schemas/where-a-saved-game-differs-from-this-builds-schema.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** A hero of a save from before the earned-HP pool, carried over to it by the first upgrade: his realm is told at the
  *  turn's end. His id and his realm's index (plain numbers, as the turn's context keeps them); `old`, his maximum HP as
@@ -513,6 +514,10 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   retireDiscoveries(save); // strip retired Sage discovery ids (sd34, ag05) from live saves
   migrateLegacyUnitNames(save); // pre-2026.09.06 unit-type strings → current names (idempotent)
   migrateItemTiers(save); // re-stamp saved items with their tier under the four-tier scheme
+  // every hero's items in order, once, as the turn starts (a read of them writes nothing: activeItems)
+  save.characters.forEach((c) => {
+    normaliseEquipment(c);
+  });
   // LAIR NAMES v2: older worlds were named at random from per-terrain pools, so a guardian and its lair rarely matched
   // and 68 of 81 names were reused at different difficulties (which is what made lair and guardian show different
   // colours in the Chronicle). Re-name every lair once, from its own guardian's pools and uniquely. Idempotent: the

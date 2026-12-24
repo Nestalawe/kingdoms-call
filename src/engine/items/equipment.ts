@@ -38,13 +38,15 @@ import {
   isLegendaryItem,
   itemSlot,
   itemUsableBy,
-  theItemsAHeroUses,
 } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import type {
   ItemOfTheseRules,
   RaceAndAlignment,
 } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
-import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
+import {
+  normaliseEquipment,
+  theItemsAHeroUsesInOrder,
+} from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 // Its types: each parameter typed as wide as the body's guards, so each guard
 // stays. The load-time pass reads the content's rows through one wide shape (AnItemOfTheTreasury), and a table read by
@@ -148,9 +150,10 @@ interface TheStateAsTheItemsTiersUpgradeReadsIt {
 // ── EQUIPMENT SLOTS ────
 // Worn/wielded items occupy a slot; only ONE per slot (two rings) can be EQUIPPED, and only
 // equipped slot items give their effect. Everything without a slot is always active.
-// `activeItems(c)` is the single gate every effect read goes through; it normalises first
-// (auto-equips an empty slot with the first item held, trims any over-cap), so pre-existing saves
-// and new pick-ups need no migration.
+// `activeItems(c)` is the single gate every effect read goes through; it reads his items as they are once in order
+// (an empty slot filled with the first item held, any over-cap trimmed: normaliseEquipment) and writes nothing; they
+// are put in order where they change (an item gained, lost, put on or taken off), as a save is upgraded, and at the
+// turn's end.
 export const ITEM_SLOT_CAP = { ...KC_ITEM_SLOT_CAP }; // shield slot added 2026-09-10 · combat ×2 added 2026-09-11
 
 export const LEGENDARY_NAMES_P = new Set(LEGENDARY_ITEMS_P.map((it) => it.name));
@@ -715,8 +718,8 @@ export function activeItems<AnItem extends AnItemAsTheSlotsReadIt>(
   c: AHeroAsHisItemsAreRead<AnItem> | null | undefined,
 ): AnItem[] {
   if (!c || !Array.isArray(c.items)) return [];
-  normaliseEquipment(c);
-  return theItemsAHeroUses(c.items, c);
+  // as they are once his items are in order, read without writing to him (they are put in order where they change)
+  return theItemsAHeroUsesInOrder(c, c.items);
 }
 // Does the character carry (active/equipped) an item whose BASE name is `base`? Resolves the two
 // alternate names of every tier-1/2 item, so 'Falcon\'s Quiver' counts as the Quiver of the Hawk.

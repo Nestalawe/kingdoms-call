@@ -57,6 +57,7 @@ import type { TurnContext } from '../turn/context.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { AFatalMark, AFighterInAPersonalCombat } from './helpers.ts';
 import type { AMirrorImageInAFight } from './combat-spells-and-guardian-abilities.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 // Its types: each parameter typed as wide as the body's guards, so each guard
 // stays; a fighter is AFighterInAPersonalCombat (helpers.ts), and a value the code guards here but reads unguarded
@@ -684,6 +685,7 @@ export function resolvePersonalCombat(
             const _lost = _giveable[Math.floor(kcRng() * _giveable.length)];
             if (_lost === undefined || !hisHero.items) throw new TypeError('no item at that place'); // one of his, by the dice
             hisHero.items.splice(hisHero.items.indexOf(_lost), 1);
+            normaliseEquipment(hisHero); // his items changed: put in order
             applyItemMaxHp(hisHero, _lost, turnContext.G.players);
             theFoesHero.items = theFoesHero.items ?? [];
             theFoesHero.items.push(_lost);

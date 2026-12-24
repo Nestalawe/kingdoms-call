@@ -26,6 +26,7 @@ import type {
   TheSourceOfALingeringHarm,
   TheWardsAFighterWears,
 } from '../rules/the-registry-of-content-effects.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 // ── A FIGHTER IN A PERSONAL COMBAT, HIS STATUS AND HIS RIDERS ── types
 // only. A fighter is made fresh for each fight (pcCharCombatant for a hero, pcMonsterCombatant for a guardian, in
@@ -581,6 +582,7 @@ export function grantMithrilTo(
   const id = Number(gs.nextItemId) || 0;
   gs.nextItemId = (Number(gs.nextItemId) || 0) + 1;
   ch.items.push({ ...MITHRIL_ARMOUR, effect: { ...MITHRIL_ARMOUR.effect }, id });
+  normaliseEquipment(ch); // his items changed: put in order
 }
 // ── MITHRIL IS NOT LOOT ────
 // A suit is a PERSONAL granted relic: every qualifying dwarf is re-issued one at the start of each
@@ -653,7 +655,10 @@ export function grantMithrilToDwarves(gs: TheStateAsTheMithrilPassesReadIt | nul
         }
         return false;
       });
-      if (ch.items.length !== before) applyItemMaxHp(ch, null, gs.players);
+      if (ch.items.length !== before) {
+        normaliseEquipment(ch); // his items changed: put in order
+        applyItemMaxHp(ch, null, gs.players);
+      }
     }
     if (ok) grantMithrilTo(ch, gs);
   });

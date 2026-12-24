@@ -63,6 +63,7 @@ import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders
 import type { WhatAThiefWasCaughtAt } from './the-facts-the-espionage-orders-lines-record.ts';
 import type { Character, GameState, Item, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** A parcel on the road, as Send Item queues it this turn and the heist guards it (as if one may be missing). */
 type AParcelOnTheRoad = NonNullable<GameState['_itemDeliveries']>[number];
@@ -273,6 +274,7 @@ export function liftRandomItem(
     }
   }
   items.splice(items.indexOf(it), 1);
+  normaliseEquipment(victim); // his items changed: put in order
   applyItemMaxHp(victim, it, turnContext.G.players);
   thief.items = asItsGuardReadsIt(thief.items) ?? [];
   thief.items.push(it);

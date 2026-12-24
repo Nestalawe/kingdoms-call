@@ -19,6 +19,7 @@ import { servesARealm } from './spells/what-an-action-spell-of-the-cast-spell-or
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { Army, Character, Item, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 // ── THE ITEM ORDERS ──
 // Equip Items (which of the items a hero carries he wears or wields, a slot's limit kept), Use Item (an active magic
@@ -172,6 +173,7 @@ export function resolveUseItemOrder(
     // every item roll checks) so no lair can ever yield another.
     const _stoneName = it.name;
     c.items = (asItsGuardReadsIt(c.items) ?? []).filter((x) => x !== it && String(x.id) !== String(it.id));
+    normaliseEquipment(c); // his items changed: put in order
     syncMaxHp(c, turnContext.G.players); // an item leaving the pack can change derived stats; re-sync to be safe
     if (!Array.isArray(G._awardedItems)) G._awardedItems = [];
     if (!G._awardedItems.includes(_stoneName)) G._awardedItems.push(_stoneName);
@@ -375,6 +377,7 @@ export function resolveSendItemOrder(
   uniq.forEach((i) => {
     given.push(...c.items.splice(i, 1));
   });
+  normaliseEquipment(c); // his items changed: put in order
   applyItemMaxHp(c, null, turnContext.G.players);
   const _sameProv = recip.location === c.location;
   if (_sameProv) {

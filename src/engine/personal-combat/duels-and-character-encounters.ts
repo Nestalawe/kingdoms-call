@@ -19,6 +19,7 @@ import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { AFighterInAPersonalCombat } from './helpers.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** An item as the fight's announcement tests it: its name, and its effect's stat and combat flag (its effect guarded as
  *  if missing). */
@@ -119,6 +120,7 @@ export function duelFleeItemDrop(
   // a pick from a pack just found not empty, of no gap (the saved schema's); for a gap, a TypeError
   if (!it) throw new TypeError('a pick from a pack fell on a gap');
   runner.items = (runner.items ?? []).filter((x) => x !== it);
+  normaliseEquipment(runner); // his items changed: put in order
   if (runnerCbt.ref !== runner && Array.isArray(runnerCbt.ref.items)) {
     // keep the battle copy in step: it lets go of exactly one item (a twin of the same name and tier stays),
     // the dropped one itself where the copy holds his very items, else its first copy of that name and tier

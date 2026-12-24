@@ -22,6 +22,7 @@ import {
   theRateARealmsDiscoveriesLetTheGravesRotAt,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import { reconcileProvinceCharacters } from '../world/province-bookkeeping-and-rallied-garrisons.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 import { isHiddenByInvisibilityFrom } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
   emit,
@@ -652,4 +653,8 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // and where characters actually are can never disagree.
   reconcileProvinceCharacters(turnContext);
   normaliseStrandedGuards(G); // a guard whose last unit fell this turn, or whose land changed hands, reports as a wanderer
+  // every hero's items put in order, as the save and the reports read them (a read of them writes nothing: activeItems)
+  (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
+    normaliseEquipment(c);
+  });
 }
