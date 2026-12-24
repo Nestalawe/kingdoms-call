@@ -1,4 +1,4 @@
-// A home's weak lair is never given a sea beast (KD-424). The world's making makes sure each king's home holds a weak
+// A home's weak lair is never given a sea beast. The world's making makes sure each king's home holds a weak
 // lair (S9, src/engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts): it gives the
 // lair a Weak beast drawn from every Weak beast but the sea's. The sea's beasts are the one list the lairs' grading
 // and the sea's own stages read, `SEA_GUARDIAN_NAMES` (src/engine/names.ts); the guarantee once read a shorter list of
