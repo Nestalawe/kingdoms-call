@@ -1,7 +1,7 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the orders of a realm's creed (Consecrate, Broker, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, Night Attack, Bind the Bones, and the refusal of the
 // removed Awaken the Wild, Call from the Pit, Call to Arms and Harvest the Field) and three masteries (Awaken Grove, Wild Calling, Grand
-// Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
+// Design) write (orders/realm-works-orders-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
 // raised, the vow sworn, the bones bound, the grove awoken, the wild called, the Wonder raised. Each kind holds plain values: a name as
 // the world or the content holds it, a count, a

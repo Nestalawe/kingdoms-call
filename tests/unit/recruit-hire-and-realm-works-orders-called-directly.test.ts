@@ -70,8 +70,7 @@ type Fn = (...a: unknown[]) => unknown;
 // (the engine's own modules, fresh with it; each function named, so knip sees which exports are read)
 const theRecruitAndHireOrders =
   await import('../../src/engine/orders/recruit-and-hire-orders-companies-mercenaries-and-heroes.ts');
-const theRealmsWorks =
-  await import('../../src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts');
+const theRealmsWorks = await import('../../src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts');
 const { resolveBrokerOrder } =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const { resolveConsecrateOrder } =

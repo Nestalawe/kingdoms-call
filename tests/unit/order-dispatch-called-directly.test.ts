@@ -90,8 +90,7 @@ const theConsecrateOrder =
   await import('../../src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts');
 const theBrokerOrder =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
-const theRealmWorksOrders =
-  await import('../../src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts');
+const theRealmWorksOrders = await import('../../src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts');
 const theSpreadDreadOrder =
   await import('../../src/engine/orders/alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts');
 const theNightAttackOrder =

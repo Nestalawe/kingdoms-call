@@ -168,7 +168,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "P1-19bb1, a realm of none: the hiring realm's alignment in the wage, from the content's constant",
   ],
   [
-    'src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts',
+    'src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts',
     'resolveGrandDesignOrder',
     "P1-19bb1, a realm of none: the Wonder's alignment, from the content's constant",
   ],

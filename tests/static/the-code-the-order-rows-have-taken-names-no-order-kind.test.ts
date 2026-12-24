@@ -46,8 +46,7 @@ const THE_RIDE_OUTS_FILE = 'src/engine/units/defend-ride-outs-ambushes-and-reinf
 const THE_PURSUITS_FILE = 'src/engine/heroes/pursuits-and-the-catch-roll.ts';
 const THE_CAST_SPELL_FILE =
   'src/engine/orders/cast-spell-order-white-psychic-illusory-elemental-and-necromancy-spells.ts';
-const THE_REALM_WORKS_FILE =
-  'src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts';
+const THE_REALM_WORKS_FILE = 'src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts';
 const THE_HIRE_FILE = 'src/engine/orders/recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 const THE_PSYCHIC_SPELLS_FILE =
   'src/engine/orders/spells/psychic-spells-the-cast-spell-order-works-and-the-charms-backlash.ts';

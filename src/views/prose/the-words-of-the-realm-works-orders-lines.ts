@@ -1,7 +1,7 @@
 // ── THE WORDS OF THE REALM WORKS ORDERS' LINES ──
 // The views write the words of each fact the realm works orders' lines record (src/engine/orders/the-facts-the-realm-
-// works-orders-lines-record.ts), in the same words the engine wrote before (orders/realm-works-orders-consecration-
-// muster-broker-the-wild-and-grand-design.ts): a realm's tag after its hero's name (realmTag, turn/log-line-helpers.ts)
+// works-orders-lines-record.ts), in the same words the engine wrote before (orders/realm-works-orders-the-wild-and-
+// grand-design.ts): a realm's tag after its hero's name (realmTag, turn/log-line-helpers.ts)
 // and where a Wild Calling tore its beasts from (_wcHeard) are written as the engine wrote them there. A kind with no
 // words here is a compile error (the `never` below).
 import type {
