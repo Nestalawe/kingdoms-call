@@ -410,7 +410,7 @@ export function turnModeOfGame(g: { readonly meta?: unknown; readonly game_state
   };
 }
 export function fmtDeadlineP(iso: unknown) {
-  if (!iso) return '';
+  if (!iso) return '—';
   try {
     return theDateOf(iso).toLocaleString(undefined, {
       weekday: 'short',
