@@ -4064,6 +4064,42 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       '[{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"},null,null,{"action":"use_item","target":"7","extra":"","desc":"Use Philosopher\'s Stone"}]',
     );
   });
+  test('KD-549: a general keeps siege and home-defence kit, and a scout sends the siege kit to the general and the home-defence kit to a defender', () => {
+    const siege = { id: 31, name: 'Ram Banner', effect: { stat: 'siegeBonus', bonus: 1 }, tier: 2 };
+    const home = { id: 32, name: 'Hearth Ward', effect: { stat: 'homeDefBonus', bonus: 1 }, tier: 2 };
+    const aHero = (id: number, items: unknown[], more: Record<string, unknown> = {}) => ({
+      id,
+      name: `Hero${String(id)}`,
+      player: 0,
+      alive: true,
+      location: 0,
+      race: 'Human',
+      skills: {},
+      items,
+      armies: [],
+      ...more,
+    });
+    const general = aHero(2, [siege, home], { armies: units(3) });
+    const scoutWithSiege = aHero(1, [siege], { _botRole: 'scout' });
+    const scoutWithHome = aHero(1, [home], { _botRole: 'scout' });
+    const defender = aHero(3, [], { _botRole: 'defender' });
+    const G = (characters: unknown[]) => aWorld({ characters });
+    const leaders = { leaders: [2] };
+    expect(
+      results([
+        () => fn('botItemPre')(theInputOf(G([general]), 0), general, leaders),
+        () =>
+          fn('botItemPre')(
+            theInputOf(G([scoutWithSiege, aHero(2, [], { armies: units(3) })]), 0),
+            scoutWithSiege,
+            leaders,
+          ),
+        () => fn('botItemPre')(theInputOf(G([scoutWithHome, defender]), 0), scoutWithHome, leaders),
+      ]),
+    ).toBe(
+      '[null,{"action":"give_item","target":"0","extra":"2","desc":"Send kit to Hero2"},{"action":"give_item","target":"0","extra":"3","desc":"Send kit to Hero3"}]',
+    );
+  });
   test('R-158: a lair seeker who leads no armies casts Invisibility before the lair; one who leads armies does not', () => {
     const seeker = {
       id: 1,

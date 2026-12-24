@@ -1777,14 +1777,14 @@ export const BOT_ROLE_ITEM_STATS = {
     'armyBonus',
     'aura',
     'undeadBonus',
-    'siege',
-    'homeDefence',
+    'siegeBonus',
+    'homeDefBonus',
     'druid',
   ]),
   slayer: new Set(_BOT_DUEL_KIT),
   admiral: new Set([..._BOT_DUEL_KIT, 'naval', 'fleet', 'tactical']),
   skygeneral: new Set([..._BOT_DUEL_KIT, 'druid', 'tactical', 'march']),
-  defender: new Set([..._BOT_DUEL_KIT, 'tactical', 'homeDefence', 'armyBonus']),
+  defender: new Set([..._BOT_DUEL_KIT, 'tactical', 'homeDefBonus', 'armyBonus']),
   mage: new Set([
     'white',
     'psychic',
@@ -1804,7 +1804,7 @@ export const BOT_ROLE_ITEM_STATS = {
 };
 // the stats a role is the FIRST home for (breaks ties between several willing recipients)
 export const BOT_ROLE_ITEM_PRIMARY = {
-  general: new Set(['tactical', 'march', 'armyBonus', 'aura', 'undeadBonus', 'siege']),
+  general: new Set(['tactical', 'march', 'armyBonus', 'aura', 'undeadBonus', 'siegeBonus']),
   slayer: new Set(_BOT_DUEL_KIT),
   admiral: new Set(['naval', 'fleet']),
   skygeneral: new Set(['druid']),
