@@ -340,6 +340,7 @@ number, search for it: `R-NNN`.
 | [R-443](R-443-war-may-be-declared-on-a-realm-that-has-conceded-and-nothing-else.md) | War may be declared on a realm that has conceded, and nothing else | 2026-12-19 | Confirmed |
 | [R-444](R-444-the-reckonings-bloc-is-fixed-when-the-claim-is-made.md) | The Reckoning's bloc is fixed when the claim is made | 2026-12-19 | Confirmed |
 | [R-452](R-452-every-realm-sees-a-claims-recorded-bar-and-the-share-of-its-bloc.md) | Every realm sees a claim's recorded bar and the share of its bloc | 2026-12-22 | Confirmed |
+| [R-504](R-504-features-a-hero-finds-dont-count-toward-the-loremaster.md) | Features a hero finds don't count toward the Loremaster | 2026-12-24 | Confirmed |
 
 ### The alignments and the races: what they share
 
