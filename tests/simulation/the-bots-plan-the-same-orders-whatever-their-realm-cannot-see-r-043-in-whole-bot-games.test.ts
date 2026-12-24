@@ -105,8 +105,9 @@ interface WhatTheRealmSees {
   unseenNow: ReadonlySet<number>;
   /** Whether its report may show other realms' treasuries (the titles' standings, once public). */
   mayReadTreasuries: boolean;
-  /** The Titles card's race as its view of a world shows it (each title's holder's merit as a share), as text. */
-  theTitlesRaceItSeesIn: (G: State) => string;
+  /** The Titles card as its view of a world shows it, as text: the race (each title's holder's merit as a share) and
+   *  the holder of each minor title (his id and his realm), which the card names to every realm. */
+  theTitlesCardItSeesIn: (G: State) => string;
   /** The heroes whose skills it learnt by spying (its memory). */
   heroesItSpiedOn: ReadonlySet<number>;
   /** The heroes it sees now (on its map, beside its own, by Clairvoyance). */
@@ -246,11 +247,14 @@ const VARIATIONS: readonly AVariation[] = [
   {
     name: 'an army of another realm out of sight, its companies doubled',
     at: ['diplomacy', 'plan'],
+    // a realm-turn whose Titles card the doubling moves is skipped (a host's size wins a minor title, and the card
+    // names every minor title's holder to every realm)
     apply: ({ G }, s) => {
+      const theCardBefore = s.theTitlesCardItSeesIn(G);
       const c = aHeroOutOfSight(G, s, true);
       if (!c?.armies) return false;
       c.armies = [...c.armies, ...c.armies.map((a, i) => ({ ...a, id: `${String(a['id'])}-${String(i)}` }))];
-      return true;
+      return s.theTitlesCardItSeesIn(G) === theCardBefore;
     },
   },
   {
@@ -436,16 +440,17 @@ const VARIATIONS: readonly AVariation[] = [
     row: 'B-17i',
     at: ['plan'],
     // every skill of a rival hero not spied on raised but his Spy, which the sight rule reads (as the view does); a
-    // realm-turn whose Titles card's race the change moves is skipped (the race shows a holder's merit as a share)
+    // realm-turn whose Titles card the change moves is skipped (the race shows a holder's merit as a share, and the
+    // card names each minor title's holder)
     apply: ({ G }, s) => {
-      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
+      const theRaceBefore = s.theTitlesCardItSeesIn(G);
       let any = false;
       for (const c of G.characters)
         if (c.alive && c.player != null && c.player !== s.realm && c.skills && !s.heroesItSpiedOn.has(c.id)) {
           c.skills = Object.fromEntries(Object.entries(c.skills).map(([k, v]) => [k, k === 'spy' ? v : v + 4]));
           any = true;
         }
-      return any && s.theTitlesRaceItSeesIn(G) === theRaceBefore;
+      return any && s.theTitlesCardItSeesIn(G) === theRaceBefore;
     },
   },
   {
@@ -466,7 +471,10 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17j (2)',
     row: 'B-17j',
     at: ['plan'],
+    // a realm-turn whose Titles card the new owners move is skipped (the land a realm holds wins minor titles, and
+    // the card names every minor title's holder to every realm)
     apply: ({ G }, s) => {
+      const theCardBefore = s.theTitlesCardItSeesIn(G);
       const j = aRealmAtWarWith(G, s.realm);
       let any = false;
       for (const p of G.world.provinces)
@@ -474,7 +482,7 @@ const VARIATIONS: readonly AVariation[] = [
           p.owner = j < 0 ? null : j;
           any = true;
         }
-      return any;
+      return any && s.theTitlesCardItSeesIn(G) === theCardBefore;
     },
   },
   {
@@ -510,14 +518,15 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17k (4)',
     row: 'B-17k',
     at: ['plan'],
-    // a hero it remembers, killed out of its sight; a realm-turn whose Titles card's race the death moves is skipped
-    // (the race shows every realm a holder's merit as a share, so the death is not hidden from it there)
+    // a hero it remembers, killed out of its sight; a realm-turn whose Titles card the death moves is skipped
+    // (the race shows every realm a holder's merit as a share, and the card names each minor title's holder, so the
+    // death is not hidden from it there)
     apply: ({ G }, s) => {
-      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
+      const theRaceBefore = s.theTitlesCardItSeesIn(G);
       const c = aHeroItRemembers(G, s);
       if (!c) return false;
       c.alive = false;
-      return s.theTitlesRaceItSeesIn(G) === theRaceBefore;
+      return s.theTitlesCardItSeesIn(G) === theRaceBefore;
     },
   },
 ];
@@ -718,7 +727,13 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           dark,
           unseenNow,
           mayReadTreasuries: v.titles.public,
-          theTitlesRaceItSeesIn: (state) => JSON.stringify(theView(state).titles.race),
+          theTitlesCardItSeesIn: (state) => {
+            const t = theView(state).titles;
+            return JSON.stringify({
+              race: t.race,
+              minor: Object.entries(t.minor ?? {}).map(([k, h]) => [k, h?.charId, h?.playerIndex]),
+            });
+          },
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,
