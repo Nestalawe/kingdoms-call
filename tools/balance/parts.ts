@@ -37,10 +37,55 @@ export function theShare(games: readonly GameSpec[], { part, of }: Shard): GameS
   return games.filter((g) => mine.has(g));
 }
 
-/** Part `part` of `of`'s share of the required named scenarios `names`: every `of`th, from the `part`th, so each
- *  part plays a few and the long ones (the sieges on many fronts) are spread across the parts. Every one is in one part. */
-export function theScenariosShare(names: readonly string[], { part, of }: Shard): string[] {
-  return names.filter((_, k) => k % of === part - 1);
+/** How long each required named scenario's runs took in CI's part, in seconds (run 51672999382, 24 December 2026; a
+ *  4-core runner). Only the share uses them, to give each part as much time as the others: a time out of date costs CI
+ *  minutes, never a check. Update them from the parts' "Required scenario" lines when a scenario is added or one's time
+ *  changes much; one not here counts as SHORT_SCENARIO_SECONDS. */
+export const REQUIRED_SCENARIOS_SECONDS: Readonly<Record<string, number>> = {
+  'a-chase-held-by-an-unresolved-battle': 16.7,
+  'a-divine-realm-on-crusade-holds-its-holy-ground': 22.9,
+  'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts': 44.3,
+  'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods': 63.6,
+  'a-good-general-on-defend-rides-out-to-his-allys-province-and-fights-there': 10.8,
+  'a-good-realm-refuses-an-evil-realms-alliance': 10.5,
+  'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts': 35.4,
+  'a-neutral-realm-hires-a-mercenary-band-at-its-discount': 10.3,
+  'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary': 44.3,
+  'a-neutral-realms-hired-bands-fight-as-condottieri': 14.8,
+  'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm': 10.0,
+  'a-pagan-realm-supplants-another-pagan-realms-ritual-site': 9.9,
+  'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods': 66.1,
+  'an-evil-king-strikes-a-neighbour-by-night': 10.1,
+  'an-evil-realms-hero-hands-his-risen-dead-to-a-living-comrade': 9.9,
+  'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts': 65.2,
+  'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts': 42.2,
+  'an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul': 10.3,
+  'an-undead-king-fights-a-duel-before-a-battle': 15.1,
+  'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds': 10.4,
+  'an-undead-realms-hero-raises-a-fallen-hero-who-rises-undead': 10.1,
+  'an-undead-realms-skeletons-garrison-a-barrow-it-holds': 14.4,
+};
+/** The time a required scenario with no measured time counts as: a short one's. */
+const SHORT_SCENARIO_SECONDS = 10;
+
+/** Part `part` of `of`'s share of the required named scenarios `names`, in `names`' order: dealt by time, the longest
+ *  first (by `seconds`, then by name), each to the part with the least time so far (the lowest-numbered on a tie), so
+ *  the long ones (the sieges on many fronts) go to different parts and each part's total is about a third. Every one is
+ *  in one part. */
+export function theScenariosShare(
+  names: readonly string[],
+  { part, of }: Shard,
+  seconds: Readonly<Record<string, number>> = REQUIRED_SCENARIOS_SECONDS,
+): string[] {
+  const time = (name: string) => seconds[name] ?? SHORT_SCENARIO_SECONDS;
+  const totals = Array.from({ length: of }, () => 0);
+  const mine = new Set<string>();
+  for (const name of [...names].sort((a, b) => time(b) - time(a) || (a < b ? -1 : a > b ? 1 : 0))) {
+    const least = totals.indexOf(Math.min(...totals));
+    totals[least] = (totals[least] ?? 0) + time(name);
+    if (least === part - 1) mine.add(name);
+  }
+  return names.filter((name) => mine.has(name));
 }
 
 /** The required named scenarios a part played (its share), their lines as run.ts prints them (part 1's first lines its

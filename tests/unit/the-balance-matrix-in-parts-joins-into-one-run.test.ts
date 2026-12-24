@@ -1,5 +1,5 @@
 // The balance matrix in parts (tools/balance/parts.ts: CI plays it in three jobs side by side, then joins them): each
-// game is in one part, the parts share the long games and the required scenarios, and the join hands run.ts one run's
+// game is in one part, the parts share the long games and the required scenarios by their time, and the join hands run.ts one run's
 // games in the matrix's order and every required scenario's line, or refuses parts that don't make one run, so no game
 // or required scenario is judged twice or left out. That a joined run judges and writes as one unsplit run does is shown on the real games in the pull
 // request (the joined played.json byte for byte the unsplit one's; a planted baseline change and a planted missed
@@ -14,12 +14,14 @@ import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figur
 import {
   joinParts,
   parseShard,
+  REQUIRED_SCENARIOS_SECONDS,
   theScenariosShare,
   theShare,
   whyThePartsCantBeRead,
   type Part,
 } from '../../tools/balance/parts.ts';
 import type { GameResult } from '../../tools/balance/play.ts';
+import { scenarioNames } from '../../tools/balance/scenario.ts';
 
 const GAMES = matrix('A');
 /** Made-up required scenarios' names, in the order run.ts finds them. */
@@ -49,6 +51,31 @@ describe('the share', () => {
     expect(shares.flat().sort()).toEqual([...SCENARIOS].sort());
     const sizes = shares.map((s) => s.length);
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
+  });
+
+  // CI's part 1 ran out of its 10 minutes: dealt in turn by name, the long sieges on many fronts all fell to it
+  // (291 s of the scenarios' 547 s on 24 December 2026). Here the long ones sit where dealing in turn gives part 1
+  // every one.
+  test('in three parts, the required scenarios are shared by their time: no part has more than a short one above another', () => {
+    const seconds: Record<string, number> = {
+      'a-chase': 60,
+      'a-crusade': 10,
+      'a-duel': 10,
+      'a-ley-step': 60,
+      'a-night-raid': 10,
+      'a-rising': 10,
+      'a-siege': 60,
+    };
+    const totals = [1, 2, 3].map((part) =>
+      theScenariosShare(SCENARIOS, { part, of: 3 }, seconds).reduce((t, n) => t + (seconds[n] ?? 0), 0),
+    );
+    expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(10);
+  });
+
+  test("a required scenario with no measured time counts as a short one; each measured time is a scenario's", () => {
+    const shares = [1, 2, 3].map((part) => theScenariosShare(['a-new-one', ...SCENARIOS], { part, of: 3 }, {}));
+    expect(shares.flat().sort()).toEqual(['a-new-one', ...SCENARIOS].sort());
+    for (const name of Object.keys(REQUIRED_SCENARIOS_SECONDS)) expect(scenarioNames(), name).toContain(name);
   });
 
   test('--shard reads a part of a whole', () => {
