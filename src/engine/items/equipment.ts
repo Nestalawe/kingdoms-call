@@ -6,6 +6,7 @@ import {
   _VARIANT_BANK,
 } from '../../content/kingdoms-call-data.ts';
 import {
+  MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ITEM_EFFECT_ROWS,
   THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW,
   THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED,
 } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
@@ -438,7 +439,8 @@ export const _VARIANT_EPITHETS = [
       const st = seed.effect?.stat;
       if (st === 'archery') return weaponBank.bow;
       // Magic schools AND command relics take a staff, rod or sceptre; blades and hafts are for the
-      // items that sharpen the bearer's own arm.
+      // items that sharpen the bearer's own arm. The three command relics' keys are their rows' (the undead's
+      // sceptre, the banner and the tax item).
       const focusStats: readonly (string | undefined)[] = [
         'white',
         'psychic',
@@ -446,9 +448,9 @@ export const _VARIANT_EPITHETS = [
         'elemental',
         'necromancy',
         'druid',
-        'undeadBonus',
-        'armyBonus',
-        'taxBonus',
+        ITEM_EFFECT_ROWS['undead-bonus'].carriedAs.stat,
+        ITEM_EFFECT_ROWS['army-bonus'].carriedAs.stat,
+        ITEM_EFFECT_ROWS['tax-bonus'].carriedAs.stat,
         'tactical',
         'naval',
         'sage',
