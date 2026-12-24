@@ -660,6 +660,7 @@ number, search for it: `R-NNN`.
 | [R-467](R-467-a-heros-name-in-his-chronicle-heading-lights-the-province-he-stands-in.md) | A hero's name in his Chronicle heading lights the province he stands in | 2026-12-20 | Confirmed |
 | [R-468](R-468-a-heros-chronicle-bar-is-his-orders-bar-without-the-arrows.md) | A hero's Chronicle bar is his Orders bar without the arrows | 2026-12-20 | Confirmed |
 | [R-469](R-469-every-minimise-button-in-the-turn-report-sits-left-of-its-title.md) | Every minimise button in the turn report sits left of its title | 2026-12-20 | Confirmed |
+| [R-505](R-505-an-empty-deadline-reads-a-dash.md) | An empty deadline reads "—" | 2026-12-24 | Confirmed |
 
 ### Accounts, the GMs, dispatches and the Hall of Fame
 

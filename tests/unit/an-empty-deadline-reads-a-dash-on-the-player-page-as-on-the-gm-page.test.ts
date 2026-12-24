@@ -1,4 +1,4 @@
-// An empty deadline reads "—" on the player page, as it does on the GM page (KD-148, the maintainers' answer): both
+// An empty deadline reads "—" on the player page, as it does on the GM page (R-505): both
 // pages write a turn's deadline by the one function in src/ui/shared/a-turns-deadline-in-the-readers-own-time.ts (the
 // GM's turn-mode panel and watcher, the player's game card). A deadline that is there reads its day, date and time in
 // the reader's own form.
