@@ -108,14 +108,12 @@ The rule says what, the bot says how much ([the decision](../decisions/README.md
 The bots' ledger (`botLedger`, `src/engine/bots/strategy.ts`) asks the rules what its gold comes to, and reads what it
 makes of that gold from its version's weights file.
 
-- **What the rules say:** the bots' upkeep (`botUpkeep`) asks `aCompanyDrawsNoWage` and `theWageOfACompany` (a
-  skeletal company's 1g, else its type's price or 2g), as the ledger's own column wages do, with the alignment abilities' cuts (The Wood Provides,
-  Shield of the Realm), and adds each hero's pay but a captive's. It leaves out what else Early Winter's wages add (a Druid 6's half, the war spoils, the upkeep discoveries, the
-  Host-Leader's cut: KD-432): no stage agrees with it, so it keeps its own code until its fix. The wages the ledger
-  expects to owe (`theWagesARealmOwesThisYear`) are that sum, or the realm's last bill where it is less. The ledger's
-  income is the gold the realm's next Early Winter brings it, as its report forecasts it from its view
+- **What the rules say:** the ledger's income and its upkeep (`botUpkeep`) are the gold the realm's next Early Winter
+  brings it and the wages it charges, as its report forecasts them from its view
   (`src/engine/bots/the-gold-and-the-wages-a-computer-realm-forecasts-for-early-winter-as-its-report-does.ts`, asking
-  the collector's runners; a unit test holds it to the report's Tax Income).
+  the collector's runners; a unit test holds both to the report's figures). The wages the ledger expects to owe
+  (`theWagesARealmOwesThisYear`) are that sum, or the realm's last bill where it is less (the bill has the war spoils
+  the forecast leaves out).
 - **What the bot says:** the `gold` kind of [the bots' weights](the-bots-how-a-computer-realm-plans-its-turn-its-weights-and-how-a-change-to-them-is-judged.md#the-weights-what-a-computer-realm-makes-of-each-kind-of-result)
   holds the ledger's numbers, each named for what it weighs: the enemy host that puts a realm on a war footing, the
   share of the income its wages may take then and the chest it keeps then, the size of a small realm and the share of

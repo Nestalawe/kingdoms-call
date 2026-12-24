@@ -71,7 +71,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const { b, realm } = stage();
     const G = keptThen(b);
     const land = botLandCount(theInputAComputerRealmPlansFrom(G, 0));
-    // its income: the gold its next Early Winter brings, as its report forecasts it as the last turn ended (KD-433)
+    // its income: the gold its next Early Winter brings, as its report forecasts it as the last turn ended
     const income = buildTurnReport(playerView(G, 0)).kingdom.taxIncome;
     const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     expect(land).toBeGreaterThan(0);

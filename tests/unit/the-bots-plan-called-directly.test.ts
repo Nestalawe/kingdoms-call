@@ -2049,7 +2049,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           ),
       ]),
     ).toBe(
-      '[[{"leaders":[4,3],"defenders":[],"primaryId":4,"reach":2,"want":1},{"income":0,"warFooting":false,"upkeepCap":2,"upkeep":16,"budget":11,"theGoldTheWagesLeave":12,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":11,"upkeep0":18,"cap":6,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":2,"id":3},"air":null},18],5,0,4,0,0,[],[],4,5]',
+      '[[{"leaders":[4,3],"defenders":[],"primaryId":4,"reach":2,"want":1},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":19,"budget":8,"theGoldTheWagesLeave":9,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":8,"upkeep0":21,"cap":4,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":2,"id":3},"air":null},21],5,0,4,0,0,[],[],4,5]',
     );
   });
   // The bots' upkeep asks the wage rules. No matrix game hands a garrison a summons or a Wild Hunt beast; a
@@ -2091,7 +2091,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
   test("the bots' war chest: a share of the wages, never below the weights' least nor above their most (B-06h's rule, P1-21x's case)", () => {
     const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold;
     /** Realm 0 at war with realm 1 (whose king lives), holding one province of no tax, its one hero paid `pay` a turn
-     *  and leading nobody. */
+     *  (the least wage, 1g, at the least) and leading nobody. */
     const atWar = (pay: number) =>
       aWorld({
         world: { provinces: [aProvince({ tax: 0 })] },
@@ -2120,8 +2120,8 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
     expect(theShare(great), 'the great wages give a share above the most').toBeGreaterThan(
       W.theMostGoldTheChestKeepsOnAWarFooting,
     );
-    expect({ little: theChest(0), middling: theChest(middling), great: theChest(great) }).toEqual({
-      little: { warFooting: true, wages: 0, reserve: W.theLeastGoldTheChestKeepsOnAWarFooting },
+    expect({ little: theChest(1), middling: theChest(middling), great: theChest(great) }).toEqual({
+      little: { warFooting: true, wages: 1, reserve: W.theLeastGoldTheChestKeepsOnAWarFooting },
       middling: { warFooting: true, wages: middling, reserve: theShare(middling) },
       great: { warFooting: true, wages: great, reserve: W.theMostGoldTheChestKeepsOnAWarFooting },
     });
@@ -2718,7 +2718,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
       ]),
     ).toBe(
-      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],12,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],"throws TypeError",["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"theGoldTheWagesLeave":0,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":9,"upkeep":7,"budget":22,"theGoldTheWagesLeave":23,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":22,"upkeep0":7,"cap":13,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
+      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],12,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],"throws TypeError",["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":5,"budget":-6,"theGoldTheWagesLeave":-5,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-6,"upkeep0":5,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":7,"upkeep":10,"budget":19,"theGoldTheWagesLeave":20,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":19,"upkeep0":10,"cap":11,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
     );
   });
   test("the empire's width: each province measured against every other, the next in the list too (P1-21j)", () => {

@@ -13,7 +13,7 @@ interface TheWorldAsTheBareTaxReadsIt {
 }
 
 // Its return type written for a typed caller (what-a-spy-learns.ts' tax income of a king's home): every path returns a
-// number. The bare tax of the realm's provinces (KD-433): no rule of the turn's tax agrees with it.
+// number. The bare tax of the realm's provinces: no rule of the turn's tax agrees with it.
 export function botTaxIncome(G: TheWorldAsTheBareTaxReadsIt, pi: number): number {
   let inc = 0;
   // It stays on the saved game: a Spy's line asks it in the turn's middle, of a king's realm (what-a-spy-learns.ts).

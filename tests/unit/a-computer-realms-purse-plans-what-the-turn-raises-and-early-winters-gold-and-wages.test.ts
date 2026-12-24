@@ -2,13 +2,13 @@
 // in a province (one, or two of a garrison, a fleet or Goblin Hordes, or of anything at its founder's own capital:
 // getRecruitLimit, units/recruit-limits.ts), and no more beasts for a column than its leader's beast command leaves
 // room for (beastCommandRoom, world/tables.ts): a beast past it would muster into the garrison, so the gold kept back
-// for it went on a company the column never gets (KD-162).
+// for it went on a company the column never gets.
 // Level 1 (unit): the muster (botFieldRecruitTokensCore, bots/strategy.ts) called directly on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the muster reads the realm's view of the
 // province (whether its founder's capital) and of its hero, and the bots' ledger.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botFieldRecruitTokensCore, botLedger } from '../../src/engine/bots/strategy.ts';
+import { botFieldRecruitTokensCore, botLedger, botUpkeep } from '../../src/engine/bots/strategy.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -49,7 +49,7 @@ function theMuster(opts: { levies: string[]; itsHome: boolean; druid?: number })
   return botFieldRecruitTokensCore(input, theKing, b.X, L);
 }
 
-describe('KD-162: the muster plans what the turn raises', () => {
+describe('the muster plans what the turn raises', () => {
   test('one of a kind in a province that is not its founder’s capital', () => {
     expect(theMuster({ levies: ['Men-at-Arms'], itsHome: false })).toEqual(['Men-at-Arms|1']);
   });
@@ -64,9 +64,9 @@ describe('KD-162: the muster plans what the turn raises', () => {
 
 // Its ledger's income is the gold its next Early Winter brings, as the realm's own report forecasts it (the Tax Income
 // box): its provinces' tax after their lasting marks, the discoveries' gold, Neutral's Markets, the Thief's, the items'
-// and the titles' among it (KD-433). Level 1 (unit): the ledger and the report built on one staged world's view. Not
+// and the titles' among it. Level 1 (unit): the ledger and the report built on one staged world's view. Not
 // lower: the forecast reads the realm's view of its provinces, heroes, discoveries and titles.
-describe('KD-433: its income is the gold its report forecasts for Early Winter', () => {
+describe('its income is the gold its report forecasts for Early Winter', () => {
   /** Realm 0 (Neutral, Human) holds the middle province and its ring, of tax 5 each, with Advanced Agriculture and
    *  Taxation Records; a hero of Thief 6 stands at the middle. Its ledger's income, and its report's. */
   function theIncomes() {
@@ -96,5 +96,57 @@ describe('KD-433: its income is the gold its report forecasts for Early Winter',
     const { theLedgers, theReports } = theIncomes();
     expect(theReports).toBeGreaterThan(7 * 5);
     expect(theLedgers).toBe(theReports);
+  });
+});
+
+// Its wage bill is what its next Early Winter charges, as its report forecasts it: a Druid 6 leader's beasts at half
+// wage, the upkeep and hero-wage discoveries and the Host-Leader's cut among it. Level 1 (unit): the bots'
+// upkeep and the report built on one staged world's view. Not lower: the forecast reads the realm's view of its heroes,
+// their companies, its garrisons and its discoveries.
+describe('its wage bill is the wages its report forecasts for Early Winter', () => {
+  /** Realm 0 (Good, Human) holds the middle province, with Granaries; its king of Druid 6 leads four companies of
+   *  Great Bears (the only companies of the realm, so he holds the Host-Leader's title) and a hero paid 3g stands
+   *  beside him. Its upkeep, and its report's wages. */
+  function theWages() {
+    const b = aBotBoard(SEED);
+    b.G.turn = 10;
+    const theRealm = b.must(b.G.players[0], 'realm 0');
+    Object.assign(theRealm, {
+      alignment: 'Good',
+      race: 'Human',
+      gold: 40,
+      homeProvinceId: b.X.id,
+      discoveries: [{ id: 'sd17' }],
+    });
+    [b.X, ...b.ring1].forEach((p) => {
+      b.own(p, 0);
+      Object.assign(p, { race: 'Human', tax: 5 });
+    });
+    const king = b.hero({
+      player: 0,
+      at: b.X,
+      king: true,
+      skills: { melee: 1, tactical: 1, march: 1, spy: 0, druid: 6 },
+    });
+    king.armies = Array.from({ length: 4 }, (_, k) => ({
+      type: 'Great Bears',
+      quality: 'Average',
+      race: 'Human',
+      unitName: `Great Bears ${String(k)}`,
+    }));
+    Object.assign(b.hero({ player: 0, at: b.X }), { pay: 3 });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theReport = buildTurnReport(playerView(G, 0)).kingdom;
+    return {
+      theBots: botUpkeep(theInputAComputerRealmPlansFrom(G, 0)),
+      theReports: (theReport.nextArmyWages ?? theReport.armyWages) + (theReport.nextHeroWages ?? theReport.heroWages),
+    };
+  }
+  test("the bots' upkeep is the report's wages, the Druid's half, the Host-Leader's cut and Granaries counted", () => {
+    const { theBots, theReports } = theWages();
+    expect(theReports).toBeGreaterThan(0);
+    expect(theBots).toBe(theReports);
   });
 });
