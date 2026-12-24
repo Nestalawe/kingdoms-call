@@ -122,8 +122,6 @@ const THE_OPEN_GAMES_COLUMNS = {
     'user_id',
   ],
 };
-/** Every column of a game and of a realm, as the service role reads them (beforeAll). */
-let EVERY_COLUMN = { game: [''], realm: [''] };
 
 /** Who reads Marchwood: its GM, its two players and the Overlord. */
 const readsMarchwood = (role: ARole): boolean => role !== 'signed out' && role !== 'another GM';
@@ -176,9 +174,6 @@ beforeAll(async () => {
     .single();
   if (westfold.error) throw new Error(`making Westfold: ${westfold.error.message}`);
   gameIdOf.set('Westfold', westfold.data.id);
-  const every = await service.from('games').select('*, game_players(*)').eq('id', world.theGame).single();
-  if (every.error) throw new Error(`reading Marchwood's columns: ${every.error.message}`);
-  EVERY_COLUMN = theColumnsOf([every.data]);
   for (const role of THE_ROLES) clients.set(role, await world.signedInAs(role));
 });
 afterAll(async () => {
@@ -198,30 +193,28 @@ describe('the reads: a game by its GM, its players and the Overlord; its realms 
   /** The games of the game's GM each role reads, newest first. */
   const theGamesMastersGamesFor = (role: ARole): string[] =>
     readsEveryRealm(role) ? ['Westfold', 'Marchwood'] : readsMarchwood(role) ? ['Marchwood'] : [];
-  test.for(THE_ROLES)("%s: the game's GM's games, newest first, light and every column", async (role) => {
+  test.for(THE_ROLES)("%s: the game's GM's games, newest first, their light columns", async (role) => {
     const db = dbOf(role);
     const gm = world.accounts["the game's GM"];
     const light = await db.theGameMastersGames.theGamesThisGameMasterRunsNewestFirst(gm);
-    const every = await db.theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn(gm);
     const theirs = theGamesMastersGamesFor(role);
     const realms = theirs.map((name) => (name === 'Westfold' ? 'Westfold' : marchwoodsRealmsFor(role)));
     expect({
-      errors: [itsError(light), itsError(every)],
-      games: [theGamesOf(light.data), theGamesOf(every.data)],
-      realms: [theRealmsOf(light.data), theRealmsOf(every.data)],
-      columns: [theColumnsOf(light.data), theColumnsOf(every.data)],
+      error: itsError(light),
+      games: theGamesOf(light.data),
+      realms: theRealmsOf(light.data),
+      columns: theColumnsOf(light.data),
     }).toEqual({
-      errors: [theErrorFor(role), theErrorFor(role)],
-      games: [theirs, theirs],
-      realms: [realms, realms],
-      columns: theirs.length ? [THE_LIGHT_COLUMNS, EVERY_COLUMN] : [theColumnsOf(null), theColumnsOf(null)],
+      error: theErrorFor(role),
+      games: theirs,
+      realms,
+      columns: theirs.length ? THE_LIGHT_COLUMNS : theColumnsOf(null),
     });
   });
   test.for(THE_ROLES)('%s: every game it reads, newest first, two rows at a time', async (role) => {
     const db = dbOf(role);
     // the three games made here are the newest: the first page holds the newest two each role reads
     const light = await db.theGameMastersGames.everyGameNewestFirstFromRowToRow(0, 1);
-    const every = await db.theGameMastersGames.everyGameNewestFirstFromRowToRowEveryColumn(0, 1);
     const later = await db.theGameMastersGames.everyGameNewestFirstFromRowToRow(1, 1);
     const firstTwo: Record<ARole, string[]> = {
       'signed out': [],
@@ -232,36 +225,35 @@ describe('the reads: a game by its GM, its players and the Overlord; its realms 
       'the Overlord': ['Westfold', 'Fenmoor'],
     };
     expect({
-      errors: [itsError(light), itsError(every), itsError(later)],
-      games: [theGamesOf(light.data), theGamesOf(every.data)],
-      atMost: [light.data?.length ?? 0, every.data?.length ?? 0, later.data?.length ?? 0].map((n) => n <= 2),
+      errors: [itsError(light), itsError(later)],
+      games: theGamesOf(light.data),
+      atMost: [light.data?.length ?? 0, later.data?.length ?? 0].map((n) => n <= 2),
       later: theGamesOf(later.data).slice(0, 1),
-      columns: [theColumnsOf(light.data).game, theColumnsOf(every.data).game],
+      columns: theColumnsOf(light.data).game,
     }).toEqual({
-      errors: [theErrorFor(role), theErrorFor(role), theErrorFor(role)],
-      games: [firstTwo[role].slice(0, 2), firstTwo[role].slice(0, 2)],
-      atMost: [true, true, true],
+      errors: [theErrorFor(role), theErrorFor(role)],
+      games: firstTwo[role].slice(0, 2),
+      atMost: [true, true],
       later: firstTwo[role].slice(1, 2),
-      columns: role === 'signed out' ? [[], []] : [THE_LIGHT_COLUMNS.game, EVERY_COLUMN.game],
+      columns: role === 'signed out' ? [] : THE_LIGHT_COLUMNS.game,
     });
   });
-  test.for(THE_ROLES)("%s: the game's GM's active games, light and every column", async (role) => {
+  test.for(THE_ROLES)("%s: the game's GM's active games, their light columns", async (role) => {
     const db = dbOf(role);
     const gm = world.accounts["the game's GM"];
     const light = await db.theGameMastersGames.theActiveGamesThisGameMasterRuns(gm);
-    const every = await db.theGameMastersGames.theActiveGamesThisGameMasterRunsEveryColumn(gm);
     const theirs = readsMarchwood(role) ? ['Marchwood'] : [];
     const realms = theirs.length ? [marchwoodsRealmsFor(role)] : [];
     expect({
-      errors: [itsError(light), itsError(every)],
-      games: [theGamesOf(light.data), theGamesOf(every.data)],
-      realms: [theRealmsOf(light.data), theRealmsOf(every.data)],
-      columns: [theColumnsOf(light.data), theColumnsOf(every.data)],
+      error: itsError(light),
+      games: theGamesOf(light.data),
+      realms: theRealmsOf(light.data),
+      columns: theColumnsOf(light.data),
     }).toEqual({
-      errors: [theErrorFor(role), theErrorFor(role)],
-      games: [theirs, theirs],
-      realms: [realms, realms],
-      columns: theirs.length ? [THE_LIGHT_COLUMNS, EVERY_COLUMN] : [theColumnsOf(null), theColumnsOf(null)],
+      error: theErrorFor(role),
+      games: theirs,
+      realms,
+      columns: theirs.length ? THE_LIGHT_COLUMNS : theColumnsOf(null),
     });
   });
   test.for(THE_ROLES)('%s: one game with its realms, its turn and world, and the games with no meta', async (role) => {

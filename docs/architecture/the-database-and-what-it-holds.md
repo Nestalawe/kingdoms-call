@@ -161,7 +161,7 @@ columns).
   column left out fails the compiler. The compiler doesn't hold a one-row read (`.single()`) to its type,
   so each read's access-layer test checks its columns. Nor does it see a column a reader's type makes optional, or
   one read off a row of any kind (`isBotRow`): follow the row into each function it is handed. The GM's open game
-  keeps every column the GM page reads. Not named: the GM's list without `games.meta`, a constant (KD-133).
+  keeps every column the GM page reads.
 - The leaderboard reads `game_records` with `*`. A row keeps every realm's best for each record, not just
   the game's: roughly 10–40 KB a row, growing with the number of realms. If the page gets slow, the list tabs
   take a lighter select.

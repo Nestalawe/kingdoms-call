@@ -101,8 +101,8 @@ export function normalizeTurnMode(tm: unknown): ATurnMode {
 // botCount, allBot, botDifficulty, visibility, invited}. Readers prefer meta and fall back to
 // parsing game_state, so a row that predates the column still works; backfillGameMeta stamps
 // those once. The column is in the database's migrations (supabase/); if it's ever missing,
-// probeGameMeta() leaves _kcHasMeta=false, no write mentions the column (an unknown column would
-// fail the whole turn save) and the heavy selects are used, with a message on the game list.
+// probeGameMeta() leaves _kcHasMeta=false and no write mentions the column (an unknown column would
+// fail the whole turn save), with a message on the game list. The lists always read the light columns.
 export let _kcHasMeta = false;
 // The plain "missing from the database" message every probe below shows. The database changes
 // only through migrations, applied by the deploy before the site goes live, so there is no SQL to paste:
@@ -126,7 +126,7 @@ export async function probeGameMeta() {
           kcMissingMsg(
             'Disk-IO fix not active',
             kcHtml`<code>games.meta</code> column`,
-            "this tab is still pulling every game's full world and reports once a minute",
+            'the game list and the automatic turns cannot read the games',
           ),
         );
   return _kcHasMeta;

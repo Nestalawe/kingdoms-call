@@ -99,9 +99,7 @@ export async function loadGames() {
   // never the world or the reports. See src/db's A_GAME_IN_THE_GAME_MASTERS_LIST.
   const { data, error } = _kcOverlord
     ? await loadEveryGame()
-    : _kcHasMeta
-      ? await thePagesDb.theGameMastersGames.theGamesThisGameMasterRunsNewestFirst(theSignedInAccountsId())
-      : await thePagesDb.theGameMastersGames.theGamesThisGameMasterRunsNewestFirstEveryColumn(theSignedInAccountsId());
+    : await thePagesDb.theGameMastersGames.theGamesThisGameMasterRunsNewestFirst(theSignedInAccountsId());
   if (error) {
     theElementFound(el).innerHTML = String(kcHtml`<div class="msg-error">${error.message}</div>`);
     return;
@@ -121,9 +119,7 @@ export async function loadGames() {
 export async function loadEveryGame() {
   const rows: AGameInTheGameMastersList[] = [];
   for (let from = 0; ; from += 200) {
-    const { data, error } = _kcHasMeta
-      ? await thePagesDb.theGameMastersGames.everyGameNewestFirstFromRowToRow(from, from + 199)
-      : await thePagesDb.theGameMastersGames.everyGameNewestFirstFromRowToRowEveryColumn(from, from + 199);
+    const { data, error } = await thePagesDb.theGameMastersGames.everyGameNewestFirstFromRowToRow(from, from + 199);
     if (error) return { data: null, error };
     rows.push(...(data ?? []));
     if (!data || data.length < 200) break;

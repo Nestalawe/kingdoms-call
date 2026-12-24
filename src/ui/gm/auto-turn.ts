@@ -1,7 +1,7 @@
 import { kcHtml } from '../shared/kc-safe.ts';
 import { kcRng } from '../../engine/rng.ts';
 import { thePagesDb } from './config.ts';
-import { _kcHasMeta, gameArchived, probeGameMeta, probeMessaging, probeTelemetry } from './startup.ts';
+import { gameArchived, probeGameMeta, probeMessaging, probeTelemetry } from './startup.ts';
 import { autoTurnReady, fmtDeadline, turnModeOf } from './turn-mode.ts';
 import { runTurn } from './turn-shell.ts';
 import { checkForANewerVersion } from '../shared/a-newer-version-of-this-page.ts';
@@ -95,9 +95,9 @@ export async function autoTurnTick() {
   try {
     // Disk-IO (2026-09-25): light columns only — this runs once a minute for as long as the tab is
     // open. runTurn loads the full world itself when a turn is actually due.
-    const { data: theGamesRead, error } = _kcHasMeta
-      ? await thePagesDb.theGameMastersGames.theActiveGamesThisGameMasterRuns(currentUser.id)
-      : await thePagesDb.theGameMastersGames.theActiveGamesThisGameMasterRunsEveryColumn(currentUser.id);
+    const { data: theGamesRead, error } = await thePagesDb.theGameMastersGames.theActiveGamesThisGameMasterRuns(
+      currentUser.id,
+    );
     if (error || !theGamesRead) return;
     const data: readonly AGameAsTheWatcherReadsIt[] = theGamesRead;
     // An ARCHIVED game is put away, so the watcher leaves it alone (2026-09-27 item 1).

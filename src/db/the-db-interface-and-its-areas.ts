@@ -656,28 +656,15 @@ export interface Db {
     readonly theGamesThisGameMasterRunsNewestFirst: (
       gameMaster: string,
     ) => PromiseLike<ADatabaseAnswer<AGameInTheGameMastersList[]>>;
-    /** The same, every column (for a database without the meta column). */
-    readonly theGamesThisGameMasterRunsNewestFirstEveryColumn: (
-      gameMaster: string,
-    ) => PromiseLike<ADatabaseAnswer<AGameWithItsRealms[]>>;
     /** Every game, newest first, from the row `from` to the row `to`: their light columns and their realms'. */
     readonly everyGameNewestFirstFromRowToRow: (
       from: number,
       to: number,
     ) => PromiseLike<ADatabaseAnswer<AGameInTheGameMastersList[]>>;
-    /** The same, every column (for a database without the meta column). */
-    readonly everyGameNewestFirstFromRowToRowEveryColumn: (
-      from: number,
-      to: number,
-    ) => PromiseLike<ADatabaseAnswer<AGameWithItsRealms[]>>;
     /** The active games the Game Master `gameMaster` runs: their light columns and their realms'. */
     readonly theActiveGamesThisGameMasterRuns: (
       gameMaster: string,
     ) => PromiseLike<ADatabaseAnswer<AGameInTheGameMastersList[]>>;
-    /** The same, every column (for a database without the meta column). */
-    readonly theActiveGamesThisGameMasterRunsEveryColumn: (
-      gameMaster: string,
-    ) => PromiseLike<ADatabaseAnswer<AGameWithItsRealms[]>>;
     /** The game `game`, with its realms: every column the GM page reads. */
     readonly thisGameWithItsRealms: (game: string) => PromiseLike<ADatabaseAnswer<TheGameTheGmHasOpenWithItsRealms>>;
     /** Makes the game `game`, and answers its id, as the database made it. */
@@ -794,12 +781,10 @@ export interface Db {
   };
 }
 
-// The GM page's list's columns: with the
-// games.meta column, the light columns and the realms'; without it, every column of both, so a list read on a database
-// without that column loses nothing. A list of columns held in a constant isn't read by the column rule (Parked).
+// The GM page's list's columns: the light columns and the realms'. A list of columns held in a constant isn't read by
+// the column rule (Parked).
 const A_GAME_IN_THE_GAME_MASTERS_LIST =
   'id,name,gm_user_id,status,turn,max_players,max_turns,created_at,meta, game_players(id,game_id,user_id,player_index,display_name,orders_submitted)';
-const EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST = '*, game_players(*)';
 
 /** The page's Db, on its own client: each function sends one query on that client. */
 export function makeTheDbFromItsClient(client: TheDatabaseClient): Db {
@@ -1044,34 +1029,16 @@ export function makeTheDbFromItsClient(client: TheDatabaseClient): Db {
           .select(A_GAME_IN_THE_GAME_MASTERS_LIST)
           .eq('gm_user_id', gameMaster)
           .order('created_at', { ascending: false }),
-      theGamesThisGameMasterRunsNewestFirstEveryColumn: (gameMaster) =>
-        client
-          .from('games')
-          .select(EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST)
-          .eq('gm_user_id', gameMaster)
-          .order('created_at', { ascending: false }),
       everyGameNewestFirstFromRowToRow: (from, to) =>
         client
           .from('games')
           .select(A_GAME_IN_THE_GAME_MASTERS_LIST)
           .order('created_at', { ascending: false })
           .range(from, to),
-      everyGameNewestFirstFromRowToRowEveryColumn: (from, to) =>
-        client
-          .from('games')
-          .select(EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST)
-          .order('created_at', { ascending: false })
-          .range(from, to),
       theActiveGamesThisGameMasterRuns: (gameMaster) =>
         client
           .from('games')
           .select(A_GAME_IN_THE_GAME_MASTERS_LIST)
-          .eq('gm_user_id', gameMaster)
-          .eq('status', 'active'),
-      theActiveGamesThisGameMasterRunsEveryColumn: (gameMaster) =>
-        client
-          .from('games')
-          .select(EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST)
           .eq('gm_user_id', gameMaster)
           .eq('status', 'active'),
       thisGameWithItsRealms: (game) =>

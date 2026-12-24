@@ -1,7 +1,7 @@
 // The GM page's first games list after sign-in reads the light columns: onSignedIn (src/ui/gm/auto-turn.ts) asks
 // whether the light `games.meta` column is there before it loads the games list, so a database that has it never sends
-// the first list with every game's whole world and reports (`*, game_players(*)`); one whose probe is refused still
-// reads the heavy list.
+// the first list with every game's whole world and reports (`*, game_players(*)`); one whose probe is refused reads
+// the light columns too, never every game whole.
 // Level 4 (page): onSignedIn ties the sign-in's probes to the list's read across five of the GM page's files, on the
 // page's own elements; the GM portal is booted in jsdom on a stand-in client that records each read's table and columns,
 // with a Game Master's session kept in the browser, so it signs in as it loads.
@@ -70,9 +70,11 @@ describe("the GM page's first games list after sign-in", () => {
       'games:id,name,gm_user_id,status,turn,max_players,max_turns,created_at,meta, game_players(id,game_id,user_id,player_index,display_name,orders_submitted)',
     );
   });
-  test('the probe refused: the list reads every game whole, as before', async () => {
+  test('the probe refused: the list still asks for the light columns, never every game whole', async () => {
     const { list, before } = await theFirstGamesListAfterSignIn({ message: 'column games.meta does not exist' });
     expect(before).toContain('games:id,meta');
-    expect(list).toBe('games:*, game_players(*)');
+    expect(list).toBe(
+      'games:id,name,gm_user_id,status,turn,max_players,max_turns,created_at,meta, game_players(id,game_id,user_id,player_index,display_name,orders_submitted)',
+    );
   });
 });
