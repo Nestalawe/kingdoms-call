@@ -1,4 +1,4 @@
-// Night Attack (B-09f item 6, R-314): an Evil realm's king's order, free, the king's order for its phase and given once
+// Night Attack (R-314): an Evil realm's king's order, free, the king's order for its phase and given once
 // a turn (R-256: asked once who may give it has passed him, so one refused for its province still counts as given). It
 // is a Move of his host into one neighbouring province (its target, by compass or by province), and everything else as
 // a Move (a province at peace turns him back as a Move would); the province is marked as struck by night in this phase

@@ -1,7 +1,7 @@
-// ── RANSOM: WHO MAY BE TAKEN CAPTIVE, AND THE PROVINCE NEAREST A REALM'S HOME (B-09l items 4-5, R-400 to R-408) ────
+// ── RANSOM: WHO MAY BE TAKEN CAPTIVE, AND THE PROVINCE NEAREST A REALM'S HOME (R-400 to R-408) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). The turn (heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts), the bots and the order
+// share them. The turn (heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts), the bots and the order
 // form ask the same checks. Whether a realm's alignment takes captives is the row's here (the form's field); the turn
 // asks the registry's runner ("fate: a realm's alignment takes the foe its hero strikes down captive").
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';

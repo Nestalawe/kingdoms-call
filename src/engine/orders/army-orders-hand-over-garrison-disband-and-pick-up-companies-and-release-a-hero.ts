@@ -35,14 +35,14 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { Army, Character, Item, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
-// ── THE ARMY ORDERS (plan P1-08j5: the fifth family taken out of processOrder in resolveTurn) ──
+// ── THE ARMY ORDERS ──
 // Leave/Transfer Army (companies handed to a comrade beside him, or left in the garrison of a province the realm
 // holds), Release Hero (a hero leaves the realm's service a wanderer), Disband Army (companies become bands of
 // mercenaries) and Pick Up Army (companies taken from the garrison, or by an old order from a comrade), each once
 // processOrder has read the order and checked he may act (a hero held by an enchantment won't disband). Each takes the
 // turn's context first (src/engine/turn/context.ts), then the values processOrder worked out before it that it reads,
-// in the order processOrder declares them. Each body keeps processOrder's indent (plan P1-08's Decisions); a
-// case-level break became a return.
+// in the order processOrder declares them. Each body keeps processOrder's indent, and returns where processOrder's
+// case would break.
 /** A hero's points of movement in a pool refreshMovePool has just set for him (it sets both pools, for any hero); for
  *  none, a TypeError. */
 function thePointsTheRefreshLeft(pool: Readonly<Record<number, number>>, heroId: number): number {
@@ -109,7 +109,7 @@ export function resolveLeaveOrTransferArmyOrder(
       });
       return;
     }
-    // B-09b: a comrade whose vow's bond forbids him companies (the Vow of Mercy) is handed none
+    // A comrade whose vow's bond forbids him companies (the Vow of Mercy) is handed none
     const theVowThatForbidsHimCompanies = theVowWhoseBondForbidsAHeroToLeadCompanies(recip2);
     if (theVowThatForbidsHimCompanies !== null) {
       emit(turnContext, {
@@ -176,7 +176,7 @@ export function resolveLeaveOrTransferArmyOrder(
     });
     return;
   }
-  // 2026-09-23c (Toby): on open water nobody may be left unshipped — refuse a transfer that
+  // 2026-09-23c (the owner): on open water nobody may be left unshipped — refuse a transfer that
   // leaves the giver's remaining column, or the recipient's, with too few hulls to carry it (the rule the order form
   // asks too: R-171).
   if (isOpenSea(prov)) {
@@ -249,7 +249,7 @@ export function resolveLeaveOrTransferArmyOrder(
     if (removed.length === 0) return; // nothing left to transfer
   }
 
-  // Item 24 (2026-10-12): beasts beyond the recipient's Druid stay with the giver.
+  // 2026-10-12: beasts beyond the recipient's Druid stay with the giver.
   if (recip2) {
     const _byTheRoom = theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
       removed,
@@ -626,10 +626,10 @@ export function resolvePickUpArmyOrder(
       .toLowerCase()
       .startsWith('merc:')
   ) {
-    // mercenaries are NO LONGER pickable via Pick Up Army — they answer to gold, not to the
-    // ground, and are taken into service through Recruit Armies. The order form no longer
-    // offers them; this branch only catches a stale saved order and declines it rather than
-    // silently spending the treasury on a band the player can no longer see.
+    // mercenaries are NOT taken up by Pick Up Army — they answer to gold, not to the
+    // ground, and are taken into service through Recruit Armies. The order form doesn't
+    // offer them; this branch only catches a stale saved order and declines it rather than
+    // silently spending the treasury on a band the player can't see.
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'mercenaries are not taken up with a Pick Up order', heroName: c.name },
@@ -680,13 +680,13 @@ export function resolvePickUpArmyOrder(
     });
   } else {
     // Legacy paths: a numeric character id (take an army from another of your characters), or
-    // the old "-1[:i]" form (take one garrison unit). Kept for backward-compat with stale saved
+    // the "-1[:i]" form older orders write (take one garrison unit). Kept for stale saved
     // orders.
     const srcId = parseInt(String(target));
     if (srcId >= 0) {
       const src = G.characters[srcId];
-      // `!src.alive` added. Without it a stale saved order could strip the armies off a comrade
-      // who fell EARLIER THIS TURN — the one order besides Resurrect that could still reach a
+      // `!src.alive`: without it a stale saved order would strip the armies off a comrade
+      // who fell EARLIER THIS TURN — the one order besides Resurrect that could reach a
       // dead character. A fallen commander's troops are handled by the death routine (they
       // scatter or pass to the king); they are not there to be picked up.
       if (
@@ -756,7 +756,7 @@ export function resolvePickUpArmyOrder(
       });
     }
   }
-  // Item 24 (2026-10-12): beasts taken up beyond the leader's Druid go back where they came from.
+  // 2026-10-12: beasts taken up beyond the leader's Druid go back where they came from.
   {
     const _new = (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !_pickBefore.includes(a));
     const _room = beastCommandRoom(
@@ -789,7 +789,7 @@ export function resolvePickUpArmyOrder(
       });
     }
   }
-  // 2026-09-23c (Toby): at sea a character takes aboard only what his ships (and flyers) can
+  // 2026-09-23c (the owner): at sea a character takes aboard only what his ships (and flyers) can
   // carry — units taken in order while they fit; the rest go back where they came from (the rule the order form asks
   // too: R-171).
   if (isOpenSea(prov)) {

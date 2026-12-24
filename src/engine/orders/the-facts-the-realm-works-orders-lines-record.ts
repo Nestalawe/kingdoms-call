@@ -1,5 +1,4 @@
-// ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
-// and 7) ──
+// ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the orders of a realm's creed (Consecrate, Broker, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, Night Attack, Bind the Bones, and the refusal of the
 // removed Awaken the Wild, Call from the Pit, Call to Arms and Harvest the Field) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
@@ -24,9 +23,9 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'only a province of the realm can be consecrated'; heroName: string }
   | { kind: 'the capital is where holy ground begins'; heroName: string; provinceName: string }
   | { kind: 'the province is already consecrated'; provinceName: string }
-  /** B-09h, R-340: blighted land is never made holy. */
+  /** R-340: blighted land is never made holy. */
   | { kind: 'blighted land is never made holy'; heroName: string; provinceName: string }
-  /** B-09h (Desecrate, R-349): holy ground an Undead realm took is never consecrated again. */
+  /** Desecrate (R-349): holy ground an Undead realm took is never consecrated again. */
   | { kind: 'desecrated land is never made holy again'; heroName: string; provinceName: string }
   | { kind: 'holy ground grows only beside the capital or holy ground'; heroName: string; provinceName: string }
   | {
@@ -125,7 +124,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
       theRisen: { unitName: string; quality: string }[];
       cost: number;
     }
-  // Blight the Land (B-09h, R-338): its refusals, then the blight
+  // Blight the Land (R-338): its refusals, then the blight
   | { kind: 'only an Undead realm blights the land'; heroName: string }
   | { kind: 'only land of the realm can be blighted'; heroName: string; provinceName: string }
   | { kind: 'a capital is never blighted'; heroName: string; provinceName: string }
@@ -140,15 +139,15 @@ export type TheFactOfTheRealmWorksOrdersLine =
       provinceName: string;
       cost: number;
     }
-  // Hidden Paths (B-09i item 10, R-361): its refusals, then the order
+  // Hidden Paths (R-361): its refusals, then the order
   | { kind: 'only a Druidic crown walks the hidden paths'; heroName: string }
   | { kind: 'only the king walks the hidden paths'; heroName: string }
   | { kind: 'the king takes the hidden paths'; heroName: string }
-  // Call the Mist (B-09j item 10, R-382): its refusals, then the order
+  // Call the Mist (R-382): its refusals, then the order
   | { kind: 'only a Pagan crown calls the mist'; heroName: string }
   | { kind: 'only the king calls the mist'; heroName: string }
   | { kind: 'the king calls the mist'; heroName: string }
-  // Grow the Wild (B-09i item 11, R-363, R-364): its refusals, then the ground grown
+  // Grow the Wild (R-363, R-364): its refusals, then the ground grown
   | { kind: 'only a Druidic realm grows the wild'; heroName: string }
   | { kind: 'the wild grows forest or jungle'; heroName: string }
   | { kind: 'only land of the realm grows wild'; heroName: string; provinceName: string }
@@ -165,7 +164,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
       ground: string;
       cost: number;
     }
-  // Trade Pact (B-09l items 2-3, R-398): its refusals, then the province bought
+  // Trade Pact (R-398): its refusals, then the province bought
   | { kind: 'only a Neutral realm makes a trade pact'; heroName: string }
   | { kind: 'a trade pact buys no land of his own realm'; heroName: string; provinceName: string }
   | { kind: 'a trade pact buys no realm’s home province'; heroName: string; provinceName: string }
@@ -238,7 +237,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'only the king ends a crusade'; heroName: string }
   | { kind: 'the realm holds no crusade against the realm named'; heroName: string }
   | { kind: 'a Divine king ends a crusade'; heroName: string; foeName: string }
-  // B-09k item 9: Embargo (R-391), its refusals, and the realm named told it is under one; `until` the last turn whose
+  // Embargo (R-391), its refusals, and the realm named told it is under one; `until` the last turn whose
   // Early Winter it covers
   | { kind: 'only a Neutral crown lays an embargo'; heroName: string }
   | { kind: 'only the king lays an embargo'; heroName: string }

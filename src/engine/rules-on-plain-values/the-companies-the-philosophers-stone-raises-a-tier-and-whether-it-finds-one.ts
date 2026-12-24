@@ -1,7 +1,7 @@
 // The companies the Philosopher's Stone raises a quality tier, and whether it finds one to raise: on plain values so the
 // order form's replay of the orders can share them (R-129: the turn destroys a Stone used once it finds a company of the
-// realm to raise, and keeps it, unspent, where it finds none). Moved as it was from resolveUseItemOrder
-// (src/engine/orders/item-orders-equip-use-and-send-magic-items.ts), which raises the companies by it.
+// realm to raise, and keeps it, unspent, where it finds none). resolveUseItemOrder
+// (src/engine/orders/item-orders-equip-use-and-send-magic-items.ts) raises the companies by it.
 import { KC_QUALITY_UP } from '../../content/kingdoms-call-data.ts';
 import { theEffectsAnItemCarries, type AMagicItemAsTheRegistryReadsIt } from './the-effects-a-held-item-carries.ts';
 

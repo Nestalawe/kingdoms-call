@@ -1,6 +1,6 @@
-// What an action spell of the Cast Spell order is handed (plan P1-19z).
+// What an action spell of the Cast Spell order is handed.
 // The types the order marks its heroes, provinces and orders with, the helpers its branches use, and the one object
-// of 14 names each spell takes; moved as they were from the order file, with the object and the work's type new.
+// of 14 names each spell takes.
 import type { ArmyInABattle, HeroInABattle } from '../../army-tables.ts';
 import type { GameState, Grave, Province, Realm } from '../../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from '../../turn/context.ts';

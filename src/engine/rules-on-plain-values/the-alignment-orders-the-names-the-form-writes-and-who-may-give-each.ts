@@ -1,7 +1,7 @@
-// ── The alignment orders: the names the order form writes, and who may give each (plan P1-11d7) ────
+// ── The alignment orders: the names the order form writes, and who may give each ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). An alignment order's row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts,
+// share them. An alignment order's row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts,
 // a row given as an order) says its name, its alignment and whether the king alone gives it. Two checks read them, here
 // and nowhere else: a realm of the order's creed alone may give it, and a hero who isn't the king may not give one the
 // king alone gives. The turn's five resolvers ask each (and refuse with their own line), and the order form's list

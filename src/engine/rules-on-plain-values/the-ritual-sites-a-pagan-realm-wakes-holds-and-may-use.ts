@@ -1,7 +1,7 @@
-// ── THE RITUAL SITES A PAGAN REALM WAKES, HOLDS AND MAY USE (B-09j item 2, R-366 to R-370) ────
+// ── THE RITUAL SITES A PAGAN REALM WAKES, HOLDS AND MAY USE (R-366 to R-370) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). A woken ritual site is sacred to one Pagan realm at a time (the feature's `sacredTo`, R-368);
+// share them. A woken ritual site is sacred to one Pagan realm at a time (the feature's `sacredTo`, R-368);
 // the rite, Early Winter, the report, the order form and the bots ask these rules of the provinces they read (the
 // world's, or a realm's view of it).
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';

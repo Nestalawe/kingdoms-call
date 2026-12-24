@@ -1,4 +1,4 @@
-// Casting down the altars (B-09f item 9, R-045's note): when an Evil realm's column takes a consecrated province, one
+// Casting down the altars (R-045's note): when an Evil realm's column takes a consecrated province, one
 // of its companies, drawn by lot from those that can rise, rises one quality tier. Read from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the capture (breakConsecrationOnCapture)
 // asks it and draws the die from kcRng.

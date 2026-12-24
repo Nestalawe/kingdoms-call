@@ -2,7 +2,7 @@
 // When a hero hears the rumours of a lair, the order (resolveHuntingRumoursOrder,
 // src/engine/orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts) saves on the lair, for his realm, the
 // band of odds he was told and this rating of his at that moment. A computer realm reads it back to see whether the
-// rumour still holds for him: it lapses once his rating now falls below it, or rises far enough above it to ask again
+// rumour still holds for him: it lapses once his rating falls below it, or rises far enough above it to ask again
 // (botRumourFor, bots/strategy.ts; botLairPlan's check of the odds told, bots/missions.ts). The rating is the rule's,
 // with its own numbers (a maintainer's answer of 3 December): no weight of the bots rates a hero against a guardian;
 // they judge a lair only by the band of odds a rumour told him (botCanBeatGuardian, bots/spellcraft.ts). Plain values

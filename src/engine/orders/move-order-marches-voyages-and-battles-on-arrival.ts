@@ -160,14 +160,14 @@ function theNameOfAHeroWhoJoins(h: { readonly name: string } | null | undefined)
   return h.name;
 }
 
-// ── THE MOVE ORDER (plan P1-08j1: the first order taken out of processOrder in resolveTurn) ────
+// ── THE MOVE ORDER ────
 // One hero's Move this phase, once processOrder has read the order (a Forced March is a Move here, with _fmSlip set)
 // and checked he may act: where the order leads (a province's id, the portal's prov:<id>, a compass direction), the
 // border of a neutral realm, the sea and the coast, the march itself and what he sees on the way in, then whatever
 // holds the province: a neutral guard, an enemy hero, a garrison, nobody, or a friend. It takes the turn's context
 // first (src/engine/turn/context.ts) and the values processOrder worked out before it. The body keeps
-// processOrder's indent (plan P1-08's Decisions); a case-level break became a return. The Rite of the Ley (B-09j item 9,
-// R-381) hands it `theLeysEnd`: the step goes there, however far, and spends no move; everything else is a march's.
+// processOrder's indent, and returns where processOrder's case would break. The Rite of the Ley (R-381) hands it
+// `theLeysEnd`: the step goes there, however far, and spends no move; everything else is a march's.
 export function resolveMoveOrder(
   turnContext: TurnContext,
   c: Character,
@@ -399,17 +399,17 @@ export function resolveMoveOrder(
   // pool (not land pool) since the journey is naval. Any column may land, ships alone too; a
   // far march's road lands on its target as this step does (R-174, stepTowardPreferSafe).
   const coastalLanding = aMarchsStepLandsFromTheSea(prov.terrain, toProv.terrain);
-  // The pool the step spends (rules-on-plain-values/, plan P1-11e5): the sea pool to enter the sea or land from it.
+  // The pool the step spends (rules-on-plain-values/): the sea pool to enter the sea or land from it.
   const _thePoolTheStepSpends = theMovePoolAStepSpends(prov.terrain, toProv.terrain);
-  // 2026-10-08 (Toby item 6): WINNING a battle costs one more point, from the SAME pool the step
-  // in was paid from — sea points for a fight at sea or a coastal landing. Every win path used
-  // to take it from the land pool, so a fleet with no land points won sea battles for free.
+  // 2026-10-08 (the owner): WINNING a battle costs one more point, from the SAME pool the step
+  // in was paid from — sea points for a fight at sea or a coastal landing, so a fleet with no
+  // land points pays for its sea battles too.
   const _payWinPoint = () => {
     if (_thePoolTheStepSpends === 'sea') seaMovePoints[c.id] = Math.max(0, (seaMovePoints[c.id] ?? 0) - 1);
     else movePoints[c.id] = Math.max(0, (movePoints[c.id] ?? 0) - 1);
   };
 
-  // Coastal hop REMOVED: a force containing naval units may no longer sail directly from one
+  // No coastal hop: a force containing naval units may not sail directly from one
   // coastal land province to an adjacent coastal land province. A naval force sitting on land
   // can only move to an ADJACENT SEA province (land→sea). To reach another coast it must sail
   // through the sea. (Mixed land+naval stacks still march overland on their land armies.)
@@ -437,7 +437,7 @@ export function resolveMoveOrder(
 
   // (the coastal-hop path, retired, was the first branch here)
   if (theLeysEnd) {
-    // the Rite of the Ley (B-09j item 9, R-381): the step along the ley spends no move point, by land or sea
+    // the Rite of the Ley (R-381): the step along the ley spends no move point, by land or sea
   } else if (enteringSea) {
     // Check sea capability
     if (!canEnterTerrain(c, toProv.terrain, sc)) {
@@ -585,14 +585,14 @@ export function resolveMoveOrder(
     // land)
     if ((asItsGuardReadsIt(c.armies) ?? []).length === 0) lightSeaMoves[c.id] = ((lightSeaMoves[c.id] ?? 0) || 0) + 1; // free-passage landing — don't charge a later fleet for it
     seaMovePoints[c.id] = smp - 1;
-    // 2026-09-23e (Toby): Raid the Coast strikes only a coast ATTACKED FROM THE SEA — record
+    // 2026-09-23e (the owner): Raid the Coast strikes only a coast ATTACKED FROM THE SEA — record
     // which province this column came ashore in, and when. Kept for the whole turn so a
     // landing battle that carries on into later phases stays a raid.
     c._seaLandingAt = { turn: G.turn, prov: toProv.id };
     // ORC — Reaver Crews: troops put ashore from longships hit the beach at a run and fight
     // at +25% in any battle this phase. (There is no coastal-landing PENALTY in the engine to
-    // remove, so the ability is a bonus for landing rather than a waiver — see DEV_LOG.) The
-    // landing mark asks the content row's unit (plan P1-19k, Decision 7); the +25% is the rule
+    // remove, so the ability is a bonus for landing rather than a waiver.) The
+    // landing mark asks the content row's unit; the +25% is the rule
     // registry's (strength: the whole force).
     if (
       (asItsGuardReadsIt(c.armies) ?? []).some((a: Army | null | undefined) => a?.type === ROWS['reaver-crews'].unit)
@@ -700,7 +700,7 @@ export function resolveMoveOrder(
     toProv._illusoryTerrain._enteredByEnemy = true;
   }
   // Skill gains from movement: March (land move leading an army) / Naval (sea move with a
-  // fleet). 2026-10-14 (batch item 9): a passenger learns no Naval (rollNavalVoyage).
+  // fleet). 2026-10-14: a passenger learns no Naval (rollNavalVoyage).
   if (toProv.terrain === 'sea') {
     rollNavalVoyage(turnContext, c, SKILLGAIN_STD);
   } else if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) {
@@ -741,11 +741,10 @@ export function resolveMoveOrder(
       theExplorationTheMoversItemsAdd(activeItems(c)),
       perkTier(c, 'march') > 0,
       (asItsGuardReadsIt(c.armies) ?? []).length,
-    ); // Traveller's Cloak +20% · MARCH L6 +2%/army led (Loremaster explore bonus removed \u2014 now an intel line)
-    // (The old Elven "Pathfinder" forest/jungle exploration doubling is REPLACED this session by
-    // the Elven escape ability — no exploration bonus now.)
+    ); // Traveller's Cloak +20% · MARCH L6 +2%/army led (Loremaster gives no explore bonus \u2014 it is an intel line)
+    // (The Elves have no forest/jungle exploration bonus: their racial ability is the escape.)
     const prevExp = (toProv.exploredBy[c.player] ?? 0) || 0;
-    // 2026-09-21 (Toby): the FIRST time a character sets foot in a province their realm has not
+    // 2026-09-21 (the owner): the FIRST time a character sets foot in a province their realm has not
     // fully mapped, they may learn Explorer (frequent-action rate). Remembered per character.
     if (prevExp < 100) {
       c._xpFirstEntry ??= [];
@@ -905,10 +904,10 @@ export function resolveMoveOrder(
       // = both set out from the same province, 1 = adjacent, 2+ = converging from opposite
       // directions.
       const unifyDist = Math.min(2, Number(provDistance(turnContext, ally.location, prov.id)));
-      // + sd04 Signal Fires (the discoveries' registry's since plan P1-19af: "movementCost: a realm's discoveries help
+      // + sd04 Signal Fires (the discoveries' registry's: "movementCost: a realm's discoveries help
       // converging columns unite")
       const _discUnify = whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]);
-      const unifyChancePct = Math.min(100, contingentUnifyChance(marchLvl, unifyDist, false) + _discUnify); // sd04 Signal Fires is now a `unify` effect
+      const unifyChancePct = Math.min(100, contingentUnifyChance(marchLvl, unifyDist, false) + _discUnify); // sd04 Signal Fires is a `unify` effect
       const unifyRoll = d100();
       if (unifyRoll <= unifyChancePct) {
         friendlyReinforcements.push(ally);
@@ -1038,7 +1037,7 @@ export function resolveMoveOrder(
       m.armies = (asItsGuardReadsIt(m.armies) ?? []).filter((a) => survivingCombined.includes(a));
     });
     // combatVsNPC applies a losing retreat to the *copy* — propagate it to the REAL
-    // characters. Item 2: the whole pooled party falls back together, not just the leader's
+    // characters. The whole pooled party falls back together, not just the leader's
     // copy, and the surviving state written onto the copy (HP, items spent, skill gains) is
     // synced back onto the real commander who actually led.
     syncLeaderCopy(turnContext, _aLead, battleAttacker);
@@ -1055,10 +1054,10 @@ export function resolveMoveOrder(
       });
     }
     if (battle.won) markOrcAttackWin(c, G, battle); // orc war-spoils — this attacking force won (line appended to the report)
-    emitBattle(turnContext, battle, toProv, ph, [c.player], { actor: c.player }); // item 5
-    // 2026-10-09 (Toby item 1): a hero pulled into this assault marched and fought, but every
-    // line above is filed under the mover, so his own season was blank. Point him at it, as the
-    // realm-vs-realm assault below does.
+    emitBattle(turnContext, battle, toProv, ph, [c.player], { actor: c.player });
+    // 2026-10-09 (the owner): a hero pulled into this assault marched and fought, but every
+    // line above is filed under the mover, so his own season would be blank. Point him at it, as
+    // the realm-vs-realm assault below does.
     friendlyReinforcements.forEach((r) => {
       notifyTarget(
         turnContext,
@@ -1318,7 +1317,7 @@ export function resolveMoveOrder(
           100,
           contingentUnifyChance(marchLvl, unifyDist, false) +
             whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]),
-        ); // + sd04 Signal Fires (the discoveries' registry's, P1-19af)
+        ); // + sd04 Signal Fires (the discoveries' registry's)
         const roll = d100();
         if (roll <= unifyPct) {
           pvpReinforcements.push(ally);
@@ -1494,7 +1493,7 @@ export function resolveMoveOrder(
       // otherwise (no move-in line, e.g. a suppressed/edge case) prepend so they still lead
       // the block.
       if (_defFormupLines.length && theBattleAsItsGuardsReadIt && Array.isArray(theBattleAsItsGuardsReadIt.narrative)) {
-        // The "…moves into… a battle is initiated." line: a fact (P1-12c5), found by its kind.
+        // The "…moves into… a battle is initiated." line: a fact, found by its kind.
         const _mi = battle.narrative.findIndex(
           (l: NarrativeLine | null | undefined) =>
             l?.kind === 'the attacker moves into the province and a battle is initiated',
@@ -1513,7 +1512,7 @@ export function resolveMoveOrder(
         ...defReinforcements.map((d) => d.id),
       ];
       if (theBattleAsItsGuardsReadIt?.won) markOrcAttackWin(c, G, battle); // orc war-spoils — this attacking force won (line appended to the report)
-      emitBattle(turnContext, battle, toProv, ph, targets, { actor: c.player, charIds: _battleChars }); // item 5
+      emitBattle(turnContext, battle, toProv, ph, targets, { actor: c.player, charIds: _battleChars });
       // 2026-09-21: these pointers are written AFTER the battle, so a same-side hero who fell in
       // its pre-battle duel must be told in the past tense, not as if he still marches.
       defReinforcements.forEach((d) => {
@@ -1562,22 +1561,22 @@ export function resolveMoveOrder(
           noteBattleLoss(turnContext, ch.id, undefined);
         });
       // Rallied troops: survivors of the garrison and of any leaderless host.
-      // 2026-09-27 (Toby): HULLS LEFT ASHORE. If the beaten defender had ships it could not
+      // 2026-09-27 (the owner): HULLS LEFT ASHORE. If the beaten defender had ships it could not
       // take with it, navalSplitRetreat has already put them into toProv.garrisonArmies and
-      // flagged the province contested. Three blocks below then behaved as if they were not
-      // there — the assignment a few lines down replaced the array outright, the fall-back
-      // block emptied it, and the capture check looked only for hostile CHARACTERS — so the
-      // report announced hulls holding the field, then deleted them and handed the attacker
-      // the province in the same breath. Hold them aside from here on.
+      // flagged the province contested. Three blocks below would otherwise lose them — the
+      // assignment a few lines down replaces the array outright, the fall-back block empties it,
+      // and the capture check looks only for hostile CHARACTERS — so the report would announce
+      // hulls holding the field, then delete them and hand the attacker the province in the same
+      // breath. Hold them aside from here on.
       const _navalHeld = navalHeldIn(toProv);
       // ...and the companies a beaten fleet sent overland to a garrison elsewhere: the garrison they rallied from, a
       // leaderless host and the real heroes all still hold them, so they come off every list below with the hulls.
       const _leftElsewhere = [..._navalHeld, ...turnContext._companiesSentOverland];
       // combatVsChar fights on a POOLED COPY, and syncLeaderCopy deliberately does not write
       // `armies` back — the caller splits the pooled list to its owners, and it only strips
-      // the dead. A hull the naval retreat took off the copy's list was therefore still on
-      // the real commander's, so the same object ended up marching inland with him AND
-      // sitting in the province garrison. Take the stranded hulls off every real party
+      // the dead. A hull the naval retreat took off the copy's list is therefore still on
+      // the real commander's, so the same object would march inland with him AND
+      // sit in the province garrison. Take the stranded hulls off every real party
       // member on both sides; they belong to the ground now.
       if (_leftElsewhere.length) {
         [c, ...pvpReinforcements, defChar, ...defReinforcements].forEach((ch: Character | null | undefined) => {
@@ -1656,7 +1655,7 @@ export function resolveMoveOrder(
           }
           // The rallied garrison retreats WITH the hero — it garrisons the province he falls
           // back to, since it has no commander of its own to lead it elsewhere. Any surviving
-          // leaderless host does the same: its dead commander can no longer carry it.
+          // leaderless host does the same: its dead commander can't carry it.
           const _fallenBack = [
             ..._garrisonSurv,
             ..._leaderlessHosts.flatMap((dc) => {
@@ -1717,7 +1716,7 @@ export function resolveMoveOrder(
             ch.player !== c.player,
         );
         // …and hulls the beaten defender left ashore are an armed enemy force standing on the
-        // ground too, commander or no commander (2026-09-27, Toby).
+        // ground too, commander or no commander (2026-09-27, the owner).
         const _navalBlock = navalHeldIn(toProv, c.player);
         _payWinPoint();
         if (_hostileLeft || _navalBlock.length > 0) {
@@ -1783,7 +1782,7 @@ export function resolveMoveOrder(
         // if the attacking commander was slain in the pre-battle duel, the corpse stays where
         // they fell (toProv) — only a LIVING repelled attacker falls back. Their leaderless
         // host still retreats via the host-dispersal logic; the body does not travel with it.
-        // Item 2: the whole attacking party falls back together — they fought as one pooled
+        // The whole attacking party falls back together — they fought as one pooled
         // host under one commander, so they are repelled as one, not scattered.
         _atkParty.forEach((m: Character | null | undefined) => {
           if (!m?.alive) return; // a commander slain in the duel stays where they fell
@@ -1898,7 +1897,7 @@ export function resolveMoveOrder(
           ph,
           [c.player, theOwnerAsItIsNow(toProv)].filter((x) => x !== null),
           { actor: c.player },
-        ); // item 5
+        );
         if (garBattle.won) {
           _payWinPoint();
           if (garSurvivors.length > 0) {
@@ -2035,7 +2034,7 @@ export function resolveMoveOrder(
         setProvinceOwner(turnContext, toProv, c.player, c, ph);
         theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
         if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
-        // 2026-10-08 (Toby item 6): no battle, so no second point — the step in was the cost.
+        // 2026-10-08 (the owner): no battle, so no second point — the step in was the cost.
         emit(turnContext, {
           type: 'move',
           fact: {
@@ -2084,7 +2083,7 @@ export function resolveMoveOrder(
       } // MARCH L7 slip
       const llBattle = combatVsNPC(turnContext, c, toProv, null);
       creditBattle(turnContext, c, null, llBattle, toProv); // a leaderless neutral guard still pays merit
-      if (llBattle.won) markOrcAttackWin(c, G, llBattle); // 2026-09-27 (Toby item 8): war-spoils were credited on only three of the six attacking-win paths — a leaderless neutral garrison is still a battle won on the attack
+      if (llBattle.won) markOrcAttackWin(c, G, llBattle); // 2026-09-27 (the owner): war-spoils are credited on every attacking-win path — a leaderless neutral garrison is still a battle won on the attack
       emitBattle(
         turnContext,
         llBattle,
@@ -2092,7 +2091,7 @@ export function resolveMoveOrder(
         ph,
         [c.player, toProv.owner].filter((x) => x != null),
         { actor: c.player },
-      ); // item 5
+      );
       c.armies = (asItsGuardReadsIt(c.armies) ?? []).filter((a: ArmyInABattle) => !a._died && !a._disbanded);
       toProv._hadBattleThisTurn = true;
       if (llBattle.won) {

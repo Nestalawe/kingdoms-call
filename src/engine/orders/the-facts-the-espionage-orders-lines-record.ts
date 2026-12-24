@@ -1,5 +1,4 @@
-// ── THE FACTS THE ESPIONAGE ORDERS' LINES RECORD (plan P1-12d8: P1-12's Decisions of 2026-10-26, Decisions 2, 6 and 7)
-// ──
+// ── THE FACTS THE ESPIONAGE ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the espionage orders write (orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-
 // vanish.ts): Spy (on a province or a hero beside him, the roll, the report, the chance a hero notices him and what
 // his realm is told), Steal (from a garrison's paymaster or a hero, each outcome and what the robbed realm learns),
@@ -11,11 +10,10 @@
 // realm is shown them (theStatShownAsALineTellsIt and theOddsShownAsALineTellsIt, heroes/effective-skills-and-hidden-
 // heroes.ts: what a realm has not earned is never in the fact), and what a thief was caught at and a Grand Heist's haul
 // as records of their values; the prose writes every word (src/views/prose/the-words-of-the-espionage-orders-lines.ts).
-// How a thief carries what he took is a record since P1-12d21 (TheItemsAHeroGained, src/engine/items/equipment.ts,
+// How a thief carries what he took is a record (TheItemsAHeroGained, src/engine/items/equipment.ts,
 // whose settleTheItemsAHeroGained also settles what he wears). Each is filed on its own, with the audience its event
-// names (Decision 6: its event's): no audience changes. A hero slain by a cornered thief or an assassin is told by
-// reportHeroFall (heroes/), as a hero's death's kind "a hero is slain outside a battle", the way he fell a value
-// (P1-12d11).
+// names (Decision 6: its event's). A hero slain by a cornered thief or an assassin is told by
+// reportHeroFall (heroes/), as a hero's death's kind "a hero is slain outside a battle", the way he fell a value.
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 import type { TheItemsAHeroGained } from '../items/equipment.ts';
@@ -96,7 +94,7 @@ export type TheFactOfTheEspionageOrdersLine =
       heroName: string;
       targetName: string;
       /** The realm the hero serves, as the world names it; null: he serves none; undefined: his realm's index names
-       *  none (the prose writes "undefined", as before). */
+       *  none (the prose writes "undefined"). */
       targetsRealmName: string | null | undefined;
       /** His race and alignment as the world names them; null: none (the prose writes "?"). */
       race: string | null;
@@ -127,7 +125,7 @@ export type TheFactOfTheEspionageOrdersLine =
       kind: 'a realm learns a spy was caught on its hero';
       spyName: string;
       /** The realm the spy serves, as the world names it; null: he serves none; undefined: his realm's index names none
-       *  (the prose writes "undefined", as before). */
+       *  (the prose writes "undefined"). */
       spysRealmName: string | null | undefined;
       targetName: string;
       provinceName: string;

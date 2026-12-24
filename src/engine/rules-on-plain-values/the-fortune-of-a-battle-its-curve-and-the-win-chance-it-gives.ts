@@ -1,4 +1,4 @@
-// ── The fortune of a battle: its curve, and the win chance it gives (plan P1-13i) ────
+// ── The fortune of a battle: its curve, and the win chance it gives ────
 // The engine's dice step (battleFortune, src/engine/battle/fortune.ts) draws from this curve, and the GM page's statistics
 // and the battle's line (src/views/prose/the-words-of-a-battles-lines.ts) read it back, so it lives here, on plain values
 // (src/engine/rules-on-plain-values/).
@@ -19,8 +19,8 @@ export const FORTUNE_CURVE = [
   [Math.log(4), 1],
 ] as const satisfies readonly (readonly [number, number])[];
 // The curve read back: the chance of a swing at most x, and the attacker's win chance for a strength ratio. The words
-// that tell a battle's fortune (fortuneNarrative) are the views' (src/views/prose/the-words-of-a-battles-lines.ts,
-// plan P1-12d3); the fortune's line holds the values they are written from.
+// that tell a battle's fortune (fortuneNarrative) are the views' (src/views/prose/the-words-of-a-battles-lines.ts);
+// the fortune's line holds the values they are written from.
 export function fortuneCdf(x: number) {
   const C = FORTUNE_CURVE;
   if (x <= C[0][0]) return 0;

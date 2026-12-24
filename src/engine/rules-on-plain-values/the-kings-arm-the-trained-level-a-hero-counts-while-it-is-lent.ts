@@ -1,4 +1,4 @@
-// ── THE KING'S ARM: THE TRAINED LEVEL A HERO COUNTS WHILE IT IS LENT (B-09c1 item 7; R-473) ──
+// ── THE KING'S ARM: THE TRAINED LEVEL A HERO COUNTS WHILE IT IS LENT (R-473) ──
 // Lend the King's Arm (a Good king's order: orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-
 // level-in-a-skill.ts) writes the lend on both heroes: on the hero, the skill and the king's trained level in it; on the
 // king, the skill. Each is stamped with the turn it was lent in, and the new turn takes both away
@@ -7,7 +7,7 @@
 // trained levels as the save holds them (`skills`, which the mastery orders read), stay as they are. The hero's
 // passive mastery perks read the sum too, the king's his own trained level (R-474: theLevelAHerosMasteriesCount). The skill reader
 // (heroes/skills-and-hp.ts, skillBonusBreakdown) reads a hero's trained level here; items, auras and the realm's rules
-// add to it as before. So does every other rule that reads a skill's level for its effect (skillLevel, titles/perks.ts,
+// add to it. So does every other rule that reads a skill's level for its effect (skillLevel, titles/perks.ts,
 // and theSkillsAHeroCounts below: research, a spell's level and the spells a school allows, a spy's contest, the order
 // heroes act in, the discoveries); only the masteries, perks and mastery-gated orders read the save's `skills` (R-261:
 // theTrainedLevelAMasteryReads and perkTier for the masteries and perks, theTrainedLevelTheSaveHolds for the mastery

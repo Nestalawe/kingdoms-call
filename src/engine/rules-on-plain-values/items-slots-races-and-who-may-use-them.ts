@@ -1,14 +1,14 @@
-// ── Items: legendary or not, their slots, their races and who may use them (plan P1-11a3) ────
+// ── Items: legendary or not, their slots, their races and who may use them ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 import { KC_ITEM_RACE_ALIAS, _ITEM_NAME_ALTS } from '../../content/kingdoms-call-data.ts';
 import {
   MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS,
   THE_STAT_OF_A_COMBAT_ITEM,
 } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 
-/** The stat the Mithril suit carries its effect by (its row's: plan P1-19t). */
+/** The stat the Mithril suit carries its effect by (its row's). */
 const THE_STAT_OF_THE_MITHRIL_SUIT = MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS['mithril-armour'].carriedAs.stat;
 
 /** An item as these rules read it: its name and tier, the slot and effect it may carry, and the race or alignment
@@ -54,15 +54,15 @@ export const ITEM_SLOT_OF: Record<string, string> = {
   "Death's Finger Ring": 'ring',
   "Siege Master's Ring": 'ring',
   'Ring of Wealth': 'ring',
-  'Mithril Armour': 'armour', // the granted suit now occupies the armour slot
+  'Mithril Armour': 'armour', // the granted suit occupies the armour slot
   "Mind's Eye Amulet": 'amulet',
   'Amulet of Fortitude': 'amulet',
   'Iron Heart Talisman': 'amulet',
   'Eagle-Eye Pendant': 'amulet',
   "Legionnaire's Mark": 'amulet',
 };
-// the two alternate-named clones of every tier-1/2 item share the base item's slot (previously
-// 'Sword of Wrath' etc. had no slot and so were ALWAYS active, bypassing Equip Items).
+// the two alternate-named clones of every tier-1/2 item share the base item's slot, so
+// 'Sword of Wrath' etc. work only when worn through Equip Items.
 export const _ITEM_ALT_BASE: Record<string, string> = {};
 Object.entries(_ITEM_NAME_ALTS).forEach(([base, alts]) =>
   alts.forEach((a) => {
@@ -86,17 +86,16 @@ export function itemSlot(it: ItemOfTheseRules | null | undefined): string | null
   // strapped to the arm, not drunk. The shield test therefore comes first.
   if (_SHIELD_BASES.has(_ITEM_ALT_BASE[it.name] || it.name)) return 'shield';
   if (it.effect && it.effect.stat === THE_STAT_OF_A_COMBAT_ITEM) return 'combat'; // every other potion, scroll or device is a COMBAT ITEM and takes a Combat Item slot (two per character). This test runs BEFORE `it.slot` is read, so an inline slot never beats it (version 2's step gave an older save's inline slot:'consumable' this one).
-  if (it.effect && it.effect.stat === THE_STAT_OF_THE_MITHRIL_SUIT) return 'armour'; // Mithril is worn in the armour slot // 2026-09-10: shields moved to their own slot — beats a stale inline slot on a saved copy
+  if (it.effect && it.effect.stat === THE_STAT_OF_THE_MITHRIL_SUIT) return 'armour'; // Mithril is worn in the armour slot — beats a stale inline slot on a saved copy
   if (it.slot !== undefined) return it.slot || null;
   const altBase = _ITEM_ALT_BASE[it.name]; // the item's base name, when this is its second name
   return ITEM_SLOT_OF[it.name] || (altBase === undefined ? undefined : ITEM_SLOT_OF[altBase]) || null;
 }
 
 // Which race / alignment an item is bound to, if any; an item a character cannot use is inert in
-// their hands. 2026-09-10 item 3: race-bound items were tagged 'Elf'/'Dwarf'/'Orc' while characters
-// carry 'Elven'/ 'Dwarven'/'Orcish', so every non-Human race-bound item was inert in its OWN race's
-// hands. The item data now uses the canonical names; this alias map keeps items already rolled into
-// saved games working.
+// their hands. Characters carry 'Elven'/'Dwarven'/'Orcish' and the item data uses those names; this
+// alias map reads the short tags 'Elf'/'Dwarf'/'Orc' that items rolled into older saved games carry, so
+// those items work in their own race's hands.
 export const _ITEM_RACE_ALIAS: Record<string, string> = { ...KC_ITEM_RACE_ALIAS };
 export function itemRaceOf(it: ItemOfTheseRules | null | undefined): string | null | undefined {
   const r = it && it.race;
@@ -110,7 +109,7 @@ export function itemUsableBy(it: ItemOfTheseRules | null | undefined, c: RaceAnd
 }
 /** The items a hero uses: each he may use (his race's and alignment's), and of those that take a slot, the ones he
  *  wears; the rest are inert in his hands. activeItems asks it once it has tidied his slots; the army card asks it of
- *  the report's items (plan P1-11e38). */
+ *  the report's items. */
 export function theItemsAHeroUses<AnItem extends ItemOfTheseRules & { readonly equipped?: boolean | undefined }>(
   items: readonly (AnItem | null | undefined)[],
   hero: RaceAndAlignment | null | undefined,

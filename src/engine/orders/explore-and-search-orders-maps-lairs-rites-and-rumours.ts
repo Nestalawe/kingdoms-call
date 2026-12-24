@@ -69,13 +69,13 @@ import type { Character, Item, Province, ProvinceFeature, Realm } from '../../sc
 import type { TurnContext } from '../turn/context.ts';
 import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
-// ── THE EXPLORE AND SEARCH ORDERS (plan P1-08j2: the second family taken out of processOrder in resolveTurn) ──
+// ── THE EXPLORE AND SEARCH ORDERS ──
 // Five orders a hero spends a phase on where he stands: Explore, Hunting Rumours, Search Lair, Chart the Unknown
 // (Explorer 7) and Discover Lost Ruin (Explorer 9), each once processOrder has read the order and checked he may act (a
 // mastery once a turn, a search written for another province); Perform Rite is in src/engine/orders/alignment/. Each
 // takes the turn's context first (src/engine/turn/context.ts), then the values processOrder worked out before it that
-// it reads, in the order processOrder declares them. Each body keeps processOrder's indent (plan P1-08's Decisions); a
-// case-level break became a return.
+// it reads, in the order processOrder declares them. Each body keeps processOrder's indent, and
+// returns where processOrder's case would break.
 /** A lair with a guardian, as Hunting Rumours asks after it. */
 type ALairWithAGuardian = ProvinceFeature & { readonly monster: NonNullable<ProvinceFeature['monster']> };
 /** A site as the search reads it: its guardian marked when a thief has made off with part of his hoard (the fight's
@@ -101,17 +101,16 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm explores');
   trySkillGain(turnContext, c, 'explorer', SKILLGAIN_COMMON); // Explorer: performing an Explore order
   theProvinceIsHanded(prov);
-  // The share of the province he maps: the folder's rule (plan P1-11d14), which the order form's forecast asks too.
+  // The share of the province he maps: the folder's rule, which the order form's forecast asks too.
   const explorerSkill = effStat(turnContext, c, 'explorer');
-  // Trailblazer minor: +5% (Loremaster explore bonus removed \u2014 now an intel line): the minor titles' registry's
-  // since B-06l ("orderOutcome: a hero's titles multiply the share of a province he maps"), its factor from his row
+  // Trailblazer minor: +5% (Loremaster gives no explore bonus \u2014 it is an intel line): the minor titles' registry's
+  // ("orderOutcome: a hero's titles multiply the share of a province he maps"), its factor from his row
   const theFactorHisTitles = theFactorAHerosTitlesMultiplyTheShareOfAProvinceHeMapsBy((theTitle) =>
     charMinor(turnContext, c, theTitle),
   );
-  // (The old Elven "Pathfinder" double forest/jungle exploration has been REPLACED this session by
-  // the Elven escape ability — see recordBattleGraves / flushElvenEscapes. No exploration
-  // bonus now.)
-  // explore discoveries (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to
+  // (The Elves have no forest/jungle exploration bonus: their racial ability is the escape — see
+  // recordBattleGraves / flushElvenEscapes.)
+  // explore discoveries (the discoveries' registry's: "orderOutcome: a realm's discoveries add to
   // exploring", the rule discExploreMult ships to the report)
   const _discExpl = theFactorARealmsDiscoveriesMultiplyExploringBy(G.players[c.player], { theGround: prov.terrain });
   const gain = theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor(
@@ -128,7 +127,7 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
   creditMapped(c, before, mappedNow); // TITLE MERIT: Cartographer
   // EXPLORER L8 — surveying the ground sometimes reveals richer land: 50% chance to +2 tax
   // base (max 10), permanent. EXPLORER L8: the rich-land survey can only pay off ONCE per
-  // province — repeated Explore orders on the same ground no longer keep rolling the tax base
+  // province — repeated Explore orders on the same ground don't keep rolling the tax base
   // upward.
   if (perkTier(c, 'explorer') >= 3 && !prov._richSurveyed && kcRng() < 0.5) {
     prov._richSurveyed = true;
@@ -149,8 +148,8 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
         province: prov.id,
       });
   }
-  // ANCIENT LORE — the same Explore action also maps 10% of each adjacent province. (The discoveries' registry's since
-  // plan P1-19ad: "visibility: a realm's discoveries map the provinces around an explorer", its row's share.)
+  // ANCIENT LORE — the same Explore action also maps 10% of each adjacent province. (The discoveries' registry's:
+  // "visibility: a realm's discoveries map the provinces around an explorer", its row's share.)
   const _alPct = theShareARealmsDiscoveriesMapAroundAnExplorer(G.players[c.player]);
   if (_alPct !== null) {
     getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).forEach((nb) => {
@@ -181,7 +180,7 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
       }
     });
   }
-  // Philosopher's Lens: reveals one random still-undiscovered lair here (the items' registry, plan P1-19o).
+  // Philosopher's Lens: reveals one random still-undiscovered lair here (the items' registry).
   if (theExplorersItemsRevealALair(activeItems(c))) {
     // the sites here, as the Lens's pass guards them (a gap in the list is passed over)
     const _sitesHere: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(prov.features) ?? [];
@@ -256,9 +255,8 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
       });
     }
   } else {
-    // explorer training is handled once, at the top of this case, by trySkillGain — the old
-    // extra 8%-capped-at-5 roll here bypassed the experience system and double-trained, so it
-    // has been removed for consistency.
+    // explorer training is handled once, at the top of this case, by trySkillGain: no second
+    // roll here, which would bypass the experience system and train twice.
     emit(turnContext, {
       type: 'explore',
       fact: {
@@ -277,12 +275,12 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
   recordDeadHeroSighting(turnContext, c.player, prov.id);
   return;
 }
-// ── HUNTING RUMOURS (2026-09-17 (late), Toby item 3) ────
+// ── HUNTING RUMOURS (2026-09-17, the owner) ────
 // The character spends the phase in the taverns and byways of the province asking after the
 // lairs they know of there. Target: comma-separated indexes into prov.features (the same idx
 // the Search Lair form uses). Each lair costs gold by grade (RUMOUR_COST_BY_POWER), paid up
 // front and in the order chosen; when the purse runs dry the rest are skipped. For each lair
-// paid for, all THREE facts are learned (2026-09-23d, Toby — no roll): the guardian's weakness
+// paid for, all THREE facts are learned (2026-09-23d, the owner — no roll): the guardian's weakness
 // (learned for good, exactly as a Scout would learn it), the hoard behind it (exact gold and
 // the magic that lies there), and the hero's own odds — measured by simulateLairOdds and read
 // back as one of five narrative bands.
@@ -429,7 +427,7 @@ export function resolveHuntingRumoursOrder(
     // 3) the odds
     {
       const odds = simulateLairOdds(turnContext, c, f);
-      // Sept 2026: the band the hero was told is kept on the feature (per realm, per hero, with the hero's
+      // the band the hero was told is kept on the feature (per realm, per hero, with the hero's
       // fighting rating at the time) so a bot can act on exactly what a player reads — nothing more.
       if (odds) {
         f._rumourOdds ??= {};
@@ -514,11 +512,11 @@ export function resolveSearchLairOrder(
   if (!f) {
     return;
   }
-  // A RITUAL SITE CANNOT BE SEARCHED (Toby 2026-09-20): it holds no guardian and no hoard, and
-  // the order form no longer offers one. An old saved order that names one is refused here.
+  // A RITUAL SITE CANNOT BE SEARCHED (the owner, 2026-09-20): it holds no guardian and no hoard, and
+  // the order form doesn't offer one. An old saved order that names one is refused here.
   if (f.ritualSite) {
     // Nothing lairs at a ritual site — there is no guardian to fight and no treasure to lift.
-    // whether his realm is of Perform Rite's creed (its row, P1-19bb5): the words tell him he may perform rites here
+    // whether his realm is of Perform Rite's creed (its row): the words tell him he may perform rites here
     const isPagan = aRealmOfThisCreedMayGiveTheAlignmentOrder(
       THE_ALIGNMENT_ORDERS['perform-rite'],
       hisRealm()?.alignment,
@@ -610,7 +608,7 @@ export function resolveSearchLairOrder(
 
   // Hero killed by monster?
   if (encounter.heroKilled) {
-    // 2026-10-13 (item 19): the death is resolved first (reportHeroFall), so a hero Battlefield
+    // 2026-10-13: the death is resolved first (reportHeroFall), so a hero Battlefield
     // Surgery saves reads "at death's door, but not slain" and keeps every item; only a hero who
     // really dies leaves his possessions in the hoard.
     // a character who falls to a lair guardian leaves ALL their magic items among the bones —
@@ -677,7 +675,7 @@ export function resolveSearchLairOrder(
       if (c.player != null) {
         f._pickedCleanBy ??= [];
         if (!f._pickedCleanBy.includes(c.player)) f._pickedCleanBy.push(c.player);
-      } // 2026-09-29: this realm now KNOWS the hoard is empty (bots stop robbing it)
+      } // 2026-09-29: this realm KNOWS the hoard is empty (bots stop robbing it)
       emit(turnContext, {
         type: 'explore',
         fact: {
@@ -725,7 +723,7 @@ export function resolveSearchLairOrder(
     }
     // a thief may also lift ONE of the hoard's magic items — 30% + 10% per Thief level (max
     // 80%).
-    // LEGENDARY relics can never be lifted from a lair (Toby 2026-09-20) — only won by
+    // LEGENDARY relics can never be lifted from a lair (the owner, 2026-09-20) — only won by
     // beating the guardian. (They can still be stolen from another character.)
     {
       ensureLairHoard(f, G);
@@ -781,7 +779,7 @@ export function resolveSearchLairOrder(
             hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
             phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
             province: prov.id,
-          }); // item 10
+          });
         } else
           emit(turnContext, {
             type: 'explore',
@@ -808,7 +806,7 @@ export function resolveSearchLairOrder(
     // Reward ladder — tougher monsters are meaningfully more worthwhile (gold + item odds +
     // HP).
     const bands: Readonly<Partial<Record<string, readonly [number, number]>>> = ENCOUNTER_CLEAR_GOLD_BANDS; // by any power
-    const T = { gold: bands[tier] ?? [1, 5] }; // Sept 2026 redesign: one gold table; no HP reward
+    const T = { gold: bands[tier] ?? [1, 5] }; // one gold table; no HP reward
     // pay out the cached clear-gold roll so a scouted figure is exactly honoured; if the site
     // was never scouted, encounterClearGold rolls it now from the same tier band (T.gold).
     const gold = encounterClearGold(f);
@@ -819,9 +817,9 @@ export function resolveSearchLairOrder(
             theGround: prov.terrain,
             theHerosRace: c.race,
           })),
-    ); // lairGold discoveries (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add
-    // to a lair's gold"). Monster-Bane +50% hoard removed \u2014 the title is now an intel line
-    // a sworn hero's bond keeps only a share of it, rounded down; the rest is lost with the hoard (B-09b: the Vow of
+    ); // lairGold discoveries (the discoveries' registry's: "orderOutcome: a realm's discoveries add
+    // to a lair's gold"). Monster-Bane adds nothing to the hoard \u2014 the title is an intel line
+    // a sworn hero's bond keeps only a share of it, rounded down; the rest is lost with the hoard (the Vow of
     // the Quest, "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair", handed his vow)
     const hisVow = theVowAHeroHolds(c);
     const theShareHeKeeps = theShareOfALairsGoldASwornHerosBondLetsHimKeep(hisVow);
@@ -830,21 +828,20 @@ export function resolveSearchLairOrder(
     player.gold = (player.gold || 0) + theGoldHeKeeps;
     c.merits = (c.merits || 0) + theGoldHeKeeps;
     setFeatureTreasure(f, 0); // the hoard is lifted
-    // 2026-10-14 (batch item 8, Toby): carrying off a cleared lair's hoard no longer trains Thief
-    // (it did from 2026-09-21). Stealing from a guardian mid-fight still does.
-    // the tier-weighted fighting-skill experience roll for a lair clear is DROPPED; the only
+    // 2026-10-14 (the owner): carrying off a cleared lair's hoard doesn't train Thief.
+    // Stealing from a guardian mid-fight does.
+    // a lair clear rolls no fighting-skill experience; the only
     // permanent reward is the earned-HP gain. A pacified beast earns nothing.
     if (!encounter.pacified) awardWinHp(turnContext, c, null, 'lair'); // clearing a lair by force hardens the hero (earned HP)
-    // the automatic "catches their breath" heal (half of the HP lost) after a lair win is
-    // REMOVED. The hero leaves the fight at the HP the encounter left them on; recovery now
-    // comes only from Rest, Herbal Lore (sd29), Mass Healing (White L6+) and in-fight
+    // no automatic heal after a lair win: the hero leaves the fight at the HP the encounter
+    // left them on; recovery comes only from Rest, Herbal Lore (sd29), Mass Healing (White L6+) and in-fight
     // items/spells.
     // (c.hp already holds the post-fight value — resolveEncounter writes it back; nothing to add here.)
     // Item drops — chance/quantity scale with tier, and item QUALITY scales with tier too.
     // uniqueness. `_taken` seeds from the game-wide roll of items already found
     // (G._awardedItems) and grows as each drop is chosen, so no lair — this one or any other
     // — can ever hand out a duplicate. A null means the treasury is exhausted (gold only).
-    // Item 4: the lair's items were fixed at world gen (hoardItems) — the clearer takes them
+    // The lair's items were fixed at world gen (hoardItems) — the clearer takes them
     // ALL (an older save's kit left by slain challengers was merged in by version 2's step). Discovery bonus finds
     // still roll fresh.
     ensureLairHoard(f, G);
@@ -868,7 +865,7 @@ export function resolveSearchLairOrder(
     const baseDrops = drops.slice(); // the hoard's own magic, narrated below; bonus finds announce themselves.
     // sd25 Alchemical Theory: 10% chance of an extra find.
     {
-      // (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to a lair's item")
+      // (the discoveries' registry's: "orderOutcome: a realm's discoveries add to a lair's item")
       const _dIC = whatARealmsDiscoveriesAddToALairsItemChance(hisRealm(), { theGround: prov.terrain });
       if (_dIC > 0 && kcRng() < _dIC) {
         const bonus = rollItem();
@@ -897,12 +894,10 @@ export function resolveSearchLairOrder(
     drops.forEach((it) => {
       c.items.push(it);
       applyItemMaxHp(c, it);
-      /* item 6 */ noteItemFound(G, c.player, it);
+      noteItemFound(G, c.player, it);
     }); // tally what this realm has found, by category
-    // Narrate the magic actually won here.
-    // SILENTLY: the report then fell through to the "no magic this time" line even though the hero
-    // walked away with an item — the bug Toby saw (gold reported, no item reported, item in
-    // pack).
+    // Narrate the magic actually won here, so an item won never falls through to the "no magic
+    // this time" line (gold reported, no item reported, item in pack).
     if (baseDrops.length > 0) {
       emit(turnContext, {
         type: 'explore',
@@ -940,14 +935,14 @@ export function resolveSearchLairOrder(
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
-      }); // item 10: worn at once, or no room
+      }); // worn at once, or no room
     // recover any items earlier challengers left behind when the guardian slew them.
     const _leftByTheFallen = f.lairItems ?? [];
     if (_leftByTheFallen.length > 0) {
       const _recovered = _leftByTheFallen.slice();
       _recovered.forEach((it) => {
         c.items.push(it);
-        applyItemMaxHp(c, it); /* item 6 */
+        applyItemMaxHp(c, it);
       });
       f.lairItems = [];
       emit(turnContext, {
@@ -982,7 +977,7 @@ export function resolveSearchLairOrder(
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
-      }); // item 10
+      });
     }
     // Only claim "no magic" when the fight truly yielded no items — no tier drops AND no
     // Alchemical bonus AND no recovered lair items.
@@ -1001,7 +996,7 @@ export function resolveSearchLairOrder(
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
       });
-    // the gold his vow's bond let him keep, after the line of the lair cleared (B-09b: the Vow of the Quest)
+    // the gold his vow's bond let him keep, after the line of the lair cleared (the Vow of the Quest)
     if (hisVow !== null && theShareHeKeeps !== null)
       emit(turnContext, {
         type: 'explore',
@@ -1134,7 +1129,7 @@ export function resolveDiscoverLostRuinOrder(
   prov: Province | undefined,
 ) {
   const { G } = turnContext;
-  // Explorer L9: the order now names a CLASS of lair — Weak, Moderate, Powerful or Legendary
+  // Explorer L9: the order names a CLASS of lair — Weak, Moderate, Powerful or Legendary
   // — and lays bare EVERY lair of that class in this province and in each province bordering
   // it. A ritual site counts as its own class ('Ritual'), a barrow as its own ('Barrow', never named). A rival's Hide Lairs glamour still
   // holds against it; those lairs stay concealed.

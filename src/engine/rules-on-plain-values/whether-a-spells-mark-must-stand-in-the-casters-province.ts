@@ -1,12 +1,12 @@
-// ── Whether a spell's mark must stand in the caster's province (plan P1-11c2) ────
+// ── Whether a spell's mark must stand in the caster's province ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can share
-// them (P1-11a). These are the four checks of the Cast Spell order the order form makes too (its target field lists a
+// them. These are the four checks of the Cast Spell order the order form makes too (its target field lists a
 // mark from the caster's province only, none of a charmed hero's lord's heroes for a hostile spell, and an ally's heroes
 // for a friend's spell; the Use Item form names no one for a spell an item casts on its wearer only), read from the
 // spell's row in the content (src/content/spell-effects-their-names-numbers-and-words.ts). The spells' registry asks
 // each (src/engine/rules/spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts), and so does the form's target
-// field (spellSecondaryHtml, in src/ui/player/titles.ts), through src/shared/ (P1-11c4): so the player page
+// field (spellSecondaryHtml, in src/ui/player/titles.ts), through src/shared/: so the player page
 // loads the rows' file too. The tables the form offers are beside it
 // (spells-the-order-form-offers-each-school-aim-and-mastery-level.ts).
 import {

@@ -1,4 +1,4 @@
-// Gifts of friendship (B-09c2 item 12, R-278): each realm of an alliance with a Good realm earns gold at Early Winter
+// Gifts of friendship (R-278): each realm of an alliance with a Good realm earns gold at Early Winter
 // each turn from the turn after they ally: the row's first gift its first allied turn, rising by the row's rise each
 // turn after, with no cap. Read from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts);
 // the turn's Early Winter and the realm's report ask it. It draws no die.

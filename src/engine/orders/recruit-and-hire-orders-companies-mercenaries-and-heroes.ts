@@ -75,14 +75,14 @@ import type {
 import type { Army, Character, GameState, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
 
-// ── THE RECRUIT AND HIRE ORDERS (plan P1-08j3: the third family taken out of processOrder in resolveTurn) ──
+// ── THE RECRUIT AND HIRE ORDERS ──
 // Recruit Armies (companies raised in a province the realm holds, and mercenary bands hired where they roam) and Hire
 // Hero (a wandering hero sworn where he stands), each once processOrder has read the order and checked he may act;
 // and landHirePreOrders, which lands the hirer's pre-written orders for a hero once he is sworn (also the Broker's,
 // in realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts). Each takes the turn's context first
 // (src/engine/turn/context.ts), then the values processOrder worked out before it that it reads, in the order
-// processOrder declares them. Each body keeps processOrder's indent (plan P1-08's Decisions); a case-level break
-// became a return.
+// processOrder declares them. Each body keeps processOrder's indent, and returns where processOrder's
+// case would break.
 // The humanoid races, as a Set: a recruit of any other race may raise the Druid skill of the hero it joins.
 export const HUMANOID_RACES_SG: ReadonlySet<string> = new Set(KC_HUMANOID_RACES);
 /** The orders a realm wrote for a hero it means to hire, held by the merge until the hire lands (each field compared
@@ -121,10 +121,9 @@ export function theNameDrawn(name: string | undefined): string {
 // The hirer's pre-written orders are applied only once the hire has landed. Matched on hero + this
 // realm (an exact match on the hiring character wins if two cards were somehow submitted), so a
 // rival's pre-orders for the same hero are ignored. Phases are bounded by the ACTUAL hire phase,
-// not the phase the player planned to hire in. 2026-09-23 (Toby item 4): the Broker hire never
-// called this — since hire pre-orders became PENDING (09-21) a brokered hero's pre-written orders
-// were silently dropped, his remaining phases were left empty, and his encounter plan was never
-// set. Both paths now share this one function.
+// not the phase the player planned to hire in. 2026-09-23 (the owner): both paths share this one
+// function, so a brokered hero's pre-written orders land too, his remaining phases are filled and
+// his encounter plan is set.
 export function landHirePreOrders(
   turnContext: TurnContext,
   h: Character,
@@ -195,11 +194,11 @@ export function resolveRecruitArmiesOrder(
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm recruits');
   theRealmIsHanded(player);
   theProvinceIsHanded(prov);
-  // ── First: mercenary bands roaming this province ── The order form now lists mercenaries
+  // ── First: mercenary bands roaming this province ── The order form lists mercenaries
   // alongside native units, tagged 'merc:<id>'. A single Recruit Armies order may therefore
   // mix the two, so mercenary tokens are consumed here and stripped from the list before
-  // native recruitment runs on the remainder. (The older bare id / type / unitName tokens are
-  // still accepted so orders saved by an earlier build resolve.)
+  // native recruitment runs on the remainder. (Bare id / type / unitName tokens are accepted
+  // too, so older saved orders resolve.)
   const mercsHere = (asItsGuardReadsIt(G.mercenaries) ?? []).filter((m) => m.location === c.location);
   let _rawSel = (target || '')
     .split(',')
@@ -217,7 +216,7 @@ export function resolveRecruitArmiesOrder(
   _rawSel = _rawSel.filter((t) => !t.startsWith('to:'));
   let _destChar: Character = c,
     _destGarrison = false,
-    _destination: WhereTheCompaniesMuster | null = null; // where the companies muster, when not his own column: the prose says it (P1-12d6)
+    _destination: WhereTheCompaniesMuster | null = null; // where the companies muster, when not his own column: the prose says it
   if (_destTok && _destTok !== 'to:self') {
     if (_destTok === 'to:garrison') {
       if (prov.owner === c.player) {
@@ -232,7 +231,7 @@ export function resolveRecruitArmiesOrder(
       } else _destination = { kind: 'the comrade named to receive the companies is not here' };
     }
   }
-  // B-09b: a hero whose vow's bond forbids him companies (the Vow of Mercy) has none raised to lead: a comrade named to
+  // A hero whose vow's bond forbids him companies (the Vow of Mercy) has none raised to lead: a comrade named to
   // receive them, or the recruiter when they would fall back to him (his own column is refused before the order runs)
   const theVowThatForbidsHimCompanies = _destGarrison ? null : theVowWhoseBondForbidsAHeroToLeadCompanies(_destChar);
   if (theVowThatForbidsHimCompanies !== null) {
@@ -253,13 +252,13 @@ export function resolveRecruitArmiesOrder(
   }
   const _autoGarr: string[] = []; // garrison-type recruits diverted from a character's column
   const _pushRecruit = (unit: Army) => {
-    // GARRISON UNITS GO STRAIGHT TO THE GARRISON (2026-09-23c, Toby): a Human / Elven / Dwarf /
+    // GARRISON UNITS GO STRAIGHT TO THE GARRISON (2026-09-23c, the owner): a Human / Elven / Dwarf /
     // Orc Garrison unit never joins a column when recruited — it musters into the garrison of the
     // province it was raised in, whatever "Muster to" names (native recruiting already needs the
     // province to be ours). A character can still march it out with Pick Up Army.
-    // Item 24 (2026-10-12): a beast recruited into a column already holding as many beasts as its leader's
+    // 2026-10-12: a beast recruited into a column already holding as many beasts as its leader's
     // Druid musters into the garrison instead (native beasts are raised only in a province the realm holds).
-    // Both rules: whereARecruitedCompanyMusters (rules-on-plain-values/, plan P1-11e15).
+    // Both rules: whereARecruitedCompanyMusters (rules-on-plain-values/).
     const _musters = whereARecruitedCompanyMusters({
       theOrderNamesTheGarrison: _destGarrison,
       itIsAGarrisonCompany: isGarrisonUnitType(unit.type),
@@ -320,7 +319,7 @@ export function resolveRecruitArmiesOrder(
       );
       if (!tok) continue;
       _mercTokens.add(tok);
-      // Item 24: a mercenary beast is not hired into a full column where there is no garrison to take it.
+      // A mercenary beast is not hired into a full column where there is no garrison to take it.
       if (
         aMercenaryBandIsNotHiredIntoAFullColumn({
           theOrderNamesTheGarrison: _destGarrison,
@@ -355,7 +354,7 @@ export function resolveRecruitArmiesOrder(
       }
       const baseMercCost = thePriceOfACompanyOfAType(merc.type);
       const theShareTheRealmPays = theShareOfAMercenaryBandsPriceARealmsAlignmentPays(G.players[c.player]?.alignment);
-      // the share of it the realm's alignment pays (B-09k's the League hires best: a Neutral realm's half, rounded down,
+      // the share of it the realm's alignment pays (the League hires best: a Neutral realm's half, rounded down,
       // min 1g), then its discoveries' (min 1g again)
       const mCost = thePriceOfAMercenaryBand({
         itsTypesPrice: baseMercCost,
@@ -363,7 +362,7 @@ export function resolveRecruitArmiesOrder(
         whatTheRealmsDiscoveriesAdd: whatARealmsDiscoveriesAddToAMercenaryBandsPrice(G.players[c.player], {
           theUnitsType: merc.type,
         }),
-      }); // never below content's least (B-06f); + merc discoveries (the discoveries' registry's since plan P1-19ae: "orderOutcome: a realm's discoveries cut a
+      }); // never below content's least; + merc discoveries (the discoveries' registry's: "orderOutcome: a realm's discoveries cut a
       // company's price", which the report's price asks too)
       if ((player.gold || 0) < mCost) {
         emit(turnContext, {
@@ -383,10 +382,10 @@ export function resolveRecruitArmiesOrder(
         continue;
       }
       player.gold -= mCost;
-      // the tiers higher the band joins the realm at (B-09k's the League hires best: one for a Neutral realm; Elite stays)
+      // the tiers higher the band joins the realm at (the League hires best: one for a Neutral realm; Elite stays)
       const theTiersHigher = theTiersARealmsAlignmentLiftsAHiredBand(G.players[c.player]?.alignment);
       const theQualityItJoinsAt = theQualityTiersHigher(merc.quality, theTiersHigher);
-      // the League's mark the band carries for the rest of the game (B-09k item 6, Condottieri, R-393: a Neutral realm's)
+      // the League's mark the band carries for the rest of the game (Condottieri, R-393: a Neutral realm's)
       const itFightsAsCondottieri = doesARealmsAlignmentMarkABandItHires(G.players[c.player]?.alignment);
       _pushRecruit({
         type: merc.type,
@@ -459,7 +458,7 @@ export function resolveRecruitArmiesOrder(
     });
     return;
   }
-  // blighted land raises no living company, for anyone (B-09h, R-338); its mercenaries, above, are hired as anywhere
+  // blighted land raises no living company, for anyone (R-338); its mercenaries, above, are hired as anywhere
   if (isBlighted(G.world, prov.id)) {
     emit(turnContext, {
       type: 'system',
@@ -517,7 +516,7 @@ export function resolveRecruitArmiesOrder(
     }
     totalCost += cost;
     for (let q = 0; q < actualQty; q++) {
-      // B-09d's Blessed levies: a grade the realm's alignment sets (its own peoples on its consecrated ground) draws no
+      // Blessed levies: a grade the realm's alignment sets (its own peoples on its consecrated ground) draws no
       // die; then the Druidic Wonder's beasts, then the recruitQ discoveries (sd01 Superior Forging …) roll per unit
       const theGradeItsAlignmentSets = theGradeARealmsAlignmentMustersARecruitAt(player.alignment, {
         theType: armyType,
@@ -624,7 +623,7 @@ export function resolveHireHeroOrder(
   const h = Number.isInteger(heroId)
     ? ((asItsGuardReadsIt(G.characters) ?? []).find((x: Character | null | undefined) => x?.id === heroId) ?? null)
     : null;
-  // the dead take no actions: a wanderer slain earlier in the turn is none to be hired (P1-23b)
+  // the dead take no actions: a wanderer slain earlier in the turn is none to be hired
   if (h?.player !== null || !h.alive || h.location !== c.location) {
     emit(turnContext, {
       type: 'hire',
@@ -669,12 +668,12 @@ export function resolveHireHeroOrder(
     });
     return;
   }
-  // ── Alignment-distance wages ── replaces the old race-based 2g/3g system. Wage = 2g + 1g
+  // ── Alignment-distance wages ── Wage = 2g + 1g
   // per 2 steps between the hero's alignment and the hiring KINGDOM's alignment on the
   // Divine…Undead spectrum. Divine realms cannot hire Undead heroes and vice versa (distance
   // 6) — unless sd31 Diplomatic Protocols waives the ban (at 5g).
   const kingdomAlign = theAlignmentARealmReadsAs(G.players[c.player]?.alignment);
-  // (the discoveries' registry's since plan P1-19ae: "orderValidity: a realm's discoveries waive the hiring ban")
+  // (the discoveries' registry's: "orderValidity: a realm's discoveries waive the hiring ban")
   const _waiveBan = doARealmsDiscoveriesWaiveTheHiringBan(G.players[c.player]);
   const hireWage = heroHireWage(kingdomAlign, h.alignment, _waiveBan, h); // (a wanderer's, the check above made sure)
   if (hireWage == null) {
@@ -685,7 +684,7 @@ export function resolveHireHeroOrder(
         heroName: h.name,
         alignment: h.alignment,
         hirerName: c.name,
-        realmIsDivine: doesAnAlignmentStandAtTheHolyEndOfTheGulf(kingdomAlign), // the ladder's first rung (P1-19bb5)
+        realmIsDivine: doesAnAlignmentStandAtTheHolyEndOfTheGulf(kingdomAlign), // the ladder's first rung
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -719,7 +718,7 @@ export function resolveHireHeroOrder(
   h.player = c.player;
   h.name = h.name.replace(' (wandering)', '');
   if (doesAGiftOfHisRealmsRaceSuitAHeroInMithril(G.players[c.player]?.race, { theHerosRace: h.race }))
-    grantMithrilTo(h, G); // mithril on hire into a dwarf realm (Mithril Armour's row, B-06af)
+    grantMithrilTo(h, G); // mithril on hire into a dwarf realm (Mithril Armour's row)
   player.heroes = asItsGuardReadsIt(player.heroes) ?? [];
   player.heroes.push(h.id);
   // Hero can receive orders starting the phase AFTER they were hired (AK 3.5) We mark the
@@ -735,12 +734,12 @@ export function resolveHireHeroOrder(
       extra: '',
       desc: '(not yet hired)',
     };
-  // ── 2026-09-21: the hirer's pre-written orders are applied HERE, now the hire has landed.
-  // (2026-09-23: moved into landHirePreOrders so the Neutral BROKER hire applies them too.)
+  // ── 2026-09-21: the hirer's pre-written orders are applied HERE, now the hire has landed
+  // (landHirePreOrders, which the Neutral BROKER hire applies too).
   landHirePreOrders(turnContext, h, c, ph, player);
   setMovePool(turnContext, h); // give the newly hired hero a movement pool for this turn (item: hired heroes had 0 MP)
   const _aDist = alignDistP(kingdomAlign, h.alignment);
-  // Both hire paths now say which it is.
+  // Both hire paths say which it is.
   // the hire's line, filed twice (the prose writes it): his skills above 0, copied as the line is told
   const _hireFact: Extract<TheFactOfTheRecruitAndHireOrdersLine, { kind: 'a hero agrees to serve the realm' }> = {
     kind: 'a hero agrees to serve the realm',

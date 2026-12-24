@@ -1,8 +1,8 @@
-// ── What a hero holds: the items a Send Item hands over, the companies a hand-over or a Pick Up moves (plan P1-11e14) ──
+// ── What a hero holds: the items a Send Item hands over, the companies a hand-over or a Pick Up moves ──
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). Moved as they were from the item orders' Send Item and the army orders' Leave/Transfer and Pick
-// Up (src/engine/orders/), so the order form's forecast of what a hero will hold can ask the same rules. A company is
+// share them. The item orders' Send Item and the army orders' Leave/Transfer and Pick Up (src/engine/orders/) ask
+// them, so the order form's forecast of what a hero will hold can ask the same rules. A company is
 // read as its realm sees it (`seenAs`: the engine hands unitAsItsRealmSeesIt, the report's companies are seen so
 // already), and handed back as it came.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -60,17 +60,15 @@ export function theItemsASendItemOrderHandsOver(
   ) {
     idxs = held.map((_, i) => i);
   } else {
-    // ── 2026-09-24 (Toby): a token may be a positional INDEX (as always) or an item ID / NAME ──
-    // Send Item was index-only, and an index is only meaningful when the order form's list and
-    // the engine's `c.items` are the same list in the same order. They are NOT for a PRE-ORDER
-    // card: a hero being HIRED has a real pack the player has never seen, so the form's index 0
-    // (the sword you sent them an hour ago) is some other item entirely at resolution — you
-    // would send the wrong thing, chosen by an accident of ordering. Equip Items and Use Item
-    // already addressed items by id-or-name for exactly this reason; Send Item now does too, so
-    // the player form can name what it means whenever position cannot be trusted.
-    // Backward compatible: a token that is a plain integer in range is still positional, so
-    // every existing (and in-flight) order behaves identically. `String(n)===t` is what keeps a
-    // name that merely STARTS with digits ("3 Rings of Dawn") out of the positional branch.
+    // ── 2026-09-24 (the owner): a token may be a positional INDEX or an item ID / NAME ──
+    // An index is only meaningful when the order form's list and the engine's `c.items` are the same list in the same
+    // order. They are NOT for a PRE-ORDER card: a hero being HIRED has a real pack the player has never seen, so the
+    // form's index 0 (the sword you sent them an hour ago) is some other item entirely at resolution — you would send
+    // the wrong thing, chosen by an accident of ordering. Equip Items and Use Item address items by id-or-name for
+    // exactly this reason, as Send Item does, so the player form can name what it means whenever position cannot be
+    // trusted. A token that is a plain integer in range is positional, so an order written by index still names the
+    // same item. `String(n)===t` is what keeps a name that merely STARTS with digits ("3 Rings of Dawn") out of the
+    // positional branch.
     const _toks = String((target ?? '') || '')
       .split(',')
       .map((s) => s.trim())
@@ -136,7 +134,7 @@ export interface AHandOversRecipientAsTheRisenDeadJudgeHim {
 /** Whether risen dead follow a hand-over to where it goes: into a garrison (no recipient) always; to a comrade only if
  *  he is Undead himself or serves an Undead realm. */
 export function theRisenDeadFollowAHandOverTo(recipient: AHandOversRecipientAsTheRisenDeadJudgeHim | null): boolean {
-  // its row's alignment (P1-19ax2: read here, not through the registry's runner, since the player portal shares this
+  // its row's alignment (read here, not through the registry's runner, since the player portal shares this
   // file and it may import only src/content)
   const theUndead = ALIGNMENT_ABILITIES['the-risen-dead-follow-only-the-undead'].alignment;
   return !recipient || recipient.alignment === theUndead || recipient.hisRealmsAlignment === theUndead;
@@ -200,7 +198,7 @@ export function theGarrisonPlacesAPickUpTakes(
   if (((target ?? '') || '').toString().trim().toLowerCase() === 'all') {
     return Array.from({ length: garrisonSize }, (_, i) => garrisonSize - 1 - i);
   }
-  // pick up a SELECTION of unled garrison units by index. The player form now offers
+  // pick up a SELECTION of unled garrison units by index. The player form offers
   // checkboxes and emits a comma-separated list like "g:0,g:2". Splice from the highest
   // index down so earlier removals don't shift the indices still to be taken.
   const idxs = String(target)

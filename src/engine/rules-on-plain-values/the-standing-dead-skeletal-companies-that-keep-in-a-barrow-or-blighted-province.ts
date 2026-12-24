@@ -1,7 +1,7 @@
-// ── THE STANDING DEAD: SKELETAL COMPANIES THAT KEEP IN A BARROW OR BLIGHTED PROVINCE (B-09h, R-341) ────
+// ── THE STANDING DEAD: SKELETAL COMPANIES THAT KEEP IN A BARROW OR BLIGHTED PROVINCE (R-341) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). The crumbling after the phases asks it of each host and each garrison of skeletons.
+// share them. The crumbling after the phases asks it of each host and each garrison of skeletons.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** The facts the standing dead read of a skeletal company's place. */

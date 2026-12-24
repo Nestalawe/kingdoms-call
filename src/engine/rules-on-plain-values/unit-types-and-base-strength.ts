@@ -1,7 +1,7 @@
-// ── A unit's type word and its base strength (plan P1-11a3) ────
+// ── A unit's type word and its base strength ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 import {
   KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD,
   KC_UNIT_BASE_STR,

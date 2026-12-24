@@ -1,4 +1,4 @@
-// The Victor's Choice a hero takes, and the creed whose heroes make one (B-09b): the setting a hero's plan holds read as
+// The Victor's Choice a hero takes, and the creed whose heroes make one: the setting a hero's plan holds read as
 // one of the three (THE_VICTORS_CHOICES), or the choice a hero with none set takes (R-265), and whether a realm's
 // alignment holds the Victor's Choice (its row's). They read the row and the list in src/content, not the registry's
 // runner, since the player portal shares this file (src/shared/: the order form's field) and it may import only

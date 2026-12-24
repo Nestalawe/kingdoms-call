@@ -1,5 +1,4 @@
-// ── THE FACTS THE WAR MASTERY ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
-// and 7) ──
+// ── THE FACTS THE WAR MASTERY ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the masteries of a war skill write (orders/war-mastery-orders-challenge-rampage-volleys-tactics-blockade-
 // and-coast-raids.ts): Blockade, Challenge, Rampage, Rain of Arrows, Sniper's Mark, Feigned Retreat, Grand Stratagem,
 // Lightning Advance and Raid the Coast, each refused (no mastery, no target, no fleet, no war) or carried out. Each
@@ -7,7 +6,7 @@
 // and its roll, and a flag for a clause chosen by it; the prose writes every word (src/views/prose/the-words-of-the-
 // war-mastery-orders-lines.ts). Each is filed on its own, with the audience its event names (Decision 6: its event's).
 // A hero who falls to a Challenge or a Sniper's Mark is told by reportHeroFall (heroes/), as a hero's death's kind "a
-// hero is slain outside a battle", the way he fell a value (P1-12d11).
+// hero is slain outside a battle", the way he fell a value.
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 
 /** What a line of the war mastery orders records. */

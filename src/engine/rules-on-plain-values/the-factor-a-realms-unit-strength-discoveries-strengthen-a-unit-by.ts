@@ -1,8 +1,8 @@
 // The factor a realm's unit-strength discoveries (`unitStr`) strengthen a unit by, on plain values so the army card can
-// share it (plan P1-11e36, for P1-11e38): the kind's effect, moved as it was from the discoveries' registry's
-// "strength: a realm's discoveries strengthen a unit" (rules/discoveries/a-realms-discoveries-in-its-armys-strength.ts,
-// whose entry names it), and its runner's product and ceiling (rules/the-registry-of-discovery-effects.ts, which finds
-// the effects the realm holds and hands them in, in the order it holds them).
+// share it: the kind's effect, the discoveries' registry's "strength: a realm's discoveries strengthen a unit"
+// (rules/discoveries/a-realms-discoveries-in-its-armys-strength.ts, whose entry names it), and its runner's product and
+// ceiling (rules/the-registry-of-discovery-effects.ts, which finds the effects the realm holds and hands them in, in
+// the order it holds them).
 import {
   DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS,
   type TheEffectOfADiscovery,
@@ -12,7 +12,7 @@ import {
   type AUnitAsTheDiscoveriesReadIt,
 } from './units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 
-/** A unit a realm's discoveries may strengthen, and its battle (discUnitMult, which armStr asks: plan P1-19aa). */
+/** A unit a realm's discoveries may strengthen, and its battle (discUnitMult, which armStr asks). */
 export interface AUnitARealmsDiscoveriesMayStrengthen {
   readonly theUnit: AUnitAsTheDiscoveriesReadIt;
   /** The ground it fights on, or none given. */
@@ -42,7 +42,7 @@ export function theFactorAUnitStrengthDiscoveryGivesAUnit(
 }
 
 /** The product of the factors of the unit-strength effects a realm holds that reach the unit, capped at the kind's
- *  ceiling (×1.30), however many it stacks (Toby, 2026-09-21). */
+ *  ceiling (×1.30), however many it stacks (the owner, 2026-09-21). */
 export function theFactorTheUnitStrengthDiscoveriesARealmHoldsStrengthenAUnitBy(
   theEffects: readonly TheEffectOfADiscovery[],
   facts: AUnitARealmsDiscoveriesMayStrengthen,

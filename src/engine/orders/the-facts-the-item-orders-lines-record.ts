@@ -1,11 +1,11 @@
-// ── THE FACTS THE ITEM ORDERS' LINES RECORD (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 2, 6 and 7) ──
+// ── THE FACTS THE ITEM ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the Equip Items, Use Item and Send Item orders write (orders/item-orders-equip-use-and-send-magic-
 // items.ts): what a hero wears, the Philosopher's Stone worked (its owner's account, the world's, the GM's note of the
 // copies struck from the hoards) or refused, a passive item, items handed over or sent by courier, and each refusal.
 // Each kind holds plain values: a hero's, an item's or a province's name as the world holds it (null where the world
 // has none: the prose writes the words for it), a count, a flag, and the items a line names copied as it is told; the
 // prose writes every word (src/views/prose/the-words-of-the-item-orders-lines.ts). How a hero handed items carries
-// each is a record since P1-12d21 (TheItemsAHeroGained, src/engine/items/equipment.ts, whose
+// each is a record (TheItemsAHeroGained, src/engine/items/equipment.ts, whose
 // settleTheItemsAHeroGained also settles what he wears). Each is filed on its own, with the audience its event names
 // (Decision 6: its event's).
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';

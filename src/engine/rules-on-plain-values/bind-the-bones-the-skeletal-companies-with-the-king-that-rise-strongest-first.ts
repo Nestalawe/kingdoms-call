@@ -1,4 +1,4 @@
-// Bind the Bones (B-09g item 5; R-327, R-328): the skeletal companies an Undead king's order raises a quality tier,
+// Bind the Bones (R-327, R-328): the skeletal companies an Undead king's order raises a quality tier,
 // each, up to its row's highest tier, for its row's price a company. Those that may rise are the skeletal ones below
 // that tier; when the treasury can't pay for all, the strongest rise first: the highest tier first, then the stronger
 // kind (its base strength), then the order they are handed in (the king's host, the garrison, the other heroes'

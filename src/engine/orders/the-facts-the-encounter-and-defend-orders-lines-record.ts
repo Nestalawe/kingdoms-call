@@ -1,5 +1,5 @@
-// ── THE FACTS THE ENCOUNTER AND DEFEND ORDERS' LINES RECORD (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 2,
-// 6 and 7) ──
+// ── THE FACTS THE ENCOUNTER AND DEFEND ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6
+// and 7) ──
 // The lines the Encounter Character and Defend orders write (orders/encounter-and-defend-orders-chasing-a-hero-down-
 // and-keeping-watch.ts): a hunter who finds no quarry or no trail, a quarry he may not hunt, the chase set; a watch
 // spent in battle, kept, or set over the province and the country about it. Each kind holds plain values: a hero's or a

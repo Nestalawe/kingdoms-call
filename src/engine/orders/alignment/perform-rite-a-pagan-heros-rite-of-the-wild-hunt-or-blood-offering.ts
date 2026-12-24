@@ -1,8 +1,7 @@
-// Perform Rite (plan P1-19's alignment abilities family, row P1-19aw2): a Pagan hero's rite at a ritual site (B-09j: the
-// Rites of Awakening, Supplanting, the Wild Hunt, Blood and the Ley), one rite a province a turn (R-008). Who may give
-// it (the creed alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the
-// rest is the order's own, as the explore and search orders' file held it until P1-19aw2. Its dice in their place: the
-// Wild Hunt's beasts' names, drawn in its loop.
+// Perform Rite: a Pagan hero's rite at a ritual site (the Rites of Awakening, Supplanting, the Wild Hunt, Blood and
+// the Ley), one rite a province a turn (R-008). Who may give it (the creed alone) is the alignment abilities'
+// registry's, at "orderValidity: who may give an alignment order"; the rest is the order's own. Its dice in their
+// place: the Wild Hunt's beasts' names, drawn in its loop.
 import { THE_RACE_OF_THE_WILD } from '../../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
@@ -51,7 +50,7 @@ import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-an
 import type { TheFactOfTheExploreAndSearchOrdersLine } from '../the-facts-the-explore-and-search-orders-lines-record.ts';
 import { noteTheStepAlongTheLeyAHeroTook } from '../../world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts';
 
-/** The Rite of Supplanting (B-09j item 3, R-371): the hero takes over the woken ritual site of the province he stands in,
+/** The Rite of Supplanting (R-371): the hero takes over the woken ritual site of the province he stands in,
  *  his realm's, sacred to another Pagan realm that is not its ally, for the row's price; the site is then sacred to his
  *  realm, and the province's one rite is spent (R-008). The realm that loses it is told. A refusal leaves the site, the
  *  treasury and the province's rite as they were. */
@@ -146,8 +145,8 @@ function resolveTheRiteOfSupplanting(
   });
 }
 
-/** Whether the Wild Hunt or the Rite of Blood is refused at the ritual site where the hero stands (B-09j items 7 and 8,
- *  R-376 to R-378): his realm's rites are open (a woken site sacred to it anywhere); the site is woken and sacred to his
+/** Whether the Wild Hunt or the Rite of Blood is refused at the ritual site where the hero stands (R-376 to
+ *  R-378): his realm's rites are open (a woken site sacred to it anywhere); the site is woken and sacred to his
  *  realm or an ally; a realm holds the province; and, for the Wild Hunt, no company of a realm neither his nor his ally
  *  stands there, a garrison or a host (R-378). Tells the hero's realm why, and returns true, when refused. */
 function isTheRiteRefusedAtTheRitualSite(
@@ -210,7 +209,7 @@ function isTheRiteRefusedAtTheRitualSite(
 
 /** The province a hero stepped into this phase, as the march marks it (read again after the call that may mark it). */
 const theProvinceHeSteppedInto = (c: Pick<Character, '_enteredProvThisPhase'>) => c._enteredProvThisPhase;
-/** The Rite of the Ley (B-09j item 9, R-380, R-381): free; from a usable ritual site (the checks of every rite at a
+/** The Rite of the Ley (R-380, R-381): free; from a usable ritual site (the checks of every rite at a
  *  woken site, isTheRiteRefusedAtTheRitualSite), the hero and his host step to the province the order names, which
  *  holds another ritual site usable by his realm, whoever holds it. He arrives as a march would: the Move order's own
  *  arrival (resolveMoveOrder, handed the ley's end) turns his column back at a neutral realm's border or where a
@@ -286,7 +285,7 @@ function resolveTheRiteOfTheLey(
   });
 }
 
-/** The Rite of Awakening (B-09j item 2, R-366 to R-368): the hero wakes the ritual site of the province he stands in,
+/** The Rite of Awakening (R-366 to R-368): the hero wakes the ritual site of the province he stands in,
  *  his realm's (found or not, R-367), for the row's price; the site is then sacred to his realm, woken once (R-368), and
  *  the province's one rite is spent (R-008). A refusal leaves the site, the treasury and the province's rite as they
  *  were. */
@@ -402,7 +401,7 @@ export function resolvePerformRiteOrder(
     });
     return;
   }
-  // ONE RITE PER PROVINCE PER TURN (2026-09-19, Toby): once any realm's rite has been
+  // ONE RITE PER PROVINCE PER TURN (2026-09-19, the owner): once any realm's rite has been
   // performed here this turn, every later attempt in the province fails, whoever makes it.
   // Stamped with the turn number (prov._riteTurn) rather than a per-turn scratch flag, so there
   // is nothing to clear. Only a rite that actually HAPPENS stamps it — one that fails for want
@@ -437,7 +436,7 @@ export function resolvePerformRiteOrder(
   }
   const _rite = (target || '').toLowerCase();
   if (_rite.startsWith('wild')) {
-    // ── Rite of the Wild Hunt ── At a usable woken ritual site (B-09j, R-376 to R-378), bind the beasts of the site's
+    // ── Rite of the Wild Hunt ── At a usable woken ritual site (R-376 to R-378), bind the beasts of the site's
     // own province if it is wild, or of a wild province next to it, the one the order names (R-379; none named: the
     // first of them), for this turn and WILD_HUNT_TURNS more. They need no Druid while bound (R-214).
     if (isTheRiteRefusedAtTheRitualSite(turnContext, c, prov, _riteSite, 'the Wild Hunt')) return;
@@ -513,8 +512,8 @@ export function resolvePerformRiteOrder(
     resolveUnitGainInProvince(turnContext, c, prov, ph);
     return;
   }
-  // ── Blood Offering (default; "the Rite of Blood" in what players read) ── At a usable woken ritual site (B-09j,
-  // R-376 to R-378; another realm's company there doesn't stop it). The player names units to SACRIFICE and an EQUAL
+  // ── Blood Offering (default; "the Rite of Blood" in what players read) ── At a usable woken ritual site (R-376
+  // to R-378; another realm's company there doesn't stop it). The player names units to SACRIFICE and an EQUAL
   // number of
   // units to EMPOWER; each empowered unit gains TWO experience tiers (capped at Elite). Some
   // units are given up to make others stronger. Encoded in the order's `extra` as
@@ -529,7 +528,7 @@ export function resolvePerformRiteOrder(
     if (!a) throw new TypeError('a company the Blood Offering names is none');
     return a;
   };
-  // the companies it gives and raises, on plain values (plan P1-11e22)
+  // the companies it gives and raises, on plain values
   const theMarked = theCompaniesABloodOfferingGivesAndRaises(_army, extra, unitAsItsRealmSeesIt);
   if (!theMarked) {
     emit(turnContext, {

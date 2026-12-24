@@ -1,4 +1,4 @@
-// ── A Good realm and its ally share their sight of the realms both are at war with and have met (B-09c2 item 9) ────
+// ── A Good realm and its ally share their sight of the realms both are at war with and have met ────
 // R-276: a Good realm and its ally each see what the other sees of a realm both are at war with (its heroes, the hosts
 // they lead and its garrisons), and only of a realm both have met (R-046 holds: a realm never met stays unnamed). It
 // reads its ability's row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), not the registry's

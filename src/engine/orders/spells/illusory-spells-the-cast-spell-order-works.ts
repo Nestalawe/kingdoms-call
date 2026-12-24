@@ -1,8 +1,7 @@
-// The Illusory action spells the Cast Spell order works (plan P1-19z).
-// Each is its branch of resolveCastSpellOrder's chain, moved as it was: the names it read from the function it takes
-// as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts), a `return;` made `return false;` ("the
-// cast ends here": no skill gain) and its end `return true;` ("the spell is worked"). The table in the-action-
-// spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+// The Illusory action spells the Cast Spell order works.
+// Each takes the names it reads as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts) and returns
+// false where the cast ends ("the cast ends here": no skill gain) and true at its end ("the spell is worked"). The
+// table in the-action-spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
 import { THE_TERRAINS_A_LAND_PROVINCE_IS_DEALT_IN_THE_ORDER_THE_DIE_READS_THEM } from '../../../content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
 import { kcRng } from '../../rng.ts';
 import { theHerosInvisibilityHidesHimNow } from '../../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
@@ -28,8 +27,8 @@ import {
 import { theCompanionsOfAHeroAsTheTurnStands } from '../../realms/relations-and-captures.ts';
 import type { TheNamesAnActionSpellIsHanded } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 
-/** The work of illusory-terrain (`illusory_terrain`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of illusory-terrain (`illusory_terrain`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workIllusoryTerrain({ turnContext, G, c, targetProv }: TheNamesAnActionSpellIsHanded): boolean {
   const casterProv = theProvinceTheCasterStandsIn(G.world.provinces[c.location]);
   const adjIds = new Set(
@@ -72,8 +71,8 @@ export function workIllusoryTerrain({ turnContext, G, c, targetProv }: TheNamesA
 
   return true;
 }
-/** The work of phantasmal-armies (`illusory_phantasmal`): its branch of resolveCastSpellOrder's chain, moved as it
- *  was (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of phantasmal-armies (`illusory_phantasmal`), which resolveCastSpellOrder finds by its slug: false where
+ *  the cast ends here (no skill gain), true where the spell is worked. */
 export function workPhantasmalArmies({
   turnContext,
   G,
@@ -118,7 +117,7 @@ export function workPhantasmalArmies({
     });
     return false;
   }
-  const _n = Math.min(_elig.length, Math.max(1, Math.floor(0.1 * Math.min(spellLevel, 5) * _realForce.length))); // 10% of the host per level, capped at level 5 (was 15%)
+  const _n = Math.min(_elig.length, Math.max(1, Math.floor(0.1 * Math.min(spellLevel, 5) * _realForce.length))); // 10% of the host per level, capped at level 5
   t._phantoms = t._phantoms ?? [];
   const theTargetsPhantoms = t._phantoms;
   shuffleP(_elig)
@@ -143,7 +142,7 @@ export function workPhantasmalArmies({
       onTheCasterHimself: t === c,
       targetName: t.name,
     },
-    audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (Toby item 6): realm-private — never public
+    audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (the owner): realm-private — never public
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     province: t.location,
@@ -167,8 +166,8 @@ export function workPhantasmalArmies({
 
   return true;
 }
-/** The work of hide-lairs (`illusory_hide_feature`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of hide-lairs (`illusory_hide_feature`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workHideLairs({ turnContext, G, c, targetProv }: TheNamesAnActionSpellIsHanded): boolean {
   const casterProv = theProvinceTheCasterStandsIn(G.world.provinces[c.location]);
   const adjIds = new Set(
@@ -217,8 +216,8 @@ export function workHideLairs({ turnContext, G, c, targetProv }: TheNamesAnActio
 
   return true;
 }
-/** The work of phantom-host (`illusory_phantomhost`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of phantom-host (`illusory_phantomhost`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workPhantomHost({ turnContext, G, c, prov, spellLevel }: TheNamesAnActionSpellIsHanded): boolean {
   const _realForceH = (asItsGuardReadsIt<readonly (ArmyInABattle | null | undefined)[]>(c.armies) ?? []).filter(
     (a): a is ArmyInABattle => !!a && !a._phantom,
@@ -234,7 +233,7 @@ export function workPhantomHost({ turnContext, G, c, prov, spellLevel }: TheName
     });
     return false;
   }
-  const _nH = Math.min(_eligH.length, Math.max(1, Math.floor(0.1 * Math.min(spellLevel, 5) * _realForceH.length))); // 10% of the host per level, capped at level 5 (was 15%)
+  const _nH = Math.min(_eligH.length, Math.max(1, Math.floor(0.1 * Math.min(spellLevel, 5) * _realForceH.length))); // 10% of the host per level, capped at level 5
   c._phantoms = c._phantoms ?? [];
   const theCastersPhantoms = c._phantoms;
   shuffleP(_eligH)
@@ -253,7 +252,7 @@ export function workPhantomHost({ turnContext, G, c, prov, spellLevel }: TheName
   emit(turnContext, {
     type: 'explore',
     fact: { kind: 'Phantom Host conjures duplicates of beasts', heroName: c.name, duplicates: _nH },
-    audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (Toby item 6): realm-private — never public
+    audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (the owner): realm-private — never public
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     province: prov.id,
@@ -261,8 +260,8 @@ export function workPhantomHost({ turnContext, G, c, prov, spellLevel }: TheName
 
   return true;
 }
-/** The work of invisibility (`illusory_invisibility`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of invisibility (`illusory_invisibility`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workInvisibility({ turnContext, G, c, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   // Invisibility as an ACTION spell (R-480): on the caster (an order that names no one, as an older order or a spell
   // item's does), or on a hero of his realm or an allied realm beside him, his companions (R-268). A mark gone from the
@@ -340,8 +339,8 @@ export function workInvisibility({ turnContext, G, c, prov, targetChar }: TheNam
 
   return true;
 }
-/** The work of veil (`illusory_veil`): its branch of resolveCastSpellOrder's chain, moved as it was (plan P1-19z);
- *  false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of veil (`illusory_veil`), which resolveCastSpellOrder finds by its slug: false where the cast ends here
+ *  (no skill gain), true where the spell is worked. */
 export function workVeil({ turnContext, G, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
   c._veilTurn = G.turn;
   c._veilCastPhase = ph; // ILLUSORY L9 Veil: active THIS phase and the next (two phases)

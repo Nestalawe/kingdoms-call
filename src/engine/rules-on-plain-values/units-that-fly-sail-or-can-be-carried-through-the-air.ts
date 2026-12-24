@@ -1,7 +1,7 @@
-// ── The units that fly, sail or can be carried through the air (plan P1-11a3) ────
+// ── The units that fly, sail or can be carried through the air ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 import { KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 
 /** A unit as these rules read it: its type, and whether it is a spectral double (a phantom, in a battle only). */

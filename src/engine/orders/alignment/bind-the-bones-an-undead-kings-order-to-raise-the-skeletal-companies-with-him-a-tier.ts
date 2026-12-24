@@ -1,4 +1,4 @@
-// Bind the Bones (B-09g item 5; R-327, R-328): an Undead realm's king's order, the king's order for its phase and given
+// Bind the Bones (R-327, R-328): an Undead realm's king's order, the king's order for its phase and given
 // once a turn (R-256). Each skeletal company in the province he stands in (his own host, his realm's garrison there,
 // the hosts of his realm's other heroes there) rises one quality tier, up to its row's highest, for its row's price a
 // company; the strongest first while the gold lasts (rules-on-plain-values/bind-the-bones-…ts). When none may rise, or

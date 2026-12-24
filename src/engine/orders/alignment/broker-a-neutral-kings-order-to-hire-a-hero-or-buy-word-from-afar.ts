@@ -1,7 +1,6 @@
-// Broker (plan P1-19's alignment abilities family, row P1-19aw2): a Neutral king's order to hire a wandering hero from
-// afar, or to buy word from a province the realm has seen. Who may give it (the creed, then the king) is the alignment
-// abilities' registry's, at "orderValidity: who may give an alignment order"; the rest is the order's own, as the realm's
-// works' file held it until P1-19aw2. It draws no die of its own.
+// Broker: a Neutral king's order to hire a wandering hero from afar, or to buy word from a province the realm has
+// seen. Who may give it (the creed, then the king) is the alignment abilities' registry's, at "orderValidity: who may
+// give an alignment order"; the rest is the order's own. It draws no die of its own.
 import { doesAGiftOfHisRealmsRaceSuitAHeroInMithril } from '../../rules/the-registry-of-the-race-gifts.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -95,8 +94,8 @@ export function resolveBrokerOrder(
       });
       return;
     } // same rule as Hire Hero
-    // sd31 Diplomatic Protocols (the discoveries' registry's since plan P1-19ae: "orderValidity: a realm's discoveries
-    // waive the hiring ban")
+    // sd31 Diplomatic Protocols (the discoveries' registry's: "orderValidity: a realm's discoveries waive the hiring
+    // ban")
     const bWage = heroHireWage(
       theAlignmentARealmReadsAs(G.players[c.player]?.alignment),
       bh.alignment,
@@ -130,7 +129,7 @@ export function resolveBrokerOrder(
     bh.name = bh.name.replace(' (wandering)', '');
     // a brokered hire is a HIRE.
     if (doesAGiftOfHisRealmsRaceSuitAHeroInMithril(G.players[c.player]?.race, { theHerosRace: bh.race }))
-      grantMithrilTo(bh, G); // mithril on hire into a dwarf realm (Mithril Armour's row, B-06af)
+      grantMithrilTo(bh, G); // mithril on hire into a dwarf realm (Mithril Armour's row)
     player.heroes = asItsGuardReadsIt(player.heroes) ?? [];
     player.heroes.push(bh.id);
     bh.hiredInPhase = ph;

@@ -1,5 +1,5 @@
-// ── THE FACTS THE RESEARCH AND PRACTICE ORDERS' LINES RECORD (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions
-// 2, 6 and 7) ──
+// ── THE FACTS THE RESEARCH AND PRACTICE ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6
+// and 7) ──
 // The lines the Research, Practice Skill, Rest and Research Breakthrough orders write (orders/research-and-practice-
 // orders-discoveries-skill-drills-and-rest.ts): a Sage's discovery roll and what it finds (one discovery, two to choose
 // between, an unlooked-for find in a hidden field, nothing), a field already spent, a skill practised (its roll, why
@@ -64,7 +64,7 @@ interface APracticesChanceAndComrades {
   perseverance: number;
   /** A Human of a Human realm: Quick Learners. */
   quickLearner: boolean;
-  /** The factor his realm's Guilds multiply the chance by (B-09l, R-399), 1 for none. */
+  /** The factor his realm's Guilds multiply the chance by (R-399), 1 for none. */
   theGuilds: number;
   /** The chance is below certain (else no multiplier is shown). */
   belowCertain: boolean;
@@ -163,7 +163,7 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
        *  discoveries, an item; none for the base alone. */
       causes: readonly ACauseOfARestsHeal[];
     }
-  /** Fellowship of the Table (B-09c1, R-271): a companion beside him, his Rest's whole heal times this factor. */
+  /** Fellowship of the Table (R-271): a companion beside him, his Rest's whole heal times this factor. */
   | { kind: "a hero's companions tend him as he rests"; heroName: string; factor: number }
   | { kind: 'a hero lacks the Sage mastery for a Research Breakthrough'; heroName: string }
   | { kind: 'a Research Breakthrough finds every discovery already made'; heroName: string }

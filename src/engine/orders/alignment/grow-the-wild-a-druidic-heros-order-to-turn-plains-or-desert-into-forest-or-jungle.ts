@@ -1,4 +1,4 @@
-// Grow the Wild (B-09i item 11, R-363, R-364): a Druidic realm's hero's order, any hero's, the king's too: the plains or
+// Grow the Wild (R-363, R-364): a Druidic realm's hero's order, any hero's, the king's too: the plains or
 // desert province of his realm he stands in becomes forest or jungle (the ground the order's target names), for good,
 // for the row's price. Who may give it (the creed alone) is the alignment abilities' registry's, at "orderValidity: who
 // may give an alignment order"; the checks are the shared ones on plain values (whyAHeroMayNotGrowTheWild): the ground

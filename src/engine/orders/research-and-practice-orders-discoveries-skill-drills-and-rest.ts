@@ -67,14 +67,14 @@ import type { Character, Province, Realm } from '../../schemas/saved-game-state.
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
 import type { TheReasonForAPracticesChance } from './the-facts-the-research-and-practice-orders-lines-record.ts';
 
-// ── THE RESEARCH AND PRACTICE ORDERS (plan P1-08j4: the fourth family taken out of processOrder in resolveTurn) ──
+// ── THE RESEARCH AND PRACTICE ORDERS ──
 // Research (a Sage's roll for a discovery of the realm, or an unlooked-for find in a hidden field), Practice Skill (a
 // chance to raise a skill, with comrades, a mentor and Perseverance; Tactical and Naval also drill the troops he
 // leads), Rest (hit points back) and Research Breakthrough (Sage 7: a discovery, no roll), each once processOrder has
 // read the order and checked he may act (a bot's Practice on a skill already at 5 switched there first). Each takes
 // the turn's context first (src/engine/turn/context.ts), then the values processOrder worked out before it that it
-// reads, in the order processOrder declares them. Each body keeps processOrder's indent (plan P1-08's Decisions); a
-// case-level break became a return.
+// reads, in the order processOrder declares them. Each body keeps processOrder's indent, and
+// returns where processOrder's case would break.
 /** Levels by skill (a hero's skills, a season's snapshot of them, his rises this turn) as Practice reads and raises
  *  them, by the skill's name the order gives: the same object. */
 function theLevelsByAnyName(levels: Character['skills']): Partial<Record<string, number>> {
@@ -124,16 +124,16 @@ export function resolveResearchOrder(
     return;
   }
   const sageLevel = effStat(turnContext, c, 'sage');
-  // the order names a CATEGORY (target); blank/'any' = the whole eligible table. Item 11: the
-  // Heroic and Special fields can no longer be named or seen — they are found only as an
+  // the order names a CATEGORY (target); blank/'any' = the whole eligible table. The
+  // Heroic and Special fields can't be named or seen — they are found only as an
   // unlooked-for side result of researching any other field (roll below).
   const _rcatRaw = (target || '').trim();
   let _rcat = RESEARCH_HIDDEN_CATS.has(_rcatRaw) ? '' : _rcatRaw;
   // only a hero of a realm acts in a phase, and processOrder hands him his realm (the first read of it is just below)
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm researches');
   theRealmIsHanded(player);
-  // 2026-09-23d (Toby): a field with nothing left to find — typically because another Sage of
-  // this realm took its last discovery EARLIER THIS TURN — no longer wastes the order. The
+  // 2026-09-23d (the owner): a field with nothing left to find — typically because another Sage of
+  // this realm took its last discovery EARLIER THIS TURN — doesn't waste the order. The
   // study shifts to a random other field that still holds something for the realm; only when
   // every field is spent is the order refused. Decided BEFORE the chance is worked out, so a
   // field-scoped research bonus (az10's own-creed field) follows the field actually studied.
@@ -187,10 +187,10 @@ export function resolveResearchOrder(
     whatARealmsDiscoveriesAddToResearch(G.players[c.player], {
       isTheFieldStudiedItsOwnCreed: () =>
         (_rcat || '').trim().toLowerCase() === ((player.alignment || '') + ' Creed').toLowerCase(),
-    }); // + Loreseeker (the minor titles' registry's since B-06l: "orderOutcome: a hero's titles add to his Sage in
+    }); // + Loreseeker (the minor titles' registry's: "orderOutcome: a hero's titles add to his Sage in
   // research", a level from his title's row); research discoveries (az10: own creed field only — the field actually
-  // studied; the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to research")
-  // 2026-10-13 (Toby, item 18): PERSEVERANCE, as Practice has it — every Research order of this
+  // studied; the discoveries' registry's: "orderOutcome: a realm's discoveries add to research")
+  // 2026-10-13 (the owner): PERSEVERANCE, as Practice has it — every Research order of this
   // hero that has failed earlier this turn makes this one ×1.2 likelier, cumulatively. A
   // discovery (the hidden-field find included) resets it; each turn starts afresh.
   const _rStreak = c._researchFailStreak?.turn === G.turn ? c._researchFailStreak.n : 0;
@@ -200,14 +200,10 @@ export function resolveResearchOrder(
     !RESEARCH_HIDDEN_CATS.has(d.category) &&
     (!_rcat || _rcat.toLowerCase() === 'any' || (d.category || '').toLowerCase() === _rcat.toLowerCase());
   // the HIDDEN-FIELD roll is made FIRST and, when it lands, it is the discovery this research
-  // yields — an unlooked-for find INSTEAD of the ordinary one, never as well as it. Half the
-  // discovery chance, as before.
+  // yields — an unlooked-for find INSTEAD of the ordinary one, never as well as it.
   let _sideFound = false;
-  // THE HIDDEN FIELDS GROW RARER. Was half the ordinary discovery chance, which put a Neutral
-  // Sage 5 holding the Loreseeker at 27% a turn for a Heroic or Special find — eight of them,
-  // so a scholar-realm swept the hidden table in a dozen turns. Now a FIFTH of the ordinary
-  // chance, hard-capped at 10%: an ordinary Sage 5 rolls 5%, and no stack of Neutral doubling
-  // and title bonuses can push it past one in ten.
+  // THE HIDDEN FIELDS ARE RARE: a FIFTH of the ordinary discovery chance, hard-capped at 10%: an ordinary Sage 5
+  // rolls 5%, and no stack of Neutral doubling and title bonuses can push it past one in ten.
   {
     const _sRoll = d100();
     const _sChance = Math.max(
@@ -255,7 +251,7 @@ export function resolveResearchOrder(
         });
         trySkillGain(turnContext, c, 'sage', SKILLGAIN_STD);
         _sideFound = true;
-        c._researchFailStreak = { turn: G.turn, n: 0 }; // a find resets Perseverance (item 18)
+        c._researchFailStreak = { turn: G.turn, n: 0 }; // a find resets Perseverance
       }
     }
   }
@@ -276,7 +272,7 @@ export function resolveResearchOrder(
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
-  c._researchFailStreak = { turn: G.turn, n: dRoll <= discoveryChance ? 0 : _rStreak + 1 }; // item 18: the next Research this turn is ×1.2 likelier after a failure
+  c._researchFailStreak = { turn: G.turn, n: dRoll <= discoveryChance ? 0 : _rStreak + 1 }; // the next Research this turn is ×1.2 likelier after a failure
   if (dRoll <= discoveryChance) {
     player.discoveries ??= [];
     const known = new Set(player.discoveries.map((d) => d.id));
@@ -342,7 +338,7 @@ export function resolveResearchOrder(
           const _sb = _sp.tax || 0;
           _sp.tax = Math.min(10, _sb + 1);
         }
-      } // SAGE L8 (2026-09-27, Toby item 4): +1 tax (max 10) to the province you are in, if your realm holds it (R-432) — was +2
+      } // SAGE L8 (2026-09-27, the owner): +1 tax (max 10) to the province you are in, if your realm holds it (R-432)
       emit(turnContext, {
         type: 'explore',
         fact: {
@@ -374,7 +370,7 @@ export function resolveResearchOrder(
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
-    trySkillGain(turnContext, c, 'sage', SKILLGAIN_COMMON); // 2026-09-21 (Toby): even a fruitless season in the archives teaches a little
+    trySkillGain(turnContext, c, 'sage', SKILLGAIN_COMMON); // 2026-09-21 (the owner): even a fruitless season in the archives teaches a little
   }
   return;
 }
@@ -388,8 +384,8 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
   const _snap = G._phaseSkillSnapshot ?? {};
   // The snapshot is a copy of each character's skills object at phase start. A skill the
   // character had at level 0 is usually ABSENT from that object — it must still read as 0,
-  // never fall through to the LIVE value. (The old fallback meant two level-0 characters
-  // co-training the same new skill cascaded: the first to succeed instantly became a "more
+  // never fall through to the LIVE value. (Falling through would let two level-0 characters
+  // co-training the same new skill cascade: the first to succeed would instantly become a "more
   // skilled mentor" for the second, guaranteeing a second success in the same phase.)
   const snapLvl = (ch: AHeroAsPracticeReadsHisLevel) => {
     const snap = _snap[ch.id];
@@ -398,13 +394,10 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     return (hisOwn[skill] ?? 0) || 0;
   };
   const current = snapLvl(c);
-  // Sept 2026: the Sage discovery roll no longer rides on Practice — it is its own order,
-  // RESEARCH (case 'research' below), open to any character with Sage 1+. Practising Sage is
-  // now an ordinary practice: a chance to level the skill, nothing more. Mastery: no further
-  // levels to gain, but the discovery roll above has already happened. Sept 2026 (bot
-  // strategy batch): a maxed (5) skill no longer BREAKS out of the case — it skips the level
-  // roll but still falls through to the unit-drilling block below, so a Tactical-5 / Naval-5
-  // general practising their command skill drills their troops.
+  // The Sage discovery roll is its own order, RESEARCH (resolveResearchOrder above), open to any
+  // character with Sage 1+. Practising Sage is an ordinary practice: a chance to level the skill,
+  // nothing more. A maxed (5) skill skips the level roll but still falls through to the unit-drilling
+  // block below, so a Tactical-5 / Naval-5 general practising their command skill drills their troops.
   const _practiceMaxed = aSkillAtThisLevelIsPractisedNoFurther(current);
   if (_practiceMaxed) {
     emit(turnContext, {
@@ -436,11 +429,11 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
       return otherSkill === skill.toLowerCase();
     });
 
-    // Base practice chance now DECREASES as the character's current level rises — mastery is
+    // Base practice chance DECREASES as the character's current level rises — mastery is
     // progressively harder to attain. These are the solo base rates; the peer group bonus
     // (half the solo chance) and the guaranteed-success mentor rule below apply on top.
     const baseByLevel = theBaseChanceAPracticeAloneRaisesASkill(current); // level 0→25% … level 4→5%
-    // practice discoveries (sd26 Astronomical Tables is one; the discoveries' registry's since plan P1-19ad:
+    // practice discoveries (sd26 Astronomical Tables is one; the discoveries' registry's:
     // "orderOutcome: a realm's discoveries add to practice")
     const hisRealm = c.player === null ? undefined : G.players[c.player]; // a wanderer's: none, as JavaScript reads it
     const astroBonus = whatARealmsDiscoveriesAddToPractice(hisRealm, { theSkill: skill });
@@ -456,13 +449,13 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     // and starts fresh each turn.
     const _streak = c._practiceFailStreak?.turn === G.turn ? c._practiceFailStreak.n : 0;
     const _persevere = thePerseveranceOfAHeroWhoFailedPracticesThisTurn(_streak);
-    // 2026-10-14 (batch item 10, Toby): QUICK LEARNERS on the Practice ground too — a Human of a
-    // Human realm practises at ×1.5, as they learn in the field (trySkillGain). A row of the race gifts (B-06af).
+    // 2026-10-14 (the owner): QUICK LEARNERS on the Practice ground too — a Human of a
+    // Human realm practises at ×1.5, as they learn in the field (trySkillGain). A row of the race gifts.
     const _prHumanOfAHumanRealm = doesAGiftOfHisRealmsRaceQuickenAHerosLearning(hisRealm?.race, {
       theHerosRace: c.race,
     });
     const _prHuman = theShareAQuickLearnerPractisesAt(_prHumanOfAHumanRealm);
-    // Guilds (B-09l, R-399): the alignment of the realm he serves multiplies the chance of a rise in Spy or Thief (a
+    // Guilds (R-399): the alignment of the realm he serves multiplies the chance of a rise in Spy or Thief (a
     // wanderer serves none)
     const theGuilds = hisRealm
       ? theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(hisRealm.alignment, { theSkill: skill })
@@ -479,7 +472,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     // character's own line, mirroring the trainee's 'trained by' note.
     const pupils = coTrainers.filter((t) => snapLvl(t) < current);
     const _pupils = pupils.map((t) => ({ name: t.name, level: snapLvl(t) }));
-    // why the chance is what it is, and the comrades he trains: the prose writes them (P1-12d6)
+    // why the chance is what it is, and the comrades he trains: the prose writes them
     let successChance: number, theChance: TheReasonForAPracticesChance;
     if (mentors.length > 0) {
       successChance = 1.0; // guaranteed — learning from a more skilled mentor
@@ -524,7 +517,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
       c._sgLog.turnGains = asItsGuardReadsIt(c._sgLog.turnGains) ?? {};
       const theGains = theLevelsByAnyName(c._sgLog.turnGains);
       theGains[skill] = ((theGains[skill] ?? 0) || 0) + 1;
-      // 2026-09-26b (Toby item 7): a Practice rise IS this phase's one skill rise — it closes the phase
+      // 2026-09-26b (the owner): a Practice rise IS this phase's one skill rise — it closes the phase
       // to experience gains and voids any field candidates already drawn up this phase.
       {
         const _gp = turnContext._logCtx.phase ?? turnContext._currentPhase;
@@ -604,10 +597,9 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     }
   } // end !_practiceMaxed
   // ── Unit drilling: Tactical trains LAND/AIR units, Naval trains SEA units ── Clean
-  // complements: a mixed land+fleet stack now advances its foot & flyers by practising
-  // Tactical and its ships & sea-beasts by practising Naval. (Previously Tactical trained
-  // every unit including fleets, and Naval trained nothing — this splits the two by domain so
-  // each skill improves the troops it actually commands in battle.) Local set (self-contained
+  // complements: a mixed land+fleet stack advances its foot & flyers by practising
+  // Tactical and its ships & sea-beasts by practising Naval, so each skill improves the troops
+  // it actually commands in battle. Local set (self-contained
   // to avoid any resolveTurn-scope hazard) — the naval units that benefit from the Naval
   // skill in a sea battle are exactly the ones Naval practice drills.
   const NAVAL_DRILL_TYPES = new Set(KC_UNIT_CLASS.sea);
@@ -668,18 +660,18 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
   }
   return;
 }
-// Rest: hit points back, 30% of his maximum (all of it with Medical Arts; the Divine Rest's ×1.5 went in B-09d).
+// Rest: hit points back, 30% of his maximum (all of it with Medical Arts).
 export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
   const REST_HEAL_PCT = 0.3;
   // sd28 Medical Arts: better healing on rest
   const hisRealm = c.player === null ? undefined : G.players[c.player]; // a wanderer's: none, as JavaScript reads it
-  // Medical Arts: a single Rest fully restores HP (the discoveries' registry's since plan P1-19ad: "orderOutcome: a
+  // Medical Arts: a single Rest fully restores HP (the discoveries' registry's: "orderOutcome: a
   // realm's discoveries heal a resting hero in full")
   const _medArts = aRealmsDiscoveriesHealARestingHeroInFull(hisRealm);
-  const baseHeal = Math.max(1, Math.ceil(c.maxHp * REST_HEAL_PCT)); // 30% of maximum HP (was 2–5)
+  const baseHeal = Math.max(1, Math.ceil(c.maxHp * REST_HEAL_PCT)); // 30% of maximum HP
   let heal = _medArts ? Math.max(0, c.maxHp - c.hp) : baseHeal;
-  heal += theHitPointsAHerosTitlesAddToARestsHeal((theTitle) => charMinor(turnContext, c, theTitle)); // MINOR TITLE — The Colossus (the minor titles' registry's since B-06l: "orderOutcome: a hero's titles add to a rest's heal")
+  heal += theHitPointsAHerosTitlesAddToARestsHeal((theTitle) => charMinor(turnContext, c, theTitle)); // MINOR TITLE — The Colossus (the minor titles' registry's: "orderOutcome: a hero's titles add to a rest's heal")
   theProvinceIsHanded(prov);
   const whereHeRests = {
     isItHisRealmsGround: prov.owner === c.player,
@@ -687,9 +679,9 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
     theGround: prov.terrain,
   };
   heal += whatARealmsDiscoveriesAddToARestsHeal(hisRealm, whereHeRests); // rest discoveries (the discoveries' registry's
-  // since plan P1-19ad: "orderOutcome: a realm's discoveries add to a rest's heal"; the home is a question, asked only by
-  // an effect for the home, on the realm's ground, as before)
-  heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry, plan P1-19o)
+  // "orderOutcome: a realm's discoveries add to a rest's heal"; the home is a question, asked only by an effect for the
+  // home, on the realm's ground)
+  heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry)
   // R-459: the line names what the heal held beyond the base, in the order it was added (Fellowship has its own line)
   const aDiscoveryNamed = (id: string | null): ACauseOfARestsHeal => ({
     kind: 'discovery',
@@ -707,7 +699,7 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
       .filter((it) => theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, [it]) > 0)
       .map((it): ACauseOfARestsHeal => ({ kind: 'item', name: it.name })),
   ];
-  // Fellowship of the Table (B-09c1, R-271: "orderOutcome: a realm's alignment multiplies a rest's whole heal"): the
+  // Fellowship of the Table (R-271: "orderOutcome: a realm's alignment multiplies a rest's whole heal"): the
   // whole heal, after every raise above, times its factor when a companion stands beside him (R-268)
   const theFactorHisCompanionsMultiplyItBy = theFactorARealmsAlignmentMultipliesARestsWholeHealBy(hisRealm?.alignment, {
     theCompanionsBesideHim: theCompanionsOfAHeroAsTheTurnStands(turnContext, c).length,

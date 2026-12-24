@@ -1,4 +1,4 @@
-// Hidden Paths (B-09i item 10; R-361, R-362): a Druidic realm's king's order, free, but the king's order for its phase,
+// Hidden Paths (R-361, R-362): a Druidic realm's king's order, free, but the king's order for its phase,
 // and given once a turn (R-256). Given anywhere, it marks the realm (`_hiddenPathsThisTurn`) for the rest of the turn
 // and its views; the turn's start lifts it (before-the-first-phase-…ts), so it holds until the next turn's orders.
 // While the mark holds, the king's host is hidden whenever it stands in forest or jungle: from the sight that shows a

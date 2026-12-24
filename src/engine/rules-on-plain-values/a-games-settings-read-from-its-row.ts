@@ -1,7 +1,7 @@
-// ── A game's settings, read from its games row (plan P1-11a3) ────
+// ── A game's settings, read from its games row ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 /** A game's settings: the set-up phase's config (bots, visibility, …), marked by its version `v`. */
 export type GameSettings = Readonly<Record<string, unknown>>;
 /** A games row as gameMetaOf reads one: its `meta` column, JSON or already parsed. */

@@ -1,7 +1,7 @@
-// ── A number shown to a player, rounded down (plan P1-11a3) ────
+// ── A number shown to a player, rounded down ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 // dispFloor: every number a player is shown is rounded toward zero, and a float a hair under an integer snaps to
 // it. Why, with the dice it is shown beside: pctRoll (engine/dice-and-army-names.ts) and fmtRoll
 // (views/prose/the-words-of-a-roll-a-host-and-a-skill-shown.ts).

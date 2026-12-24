@@ -1,10 +1,8 @@
 // The steps a commander's items make on the strength of a unit he leads, and the strength after them, on plain values
-// so the army card can share them (plan P1-11e37, for P1-11e38): the effects of the items' stage "strength: the
-// commander's items", moved as they were from rules/magic-items/the-commanders-items-in-a-battle.ts (the items'
-// registry's entries name them), with the facts they are handed and their step, and the runner's loop over them
-// (rules/the-registry-of-magic-item-effects.ts, which finds the effects his active items carry and hands them in, in
-// the stage's order). Until P1-19m they were written inline in armStr (src/engine/battle/terrain-and-unit-strength.ts),
-// in this order, each rounded as it went.
+// so the army card can share them: the effects of the items' stage "strength: the commander's items" (the items'
+// registry's entries name them, in rules/magic-items/the-commanders-items-in-a-battle.ts), with the facts they are
+// handed and their step, and the runner's loop over them (rules/the-registry-of-magic-item-effects.ts, which finds the
+// effects his active items carry and hands them in, in the stage's order), each rounded as it goes.
 import { KC_QUALITY_UP } from '../../content/kingdoms-call-data.ts';
 import {
   MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS,

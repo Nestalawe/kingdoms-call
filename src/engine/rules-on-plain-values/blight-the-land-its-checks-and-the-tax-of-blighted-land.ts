@@ -1,7 +1,7 @@
-// ── BLIGHT THE LAND: ITS CHECKS AND THE TAX OF BLIGHTED LAND (B-09h, R-338 to R-340) ────
+// ── BLIGHT THE LAND: ITS CHECKS AND THE TAX OF BLIGHTED LAND (R-338 to R-340) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). The resolver, the bots and the order form ask the same checks.
+// share them. The resolver, the bots and the order form ask the same checks.
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from './whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 

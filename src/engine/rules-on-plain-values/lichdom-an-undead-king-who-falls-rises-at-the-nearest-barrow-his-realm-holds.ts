@@ -1,11 +1,11 @@
-// ── LICHDOM: AN UNDEAD KING WHO FALLS RISES AT THE NEAREST BARROW HIS REALM HOLDS (B-09h item 7, R-342, R-343) ────────
+// ── LICHDOM: AN UNDEAD KING WHO FALLS RISES AT THE NEAREST BARROW HIS REALM HOLDS (R-342, R-343) ────────
 // A king of a realm of the row's alignment who falls is not succeeded while he waits: at the start of the next turn he
 // rises at the barrow his realm holds nearest where he fell (a tie: the first in the world's order), at the row's share
 // of his most health, without companies or items, still king; if his realm holds no barrow then, the heir is crowned.
 // Read from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the hero's death and both
 // parts of the new turn ask it. It draws no die. The engine's rules of a hero, an army, an item, a level or a number,
 // never the world, live in this folder: its files import only src/content and each other, so the player portal can
-// share them (P1-11a).
+// share them.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 const theRow = () => ALIGNMENT_ABILITIES.lichdom;

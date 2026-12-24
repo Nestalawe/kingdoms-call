@@ -1,4 +1,4 @@
-// Blight the Land (B-09h item 4, R-338 to R-340): an Undead realm's hero's order, any hero's, the king's too: the
+// Blight the Land (R-338 to R-340): an Undead realm's hero's order, any hero's, the king's too: the
 // humanoid province of his realm he stands in is blighted, for good, for the row's price. Who may give it (the creed
 // alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the checks are
 // the shared ones on plain values (whyAHeroMayNotBlightAProvince): his realm's province, never a capital (any realm's

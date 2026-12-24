@@ -1,5 +1,5 @@
-// The creeds that war without warning (plan P1-19's alignment abilities family, row P1-19ax2; a broken alliance's war
-// and the conquest doctrine went in B-09f, R-305), and the creeds that may not ally (B-09c2 item 8, R-275): each reads
+// The creeds that war without warning (a declaration on an ally breaks the alliance, R-305), and the creeds that may
+// not ally (R-275): each reads
 // its abilities' rows (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), not the registry's
 // runner, since the player portal shares this file (src/shared/: the march's forecast, the diplomacy card) and it may
 // import only src/content. Their registry entries have no stage (the registry's unit test lists them).
@@ -9,8 +9,7 @@ import {
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
-/** Whether a row of the list is of the alignment (as the old lists' `includes`: an alignment no row holds, or none,
- *  is not). */
+/** Whether a row of the list is of the alignment (an alignment no row holds, or none, is not). */
 const anAbilityOfTheListIsOf = (theList: readonly AlignmentAbilitySlug[], theAlignment: unknown): boolean =>
   theList.some((slug) => ALIGNMENT_ABILITIES[slug].alignment === theAlignment);
 
@@ -33,7 +32,7 @@ export const doesADeclarationOfWarStandFromTheFirstPhase = (
   doesAnAlignmentDeclareWarWithoutWarning(theAlignment) &&
   theStateThePairStandsIn !== THE_STATES_TWO_REALMS_STAND_IN.allied;
 
-/** Whether a realm of the alignment declares war without warning as the dead do (the Undead's row, P1-19bb5): the
+/** Whether a realm of the alignment declares war without warning as the dead do (the Undead's row): the
  *  line's words ("the dead keep no truce", not "the wicked keep no faith"). */
 export const doesAnAlignmentDeclareWarWithoutWarningAsTheDead = (theAlignment: unknown): boolean =>
   anAbilityOfTheListIsOf(['war-without-warning-of-an-undead-realm'], theAlignment);

@@ -1,4 +1,4 @@
-// ── THE FACTS THE MOVE ORDER'S LINES RECORD (plan P1-12d10: P1-12's Decisions of 2026-10-26, Decisions 2, 6 and 7) ──
+// ── THE FACTS THE MOVE ORDER'S LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the move order writes (orders/move-order-marches-voyages-and-battles-on-arrival.ts): where the order leads
 // and why a column may not go (no movement left, the icy wastes, a neutral realm's border, a blockade, a flood, too
 // little shipping, a fleet on land), the march, the voyage and the landing, what a hero sees on the way in (the graves
@@ -10,8 +10,7 @@
 // and its roll, a merit, a flag for a clause chosen by it, and lists copied as the line is told (the sites a hero
 // spots, the units that rally, the names of the heroes who join); the prose writes every word (src/views/prose/the-
 // words-of-the-move-orders-lines.ts). Each is filed on its own, or in a battle's narrative, with the audience its event
-// names (Decision 6: its event's; in a battle's narrative, the battle's): no audience, hero or province changes, so every
-// realm is told exactly what it was told before.
+// names (Decision 6: its event's; in a battle's narrative, the battle's).
 import type { TheAudienceOfAKindOfLine, TheTierOfAKindOfABattlesLine } from '../turn/events-and-their-audiences.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 
@@ -379,8 +378,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_MOVE_ORDERS_LINE: Readonly<
   "a hero's coastal raid sacks a province": "its event's",
 };
 
-/** The tier of each kind a battle's lines tell (a defender's forming-up, before the battle's header; plan P1-12d34):
- *  the short account's, as their words gave when the views read the tiers from them. */
+/** The tier of each kind a battle's lines tell (a defender's forming-up, before the battle's header):
+ *  the short account's. */
 export const THE_TIER_OF_EACH_KIND_OF_THE_MOVE_ORDERS_LINE_A_BATTLE_TELLS: Readonly<
   Record<
     Extract<

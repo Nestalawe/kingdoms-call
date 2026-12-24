@@ -57,21 +57,21 @@ type TheTurnsOrdersAsTheDispatchReadsThem = Readonly<
 >;
 /** A hero's skills as the dispatch reads them by any skill's name (a season's snapshot, or his own). */
 type SkillsByAnyName = Readonly<Partial<Record<string, number>>>;
-/** A level in a skill named by any name, from a hero's skills: `|| 0`, as before (a missing one, or NaN, is 0). */
+/** A level in a skill named by any name, from a hero's skills: `|| 0` (a missing one, or NaN, is 0). */
 const aLevelByAnyName = (skills: SkillsByAnyName, name: string) => Number(skills[name]) || 0;
 /** An order's target in words, as `String()` makes them: the turn's order holds words, but a save may hold an item's id
- *  as a number (tests/unit/order-dispatch-called-directly.test.ts stages one), so the words are made as before. */
+ *  as a number (tests/unit/order-dispatch-called-directly.test.ts stages one), so the words are made by `String()`. */
 const aTargetInWords = (target: string | number) => String(target);
-// ── ONE HERO'S ORDER, CHECKED AND HANDED TO ITS ORDER'S FUNCTION (plan P1-08j9: lifted out of resolveTurn) ────
+// ── ONE HERO'S ORDER, CHECKED AND HANDED TO ITS ORDER'S FUNCTION ────
 // processOrder carries out one hero's order for one phase: resolveTurn's phase loop calls it for each hero in turn.
 // First the checks that come before any order: a hero unified into another's battle this phase is superseded; a
 // bot's Practice on a skill already at 5 switches skill, and a bot's Search too hurt, on a rumour not heard, or out of
 // the province it was written for becomes a Rest; a Move or an Encounter out of an unresolved battle is refused;
 // a charmed enemy hero won't disband, perform the rites or spend a mastery; a sworn hero gives no order his vow's bond
-// forbids (B-09b); a mastery is charged once a turn; a Forced
+// forbids; a mastery is charged once a turn; a Forced
 // March becomes a Move that may slip past a battle; a spell item's Use Item becomes a cast. Then the hero orders' registry
-// (the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts, B-06ao) hands the order to its kind's own
-// function (src/engine/orders/, rows j1 to j8). It takes the turn's context first
+// (the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts) hands the order to its kind's own
+// function (src/engine/orders/). It takes the turn's context first
 // (src/engine/turn/context.ts).
 // Process one order
 export function processOrder(
@@ -82,12 +82,12 @@ export function processOrder(
 ) {
   const { G, _botPlayerIdx } = turnContext;
   if (!c || !c.alive || !o) return;
-  // a hero held captive gives no orders (Ransom, B-09l item 4): the form offers him none, and any sent is set aside
+  // a hero held captive gives no orders (Ransom): the form offers him none, and any sent is set aside
   if (isAHeroHeldCaptive(c)) return;
   // If this hero was unified into another's battle this phase, their own order is superseded
   if (o._unifiedWith != null) {
     const theLeadersId = o._unifiedWith;
-    // filed under the hero himself (2026-10-09, Toby item 1): with no charId it fell into Realm Events
+    // filed under the hero himself (2026-10-09, the owner): with no charId it would fall into Realm Events
     emit(turnContext, {
       type: 'move',
       fact: {
@@ -104,15 +104,15 @@ export function processOrder(
   }
   turnContext._logCtx = { charId: c.id, phase: ph }; // every line emitted inside here inherits this
   const rawAction = (o.action || THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS).toLowerCase().trim();
-  // the kind of order each name gives (a name it doesn't hold gives none, read as a Defend; P1-10z: a kind of
-  // order, so a kind the registry below has no resolver for fails to compile)
+  // the kind of order each name gives (a name it doesn't hold gives none, read as a Defend; an OrderKind,
+  // so a kind the registry below has no resolver for fails to compile)
   const actionsByName: Readonly<Partial<Record<string, OrderKind>>> = PHASE_ACTION_MAP;
   let action: OrderKind = (actionsByName[rawAction] ?? '') || THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS;
   let _fmSlip = false; // MARCH L7 Forced March: set below when a forced-march move should try to slip past battle
   // 2026-09-28: a BOT slayer's second / third lair of the year carries _botMinHp — if an earlier fight left him
   // below that share of his HP, he rests instead of walking into another guardian half-dead. (Never set on
   // a player's order.)
-  // 2026-09-29 (Toby): a BOT's Practice on a skill that has reached 5 SINCE its orders were written (an earlier
+  // 2026-09-29 (the owner): a BOT's Practice on a skill that has reached 5 SINCE its orders were written (an earlier
   // phase's practice or experience in the field this turn) switches to its next skill below 5 — unless it is
   // teaching a comrade practising that skill beside it this phase, or drilling troops that can still improve.
   if (
@@ -199,12 +199,12 @@ export function processOrder(
       action = THE_HERO_ORDERS.rest.key;
     }
   }
-  // 2026-09-29 (Toby, lair study): a Search names its lair by INDEX within a province. When the move
-  // meant to carry the searcher there fell short (pinned, blocked, pool spent), the old search ran
-  // on whatever lair sat at that index where he actually stood, or on ANY uncleared lair there, so
-  // untrained heroes died to Moderate guardians nobody chose (40 bot games: 12 such deaths). Every
-  // bot search, and every player search from this build on, carries `prov`, the province it was
-  // written for; standing anywhere else, the searcher does not go in.
+  // 2026-09-29 (the owner, lair study): a Search names its lair by INDEX within a province. When the move
+  // meant to carry the searcher there falls short (pinned, blocked, pool spent), a search run where he
+  // stands would fall on whatever lair sits at that index there, or on ANY uncleared lair, sending
+  // untrained heroes against Moderate guardians nobody chose. Every bot search and every player
+  // search carries `prov`, the province it was written for (an older saved order may not); standing
+  // anywhere else, the searcher does not go in.
   const theOrderAsItsProvinceIsGuarded: AnOrdersProvinceAsTheDispatchGuardsIt = o;
   if (
     action === THE_HERO_ORDERS.search.key &&
@@ -334,9 +334,9 @@ export function processOrder(
     return;
   }
 
-  // ── A SWORN HERO'S BOND ── (B-09b, Swear a Vow) a hero who holds a vow gives no order its bond forbids: the alignment
-  // abilities' registry asks each vow's bond (THE_BONDS_OF_THE_VOWS) of the order as it is read here. Above the
-  // once-per-turn charge, so a refused mastery is not also spent.
+  // ── A SWORN HERO'S BOND ── (Swear a Vow) a hero who holds a vow gives no order its bond forbids: the
+  // alignment abilities' registry asks each vow's bond (THE_BONDS_OF_THE_VOWS) of the order as it is read here. Above
+  // the once-per-turn charge, so a refused mastery is not also spent.
   const hisVow = theVowAHeroHolds(c);
   const theVowThatForbidsIt =
     hisVow === null
@@ -376,7 +376,7 @@ export function processOrder(
     if (heHasTheMasterysLevel(G, c, action)) theMasteriesUsed[action] = G.turn;
   }
 
-  // ── MARCH L7 — Forced March ── is now a MOVE with a 50% chance to slip past a battle this
+  // ── MARCH L7 — Forced March ── is a MOVE with a 50% chance to slip past a battle this
   // phase. Remap it to the move handler (keeping the once-per-turn charge above) and flag the
   // slip locally.
   if (action === THE_HERO_ORDERS.forced_march.key) {
@@ -403,7 +403,7 @@ export function processOrder(
     const _sit = theItems.find((x) => x && (String(x.id) === aTargetInWords(target) || x.name === target));
     // the spells' rows by any name an item gives (the key "undefined" for none, as JavaScript reads it)
     const spellDefs: Readonly<Partial<Record<string, object>>> = SPELL_DEFS_P;
-    // a spell charm's power (the items' registry, plan P1-19y)
+    // a spell charm's power (the items' registry)
     if (
       _sit &&
       thePowerAnItemWorksWhenUsed(_sit) === 'it casts the spell it holds' &&
@@ -414,7 +414,7 @@ export function processOrder(
     }
   }
 
-  // the registry hands the order to its kind's resolver (B-06ao), with what each reads. A name every object holds as a
+  // the registry hands the order to its kind's resolver, with what each reads. A name every object holds as a
   // key (such as `constructor`) gives no kind the registry holds: no resolver runs. A Forced March is a Move by here:
   // handed on as itself, it fails to compile (the registry holds no Forced March).
   const theResolver: AnOrdersResolver | undefined = Object.hasOwn(THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS, action)

@@ -1,4 +1,4 @@
-// ── The step a mercenary band takes toward the nearest capital of the League (B-09k item 7, R-390) ────
+// ── The step a mercenary band takes toward the nearest capital of the League (R-390) ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world's state, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other. The turn's end (7f, the
 // mercenaries' move) asks this rule for each land band that does not retire, handed the map and the capitals that draw

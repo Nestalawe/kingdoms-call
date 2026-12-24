@@ -1,8 +1,8 @@
-// ── THE FACTS THE ORDER DISPATCH'S LINES RECORD (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 2, 6 and 7) ──
+// ── THE FACTS THE ORDER DISPATCH'S LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines processOrder writes before it hands a hero's order to its family (orders/order-dispatch-the-checks-before-a-
 // hero-order-and-the-switch.ts): an order superseded by a unified battle, a bot's Search that turns to a Rest (too hurt,
 // a rumour too thin, the lair out of reach), a hero locked in an unresolved battle, a charmed hero's refusal, a mastery
-// already spent this turn, a Forced March without the mastery, an order a sworn hero's bond forbids (B-09b). Each kind
+// already spent this turn, a Forced March without the mastery, an order a sworn hero's bond forbids. Each kind
 // holds plain values: a hero's, a province's or a lair's name as the world holds it (null where the world has none: the
 // prose writes the words for it), a vow by its key, and the order's action as the order names it (a slug); the prose writes every word (src/views/prose/the-words-of-the-order-
 // dispatchs-lines.ts). Each is filed on its own, with the audience its event names (Decision 6: its event's).
@@ -54,7 +54,7 @@ export type TheFactOfTheOrderDispatchsLine =
   | {
       kind: "a sworn hero's bond forbids his order";
       heroName: string;
-      /** The vow he swore (B-09b), whose bond forbids the order. */
+      /** The vow he swore, whose bond forbids the order. */
       vow: AVow;
       /** The order's action (a slug). */
       action: string;

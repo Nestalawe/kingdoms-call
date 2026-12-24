@@ -1,7 +1,7 @@
-// ── A wage after each cut and each ceiling a realm's discoveries make, under what each may save (plan P1-11e30) ────
+// ── A wage after each cut and each ceiling a realm's discoveries make, under what each may save ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). The discoveries' registry asks these with its effects (Early Winter's wages and the report's
+// share them. The discoveries' registry asks these with its effects (Early Winter's wages and the report's
 // forecast); the treasury ledger asks them with the cuts, the ceilings and the room the report gives (R-134).
 
 /** What one cut takes off a wage, and its own ceiling on what it saves (the caller's ceiling, given one, first). */

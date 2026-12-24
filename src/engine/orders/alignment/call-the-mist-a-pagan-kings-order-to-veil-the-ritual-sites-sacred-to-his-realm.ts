@@ -1,4 +1,4 @@
-// Call the Mist (B-09j item 10; R-382, R-383): a Pagan realm's king's order, free, but the king's order for its phase,
+// Call the Mist (R-382, R-383): a Pagan realm's king's order, free, but the king's order for its phase,
 // and given once a turn (R-256). Given anywhere, it marks the realm (`_mistThisTurn`) from the order to the turn's end
 // and its views; the turn's start lifts it (before-the-first-phase-…ts). While the mark holds, a mist covers each woken
 // ritual site sacred to the realm and the provinces beside it (src/engine/sight/the-mist-a-pagan-king-calls-…ts): every

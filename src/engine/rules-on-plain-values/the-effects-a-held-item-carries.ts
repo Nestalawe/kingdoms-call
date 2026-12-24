@@ -1,7 +1,7 @@
-// The items' index: which effects a held copy of an item carries, on plain values so the army card can share it (plan
-// P1-11e37b, for P1-11e38): the maps built from the content as the file loads, the held item's type and the riders'
-// type it names, moved as they were from rules/the-registry-of-magic-item-effects.ts (whose runners find the effects a
-// hero's items carry here, once a call, and hand them to their stages) and rules/the-registry-of-content-effects.ts.
+// The items' index: which effects a held copy of an item carries, on plain values so the army card can share it: the
+// maps built from the content as the file loads, the held item's type and the riders' type it names. The registries
+// ask it: rules/the-registry-of-magic-item-effects.ts (whose runners find the effects a hero's items carry here, once
+// a call, and hand them to their stages) and rules/the-registry-of-content-effects.ts.
 import {
   MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS,
   THE_STAT_OF_AN_ITEM_WORN_AS_ARMOUR,

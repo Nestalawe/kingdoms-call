@@ -1,9 +1,9 @@
-// ── The beasts a hero may lead, and the Druid each unit needs (plan P1-11b2) ────
+// ── The beasts a hero may lead, and the Druid each unit needs ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). These read a unit as its realm sees it (the report's names: skeletal, temporary, wildHunt) and
+// share them. These read a unit as its realm sees it (the report's names: skeletal, temporary, wildHunt) and
 // the levels and alignments each side works out for itself: the engine hands its own unit through
-// unitAsItsRealmSeesIt, and works out the leader's Druid from his skills and items (P1-11b, Decisions 2 and 3).
+// unitAsItsRealmSeesIt, and works out the leader's Druid from his skills and items.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   KC_DRUID_LEVELS,
@@ -41,7 +41,7 @@ export function unitAsItsRealmSeesIt(a: AUnitAsTheEngineHoldsIt): AUnitAsItsReal
   };
 }
 
-// ── BEAST COMMAND (2026-10-12, Toby item 24) ── A hero may lead only as many Creature and Monster units as his Druid
+// ── BEAST COMMAND (2026-10-12, the owner) ── A hero may lead only as many Creature and Monster units as his Druid
 // level. Counted: every living beast in the column — not skeletons (the dead need no Druid), nor a summoned grove,
 // Wild Hunt beasts or phantoms, which leave at the turn's end. A realm's own heroes only (a province's chieftain
 // commands its own beasts). The rule bites where a beast would JOIN a column (Recruit Armies, Pick Up Army,
@@ -51,8 +51,8 @@ export const BEAST_CMD_TYPES = new Set([...KC_UNIT_CLASS.creature, ...KC_UNIT_CL
 export function countsAgainstBeastCommand(a: AUnitAsItsRealmSeesIt | null | undefined): boolean {
   return !!a && BEAST_CMD_TYPES.has(a.type) && !a.skeletal && !a.temporary && !a.wildHunt && !a.phantom;
 }
-/** The rows that let a leader of their alignment lead more beasts than his Druid: Evil's Beast-masters (B-09f, R-304)
- *  and Druidic's Beast-friend (B-09i, R-357), one rule. */
+/** The rows that let a leader of their alignment lead more beasts than his Druid: Evil's Beast-masters (R-304)
+ *  and Druidic's Beast-friend (R-357), one rule. */
 export const THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS = [
   'the-beast-masters-of-an-evil-realm',
   'beast-friend',
@@ -75,7 +75,7 @@ export function theMostBeastsALeaderLeads(hisDruid: number, hisRealmsAlignment: 
   const theRow = theRowThatLetsALeaderLeadMoreBeasts(hisRealmsAlignment);
   return theRow === null ? hisDruid : hisDruid + ALIGNMENT_ABILITIES[theRow].theNumbers.theMoreBeastsAHeroLeads.value;
 }
-/** The room a leader's beast command leaves (plan P1-11e15): the most beasts he leads (theMostBeastsALeaderLeads), less
+/** The room a leader's beast command leaves: the most beasts he leads (theMostBeastsALeaderLeads), less
  *  the beasts he leads that count against it, never below none. A company is read as its realm sees it (`seenAs`: the engine hands
  *  unitAsItsRealmSeesIt); a gap among his companies counts for none. A hero who serves no realm has no beast command:
  *  the engine's beastCommandRoom answers Infinity for him before it asks this. */
@@ -87,7 +87,7 @@ export function theRoomALeadersBeastCommandLeaves<TheCompany>(
   return Math.max(0, theMostHeLeads - theCompaniesHeLeads.filter((a) => countsAgainstBeastCommand(seenAs(a))).length);
 }
 
-// ── Where a recruited company musters (plan P1-11e15; moved as they were from the Recruit Armies order) ──
+// ── Where a recruited company musters (the Recruit Armies order asks them) ──
 /** Where a company a Recruit Armies order raises or hires musters: its province's garrison, the garrison because the
  *  column it would join is full, or that column (the recruiter's, or the comrade's the order names). */
 export type WhereARecruitedCompanyMusters =
@@ -105,20 +105,20 @@ export interface ACompanyARecruitArmiesOrderMusters {
   /** The room the beast command of the column it would join leaves (theRoomALeadersBeastCommandLeaves). */
   readonly theRoomTheColumnsBeastCommandLeaves: number;
 }
-/** Where a recruited company musters. GARRISON UNITS GO STRAIGHT TO THE GARRISON (2026-09-23c, Toby): a garrison
+/** Where a recruited company musters. GARRISON UNITS GO STRAIGHT TO THE GARRISON (2026-09-23c, the owner): a garrison
  *  company never joins a column when recruited; it musters into the garrison of the province it was raised in, whatever
- *  "Muster to" names (a hero can still march it out with Pick Up Army). Item 24 (2026-10-12): a beast recruited into a
- *  column already holding as many beasts as its leader's Druid musters into the garrison instead, in a province of his
- *  realm (native beasts are raised only there). */
+ *  "Muster to" names (a hero can still march it out with Pick Up Army). BEAST COMMAND (2026-10-12): a beast recruited
+ *  into a column already holding as many beasts as its leader's Druid musters into the garrison instead, in a province
+ *  of his realm (native beasts are raised only there). */
 export function whereARecruitedCompanyMusters(c: ACompanyARecruitArmiesOrderMusters): WhereARecruitedCompanyMusters {
   if (c.theOrderNamesTheGarrison || (c.itIsAGarrisonCompany && c.inAProvinceOfHisRealm)) return 'the garrison';
   if (c.inAProvinceOfHisRealm && countsAgainstBeastCommand(c.theCompany) && c.theRoomTheColumnsBeastCommandLeaves <= 0)
     return 'the garrison, the column it would join being full';
   return 'the column';
 }
-/** Whether a mercenary band roaming a province is not hired, before its price is asked (Item 24): a band of beasts, for
- *  a column whose beast command has no room left, where there is no garrison to take it (the order names none, and the
- *  province is not his realm's). */
+/** Whether a mercenary band roaming a province is not hired, before its price is asked (beast command): a band of
+ *  beasts, for a column whose beast command has no room left, where there is no garrison to take it (the order names
+ *  none, and the province is not his realm's). */
 export function aMercenaryBandIsNotHiredIntoAFullColumn(
   c: Omit<ACompanyARecruitArmiesOrderMusters, 'itIsAGarrisonCompany'>,
 ): boolean {
@@ -132,10 +132,9 @@ export function aMercenaryBandIsNotHiredIntoAFullColumn(
 
 // DRUID ARMY LEVEL TABLE — a commander's Druid must be >= a unit's level, or it fights at −20% per
 // level short. A commander leads his OWN race's units as if he had Druid 1.
-// 2026-09-27 (Toby: collapse to one source): this table used to exist THREE times — here and twice
-// in the player portal — and the player-portal copies had drifted (they lacked level 1, so a
-// foreign-race unit under a Druid-0 commander showed no penalty while the engine applied −20%).
-// The ONE copy is now KC_DRUID_LEVELS in kingdoms-call-data.ts; this builds the engine's Sets
+// 2026-09-27 (the owner: one source): the table's ONE copy is KC_DRUID_LEVELS in kingdoms-call-data.ts,
+// which the player portal reads too, so a foreign-race unit under a Druid-0 commander shows the same
+// −20% the engine applies; this builds the engine's Sets
 // from it, in the same level order (getDruidLevel walks the levels ascending).
 export const DRUID_ARMY_LEVELS_P = Object.fromEntries(
   Object.entries(KC_DRUID_LEVELS).map(([lvl, types]) => [lvl, new Set(types)]),
@@ -154,8 +153,8 @@ export const TAMED_FLYER_TYPES_D = new Set(KC_UNIT_CLASS.tamedFlyer);
 
 /** The Druid a leader needs to lead a unit of this type at full strength: none where the unit is a winged beast his
  *  realm has tamed (`tamed`: sd40 Dragon Taming); else the unit's level in the table, in every realm and for every
- *  creed (no alignment waives it: Evil's Monsters' waiver went in B-09f, R-304, and Druidic's Creatures' in B-09i,
- *  R-351). (A skeleton needs none either: each caller leaves it out first.) */
+ *  creed (no alignment waives it: R-304 for Evil's Monsters, R-351 for Druidic's Creatures). (A skeleton needs none
+ *  either: each caller leaves it out first.) */
 export function druidLevelALeaderNeeds(unitType: string, tamed: boolean): number {
   if (tamed) return 0;
   return getDruidLevel(unitType);
@@ -186,7 +185,7 @@ export function strengthLeftByADruidShortfall(shortfall: number): number {
   );
 }
 
-// BEAST MASTERY (2026-09-24, the owner; its row since B-09i, R-355): each Druid level over the need to lead a
+// BEAST MASTERY (2026-09-24, the owner; its row, R-355): each Druid level over the need to lead a
 // Creature/Monster lifts it a share (Beast mastery's row: +40% under a leader of a Druidic realm, +20% under any other),
 // Druid counted to 9, the gain capped at +100%. Applied in armStr via druidMasteryGain. The row is read here, not
 // through the registry, since the player portal shares this file.
@@ -211,7 +210,7 @@ export function druidMasteryGainOver(
       : n.theShareALevelUnderAnyOtherLeader.value) / 100;
   return Math.min(n.theMostItLifts.value / 100, theShare * Math.max(0, levelCounted - levelNeeded));
 }
-// THE ALIGNMENT SKILL (B-09i, R-356): a Druidic realm's hero counts his Druid a level higher in every reading, to 9,
+// THE ALIGNMENT SKILL (R-356): a Druidic realm's hero counts his Druid a level higher in every reading, to 9,
 // and for Druid alone his masteries read it too (Druid 6's half price and wage, Druid 8's tier, Awaken Grove, Wild
 // Calling); every other skill's masteries and every other source keep R-261. The row is read here, not through the
 // registry, since the player portal shares this file; the registry's entry asks the same rule.
@@ -232,7 +231,7 @@ export function theDruidAMasteryReads(theTrainedLevel: number, hisRealmsAlignmen
   return Math.min(SKILL_MAX, theTrained + theCreeds);
 }
 /** Whether the Druid mastery lifts a unit of this type: a Creature or a Monster, and not a skeleton (the dead follow no
- *  Druid). The battle's druidMasteryGain and the army card ask it (plan P1-11d12). */
+ *  Druid). The battle's druidMasteryGain and the army card ask it. */
 export function theDruidMasteryLiftsAUnitOfThisType(
   unitType: string,
   itIsSkeletal: boolean | null | undefined,

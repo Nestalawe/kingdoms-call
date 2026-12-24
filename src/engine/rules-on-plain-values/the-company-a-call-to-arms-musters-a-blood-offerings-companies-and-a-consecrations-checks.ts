@@ -1,12 +1,11 @@
-// ── A Blood Offering's companies and a Consecration's checks (plan P1-11e22) ────────────────────────────────────────
+// ── A Blood Offering's companies and a Consecration's checks ────────────────────────────────────────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
-// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). Two creed orders' rules, moved as they were from their resolvers (Consecrate in
-// src/engine/orders/realm-works-orders-…ts, the Blood Offering in src/engine/orders/explore-and-search-orders-…ts), so
-// the order form's notes can later ask the turn's own: the companies a Blood Offering may take, and the ones it gives
-// and raises; and why a hero may not consecrate a province (B-09d: any hero of a Divine realm; the limit a king's White
-// set, and the Holy Sites discovery that raised it, went then). (The file's name keeps the company a Call to Arms
-// mustered: that order went in B-09b, and its rule with it.)
+// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can share
+// them. Two creed orders' rules, which their resolvers ask (Consecrate in src/engine/orders/realm-works-orders-…ts, the
+// Blood Offering in src/engine/orders/explore-and-search-orders-…ts), so the order form's notes can ask the turn's own:
+// the companies a Blood Offering may take, and the ones it gives and raises; and why a hero may not consecrate a
+// province (any hero of a Divine realm may, with no limit on how many). (The file's name keeps the company a Call to
+// Arms mustered: Call to Arms is a removed order the turn refuses, and no rule of it is here.)
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsItsRealmSeesIt } from './beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 
@@ -67,7 +66,7 @@ export function theCompaniesABloodOfferingGivesAndRaises<TheCompany>(
   return { given: _sacI.slice(0, _bn), raised: _benI.slice(0, _bn) };
 }
 
-/** Why a hero may not consecrate the province he stands in, each check in the turn's order (B-09d). */
+/** Why a hero may not consecrate the province he stands in, each check in the turn's order. */
 export type WhyAHeroMayNotConsecrateAProvince<TheList extends readonly number[]> =
   | { readonly refused: 'it is not a province of his realm' }
   | { readonly refused: 'it is the capital' }
@@ -86,9 +85,9 @@ export interface TheFactsAConsecrationsChecksRead<TheList extends readonly numbe
   readonly itIsHisRealms: boolean;
   /** The capital holy ground grows from: the realm's founding capital while the realm holds it, else none (R-283). */
   readonly theCapital: () => number | null;
-  /** Whether the province is blighted (never made holy: B-09h, R-340); none asked, none is. */
+  /** Whether the province is blighted (never made holy: R-340); none asked, none is. */
   readonly isItBlighted?: () => boolean;
-  /** Whether an Undead realm took it while holy (never made holy again: B-09h, R-349); none asked, none is. */
+  /** Whether an Undead realm took it while holy (never made holy again: R-349); none asked, none is. */
   readonly isItDesecrated?: () => boolean;
   /** The provinces the realm holds consecrated (the list the turn adds to). */
   readonly theConsecrated: () => TheList;
@@ -99,7 +98,7 @@ export interface TheFactsAConsecrationsChecksRead<TheList extends readonly numbe
   /** The gold in his realm's treasury. */
   readonly theTreasury: () => number;
 }
-/** Why a hero may not consecrate the province he stands in, or (refused: null) that he may (B-09d): it must be his
+/** Why a hero may not consecrate the province he stands in, or (refused: null) that he may: it must be his
  *  realm's; not the capital itself (R-282); never blighted land (R-340) nor desecrated (R-349); not consecrated already; beside the capital while the realm holds it, or
  *  beside a province the realm holds consecrated (holy ground grows one province at a time: R-281, R-283); his White
  *  Magic must count the least level the order's row gives; and the treasury must hold its price. No limit. The answer

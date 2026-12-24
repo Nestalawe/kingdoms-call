@@ -15,19 +15,18 @@ import {
 import { dispFloor } from './a-number-shown-to-a-player-rounded-down.ts';
 
 /** The province a spy spies in or on, as a realm's discoveries that help or hinder him read it (resolveSpyOrder, the
- *  report's odds and the order form: plan P1-19ad, R-167). Each question is asked only by an effect that needs it. */
+ *  report's odds and the order form: R-167). Each question is asked only by an effect that needs it. */
 export interface WhereASpyActsAsARealmsDiscoveriesReadIt {
   /** The province's ground, or none (the report's odds name no province). */
   readonly theGround: string | null | undefined;
   /** Whether the province touches the sea. */
   readonly isItCoastal: () => boolean;
-  /** Whether it is the home of the realm whose discoveries these are (until P1-15f3 asking could fix a realm's home;
-   *  the save's upgrade does now). */
+  /** Whether it is the home of the realm whose discoveries these are. */
   readonly isItTheRealmsHome: () => boolean;
 }
 
 /** Whether an effect for spies reaches where the spy acts: the ground, the coast and the home its row names, asked in
- *  that order (resolveSpyOrder's scope, moved as it was). */
+ *  that order (resolveSpyOrder's scope). */
 export function doesASpysDiscoveryReachWhereHeActs(
   e: TheEffectOfADiscovery,
   facts: WhereASpyActsAsARealmsDiscoveriesReadIt,

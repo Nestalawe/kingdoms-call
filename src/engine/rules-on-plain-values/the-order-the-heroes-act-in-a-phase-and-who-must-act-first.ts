@@ -1,12 +1,12 @@
-// ── The order the heroes act in a phase, and who must act first (plan P1-11e16) ────
+// ── The order the heroes act in a phase, and who must act first ────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). These read each hero who acts this phase as plain values: his id, his realm, his order's kind
+// share them. These read each hero who acts this phase as plain values: his id, his realm, his order's kind
 // (normaliseAction's answer), where he stands and where his march takes him, his order's target and extra choice, the
 // hero his Send Item or Leave/Transfer Army hands to, the hero he pursues, and his skills. The engine works each out
 // from its world (turn/phase-intents-and-dependency-ordering.ts); the order form can from the report and its orders.
 // Each order's kind is a hero order's row (THE_HERO_ORDERS, src/content/the-hero-orders-…): its tier, and its key where
-// a rule names one kind (B-06am).
+// a rule names one kind.
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 
 /** The skills a hero's initiative adds up, by name (each a level; a missing one counts none). */
@@ -62,7 +62,7 @@ export function theInitiativeAHeroActsBy(c: AHeroAsHisInitiativeReadsHim): numbe
 // character number. Actions resolve in tiers: all non-relocating orders (cast, recruit, give,
 // search, spy, …) settle FIRST while everyone is still in their start-of-phase positions, THEN
 // Move/Pursue relocate and any battles they start are fought, and Defend orders always come last.
-// So a fast general can no longer march out and start a fight before a co-located caster gets to
+// So a fast general cannot march out and start a fight before a co-located caster gets to
 // act. Dependency edges (theHeroesWhoMustActFirstInAPhase, e.g. a hero marching in to receive
 // an item) still override this tiering through Kahn's topological sort, so the AK [3.0]
 // exceptions that require a specific move-before/after ordering are preserved.
@@ -143,9 +143,9 @@ export function theHeroesWhoMustActFirstInAPhase(
     // and Kahn's algorithm would then fall back to plain initiative and honour neither.
     const tgtArrivingHere = (t: AHerosIntentAsWhoMustActFirstReadsIt | null | undefined) =>
       !!t && t.action === THE_HERO_ORDERS.move.key && t.toId === it.fromId;
-    // 2026-09-23: the RECIPIENT of Send Item / Transfer Army is in `extra` (the target holds item
-    // indices / unit names). Reading `target` here linked the sender to whichever character's id
-    // matched the first item index, and never to the real recipient.
+    // The RECIPIENT of Send Item / Transfer Army is in `extra` (the target holds item
+    // indices / unit names). Reading `target` here would link the sender to whichever character's
+    // id matched the first item index, and never to the real recipient.
     const _rcp =
       action === THE_HERO_ORDERS.give_item.key || action === THE_HERO_ORDERS.leave_army.key
         ? (() => {

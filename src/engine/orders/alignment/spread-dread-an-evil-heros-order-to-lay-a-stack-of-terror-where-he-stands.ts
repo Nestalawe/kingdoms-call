@@ -1,4 +1,4 @@
-// Spread Dread (B-09f item 3, R-311): an Evil realm's hero's order, free and not once a turn (any hero, in any phase):
+// Spread Dread (R-311): an Evil realm's hero's order, free and not once a turn (any hero, in any phase):
 // the province he stands in gains one stack of his realm's Terror, unless Terror already grips it. It is refused in a
 // province his realm holds (R-311): a realm's Terror on its own ground is never felt. Who may give it (the creed alone)
 // is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the stack itself is

@@ -1,9 +1,9 @@
-// ── The gold a lair's hoard holds, drawn from its guardian's band (B-06g, T7: the rules pulled out) ──
+// ── The gold a lair's hoard holds, drawn from its guardian's band ──
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
-// (src/engine/rules-on-plain-values/): its files import only src/content and each other. One rule, where its two
-// copies agreed: a lair's gold is a roll in its guardian's power's band, both ends counted, or 1 to 5 for a power the
-// table doesn't list. encounterClearGold (a scout's figure and a clear's, rolled once and kept) and ensureLairHoard (the
-// hoard stocked as the world is made, or a lair first read) read it. The die is the caller's, drawn where it was.
+// (src/engine/rules-on-plain-values/): its files import only src/content and each other. One rule: a lair's gold is a
+// roll in its guardian's power's band, both ends counted, or 1 to 5 for a power the table doesn't list.
+// encounterClearGold (a scout's figure and a clear's, rolled once and kept) and ensureLairHoard (the hoard stocked as
+// the world is made, or a lair first read) read it. The die is the caller's.
 import {
   KC_THE_GOLD_A_LAIRS_HOARD_HOLDS_BY_ITS_GUARDIANS_POWER,
   KC_THE_GOLD_A_LAIRS_HOARD_HOLDS_WHOSE_GUARDIANS_POWER_THE_TABLE_DOES_NOT_LIST,
