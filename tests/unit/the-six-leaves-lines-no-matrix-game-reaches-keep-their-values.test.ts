@@ -190,6 +190,9 @@ describe("a neutral hero's lesson, on heroes with parts missing", () => {
     { id: 0, row: 0, col: 0, name: 'Karnholt' },
     { id: 1, row: 0, col: 1, name: 'Runedrift' },
   ];
+  /** The words of a lesson handed to the line, as the prose writes them (B-33, KD-256: the lesson is handed as values). */
+  const theLessonsWords = (lesson: Parameters<NonNullable<Parameters<typeof progressNeutralHeroes>[1]>>[0]) =>
+    theWordsOf({ kind: 'a neutral hero learns a skill', lesson });
   test('a hero with no skills is given none and learns nothing alone; a teacher with no skills teaches nothing', () => {
     const alone = { id: 1, alive: true, player: null, location: 0 };
     const gs = { turn: 5, characters: [alone, { id: 2, alive: true, player: null, location: 0 }], world: world(plain) };
@@ -206,7 +209,7 @@ describe("a neutral hero's lesson, on heroes with parts missing", () => {
       ],
       world: world(plain),
     };
-    const gains = progressNeutralHeroes(gs, (line, where) => lines.push([line, where]), zero);
+    const gains = progressNeutralHeroes(gs, (lesson, where) => lines.push([theLessonsWords(lesson), where]), zero);
     // each learns the other's best skill, from the start-of-sweep levels
     expect(gains).toEqual([
       { id: 1, skill: 'archery', from: 0, to: 1, teacher: 2, nearby: false },
@@ -227,7 +230,7 @@ describe("a neutral hero's lesson, on heroes with parts missing", () => {
       ],
       world: world(plain),
     };
-    progressNeutralHeroes(gs, (line) => lines.push(line), zero);
+    progressNeutralHeroes(gs, (lesson) => lines.push(theLessonsWords(lesson)), zero);
     expect(lines).toEqual([
       '📜 Ilsa in Karnholt rides out to Bram in Runedrift to learn — Sage rises to 1.',
       '📜 Bram in Runedrift rides out to Ilsa in Karnholt to learn — Melee rises to 1.',
@@ -243,7 +246,7 @@ describe("a neutral hero's lesson, on heroes with parts missing", () => {
       ],
       world: world(plain),
     };
-    progressNeutralHeroes(gs, (line) => lines.push(line), zero);
+    progressNeutralHeroes(gs, (lesson) => lines.push(theLessonsWords(lesson)), zero);
     expect(lines).toEqual([
       '📜 Ilsa in Karnholt rides out to Bram to learn — Sage rises to 1.',
       '📜 Bram hones their craft — Sage rises to 3.',

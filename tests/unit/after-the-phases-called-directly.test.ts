@@ -336,14 +336,15 @@ describe('After the phases: what it calls', () => {
     const calls = standIn(b, ['progressNeutralHeroes'], () => after(b));
     const emit = must(calls[0]?.args[1] as Fn | undefined, 'the emitter');
     const before = b.lines().length;
-    emit('📜 Someone hones their craft.', b.X);
-    emit('📜 Someone else hones theirs.', null);
+    // (the lesson handed as values, its words the prose's: B-33, KD-256)
+    emit({ heroName: 'Someone', provinceName: null, skill: 'melee', level: 3, teacher: null }, b.X);
+    emit({ heroName: 'Someone else', provinceName: 'Karnholt', skill: 'sage', level: 2, teacher: null }, null);
     const ls = b.lines().slice(before);
     expect(
       ls.map((l) => [l.text, l.type, l.actor, l.targets, l.provinceId, l['system'], l['public'], l.phase]),
     ).toEqual([
-      ['📜 Someone hones their craft.', 'system', null, [], b.X.id, true, false, 99],
-      ['📜 Someone else hones theirs.', 'system', null, [], null, true, false, 99],
+      ['📜 Someone hones their craft — Melee rises to 3.', 'system', null, [], b.X.id, true, false, 99],
+      ['📜 Someone else in Karnholt hones their craft — Sage rises to 2.', 'system', null, [], null, true, false, 99],
     ]);
   });
 

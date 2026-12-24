@@ -182,10 +182,10 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // in the peer's best skill falls back to the alone rule rather than wasting the roll. Implemented
   // in progressNeutralHeroes (module scope) so the harness can drive it directly.
   // 25% a turn, and never past level 5 by this route (NEUTRAL_PROG_CAP): a maintainer's decision of 23 September 2026.
-  progressNeutralHeroes(G, (txt, pv) => {
+  progressNeutralHeroes(G, (lesson, pv) => {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: 'a neutral hero learns a skill', words: txt },
+      fact: { kind: 'a neutral hero learns a skill', lesson },
       audience: { realms: [] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
