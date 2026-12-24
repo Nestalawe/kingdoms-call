@@ -142,7 +142,8 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
   share may be listed too, by mode, with its row; it leaves the list when its gap's whole range lies within the margin.
 - **How sure:** the bar's tables give each figure's 99% range, and each judgement says whether the figure clearly
   misses its bar, clearly meets it, or passes with its range reaching it.
-- **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only
+- **Who judges:** the full league judges the bar, and exits 1 when the new version fails it (every exit code: [the
+  tool's README](../../tools/the-league/README.md#what-it-exits-with)); the quick league only
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
   league already played, and plays no game: beside the file it reads (`league-report.md` and `.json`), or, with
   `--out again.json`, where a league played with that `--out` puts its own (`again-report.md` and `.json`). It never
