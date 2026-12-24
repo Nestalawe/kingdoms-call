@@ -7,7 +7,6 @@ import {
   FLYING_TYPES,
   SEA_TYPES,
 } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
-import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { syncMaxHp } from '../heroes/skills-and-hp.ts';
 import { _KC_LOOT_GAINED } from '../personal-combat/helpers.ts';
 import { doARealmsDiscoveriesWeightTheLinesBehindTheFront } from '../rules/the-registry-of-discovery-effects.ts';
@@ -81,17 +80,13 @@ export function commandScore(
   const rows = pooled
     .filter((a): a is ArmyInABattle => Boolean(a))
     .map((a) => {
-      let base: number;
-      try {
-        base = armStr(turnContext, a, cand, align, terrain, {
-          force: pooled,
-          enemyForce: [],
-          isAttacker: !!isAttacker,
-          coastal: _coast,
-        });
-      } catch {
-        base = unitBaseStrength(a);
-      }
+      // armStr throws nothing of its own: a fault inside it reaches the caller, not a quiet base strength (KD-025)
+      const base = armStr(turnContext, a, cand, align, terrain, {
+        force: pooled,
+        enemyForce: [],
+        isAttacker: !!isAttacker,
+        coastal: _coast,
+      });
       const fly = FLYING_TYPES.has(a.type),
         sea = SEA_TYPES.has(a.type);
       return { a, base: base * (sea ? navB : tacB), fly, sea }; // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
