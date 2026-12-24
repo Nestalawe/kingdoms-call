@@ -246,15 +246,10 @@ const WORDS_FOR_SOMETHING_ELSE: Readonly<Record<string, readonly string[]>> = {
   resolvePersonalCombat: ['temper'],
 };
 
-/** The reads of an item's own field a taken function still holds, by the function, each left to a later step (no row
- *  of the items family takes them): matched with the words above, so one more, or one gone, turns it red. */
-const READS_LEFT_TO_A_LATER_STEP: Readonly<Record<string, readonly string[]>> = {
-  // `.drumTierUp`: the War Drum's chance to lift a unit a tier, which no row of the items family takes (KD-037), read
-  // in the two set-ups of a battle. The Ember Rune's `.emberTwo` is the spells family's ("strength: a hero's items
-  // change his battle spell")
-  theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders: ['.drumTierUp'],
-  theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes: ['.drumTierUp'],
-};
+/** The reads of an item's own field a taken function still holds, by the function, each left to a later step: none
+ *  (the War Drum's `.drumTierUp` is "strength: a commander's items lift a unit he leads a quality tier"; the Ember
+ *  Rune's `.emberTwo` is the spells family's). Every taken function holds none: one more turns it red. */
+const READS_LEFT_TO_A_LATER_STEP: Readonly<Record<string, readonly string[]>> = {};
 
 /** The checks of an item's effect a taken function still holds, by the function, each left to a later step: none
  *  (resolveSpyOrder's `'hidden'`, an older save's Cloak of Many Faces, is `visibility`'s "a hero's items hide his

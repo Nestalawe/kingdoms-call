@@ -2230,6 +2230,10 @@ export interface TheStagesOfEachHookPoint {
     /** What an item a commander carries adds to the chance of his units' strikes before an army battle (the three
      *  copies, through primalStrikeChance; the items' registry: the runner adds every item's, item by item). */
     readonly "a commander's items add to a strike's chance": (theItem: AHeldCopysOwnNumbers) => number;
+    /** Whether a unit the commander leads fights a quality tier higher this battle, decided once as each battle is set
+     *  up, unit by unit, after Tactical 6's draw: handed the dice, an effect draws its die from them (the items'
+     *  registry: the first effect his items carry, in the stage's order, decides). */
+    readonly "a commander's items lift a unit he leads a quality tier": (theDice: () => number) => boolean;
     /** The factor a discovery the unit's realm holds strengthens a unit by, or nothing (it doesn't reach the unit, or
      *  not in this battle); the runner multiplies them, then caps the product at the kind's ceiling (discUnitMult:
      *  the discoveries' registry). */

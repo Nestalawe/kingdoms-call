@@ -54,6 +54,7 @@ import {
 } from '../rules-on-plain-values/the-strength-a-unit-has-after-the-steps-of-its-commanders-items.ts';
 import { A_HEROS_ITEMS_CHANGE_HIS_BATTLE_SPELL } from './magic-items/a-heros-items-and-his-battle-spell.ts';
 import { A_COMMANDERS_ITEMS_ADD_TO_A_STRIKES_CHANCE } from './magic-items/a-commanders-items-and-his-units-strikes.ts';
+import { A_COMMANDERS_ITEMS_LIFT_A_UNIT_A_QUALITY_TIER } from './magic-items/a-commanders-items-and-his-units-quality-in-a-battle.ts';
 import { A_HEROS_ITEMS_CHANGE_HIS_COMBAT_SPELL } from './magic-items/a-heros-items-and-his-combat-spells.ts';
 import {
   A_FIGHTER_IN_MITHRIL,
@@ -170,6 +171,12 @@ export const THE_REGISTRY_OF_MAGIC_ITEM_EFFECTS = {
   'strike-chance-field': {
     strength: {
       "a commander's items add to a strike's chance": A_COMMANDERS_ITEMS_ADD_TO_A_STRIKES_CHANCE['strike-chance-field'],
+    },
+  },
+  'war-drum': {
+    strength: {
+      "a commander's items lift a unit he leads a quality tier":
+        A_COMMANDERS_ITEMS_LIFT_A_UNIT_A_QUALITY_TIER['war-drum'],
     },
   },
   'chalice-of-dawn': { strength: { "the commander's items": THE_COMMANDERS_ITEMS['chalice-of-dawn'] } },
@@ -622,6 +629,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS = {
     "a hero's items change his battle spell": ['fireball-strikes-two'],
     // an item's own field first, then its effect's bonus, as primalStrikeItemBonus added them
     "a commander's items add to a strike's chance": ['strike-chance-field', 'strike-chance-bonus'],
+    "a commander's items lift a unit he leads a quality tier": ['war-drum'],
     // the defender's item first: the siege halves what home defence added
     "the defenders' fortifications": ['home-defence-bonus', 'siege-bonus'],
   },
@@ -980,6 +988,25 @@ export function whatTheCommandersItemsAddToAStrikesChance(
     }
   }
   return added;
+}
+
+/** The runner of "strength: a commander's items lift a unit he leads a quality tier" (both battles' set-up stages, once
+ *  a battle for each unit the commander leads, after Tactical 6's draw): whether his items lift the unit a quality tier
+ *  this battle. The first effect his items carry, in the stage's order, draws its die from the dice handed and decides;
+ *  items that carry none draw nothing. */
+export function theCommandersItemsLiftAUnitAQualityTier(
+  theCommandersItems: readonly AMagicItemAsTheRegistryReadsIt[],
+  theDice: () => number,
+): boolean {
+  const carried = theEffectsTheseItemsCarry(theCommandersItems);
+  for (const slug of THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS.strength[
+    "a commander's items lift a unit he leads a quality tier"
+  ]) {
+    if (!carried.has(slug)) continue;
+    const lift = ENTRIES[slug].strength?.["a commander's items lift a unit he leads a quality tier"];
+    if (lift) return lift(theDice);
+  }
+  return false;
 }
 
 /** The runner of "volley: the commander adds volleys" (both battles' volley before the battle): the volleys each
