@@ -15,8 +15,7 @@ import { theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-java
 import { asItsGuardReadsIt } from '../../engine/rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { AGame, AGameInTheGameMastersList } from '../../db/the-db-interface-and-its-areas.ts';
 
-/** A game as the watcher reads it: its light columns and its realms' (its world too, on a database without the light
- *  `games.meta` column, where the list reads every column). */
+/** A game as the watcher reads it: its light columns and its realms'. */
 type AGameAsTheWatcherReadsIt = AGameInTheGameMastersList & Partial<Pick<AGame, 'game_state'>>;
 /** A game as the reload before its due turn reads it: its id, its turn and its name. */
 type AGameAsTheReloadReadsIt = Pick<AGame, 'id' | 'turn' | 'name'>;

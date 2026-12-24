@@ -1,6 +1,6 @@
 // A value the GM page writes as JSON (a game's meta, the Hall of Fame's, the statistics' and the turns' logs' JSON
-// columns) is typed as JSON by one reader (src/db/a-value-as-json-writes-it.ts, KD-131 and KD-391), and the database
-// must be sent the same JSON as before the reader: supabase-js writes a row with `JSON.stringify`, so for each kind of
+// columns) is typed as JSON by one reader (src/db/a-value-as-json-writes-it.ts), and the database
+// must be sent the JSON the value itself writes: supabase-js writes a row with `JSON.stringify`, so for each kind of
 // value the reader's answer must write exactly as the value did, and a value that is JSON already must be handed on
 // itself (no copy, so nothing the page holds changes). Level 1 (unit): the reader is a plain function on plain values,
 // imported in Node; no page or database is needed to compare two JSON texts.
