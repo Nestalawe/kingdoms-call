@@ -21,8 +21,10 @@
 // "Combat:" part up to its "Battle:" or "Action:"), where the hint also writes the most rounds as "max 3", rounds
 // longer as "1 round longer" and one strongest unit as "strongest enemy unit". Some hints read their numbers from the
 // row, the rest write them in words; each figure a hint reads, and its figures at a level ("12% at 1, 20% at 5", its
-// row's sums), stand in their places among its words. A row whose spell has no hint is listed with why; a hint's known
-// gaps are listed as the other texts' are.
+// row's sums), stand in their places among its words. Each figure of a blurb's and a rulebook row's combat and battle
+// magic does too, each phrase built from its row's numbers, and every row with a number has its phrases, so the same
+// figure elsewhere in the part ("one round longer", "−30% at 5") no longer hides a wrong one. A row whose spell has no
+// hint is listed with why; a hint's known gaps are listed as the other texts' are.
 // The hints and blurbs of Telekinetic Storm, Plague, Lightning Bolt and Hand of Death say what the turn does (R-136,
 // question 46 (a) to (c)): each states the words of the turn's rule, and none the words it said before.
 // Level 0 (static): the content's spells, the hints' module (it imports only the content) and the rulebook's source are
@@ -410,6 +412,258 @@ test.for([
   ],
 ] as const)("%s's hint states its row's figures in their places: %s", ([name, words]) => {
   expect(HINTS[name]).toContain(words);
+});
+
+/** The battle-magic numbers of a row, by name (none: NaN, so its case is red). */
+const battleMagicOf = (slug: SpellSlug) => (name: string) => {
+  const numbers: Readonly<Record<string, ANumberOfASpellsEffect>> = THE_ROWS[slug].battleMagic ?? {};
+  return numbers[name]?.value ?? Number.NaN;
+};
+const LIGHTNING = battleMagicOf('lightning-bolt');
+const LIGHTNING_COMBAT = combatOf('lightning-bolt');
+const HOLY_SYMBOLS_BATTLE = battleMagicOf('holy-symbol');
+const HAND_OF_DEATH = combatOf('hand-of-death');
+const MIRROR_IMAGE = combatOf('mirror-image');
+/** The rounds at a level of a spell that lasts `rounds`, and one round more for each `levels` of its school. */
+const roundsAt = (rounds: number, levels: number, level: number) => rounds + Math.floor(level / levels);
+const fig = (x: number) => String(x);
+const F = {
+  burn: FIREBALL('theShareOfMaximumHpItBurnsARound'),
+  more: FIREBALL('theShareMoreALevel'),
+  rounds: FIREBALL('theRoundsItBurns'),
+};
+const ST = { deals: STORM('theShareOfMaximumHpItDeals'), more: STORM('theShareMoreALevel') };
+const PB = { rounds: BLAST('theRoundsItStuns'), levels: BLAST('theLevelsForEachRoundMore') };
+const CU = { rounds: CONTROL_UNDEAD('theRoundsItStuns'), levels: CONTROL_UNDEAD('theLevelsForEachRoundMore') };
+const HS = {
+  cut: HOLY_SYMBOL('theCutToTheTargetsAimALevel'),
+  sears: HOLY_SYMBOL('theShareOfMaximumHpItSears'),
+  recovers: HOLY_SYMBOL('theShareOfHisOwnMaximumHpTheCasterRecovers'),
+  times: HOLY_SYMBOL('theMultiplierAgainstTheUndeadAndFiends'),
+  kept: percent(1 - HOLY_SYMBOLS_BATTLE('theShareOfBaseStrengthLost')),
+};
+const SW = {
+  rounds: SPIRITWRACK('theRoundsItSilences'),
+  levels: SPIRITWRACK('theLevelsForEachRoundMore'),
+  most: SPIRITWRACK('theMostRounds'),
+  powerful: SPIRITWRACK('theChanceAPowerfulGuardianShrugsItOff'),
+  legendary: SPIRITWRACK('theChanceALegendaryGuardianShrugsItOff'),
+};
+const HD = {
+  chance: HAND_OF_DEATH('theChanceALevel'),
+  most: HAND_OF_DEATH('theMostChance'),
+  strikes: HAND_OF_DEATH('theShareOfMaximumHpItStrikesFor'),
+};
+const MI = {
+  carries: MIRROR_IMAGE('theShareOfHisHealthTheImageCarries'),
+  rounds: MIRROR_IMAGE('theRoundsItLasts'),
+  hero: MIRROR_IMAGE('theChanceAHeroSeesThroughItForEachSkillLevel'),
+  guardian: MIRROR_IMAGE('theChanceAGuardianSeesThroughIt'),
+  more: MIRROR_IMAGE('theChanceMoreForEachLevelOfAGuardiansMelee'),
+  least: MIRROR_IMAGE('theLeastChanceItIsSeenThrough'),
+  most: MIRROR_IMAGE('theMostChanceItIsSeenThrough'),
+};
+const IV = {
+  cut: INVISIBILITY('theCutToHisFoesAim'),
+  more: INVISIBILITY('theCutMoreALevel'),
+  flight: INVISIBILITY('theFlightAdded'),
+  steal: INVISIBILITY('theStealAdded'),
+};
+/** The part of a spell's blurb or rulebook row its row's numbers of a use are read in. */
+const thePartOfItsText = (name: string, where: 'blurb' | 'rulebook', use: 'battle magic' | 'combat') =>
+  where === 'blurb'
+    ? use === 'combat'
+      ? theCombatOf(name)
+      : theBattleMagicOf(name)
+    : use === 'combat'
+      ? theRulebooksCombatOf(name)
+      : theRulebooksBattleOf(name);
+
+// Each figure of a blurb's and a rulebook row's combat and battle magic stands in its place among the part's words, as
+// its row gives it (KD-283), as the hints' figures do above: so a number changed in a row and not in the text's words,
+// or a text changed alone, turns this red even where the same figure stands elsewhere in the part (Spiritwrack's "one
+// round" inside "one round longer", Invisibility's "30%" inside "−30% at 5", Hand of Death's second "60%"), which the
+// check of a number anywhere in its part lets through. A number written in words is checked in its place as its words
+// (its value is the check above's: anything but the one its words say is red there).
+const THE_FIGURES_IN_THEIR_PLACES = [
+  [
+    'Fireball',
+    'blurb',
+    'combat',
+    `burns the target for ${fig(F.burn)}% of its health each round, plus ${fig(F.more)}% per Elemental level (${atOneAndFive(F.burn, F.more)}), for ${inWords(F.rounds)} rounds.`,
+  ],
+  [
+    'Fireball',
+    'rulebook',
+    'combat',
+    `the target burns for ${fig(F.burn)}% of its maximum HP each round, plus a further ${fig(F.more)}% per level of Elemental (${fig(F.burn + F.more)}% a round at Elemental 1, ${fig(F.burn + 5 * F.more)}% at 5), for ${fig(F.rounds)} rounds;`,
+  ],
+  ['Fireball', 'blurb', 'battle magic', 'the strongest enemy army unit has its base strength halved for the battle.'],
+  ['Fireball', 'rulebook', 'battle magic', "halves the enemy's strongest unit."],
+  [
+    'Lightning Bolt',
+    'blurb',
+    'combat',
+    `deals ${fig(LIGHTNING_COMBAT('theLeastDamageALevel'))}\u2013${fig(LIGHTNING_COMBAT('theMostDamageALevel'))} damage per caster level`,
+  ],
+  [
+    'Lightning Bolt',
+    'rulebook',
+    'combat',
+    `${fig(LIGHTNING_COMBAT('theLeastDamageALevel'))}\u2013${fig(LIGHTNING_COMBAT('theMostDamageALevel'))} damage per level`,
+  ],
+  [
+    'Lightning Bolt',
+    'blurb',
+    'battle magic',
+    `a number of enemy armies equal to your level (counted to ${fig(LIGHTNING('theLevelItCountsTo'))}) each lose ${percent(LIGHTNING('theShareOfBaseStrengthLost'))} of their strength for the battle.`,
+  ],
+  [
+    'Lightning Bolt',
+    'rulebook',
+    'battle magic',
+    `several enemy units lose ${percent(LIGHTNING('theShareOfBaseStrengthLost'))} strength.`,
+  ],
+  [
+    'Telekinetic Storm',
+    'blurb',
+    'combat',
+    `deals ${fig(ST.deals)}% of the target's max HP, plus ${fig(ST.more)}% per Psychic level (${atOneAndFive(ST.deals, ST.more)}), as damage; the caster takes a quarter of that.`,
+  ],
+  [
+    'Telekinetic Storm',
+    'rulebook',
+    'combat',
+    `${fig(ST.deals)}% of the target's maximum HP, plus a further ${fig(ST.more)}% per level of Psychic (${fig(ST.deals + ST.more)}% at Psychic 1, ${fig(ST.deals + 5 * ST.more)}% at 5), and you take a quarter of that back as recoil.`,
+  ],
+  [
+    'Telekinetic Storm',
+    'blurb',
+    'battle magic',
+    "halves the enemy commander's Tactical bonus, on land, if he has any.",
+  ],
+  ['Telekinetic Storm', 'rulebook', 'battle magic', "halves the enemy commander's Tactical bonus"],
+  [
+    'Psychic Blast',
+    'blurb',
+    'combat',
+    `the opponent can do nothing at all for ${fig(PB.rounds)} round, plus 1 per ${inWords(PB.levels)} Psychic levels (${fig(roundsAt(PB.rounds, PB.levels, 5))} at Psychic 5)`,
+  ],
+  [
+    'Psychic Blast',
+    'rulebook',
+    'combat',
+    `for ${fig(PB.rounds)} round, plus 1 more for every ${inWords(PB.levels)} levels of Psychic (${fig(roundsAt(PB.rounds, PB.levels, 1))} round at Psychic 1, ${fig(roundsAt(PB.rounds, PB.levels, 2))} at Psychic 2\u20133, ${fig(roundsAt(PB.rounds, PB.levels, 4))} at Psychic 4\u20135;`,
+  ],
+  ['Curse', 'blurb', 'combat', "the target's best combat ability is halved for the fight."],
+  ['Curse', 'rulebook', 'combat', "halve (round down) the target's best of melee, archery or magic for the fight."],
+  [
+    'Control Undead',
+    'blurb',
+    'combat',
+    `an undead foe cannot act for ${fig(CU.rounds)} round, and 1 more for every ${inWords(CU.levels)} levels of Necromancy, counted to 5 (${fig(roundsAt(CU.rounds, CU.levels, 1))} round at Necromancy 1, ${fig(roundsAt(CU.rounds, CU.levels, 2))} at 2 and 3, ${fig(roundsAt(CU.rounds, CU.levels, 4))} at 4 and 5)`,
+  ],
+  [
+    'Control Undead',
+    'rulebook',
+    'combat',
+    `an undead foe is stunned for ${fig(CU.rounds)} round, and 1 more for every ${inWords(CU.levels)} levels of Necromancy (counted to 5): ${fig(roundsAt(CU.rounds, CU.levels, 1))} round at Necromancy 1, ${fig(roundsAt(CU.rounds, CU.levels, 2))} at 2 and 3, ${fig(roundsAt(CU.rounds, CU.levels, 4))} at 4 and 5`,
+  ],
+  [
+    'Holy Symbol',
+    'blurb',
+    'combat',
+    `the opponent suffers \u2212${fig(HS.cut)}% per caster level to hit and is seared for ${fig(HS.sears)}% of its health (both \u00d7${fig(HS.times)} against undead and fiends), and the caster recovers ${fig(HS.recovers)}% of their own.`,
+  ],
+  [
+    'Holy Symbol',
+    'rulebook',
+    'combat',
+    `The foe suffers \u2212${fig(HS.cut)}% to hit per level (counted to 5, so \u2212${fig(HS.cut)}% to \u2212${fig(5 * HS.cut)}%), half as much again against the undead and fiends (\u2212${fig(5 * HS.cut * HS.times)}% at White 5); the holy light sears them for ${fig(HS.sears)}% of their maximum HP (${fig(HS.sears * HS.times)}% against undead and fiends); and the caster recovers ${fig(HS.recovers)}% of their own maximum HP.`,
+  ],
+  ['Holy Symbol', 'blurb', 'battle magic', `all enemy undead units fight at ${HS.kept} base strength.`],
+  ['Holy Symbol', 'rulebook', 'battle magic', `enemy undead companies fight at ${HS.kept} strength`],
+  [
+    'Spiritwrack',
+    'blurb',
+    'combat',
+    `for ${fig(SW.rounds)} round, plus 1 per ${inWords(SW.levels)} White levels (at most ${fig(SW.most)}), and ${inWords(LONGER)} round longer against a guardian weak to White`,
+  ],
+  [
+    'Spiritwrack',
+    'blurb',
+    'combat',
+    `A Powerful guardian may shrug it off at ${fig(SW.powerful)}% a round after the first, a Legendary one at ${fig(SW.legendary)}%.`,
+  ],
+  [
+    'Spiritwrack',
+    'rulebook',
+    'combat',
+    `the target is silenced for ${fig(SW.rounds)} round, plus 1 more for every ${inWords(SW.levels)} levels of White (${fig(roundsAt(SW.rounds, SW.levels, 1))} round at White 1, ${fig(roundsAt(SW.rounds, SW.levels, 2))} at 2\u20133, ${fig(roundsAt(SW.rounds, SW.levels, 4))} at 4\u20135; levels past 5 add nothing)`,
+  ],
+  ['Spiritwrack', 'rulebook', 'combat', `lasts ${inWords(LONGER)} round longer (up to ${fig(SW.most + LONGER)})`],
+  ['Spiritwrack', 'rulebook', 'combat', `(${fig(SW.powerful)}% and ${fig(SW.legendary)}% each time)`],
+  ['Spiritwrack', 'blurb', 'battle magic', 'all missile units fight at half base strength.'],
+  ['Spiritwrack', 'rulebook', 'battle magic', 'enemy ranged units fight at half strength.'],
+  [
+    'Hand of Death',
+    'blurb',
+    'combat',
+    `${fig(HD.chance)}% per Necromancy level (counted to 5), at most ${fig(HD.most)}%, to strike for ${fig(HD.strikes)}% of the enemy's maximum health`,
+  ],
+  [
+    'Hand of Death',
+    'rulebook',
+    'combat',
+    `${fig(HD.chance)}% per level chance \u2014 capped at ${fig(HD.most)}% however deeply you have studied \u2014 to strike for ${fig(HD.strikes)}% of the target's maximum HP`,
+  ],
+  ['Hand of Death', 'rulebook', 'combat', `The ${fig(HD.most)}% is reached only against a guardian weak to Necromancy`],
+  [
+    'Mirror Image',
+    'blurb',
+    'combat',
+    `with ${fig(MI.carries)}% of their current health, that they must fight for up to ${fig(MI.rounds)} rounds`,
+  ],
+  [
+    'Mirror Image',
+    'blurb',
+    'combat',
+    `a hero at ${fig(MI.hero)}% per total skill level, a guardian at ${fig(MI.guardian)}% and ${fig(MI.more)}% per level of its Melee, never below ${fig(MI.least)}% nor above ${fig(MI.most)}%`,
+  ],
+  ['Mirror Image', 'rulebook', 'combat', `The reflection carries ${fig(MI.carries)}% of the victim's current health`],
+  [
+    'Mirror Image',
+    'rulebook',
+    'combat',
+    `a hero at ${fig(MI.hero)}% per total skill level, a guardian at ${fig(MI.guardian)}%, and ${fig(MI.more)}% more per level of its Melee; the chance is never below ${fig(MI.least)}% nor above ${fig(MI.most)}%`,
+  ],
+  ['Mirror Image', 'rulebook', 'combat', `it fades of its own accord after ${fig(MI.rounds)} rounds`],
+  [
+    'Invisibility',
+    'blurb',
+    'combat',
+    `enemies suffer \u2212${fig(IV.cut)}%, and a further \u2212${fig(IV.more)}% per Illusory level (${atOneAndFive(IV.cut, IV.more, '\u2212')}), to hit the caster for the fight, and the caster gains +${fig(IV.flight)}% to Flee and +${fig(IV.steal)}% to a following Steal.`,
+  ],
+  [
+    'Invisibility',
+    'rulebook',
+    'combat',
+    `are at \u2212${fig(IV.cut)}%, and a further \u2212${fig(IV.more)}% per level of Illusory (\u2212${fig(IV.cut + IV.more)}% at Illusory 1, \u2212${fig(IV.cut + 5 * IV.more)}% at 5); you also gain +${fig(IV.flight)}% Flee and +${fig(IV.steal)}% Steal.`,
+  ],
+] as const;
+test.for(THE_FIGURES_IN_THEIR_PLACES)(
+  "%s's %s states its row's %s figures in their places: %s",
+  ([name, where, use, words]) => {
+    expect(thePartOfItsText(name, where, use)).toContain(words);
+  },
+);
+
+test("every row with a number has its blurb's and its rulebook row's figures checked in their places", () => {
+  const placed = (where: 'blurb' | 'rulebook') =>
+    new Set<string>(THE_FIGURES_IN_THEIR_PLACES.filter((p) => p[1] === where).map(([name]) => name));
+  const withNumbers = [...new Set([...ROWS, ...COMBAT_ROWS].filter((row) => row.numbers.length).map((r) => r.name))];
+  expect(withNumbers.filter((name) => !placed('blurb').has(name))).toEqual([]);
+  expect(withNumbers.filter((name) => !placed('rulebook').has(name))).toEqual([]);
 });
 
 // The words of the turn's rule each hint and blurb states, and the words it said before, which none may (R-136,
