@@ -13,8 +13,8 @@ first shows them, and they stay met, as any realm does. From then on its map, it
 ([R-046](R-046-unmet-realms-are-nameless.md)), and it may treat with them or declare war on them.
 
 The watch meets no one it doesn't show: not a realm whose nearest land is two provinces from the grave, and not the
-realm of a hero Invisibility or a mist hides there. It adds nothing else: the realm remembers a watched province, and
-records a hero seen there, only as it did before.
+realm of a hero Invisibility or a mist hides there. Meeting is all it adds: the watch writes nothing to what the realm
+remembers of a province, nor to its record of the heroes it has seen.
 
 Example: Hollowmere has never met Varn. Huntsman Odo of Hollowmere falls in Fernholm, beside a sea Varn holds. From
 that phase's end Hollowmere's map names Varn on that sea, its Titles card names Varn, and it may offer Varn a treaty.
