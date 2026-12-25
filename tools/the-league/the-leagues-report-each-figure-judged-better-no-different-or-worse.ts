@@ -25,7 +25,9 @@ import {
   chanceOf,
   compareRuns,
   compareTheMeanOfStatistics,
+  MIN_GAMES,
   RESAMPLES,
+  toldNothing,
   type Change,
 } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
 import type { Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
@@ -153,6 +155,7 @@ const inThousands = (n: number) => Math.round(n).toLocaleString('en-US');
 function howSureOf(c: Change): string {
   if (c.diff === 0) return 'the same on both sides';
   if (c.verdict === 'too few to tell') return 'too few cases to tell';
+  if (c.verdict === 'too few games to tell') return `too few deals to tell (under ${String(MIN_GAMES)})`;
   const p = c.chance;
   const chance = `chance alone, ${p === 0 ? `under 1 in ${inThousands(RESAMPLES)}` : `1 in ${inThousands(1 / p)}`}`;
   if (c.verdict === 'clear change') return `sure at 99%: ${chance}`;
@@ -161,7 +164,7 @@ function howSureOf(c: Change): string {
 }
 
 function theJudgementOf(figure: string, c: Change): AJudgement {
-  if (c.verdict === 'too few to tell') return 'too few to tell';
+  if (toldNothing(c.verdict)) return 'too few to tell';
   // the risen dead's refusal costs the realm the companies: more or fewer, never better or worse
   if (c.verdict === 'clear change' && THE_RISEN_DEADS_FIGURES.includes(figure)) return c.diff > 0 ? 'more' : 'fewer';
   if (c.verdict === 'clear change') return c.diff > 0 ? 'clearly better' : 'worse';

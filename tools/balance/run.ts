@@ -66,6 +66,7 @@ import { isEnginePath } from './engine-paths.ts';
 import { matrix, type GameSpec, type SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   compareRuns,
+  MIN_GAMES,
   meaningfulChanges,
   type Change,
 } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
@@ -267,8 +268,11 @@ const statsOnly = (g: KeptGame): KeptGame => ({ id: g.id, turns: [], results: ''
 export const theDifference = (set: SeedSet, base: KeptGame, game: KeptGame, againstARun: boolean): GameDiff | null =>
   set === 'A' || againstARun ? diffGame(base, game) : diffGame(statsOnly(base), statsOnly(game));
 
-/** The statistics that moved beyond the noise, by group, biggest first (clear, then possible). */
+/** The statistics that moved beyond the noise, by group, biggest first (clear, then possible); a group of games too few
+ *  to label (paired.ts's MIN_GAMES) says so in one line. */
 export function describeChanges(group: string, changes: Change[]): string[] {
+  if (changes.length && changes.every((c) => c.verdict === 'too few games to tell'))
+    return [`  ${group}: too few games to tell (under ${String(MIN_GAMES)}: no figure of theirs gets a label)`];
   const moved = changes.filter((c) => c.verdict === 'clear change' || c.verdict === 'possible change');
   const scale = (c: Change) => Math.abs(c.diff) / Math.max(1e-9, c.range95[1] - c.range95[0]);
   moved.sort((a, b) => (a.verdict === b.verdict ? scale(b) - scale(a) : a.verdict === 'clear change' ? -1 : 1));

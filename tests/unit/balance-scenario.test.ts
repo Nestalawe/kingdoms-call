@@ -8,8 +8,9 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The named balance scenarios on made-up runs with known answers: identical runs are "no change", with each
 // side's figure, its 95% range and its cases; 40 of 400 runs losing a win is a clear change in 40 runs, named in the
-// verdict; 2 of 400 is within the noise; too few cases says so; a run measures only the first clash in the staged
-// province; and each scenario in `balance/scenarios/` runs 400 times (a required one 20) with a label for every figure
+// verdict; 2 of 400 is within the noise; too few cases says so; under 20 runs every figure and the answer say too few
+// (20 are enough), and npm run balance's own lines say it of a group of under 20 games; a run measures only the first
+// clash in the staged province; and each scenario in `balance/scenarios/` runs 400 times (a required one 20) with a label for every figure
 // and its required figures among them. What a required scenario's runs missed: a figure required in every
 // run, shown in all 20 and missing from one (its count said); required in some run, shown in one and in none; a figure
 // no run has; a failed run, listed first; no runs; no requirements, nothing missed. The scripted cases the games must
@@ -18,8 +19,12 @@
 import { describe, expect, test } from 'vitest';
 import type { Turn } from '../lib/scenario.ts';
 import { labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
-import { figureRange } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
-import { CASES_A_REQUIRED_SCENARIO_GIVES, theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
+import { compareRuns, figureRange } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
+import {
+  CASES_A_REQUIRED_SCENARIO_GIVES,
+  describeChanges,
+  theScriptedCasesThatNeverHappened,
+} from '../../tools/balance/run.ts';
 import {
   compareScenario,
   firstClashIn,
@@ -77,6 +82,42 @@ describe('a scenario on two builds, paired by seed', () => {
   test('a figure with too few cases says so', () => {
     const few = base.map((s, i) => (i < 10 ? s : { [LOST]: s[LOST] ?? [0, 0] }));
     expect(compareScenario([WON], few, few).rows[0]?.verdict).toBe('too few to tell');
+  });
+
+  // A maintainer's answer (the noise rule, paired.ts): under 20 runs or games, no figure gets a label.
+  test('under 20 runs: every figure says "too few games to tell", and so does the answer first', () => {
+    const few = Array.from({ length: 19 }, (): Stats => ({ [WON]: [1, 1], [LOST]: [30, 1] }));
+    const allLost = few.map((s) => ({ ...s, [WON]: [0, 1] as [number, number] }));
+    const r = compareScenario([WON, LOST], few, allLost);
+    expect(r.rows.map((row) => row.verdict)).toEqual(['too few games to tell', 'too few games to tell']);
+    const text = renderScenario({ name: 'battle', title: 'A staged battle', base: 'main', head: 'here', result: r });
+    expect(text).toContain(
+      '**19 of 19 runs played out differently: too few runs to tell a change from chance (the noise rule labels a ' +
+        'figure only from 20).**',
+    );
+    expect(text).not.toMatch(/within the noise|clear change|possible change/);
+    // 20 runs, a required scenario's number, are enough
+    const twenty = [...few, ...few.slice(0, 1)];
+    const at20 = compareScenario(
+      [WON],
+      twenty,
+      twenty.map((s) => ({ ...s, [WON]: [0, 1] as [number, number] })),
+    );
+    expect(at20.rows[0]?.verdict).toBe('clear change');
+  });
+
+  test("npm run balance's own lines: a group of under 20 games says it is too few, a larger one its moved figures", () => {
+    const games = (n: number, won: number): Stats[] => Array.from({ length: n }, () => ({ [WON]: [won, 10] }));
+    expect(describeChanges('scripted', compareRuns(games(12, 6), games(12, 3)))).toEqual([
+      '  scripted: too few games to tell (under 20: no figure of theirs gets a label)',
+    ]);
+    expect(describeChanges('scripted', compareRuns(games(12, 6), games(12, 6)))).toEqual([
+      '  scripted: too few games to tell (under 20: no figure of theirs gets a label)',
+    ]);
+    const moved = describeChanges('bots', compareRuns(games(48, 6), games(48, 3)));
+    expect(moved).toHaveLength(1);
+    expect(moved[0]).toMatch(/^ {2}bots: battles: attacker won: 60\.0% → 30\.0% .*: clear change$/);
+    expect(describeChanges('bots', compareRuns(games(48, 6), games(48, 6)))).toEqual([]);
   });
 
   test("one side's figure: its value, the cases behind it, and a 95% range around it", () => {
