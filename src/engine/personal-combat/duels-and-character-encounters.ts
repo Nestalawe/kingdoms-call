@@ -1,5 +1,6 @@
 import { kcRng } from '../rng.ts';
 import { KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES } from '../../content/kingdoms-call-data.ts';
+import { THE_STATS_OF_THE_ITEMS_ANNOUNCED_WHEN_A_FIGHT_STARTS } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import { isLegendaryItem } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { activeItems, settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { transferableItems } from './helpers.ts';
@@ -48,25 +49,8 @@ interface AFighterAsTheSpoilsReadHim {
 // which magic items a combatant brings to bear — announced at the start of a battle or duel so
 // every item "in play" is acknowledged (passive stat items boost the fight; Mithril also calls
 // out each blow it turns aside, see pcTakeHit). Only combat-relevant effects are listed.
-export const _COMBAT_ITEM_STATS = new Set([
-  'melee',
-  'archery',
-  'druid',
-  'tactical',
-  'mithrilArmour',
-  'armour',
-  'maxHp',
-  'white',
-  'black',
-  'pagan',
-  'psychic',
-  'elemental',
-  'illusory',
-  'necromancy',
-  'spellcasting',
-  'pc',
-  'combatUse',
-]); // + illusory, pc riders, combat-item riders. consumables
+// The stats are content's list (+ illusory, pc riders, combat-item riders. consumables).
+export const _COMBAT_ITEM_STATS = new Set(THE_STATS_OF_THE_ITEMS_ANNOUNCED_WHEN_A_FIGHT_STARTS);
 export function magicItemsLine(
   ch: Character,
 ): Extract<NarrativeLine, { kind: 'a hero bears magic items into the fight' }> | null {

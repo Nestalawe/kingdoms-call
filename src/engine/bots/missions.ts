@@ -22,6 +22,7 @@ import type { AFeatureAsTheBotsKnowIt, AProvinceTheBotsNameByItsIdAndPlace } fro
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import {
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
@@ -1753,21 +1754,8 @@ export function botItemRoleOf(
   if (c._botRole !== undefined && BOT_SPECIALIST_ROLES.has(c._botRole)) return c._botRole;
   return theUnitsWithGapsOf(c).length ? 'general' : 'none';
 }
-export const _BOT_DUEL_KIT = [
-  'melee',
-  'archery',
-  'maxHp',
-  'armour',
-  'mithrilArmour',
-  'combatUse',
-  'pc',
-  'temper',
-  'elemental',
-  'white',
-  'illusory',
-  'necromancy',
-  'psychic',
-];
+/** The duelling kit's stats, which content lists. */
+export const _BOT_DUEL_KIT = THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER;
 export const BOT_ROLE_ITEM_STATS = {
   general: new Set([
     ..._BOT_DUEL_KIT,

@@ -2036,6 +2036,10 @@ export const THE_NAME_OF_EACH_VOW = {
  *  no rule reads one for the other. */
 export const THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS = 'Undead';
 
+/** The unit an Undead king's skeletal companies are (the row 'an-undead-king-starts-with-a-skeletal-company', R-257):
+ *  the world's making gives each its type and draws its name from this unit's. */
+export const THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE = 'Shieldwall Levies';
+
 /** A Wonder (a Grand Design): the alignment whose realms raise it and whom alone it serves. Its name and its
  *  text are KC_GRAND_DESIGNS's, by that alignment. */
 export interface AWonder {
