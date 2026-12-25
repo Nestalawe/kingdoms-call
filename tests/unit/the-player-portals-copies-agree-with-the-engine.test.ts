@@ -494,17 +494,23 @@ function lazily<T>(make: () => T): () => T {
   let kept: { value: T } | null = null;
   return () => (kept ??= { value: make() }).value;
 }
-// The Druid cases in two halves, each compared once by the first test that reads it: the whole list at once ran past
-// one test's time limit.
-const theHalvesOfTheDruidCases = [0, 1].map((half) =>
-  lazily(() => {
-    const middle = Math.ceil(worldValues.druid.length / 2);
-    const druid = half === 0 ? worldValues.druid.slice(0, middle) : worldValues.druid.slice(middle);
-    return armyCardShortfallAgainstTheBattle(copies, { ...worldValues, druid });
-  }),
-);
-const armyCardShortfall = lazily(() => theHalvesOfTheDruidCases.flatMap((half) => half()));
-const armyCardMastery = lazily(() => armyCardMasteryAgainstTheTurn(copies, worldValues));
+// The Druid cases in parts, each compared once by the first test that reads it: there are about 90,000 (every staged
+// hero with every unit, under each realm), and each asks the battle or the turn, which reads every hero of its world.
+// The whole list at once ran past one test's time limit, and a half of it used more than half of the limit.
+/** The Druid cases cut into `parts` runs of one length (the last the shorter), in their order. */
+const theDruidCasesCutInto = (parts: number) => {
+  const each = Math.ceil(worldValues.druid.length / parts);
+  return [...Array(parts).keys()].map((part) => worldValues.druid.slice(part * each, (part + 1) * each));
+};
+/** `compare` of each of the `parts` runs of the Druid cases, each made once. */
+const theDruidCasesInParts = <T>(parts: number, compare: (w: WorldSamples) => T[]) =>
+  [...Array(parts).keys()].map((part) =>
+    lazily(() => compare({ ...worldValues, druid: theDruidCasesCutInto(parts)[part] ?? [] })),
+  );
+const theShortfallInParts = theDruidCasesInParts(4, (w) => armyCardShortfallAgainstTheBattle(copies, w));
+const armyCardShortfall = lazily(() => theShortfallInParts.flatMap((part) => part()));
+const theMasteryInParts = theDruidCasesInParts(3, (w) => armyCardMasteryAgainstTheTurn(copies, w));
+const armyCardMastery = lazily(() => theMasteryInParts.flatMap((part) => part()));
 const exploreForecast = lazily(() => exploreForecastAgainstTheOrder(copies, worldValues));
 const seaNote = lazily(() => armyCardSeaNoteAgainstTheEngine(copies, values));
 const stagedSeaNote = lazily(() => armyCardSeaNoteOnStagedColumns(copies));
@@ -595,22 +601,34 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
     expect(seaNote().filter((x) => x.naval >= 8).length).toBeGreaterThan(0);
   });
 
-  test.each([
-    ['the first half of the cases', 0],
-    ['the second half', 1],
-  ])(
-    "the army card's Druid shortfall: the strength it shows is the battle's, beside a Crown of Command too (R-120): %s",
-    (_which, half) => {
-      const list = theHalvesOfTheDruidCases[half]?.() ?? [];
+  test.each([1, 2, 3, 4])(
+    "the army card's Druid shortfall: the strength it shows is the battle's, beside a Crown of Command too (R-120): part %i of 4",
+    (part) => {
+      const list = theShortfallInParts[part - 1]?.() ?? [];
       expect(list.length).toBeGreaterThan(0);
       expect(list.filter((x) => x.aura !== 0).length).toBeGreaterThan(0);
       expect(differences(list)).toEqual([]);
     },
   );
 
-  test("the army card's Druid mastery bonus is the turn's (druidMasteryGain), beside a Crown of Command too", () => {
-    expect(differences(armyCardMastery())).toEqual([]);
+  test('the parts of the Druid cases are all of them, each once and in order', () => {
+    for (const parts of [3, 4]) {
+      const cut = theDruidCasesCutInto(parts);
+      expect(cut.map((run) => run.length > 0)).toEqual(Array(parts).fill(true));
+      const together = cut.flat();
+      expect(together.length).toBe(worldValues.druid.length);
+      expect(together.findIndex((x, i) => x !== worldValues.druid[i])).toBe(-1);
+    }
   });
+
+  test.each([1, 2, 3])(
+    "the army card's Druid mastery bonus is the turn's (druidMasteryGain), beside a Crown of Command too: part %i of 3",
+    (part) => {
+      const list = theMasteryInParts[part - 1]?.() ?? [];
+      expect(list.length).toBeGreaterThan(0);
+      expect(differences(list)).toEqual([]);
+    },
+  );
 
   test("the Explore order's forecast is what the order maps, the Loremaster's too (R-125)", () => {
     // The turn's Explore order gives the Loremaster no more than another hero; by R-125 the forecast doesn't either.
