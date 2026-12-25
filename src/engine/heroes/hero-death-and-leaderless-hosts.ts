@@ -36,6 +36,7 @@ import {
   recordForTheStatistics,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+  thePhaseADeathOrACaptureIsRecordedIn,
   seenThereInItsProvinceElseByTheWorld,
 } from '../turn/events-and-their-audiences.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -1069,7 +1070,7 @@ export function handleHeroDeath(
     recordForTheStatistics(turnContext, {
       kind: "a hero's death, for the statistics",
       record: {
-        ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
+        ph: thePhaseADeathOrACaptureIsRecordedIn(turnContext),
         charId: deadChar.id,
         name: deadChar.name,
         pi: deadChar.player,

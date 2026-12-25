@@ -29,7 +29,12 @@ import {
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
-import { emit, recordForTheStatistics, THE_PHASE_THE_LINE_IS_WRITTEN_IN } from '../turn/events-and-their-audiences.ts';
+import {
+  emit,
+  recordForTheStatistics,
+  THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+  thePhaseADeathOrACaptureIsRecordedIn,
+} from '../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { AUnitThatRoseAsTheLineNamesIt } from './the-facts-relations-and-captures-lines-record.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
@@ -208,7 +213,7 @@ export function setProvinceOwner(
       recordForTheStatistics(turnContext, {
         kind: 'a province changing hands, for the statistics',
         record: {
-          ph: ph ?? turnContext._logCtx.phase ?? turnContext._currentPhase,
+          ph: ph ?? thePhaseADeathOrACaptureIsRecordedIn(turnContext),
           prov: prov.id,
           terrain: prov.terrain,
           tax: Number(prov.tax) || 0,

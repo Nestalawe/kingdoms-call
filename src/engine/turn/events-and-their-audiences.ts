@@ -644,6 +644,15 @@ type TheFactsForTheStatisticsOfEachArea = [
 /** What the turn's statistics record, of every area's kinds. */
 export type TheFactForTheStatistics = TheFactsForTheStatisticsOfEachArea[number];
 
+/** The phase a hero's death or a province changing hands is recorded in for the statistics: where emit files a line
+ *  that names none (the order's phase, else the phase resolving, else 99 once the phases are over, and none before the
+ *  first), so the record and its lines agree on when (a maintainer's answer: the record says 99 too). */
+export function thePhaseADeathOrACaptureIsRecordedIn(
+  turnContext: Pick<TurnContext, '_logCtx' | '_currentPhase' | '_afterPhases'>,
+): number | null {
+  return turnContext._logCtx.phase ?? turnContext._currentPhase ?? (turnContext._afterPhases ? 99 : null);
+}
+
 /** Files a fact for the turn's statistics, in the turn's order: the one way a record reaches them. */
 export function recordForTheStatistics(turnContext: Pick<TurnContext, '_tel'>, fact: TheFactForTheStatistics): void {
   turnContext._tel.factsInTheTurnsOrder.push(fact);

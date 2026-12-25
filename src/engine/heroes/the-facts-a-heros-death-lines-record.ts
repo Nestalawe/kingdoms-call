@@ -316,8 +316,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
 // turn_events).
 // handleHeroDeath files it through recordForTheStatistics (turn/events-and-their-audiences.ts), never into the GM's log.
 
-/** A hero's death, as the statistics record it: its phase; the hero (his id, name and realm, whether he was king, where
- *  he fell); his killer's realm and id (none for no killer); and how he fell (the cause handed, else 'character' for a
+/** A hero's death, as the statistics record it: its phase (99 once the phases are over, as its lines say); the hero
+ *  (his id, name and realm, whether he was king, where he fell); his killer's realm and id (none for no killer); and how he fell (the cause handed, else 'character' for a
  *  realm's hero, 'neutral' for a hero of none, 'other' for no killer). */
 export interface AHerosDeathAsTheStatisticsRecordIt {
   ph: number | null;

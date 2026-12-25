@@ -10,7 +10,8 @@
 // - a key no table holds: a monster's category with no label or use, a unit type of no price (or of a price of 0), a
 //   lair's power of no tier, an item of no name the lore table knows;
 // - a phase the warnings hold no name or force for (a sighting staged with none), the phase a capture takes from the
-//   hero's order or the stage, a column's units left out or of no name, and the rises of the Iron Throne;
+//   hero's order or the stage (after the phases its record says 99; a phase handed wins; before the first, none), a
+//   column's units left out or of no name, and the rises of the Iron Throne;
 // - the altars cast down by a Good or a Neutral column, whose troops can't rise: the line says they take no pride
 //   in it.
 // - the capture's rise itself: each unit of an Undead column rises, of any other creed but Evil none, with no die drawn
@@ -408,6 +409,22 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       ]);
       // the consecration broken, Varn's desecration of it (an Undead realm: R-349) and the capture
       expect(tc2.turnLog.map((l) => l.phase)).toEqual([4, 4, 4]);
+    });
+
+    // A maintainer's answer: once the phases are over, the record for the statistics takes the end of the turn's 99.
+    // The lines setProvinceOwner itself writes are of the bare form, which names the phase handed or none, never 99;
+    // the capture that does happen after the phases, a fallen commander's host claiming unowned water, writes none of
+    // them, and its own line says 99 (unit/the-units-and-heroes-lines-no-matrix-game-reaches-keep-their-values).
+    test('after the phases the record says 99; a phase handed still wins; before the first phase it names none', () => {
+      const theRecordsPhase = (more: Obj, handed?: number) => {
+        const g = G();
+        const tc = aTurn(g, more);
+        setProvinceOwner(tc, g.world.provinces[0], 1, null, handed);
+        return theStatisticsOfTheTurn(tc._tel).captures.map((c) => c.ph);
+      };
+      expect(theRecordsPhase({ _afterPhases: true })).toEqual([99]);
+      expect(theRecordsPhase({ _afterPhases: true }, 4)).toEqual([4]);
+      expect(theRecordsPhase({})).toEqual([null]);
     });
 
     test('the altars cast down: no armies list, a gap and a unit left out of the column, a unit of no name', () => {
