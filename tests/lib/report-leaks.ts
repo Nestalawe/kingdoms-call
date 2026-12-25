@@ -254,24 +254,30 @@ export const TITLE_INTEL = /^\[The [^\]]+\] /;
  *  the force, as JSON, follows it, its leader's name in `name`. */
 const FORCE_MARKER = '⚑FORCE⚑';
 
-/** A hero who cast Invisibility this turn, and leads no armies at its end (R-158), is seen by no realm but those he served this turn (realmsServed), unless it
+/** A hero whom Invisibility hid this turn, and who leads no armies at its end (R-158), is seen by no realm but those he served this turn (realmsServed), unless it
  *  watches him by Clairvoyance: he is in none of its SIGHTINGS, and no line of its report names him from the
- *  moment he cast it (his "weaves Invisibility" line: its phase, and within it, its place in the GM log). Let through:
+ *  moment it held (the line that hid him, his own "weaves Invisibility" or another hero's about him, R-480: its phase, and within it, its place in the GM log). Let through:
  *  title intelligence (TITLE_INTEL), and every line from the phase he first acts on the reader, his deeds being the
  *  lines that name him and were logged for the action of a realm he served or as a notice of what was done to the
  *  reader (no actor); after a deed come its consequences ("…'s possessions pass to him"). Acting on a realm reveals an
  *  invisible hero to it (R-119, part 2); every other order and reaction of the reader's aimed at him finds no one
  *  (R-119), so a line of its own order naming him is a breach like any other. One breach per realm, hero, phase and kind
- *  of line (one of the reader's own orders or reactions, its actor the reader; or any other): the first, and a count. A name two heroes share isn't checked. The state saves the turn he cast it, one before the
+ *  of line (one of the reader's own orders or reactions, its actor the reader; or any other): the first, and a count. A name two heroes share isn't checked. The state saves the turn it held, one before the
  *  state's. Its lines are checked only for a hero who led no armies when the turn began, and not in a phase where he
  *  led a force into a battle (its marker line in the GM log, ⚑FORCE⚑, names him): there the spell hid him from no one
  *  (R-158), though he led none before and none after, having raised a company and lost it in the phase. */
 function unseenHeroes(t: Turn): string[] {
   const { turn, players: realms = [], characters } = t.after;
   if (typeof turn !== 'number') return [];
-  /** Where he cast it: its phase, and its place in the GM log (a line before it in the same phase came first). */
+  /** Where the spell that hid him held: its phase, and its place in the GM log (a line before it in the same phase came
+   *  first). Its line is his own ("weaves Invisibility about themself") or, whoever wove it, the one that names him
+   *  (R-480: "weaves Invisibility about <him> — "); the first of them. With none, he counts as hidden from the first line. */
   const castAt = (c: Character) => {
-    const i = t.gmLog.findIndex((e) => e.charId === c.id && String(e.text).includes('weaves Invisibility'));
+    const aboutHim = `weaves Invisibility about ${baseName(c.name)} — `;
+    const i = t.gmLog.findIndex((e) => {
+      const text = String(e.text);
+      return (e.charId === c.id && text.includes('weaves Invisibility about themself')) || text.includes(aboutHim);
+    });
     const phase = t.gmLog[i]?.phase;
     return { from: typeof phase === 'number' ? phase : 0, index: i };
   };
