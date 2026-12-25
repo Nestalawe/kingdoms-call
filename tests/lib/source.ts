@@ -690,8 +690,14 @@ export function compactPage(page: string, opts: SourceOptions = {}): string {
     .join('\n');
 }
 
-/** Every call of the function `name` in `file` (`name(…)`), in order: the function it is made in and its arguments. */
+/** Every call of the function `name` in `file` (`name(…)`), in order: the function it is made in and its arguments.
+ *  A file whose text never writes the name holds no call of it, so its canonical tree is not made (its types
+ *  stripped, printed and parsed again: nearly all of the time of a check of every file of a page, which names the
+ *  function in a few). A name can also be written with a Unicode escape (`r\u006fll` is `roll`), so a file with such
+ *  an escape is read in full. A file that writes the name and no longer parses throws, as before. */
 export function callsTo(file: string, name: string, opts: SourceOptions = {}): Call[] {
+  const text = fs.readFileSync(fullPath(file, opts.src), 'utf8');
+  if (!text.includes(name) && !text.includes('\\u')) return [];
   const tree = canonicalTreeOf(file, opts);
   const out: Call[] = [];
   const visit = (node: ts.Node, within: string | null) => {

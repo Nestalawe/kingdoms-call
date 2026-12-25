@@ -24,7 +24,7 @@ import {
   quietEngineLog,
   withDice,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
-import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 // Every experience roll for Naval in the GM portal's code, read by its syntax tree (tests/lib/source.ts), as the
 // function it is made in and what it is handed: the battles' rolls (won or lost, at sea), the Naval 7/9 orders'
@@ -41,10 +41,10 @@ const NAVAL_ROLLS = [
   "theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(turnContext,won?atk:def,'naval',SKILLGAIN_STD,narrative)",
   "theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(turnContext,won?def:atk,prov.terrain==='sea'?'naval':'tactical',SKILLGAIN_COMMON,narrative)",
 ];
-// It reads every file of the GM page by its syntax tree: under a second here, 3 to 5 s on a CI runner (2.2 s on #169's,
-// 4.9 s on #171's), so it has time enough of its own, as the source test's every-file checks do (Vitest's default, 5 s,
-// failed on a slow runner).
-const EVERY_FILE_MS = timeLimitGivenAsANumber(60_000).timeout;
+// It asks every file of the GM page (537 of them) for its calls of trySkillGain: the limit of a read of every file.
+// callsTo makes a tree only of the files that write the name (32), so it takes about 4 s on a 4-core computer (half
+// of it listing the files); making every file's tree took 9.7 s there, and 4 to 5 s on a CI runner when the page had
+// fewer files.
 test(
   'no voyage rolls Naval outside rollNavalVoyage',
   () => {
@@ -55,7 +55,7 @@ test(
       .sort();
     expect(rolls).toEqual(NAVAL_ROLLS);
   },
-  EVERY_FILE_MS,
+  timeLimitForTheWork({ everyFileReads: 1 }).timeout,
 );
 
 // the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set

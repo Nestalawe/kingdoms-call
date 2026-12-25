@@ -5,6 +5,8 @@
 // files. A declaration with `export` in front, and a TypeScript file, read as a classic script's. A TypeScript file's
 // canonical layout is the one its JavaScript has. A page's scripts (pageScripts, and so pageStrings, compactPage and
 // fileDeclaring) are every file the page runs but the files every page shares, not only those its entry names.
+// callsTo reads no tree of a file whose text never writes the name it looks for (a check of every file of a page was
+// slow by the trees it made), and still finds a call whose name is written with a Unicode escape.
 // Level 1 (unit): the helpers on src/ and on copies of it made here, in a temporary folder.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -274,6 +276,36 @@ describe('the planting helpers put the line in the same place in either layout',
 
 // A check of a page's code reads every file the page runs (B-31's sweep): the GM page's entry names 184 files, while the
 // page runs every engine file the turn reaches, the world's making's stages among them.
+describe('callsTo finds every call, whichever way the name is written, and none in a file that never writes it', () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-calls-'));
+  afterAll(() => {
+    fs.rmSync(folder, { recursive: true, force: true });
+  });
+  const written = (name: string, code: string): string => {
+    fs.writeFileSync(path.join(folder, name), code);
+    return name;
+  };
+  const here = { src: folder };
+
+  test('a call written plainly, with its types stripped', () => {
+    const file = written('plain.ts', 'export function march(): void {\n  roll(1 as number, [2]);\n}\n');
+    expect(callsTo(file, 'roll', here)).toEqual([{ within: 'march', args: ['1', '[2]'] }]);
+  });
+
+  test('a call whose name is written with a Unicode escape (r\\u006fll)', () => {
+    const file = written('escaped.ts', 'export function march(): void {\n  r\\u006fll(3 as number);\n}\n');
+    expect(fs.readFileSync(path.join(folder, file), 'utf8')).not.toContain('roll');
+    expect(callsTo(file, 'roll', here)).toEqual([{ within: 'march', args: ['3'] }]);
+  });
+
+  test('a file that never writes the name: no call; one that writes it and no longer parses throws', () => {
+    const file = written('other.ts', 'export function march(): void {\n  rest(4 as number);\n}\n');
+    expect(callsTo(file, 'roll', here)).toEqual([]);
+    const broken = written('broken.ts', 'export function march(: void {\n  roll(5);\n');
+    expect(() => callsTo(broken, 'roll', here)).toThrow();
+  });
+});
+
 describe("a page's scripts are every file it runs", () => {
   test.for(pageNames())('%s', (page) => {
     const read = pageScripts(page);
