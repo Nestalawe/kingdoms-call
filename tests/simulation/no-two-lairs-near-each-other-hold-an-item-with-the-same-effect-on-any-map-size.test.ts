@@ -2,7 +2,8 @@
 // effect, on every map size, and on maps of up to 4 realms not within 3 provinces either, so a hero who opens two lairs
 // in one turn doesn't find the same effect twice under two names (an amulet and a trinket that both give Mountain Guns
 // +4, say). Each lair still holds exactly one item, of its own guardian's tier (but on the largest map, which runs some
-// tiers dry and falls back to another). The "same effect" is the effect alone, whatever the slot or tier. That the
+// tiers dry and falls back to another; where it runs the Weak items low, two lairs side by side trade for a Weak item
+// of another kind, the ruling R-511). The "same effect" is the effect alone, whatever the slot or tier. That the
 // engine's own key (itemEffectKey) counts the Carved Bead and the Engineer's Blueprint as one effect is the GM page's
 // test
 // (tests/page/the-gm-pages-own-lair-names-item-effects-province-units-and-neutral-armies-keep-their-rules.test.ts),

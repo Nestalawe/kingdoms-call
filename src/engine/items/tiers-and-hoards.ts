@@ -187,7 +187,8 @@ export function itemEffectKey(it: AnItemAsItsEffectIsKeyed | null | undefined) {
 // So that heroes opening two lairs in one turn don't find the same effect in both, lairs within this many
 // provinces of each other never hold the same effect while the treasury
 // has any other choice; the distance shrinks a step at a time (down to "not in the same province")
-// only when nothing else is left.
+// only when nothing else is left. For two lairs side by side, a Weak item of another kind is another choice (R-511:
+// the stocking's last pass, items/lair-items.ts).
 export const LAIR_EFFECT_SPREAD = 3;
 // Rebuilds the set of effects already handed out from gs._awardedItems (names are what saves keep),
 // so an existing game adopts the rule without a migration field of its own.

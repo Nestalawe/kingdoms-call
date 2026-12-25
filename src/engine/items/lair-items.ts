@@ -362,6 +362,11 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
   // effect already close by. Swap such a lair's item with another freshly stocked lair's item of the
   // same kind and tier (so every count above is unchanged) whenever that moves the two repeats
   // further apart. A swap is only made if the closer of the two pairs ends up further away.
+  // R-511: two lairs side by side (in one province, or in two that touch) that still hold one effect
+  // after that, in Weak items, are parted by a swap with a Weak item of another kind: first with a
+  // lair of the same region (so each region's count of each kind is unchanged too), then with any
+  // (two regions' counts each move by one; the world's don't). The repeat stays only when no swap
+  // with a Weak item parts them.
   const one = work.filter(
     (w) =>
       madeSureByTheStocking(w.f.hoardItems).length === 1 && !isLegendaryItem(madeSureByTheStocking(w.f.hoardItems)[0]),
@@ -383,11 +388,15 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
     }
     return m;
   };
-  for (let pass = 0; pass < 2; pass++) {
+  const SIDE_BY_SIDE = 1;
+  const WEAK_ITEMS_TIER = lairItemTier('Weak');
+  /** One pass of swaps: each lair whose effect another holds within `near` provinces trades its item with the lair
+   *  `mayTrade` allows, of the same tier, that leaves the closer of the two pairs furthest apart. */
+  const aPassOfSwaps = (near: number, mayTrade: (w: ALairToStock, v: ALairToStock) => boolean) => {
     for (const w of one) {
       const ka = hk(w),
         gw = gap(w, ka);
-      if (!(gw <= LAIR_EFFECT_SPREAD)) continue;
+      if (!(gw <= near)) continue;
       const a = madeSureByTheStocking(w.f.hoardItems)[0];
       let best: ALairToStock | null = null,
         bestMin = gw;
@@ -395,12 +404,7 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
         if (v === w) continue;
         const b = madeSureByTheStocking(v.f.hoardItems)[0],
           kb = itemEffectKey(b);
-        if (
-          kb === ka ||
-          madeSureByTheStocking(b).tier !== madeSureByTheStocking(a).tier ||
-          itemHoardCategory(b) !== itemHoardCategory(a)
-        )
-          continue;
+        if (kb === ka || madeSureByTheStocking(b).tier !== madeSureByTheStocking(a).tier || !mayTrade(w, v)) continue;
         const before = Math.min(gw, gap(v, kb));
         if (before >= bestMin && best) continue;
         const after = Math.min(gap(w, kb, v), gap(v, ka, w));
@@ -427,5 +431,12 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
       madeSureByTheStocking(w.f.hoardItems)[0] = madeSureByTheStocking(b); // a lair of one item holds it
       madeSureByTheStocking(best.f.hoardItems)[0] = madeSureByTheStocking(a);
     }
-  }
+  };
+  const theItemOf = (w: ALairToStock) => madeSureByTheStocking(madeSureByTheStocking(w.f.hoardItems)[0]);
+  const ofOneKind = (w: ALairToStock, v: ALairToStock) =>
+    itemHoardCategory(theItemOf(w)) === itemHoardCategory(theItemOf(v));
+  const aWeakItem = (w: ALairToStock) => theItemOf(w).tier === WEAK_ITEMS_TIER;
+  for (let pass = 0; pass < 2; pass++) aPassOfSwaps(LAIR_EFFECT_SPREAD, ofOneKind);
+  aPassOfSwaps(SIDE_BY_SIDE, (w, v) => aWeakItem(w) && w.region === v.region);
+  aPassOfSwaps(SIDE_BY_SIDE, (w) => aWeakItem(w));
 }
