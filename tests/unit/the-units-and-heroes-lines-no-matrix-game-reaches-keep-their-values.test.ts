@@ -25,6 +25,8 @@
 //   stand-in with no id; a vanished hero and the wanderer, who live at half their most hit points, the line their
 //   slayer's realm's and seen in the battle; no options; Battlefield Surgery's lines of the phase resolving; slain by
 //   no one named; his possessions taken by a slayer the world doesn't hold, one with no id, or one of another realm;
+//   his death's record for the statistics in the phase its lines are filed in (the order's, else the phase resolving,
+//   99 after the phases, none before the first), and the water his host claims after the phases changing hands at 99;
 // - a retreat by sea: to the water a landing came from only when it is unowned and undefended (retreatOptions,
 //   navalSplitRetreat), the units the hulls can't carry joining the garrison of the realm's ground beside it, and each
 //   function handed a list that is missing.
@@ -39,7 +41,8 @@ import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
-import { createTurnContext } from '../../src/engine/turn/context.ts';
+import { createTurnContext, type TurnTelemetry } from '../../src/engine/turn/context.ts';
+import { theStatisticsOfTheTurn } from '../../src/views/the-statistics-of-the-turn.ts';
 import { resyncNeutralDefenders } from '../../src/engine/units/drill-and-spoils.ts';
 import { contingentUnifyChance } from '../../src/engine/units/movement-pools.ts';
 import { updateProvinceMemory } from '../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts';
@@ -602,6 +605,47 @@ describe("a hero's death: a battle's copy, a stand-in with no id, a vanished her
     const S = aStagedWorld();
     const seren = serenOf(S);
     expect([handleHeroDeath(S.tc as never, seren as never, null), seren['alive']]).toEqual([true, false]);
+  });
+});
+
+// A maintainer's answer: once the phases are over, the record for the statistics takes the end of the turn's 99, as
+// the death's own lines do (emit's rule), so a record and its line agree on when.
+describe("a hero's death is recorded for the statistics in the phase its lines are filed in", () => {
+  /** Seren, leading a company, falls with the turn where the fields say: the phase of her death's record, and of each
+   *  of its lines (her host's, which garrisons her realm's province). */
+  const whenSheFalls = (when: Record<string, unknown>) => {
+    const S = aStagedWorld();
+    const seren = serenOf(S, { armies: [aUnit('Free Lances', 'the Red Lances')] });
+    Object.assign(S.tc, { _logCtx: { charId: null, phase: null }, _currentPhase: null, _afterPhases: false }, when);
+    expect(handleHeroDeath(S.tc as never, seren as never, null, {})).toBe(true);
+    const deaths = theStatisticsOfTheTurn(S.tc['_tel'] as TurnTelemetry).deaths;
+    expect(deaths.map((d) => d.charId)).toEqual([1]);
+    return { record: deaths[0]?.ph, lines: [...new Set(S.tc.turnLog.map((l) => l['phase']))] };
+  };
+
+  test('after the phases: 99, the end of the turn, as every line of the death says', () => {
+    expect(whenSheFalls({ _afterPhases: true })).toEqual({ record: 99, lines: [99] });
+  });
+
+  test("in an order, the order's phase; between orders, the phase resolving; before the first phase, none", () => {
+    expect(whenSheFalls({ _logCtx: { charId: 1, phase: 1 }, _currentPhase: 3 })).toEqual({ record: 1, lines: [1] });
+    expect(whenSheFalls({ _currentPhase: 3 })).toEqual({ record: 3, lines: [3] });
+    expect(whenSheFalls({})).toEqual({ record: null, lines: [null] });
+  });
+
+  // The capture that happens after the phases: a commander fallen at sea, whose host is still in the field at the
+  // turn's end, holds the unowned water and claims it.
+  test("after the phases, the water a fallen commander's host claims changes hands at 99, as its line says", () => {
+    const S = aStagedWorld();
+    const { sea, seren } = aSeaWithNoShoreOfTheRealms(S, [aUnit('Free Lances', 'the Red Lances')]);
+    Object.assign(S.tc, { _logCtx: { charId: null, phase: null }, _currentPhase: null, _afterPhases: true });
+    disperseDeadCharArmies(S.tc as never, seren as never);
+    expect(
+      theStatisticsOfTheTurn(S.tc['_tel'] as TurnTelemetry).captures.map((c) => [c.prov, c.from, c.to, c.ph]),
+    ).toEqual([[sea.id, null, 0, 99]]);
+    expect(S.tc.turnLog.map((l) => [(l['fact'] as { kind: string }).kind, l['phase']])).toEqual([
+      ["a fallen hero's armies hold the open sea and claim it for his realm", 99],
+    ]);
   });
 });
 

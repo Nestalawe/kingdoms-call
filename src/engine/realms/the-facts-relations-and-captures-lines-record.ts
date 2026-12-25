@@ -68,8 +68,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_RELATIONS_AND_CAPTURES_LINE: Readonl
 // it into turn_events). setProvinceOwner files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
 // never into the GM's log.
 
-/** A province changing hands, as the statistics record it: its phase; the province, its ground and its tax (0 where it
- *  has none); its owner before and after (none for no realm); the hero who took it (none for no hero). */
+/** A province changing hands, as the statistics record it: its phase (99 once the phases are over); the province, its
+ *  ground and its tax (0 where it has none); its owner before and after (none for no realm); the hero who took it (none for no hero). */
 export interface AProvinceChangingHandsAsTheStatisticsRecordIt {
   ph: number | null;
   prov: number;
