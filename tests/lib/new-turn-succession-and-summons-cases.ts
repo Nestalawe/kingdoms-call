@@ -168,10 +168,12 @@ export const sage = (b: Board) =>
     desc: string;
     race?: string;
     alignment?: string;
+    retired?: boolean;
   }[];
-/** The Sage discoveries a realm of `race` and `alignment` may learn, in their order. */
+/** The Sage discoveries a realm of `race` and `alignment` may learn, in their order: those of its folk and creed, but
+ *  the retired ones, which no realm is offered (R-140), as the game's own eligibility has it. */
 export const eligible = (b: Board, race: string, alignment: string) =>
-  sage(b).filter((d) => (!d.race || d.race === race) && (!d.alignment || d.alignment === alignment));
+  sage(b).filter((d) => !d.retired && (!d.race || d.race === race) && (!d.alignment || d.alignment === alignment));
 /** Realm `pi` is Neutral and has raised the Grand Library (`at`: the province it stands in; none: an old save's
  *  Wonder, raised before Wonders had a place), knowing `also` besides. */
 export const library = (b: Board, pi: number, where?: Province, ...also: string[]) => {
