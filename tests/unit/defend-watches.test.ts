@@ -13,6 +13,8 @@
 // - runDefendReactions: a general rides out at most once a phase, only into a province of his realm next door (a Good
 //   realm's, up to 2 provinces away: R-470) that an enemy column is marching into, the heaviest such threat, spending a
 //   point for each province of the way; one whose own province is the target holds it.
+//   Where the heaviest threat is one he can't ride to and a lighter one is, he rides to the lighter (R-512); staged too,
+//   for columns marching in and for hosts standing in his watch.
 //   Each of the two properties gives the realms their creeds, and always plays a few boards of its own first, so that
 //   each kind of ride is played at every seed.
 // - runReinforcementArrivals: a column marching into its own province, which an enemy column will reach first, is
@@ -654,6 +656,8 @@ type Marching = typeof marching extends fc.Arbitrary<infer T> ? T : never;
 const INTO_THE_MIDDLE = 5;
 const INTO_A_PROVINCE_BESIDE_THE_MIDDLE = 3;
 const INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE = 0;
+// (a province two from the middle with a second way in, through a province where no column stands)
+const INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE_WITH_AN_OPEN_WAY_IN = 1;
 /** All the land realm 0's, a Good realm: its general on watch in the middle with `land` points, and realm 1's column
  *  marching from the first province beside him, `to` one of the places above. */
 const aGoodGeneralAndAColumn = (land: 1 | 2, to: number): [Marching] => [
@@ -666,13 +670,47 @@ const aGoodGeneralAndAColumn = (land: 1 | 2, to: number): [Marching] => [
     owners: Array.from({ length: 25 }, () => 0),
   },
 ];
+/** The same land and general with one point left, and two columns of realm 1 marching from the first province beside
+ *  him: three companies into a province two from the middle, which an open way leads to but his one point can't
+ *  reach, and one into a province beside the middle, which it can (R-512). */
+const aGoodGeneralAHeavierColumnOutOfReachAndALighterNextDoor: [Marching] = [
+  {
+    creeds: ['Good', 'Neutral', 'Neutral'],
+    columns: [
+      { player: 0, where: 'X', slot: 0, to: 0, troops: 1, march: 0, land: 1, watch: true },
+      {
+        player: 1,
+        where: 'ring1',
+        slot: 0,
+        to: INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE_WITH_AN_OPEN_WAY_IN,
+        troops: 3,
+        march: 0,
+        land: 1,
+        watch: false,
+      },
+      {
+        player: 1,
+        where: 'ring1',
+        slot: 0,
+        to: INTO_A_PROVINCE_BESIDE_THE_MIDDLE,
+        troops: 1,
+        march: 0,
+        land: 1,
+        watch: false,
+      },
+    ],
+    owners: Array.from({ length: 25 }, () => 0),
+  },
+];
 /** The boards the property plays before the seed's own, at every seed, so that each kind of answer is always played: he
- *  holds his gate, rides next door, rides across one province, and stays for want of a second point. */
+ *  holds his gate, rides next door, rides across one province, stays for want of a second point, and rides next door
+ *  to a lighter column when the heaviest is out of his reach. */
 const THE_BOARDS_ALWAYS_MARCHED = [
   aGoodGeneralAndAColumn(2, INTO_THE_MIDDLE),
   aGoodGeneralAndAColumn(2, INTO_A_PROVINCE_BESIDE_THE_MIDDLE),
   aGoodGeneralAndAColumn(2, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE),
   aGoodGeneralAndAColumn(1, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE),
+  aGoodGeneralAHeavierColumnOutOfReachAndALighterNextDoor,
 ];
 /** Columns of the three realms, each of the creed given, around the middle: each on a Move to a neighbour, or on a
  *  Defend watch, standing. The world beyond the near provinces is unowned plain. */
@@ -795,6 +833,67 @@ describe("Shield of the Realm's ride-out (B-09b, R-264): a Good realm's host on 
         .sort((x, y) => x - y);
     expect(zone(2)).toEqual(b.near.map((P) => P.id).sort((x, y) => x - y));
     expect(zone(1)).toEqual([b.X, ...b.ring1].map((P) => P.id).sort((x, y) => x - y));
+  });
+});
+
+// The strongest column he can reach (R-512): a general on Defend answers the heaviest threat of those he can ride to.
+// One he can't reach (too few points for the way, or no open way) never pins him: he rides to a weaker one he can.
+describe('a general on Defend rides to the strongest threat he can reach, never held by one he can’t (R-512)', () => {
+  /** Realm 0, a Good realm, holds Far, two provinces from the middle, and Near, beside the middle and not beside Far;
+   *  its general keeps watch in the middle with one land point: enough for Near, too few for Far. The heavier host of
+   *  realm 1 comes to Far and the lighter to Near, as `answer` says. He leads 12 companies and every die is a middling
+   *  one, so he stands where he rode after a battle. */
+  const theWatch = (answer: 'columns marching in' | 'hosts standing there') => {
+    const b = board();
+    b.G.players.forEach((pl, i) => {
+      (pl as { alignment?: string }).alignment = i === 0 ? 'Good' : 'Neutral';
+    });
+    const Far = must(b.ring2[0], 'a province two from the middle');
+    const Near = must(
+      b.ring1.find((p) => !b.nbrs(p).includes(Far)),
+      'a province beside the middle, not beside Far',
+    );
+    b.own(Far, 0);
+    b.own(Near, 0);
+    const d = hero(b, { player: 0, at: b.X, troops: 12, watch: true, land: 1 });
+    const besideIt = (P: Province) =>
+      must(
+        b.nbrs(P).find((q) => q !== Far && q !== Near && b.ring2.includes(q)),
+        'a province beside it, two from the middle',
+      );
+    const [heavier, lighter] =
+      answer === 'columns marching in'
+        ? [hero(b, { player: 1, at: besideIt(Far), troops: 6 }), hero(b, { player: 1, at: besideIt(Near), troops: 2 })]
+        : [hero(b, { player: 1, at: Far, troops: 6 }), hero(b, { player: 1, at: Near, troops: 2 })];
+    if (answer === 'columns marching in') {
+      move(b, heavier, Far);
+      move(b, lighter, Near);
+      runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+    } else
+      allDice(0.5, () => {
+        runDefendMaterializedReactions(b.tc, PH);
+      });
+    return { b, d, Far, Near, lighter };
+  };
+
+  test.each(['columns marching in', 'hosts standing there'] as const)(
+    'with one point left, six companies two provinces away and two next door, he rides next door (%s)',
+    (answer) => {
+      const { b, d, Far, Near } = theWatch(answer);
+      expect({ at: d.location, points: points(b, d), reacted: d._defendReactedPhase }).toEqual({
+        at: Near.id,
+        points: { land: 0, sea: 0 },
+        reacted: PH,
+      });
+      expect(Far.characters.includes(d.id)).toBe(false);
+    },
+  );
+
+  test('he is told of the column he rides to meet, not of the one he can’t reach', () => {
+    const { b, d, Near, lighter } = theWatch('columns marching in');
+    expect(linesOf(b, d).map((l) => l.text)).toEqual([
+      `🛡 ${d.name} is standing watch — word reaches them that ${lighter.name} is crossing into ${Near.name}. They break camp at once and march to meet the threat.`,
+    ]);
   });
 });
 
@@ -1025,8 +1124,15 @@ describe('Call the Mist bars a rival’s Defend from the provinces it covers (B-
 describe('the ride-out before the marches (runDefendReactions)', () => {
   // The rule as the rulebook's Defend section and R-470 write it. In the relations staged no realm is at war with two
   // that are allied, so no one rides to an ally's land here (R-471): it has its own cases above.
-  test('a general rides at most once, into his realm’s province within his reach that the heaviest enemy column enters: next door, a Good realm’s up to 2 provinces away (R-470)', () => {
-    const seen = { rodeNextDoor: 0, rodeAcrossOneProvince: 0, held: 0, stayed: 0, stayedForNoWay: 0 };
+  test('a general rides at most once, into his realm’s province the heaviest enemy column he can reach enters (R-512): next door, a Good realm’s up to 2 provinces away (R-470)', () => {
+    const seen = {
+      rodeNextDoor: 0,
+      rodeAcrossOneProvince: 0,
+      held: 0,
+      stayed: 0,
+      stayedForNoWay: 0,
+      rodeToALighterHeCouldReach: 0,
+    };
     fc.assert(
       fc.property(marching, (m) => {
         const { b, cs } = stageMarching(m);
@@ -1116,15 +1222,11 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
           // his own province is the target: he holds it, and that is his reaction
           const holdsHisGate = onWatch && threat.has(here.id);
           const mayRide = onWatch && !holdsHisGate && rides.length > 0;
-          // the heaviest threat in his watch is one he can't ride to, a lighter one is: no rule says whether he stays or
-          // rides to the lighter (question 444), so either is right; nothing else is
-          const noRuleSays = mayRide && theHeaviestOf(threatened) > theHeaviestOf(heCanRideTo);
-          const want = holdsHisGate
-            ? [{ ...stays, reacted: PH, holds: 1 }]
-            : mayRide
-              ? [...rides, ...(noRuleSays ? [stays] : [])]
-              : [stays];
+          // (where the heaviest threat in his watch is one he can't ride to and a lighter one is, he rides to the
+          // lighter: R-512)
+          const want = holdsHisGate ? [{ ...stays, reacted: PH, holds: 1 }] : mayRide ? rides : [stays];
           expect(want).toContainEqual(got);
+          if (mayRide && theHeaviestOf(threatened) > theHeaviestOf(heCanRideTo)) seen.rodeToALighterHeCouldReach++;
           if (holdsHisGate) seen.held++;
           else if (c.location === s.at) seen[onWatch && threatened.length > 0 ? 'stayedForNoWay' : 'stayed']++;
           else seen[b.nbrs(here).includes(now) ? 'rodeNextDoor' : 'rodeAcrossOneProvince']++;
