@@ -74,8 +74,10 @@ checks. [Detail](architecture/the-toolchain-the-checks-and-the-harness.md#string
 A test that imports the engine's functions from their modules imports
 [tests/lib/the-whole-engine.ts](../tests/lib/the-whole-engine.ts) first. The modules keep state between calls (the
 name pools), so a test whose outcome rests on the dice takes fresh modules (`vi.resetModules()`, `await import(…)`,
-then `kcRng.seed(…)`). Checks: `tests/unit/engine-loads.test.ts` (every export holds what the bundle holds),
-`tests/static/every-test-on-the-engines-modules-loads-the-whole-engine.test.ts` (a test outside `static/` that imports the engine reaches it).
+then `kcRng.seed(…)`), and still imports it as the file loads: the first load takes seconds, which a test's 5 s
+shouldn't hold. Checks: `tests/unit/engine-loads.test.ts` (every export holds what the bundle holds),
+`tests/static/every-test-on-the-engines-modules-loads-the-whole-engine.test.ts` (a test outside `static/` that imports
+the engine, or loads it in a function, reaches it as the file loads).
 [Detail](architecture/the-toolchain-the-checks-and-the-harness.md#a-test-on-the-engines-modules-loads-the-whole-engine-first).
 
 ## A stand-in on a module reaches calls from other files only

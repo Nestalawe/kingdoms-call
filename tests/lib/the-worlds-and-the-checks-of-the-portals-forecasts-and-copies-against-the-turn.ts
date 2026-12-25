@@ -1073,6 +1073,8 @@ const skillOf = (hero: Obj, skill: string): number => {
 /** The battle's Druid multiplier on a unit's strength (druIdPenaltyMult, as the battle calls it: the realm's
  *  alignment, whether its Dragon Taming tames the unit, and the state's heroes, beside whom his Druid is read). */
 const battleDruidMultiplier = (world: World) => (hero: Obj, unit: Obj) =>
+  // (the state's heroes are listed once a world, not once a case: a staged world holds hundreds, and has some 15,000
+  // cases)
   // the staged world's state, hero, unit and realm's alignment, given the types the battle hands them, by assertion as
   // the staged worlds give the saved state's (dragonTamed reads the hero's realm, the unit's type and the realm's
   // discoveries; druIdPenaltyMult the unit's type and race, and takes the hero's and the state's heroes' fields as
@@ -1082,8 +1084,17 @@ const battleDruidMultiplier = (world: World) => (hero: Obj, unit: Obj) =>
     unit as ArmyInABattle,
     realmOf(world, hero)['alignment'] as string | undefined,
     dragonTamed({ G: world.state } as unknown as TurnContext, hero as HeroInABattle, unit as ArmyInABattle),
-    objects(world.state['characters']),
+    theHeroesOfTheState(world),
   );
+const theHeroesOfEachState = new WeakMap<Obj, Obj[]>();
+/** The heroes of a world's state (`objects` of its characters), listed once and kept. */
+const theHeroesOfTheState = (world: World): Obj[] => {
+  const kept = theHeroesOfEachState.get(world.state);
+  if (kept) return kept;
+  const heroes = objects(world.state['characters']);
+  theHeroesOfEachState.set(world.state, heroes);
+  return heroes;
+};
 
 /** One Druid case compared, and the Crown's aura in the report's effective Druid of the hero. */
 export interface DruidComparison extends Comparison {

@@ -85,7 +85,8 @@ import {
   type TheGameMastersWorld,
 } from '../lib/fake-db.ts';
 import type { AGameWithItsRealms, ARealm, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
-import { GAME, newWorldOnFreshEngineModules, slotRowsJson } from '../lib/matrix-game.ts';
+import { GAME, slotRowsJson } from '../lib/matrix-game.ts';
+import { newWorldOnFreshEngineModules } from '../lib/the-matrix-games-world-made-on-fresh-engine-modules.ts';
 import { plantAtStart, plantedSite } from '../lib/source.ts';
 import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
 

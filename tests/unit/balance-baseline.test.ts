@@ -207,14 +207,36 @@ describe('the committed baselines', () => {
     expect(theScriptedCasesThatNeverHappened(totalCases(A))).toEqual([]);
   });
 
-  // A test a group: the two comparisons together ran past one test's time limit on a busy computer.
-  test.each(['bots', 'scripted'])(
-    'set A against set B pair game by game, %s with their like, every statistic compared',
-    (group) => {
+  // A group's statistics in parts, a test a part: every statistic is resampled 2,000 times over its games, and the
+  // bots' 2,600 or so in one test came within a tenth of a second of its time limit on a slow computer. A statistic's
+  // comparison reads no other statistic, so each part's are the ones the whole list would give.
+  /** The statistics of `group`'s games in each set, and every statistic either set holds, sorted. */
+  const theGroup = (group: string) => {
+    const pick = (games: KeptGame[]) => games.filter((g) => g.id.startsWith(group)).map((g) => g.stats);
+    const [a, b] = [pick(A), pick(B)];
+    return { a, b, keys: [...new Set([...a, ...b].flatMap((g) => Object.keys(g)))].sort() };
+  };
+  /** `games` with only the statistics of `keys`. */
+  const only = (games: KeptGame['stats'][], keys: ReadonlySet<string>) =>
+    games.map((g) => Object.fromEntries(Object.entries(g).filter(([key]) => keys.has(key))));
+
+  test.each(['bots', 'scripted'])('set A and set B hold more than 50 statistics to compare, %s', (group) => {
+    expect(theGroup(group).keys.length, group).toBeGreaterThan(50);
+  });
+
+  const PARTS = 4;
+  test.each(
+    ['bots', 'scripted'].flatMap((group) => [...Array(PARTS).keys()].map((part) => [group, part + 1] as const)),
+  )(
+    'set A against set B pair game by game, %s with their like, every statistic compared: part %i of 4',
+    (group, part) => {
       // Whether the noise rule calls unrelated games with the same rules "no meaningful change" is checked on made-up
       // games with a known difference (balance-paired.test.ts): asked of these games, the answer hung on luck.
-      const pick = (games: KeptGame[]) => games.filter((g) => g.id.startsWith(group)).map((g) => g.stats);
-      expect(compareRuns(pick(A), pick(B)).length, group).toBeGreaterThan(50);
+      const { a, b, keys } = theGroup(group);
+      const mine = keys.filter((_key, i) => i % PARTS === part - 1);
+      expect(mine.length, group).toBeGreaterThan(0);
+      const compared = compareRuns(only(a, new Set(mine)), only(b, new Set(mine)));
+      expect(compared.map((c) => c.key)).toEqual(mine);
     },
   );
 });

@@ -60,11 +60,13 @@ describe('a file that reaches the screen or the database as it loads stops the l
   const names = path.join(copy, 'engine', 'names.ts');
   const original = fs.readFileSync(names, 'utf8');
 
+  // Each case bundles the copy's engine afresh, every file of it (about 3 s on a CI runner), so each has the limit of
+  // that work, as the case of two files that export one name has.
   test.each([
     ['document', 'document.title;'],
     ['sb', "sb.from('games');"],
     ['window', 'window.kcSeen=true;'],
-  ])('planted %s', (name, line) => {
+  ])('planted %s', timeLimitForTheWork({ everyFileReads: 1 }), (name, line) => {
     fs.writeFileSync(names, `${original}${line}\n`);
     expect(() => loadEngine({ seed: 1, src: copy })).toThrow(`${name} is not defined`);
   });

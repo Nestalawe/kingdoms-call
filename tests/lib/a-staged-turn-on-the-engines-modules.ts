@@ -26,6 +26,8 @@
 // buildReports on what the turn hands over for the reports (whatTheReportsRead).
 // Every realm is human-held (so no bot plans for it) unless listed in `bots`; every living character not given orders
 // Rests all turn. The console is quiet (its log and its warnings) while the engine makes the world and plays the turn.
+// (as the file loads, so that no test's time holds the engine's first load: the fresh modules below load fast)
+import './the-whole-engine.ts';
 import { vi } from 'vitest';
 import type { buildReports } from '../../src/views/every-realms-report-and-the-lines-each-realm-reads.ts';
 import type { TheGamesSlotRow } from '../../src/engine/turn/context.ts';

@@ -19,6 +19,8 @@
 // engine again (tests/lib/the-whole-engine.ts) before it seeds the dice, so the world is the one the bare vm made from
 // the same seed, whatever the file made before. A module the test imports after this call (`await import(…)`: a table,
 // kcRng, a function to stand in with vi.spyOn) is the same fresh one the functions call() gives use.
+// (as the file loads, so that no test's time holds the engine's first load: the fresh modules below load fast)
+import './the-whole-engine.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { vi } from 'vitest';

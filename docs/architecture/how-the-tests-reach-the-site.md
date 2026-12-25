@@ -38,7 +38,7 @@
   JSON, and `quietEngineLog(engine)` quiets the line `emit` echoes to the console.
   **`lib/matrix-game.ts`** sets up one game of the balance matrix (`scripted-05`) for it: `newWorld(engine)` and the
   slot rows for a turn (`slotRows`, or `slotRowsJson` as JSON), for `engine-purity`; `newWorldOnFreshEngineModules(seed)`
-  makes the same world on fresh modules, byte for byte (`turn-shell`'s same-result test, the old swords, the turn's
+  (`lib/the-matrix-games-world-made-on-fresh-engine-modules.ts`) makes the same world on fresh modules, byte for byte (`turn-shell`'s same-result test, the old swords, the turn's
   own dice).
 
 ## The engine's modules, and a case staged on them
