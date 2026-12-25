@@ -13,6 +13,9 @@ later king of the realm has fallen since (only the most recent fallen king may b
 lies: the watch outlives the chance to raise him. A hero who served another realm when he died gives it no watch, and
 a realm of another creed keeps none.
 
+**Note:** 25 December 2026: the realm meets the realms its watch shows
+([R-510](R-510-the-ancestors-watch-meets-the-realms-it-shows.md)).
+
 Example: Huntsman Odo of Hollowmere falls in Fernholm in year 2. In year 5, Hollowmere still sees Sir Holt's host
 march through Fernholm, and through Cragmaw beside it, though no hero of Hollowmere's is near. King Brannoc falls and is
 borne home; when the next monarch of Hollowmere falls too, Brannoc can no longer be raised, but Hollowmere still keeps
