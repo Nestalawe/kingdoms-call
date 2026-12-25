@@ -130,7 +130,7 @@ not on its known list stops the turn before anything is written: the orders stay
 game holds 1 thing this build of Kingdoms Call doesn't know, so the turn did not run." and names each place (at most
 ten, then a count; `src/views/prose/what-the-saves-check-found-in-words.ts`). The known list
 (`THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON`) holds the known leaks of a battle's marks (a garrison company's
-`_tempStrReduction`, `_archeryRed`, `_died` and `_fromGarrison`; a hero's `_slainBy`; the `_navalHold` of ships left
+`_fromGarrison`; a hero's `_slainBy`; the `_navalHold` of ships left
 ashore, in a garrison or a hero's column), each naming its known defect or, once fixed, the older saves that may hold
 it; each leak's fix removes its entry or names the older saves. On a known place the turn runs, and its end tells the
 GM in one line of the GM's log, which no realm reads (`[Save check] The saved game holds 1 thing …, and the turn ran on
