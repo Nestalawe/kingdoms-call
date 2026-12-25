@@ -10,6 +10,7 @@
 // - No id is an open row twice, or an open row and in a finished list ("- P1-13a: …", or dropped: "B-02, on 2026-…").
 // - No open row is a parent beside its own open rows (P1-16 beside P1-16q, B-06 beside B-06s), and no row's What says
 //   only that its rows follow: such a step is a group, a heading, not a row.
+// - Every row is read: the rows are as many as the lines that start with an id, counted without reading the tables.
 // Not checked: that a row's status is the right one (the backlog's statuses test checks it against its PR column).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -149,7 +150,14 @@ describe('the backlog tracks each item one way', () => {
 
   test('the backlog and its finished lists are read (a file the check misreads would let every row through)', () => {
     expect(TABLES.length).toBeGreaterThan(10);
-    expect(ROWS.length).toBeGreaterThan(300);
+    // Every row is read: each line of those files that starts as a row does ("| KD-123 |", "| P2-04a |"), found
+    // without reading the tables, is one of the rows. Not a number the backlog must keep: it falls as rows are fixed.
+    const theLinesThatStartAsARow = files
+      .filter((f) => !f.startsWith('finished-steps-'))
+      .flatMap((f) => read(f).split('\n'))
+      .filter((line) => /^\| [A-Z][A-Z0-9]*-[A-Za-z0-9]+ \|/.test(line));
+    expect(ROWS.length).toBeGreaterThan(0);
+    expect(ROWS.length).toBe(theLinesThatStartAsARow.length);
     expect(FINISHED.size).toBeGreaterThan(400);
     expect(FINISHED.has('P0-14') && FINISHED.has('B-02')).toBe(true);
   });
