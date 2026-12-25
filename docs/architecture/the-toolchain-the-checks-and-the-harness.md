@@ -191,6 +191,11 @@ worlds made before it in the same process. A test whose outcome depends on the d
 `-t "<name>"` repeats it. A file of tests on tables and pure functions imports statically: Vitest gives each file
 fresh modules.
 
+The first load of the engine in a test file takes seconds (Vite makes each file ready); a load after
+`vi.resetModules()` takes a fraction of one. So a helper that gives fresh modules also imports the whole engine as its
+file loads, where no test's time limit holds it: loaded only inside the function, the file's first test paid for it
+out of its 5 s (`tests/static/every-test-on-the-engines-modules-loads-the-whole-engine.test.ts` checks it).
+
 ## A stand-in on a module reaches calls from other files only
 
 `vi.spyOn(module, 'name')` on the module that exports a function replaces it for the calls other files make, since

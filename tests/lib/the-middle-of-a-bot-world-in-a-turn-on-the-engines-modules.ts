@@ -27,6 +27,8 @@
 //
 // tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts (aBotBoard) is the bots' board: no turn's context, a
 // world made on each call, and its own types; this file is the turn's board.
+// (as the file loads, so that no test's time holds the engine's first load: the fresh modules below load fast)
+import './the-whole-engine.ts';
 import { vi } from 'vitest';
 import { addTheFieldsResolveTurnAdds } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 import {

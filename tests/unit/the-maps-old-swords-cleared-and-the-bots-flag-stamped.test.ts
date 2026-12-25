@@ -21,7 +21,8 @@ import '../lib/the-whole-engine.ts';
 import { isDeepStrictEqual } from 'node:util';
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
-import { GAME, newWorldOnFreshEngineModules, slotRowsJson } from '../lib/matrix-game.ts';
+import { GAME, slotRowsJson } from '../lib/matrix-game.ts';
+import { newWorldOnFreshEngineModules } from '../lib/the-matrix-games-world-made-on-fresh-engine-modules.ts';
 import {
   loadTheEngineOnItsModules,
   quietEngineLog,

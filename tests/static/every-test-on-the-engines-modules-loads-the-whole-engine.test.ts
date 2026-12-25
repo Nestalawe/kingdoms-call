@@ -9,6 +9,11 @@
 //   reaches tests/lib/the-whole-engine.ts through its own imports or a helper's of tests/.
 // - The search finds a test file of each kind: one that imports the engine and reaches it, one that imports it and
 //   doesn't (planted), and one that imports only types.
+// - Each test file that reaches a file importing the whole engine inside a function (`await import(…)`, as a helper
+//   that gives a test fresh modules does) reaches it as the file loads too. The first load of the engine takes seconds
+//   (Vite makes each file ready); as the file loads, no test's time limit holds it, and inside a function the file's
+//   first test paid it out of its 5 s (59 test files staged a turn that way, 30 of them scenarios, whose first cases
+//   were the ones nearest their limits on CI).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -40,6 +45,39 @@ function reachesTheWholeEngine(file: string, read: (f: string) => string | null,
   seen.add(file);
   const text = read(file);
   return text !== null && theValuesImported(file, text).some((f) => reachesTheWholeEngine(f, read, seen));
+}
+
+/** An import inside a function, of a file named in place: `await import('./the-whole-engine.ts')`. */
+const AN_IMPORT_IN_A_FUNCTION = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
+
+/** Whether `file`, or a file of tests/ it imports, imports the whole engine inside a function. */
+function importsTheWholeEngineInAFunction(
+  file: string,
+  read: (f: string) => string | null,
+  seen = new Set<string>(),
+): boolean {
+  if (seen.has(file) || !file.startsWith(TESTS + path.sep)) return false;
+  seen.add(file);
+  const text = read(file);
+  if (text === null) return false;
+  return (
+    [...text.matchAll(AN_IMPORT_IN_A_FUNCTION)].some(
+      ([, from = '']) => path.resolve(path.dirname(file), from) === THE_WHOLE_ENGINE,
+    ) || theValuesImported(file, text).some((f) => importsTheWholeEngineInAFunction(f, read, seen))
+  );
+}
+
+/** Each test file that imports the whole engine inside a function, itself or through a helper, and doesn't reach it
+ *  as the file loads, relative to tests/. */
+function theTestsWhoseFirstTestLoadsTheEngine(
+  files: readonly string[],
+  read: (f: string) => string | null = theText,
+): string[] {
+  return files
+    .filter((f) => importsTheWholeEngineInAFunction(f, read))
+    .filter((f) => !reachesTheWholeEngine(f, read))
+    .map((f) => path.relative(TESTS, f).replaceAll('\\', '/'))
+    .sort();
 }
 
 /** A file's text, or null where there is no such file (an import without its extension, say). */
@@ -81,6 +119,34 @@ describe('every test on the engine’s modules loads the whole engine', () => {
     },
     timeLimitForTheWork({ everyFileReads: 1 }).timeout,
   );
+
+  test(
+    'each test file that imports the whole engine inside a function, itself or through a helper, reaches it as the file loads too',
+    () => {
+      expect(theTestsWhoseFirstTestLoadsTheEngine(theTestFiles(TESTS))).toEqual([]);
+    },
+    timeLimitForTheWork({ everyFileReads: 1 }).timeout,
+  );
+
+  test('the search tells a file that loads the engine in a function alone from one that loads it first, planted', () => {
+    const at = (name: string) => path.join(TESTS, 'scenario', name);
+    const helper = path.join(TESTS, 'lib', 'a-planted-helper.ts');
+    const planted: Record<string, string> = {
+      [helper]: "export async function fresh() {\n  await import('./the-whole-engine.ts');\n}\n",
+      [at('through-the-helper-alone.test.ts')]: "import { fresh } from '../lib/a-planted-helper.ts';\n",
+      [at('in-its-own-function.test.ts')]:
+        "const fresh = async () => {\n  await import(\n    '../lib/the-whole-engine.ts'\n  );\n};\n",
+      [at('loads-it-first.test.ts')]:
+        "import '../lib/the-whole-engine.ts';\nimport { fresh } from '../lib/a-planted-helper.ts';\n",
+      [at('never-loads-it.test.ts')]: "import { expect } from 'vitest';\n",
+    };
+    const read = (f: string) => planted[f] ?? theText(f);
+    const tests = Object.keys(planted).filter((f) => f.endsWith('.test.ts'));
+    expect(theTestsWhoseFirstTestLoadsTheEngine(tests, read)).toEqual([
+      'scenario/in-its-own-function.test.ts',
+      'scenario/through-the-helper-alone.test.ts',
+    ]);
+  });
 
   test('the search tells the three kinds of test file apart, planted', () => {
     const at = (name: string) => path.join(TESTS, 'unit', name);

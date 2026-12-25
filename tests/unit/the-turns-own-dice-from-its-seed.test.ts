@@ -33,7 +33,8 @@
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import { beforeAll, describe, expect, test, vi, type MockInstance } from 'vitest';
-import { GAME, newWorldOnFreshEngineModules, slotRowsJson } from '../lib/matrix-game.ts';
+import { GAME, slotRowsJson } from '../lib/matrix-game.ts';
+import { newWorldOnFreshEngineModules } from '../lib/the-matrix-games-world-made-on-fresh-engine-modules.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const TURN_SEED = 0x5eed0001;
@@ -411,10 +412,13 @@ describe('Properties of the turn’s dice', () => {
     two = await engineOn(202);
     three = await engineOn(303);
   });
-  // Two tests of ten cases each, on seeds of their own: the twenty cases together ran past one test's time limit.
+  // Four tests of five cases each, on seeds of their own: a case plays three turns with their reports, and ten in one
+  // test came within a tenth of a second of its time limit on a slow computer (twenty ran past it).
   test.each([
-    ['the first ten cases', SEED],
-    ['ten more', (SEED + 1) >>> 0],
+    ['the first five cases', SEED],
+    ['five more', (SEED + 1) >>> 0],
+    ['a third five', (SEED + 2) >>> 0],
+    ['the last five', (SEED + 3) >>> 0],
   ])(
     'for any seed and any dice in use, the turn is the seed’s, and the dice in use carry on as if it had not run: %s',
     (_which, theCasesSeed) => {
@@ -442,7 +446,7 @@ describe('Properties of the turn’s dice', () => {
             expect(JSON.stringify(a.log) === JSON.stringify(c.log), "the log on the seed's dice").toBe(true);
           },
         ),
-        { seed: theCasesSeed, numRuns: 10 },
+        { seed: theCasesSeed, numRuns: 5 },
       );
     },
   );
