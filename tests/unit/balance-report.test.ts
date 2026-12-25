@@ -25,7 +25,8 @@
 // statistic in the baselines has its own label; the comment's script knows every class; every realm's report in one
 // line under the verdict (identical, with its count; where it differs, game by game; not compared when the base has no
 // baseline of it; not played); a replay matches its side's game up to its own last turn, not beyond; each
-// scripted case's count, base and branch.
+// scripted case's count, base and branch; the scripted realm's 12 games are too few to label, so a figure of theirs
+// that differs says "too few games to tell" with its figures, and none that differs says only that.
 // TypeScript, in `unit/`
 import fs from 'node:fs';
 import path from 'node:path';
@@ -328,6 +329,43 @@ describe('the comment', () => {
     const md = renderReport(buildReport({ base, head }));
     expect(md).toContain('| Encounter Character | 36 | 34 |');
     expect(md).toContain('| a chase held by an unresolved battle | 0 | 0 |');
+  });
+
+  // A maintainer's answer: the 12 games with a scripted realm are too few to tell a change from chance (the noise
+  // rule, paired.ts: under 20 games, no label), so their figures that differ are shown with no label of a change.
+  describe("the scripted realm's games are too few to label", () => {
+    const WON = 'battles: attacker won';
+    // every scripted game wins three battles fewer: a figure the ranges would call a clear change
+    const head = BASE.map((g) =>
+      g.id.startsWith('scripted') ? alter({ ...g, stats: { ...g.stats, [WON]: [3, 10] } }, ['state']) : g,
+    );
+
+    test('a figure that moved in all 12 says "too few games to tell", with its figures and its games', () => {
+      const r = buildReport({ base: BASE, head });
+      expect(r.games.scripted).toEqual([12, 12]);
+      expect(r.scripted.map((l) => [l.key, l.base, l.head, l.verdict, l.games])).toEqual([
+        [WON, '60.0%', '30.0%', 'too few games to tell', 12],
+      ]);
+      const md = renderReport(r);
+      const section = md.slice(md.indexOf('### The games with a scripted realm'), md.indexOf('Each scripted case'));
+      expect(section).toContain(
+        'The 12 games with a scripted realm are too few games to tell a change from chance: the noise rule labels a ' +
+          'figure only from 20 games. Their figures that differ, with no label:',
+      );
+      expect(section).toContain('| Battles won by the attacker | 60.0% | 30.0% |');
+      expect(section).toContain('| too few games to tell | 12 |');
+      expect(section).not.toMatch(/clear change|possible change|within the noise/);
+      // nor does it reach the answer a maintainer reads first
+      expect(r.verdict).not.toContain('clear change');
+      expect(md).toContain('**Too few games to tell:** under 20 games compared');
+    });
+
+    test('no figure of theirs differs: one line says so, and claims nothing about the noise', () => {
+      const botsOnly = BASE.map((g, i) => (i < 10 ? alter({ ...g, stats: stats(1) }, ['state']) : g));
+      const md = renderReport(buildReport({ base: BASE, head: botsOnly }));
+      expect(md).toContain('No figure of the 12 games with a scripted realm differs.');
+      expect(md).not.toContain('No figure of the 12 games with a scripted realm moved beyond the noise');
+    });
   });
 
   test('no change: one line and nothing else to read', () => {

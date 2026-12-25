@@ -45,6 +45,7 @@ import {
 } from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
 import {
   compareRuns,
+  MIN_GAMES,
   meaningfulChanges,
   type Change,
   type Verdict,
@@ -474,7 +475,8 @@ export interface Report {
   slices: Line[];
   /** Slices that changed with too few cases to tell. */
   tooFew: string[];
-  /** The scripted games' figures beyond the noise. */
+  /** The scripted games' figures beyond the noise; while those games are too few to label (under paired.ts's
+   *  MIN_GAMES), their figures that differ, each "too few games to tell". */
   scripted: Line[];
   /** Each scripted case's count over all the games, the base's and the branch's: shown, never failed (run.ts fails a
    *  set only where a case is 0), so a count that falls is seen. */
@@ -519,8 +521,17 @@ export function compareEveryRealm(base: ReportsGame[] | null, head: ReportsGame[
 }
 
 const moved = (c: Change) => c.verdict === 'clear change' || c.verdict === 'possible change';
+/** A figure that differs in games too few to label (paired.ts's MIN_GAMES): shown, with no label of a change. */
+const differsInTooFewGames = (c: Change) =>
+  c.verdict === 'too few games to tell' && c.diff !== 0 && Number.isFinite(c.diff);
 const biggestFirst = (a: Line, b: Line) =>
-  a.verdict === b.verdict ? Math.abs(b.z) - Math.abs(a.z) : a.verdict === 'clear change' ? -1 : 1;
+  a.verdict !== b.verdict
+    ? a.verdict === 'clear change'
+      ? -1
+      : 1
+    : Math.abs(a.z) === Math.abs(b.z)
+      ? 0
+      : Math.abs(b.z) - Math.abs(a.z);
 
 function lines(base: KeptGame[], head: KeptGame[], ids: string[]): Change[] {
   const b = new Map(base.map((g) => [g.id, g.stats]));
@@ -585,7 +596,7 @@ export function buildReport(input: {
     .filter((c) => c.verdict === 'too few to tell' && c.key.includes(' | ') && c.diff !== 0)
     .map((c) => label(c.key));
   const scripted = lines(base, head, scriptedIds)
-    .filter(moved)
+    .filter((c) => moved(c) || differsInTooFewGames(c))
     .map((c) => toLine(c, base, head, scriptedIds))
     .sort(biggestFirst);
   const statsFromWords = cls === 'wording only' ? [...new Set(changes.flatMap((c) => c.stats))].map(label) : [];
@@ -974,12 +985,26 @@ function theComparison(r: Report, form: ReportForm): string {
       out.push('');
     }
     out.push('### The games with a scripted realm', '');
+    const scriptedGames = String(r.games.scripted[1]);
+    const tooFewGames = r.games.scripted[1] < MIN_GAMES;
+    if (tooFewGames) {
+      out.push(
+        ...(r.scripted.length
+          ? [
+              `The ${scriptedGames} games with a scripted realm are too few games to tell a change from chance: the noise rule labels a figure only from ${String(MIN_GAMES)} games. Their figures that differ, with no label:`,
+              '',
+              ...capped(r.scripted, 'figures'),
+            ]
+          : [`No figure of the ${scriptedGames} games with a scripted realm differs.`]),
+      );
+    } else {
+      out.push(
+        ...(r.scripted.length
+          ? capped(r.scripted, 'figures')
+          : [`No figure of the ${scriptedGames} games with a scripted realm moved beyond the noise.`]),
+      );
+    }
     out.push(
-      ...(r.scripted.length
-        ? capped(r.scripted, 'figures')
-        : [
-            "No figure of the 12 games with a scripted realm moved beyond the noise (they're few: see the slices above).",
-          ]),
       '',
       'Each scripted case, counted over all the games (a count that falls is shown here, not failed):',
       '',
@@ -996,7 +1021,9 @@ function theComparison(r: Report, form: ReportForm): string {
     "- Each game is played twice on the same seed: once on the base branch, once on this pull request's. A rule " +
       'change leaves most games identical, so the ones that changed show what it does.',
     '- **Clear change:** chance alone would move the figure this far less than 1 time in 100. **Possible change:** ' +
-      'less than 5 times in 100. **Within the noise:** more often than that. **Too few to tell:** too few cases.',
+      'less than 5 times in 100. **Within the noise:** more often than that. **Too few to tell:** too few cases. ' +
+      `**Too few games to tell:** under ${String(MIN_GAMES)} games compared, so no figure of theirs gets a label: a ` +
+      'range from so few games is too narrow, and chance alone would often read as a change.',
     `- When at least ${String(100 * RESHAPE_SHARE)}% of the games still being played when the first one changed play out differently (a reshape, such as a change in ` +
       'the order of the dice), every figure moves a little by chance, so only the headline figures are judged, with ' +
       'the bar raised for their number.',

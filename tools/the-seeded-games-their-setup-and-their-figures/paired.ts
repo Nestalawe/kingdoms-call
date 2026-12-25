@@ -5,7 +5,10 @@
 // - "clear change": the 99% range leaves out zero (chance alone would do this less than 1 time in 100);
 // - "possible change": only the 95% range does;
 // - "within the noise": neither does;
-// - "too few to tell": too few cases to say (a thin slice: try a scenario).
+// - "too few to tell": too few cases to say (a thin slice: try a scenario);
+// - "too few games to tell": under 20 games compared, whatever the cases. A range from resampling a few games is too
+//   narrow, so a chance difference would read as a change (the 12 games with a scripted realm): no figure of theirs
+//   gets a label.
 //
 // Many statistics are compared at once, so a few will look like a change by chance alone: of about 100, one at 99%
 // and five at 95%. The overall answer (meaningfulChanges) therefore looks only at the bot games' headline statistics
@@ -17,8 +20,15 @@ export const RESAMPLES = 2000;
 export const RESAMPLE_SEED = 20261016;
 /** Fewer cases than this, in either run, is too few to tell. */
 export const MIN_CASES = 20;
+/** Fewer games than this compared, and no figure of theirs gets a label: too few games to tell (a maintainer's
+ *  answer). */
+export const MIN_GAMES = 20;
 
-export type Verdict = 'clear change' | 'possible change' | 'within the noise' | 'too few to tell';
+export type Verdict =
+  'clear change' | 'possible change' | 'within the noise' | 'too few to tell' | 'too few games to tell';
+/** No answer either way: too few cases, or too few games. */
+export const toldNothing = (verdict: Verdict): boolean =>
+  verdict === 'too few to tell' || verdict === 'too few games to tell';
 
 export interface Change {
   key: string;
@@ -103,27 +113,30 @@ export function figureRange(games: Stats[], key: string): { value: number; range
   return { value, range95: range, cases };
 }
 
-/** The change from the base's figure `b` to the head's `hd`, judged from the resampled changes `diffs` (exported for
- *  its test: a known split of resampled changes pins the verdict and the chance together). */
+/** The change from the base's figure `b` to the head's `hd` over `games` games, judged from the resampled changes
+ *  `diffs` (exported for its test: a known split of resampled changes pins the verdict and the chance together). */
 export function theChange(
   key: string,
   b: number,
   hd: number,
   unsortedDiffs: number[],
   cases: [number, number],
+  games: number,
 ): Change {
   const diffs = unsortedDiffs.filter((d) => Number.isFinite(d)).sort((x, y) => x - y);
   const range95: [number, number] = [quantile(diffs, 0.025), quantile(diffs, 0.975)];
   const range99: [number, number] = [quantile(diffs, 0.005), quantile(diffs, 0.995)];
   const leavesOutZero = ([lo, hi]: [number, number]) => lo > 0 || hi < 0;
   const verdict: Verdict =
-    Math.min(...cases) < MIN_CASES || diffs.length < RESAMPLES * 0.9
-      ? 'too few to tell'
-      : leavesOutZero(range99)
-        ? 'clear change'
-        : leavesOutZero(range95)
-          ? 'possible change'
-          : 'within the noise';
+    games < MIN_GAMES
+      ? 'too few games to tell'
+      : Math.min(...cases) < MIN_CASES || diffs.length < RESAMPLES * 0.9
+        ? 'too few to tell'
+        : leavesOutZero(range99)
+          ? 'clear change'
+          : leavesOutZero(range95)
+            ? 'possible change'
+            : 'within the noise';
   const mean = diffs.reduce((t, d) => t + d, 0) / (diffs.length || 1);
   const se = Math.sqrt(diffs.reduce((t, d) => t + (d - mean) ** 2, 0) / Math.max(1, diffs.length - 1));
   const diff = hd - b;
@@ -160,7 +173,7 @@ export function compareRuns(base: Stats[], head: Stats[]): Change[] {
     const cases: [number, number] = [theCasesOf(base, key), theCasesOf(head, key)];
     const [ofTheBase, ofTheHead] = [gameByGame(base, key), gameByGame(head, key)];
     const diffs = picks.map((p) => figure(ofTheHead, p) - figure(ofTheBase, p));
-    return theChange(key, figure(ofTheBase, all), figure(ofTheHead, all), diffs, cases);
+    return theChange(key, figure(ofTheBase, all), figure(ofTheHead, all), diffs, cases, n);
   });
 }
 
@@ -184,7 +197,7 @@ export function compareTheMeanOfStatistics(base: Stats[], head: Stats[], keys: r
     cases[0] += theCasesOf(base, k);
     cases[1] += theCasesOf(head, k);
   }
-  return theChange(key, theMean(ofTheBase, all), theMean(ofTheHead, all), diffs, cases);
+  return theChange(key, theMean(ofTheBase, all), theMean(ofTheHead, all), diffs, cases, base.length);
 }
 
 /** One run's figure for `key` less the mean of the figures of `keys` (each its own sum over its count; one with no
@@ -248,7 +261,7 @@ export const chanceOf = (z: number): number => (Number.isFinite(z) ? erfc(Math.a
 /** The headline statistics (no slices) that moved beyond the noise once the bar is raised for their number: empty
  *  means "no meaningful change". Give it the bot games' changes. */
 export function meaningfulChanges(changes: Change[]): Change[] {
-  const headline = changes.filter((c) => baseOf(c.key) === c.key && c.verdict !== 'too few to tell');
+  const headline = changes.filter((c) => baseOf(c.key) === c.key && !toldNothing(c.verdict));
   const bar = 0.01 / Math.max(1, headline.length);
   return headline.filter((c) => chanceOf(c.z) < bar);
 }

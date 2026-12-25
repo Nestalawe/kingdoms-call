@@ -41,9 +41,9 @@ function aVersionsFigures(won: Readonly<Record<string, number>>, mode: 'normal' 
 /** 40 made-up deals, two games each: the new Good realms win in half the deals' games, the old in one deal in ten;
  *  the Evil realms the other way round; every other alignment the same on both sides. One game in four in each mode (a
  *  mirrored game in every other deal) never ends. */
-function theMadeUpLeague(): ALeagueGamesResult[] {
+function theMadeUpLeague(deals = 40): ALeagueGamesResult[] {
   const results: ALeagueGamesResult[] = [];
-  for (let d = 0; d < 40; d++)
+  for (let d = 0; d < deals; d++)
     for (const side of ['as dealt', 'mirrored'] as const) {
       const mode = d % 2 === 0 ? 'normal' : 'hostile';
       const theNewWins = d % 10 < 5 ? 1 : 0;
@@ -86,6 +86,18 @@ describe("the league's report", () => {
     // none of the 2,000 resampled leagues brings it to zero: the finest the resampling can tell
     expect(good.howSure).toBe('sure at 99%: chance alone, under 1 in 2,000');
     expect(theFigure(report.figures, WON, 'Evil', 'both modes').judgement).toBe('worse');
+  });
+
+  // The noise rule gives no label under 20 games (paired.ts's MIN_GAMES); a league's are its deals.
+  test('a league of under 20 deals is too few to tell, however far a figure moved', () => {
+    const few = theLeaguesReport(theMadeUpLeague(19));
+    const good = theFigure(few.figures, WON, 'Good', 'both modes');
+    expect(good.new).toBeGreaterThan(good.old);
+    expect(good.judgement).toBe('too few to tell');
+    expect(good.howSure).toBe('too few deals to tell (under 20)');
+    expect(theFigure(theLeaguesReport(theMadeUpLeague(20)).figures, WON, 'Good', 'both modes').judgement).toBe(
+      'clearly better',
+    );
   });
 
   test('equal figures are "within the noise", the same on both sides', () => {

@@ -110,7 +110,7 @@ Beside its file the league writes its report (BOT-L3): `league-report.md` for a 
   games share their seed, so each deal gives each version one sum, and the resampling draws whole deals. More is
   better in every figure but the risen dead's refusal, so a change whose 99% range leaves out zero is "clearly better"
   or "worse". The refusal costs a realm the companies, so its clear change is only "more" or "fewer".
-  Anything less is "within the noise"; too few cases, "too few to tell". "How sure" gives the range that leaves out zero and how often chance alone would move the figure that far, read from the same resampled deals, so
+  Anything less is "within the noise"; too few cases, or under 20 deals, "too few to tell". "How sure" gives the range that leaves out zero and how often chance alone would move the figure that far, read from the same resampled deals, so
   "sure at 99%" never stands beside a chance over 1 in 100 (none of the 2,000 resampled leagues reaching zero reads
   "under 1 in 2,000", the finest it can tell).
 - **The answer, first:** from the headline figures only (each alignment's win share and Reckoning's score, and their

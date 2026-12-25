@@ -70,7 +70,8 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   lines found by the kind each is stored with, not by their words).
 - **The noise rule** (`paired.ts`): the two runs paired by seed, each statistic's change with its 95%
   and 99% ranges from resampling whole games 2,000 times (fixed resampling seed): "clear change", "possible change",
-  "within the noise" or "too few to tell". The overall answer looks only at the bot games' headline statistics, with
+  "within the noise" or "too few to tell"; under 20 games (the scripted realm's 12) no figure gets a label, only "too
+  few games to tell", its figures shown. The overall answer looks only at the bot games' headline statistics, with
   the bar raised for their number. `balance/baseline/noise.json` is the same matrix on other seeds, set B. On made-up
   unrelated games (`unit/balance-paired.test.ts`) the rule must call a zero or tiny difference no change, find a real
   one, and measure their spread as it is worked out by hand; never on the committed games, whose answer hangs on luck.

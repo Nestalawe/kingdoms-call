@@ -16,7 +16,12 @@ import path from 'node:path';
 import type { Scenario as Page, Turn } from '../../tests/lib/scenario.ts';
 import type { UnitType } from '../../src/content/kingdoms-call-data.ts';
 import { label } from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
-import { compareRuns, figureRange, type Verdict } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
+import {
+  compareRuns,
+  figureRange,
+  MIN_GAMES,
+  type Verdict,
+} from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
 import { show, showDiff, showRange } from './report.ts';
 import {
   gameStats,
@@ -276,11 +281,13 @@ export function renderScenario(input: {
   const verdict =
     result.changedRuns === 0
       ? `No change: all ${String(result.runs)} runs played out exactly as before.`
-      : beyond.length
-        ? `${String(result.changedRuns)} of ${String(result.runs)} runs played out differently. Beyond the noise: ${beyond
-            .map((r) => `${r.label}: ${r.base.value} → ${r.head.value} (${r.verdict})`)
-            .join('; ')}.`
-        : `${String(result.changedRuns)} of ${String(result.runs)} runs played out differently, all within the noise.`;
+      : result.runs < MIN_GAMES
+        ? `${String(result.changedRuns)} of ${String(result.runs)} runs played out differently: too few runs to tell a change from chance (the noise rule labels a figure only from ${String(MIN_GAMES)}).`
+        : beyond.length
+          ? `${String(result.changedRuns)} of ${String(result.runs)} runs played out differently. Beyond the noise: ${beyond
+              .map((r) => `${r.label}: ${r.base.value} → ${r.head.value} (${r.verdict})`)
+              .join('; ')}.`
+          : `${String(result.changedRuns)} of ${String(result.runs)} runs played out differently, all within the noise.`;
   return [
     `### Scenario "${input.name}": ${input.title}`,
     '',
