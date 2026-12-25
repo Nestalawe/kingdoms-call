@@ -15,7 +15,9 @@
 // through its hero, the game over, a Charm's caster, a namesake, the longest name first, lines before the cast, the
 // hero's deeds on the reader and what follows, title intelligence); in spy activity (R-118) another realm's hit-point
 // rise breaks it, as in the chronicle, and a rival's deed (his Call to Arms) doesn't, though two chronicles reading it
-// do; a line of the reader's own order naming an invisible hero breaks it as any other line does (R-119). The
+// do; a line of the reader's own order naming an invisible hero breaks it as any other line does (R-119); a hero
+// another hero hid (R-480) is hidden from the line that hid him, whoever wove it: a rival's line before it in the phase
+// passes, and a line after it, a later phase, a sighting, or a spell woven about a namesake or by him about another do not. The
 // audience check (it asks the gate, theLinesOfTheTurnTheRealmReads) on a made-up turn of its own,
 // with its events and sight, that passes: each line read that the gate doesn't give the realm breaks it alone (another
 // realm's private line; a line seen there where the reader had no eyes that phase; the public half of a pair by the
@@ -445,6 +447,128 @@ test('an invisible hero who leads a force into a battle is seen in that phase (R
   ).toEqual([
     `realm 0 reads of Corin the Grey (id 12, invisible from phase 1) in phase 3, in a line of its own order, at lastTurnLog[5]: "${later}"`,
   ]);
+});
+
+// R-480: another hero of his realm, or of an allied realm, may weave Invisibility about him. R-119 counts from the
+// moment the spell holds, whoever wove it: a line that came before it in the phase may name him, and no line after it.
+describe('a hero another hero hid is hidden from the line that hid him, whoever wove it (R-480, R-119)', () => {
+  // Phase 0, in the order the turn worked it: Bera's Psychic Blast lands on Corin; only then does Dorn, of Corin's
+  // realm, weave Invisibility about him; Corin's own cast, later, fails to hold. Corin has no "weaves" line of his own.
+  const BLAST = '✨ Bera the Wise hurls a Psychic Blast at Corin the Grey — 6 damage. 70% [roll 31 ✓]';
+  const HIDES =
+    '✨ Dorn the Red weaves Invisibility about Corin the Grey — no enemy eye will find them for the rest of this turn. 80% [roll 41 ✓]';
+  const FIZZLES =
+    "✨ Corin the Grey's Invisibility shimmers and fails to hold — they remain in plain sight. 80% [roll 93 ✗]";
+  const GLIMPSE = 'Bera the Wise glimpses Corin the Grey on the road.';
+  /** The made-up turn with Corin hidden by Dorn in phase 0, after the blast; `more` adds to it. */
+  const hiddenByDorn = (more: (t: Turn, r: RealmReport[]) => void = () => undefined) =>
+    turn((t, r) => {
+      t.gmLog = [
+        { text: BLAST, actor: 1, targets: [1, 2], charId: 11, phase: 0 },
+        { text: HIDES, actor: 2, targets: [2], charId: 13, phase: 0 },
+        { text: FIZZLES, actor: 2, targets: [2], charId: 12, phase: 0 },
+        ...t.gmLog.filter((e) => e.text !== INVISIBLE && !String(e.text).includes('Corin the Grey')),
+      ];
+      more(t, r);
+    });
+  const what = (t: Turn) => checkLeaks(t).flatMap((b) => b.what);
+
+  test("a rival's line that named him before the spell held passes", () => {
+    expect(what(hiddenByDorn((_, r) => line(r, 1, BLAST, 0)))).toEqual([]);
+  });
+
+  test('a line later in that phase naming him is a breach, and says the phase the spell held in', () => {
+    const later = (t: Turn, r: RealmReport[]) => {
+      t.gmLog.push({ text: GLIMPSE, actor: 1, targets: [1], charId: 11, phase: 0 });
+      line(r, 1, BLAST, 0);
+      line(r, 1, GLIMPSE, 0);
+    };
+    expect(what(hiddenByDorn(later))).toEqual([
+      `realm 1 reads of Corin the Grey (id 12, invisible from phase 0) in phase 0, in a line of its own order, at lastTurnLog[2]: "${GLIMPSE}"`,
+    ]);
+  });
+
+  test('a line in a later phase naming him is a breach, and a sighting of him too', () => {
+    const after = (_: Turn, r: RealmReport[]) => {
+      line(r, 1, GLIMPSE, 1);
+      of(r, 1)['heroSightings'] = [{ type: 'enemy', name: 'Corin the Grey', locationName: 'Coldmere' }];
+    };
+    expect(what(hiddenByDorn(after))).toEqual([
+      'realm 1 sees Corin the Grey (id 12, invisible from phase 0) at heroSightings[0]',
+      `realm 1 reads of Corin the Grey (id 12, invisible from phase 0) in phase 1 at lastTurnLog[1]: "${GLIMPSE}"`,
+    ]);
+  });
+
+  test('hidden in phase 2 by another hero: the lines of the phases before it pass, and a line after it does not', () => {
+    const inPhaseTwo = (t: Turn, r: RealmReport[]) => {
+      for (const e of t.gmLog) if (e.text === HIDES || e.text === FIZZLES) e.phase = 2;
+      t.gmLog.sort((a, b) => Number(a.phase) - Number(b.phase));
+      line(r, 1, BLAST, 0);
+      line(r, 1, GLIMPSE, 1);
+    };
+    expect(what(hiddenByDorn(inPhaseTwo))).toEqual([]);
+    expect(what(hiddenByDorn((t, r) => (inPhaseTwo(t, r), line(r, 1, GLIMPSE, 3))))).toEqual([
+      `realm 1 reads of Corin the Grey (id 12, invisible from phase 2) in phase 3 at lastTurnLog[3]: "${GLIMPSE}"`,
+    ]);
+  });
+
+  test("the spell he wove about another hero is not the moment he was hidden: his own comes later, from Dorn's", () => {
+    // Corin hides Dorn in phase 0; Dorn hides Corin in phase 2. A line of phase 1 may name Corin; none may name Dorn.
+    const each = (t: Turn, r: RealmReport[]) => {
+      char(t.after, 13)._invisTurn = 7;
+      t.gmLog = [
+        {
+          text: '✨ Corin the Grey weaves Invisibility about Dorn the Red — no enemy eye will find them for the rest of this turn. 80% [roll 12 ✓]',
+          actor: 2,
+          targets: [2],
+          charId: 12,
+          phase: 0,
+        },
+        { text: 'Bera the Wise rests.', actor: 1, targets: [1], charId: 11, phase: 0 },
+        { text: HIDES, actor: 2, targets: [2], charId: 13, phase: 2 },
+      ];
+      line(r, 1, GLIMPSE, 1);
+    };
+    expect(what(turn(each))).toEqual([]);
+    expect(
+      what(turn((t, r) => (each(t, r), line(r, 1, 'Bera the Wise glimpses Dorn the Red on the road.', 1)))),
+    ).toEqual([
+      'realm 1 reads of Dorn the Red (id 13, invisible from phase 0) in phase 1 at lastTurnLog[2]: "Bera the Wise glimpses Dorn the Red on the road."',
+    ]);
+  });
+
+  test('a spell woven about a hero whose name begins with his is not his: he is hidden from the first line', () => {
+    const namesake = (t: Turn, r: RealmReport[]) => {
+      t.after.characters.push({ id: 16, name: 'Corin the Greyhelm', player: 2, alive: true, hp: 5, maxHp: 5 });
+      t.gmLog = [
+        { text: BLAST, actor: 1, targets: [1, 2], charId: 11, phase: 0 },
+        {
+          text: '✨ Dorn the Red weaves Invisibility about Corin the Greyhelm — no enemy eye will find them for the rest of this turn. 80% [roll 41 ✓]',
+          actor: 2,
+          targets: [2],
+          charId: 13,
+          phase: 0,
+        },
+      ];
+      line(r, 1, BLAST, 0);
+    };
+    expect(what(turn(namesake))).toEqual([
+      `realm 1 reads of Corin the Grey (id 12, invisible from phase 0) in phase 0, in a line of its own order, at lastTurnLog[1]: "${BLAST}"`,
+    ]);
+  });
+
+  test("an allied realm's hero hid him: its word to his realm marks the moment too", () => {
+    const TOLD =
+      '✨ Aldo the Bold (Ashmark) weaves Invisibility about Corin the Grey — no enemy eye will find them for the rest of this turn.';
+    const ally = (t: Turn, r: RealmReport[]) => {
+      t.gmLog = [
+        { text: BLAST, actor: 1, targets: [1, 2], charId: 11, phase: 0 },
+        { text: TOLD, targets: [2], charId: 12, phase: 0 },
+      ];
+      line(r, 1, BLAST, 0);
+    };
+    expect(what(turn(ally))).toEqual([]);
+  });
 });
 
 // ── THE AUDIENCE CHECK ────
