@@ -7,6 +7,7 @@ import {
   enemyCharVisibleTo,
   featDiscovered,
 } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import { theProvincesTheAncestorsWatch } from '../sight/the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts';
 import { theSightContextOfARealmAsTheTurnRuns } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { getNeighborsP } from './map-helpers.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
@@ -348,5 +349,20 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
     Object.values(pl.seenCharIntel ?? {}).forEach((ci: AHeroAsARealmHasSeenHim | null | undefined) => {
       if (ci?.player != null) _meet(ci.player);
     });
+    // R-510: the ancestors' watch (R-384) meets the realms it shows, as a hero of the realm standing there would: the
+    // holder of each province it watches, and the realm of each hero the map's sight rule shows there (the watched
+    // provinces counted as ones its heroes stand in, as its view counts them). It adds nothing to the realm's memory
+    // of provinces or to its record of heroes seen. No watch (another creed, a fallen realm, no grave): none met.
+    const watched = theProvincesTheAncestorsWatch(G, pi);
+    if (watched.size > 0) {
+      const sightWithItsWatch = { ...itsSight, ownCharLocs: new Set([...itsSight.ownCharLocs, ...watched]) };
+      watched.forEach((pid) => {
+        _meet(G.world.provinces[pid]?.owner);
+      });
+      (asItsGuardReadsIt(G.characters) ?? []).forEach((sc) => {
+        if (!sc.alive || sc.player == null || sc.player === pi || !watched.has(sc.location)) return;
+        if (enemyCharVisibleTo(G, pi, sc, sightWithItsWatch)) _meet(sc.player);
+      });
+    }
   });
 }

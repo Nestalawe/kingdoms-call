@@ -1099,7 +1099,7 @@ export const ALIGNMENT_ABILITIES = {
   // a Pagan realm's ancestors' watch (R-384): the realm sees where each hero who served it when he died
   // lies (his grave's province) and each province beside it, as if a hero of its own stood in each, until he is raised
   // or the realm falls (src/engine/sight/the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts, which the
-  // realm's view reads)
+  // realm's view reads, and the phase's bookkeeping too, to meet the realms the watch shows: R-510)
   'the-ancestors-watch': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
   // a Pagan realm's Favour of the Old Gods (R-372, R-373): its Favour is 1 for each province it
   // holds whose ritual site it has found, and 1 more for each of those whose site is woken and sacred to it; every company of the

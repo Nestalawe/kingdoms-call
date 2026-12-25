@@ -4,6 +4,7 @@
 // it does: it ends when he is raised (his grave leaves the world) or the realm falls. A king who passed beyond recall
 // when a later king fell (his grave left the graveyard) is watched still, where the realm keeps that he lies
 // (`_gravesOfItsKingsBeyondRecall`). The realm's view adds these provinces to those its heroes stand in (what-each-realm-may-see-of-the-world.ts), and the bots read that view.
+// The realm meets the realms the watch shows (R-510): the phase's bookkeeping (updateProvinceMemory) reads these provinces.
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';

@@ -29,3 +29,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-384](R-384-a-pagan-realm-keeps-watch-where-each-of-its-heroes-fell-until-he-is-raised.md) | A Pagan realm keeps watch where each of its heroes fell until he is raised | 2026-12-14 | Confirmed |
 | [R-385](R-385-a-pagan-realms-heroes-count-their-explorer-one-level-higher-in-every-reading.md) | A Pagan realm's heroes count their Explorer one level higher, in every reading | 2026-12-14 | Confirmed |
 | [R-440](R-440-the-wild-hunts-beasts-return-to-the-wild-when-the-hero-who-bound-them-falls-or-flees.md) | The Wild Hunt's beasts return to the wild when the hero who bound them falls or flees | 2026-12-19 | Confirmed |
+| [R-510](R-510-the-ancestors-watch-meets-the-realms-it-shows.md) | The ancestors' watch meets the realms it shows | 2026-12-25 | Confirmed |
