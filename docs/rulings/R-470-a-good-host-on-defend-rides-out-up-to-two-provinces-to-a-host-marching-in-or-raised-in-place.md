@@ -17,4 +17,7 @@ Lady Wren's necromancer raises skeletons in Fernwick, two provinces away, beyond
 points, rides through the meadow and gives battle in Fernwick. Had a column of hers been camped in the meadow, he would
 have stayed at Highmoor.
 
+**Note:** 25 December 2026: a host he can't reach doesn't hold him; he rides to the strongest he can reach
+([R-512](R-512-a-general-on-defend-rides-to-the-strongest-threat-he-can-reach.md)).
+
 In the maintainer's words: "Go as recommended"

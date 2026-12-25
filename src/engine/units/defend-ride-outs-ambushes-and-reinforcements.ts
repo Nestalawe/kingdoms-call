@@ -373,8 +373,8 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
 
     // a general on Defend rides out to meet ANY incursion in his watch, however heavy — a player
     // may want to force a battle purely to slow an opponent down. He answers the heaviest threat
-    // within reach; his own strength is no gate (still worked out above, for the sort
-    // tie-break flavour where several threats are equal).
+    // he can reach (R-512: a heavier one he can't ride to never holds him); his own strength is no gate (still worked
+    // out above, for the sort tie-break flavour where several threats are equal).
     cands.sort((a, b) => b.str - a.str);
     const target = cands[0];
     if (!target) return;
@@ -649,7 +649,7 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     // alignment lengthens his ride-out (R-264, R-470)
     const reach = theProvincesAHostOnDefendRidesOutAcross(G.players[c.player]);
     const zone = theProvincesOfHisWatch(turnContext, here, reach);
-    // Find the heaviest enemy force (a character leading armies) standing anywhere in the zone.
+    // Find the heaviest enemy force (a character leading armies) standing anywhere in the zone that he can reach (R-512).
     let best: { P: Province; foes: Character[]; str: number; way: readonly Province[] } | null = null;
     for (const P of zone) {
       if (P._battleUnresolved) continue; // already contested — that battle series is tracked and resumes next phase
