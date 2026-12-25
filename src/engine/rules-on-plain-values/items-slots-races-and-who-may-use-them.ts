@@ -5,6 +5,7 @@
 import { KC_ITEM_RACE_ALIAS, _ITEM_NAME_ALTS } from '../../content/kingdoms-call-data.ts';
 import {
   MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS,
+  THE_SHIELDS_KNOWN_BY_THEIR_BASE_NAMES,
   THE_STAT_OF_A_COMBAT_ITEM,
 } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 
@@ -69,17 +70,8 @@ Object.entries(_ITEM_NAME_ALTS).forEach(([base, alts]) =>
     _ITEM_ALT_BASE[a] = base;
   }),
 );
-export const _SHIELD_BASES = new Set([
-  'Tower Shield of the Wall',
-  'Anvil-Brand Shield',
-  'Shield of the Innocent',
-  'Kite Shield of the Marches',
-  'Bronze Buckler',
-  'Oaken Roundshield',
-  'Mirror-Bright Shield',
-  'Shield of the Ward-Saints',
-  'Dragonbone Shield',
-]);
+/** The shields' base names, which content lists. */
+export const _SHIELD_BASES = new Set(THE_SHIELDS_KNOWN_BY_THEIR_BASE_NAMES);
 export function itemSlot(it: ItemOfTheseRules | null | undefined): string | null {
   if (!it) return null;
   // a SHIELD is a shield even when its power is a once-per-fight ward - the Anvil-Brand Shield is

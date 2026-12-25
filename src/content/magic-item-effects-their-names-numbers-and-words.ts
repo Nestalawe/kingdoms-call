@@ -820,6 +820,63 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
 /** The slug of an effect the registry holds. */
 export type MagicItemEffectSlug = keyof typeof MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS;
 
+/** The shields the code knows by name: an item of one of these base names (a second name of a tier-1 or tier-2 item
+ *  counts as its base's) takes the shield slot before its effect or the slot a held copy carries is read, so the
+ *  Anvil-Brand Shield, a combat item by its effect, is strapped to the arm (itemSlot). */
+export const THE_SHIELDS_KNOWN_BY_THEIR_BASE_NAMES: readonly string[] = [
+  'Tower Shield of the Wall',
+  'Anvil-Brand Shield',
+  'Shield of the Innocent',
+  'Kite Shield of the Marches',
+  'Bronze Buckler',
+  'Oaken Roundshield',
+  'Mirror-Bright Shield',
+  'Shield of the Ward-Saints',
+  'Dragonbone Shield',
+];
+
+/** The `effect.stat`s of the items announced when a fight starts: an active item of a fighter whose effect carries
+ *  one of these (or no effect, or its own `combat` mark) is named in the line of the magic items he bears into the
+ *  fight (magicItemsLine). */
+export const THE_STATS_OF_THE_ITEMS_ANNOUNCED_WHEN_A_FIGHT_STARTS: readonly string[] = [
+  'melee',
+  'archery',
+  'druid',
+  'tactical',
+  'mithrilArmour',
+  THE_STAT_OF_AN_ITEM_WORN_AS_ARMOUR,
+  'maxHp',
+  'white',
+  'black',
+  'pagan',
+  'psychic',
+  'elemental',
+  'illusory',
+  'necromancy',
+  'spellcasting',
+  'pc',
+  THE_STAT_OF_A_COMBAT_ITEM,
+];
+
+/** The `effect.stat`s of the duelling kit a computer realm passes to its slayer ahead of its general (Melee, Archery,
+ *  hit points, armour, the combat items and riders, the temper items and five spell schools), in the order its role
+ *  sets list them (src/engine/bots/missions.ts). */
+export const THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER: readonly string[] = [
+  'melee',
+  'archery',
+  'maxHp',
+  THE_STAT_OF_AN_ITEM_WORN_AS_ARMOUR,
+  'mithrilArmour',
+  THE_STAT_OF_A_COMBAT_ITEM,
+  'pc',
+  'temper',
+  'elemental',
+  'white',
+  'illusory',
+  'necromancy',
+  'psychic',
+];
+
 /** The effects every copy already in a running game takes from its item's row, its effect and its words, at the head
  *  of each turn (migrateItemTiers): the Ring of the Unbroken Pulse and the Great Helm of the Deathless shrug off a
  *  killing blow, and the second-wind items say the 30% (R-153); the Crown of Command says your realm's characters

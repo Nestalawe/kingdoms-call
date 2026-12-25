@@ -22,6 +22,7 @@ import {
 import {
   THE_LADDER_OF_THE_ALIGNMENTS,
   THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
+  THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE,
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { kcRng } from '../../rng.ts';
 import {
@@ -601,11 +602,11 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     // Undead kings get 2 skeletal companies in addition to normal starting armies (its row; R-257)
     for (let i = 0; i < theSkeletalCompaniesAKingOfTheAlignmentStartsWith(sp.alignment); i++) {
       king.armies.push({
-        type: 'Shieldwall Levies',
+        type: THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE,
         quality: 'Average',
         race: THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
         _isSkeletal: true,
-        unitName: theOneMadeSure(armyUnitName('Shieldwall Levies')) + ' (Skeletal)',
+        unitName: theOneMadeSure(armyUnitName(THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE)) + ' (Skeletal)',
       });
     }
     allChars.push(king);
