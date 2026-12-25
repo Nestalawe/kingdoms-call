@@ -127,6 +127,49 @@ export function theCapitalsPlacedAsFarApartAsTheMapAllows({
     }
     return 0;
   };
+  // The score of `hc` with its king `k` moved to a cell, as `layoutScore` gives it for that layout. The climb asks
+  // it for every free cell, so the pairs among the other kings, which the move leaves as they are, are measured once
+  // here; each cell then measures only the moved king's distance to each of the others.
+  const theScoreWithOneKingMoved = (hc: readonly (ACellOfTheGrid | undefined)[], k: number) => {
+    const n = hc.length;
+    const kings = hc.map(theOneMadeSure);
+    let othersClosest = Infinity,
+      othersPairsAtIt = 0;
+    const othersNearest: number[] = new Array<number>(n).fill(Infinity);
+    for (let a = 0; a < n; a++) {
+      if (a === k) continue;
+      for (let b = a + 1; b < n; b++) {
+        if (b === k) continue;
+        const d = cellDistRC(theOneMadeSure(kings[a]), theOneMadeSure(kings[b]));
+        if (d < Number(othersNearest[a])) othersNearest[a] = d;
+        if (d < Number(othersNearest[b])) othersNearest[b] = d;
+        if (d < othersClosest) {
+          othersClosest = d;
+          othersPairsAtIt = 1;
+        } else if (d === othersClosest) othersPairsAtIt++;
+      }
+    }
+    const near: number[] = new Array<number>(n).fill(Infinity);
+    return (cell: ACellOfTheGrid): ALayoutsScore => {
+      let mn = othersClosest,
+        nAtMin = othersPairsAtIt,
+        theMovedKingsNearest = Infinity;
+      for (let j = 0; j < n; j++) {
+        if (j === k) continue;
+        const d = cellDistRC(cell, theOneMadeSure(kings[j]));
+        near[j] = Math.min(Number(othersNearest[j]), d);
+        if (d < theMovedKingsNearest) theMovedKingsNearest = d;
+        if (d < mn) {
+          mn = d;
+          nAtMin = 1;
+        } else if (d === mn) nAtMin++;
+      }
+      near[k] = theMovedKingsNearest;
+      let nnSum = 0;
+      for (let i = 0; i < n; i++) nnSum += Number(near[i]);
+      return [mn, -nAtMin, nnSum];
+    };
+  };
   const HOME_REFINE_SWEEPS = THE_CAPITALS.theSweepsThatRefineALayout;
   const refineLayout = (
     hc: readonly (ACellOfTheGrid | undefined)[],
@@ -138,14 +181,12 @@ export function theCapitalsPlacedAsFarApartAsTheMapAllows({
       let moved = false;
       for (let k = 0; k < cur.length; k++) {
         const taken = new Set(cur.map((h) => theOneMadeSure(h).id));
+        const theScoreWithThisKingAt = theScoreWithOneKingMoved(cur, k);
         let bestCell: ACellOfTheGrid | null = null,
           bestS = curS;
         for (const cell of eligibleCells) {
           if (taken.has(cell.id)) continue;
-          const keep = cur[k];
-          cur[k] = cell;
-          const s = layoutScore(cur);
-          cur[k] = keep;
+          const s = theScoreWithThisKingAt(cell);
           if (scoreCmp(s, bestS) > 0) {
             bestS = s;
             bestCell = cell;

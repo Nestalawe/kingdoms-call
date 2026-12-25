@@ -6,6 +6,12 @@
 // the pairs at that distance, the mean distance to a king's nearest neighbour, and the layouts closer than 4 hexes,
 // then "ALL OK" or "FAIL: n layouts below the floor".
 //
+// And on fixed dice (a stream of its own from the seed 1, whatever KC_SEED is) each size's first layout is the one
+// recorded below, cell for cell in the kings' order, and the die drawn next is the recorded one: so the placement
+// gives the same homes and draws the same dice as when they were recorded. The balance matrix reaches no map of more
+// than 6 realms; this does, in a tenth of a second. The record changes only in a pull request that means to change
+// where the capitals go or which dice they draw, never with a refactor.
+//
 // A layout closer than 4 hexes fails its size's test (the floor is the maintainers' rule, item 1 of 27 September), once
 // the size's line is in the printed table, so the table still shows how close it came.
 //
@@ -39,7 +45,7 @@ const SIZES: Readonly<Record<string, readonly [cols: number, rows: number, realm
 };
 /** The floor the rulings set: 4 hexes, three empty provinces, between every pair of capitals. */
 const THE_FLOOR = 4;
-/** One layout of 10 realms on a 16×11 map takes about 13 ms on a laptop; 75 ms each leaves room for a slow runner. */
+/** One layout of 10 realms on a 16×11 map takes about 12 ms on a slow computer; 75 ms each leaves room for a busy one. */
 const A_LIMIT_FOR_A_SIZE = timeLimitForPropertyRuns(RUNS, 75).timeout;
 
 interface ACell {
@@ -166,4 +172,28 @@ describe.each(Object.entries(SIZES))('%s', (size, [cols, rows, realms]) => {
     },
     A_LIMIT_FOR_A_SIZE,
   );
+});
+
+/** Each size's first layout on the dice of the seed 1 (its homes as "row,column", in the kings' order), and the die
+ *  drawn after it. */
+const THE_LAYOUTS_RECORDED: Readonly<Record<string, readonly [homes: string, theNextDie: number]>> = {
+  p2: ['1,1 2,5', 0.12508239271119237],
+  p3: ['5,1 1,2 1,6', 0.7725736438296735],
+  p4: ['1,4 5,5 1,0 5,1', 0.26855764468200505],
+  p5: ['1,8 5,1 5,6 1,4 1,0', 0.7567610759288073],
+  p6: ['5,0 1,5 1,0 5,10 5,5 1,10', 0.039156483486294746],
+  p7: ['1,11 1,1 5,0 5,8 1,6 5,4 5,12', 0.2908213383052498],
+  p8: ['1,14 6,5 6,10 6,14 1,1 1,5 1,9 6,1', 0.6001975901890546],
+  p9: ['5,2 9,8 1,8 9,2 9,13 1,13 5,7 5,13 1,2', 0.06108875572681427],
+  p10: ['1,4 9,10 9,2 1,12 1,8 9,6 6,14 5,3 5,9 1,0', 0.9181597232818604],
+};
+
+describe('on fixed dice, the homes and the dice drawn are the ones recorded', () => {
+  test.each(Object.entries(SIZES))('%s', (size, [cols, rows, realms]) => {
+    const theDice = kcRngStream(1);
+    const placed = placeTheHomes(theDice, cols, rows, realms);
+    if (!isThePlacement(placed)) throw new Error('the cut-out stretch handed back no home cells');
+    const homes = placed.homeCells.map((h) => `${String(h.r)},${String(h.c)}`).join(' ');
+    expect([homes, theDice()]).toEqual(THE_LAYOUTS_RECORDED[size]);
+  });
 });
