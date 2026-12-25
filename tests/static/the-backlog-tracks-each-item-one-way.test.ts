@@ -150,7 +150,7 @@ describe('the backlog tracks each item one way', () => {
 
   test('the backlog and its finished lists are read (a file the check misreads would let every row through)', () => {
     expect(TABLES.length).toBeGreaterThan(10);
-    // Every row is read: each line of those files that starts as a row does ("| KD-123 |", "| P2-04a |"), found
+    // Every row is read: each line of those files that starts as a row does (a bar, an id, a bar), found
     // without reading the tables, is one of the rows. Not a number the backlog must keep: it falls as rows are fixed.
     const theLinesThatStartAsARow = files
       .filter((f) => !f.startsWith('finished-steps-'))
