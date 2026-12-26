@@ -159,18 +159,6 @@ import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-c
 // second field army is raised under the next-best general, and so on. Bots hire every wandering
 // hero they can reach, drill their hosts with Tactical while campaigning, and never war one another
 // while a human king reigns.
-/** A realm as the bot flag reads it: its `_isBot`, or an older `isBot`. */
-interface ARealmAsTheBotFlagReadsIt {
-  readonly _isBot?: boolean | undefined;
-  readonly isBot?: boolean | undefined;
-}
-export function botIsBotPlayer(
-  G: { readonly players?: readonly (ARealmAsTheBotFlagReadsIt | null | undefined)[] | null | undefined },
-  j: number,
-) {
-  const p = (G.players ?? [])[j];
-  return !!(p && ((p._isBot ?? false) || p.isBot));
-}
 // Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
 // passage) as the realm's map shows it (R-043): land it has never seen is not passable.
 export function botPassable(

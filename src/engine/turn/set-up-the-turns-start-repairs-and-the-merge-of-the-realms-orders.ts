@@ -114,7 +114,7 @@ export function lastTurnsBattleAndDuelSwordsClearedFromTheMap(G: TheSaveAsTheSwo
 export function everyRealmStampedBotOrHumanFromTheBotSlotRows(turnContext: TurnContext): void {
   const { G, _botPlayerIdx } = turnContext;
   // Sept 2026 (bot strategy batch): stamp the bot flag onto the persisted player objects so the
-  // module-level bot passes can tell bot realms from human ones (botIsBotPlayer) — bots never war
+  // module-level bot passes can tell bot realms from human ones — bots never war
   // one another while a human king still reigns, and coordinate against the humans instead.
   theRealmsOf(G).forEach((p, i) => {
     if (p) p._isBot = _botPlayerIdx.has(i);
