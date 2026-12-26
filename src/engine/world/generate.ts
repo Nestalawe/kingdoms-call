@@ -120,7 +120,6 @@ export function generateNewGame(
       offEven,
       offOdd,
       primalDefs,
-      armiesByTerrainAndRace,
       featurePools,
       homeCells,
       theWildBeastsOnTheMap,

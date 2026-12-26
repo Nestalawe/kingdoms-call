@@ -101,8 +101,9 @@ Guard". When adding (or renaming) a unit, touch:
   kinds-of-unit tables and the light-foot list. The intro's list of kinds.
 
 Add the unit to `tests/lib/roster-decided.ts` first: `tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts` and `tests/static/the-rulebooks-and-the-player-portal-give-each-army-unit-as-the-roster-table-decides.test.ts`
-then list every table and sentence that is missing it. Running games' capitals pick a new unit up on their next
-turn (`backfillHomeRosters`); other provinces keep the pool they were generated with.
+then list every table and sentence that is missing it. A running game keeps the pools it was
+generated with, its capitals' too: a new unit reaches worlds made afterwards
+([R-519](../rulings/R-519-a-home-offers-three-land-unit-types-of-its-race-drawn-at-random.md)).
 
 **The compiler catches part of it**. The data file's unit type is `UnitType`, the keys of `KC_UNIT_TYPE`.
 `KC_UNIT_BASE_STR` (every humanoid unit and elemental), `KC_EACH_UNIT_TYPES_PRICE_AND_WAGE` (every humanoid unit) and `ARMY_UNIT_NAMES` with `PRIMAL_UNIT_NAMES` (every unit type)

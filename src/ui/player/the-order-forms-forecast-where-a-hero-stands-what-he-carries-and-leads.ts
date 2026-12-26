@@ -116,8 +116,8 @@ export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormRe
   /** his levels and his pack hidden from the realm: a hero charmed into its service (he spends none of his items) */
   readonly _hiddenSkills?: unknown;
 }
-/** A province of the report's map as the march forecast reads it: its place, ground and owner, and the heroes seen
- *  there. */
+/** A province of the report's map as the march forecast reads it: its place, ground and owner, the heroes seen
+ *  there, and whether the realm knows of defenders holding it with no commander (R-521). */
 interface AProvinceOfTheReportsMap {
   readonly id: number;
   readonly row: number;
@@ -125,6 +125,7 @@ interface AProvinceOfTheReportsMap {
   readonly terrain: string;
   readonly name?: string | undefined;
   readonly owner?: number | null | undefined;
+  readonly defendersWithNoCommander?: unknown;
   readonly characters?:
     | readonly ({
         readonly isWanderer?: unknown;
@@ -639,7 +640,7 @@ function aMarchTheTurnRefuses(
 // the first step of a shortest route the column may take (the ground its lift lets it enter; ships never from land to
 // land; the last step may land from the sea on the target, ships alone too, as next door: R-174), but of a route as
 // short over safe passage (his realm's own ground, an ally's, or ground no realm holds where no armed neutral guard
-// stands), that one's; where no route reaches it, he stays. Asked on the report's map, with the
+// stands, nor defenders with no commander that the realm knows of), that one's; where no route reaches it, he stays. Asked on the report's map, with the
 // column the Move note counts and the relation the report gives. Forecast limits, left to the turn: ground the report
 // shows as unknown (read as land no realm holds), a guard out of sight, an owner or ground as last seen, an alliance or
 // war changed this turn.
@@ -670,8 +671,10 @@ function theStepTowardAFarProvinceTheTurnTakes(
       true,
     );
   const known = (owner: number | null | undefined) => (report.diplomacy?.known ?? []).find((k) => k?.index === owner);
-  // (a guard the report shows: a hero of no realm sworn to the province, leading any company)
+  // (a guard the report shows: a hero of no realm sworn to the province, leading any company; or defenders the realm
+  // knows hold it with no commander: a sea's, the wild's, a fallen guard's, R-521)
   const anArmedGuardIsSeen = (p: AProvinceOfTheReportsMap) =>
+    p.defendersWithNoCommander === true ||
     (p.characters ?? []).some((x) => x?.isWanderer && x.isNeutralGuard && x.armyBand && x.armyBand !== 'no armies');
   const isSafePassage = (p: AProvinceOfTheReportsMap) =>
     aProvinceIsSafePassageForARealmsColumn(

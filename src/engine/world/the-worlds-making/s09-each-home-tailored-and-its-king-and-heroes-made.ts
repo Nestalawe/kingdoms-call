@@ -35,9 +35,9 @@ import {
   SEA_TYPES_GEN,
   TEMPERS_P,
   buildHumanoidPool,
-  fullRaceLandRoster,
   provincePoolSize,
   theFleetAHomeOfItsRaceOffers,
+  theLandTypesAHomeOffers,
 } from '../tables.ts';
 import { getDruidLevel } from '../../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
@@ -48,6 +48,7 @@ import {
   doesACapitalOfTheAlignmentOpenBesideCreatures,
   doesACapitalOfTheAlignmentOpenBesideMonsters,
   doesACapitalOfTheAlignmentOpenBesideTheRitualStones,
+  doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn,
   theSkeletalCompaniesAKingOfTheAlignmentStartsWith,
   theSkillAKingOfTheAlignmentStartsWith,
 } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
@@ -124,9 +125,6 @@ export interface WhatTheHomesRead {
   readonly offEven: readonly (readonly [number, number])[];
   readonly offOdd: readonly (readonly [number, number])[];
   readonly primalDefs: Readonly<Partial<Record<string, { readonly race?: string | undefined }>>>;
-  readonly armiesByTerrainAndRace: Readonly<
-    Partial<Record<string, Readonly<Partial<Record<string, readonly string[]>>>>>
-  >;
   readonly featurePools: Readonly<Partial<Record<string, readonly string[]>>>;
   readonly homeCells: readonly ACellOfTheGrid[];
   readonly theWildBeastsOnTheMap: TheWildBeastsOnTheMap;
@@ -150,7 +148,6 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
   offEven,
   offOdd,
   primalDefs,
-  armiesByTerrainAndRace,
   featurePools,
   homeCells,
   theWildBeastsOnTheMap,
@@ -183,11 +180,10 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     best.visitedBy = [pi];
     best.tax = THE_HOMES.theTaxOfAHome;
     best.race = sp.race;
-    // The home province is the ONE humanoid province exempt from the 2-3-types cap: a king opens
-    // with his race's complete land roster. Restoring it here overwrites anything the coastal pass
-    // added, so a coastal capital is re-offered its racial fleet on the same terms as any other
-    // coastal humanoid province.
-    best.armyTypes = fullRaceLandRoster(sp.race);
+    // The home province offers three land types of the king's race, drawn from the race's whole land
+    // list whatever the home's terrain, and its garrison (R-519). Dealing them here overwrites anything
+    // the coastal pass added, so a coastal capital is re-offered its racial fleet just below.
+    best.armyTypes = theLandTypesAHomeOffers(sp.race, kcRng);
     if (!best.armyTypes.length) best.armyTypes = ['Shieldwall Levies'];
     {
       const hOffs = best.row % 2 === 0 ? offEven : offOdd;
@@ -554,10 +550,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     }
 
     const kingId = allChars.length;
-    // King's starting armies are drawn from the province's LAND army pool only (no fleets), so a
-    // Naval-skilled king still opens with land units and must recruit ships themselves.
-    const homesArmies = armiesByTerrainAndRace[best.terrain] ?? {};
-    const startArmyPool = (homesArmies[sp.race] ?? ['Shieldwall Levies']).filter((t) => !SEA_TYPES_GEN.has(t));
+    // King's starting armies are of the land types his home offers (R-519: never a unit his home can't
+    // raise), no fleets, so a Naval-skilled king still opens with land units and must recruit ships himself.
+    const startArmyPool = best.armyTypes.filter((t) => !SEA_TYPES_GEN.has(t));
     const king: AHeroAsTheWorldMakesHim = {
       id: kingId,
       name: (sp.kingName ?? '') || sp.name,
@@ -571,6 +566,8 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
       skills: kingSkills,
       aptitude: {},
       armies: (() => {
+        // a king whose alignment's row says so starts with its skeletal companies only (R-523)
+        if (doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn(sp.alignment)) return [];
         const nonGarrison = startArmyPool.filter((t) => !t.toLowerCase().includes('garrison'));
         let pool = nonGarrison.length > 0 ? nonGarrison : startArmyPool;
         // Never hand a king a starting unit his own Druid skill can't lead cleanly. Own-race troops
@@ -599,7 +596,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     ABILITIES_P.forEach((ab) => {
       king.aptitude[ab] = rP(A_KING_AND_HIS_HEROES.eachAptitude.theLeast, A_KING_AND_HIS_HEROES.eachAptitude.theMost);
     });
-    // Undead kings get 2 skeletal companies in addition to normal starting armies (its row; R-257)
+    // An Undead king's 2 skeletal companies, his only ones (its row; R-523)
     for (let i = 0; i < theSkeletalCompaniesAKingOfTheAlignmentStartsWith(sp.alignment); i++) {
       king.armies.push({
         type: THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE,

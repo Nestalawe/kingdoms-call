@@ -4,7 +4,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 
 | Ruling | Title | Decided | Status |
 |---|---|---|---|
-| [R-094](R-094-new-units-in-running-games.md) | New units reach running games through capitals only | 2026-10-11 | Confirmed |
+| [R-094](R-094-new-units-in-running-games.md) | New units reach running games through capitals only | 2026-10-11 | Superseded |
 | [R-145](R-145-new-games-keep-the-guardian-tables-hp-and-running-games-keep-theirs.md) | New games' guardians have the guardian table's HP; running games keep theirs | 2026-10-31 | Confirmed |
 | [R-177](R-177-rule-changes-reach-running-games.md) | Rule changes reach running games | 2026-11-15 | Confirmed |
 | [R-198](R-198-an-item-the-turns-re-stamp-rewrote-keeps-its-names-power.md) | An item the turn's re-stamp rewrote keeps its name's power | 2026-12-05 | Confirmed |

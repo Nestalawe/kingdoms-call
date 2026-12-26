@@ -1425,14 +1425,15 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect([...new Set(many)].every((a) => ['Druidic', 'Neutral', 'Pagan', 'Evil'].includes(a))).toBe(true);
     expect(all).toContain(pick({}));
   });
-  test("the alignments for humans: each human's shorter column first, friends as the spectrum reads them", () => {
+  test("the alignments for humans: the least-held first, a lone Divine met by Undead, then each human's shorter column", () => {
     const balanced = fn('pickBotAlignmentBalanced');
     const friendsOfGood = ['Divine', 'Good', 'Druidic'];
     const picks = (taken: object, humans: unknown, friends: unknown, foes: unknown) =>
-      [...new Set(Array.from({ length: 30 }, () => balanced(taken, humans, friends, foes) as string))].sort();
+      [...new Set(Array.from({ length: 30 }, () => balanced(taken, humans, friends, foes, 2) as string))].sort();
     expect(picks({}, ['Good'], [1], [0])).toEqual(['Evil', 'Neutral', 'Pagan', 'Undead']);
     expect(picks({}, ['Good'], [], [5])).toEqual(['Divine', 'Druidic', 'Good']);
-    expect(picks({ Divine: 1 }, ['Good'], [0], [1])).toEqual(['Druidic', 'Good']);
+    // a realm is Divine and none Undead: the next computer realm is Undead, whatever the columns (R-522)
+    expect(picks({ Divine: 1 }, ['Good'], [0], [1])).toEqual(['Undead']);
     expect(picks({ Good: 1 }, ['Good'], [0], [1])).toEqual(['Divine', 'Druidic']);
     expect(picks({ Divine: 0 }, ['Good'], [0], [1])).toEqual(['Divine', 'Druidic', 'Good']);
     expect(friendsOfGood).toContain(picks({}, ['Good'], [0], [1])[0]);
@@ -1447,7 +1448,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     ).toEqual(['Undead']);
     expect(picks({ Undead: 1, Divine: 1, Good: 1, Druidic: 1, Neutral: 1, Pagan: 1 }, null, [], [])).toEqual(['Evil']);
   });
-  test("the bots' setups beside humans: their seats after the humans', no second Divine or Undead, half friends and half foes", () => {
+  test("the bots' setups beside humans: their seats after the humans', no second Divine or Undead", () => {
     const setups = fn('generateBotSetups');
     const bots = setups([{ alignment: 'Divine' }, { alignment: 'Undead' }, {}, { alignment: null }], 3, 4) as {
       id: number;
@@ -1829,7 +1830,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
   });
   test("the alignments for humans whose foes' column is shorter than the list, and humans of no alignment or an empty one", () => {
     const balanced = fn('pickBotAlignmentBalanced');
-    const picks = [...new Set(Array.from({ length: 30 }, () => balanced({}, ['Good'], [5], []) as string))].sort();
+    const picks = [...new Set(Array.from({ length: 30 }, () => balanced({}, ['Good'], [5], [], 2) as string))].sort();
     expect(picks).toEqual(['Evil', 'Neutral', 'Pagan', 'Undead']);
     const setups = fn('generateBotSetups');
     const alignDistP = fn('alignDistP');

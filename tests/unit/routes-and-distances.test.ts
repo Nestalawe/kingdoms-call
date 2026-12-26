@@ -1,6 +1,7 @@
 // Routes and distances, called directly on the engine's modules:
 // - provSafePassageFor (the balance matrix never runs it): a province a realm's column may pass through without a
-//   fight: its own, an ally's, or unowned ground with no living, armed neutral guard. Not a rival's, at war or not.
+//   fight: its own, an ally's, or unowned ground with no living, armed neutral guard and no defenders holding it with
+//   no commander (R-521). Not a rival's, at war or not.
 // - stepTowardPreferSafe (the matrix never runs it either: its one caller, a Move order to a far province, isn't in the
 //   matrix's games): the shortest route always wins; of the shortest routes, one over safe ground is taken when there
 //   is one. Staged cases, then a property (fast-check, seeded from KC_SEED) on made-up maps of land, sea and owners.
@@ -40,6 +41,8 @@ interface Province {
   col: number;
   terrain: string;
   owner: number | null;
+  neutralDefenders?: { type: string }[];
+  _leaderlessDefenders?: boolean;
 }
 interface Character {
   id: number;
@@ -127,15 +130,18 @@ const guard = (id: number, location: number, armies = [{ type: 'Infantry' }], al
 });
 
 describe('provSafePassageFor', () => {
-  // province 0 realm 0's, 1 its ally's, 2 its enemy's, 3 at peace, 4–7 unowned: 4 empty, 5 with an armed guard,
-  // 6 with a guard who has no troops, 7 with a fallen guard
+  // province 0 realm 0's, 1 its ally's, 2 its enemy's, 3 at peace, 4–9 unowned: 4 empty, 5 with an armed guard,
+  // 6 with a guard who has no troops, 7 with a fallen guard, 8 held by defenders with no commander, 9 marked so with
+  // no defender left
   const { tc, provinces } = world(
-    8,
+    10,
     1,
     [],
     [0, 1, 2, 3],
     [guard(10, 5), guard(11, 6, []), guard(12, 7, undefined, false)],
   );
+  Object.assign(provinces[8] ?? {}, { _leaderlessDefenders: true, neutralDefenders: [{ type: 'Infantry' }] });
+  Object.assign(provinces[9] ?? {}, { _leaderlessDefenders: true, neutralDefenders: [] });
   const safe = (id: number) => provSafePassageFor(tc, provinces[id] ?? null, 0);
 
   test("a realm's own land and an ally's are safe; a rival's is not, at war or at peace", () => {
@@ -144,6 +150,10 @@ describe('provSafePassageFor', () => {
 
   test('unowned ground is safe unless a living neutral guard with troops stands there', () => {
     expect([safe(4), safe(5), safe(6), safe(7)]).toEqual([true, false, true, true]);
+  });
+
+  test('unowned ground held by defenders with no commander is not safe; with none of them left it is (R-521)', () => {
+    expect([safe(8), safe(9)]).toEqual([false, true]);
   });
 
   test('no province is not safe passage', () => {

@@ -91,10 +91,11 @@ export const THE_SEA_FEATURES_AND_THEIR_GUARDIANS = {
 /** S9. The homes: how well a realm knows its home (per cent) and the home's tax; the creed's neighbour beside the
  *  standing stones (the chance a land re-terrained there is forest, not jungle), its bank (the chance of the
  *  Creatures', not the Monsters', where either may be dealt) and the chance its defenders are Veterans; the most of a
- *  home's weak lair's treasure. */
+ *  home's weak lair's treasure; the land unit types a home offers, drawn from its race's whole list (R-519). */
 export const THE_HOMES = {
   howWellARealmKnowsItsHome: 100,
   theTaxOfAHome: 10,
+  theLandUnitTypesAHomeOffers: 3,
   theChanceTheStonesNeighbourIsForest: 0.5,
   theChanceTheCreedsNeighbourHoldsCreatures: 0.5,
   theChanceTheCreedsNeighboursDefendersAreVeterans: 0.5,
@@ -146,12 +147,6 @@ export const THE_PROVINCE_POOLS_AND_THEIR_CHANCES = {
   theUnitTypesAHumanoidProvinceOffers: { theChanceOfTheFewer: 0.75, theFewer: 2, theMore: 3 },
   theShareOfFlyerOffersThatSurvive: 0.5,
   theShareOfCoastsThatOfferAFleet: 0.8,
-} as const;
-
-/** The bots' realms (src/engine/bots/setup.ts): the cost an alignment already in play adds for each realm that holds it
- *  (their names: THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE). */
-export const THE_BOTS_REALMS = {
-  theCostOfEachRealmOfAnAlignmentInPlay: 0.25,
 } as const;
 
 /** The ritual sites (batch E item 18, R-501): placed only when a Pagan realm plays, once the wild country is final (S17),

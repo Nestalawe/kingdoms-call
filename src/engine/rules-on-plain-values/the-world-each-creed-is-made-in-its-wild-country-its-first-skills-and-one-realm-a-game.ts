@@ -99,11 +99,17 @@ export function theSkillAKingOfTheAlignmentStartsWith(theAlignment: unknown): AS
   return { theSkill: row.theSkillItGives, theLevelsMore: row.theNumbers.theLevelsMore.value };
 }
 
-/** How many skeletal companies a king of the alignment starts with besides his realm's own (R-257: an Undead king's
- *  2), or none. */
+/** How many skeletal companies a king of the alignment starts with (R-523: an Undead king's 2), or none. */
 export function theSkeletalCompaniesAKingOfTheAlignmentStartsWith(theAlignment: unknown): number {
   const [slug] = theAbilitiesOfTheListOf(['an-undead-king-starts-with-a-skeletal-company'], theAlignment);
   return slug === undefined ? 0 : ALIGNMENT_ABILITIES[slug].theNumbers.theCompanies.value;
+}
+
+/** Whether those skeletal companies are his only ones, the two of his realm's own race left out (R-523: an Undead
+ *  king's are). */
+export function doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn(theAlignment: unknown): boolean {
+  const [slug] = theAbilitiesOfTheListOf(['an-undead-king-starts-with-a-skeletal-company'], theAlignment);
+  return slug !== undefined && ALIGNMENT_ABILITIES[slug].theyReplaceTheCompaniesOfHisRealmsOwnRace;
 }
 
 /** The skill a wandering hero of the alignment is dealt if his deal didn't give it him, or none. */

@@ -159,7 +159,7 @@ form shares the last):
 | `THE_SITES_OF_THE_WORLD` (a table) | the ritual stones are placed only with a Pagan in the game: with none, no die is drawn for them |
 | the capitals' three | a Pagan capital opens beside a wild forest or jungle with the stones, a Druidic one beside Creatures, an Evil one beside Monsters (and these two have theirs within two provinces); the dice keep their order |
 | the kings' five | a king's skill a level more (`theSkillItGives`, its number), and an heir's at the succession |
-| the skeleton, the wanderer | the Undead king's 2 skeletal companies; a Druidic wanderer's Druid 1 |
+| the skeleton, the wanderer | the Undead king's 2 skeletal companies, his only ones; a Druidic wanderer's Druid 1 |
 | one realm a game (two) | Divine and Undead: the join form and the bots' setup; the turn doesn't check it |
 
 **The marks on a province**: what an ability leaves on a province is read, laid, lifted and faded in one

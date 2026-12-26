@@ -11,6 +11,7 @@ test checks that each such ruling has its row
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
+| B-58 | **Heroes who attack defenders with no commander in one phase fight as one host** ([R-524](../rulings/R-524-heroes-who-attack-defenders-with-no-commander-in-one-phase-fight-as-one-host.md)). Today each hero fights such defenders alone, in turn; against a chieftain they join. Test first, in the battle on arrival of the move order. An engine change: it carries its balance report. | Players who send two heroes into a guarded sea or a province of Creatures or Monsters win battles they now lose one hero at a time; in new worlds that is every such province (R-521). | – | Small | – | ⬜ | | |
 
 ## The groups
 

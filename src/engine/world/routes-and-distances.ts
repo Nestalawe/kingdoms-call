@@ -51,7 +51,8 @@ export function provDistance(
 // First step of a legal path from the character's current province toward a destination. Respects
 // the terrain the character's armies can actually cross. Returns null if no route. A province a
 // player's column can pass THROUGH without starting a fight or being turned back: their own land,
-// an ally's, or unowned ground with no live armed neutral guard.
+// an ally's, or unowned ground with no live armed neutral guard and no defenders holding it with no
+// commander (R-521: a sea's, the wild's, or a fallen guard's).
 export function provSafePassageFor(turnContext: TurnContext, p: Province | null | undefined, pi: number | null) {
   const { G } = turnContext;
   if (!p) return false;
@@ -65,7 +66,8 @@ export function provSafePassageFor(turnContext: TurnContext, p: Province | null 
       (G.characters || []).some(
         (g) =>
           g && g.alive && g.player === null && g._isNeutralGuard && g.location === p.id && (g.armies || []).length > 0,
-      ),
+      ) ||
+      (p._leaderlessDefenders === true && p.neutralDefenders.length > 0),
     () => theNeutralRealmWhoseHostStandsInTheWay(turnContext, pi, p) != null,
   );
 }

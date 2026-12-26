@@ -145,12 +145,19 @@ test('a chieftain with no companies next to your land is not seen this way', asy
 });
 
 test('a guarded sea next to your coast shows its chieftain’s fleet (Q401)', async () => {
-  const { G, P, near, held, chieftainIn, view, seenIn } = await stage();
-  // a sea with a chieftain, and a land province beside it that realm 0 is given; no other land of realm 0 touches the sea
-  const sea = P.find((p) => p.terrain === 'sea' && chieftainIn(p) && !near(p).some((n) => held().has(n.id)));
+  const { G, P, near, held, chief, moveTo, view, seenIn } = await stage();
+  // a sea with a chieftain, as a world made before R-521 has (a new world's seas have none), and a land province
+  // beside it that realm 0 is given; no other land of realm 0 touches the sea
+  const sea = P.find(
+    (p) =>
+      p.terrain === 'sea' &&
+      !near(p).some((n) => held().has(n.id)) &&
+      near(p).some((n) => n.terrain !== 'sea' && n.owner == null),
+  );
   const coast = sea ? near(sea).find((n) => n.terrain !== 'sea' && n.owner == null) : undefined;
-  const guard = sea ? chieftainIn(sea) : undefined;
-  if (!sea || !coast || !guard) throw new Error('could not stage: a guarded sea with unheld land beside it');
+  const guard = G.characters.find((c) => c.alive && c.player === null && c._isNeutralGuard === true && c !== chief);
+  if (!sea || !coast || !guard) throw new Error('could not stage: a sea with unheld land beside it, and a chieftain');
+  moveTo(guard, sea);
   guard.armies = army(2);
   guard._unspottedTurn = null;
   expect(seenIn(view(), guard), 'before realm 0 holds the coast').toBeUndefined();

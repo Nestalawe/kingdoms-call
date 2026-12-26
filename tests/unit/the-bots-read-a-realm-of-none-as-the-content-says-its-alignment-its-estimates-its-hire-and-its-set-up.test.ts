@@ -173,7 +173,7 @@ describe("the set-up: a bot with no alignment left takes Neutral, and an alignme
   test('pickBotAlignmentBalanced beside a Good human, with the ladder emptied, deals Neutral', () => {
     theStandIn.list = [];
     kcRng.seed(5);
-    expect(pickBotAlignmentBalanced({}, ['Good'], [0], [0])).toBe('Neutral');
+    expect(pickBotAlignmentBalanced({}, ['Good'], [0], [0], 1)).toBe('Neutral');
     expect(theStandIn.reads, 'the set-up reads the stand-in ladder').toBeGreaterThan(0);
   });
   test("a bot dealt an alignment with no build starts with Neutral's skills", () => {

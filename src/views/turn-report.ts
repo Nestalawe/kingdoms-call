@@ -2201,6 +2201,12 @@ function worldMetaOf(view: PlayerView) {
               })),
             }
           : {};
+      // defenders holding ground no realm holds with no commander to lead them (a sea's, the wild's, a fallen guard's:
+      // R-521), where this realm knows of them: a province it has visited, whose defenders its report already
+      // counts. The order form's march forecast reads it, as the turn's route goes round them; the map draws nothing
+      // of it (R-477).
+      const theDefendersWithNoCommanderItKnowsOf = () =>
+        p.neutralGuard?.holdItWithNoCommander ? { defendersWithNoCommander: true } : {};
       const liveChars = () =>
         whatTheViewHandsWhereItSeesIt(p.heroesOnTheMap, 'heroes on the map')
           .map((c) => {
@@ -2297,6 +2303,7 @@ function worldMetaOf(view: PlayerView) {
           name: p.name,
           terrain: _apparentTerrain,
           tier: 'live',
+          ...theDefendersWithNoCommanderItKnowsOf(),
           race: p.race,
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // Grand Heist eligibility
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
@@ -2350,6 +2357,7 @@ function worldMetaOf(view: PlayerView) {
           name: p.name,
           terrain: _apparentTerrain,
           tier: 'border',
+          ...theDefendersWithNoCommanderItKnowsOf(),
           race: p.race,
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // crown marker
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
@@ -2405,6 +2413,7 @@ function worldMetaOf(view: PlayerView) {
           name: memo.name,
           terrain: memo.terrain,
           tier: 'remembered',
+          ...theDefendersWithNoCommanderItKnowsOf(),
           race: memo.race,
           wealth: memo.tax >= 7 ? 'Rich' : memo.tax >= 4 ? 'Prosperous' : 'Poor',
           owner: memo.owner,
@@ -2445,6 +2454,7 @@ function worldMetaOf(view: PlayerView) {
             name: p.name,
             terrain: _apparentTerrain,
             tier: 'remembered',
+            ...theDefendersWithNoCommanderItKnowsOf(),
             race: p.race,
             wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
             owner: p.owner,
@@ -2470,6 +2480,7 @@ function worldMetaOf(view: PlayerView) {
             name: p.name,
             terrain: _apparentTerrain,
             tier: 'remembered',
+            ...theDefendersWithNoCommanderItKnowsOf(),
             race: p.race,
             wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
             owner: p.owner,

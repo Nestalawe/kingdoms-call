@@ -111,7 +111,8 @@ export const THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN = [
   },
   {
     stage: 'S16',
-    inGameTerms: 'every neutral province gets its guard hero, and Garreth his province',
+    inGameTerms:
+      "every neutral province of a people gets its guard hero, and Garreth his province; a sea's and the wild's defenders hold theirs with no commander",
     run: everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince,
   },
   {

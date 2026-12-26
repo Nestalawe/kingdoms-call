@@ -119,9 +119,9 @@ describe("the comprehensive rulebook's roster table", () => {
   });
 });
 
-describe('the home-rosters table: "Unit (base strength)" per race', () => {
-  const homeTable = /<caption>Home rosters[\s\S]*?<\/table>/.exec(rules)?.[0] ?? '';
-  test('the rulebook has the home-rosters table', () => {
+describe('the races’ rosters table: "Unit (base strength)" per race', () => {
+  const homeTable = /<caption>The roster of each race[\s\S]*?<\/table>/.exec(rules)?.[0] ?? '';
+  test('the rulebook has the races’ rosters table', () => {
     expect(homeTable.length).toBeGreaterThan(0);
   });
   test.each(RACES)('%s: each unit named has its base strength, and every land unit of the race is named', (race) => {
