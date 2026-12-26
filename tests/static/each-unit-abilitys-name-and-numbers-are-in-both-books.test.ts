@@ -23,8 +23,7 @@
 // words (a known difference: the army roster's words test holds that column to the decided roster, and roster holds the
 // ground's table to it), checked to be still so. An ability the books give no number (Rooted, Hold the Gate, Town
 // Watch, Battering Horns, Knightly Example, eight of the volley's, the three flank slots of rough ground, Deep Halls,
-// Raiders' Muster) is listed below, and its name is checked; a number the books leave out (Driven Before Them's cap,
-// which the units beside them never reach) is checked to be still left out. A number the books write in words (double,
+// Raiders' Muster) is listed below, and its name is checked. A number the books write in words (double,
 // half, two, full strength) is matched as a whole word, case aside (the rulebook writes "DOUBLE volley damage").
 // Level 0 (static): the content's rows and tables imported (plain data), the player portal's blurbs by their syntax
 // tree (tests/lib/source.ts), the rulebook as built (site/); nothing runs.
@@ -50,10 +49,9 @@
 // not in its words. The abilities the books give no number (Rooted, Hold the Gate, Town Watch, Battering Horns;
 // Knightly Example; Broadside, Tree Watch, Eyes of the Forest, Ambush, Loosed From Cover, Armoured Hulls, Shell Wall,
 // Sea Archers; Through the Trees, Through the Glades, Crag Charge; Deep Halls; Raiders' Muster) are listed, each with
-// why: their rows hold none, every other row holds one, and their names are checked; a number the books leave out
-// (Driven Before Them's cap at +30%, which two units beside them never reach) is checked to be still left out. Red with
+// why: their rows hold none, every other row holds one, and their names are checked. Red with
 // Wyrmscale ×1.26 in content, with Arrow Fodder ×0.8, Bodkin Points' ×0.75 or Armour-Piercing's base strength 7, and
-// with Storm Wings ×0.9, Driven Before Them's cap at +10% or Rooted taken off the list, and with Regenerating Hide at
+// with Storm Wings ×0.9 or Rooted taken off the list, and with Regenerating Hide at
 // 31% or Knightly Example taken off the list, and with Halberds ×1.2 or Deepwater Grasp ×1.3, each the start of the
 // books' number, and with Woodland Volley ×1.9 (not "double"), Punch Through's 50% or Bombardment's +40%, and with
 // Colossal Bulk at ×0.5 (not "full strength"), and with Flak Screen at −25% (both books) or Breach and Swamp at 20%
@@ -126,8 +124,8 @@ const IN_WORDS: ReadonlySet<ANumberOfAnAbility['theBooksWriteIt']> = new Set([
   'full strength',
 ]);
 
-/** A number as the books write it: ×1.25; +10% for a fraction added (and for one the books leave out, which the test
- *  checks they still do), −30% for one taken (the books' minus sign, U+2212); 30% for a chance and 55% for a share; "no penalty" or "full strength" for ×1, "double" for ×2 and
+/** A number as the books write it: ×1.25; +10% for a fraction added, −30% for one taken (the books' minus sign,
+ *  U+2212); 30% for a chance and 55% for a share; "no penalty" or "full strength" for ×1, "double" for ×2 and
  *  "half" for ×0.5, and a count in words, "two" (any other value is written so that no book holds it, and the test turns
  *  red); "base strength 6" for a unit's base strength. */
 function asTheBooksWriteIt(n: ANumberOfAnAbility): string {
@@ -135,7 +133,6 @@ function asTheBooksWriteIt(n: ANumberOfAnAbility): string {
     case 'a multiplier':
       return `×${String(n.value)}`;
     case 'a fraction added':
-    case 'a fraction the books leave out':
       return `+${String(Number((n.value * 100).toFixed(6)))}%`;
     case 'a fraction taken':
       return `\u2212${String(Number((n.value * 100).toFixed(6)))}%`;
@@ -210,23 +207,20 @@ function ownWords(text: string, name: string): string | null {
 
 const ROWS = Object.entries(UNIT_ABILITIES_THE_REGISTRY_HOLDS).map(([slug, row]) => {
   const all = Object.entries<ANumberOfAnAbility>(row.numbers);
-  const leftOut = ([, n]: [string, ANumberOfAnAbility]) => n.theBooksWriteIt === 'a fraction the books leave out';
   const notInTheRulebookYet = NUMBERS_NOT_IN_THE_RULEBOOK_YET[slug] ?? {};
   const asWritten = ([, n]: [string, ANumberOfAnAbility]) => ({
     text: asTheBooksWriteIt(n),
     inWords: IN_WORDS.has(n.theBooksWriteIt),
   });
-  const written = all.filter((n) => !leftOut(n));
   return {
     slug,
     unit: row.unit,
     name: row.name,
-    numbers: written.map(asWritten),
-    numbersInTheRulebook: written.filter(([key]) => !(key in notInTheRulebookYet)).map(asWritten),
-    numbersNotInTheRulebookYet: written
+    numbers: all.map(asWritten),
+    numbersInTheRulebook: all.filter(([key]) => !(key in notInTheRulebookYet)).map(asWritten),
+    numbersNotInTheRulebookYet: all
       .filter(([key]) => key in notInTheRulebookYet)
       .map((n) => ({ ...asWritten(n), why: notInTheRulebookYet[n[0]] ?? '' })),
-    numbersLeftOut: all.filter(leftOut).map(([, n]) => asTheBooksWriteIt(n)),
   };
 });
 
@@ -241,18 +235,17 @@ describe("each ability's name and numbers in its unit's blurb and its roster row
       expect(Object.keys(UNIT_ABILITIES_THE_REGISTRY_HOLDS)).toContain(slug);
   });
 
-  test.for(ROWS)("$name ($unit): the player portal's blurb", ({ unit, name, numbers, numbersLeftOut }) => {
+  test.for(ROWS)("$name ($unit): the player portal's blurb", ({ unit, name, numbers }) => {
     const blurb = blurbs.get(unit);
     expect(blurb, `the player portal has a blurb for ${unit}`).toBeDefined();
     const words = ownWords(blurb ?? '', name);
     expect(words, `${unit}'s blurb names ${name}`).not.toBeNull();
     for (const n of numbers) expect(words, `${name} in ${unit}'s blurb says ${n.text}`).toMatch(theNumber(n));
-    for (const n of numbersLeftOut) expect(words, `${name} in ${unit}'s blurb still leaves out ${n}`).not.toContain(n);
   });
 
   test.for(ROWS.filter((r) => !(r.slug in NOT_IN_THE_RULEBOOK_YET)))(
     "$name ($unit): the rulebook's roster row",
-    ({ slug, unit, name, numbersInTheRulebook, numbersNotInTheRulebookYet, numbersLeftOut }) => {
+    ({ slug, unit, name, numbersInTheRulebook, numbersNotInTheRulebookYet }) => {
       const row = rosterRow(unit);
       expect(row, `the rulebook's roster has a row for ${unit}`).not.toBeNull();
       const words = ownWords(row ?? '', name);
@@ -264,8 +257,6 @@ describe("each ability's name and numbers in its unit's blurb and its roster row
           words,
           `${n.why}: now it says ${n.text}, so take it out of NUMBERS_NOT_IN_THE_RULEBOOK_YET['${slug}']`,
         ).not.toMatch(theNumber(n));
-      for (const n of numbersLeftOut)
-        expect(words, `${name} in ${unit}'s roster row still leaves out ${n}`).not.toContain(n);
     },
   );
 
