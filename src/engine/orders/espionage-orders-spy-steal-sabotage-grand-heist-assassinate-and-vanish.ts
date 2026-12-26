@@ -132,7 +132,7 @@ export function thiefCaughtScuffle(
   const filterPlan = (plan: Character['encounterPlan']) =>
     (plan?.tactics ?? ['ME']).filter(
       // split gives at least one piece: `?? ''` never holds
-      (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()) || t.toUpperCase().startsWith('CA:'),
+      (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()),
     );
   ensureEncounterPlan(turnContext, thief);
   const atkPlan = filterPlan(thief.encounterPlan);
@@ -180,8 +180,6 @@ export function thiefCaughtScuffle(
   if (victim.player !== null) victim.hp = Math.max(1, enc.defHp);
   if (enc.atkKilled || enc.atkHp <= 0) {
     if (_escapesTheEnd(thief)) {
-      const theThiefsHp = asItsGuardReadsIt(thief.hp);
-      if (theThiefsHp != null && theThiefsHp <= 0) thief.hp = 1;
       emit(turnContext, {
         type: 'combat',
         fact: _garrethEscapeLine(thief),
@@ -265,15 +263,14 @@ export function liftRandomItem(
   // Weak one 53% of the time and the Legendary one under 7%.
   const STEAL_TIER_W: Readonly<Partial<Record<number, number>>> = { 1: 8, 2: 4, 3: 2, 4: 1 }; // read by any tier
   const wsum = pool.reduce((t, x) => t + ((STEAL_TIER_W[x.tier || 1] ?? 0) || 8), 0);
-  let r = kcRng() * wsum,
-    it = theOneThePickFell(pool[pool.length - 1]); // the last of a pool just found not empty
-  for (const x of pool) {
-    r -= (STEAL_TIER_W[x.tier || 1] ?? 0) || 8;
-    if (r < 0) {
-      it = x;
-      break;
-    }
-  }
+  // the draw is below the weights' sum and each weight is a whole number, so the walk always ends on one of the pool
+  let r = kcRng() * wsum;
+  const it = theOneThePickFell(
+    pool.find((x) => {
+      r -= (STEAL_TIER_W[x.tier || 1] ?? 0) || 8;
+      return r < 0;
+    }),
+  );
   items.splice(items.indexOf(it), 1);
   normaliseEquipment(victim); // his items changed: put in order
   applyItemMaxHp(victim, it, turnContext.G.players);
