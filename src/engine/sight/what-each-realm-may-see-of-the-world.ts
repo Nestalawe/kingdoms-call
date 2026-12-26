@@ -302,12 +302,18 @@ export interface FeatureAsKnown {
   pickedCleanByItsRealm: boolean;
 }
 
-/** The terror that grips a province, for an Evil realm (terrorReadingOf reads it): every province. */
+/** The terror that grips a province (terrorReadingOf reads it): for an Evil realm, every province's; for any other
+ *  realm, that of a province it holds (R-531). The seat of the Terror's realm is an Evil realm's to see alone; its
+ *  name is given once the viewer has met it. */
 export interface TerrorAsSeen {
   _terrorStacks: AsItIs<number>;
   _terrorTurn: AsItIs<number>;
   _terrorPct: AsItIs<number>;
-  _terrorisedBy: AsItIs<number>;
+  /** The turn each stack was laid on, the oldest first (a save from before R-530 has none). */
+  _terrorLaidOnTurns: AsItIs<readonly number[]>;
+  _terrorisedBy?: AsItIs<number>;
+  /** The name of the Terror's realm, once the viewer has met it (itself too); null before. */
+  itsRealmsName: string | null;
 }
 
 /** How the realm sees a province. */
@@ -431,7 +437,7 @@ export interface ProvinceAsSeen {
   /** The heroes its province intelligence lists (the sight rule as that list has always asked it: no Spy contest in
    *  its own land, the provinces spied by its lines): a hero of its own there, or spied by its lines. */
   heroesInItsProvinceIntelligence?: HeroAsSeen[];
-  /** An Evil realm sees the terror that grips every province. */
+  /** An Evil realm sees the terror that grips every province; any other realm, that on a province it holds. */
   terror?: TerrorAsSeen;
   /** A Druidic realm sees whether Terror lingers here, where one of its own heroes stands (its Healers' fees). */
   terrorLingersWhereItsHeroStands?: boolean;
@@ -696,6 +702,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const spiedByItsLines = new Set(Object.keys(itsLines?.spiedProvincesAndTheirFirstPhase ?? {}).map(Number));
   const provincesOfItsProvinceEvents = new Set((itsLines?.provinceEvents ?? []).map((e) => e.provinceId));
   const evil = doesARealmOfTheAlignmentReadThePart('a-provinces-terror', player.alignment);
+  const theRealmsItHasMet = new Set<number>([realm, ...(player._encountered ?? [])]);
   // where its own living heroes stand, a captive too (Early Winter's Healers' fees count each), for a realm that reads
   // whether Terror lingers there
   const whereItsHeroesStandUnderTerrorItReads = doesARealmOfTheAlignmentReadThePart(
@@ -1211,13 +1218,20 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         : {}),
       ...(heroesOnTheMap ? { heroesOnTheMap } : {}),
       ...(heroesInItsProvinceIntelligence ? { heroesInItsProvinceIntelligence } : {}),
-      ...(evil
+      // an Evil realm sees every province's Terror (R-102); any other realm, the Terror on a province it holds
+      // (R-531). Whose it is: by name, once the viewer has met that realm; the seat goes to an Evil realm alone
+      ...(evil || (owned && Number(q._terrorStacks) > 0)
         ? {
             terror: {
               _terrorStacks: q._terrorStacks,
               _terrorTurn: q._terrorTurn,
               _terrorPct: q._terrorPct,
-              _terrorisedBy: q._terrorisedBy,
+              _terrorLaidOnTurns: q._terrorLaidOnTurns,
+              ...(evil ? { _terrorisedBy: q._terrorisedBy } : {}),
+              itsRealmsName:
+                typeof q._terrorisedBy === 'number' && (theRealmsItHasMet.has(q._terrorisedBy) || !!world.gameOver)
+                  ? (asSaved(state.players[q._terrorisedBy])?.name ?? null)
+                  : null,
             },
           }
         : {}),

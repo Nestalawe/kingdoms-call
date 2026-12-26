@@ -161,6 +161,7 @@ import {
 } from '../engine/rules/discoveries/a-realms-discoveries-in-its-heroes-orders-and-its-sight.ts';
 import {
   TERROR_MAX_STACKS,
+  theTurnAtWhoseStartAStackOfTerrorFades,
   TERROR_PCT_PER_STACK,
   theTerrorsFigureShown,
 } from '../engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
@@ -393,12 +394,24 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 // (src/engine/rules-on-plain-values/), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
 // report (an Evil realm sees each province's Terror on the map and in its report) read the same figures, and show the
 // share one way, rounded down (theTerrorsFigureShown), as the battle's lines do.
-// terrorReadingOf(p, viewer) → {pct, stacks, byYou} or null when no Terror grips the province.
+// terrorReadingOf(p, viewer) → {pct, stacks, byYou, itsRealmsName, theTurnsAtWhoseStartItsStacksFade} or null
+// when no Terror grips the province. Each stack fades at the start of the third turn after the one it was laid in
+// (R-530); a save with no turn for each stack reads them all as laid on the last one's turn.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
   const n = Math.min(TERROR_MAX_STACKS, Number(p?._terrorStacks) | 0);
-  if (!(n > 0) || p?._terrorTurn === undefined) return null;
+  if (!(n > 0) || p?._terrorTurn == null) return null;
+  const theLastTurn = p._terrorTurn;
   const per = typeof p._terrorPct === 'number' && p._terrorPct > 0 ? p._terrorPct : TERROR_PCT_PER_STACK;
-  return { pct: theTerrorsFigureShown(per * n), stacks: n, byYou: p._terrorisedBy === viewer };
+  const theTurnsLaidOn = p._terrorLaidOnTurns
+    ? p._terrorLaidOnTurns.slice(-n)
+    : Array.from({ length: n }, () => theLastTurn);
+  return {
+    pct: theTerrorsFigureShown(per * n),
+    stacks: n,
+    byYou: p._terrorisedBy === viewer,
+    itsRealmsName: p.itsRealmsName,
+    theTurnsAtWhoseStartItsStacksFade: theTurnsLaidOn.map(theTurnAtWhoseStartAStackOfTerrorFades),
+  };
 }
 export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheReport | null = null) {
   const playerIndex = view.realm;
@@ -1554,7 +1567,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       orcSpoilsG = lw.orcSpoilsG || 0;
     }
   }
-  theTerrorAnEvilRealmSees(view, worldMeta, ownedProvinces, intel);
+  theTerrorARealmSees(view, worldMeta, ownedProvinces, intel);
   const report = {
     playerIndex,
     playerName: player.name,
@@ -2657,7 +2670,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
   return provinceOrderData;
 }
 
-function theTerrorAnEvilRealmSees(
+function theTerrorARealmSees(
   view: PlayerView,
   worldMeta: ReturnType<typeof worldMetaOf>,
   ownedProvinces: ReturnType<typeof ownedProvincesOf>,
@@ -2666,9 +2679,14 @@ function theTerrorAnEvilRealmSees(
   const playerIndex = view.realm;
   // EVIL sees the Terror: every province of the map that Terror grips carries its
   // reading, the realm's own provinces in the report's list too, and a province it has visited but does not hold
-  // gets an intel line. No other crown is told.
-  if (doesARealmOfTheAlignmentReadThePart('a-provinces-terror', view.me.alignment)) {
-    const _tr = (id: number) => terrorReadingOf(view.provinces[id]?.terror, playerIndex);
+  // gets an intel line (R-102). Any other crown reads the Terror on the provinces it holds, on its map and in its
+  // list, and no other province's (R-531).
+  const evil = doesARealmOfTheAlignmentReadThePart('a-provinces-terror', view.me.alignment);
+  const _tr = (id: number) => {
+    const p = view.provinces[id];
+    return p && (evil || p.seen.owned) ? terrorReadingOf(p.terror, playerIndex) : null;
+  };
+  {
     (asItsGuardReadsIt(worldMeta.provinces) ?? []).forEach((r: AProvinceTheTerrorIsReadOn | null | undefined) => {
       if (!r) return;
       const t = _tr(r.id);
@@ -2679,7 +2697,7 @@ function theTerrorAnEvilRealmSees(
       const t = _tr(r.id);
       if (t) Object.assign(r, { terror: t });
     });
-    view.provinces
+    (evil ? view.provinces : [])
       .filter((p: ProvinceAsSeen | null | undefined) => p && p.seen.visited && !p.seen.owned)
       .forEach((p) => {
         const t = _tr(p.id);

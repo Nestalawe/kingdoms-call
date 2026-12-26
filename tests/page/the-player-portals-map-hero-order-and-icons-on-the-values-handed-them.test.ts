@@ -384,6 +384,87 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(errs).toEqual([]);
   });
 
+  test('Terror on a province: a small red skull and the number of its stacks, in the popup, the legend and the icon buttons (R-531)', () => {
+    // Batch "Blight, Terror and the heroes", item 18: a province whose Terror the realm may see carries a small skull
+    // and the number of stacks, a drawn shape (R-004) in its own colour (the white skull is a fallen hero's), below
+    // the terrain's glyph: clear of the prosperity dot and of every other mark.
+    const theTerror = {
+      kingdom: { color: '#123456' },
+      playerIndex: 0,
+      ownedProvinces: [{ id: 1, name: 'Brackmoor' }],
+      visibleDeadHeroes: [{ name: 'Sir Fallow', locationId: 1 }],
+      worldMeta: {
+        cols: 2,
+        rows: 1,
+        provinces: [
+          {
+            id: 1,
+            row: 0,
+            col: 0,
+            terrain: 'hill',
+            name: 'Brackmoor',
+            tier: 'owned',
+            wealth: 'Rich',
+            blighted: true,
+            terror: {
+              pct: 20,
+              stacks: 2,
+              byYou: false,
+              itsRealmsName: 'Grimholt',
+              theTurnsAtWhoseStartItsStacksFade: [7, 9],
+            },
+          },
+          { id: 2, row: 0, col: 1, terrain: 'plain', name: 'Flatfield', tier: 'owned', wealth: 'Rich' },
+        ],
+      },
+    };
+    stage(`currentReport = ${JSON.stringify(theTerror)};`);
+    call('showFullscreenMap');
+    const marks = [...doc.querySelectorAll('#map-fullscreen-modal .sym-terror')];
+    expect(marks, 'one mark, on the province Terror grips only').toHaveLength(1);
+    const mark = marks[0];
+    expect(mark?.tagName, 'a drawn group, not a font glyph').toBe('g');
+    const skull = mark?.querySelector('path');
+    expect(skull?.getAttribute('d')).toBe(String(stage('MAP_SYM.terror.path')));
+    expect(skull?.getAttribute('fill'), 'its own colour, not the white of a fallen hero').toBe(
+      String(stage('MAP_SYM.terror.fill')),
+    );
+    expect(String(stage('MAP_SYM.terror.fill'))).not.toBe(String(stage('MAP_SYM.dead.fill')));
+    expect(mark?.querySelector('text')?.textContent, 'the number of stacks').toBe('2');
+    // clear of the prosperity dot (top-left) and the fallen hero (bottom-left): it sits on the hex's centre line
+    const theHex = doc.querySelector('#map-fullscreen-modal g[data-prov="1"]');
+    const at = (n: Element | null | undefined): [number, number] => {
+      const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(n?.getAttribute('transform') ?? '');
+      return m ? [Number(m[1]), Number(m[2])] : [Number(n?.getAttribute('cx')), Number(n?.getAttribute('cy'))];
+    };
+    const [tx, ty] = at(mark?.querySelector('g'));
+    const dots = [...doc.querySelectorAll('#map-fullscreen-modal .sym-prosper')].map((d) => at(d));
+    const [dx, dy] = dots[0] ?? [NaN, NaN];
+    expect(Math.hypot(tx - dx, ty - dy), 'well clear of the prosperity dot').toBeGreaterThan(12);
+    const [fx, fy] = at(doc.querySelector('#map-fullscreen-modal .sym-dead'));
+    expect(Math.hypot(tx - fx, ty - fy), 'well clear of the fallen hero').toBeGreaterThan(8);
+    expect(doc.querySelectorAll('#map-fullscreen-modal .sym-blight').length, 'the cracked earth is drawn too').toBe(1);
+
+    theHex?.dispatchEvent(
+      new (P['MouseEvent'] as typeof MouseEvent)('click', { bubbles: true, clientX: 5, clientY: 5 }),
+    );
+    const tt = doc.getElementById('map-tooltip');
+    expect(tt?.textContent).toContain('Terror 20% — 2 stacks of Grimholt’s');
+    expect(tt?.textContent).toContain('One stack fades when turn 7 begins, one when turn 9 begins');
+    call('_closeMapTip');
+
+    stage('applyMapSymLegend()');
+    const legend = doc.querySelector('[data-mapsym="terror"]');
+    expect(legend?.querySelector('svg path'), 'the legend shows the skull').not.toBeNull();
+    expect(legend?.parentElement?.textContent).toContain('Terror');
+    expect(
+      (stage('MAP_ICON_TYPES') as readonly { key: string; sym?: string; label: string }[]).find(
+        (t) => t.key === 'terror',
+      ),
+    ).toEqual({ key: 'terror', sym: 'terror', label: 'Terror' });
+    expect(errs).toEqual([]);
+  });
+
   test('blighted land: cracked earth drawn over the hex on every terrain, no icon, in the legend and under its icon button (R-517)', () => {
     // Batch "the report and the map", items 7 and 10: the 🥀 icon is gone; a blighted hex has dark cracks over its
     // terrain colour, drawn as shapes (R-004), under the hex's glyph, outline, name and marks, and never in the way

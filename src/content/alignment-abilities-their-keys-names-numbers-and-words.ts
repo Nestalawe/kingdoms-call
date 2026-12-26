@@ -2086,7 +2086,7 @@ export interface APartOfTheViewOnlySomeCreedsRead {
  *  each named by the fields it holds. */
 export const THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ = {
   // a province's `terror` (its record's `_terrorStacks`, `_terrorTurn`, `_terrorPct` and `_terrorisedBy`), and the
-  // report's readings of it (src/views/turn-report.ts's `theTerrorAnEvilRealmSees`)
+  // report's readings of it (src/views/turn-report.ts's `theTerrorARealmSees`)
   'a-provinces-terror': { theCreedsWhoseRealmsReadIt: ['Evil'] },
   // Watch-fires (R-274): the provinces its watch-fires reach (a province's `seen.withinTheWatchFires`), where it
   // sees each hero of a realm at war with it who leads companies, with his best skill (a hero's `topSkill` in the

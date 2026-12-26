@@ -734,7 +734,7 @@ export function handleHeroDeath(
   }
   const prov = G.world.provinces[deadChar.location];
   // Terror (R-308): a hero slain by an Evil realm's hero leaves one stack of that realm's Terror where he fell, unless
-  // the slayer's own realm holds the province (R-317, R-321); told to the slayer's realm alone (only an Evil realm sees Terror: R-102)
+  // the slayer's own realm holds the province (R-317, R-321); told to the slayer's realm alone (the province's holder sees the Terror on its map and in its list: R-531)
   if (
     killerChar?.player != null &&
     killerChar.player !== deadChar.player &&

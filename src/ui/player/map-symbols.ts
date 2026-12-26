@@ -126,7 +126,14 @@ export interface AProvinceThePopupReads {
   readonly features?: readonly (AProvincesFeature | null | undefined)[] | null | undefined;
   readonly garrisonArmies?: readonly { readonly type?: string | undefined }[] | null | undefined;
   readonly terror?:
-    | { readonly pct?: number | undefined; readonly stacks?: number | undefined; readonly byYou?: unknown }
+    | {
+        readonly pct?: number | undefined;
+        readonly stacks?: number | undefined;
+        readonly byYou?: unknown;
+        /** Whose Terror it is, once met; null for a realm not met; missing in a report from before R-531. */
+        readonly itsRealmsName?: string | null | undefined;
+        readonly theTurnsAtWhoseStartItsStacksFade?: readonly number[] | undefined;
+      }
     | null
     | undefined;
   readonly grandDesign?: AGrandDesignStanding | null | undefined;
@@ -422,6 +429,7 @@ export const MAP_SYM: Readonly<
     | 'consecrate'
     | 'ritual'
     | 'barrow'
+    | 'terror'
     | 'wonder'
     | 'garrison'
     | 'lair',
@@ -469,6 +477,16 @@ export const MAP_SYM: Readonly<
     fill: '#b9b1a1',
     label: 'a barrow you have discovered',
     path: MAP_BARROW_PATH,
+    box: 10,
+  },
+  // Terror on a province (R-531): the skull's shape in red, never the white of a fallen hero; the map writes the
+  // number of stacks beside it
+  terror: {
+    glyph: '☠',
+    text: true,
+    fill: '#ff5a4d',
+    label: 'Terror grips this province — the number is its stacks',
+    path: MAP_SKULL_PATH,
     box: 10,
   },
   wonder: { glyph: '🏛', text: false, fill: null, label: 'a Grand Design — a Wonder of the age' },
@@ -674,14 +692,54 @@ export function _lairName(f: AProvincesFeature | null | undefined) {
 // GRAND DESIGN: a Wonder of the age is no secret — anyone who can see the province sees the Wonder
 // standing in it, and who raised it. Its powers, though, serve only the realm that built it, and
 // only while that realm holds the ground: a Wonder in enemy hands is dormant stonework.
-// EVIL TERROR: an Evil realm's report carries each province's Terror ({pct, stacks,
-// byYou} on the map's records and its own provinces); the popup and the Your Provinces entry print it. `light`: the
-// report's pale page rather than the dark popup. No reading (any other crown, or no Terror there) → nothing.
+// TERROR: a realm's report carries the Terror it may see ({pct, stacks, byYou, itsRealmsName,
+// theTurnsAtWhoseStartItsStacksFade} on the map's records and its own provinces): an Evil realm every province's
+// (R-102), any other realm that of the provinces it holds (R-531). The popup and the Your Provinces entry print it.
+// `light`: the report's pale page rather than the dark popup. No reading (no Terror there, or none it may see) →
+// nothing. A report made before each stack kept its turn has no turns: the note then gives the rule alone.
+const THE_COUNT_OF_STACKS_IN_WORDS = ['no', 'one', 'two', 'three'];
+/** When the stacks fade, in words: "It fades when turn 8 begins", "One stack fades when turn 7 begins, two when turn 8
+ *  begins", "All three fade when turn 8 begins". */
+function whenTheStacksOfTerrorFade(theTurns: readonly number[]): string {
+  const theCountOnEachTurn = new Map<number, number>();
+  for (const turn of theTurns) theCountOnEachTurn.set(turn, (theCountOnEachTurn.get(turn) ?? 0) + 1);
+  const each = [...theCountOnEachTurn.entries()].sort((a, b) => a[0] - b[0]);
+  const inWords = (n: number) => THE_COUNT_OF_STACKS_IN_WORDS[n] ?? String(n);
+  if (theTurns.length === 1)
+    return `It fades when turn ${String(theTurns[0])} begins, or sooner if the province changes hands`;
+  if (each.length === 1) {
+    return `${theTurns.length === 2 ? 'Both' : `All ${inWords(theTurns.length)}`} fade when turn ${String(each[0]?.[0])} begins; all go if the province changes hands`;
+  }
+  const parts = each.map(([turn, n], k) =>
+    k === 0
+      ? `${inWords(n).replace(/^./, (c) => c.toUpperCase())} stack${n !== 1 ? 's fade' : ' fades'} when turn ${String(turn)} begins`
+      : `${inWords(n)} when turn ${String(turn)} begins`,
+  );
+  return `${parts.join(', ')}; all go if the province changes hands`;
+}
 export function terrorNoteP(pd: AProvinceThePopupReads | null | undefined, light?: unknown) {
   const t = pd?.terror;
   if (!t || !(Number(t.pct) > 0)) return '';
   const col = light ? '#701010' : '#e08a8a';
-  return kcHtml`<br><span style="color:${col}">\u{1F480} Terror ${String(t.pct)}% \u2014 ${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ' of your own' : ''}: its defenders fight at \u2212${String(t.pct)}% against ${t.byYou ? 'you' : 'its realm'} and ${t.byYou ? 'your' : 'its'} allies, each stack for three turns, or until the province changes hands</span>`;
+  const whose = t.byYou
+    ? ' of your own'
+    : t.itsRealmsName
+      ? ` of ${t.itsRealmsName}\u2019s`
+      : t.itsRealmsName === null
+        ? ' of a realm you have not met'
+        : '';
+  const against = t.byYou
+    ? 'you and your allies'
+    : t.itsRealmsName
+      ? `${t.itsRealmsName} and its allies`
+      : t.itsRealmsName === null
+        ? 'that realm and its allies'
+        : 'its realm and its allies';
+  const theTurns = t.theTurnsAtWhoseStartItsStacksFade ?? [];
+  const howLong = theTurns.length
+    ? `. ${whenTheStacksOfTerrorFade(theTurns)}`
+    : ', each stack for three turns, or until the province changes hands';
+  return kcHtml`<br><span style="color:${col}">\u{1F480} Terror ${String(t.pct)}% \u2014 ${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${whose}: its defenders fight at \u2212${String(t.pct)}% against ${against}${howLong}</span>`;
 }
 export function _grandDesignNote(pd: AProvinceThePopupReads | null | undefined) {
   const gd = pd?.grandDesign;

@@ -2,7 +2,7 @@
 // under each province of its turn report. What its turn data says (buildTurnReport, src/views/turn-report.ts, on what
 // the realm may see: playerView): every province of the map that Terror grips carries {pct, stacks, byYou}; its own
 // provinces in the report's list carry it too; a province it has visited but does not hold gets an intel line; a
-// province with no Terror carries none; and another crown's report carries no Terror at all. The figure is the stacks
+// province with no Terror carries none; and another crown's report carries no Terror beyond its own provinces (R-531). The figure is the stacks
 // (at most three) times the stack's share: −10% a stack, or more where Reign of Terror set it. The portal's note is
 // page/the-player-portals-terror-note-reads-the-terror-and-its-stacks.test.ts, and where the portal writes it
 // static/the-player-portals-map-popup-and-provinces-list-write-the-terror-note.test.ts.
@@ -41,7 +41,7 @@ interface Report {
   intel?: unknown[];
 }
 
-test("an Evil realm's map, its provinces and its intel read the Terror; a Good realm's report carries none", async () => {
+test("an Evil realm's map, its provinces and its intel read the Terror; a Good realm's reads none beyond its own land", async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
   const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
@@ -87,9 +87,18 @@ test("an Evil realm's map, its provinces and its intel read the Terror; a Good r
     (rep.intel ?? []).some((l) => typeof l === 'string' && l.includes(near.name) && l.includes('Terror 20%')),
     `a visited province it does not hold gets an intel line (${(rep.intel ?? []).filter((l) => typeof l === 'string' && l.includes('Terror')).join(' | ')})`,
   ).toBe(true);
-  const goodHas =
-    (good.worldMeta?.provinces ?? []).some((r) => r?.terror) ||
-    (good.ownedProvinces ?? []).some((p) => p.terror) ||
-    (good.intel ?? []).some((l) => typeof l === 'string' && /Terror \d+%/.test(l));
-  expect(goodHas, "a Good realm's report carries no Terror reading").toBe(false);
+  // the Good realm reads the Terror on the provinces it holds, and no other's (R-531): no intel line either
+  const theProvincesTheGoodRealmHolds = P.filter((p) => p.owner === 1).map((p) => p.id);
+  const whereTheGoodRealmReadsTerror = [
+    ...(good.worldMeta?.provinces ?? []).filter((r) => r?.terror).map((r) => r?.id),
+    ...(good.ownedProvinces ?? []).filter((p) => p.terror).map((p) => p.id),
+  ];
+  expect(
+    whereTheGoodRealmReadsTerror.filter((id) => id === undefined || !theProvincesTheGoodRealmHolds.includes(id)),
+    "a Good realm's report reads no Terror on a province it does not hold",
+  ).toEqual([]);
+  expect(
+    (good.intel ?? []).some((l) => typeof l === 'string' && /Terror \d+%/.test(l)),
+    "a Good realm's intel carries no Terror line",
+  ).toBe(false);
 });

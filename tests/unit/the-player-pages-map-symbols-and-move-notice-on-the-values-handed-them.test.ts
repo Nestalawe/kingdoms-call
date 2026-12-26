@@ -266,6 +266,45 @@ describe('map-symbols.ts: the popup’s lines', () => {
     expect(terrorNoteP({ terror: { pct: 0, stacks: 1 } })).toBe('');
     expect(terrorNoteP({ terror: {} })).toBe('');
   });
+  test('the Terror on a province the realm holds: whose it is once met, and the turn each stack fades (R-531)', () => {
+    const theNote = (terror: Record<string, unknown>) => html(terrorNoteP({ terror }, true));
+    expect(
+      theNote({
+        pct: 20,
+        stacks: 2,
+        byYou: false,
+        itsRealmsName: 'Grimholt',
+        theTurnsAtWhoseStartItsStacksFade: [7, 9],
+      }),
+    ).toBe(
+      '<br><span style="color:#701010">💀 Terror 20% — 2 stacks of Grimholt’s: its defenders fight at −20% against Grimholt and its allies. One stack fades when turn 7 begins, one when turn 9 begins; all go if the province changes hands</span>',
+    );
+    expect(
+      theNote({ pct: 10, stacks: 1, byYou: false, itsRealmsName: null, theTurnsAtWhoseStartItsStacksFade: [8] }),
+    ).toBe(
+      '<br><span style="color:#701010">💀 Terror 10% — 1 stack of a realm you have not met: its defenders fight at −10% against that realm and its allies. It fades when turn 8 begins, or sooner if the province changes hands</span>',
+    );
+    expect(
+      theNote({
+        pct: 30,
+        stacks: 3,
+        byYou: true,
+        itsRealmsName: 'Grimholt',
+        theTurnsAtWhoseStartItsStacksFade: [8, 8, 8],
+      }),
+    ).toBe(
+      '<br><span style="color:#701010">💀 Terror 30% — 3 stacks of your own: its defenders fight at −30% against you and your allies. All three fade when turn 8 begins; all go if the province changes hands</span>',
+    );
+    expect(
+      theNote({
+        pct: 30,
+        stacks: 3,
+        byYou: true,
+        itsRealmsName: 'Grimholt',
+        theTurnsAtWhoseStartItsStacksFade: [7, 8, 8],
+      }),
+    ).toContain('One stack fades when turn 7 begins, two when turn 8 begins; all go if the province changes hands');
+  });
   test('the Grand Design: its words by name, a fallen builder, dormant in other hands', () => {
     const first = Object.values(GD_BY_ALIGNMENT)[0];
     expect(grandDesignDesc(first?.name)).toBe(first?.desc);
