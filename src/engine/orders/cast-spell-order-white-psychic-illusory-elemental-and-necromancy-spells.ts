@@ -28,6 +28,7 @@ import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import { theCastsAHerosTitlesAddInHisBestSchool } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import {
   effStat,
+  hasAHeroGoneToGroundAfterFleeing,
   isHiddenByInvisibilityFrom,
   isHiddenChar,
   isVanished,
@@ -412,6 +413,20 @@ export function resolveCastSpellOrder(
   const aFriendsSpellOnAnAlly =
     !!targetChar && theSpellMayBeCastOnAnAllysHero(spellName) && areAllied(turnContext, c.player, targetChar.player);
   const aHostileMark = !!targetChar && targetChar.player !== c.player && !aFriendsSpellOnAnAlly;
+  // A hero gone to ground after fleeing a fight this turn (R-533) is found by no hostile spell: refused before the
+  // roll, as a mark gone from the province is, with a line that names no one, and the cast costs no slot.
+  if (targetChar && aHostileMark && hasAHeroGoneToGroundAfterFleeing(turnContext, targetChar)) {
+    o._castNotWorked = true;
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: "a spell's mark is nowhere to be found", heroName: c.name, spellName: spellName },
+      audience: { actor: c.player, realms: [c.player] },
+      province: prov.id,
+      hero: c.id,
+      phase: ph,
+    });
+    return;
+  }
   // THIEF L9 Vanish: a vanished character cannot be reached by ANY hostile spell for the rest
   // of the turn.
   if (targetChar && aHostileMark && isVanished(turnContext, targetChar)) {

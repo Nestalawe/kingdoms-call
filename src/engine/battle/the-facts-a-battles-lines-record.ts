@@ -839,6 +839,7 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the battle for a province begins'; provName: string }
   | { kind: 'the attacker is cut down before the lines join, and a captain takes command'; atkName: string }
   | { kind: 'the defender is slain before his army, and a veteran takes command'; defName: string }
+  | { kind: 'a commander has gone to ground after his flight, and a captain takes command'; heroName: string }
   | { kind: "the attacker fights to win back his realm's capital"; atkName: ASideOfABattle; provName: string }
   | {
       kind: "the attacker's siegecraft wears down the defenders' fortifications";
@@ -1716,6 +1717,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the battle for a province begins': "the fight's",
   'the attacker is cut down before the lines join, and a captain takes command': "the fight's",
   'the defender is slain before his army, and a veteran takes command': "the fight's",
+  'a commander has gone to ground after his flight, and a captain takes command': "the fight's",
   "the attacker fights to win back his realm's capital": "the fight's",
   "the attacker's siegecraft wears down the defenders' fortifications": "the fight's",
   "the defender's host defends ground held justly": "the fight's",
@@ -1972,6 +1974,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the battle for a province begins': 'k',
   'the attacker is cut down before the lines join, and a captain takes command': 'k',
   'the defender is slain before his army, and a veteran takes command': 'k',
+  'a commander has gone to ground after his flight, and a captain takes command': 'k',
   "the attacker fights to win back his realm's capital": 'k',
   "the attacker's siegecraft wears down the defenders' fortifications": 'd',
   "the defender's host defends ground held justly": 'k',

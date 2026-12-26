@@ -34,6 +34,16 @@ interface AHeroAsTheHidingTestsReadHim extends AHeroAsHisSkillIsRead {
   readonly _vanishTurn?: number | null | undefined;
   readonly _invisTurn?: number | null | undefined;
 }
+/** Whether a hero has gone to ground this turn after fleeing a fight with another hero (R-533): from his flight until
+ *  the turn ends he hides. No order or reaction of another realm aimed at a hero finds him (not the Hounds of God
+ *  either), he gives no order, keeps no watch, commands no host and answers no duel. The companies he leads can still
+ *  be attacked. */
+export function hasAHeroGoneToGroundAfterFleeing(
+  turnContext: { readonly G: { readonly turn: number } },
+  ch: { readonly _fledAFightTurn?: number | null | undefined } | null | undefined,
+): boolean {
+  return ch?._fledAFightTurn === turnContext.G.turn;
+}
 /** The state as these read it: the turn, the heroes (searched for an aura's bearer) and the realms, each list guarded
  *  as if it may be missing. */
 interface TheStateAsTheseReadIt {

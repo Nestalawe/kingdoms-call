@@ -24,6 +24,7 @@ import {
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import {
   effStat,
+  hasAHeroGoneToGroundAfterFleeing,
   isHiddenByInvisibilityFrom,
   isHiddenChar,
   isVeiled,
@@ -554,6 +555,7 @@ export function defendAnswerUnitGain(
     if (theMistKeepsADefendOut(G, d.player, prov.id)) return; // a rival's mist covers it (R-382)
     if (d._defendReactedPhase === ph) return; // one reaction per phase
     if (d._mercyFledTurn === G.turn) return;
+    if (hasAHeroGoneToGroundAfterFleeing(turnContext, d)) return; // gone to ground after fleeing a fight (R-533): he keeps no watch
     const here = G.world.provinces[d.location];
     if (!here) return;
     // within his reach: next door, or as far as his realm's alignment lengthens his ride-out (R-264, R-470)
@@ -903,6 +905,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       if (e._encounteredThisPhase != null) return false;
       if (e._vanishTurn === G.turn) return false; // THIEF L9 Vanish: no ambush lands on a vanished quarry
       if (isAHeroHeldCaptive(e)) return false; // a captive can't be hunted (Ransom)
+      if (hasAHeroGoneToGroundAfterFleeing(turnContext, e)) return false; // nor a hero gone to ground after fleeing a fight (R-533)
       if (isHiddenByInvisibilityFrom(turnContext, e, c.player)) return false; // R-119: Invisibility passes him by
       if (e.isKing && !c.isKing) return false; // a crowned head is not waylaid by a lone hero — only a king may ambush a king
       if (isHiddenChar(turnContext, e)) return false; // Cloak of Many Faces & the like leave no trail

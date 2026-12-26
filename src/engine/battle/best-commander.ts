@@ -12,7 +12,7 @@ import { _KC_LOOT_GAINED } from '../personal-combat/helpers.ts';
 import { doARealmsDiscoveriesWeightTheLinesBehindTheFront } from '../rules/the-registry-of-discovery-effects.ts';
 import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../rules/the-registry-of-the-minor-titles-perks.ts';
-import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, hasAHeroGoneToGroundAfterFleeing } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
   armStr,
   provIsCoastal,
@@ -114,10 +114,12 @@ export function pickBattleCommander(
     (x): x is HeroInABattle => Boolean(x && asItsGuardReadsIt(x.alive) !== false), // a copy may hold none
   );
   if (cands.length <= 1) return { leader: deflt, others: (joiners ?? []).slice(), changed: false };
+  // a hero gone to ground after fleeing a fight this turn (R-533) commands no host: any other takes it before him
+  const hides = (x: HeroInABattle | null | undefined) => hasAHeroGoneToGroundAfterFleeing(turnContext, x);
   let best = deflt,
-    bestS = commandScore(turnContext, deflt, pooled, prov, isAttacker);
+    bestS = hides(deflt) ? -Infinity : commandScore(turnContext, deflt, pooled, prov, isAttacker);
   cands.forEach((x) => {
-    if (x === deflt) return;
+    if (x === deflt || hides(x)) return;
     const sc = commandScore(turnContext, x, pooled, prov, isAttacker);
     if (sc > bestS) {
       bestS = sc;

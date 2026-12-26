@@ -83,7 +83,7 @@ import {
 import { noteFieldBattle, recordBattleCmdrs } from '../../turn/mercenary-ids-and-battle-records.ts';
 import { charMinor } from '../../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-registry-of-the-minor-titles-perks.ts';
-import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, hasAHeroGoneToGroundAfterFleeing } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import {
   armStr,
   condottieriNarrative,
@@ -399,27 +399,35 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     defMorale = _duelOutcome.defMorale;
   // `||.alive===false` — see combatVsNPC: either commander may already be dead, leading a
   // leaderless host into a battle that has run over from an earlier phase.
-  const atkCmdrSlain = !!_duelOutcome.atkSlain || asItsGuardReadsIt(atk.alive) === false;
-  const defCmdrSlain = !!_duelOutcome.defSlain || asItsGuardReadsIt(def.alive) === false;
+  // A commander gone to ground after fleeing a fight this turn (R-533) leads no host either: it fights as a host whose
+  // commander fell does, under a captain, with none of his skills.
+  const atkCmdrHides = hasAHeroGoneToGroundAfterFleeing(turnContext, atk);
+  const defCmdrHides = hasAHeroGoneToGroundAfterFleeing(turnContext, def);
+  const atkCmdrSlain = !!_duelOutcome.atkSlain || asItsGuardReadsIt(atk.alive) === false || atkCmdrHides;
+  const defCmdrSlain = !!_duelOutcome.defSlain || asItsGuardReadsIt(def.alive) === false || defCmdrHides;
   // A commander slain in the duel takes their skills to the grave: the host fights on under the
   // senior surviving captain — demoralised (handled above), and with no Tactical, Archery, Naval,
   // Druid or spellcraft for this battle. Their surviving armies are dispersed AFTER the battle
   // (garrison / retreat / mercenaries) by the end-of-phase fallen-commander sweep.
   if (atkCmdrSlain) {
-    narrate(narrative, {
-      kind: 'the attacker is cut down before the lines join, and a captain takes command',
-      atkName: atk.name,
-    });
+    narrate(
+      narrative,
+      atkCmdrHides
+        ? { kind: 'a commander has gone to ground after his flight, and a captain takes command', heroName: atk.name }
+        : { kind: 'the attacker is cut down before the lines join, and a captain takes command', atkName: atk.name },
+    );
     atkTact = 0;
     atkTactBonus = 1;
     atk._druidNegated = true;
     atk._tacticalNegated = true;
   }
   if (defCmdrSlain) {
-    narrate(narrative, {
-      kind: 'the defender is slain before his army, and a veteran takes command',
-      defName: def.name,
-    });
+    narrate(
+      narrative,
+      defCmdrHides
+        ? { kind: 'a commander has gone to ground after his flight, and a captain takes command', heroName: def.name }
+        : { kind: 'the defender is slain before his army, and a veteran takes command', defName: def.name },
+    );
     defTact = 0;
     defTactBonus = 1;
     def._druidNegated = true;

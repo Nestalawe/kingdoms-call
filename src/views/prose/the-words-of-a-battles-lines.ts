@@ -1155,6 +1155,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `⚑ With ${fact.atkName} cut down before the lines were joined, the senior captain of the host takes command — the attack goes in regardless, though without their fallen leader's guiding hand.`;
     case 'the defender is slain before his army, and a veteran takes command':
       return `⚑ With ${fact.defName} slain before their army, a steady-handed veteran steps into command — the defence holds its ground, leaderless but unbowed.`;
+    case 'a commander has gone to ground after his flight, and a captain takes command':
+      return `⚑ ${fact.heroName} fled a fight earlier this turn and has gone to ground: he does not lead. A captain takes command of his host, which fights without his skills.`;
     case "the attacker fights to win back his realm's capital":
       return `🏠 ${theLabelOfASide(fact.atkName)} fights to win back ${fact.provName}, the realm's own capital — home ground lends the assault ×1.5 strength.`;
     case "the attacker's siegecraft wears down the defenders' fortifications":

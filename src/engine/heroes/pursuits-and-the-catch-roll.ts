@@ -25,6 +25,7 @@ import { aColumnIsTurnedBackAtANeutralRealmsBorder } from '../rules-on-plain-val
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import {
   effStat,
+  hasAHeroGoneToGroundAfterFleeing,
   isHiddenByInvisibilityFrom,
   isHiddenChar,
   theOddsShownAsALineTellsIt,
@@ -167,7 +168,9 @@ function theChaseGoesOnAStep(
     !quarry ||
     !quarry.alive ||
     isHiddenByInvisibilityFrom(turnContext, quarry, c.player) ||
-    isAHeroHeldCaptive(quarry)
+    isAHeroHeldCaptive(quarry) ||
+    // a quarry gone to ground after fleeing a fight this turn (R-533): the Hounds of God don't find him either
+    (quarry.player !== c.player && hasAHeroGoneToGroundAfterFleeing(turnContext, quarry))
   ) {
     emit(turnContext, {
       type: 'move',

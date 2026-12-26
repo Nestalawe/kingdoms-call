@@ -17,7 +17,10 @@ import {
   theLineOfASwornHerosVowThatLiftsHisSkillsInAFight,
 } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { reportHeroFall } from '../heroes/hero-death-and-leaderless-hosts.ts';
-import { isHiddenByInvisibilityFrom } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import {
+  hasAHeroGoneToGroundAfterFleeing,
+  isHiddenByInvisibilityFrom,
+} from '../heroes/effective-skills-and-hidden-heroes.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import {
@@ -128,7 +131,8 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
       ch.location === c.location &&
       ch.player !== c.player &&
       !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
-      !isAHeroHeldCaptive(ch),
+      !isAHeroHeldCaptive(ch) &&
+      !hasAHeroGoneToGroundAfterFleeing(turnContext, ch), // gone to ground after fleeing a fight (R-533)
   );
   if (!foe) {
     emit(turnContext, {
@@ -392,7 +396,8 @@ export function resolveSnipersMarkOrder(turnContext: TurnContext, c: Character, 
       ch.location === c.location &&
       ch.player !== c.player &&
       !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
-      !isAHeroHeldCaptive(ch),
+      !isAHeroHeldCaptive(ch) &&
+      !hasAHeroGoneToGroundAfterFleeing(turnContext, ch), // gone to ground after fleeing a fight (R-533)
   );
   if (!foe) {
     emit(turnContext, {

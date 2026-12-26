@@ -1,7 +1,11 @@
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { aHeroACharmSeizesWillNotHuntThisQuarry } from '../rules-on-plain-values/whether-a-hero-a-charm-seizes-will-hunt-a-quarry.ts';
 import { defendSpentThisPhase } from '../turn/mercenary-ids-and-battle-records.ts';
-import { isHiddenByInvisibilityFrom, isHiddenChar } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import {
+  hasAHeroGoneToGroundAfterFleeing,
+  isHiddenByInvisibilityFrom,
+  isHiddenChar,
+} from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { advancePursuit, theHoundsOfGodRunHimDown } from '../heroes/pursuits-and-the-catch-roll.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
@@ -40,7 +44,12 @@ export function resolveEncounterCharacterOrder(
   // R-119: a quarry whose Invisibility holds leaves this realm no trail at all (the same line as no quarry)
   const quarry = (G.characters || []).find(
     (x) =>
-      x.alive && x.id === targetId && !isHiddenByInvisibilityFrom(turnContext, x, c.player) && !isAHeroHeldCaptive(x), // a captive can't be hunted (Ransom)
+      x.alive &&
+      x.id === targetId &&
+      !isHiddenByInvisibilityFrom(turnContext, x, c.player) &&
+      !isAHeroHeldCaptive(x) && // a captive can't be hunted (Ransom)
+      // nor a hero of another realm gone to ground after fleeing a fight this turn (R-533)
+      !(x.player !== c.player && hasAHeroGoneToGroundAfterFleeing(turnContext, x)),
   );
   if (!quarry) {
     emit(turnContext, {
