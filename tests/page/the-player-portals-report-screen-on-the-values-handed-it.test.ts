@@ -807,6 +807,57 @@ describe('the read-only view: the other cards', () => {
     );
     expect(other).not.toContain('Mae is due to return by Divine Grace at the start of turn 5, but your realm holds no');
   });
+  test("an enemy hero's name and his realm's name are in his realm's colour, in Enemy Heroes and in Spied Provinces (R-516)", () => {
+    // a dark colour reads on the parchment as it is; a pale one is darkened until it does, as every realm colour on the
+    // report is; a hero whose realm's colour the report doesn't give keeps the plain ink
+    const NAVY = '#1d3f8a';
+    const PALE = '#ffee88';
+    theViewOf({
+      heroSightings: [
+        { type: 'enemy', name: 'Sable', kingdom: 'Duskmoor', kingdomColor: NAVY, locationName: 'Ford' },
+        { type: 'enemy', name: 'Tor', kingdom: 'Palewater', kingdomColor: PALE, locationName: 'Ford' },
+        { type: 'enemy', name: 'Uma', kingdom: 'Greyfell', locationName: 'Ford' },
+        { type: 'wandering', name: 'Kell', kingdom: 'no realm', kingdomColor: NAVY, locationName: 'Fen' },
+      ],
+      provinceCharIntel: [
+        {
+          spied: true,
+          provName: 'Ford',
+          characters: [
+            { category: 'enemy', name: 'Sable', kingdom: 'Duskmoor', color: NAVY },
+            { category: 'enemy', name: 'Tor', kingdom: 'Palewater', color: PALE },
+            { category: 'enemy', name: 'Uma', kingdom: 'Greyfell' },
+            { category: 'enemy', name: 'Vex', color: NAVY },
+          ],
+        },
+      ],
+    });
+    /** The colour of a hero's name and of his realm's name, in the entry of the card `card` that names him. */
+    const coloursOf = (card: string, hero: string) => {
+      const entry = [...theElement(card).querySelectorAll('.intel-entry, .spied-hero')].find((e) =>
+        e.querySelector('strong')?.textContent.startsWith(hero),
+      );
+      return [
+        entry?.querySelector<HTMLElement>('strong')?.style.color ?? null,
+        entry?.querySelector<HTMLElement>('.realm-name')?.style.color ?? null,
+        entry?.querySelector<HTMLElement>('.realm-name')?.textContent ?? null,
+      ];
+    };
+    const navy = 'rgb(29, 63, 138)';
+    for (const card of ['report-other-forces', 'report-intel']) {
+      expect(coloursOf(card, 'Sable'), card).toEqual([navy, navy, 'Duskmoor']);
+      const [name, realm, words] = coloursOf(card, 'Tor');
+      expect(name, card).toMatch(/^rgb\(/);
+      expect(name, `${card}: a pale colour is darkened to read`).not.toBe('rgb(255, 238, 136)');
+      expect([realm, words], card).toEqual([name, 'Palewater']);
+      expect(coloursOf(card, 'Uma'), card).toEqual(['', '', 'Greyfell']);
+    }
+    // a spied hero whose realm isn't named keeps "an enemy realm", in his colour; a wanderer in the lists has none
+    expect(coloursOf('report-intel', 'Vex')).toEqual([navy, navy, 'an enemy realm']);
+    expect(coloursOf('report-other-forces', 'Kell')).toEqual(['', null, null]);
+    expect(textOf('report-other-forces')).toContain('👁 Sable of Duskmoor — Ford');
+    expect(textOf('report-intel')).toContain('Sable of Duskmoor');
+  });
   test("the province reports by province and season, the spied provinces' heroes, and the spies' watch", () => {
     theViewOf(THE_OTHER_CARDS);
     expect(textOf('report-intel')).toBe(

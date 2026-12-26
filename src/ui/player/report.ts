@@ -143,6 +143,8 @@ type AHeroSightedAsTheListsReadHim = NonNullable<Parameters<typeof spiedExtraP>[
   readonly race?: string | undefined;
   readonly alignment?: string | undefined;
   readonly kingdom?: string | undefined;
+  /** His realm's colour, for an enemy hero: his name and his realm's are drawn in it (R-516). */
+  readonly kingdomColor?: string | null | undefined;
   readonly locationName?: string | undefined;
   readonly topSkill?: { readonly skill: string; readonly level: number } | null | undefined;
   readonly spiedSkills?: Readonly<Partial<Record<string, number>>> | null | undefined;
@@ -1183,8 +1185,10 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
               : s.topSkill
                 ? kcHtml`${skillFameLabelM(s.topSkill.level)} ${topStr}`
                 : 'No known skills';
+          // his name and his realm's, in his realm's colour, darkened where it must be to read on the parchment (R-516)
+          const inHisRealmsColour = s.kingdomColor ? kcHtml` style="color:${reportColour(s.kingdomColor)}"` : '';
           return kcHtml`<div class="intel-entry" style="border-left-color:#7a1c1c">
-          👁 <strong>${s.name}</strong> of ${s.kingdom}${s.race || s.alignment ? ` (${[s.race, s.alignment].filter(Boolean).join(', ')})` : ''} — ${s.locationName}<br>
+          👁 <strong${inHisRealmsColour}>${s.name}</strong> of <span class="realm-name"${s.kingdomColor ? kcHtml` style="color:${reportColour(s.kingdomColor)};font-weight:600"` : ''}>${s.kingdom}</span>${s.race || s.alignment ? ` (${[s.race, s.alignment].filter(Boolean).join(', ')})` : ''} — ${s.locationName}<br>
           <span style="font-size:.78rem">${skillLine}${spiedExtraP(s)}${s.armyBand ? kcHtml` · <span style="color:#2f281c">${s.armyBand}</span>` : ''}${s.inOwnedProvince ? kcHtml` · <span style="color:#e05050">In your territory</span>` : ''}</span>
         </div>`;
         }),
@@ -1239,7 +1243,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
           ? others.map((ch) => {
               const who =
                 ch.category === 'enemy'
-                  ? kcHtml`<strong${ch.color ? kcHtml` style="color:${reportColour(ch.color)}"` : ''}>${ch.name}</strong>${ch.isKing ? ' 👑' : ''} of ${(ch.kingdom ?? '') || 'an enemy realm'}`
+                  ? kcHtml`<strong${ch.color ? kcHtml` style="color:${reportColour(ch.color)}"` : ''}>${ch.name}</strong>${ch.isKing ? ' 👑' : ''} of <span class="realm-name"${ch.color ? kcHtml` style="color:${reportColour(ch.color)};font-weight:600"` : ''}>${(ch.kingdom ?? '') || 'an enemy realm'}</span>`
                   : kcHtml`<strong${ch.isNeutralGuard ? kcHtml` style="color:${CHIEFTAIN_MARKER_COLOR}"` : ''}>${ch.name}</strong>${ch.isNeutralGuard ? ' (local chieftain)' : ' (wandering)'}`;
               const force =
                 ch.armies && ch.armies.length > 0
@@ -1260,7 +1264,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
                       .map(([k, v]) => `${(theSkillsNames[k] ?? '') || k} ${String(v)}`)
                       .join(', ')}`
                   : '';
-              return kcHtml`<div style="padding:1px 0;font-size:.78rem">${who}${force}${sk}</div>`;
+              return kcHtml`<div class="spied-hero" style="padding:1px 0;font-size:.78rem">${who}${force}${sk}</div>`;
             })
           : kcHtml`<div style="padding:1px 0;font-size:.76rem;color:#2f281c">No other characters present at turn's end.</div>`;
       intelHtml.push(kcHtml`<div class="intel-entry" style="border-left-color:#2d7a2d;background:#f2faf2">

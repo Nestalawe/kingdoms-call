@@ -59,3 +59,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-513](R-513-once-a-game-is-over-the-orders-column-has-no-order-form.md) | Once a game is over, the Orders column has no order form | 2026-12-26 | Confirmed |
 | [R-514](R-514-a-past-turn-shows-the-orders-the-realm-sent-that-turn-read-only.md) | A past turn shows the orders the realm sent that turn, read only | 2026-12-26 | Confirmed |
 | [R-515](R-515-a-heros-name-in-the-orders-lights-the-province-he-stands-in.md) | A hero's name in the Orders lights the province he stands in | 2026-12-26 | Confirmed |
+| [R-516](R-516-an-enemy-heros-name-and-his-realms-are-in-his-realms-colour.md) | An enemy hero's name and his realm's name are in his realm's colour | 2026-12-26 | Confirmed |
