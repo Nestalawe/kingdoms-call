@@ -57,6 +57,7 @@ import {
 import {
   A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES,
   A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT,
+  THE_NAME_A_SKILL_BREAKDOWN_GIVES_THE_LEVELS_EACH_ABILITY_ADDS,
 } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import {
   A_REALMS_ALIGNMENT_FILLS_ITS_HERO_WITH_HOLY_WRATH_AGAINST_HIS_FOE,
@@ -1256,6 +1257,22 @@ export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).reduce((theLevels, slug) => theLevels + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
+}
+
+/** The same stage, each ability's levels apart (R-526: the report's breakdown of a hero's skill names each rule that
+ *  raises it): for every ability of the alignment of the realm the hero serves that adds a level, the name the
+ *  breakdown gives its levels and how many it adds, in the stage's order. Their sum is the runner's above. */
+export function theLevelsEachAbilityOfARealmsAlignmentRaisesAHerosSkillBy(
+  theAlignment: string | null | undefined,
+  facts: AHerosSkillAsARealmsAlignmentWeighsIt,
+): { readonly theName: string; readonly theLevels: number }[] {
+  const theStage = "a realm's alignment raises the level a hero's skill counts at";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentARealmReadsAs(theAlignment), A_HEROS_STANDING[theStage])
+    .map((slug) => ({
+      theName: THE_NAME_A_SKILL_BREAKDOWN_GIVES_THE_LEVELS_EACH_ABILITY_ADDS[slug](facts),
+      theLevels: ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0,
+    }))
+    .filter((each) => each.theLevels !== 0);
 }
 
 /** The runner of "aHerosStanding: a realm's alignment multiplies the chance a hero's skill rises" (trySkillGain, within

@@ -225,7 +225,8 @@ export function theSkillInPlayAsALineTellsIt(
   };
 }
 /** The levels his realm's alignment adds to a hero's skill, as a line tells it (a Divine realm's White, R-280),
- *  named as the report's breakdown names it ("Divine alignment"); null when it adds none. */
+ *  named as the report's breakdown names each rule that adds some ("Divine alignment", "Undead alignment and Barrows
+ *  held (2)"); null when it adds none. */
 export function theLevelsHisRealmsAlignmentAddsAsALineTellsIt(
   turnContext: { readonly G: TheStateAsTheseReadIt },
   ch: AHeroAsHisSkillIsRead,
@@ -242,8 +243,14 @@ export function theLevelsHisRealmsAlignmentAddsAsALineTellsIt(
     true,
     theBarrowsARealmHolds(G.world?.provinces, ch.player),
   );
-  const theAlignments = b.sources.find((s) => s.kind === 'alignment' && s.delta > 0);
-  return theAlignments ? { label: theAlignments.label, delta: theAlignments.delta } : null;
+  // every rule of his realm's alignment that raises it (R-526: each is a source of its own), added and each named
+  const theAlignments = b.sources.filter((s) => s.kind === 'alignment' && s.delta > 0);
+  return theAlignments.length
+    ? {
+        label: theAlignments.map((s) => s.label).join(' and '),
+        delta: theAlignments.reduce((theLevels, s) => theLevels + s.delta, 0),
+      }
+    : null;
 }
 
 // Cloak of Many Faces: this hero cannot be targeted by Spy, Psychic Blast, Curse or Encounter
