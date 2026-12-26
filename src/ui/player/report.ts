@@ -52,7 +52,11 @@ import {
   mapSymHtml,
 } from './map-symbols.ts';
 import { renderPlayerMap } from './map.ts';
-import { initMessaging, refreshOrdersVisibility } from './dispatches.ts';
+import { initMessaging, refreshOrdersVisibility, theGameIsOver } from './dispatches.ts';
+import {
+  theOpenGameIsOverNow,
+  theOrdersColumnShowsTheLiveTurn,
+} from './the-orders-column-read-only-a-finished-games-notice-and-a-past-turns-orders.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import {
@@ -589,11 +593,15 @@ async function theReportOpened(gamePlayerId: string) {
 
   // Status pill
   const submitted = gp.orders_submitted;
-  theElementWithTheId('report-status-pill', HTMLElement).innerHTML = submitted
-    ? '<span class="pill pill-blue">✓ Orders submitted</span>'
-    : g.status === 'active'
-      ? '<span class="pill pill-amber">⏳ Orders needed</span>'
-      : '<span class="pill pill-green">Waiting to start</span>';
+  const over = theGameIsOver(g, report);
+  theOpenGameIsOverNow(over);
+  theElementWithTheId('report-status-pill', HTMLElement).innerHTML = over
+    ? '<span class="pill pill-red">The game is over</span>'
+    : submitted
+      ? '<span class="pill pill-blue">✓ Orders submitted</span>'
+      : g.status === 'active'
+        ? '<span class="pill pill-amber">⏳ Orders needed</span>'
+        : '<span class="pill pill-green">Waiting to start</span>';
   {
     const _dl = document.getElementById('turn-deadline-line');
     if (_dl) {
@@ -619,13 +627,19 @@ async function theReportOpened(gamePlayerId: string) {
       if (_lr) _lr.innerHTML = '';
     }
     theElementWithTheId('orders-card', HTMLElement).style.display = 'none';
+    theElementWithTheId('orders-read-only', HTMLElement).style.display = 'none';
     refreshOrdersVisibility(false); // Turn 0 setup — no orders yet (desk-safe)
     return;
   }
 
-  theElementWithTheId('orders-card', HTMLElement).style.display = 'block';
-  refreshOrdersVisibility(true); // live turn — orders available; on desktop the desk tab decides display
-  // (so Orders never overrides applyDeskViews and stacks over Report)
+  // The live turn's orders: the form, or the notice that the game is over (R-513). On desktop the desk tab decides
+  // display (so Orders never overrides applyDeskViews and stacks over Report).
+  theOrdersColumnShowsTheLiveTurn();
+  if (over) {
+    // a finished game takes no orders, so no form is built for it; the read-only report is shown as ever
+    renderReportView(report);
+    return;
+  }
 
   // Orders form (current turn only). Built here, before the shared read-only view renders; it lives
   // in its own container (orders-column), so building it first is harmless. Past-turn views hide
@@ -1652,8 +1666,7 @@ export function returnToCurrentReport() {
   viewedTurn = null;
   refreshTurnNavHighlight();
   theElementWithTheId('prev-report-banner', HTMLElement).style.display = 'none';
-  theElementWithTheId('orders-card', HTMLElement).style.display = 'block';
-  refreshOrdersVisibility(true); // back on the live turn — orders available (desk tab governs display)
+  theOrdersColumnShowsTheLiveTurn(); // back on the live turn: its form, or a finished game's notice (R-513)
   // Restore the correct submit wrap based on the TRUE submitted state (not on whatever DOM happens
   // to be there). If the live turn is not submitted, ensure a live Submit button — this clears any
   // stale "success / ↺ Resubmit" block from an earlier submission. If it IS submitted, leave the

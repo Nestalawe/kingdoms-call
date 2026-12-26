@@ -56,3 +56,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-468](R-468-a-heros-chronicle-bar-is-his-orders-bar-without-the-arrows.md) | A hero's Chronicle bar is his Orders bar without the arrows | 2026-12-20 | Confirmed |
 | [R-469](R-469-every-minimise-button-in-the-turn-report-sits-left-of-its-title.md) | Every minimise button in the turn report sits left of its title | 2026-12-20 | Confirmed |
 | [R-505](R-505-an-empty-deadline-reads-a-dash.md) | An empty deadline reads "—" | 2026-12-24 | Confirmed |
+| [R-513](R-513-once-a-game-is-over-the-orders-column-has-no-order-form.md) | Once a game is over, the Orders column has no order form | 2026-12-26 | Confirmed |
