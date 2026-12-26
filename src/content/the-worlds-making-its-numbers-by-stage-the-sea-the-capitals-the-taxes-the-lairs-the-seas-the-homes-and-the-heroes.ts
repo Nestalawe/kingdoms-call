@@ -1,9 +1,10 @@
 // The world's making's numbers, one row a
 // stage, in the order the making reads them: the sea share the GM picks, the capitals' spacing, each home's ring, the
 // provinces' taxes, peoples, unit pools, features and lairs, the seas by kind and their guardians, the homes, the kings
-// and their heroes, the wild country, the neutral heroes, the province pools' chances and the bots'
-// realms. The world's making (src/engine/world/generate.ts, src/engine/world/tables.ts and src/engine/bots/setup.ts)
-// reads each from here. A chance is the share of the die (0 to 1) under which a thing happens; a range is the least and
+// and their heroes, the wild country, the neutral heroes, the province pools' chances, the ritual sites, the barrows,
+// and the graves and the mercenary bands seeded. The world's making (its stages in
+// src/engine/world/the-worlds-making/ and the files beside them in src/engine/world/) reads each from here. A chance
+// is the share of the die (0 to 1) under which a thing happens; a range is the least and
 // the most a die rolls, both included. A value changed makes other worlds from the same seed. Nothing here imports the
 // engine.
 
