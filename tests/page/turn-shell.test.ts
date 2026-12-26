@@ -19,7 +19,7 @@
 // (tests/fixtures/saves/version-0.json, the shape of a live game's save at version 0): the turn is saved at this
 // build's version (5) and the message says nothing of the check; with a battle's mark left on a company, the stop
 // refuses the turn before anything is written, the orders stay in, and the message names the place, never its value;
-// with a known leak (a battle's cut on a garrison company), the turn runs and is saved, and the message names the
+// with a known leak (a march's tag on a garrison company), the turn runs and is saved, and the message names the
 // place, and still does once the page has refreshed the game; and a new game's Turn 0, then two turns, on the fake
 // database, each message with nothing of the check. The staged games are whole saves (Turn 0's settings: the bots'
 // strength and diplomacy), as the stop needs.
@@ -61,7 +61,7 @@
 // page plays a turn from the version-0 fixture (`fixtures/saves/version-0.json`, an all-bot game), saved at version 5
 // with nothing of the check in the message; the stop (red on its base, which plays the turn): with a battle's
 // mark left on a company, the turn is refused, nothing is written, the orders stay in, and the message names the place
-// and not its value; with a known leak (`_tempStrReduction` on a garrison company), the turn runs and is saved, and the
+// and not its value; with a known leak (`_fromGarrison` on a garrison company), the turn runs and is saved, and the
 // message names the place, and does again once the page has refreshed the game; a new game's Turn 0 (`runTurn0`,
 // `commitTurn0`) then two turns, each saved at version 5, no message saying anything of the check (planted on copies:
 // the message without the check, its words not shown again after the refresh, the stop taken out, the known list
@@ -832,14 +832,14 @@ describe('the GM page plays a turn from a version-0 save', () => {
     }
   }, 60_000);
 
-  test("with a known leak (a battle's cut left on a garrison company): the turn runs and is saved, and the message names the place, not its value, after the refresh too", async () => {
+  test("with a known leak (a march's rally tag left on a garrison company): the turn runs and is saved, and the message names the place, not its value, after the refresh too", async () => {
     const save = JSON.parse(VERSION_0) as Save & {
       world: { provinces: { garrisonArmies?: Record<string, unknown>[] }[] };
     };
     const garrison = save.world.provinces[12]?.garrisonArmies?.[0];
     if (!garrison) throw new Error('the fixture’s province 12 holds no garrison');
-    garrison['_tempStrReduction'] = 3;
-    const THE_KNOWN_LEAK = "world.provinces.12.garrisonArmies.0: a field this build doesn't know, _tempStrReduction";
+    garrison['_fromGarrison'] = true;
+    const THE_KNOWN_LEAK = "world.provinces.12.garrisonArmies.0: a field this build doesn't know, _fromGarrison";
     const t = seat(await boot(), () => ({ world: JSON.stringify(save), rows: botRows(save) }));
     try {
       t.game()['turn'] = save.turn;

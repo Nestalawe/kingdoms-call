@@ -34,7 +34,9 @@
 // (`_flakTargeted`), the stop names `characters.0.armies.2: a field this build doesn't know, _flakTargeted` and never
 // its value, and leaves the loaded save (text or object) as it was; `resolveTurn` itself still runs, its GM log holding
 // one `[Save check]` line (to no realm, at the turn's end), no realm's report (bots' too) holding any of it, and hands
-// the shell the list; a known leak (`_tempStrReduction` on a garrison company) is let through and told; each known
+// the shell the list; a known leak (`_fromGarrison` on a garrison company) is let through and told; a garrison company's battle cuts
+// (`_tempStrReduction`, `_archeryRed`: the new turn wipes them) stop the turn, and its dead mark (`_died`) is a field
+// the schema knows; each known
 // entry is anchored, names its Parked entry or the older saves that may hold it, and lets exactly its place through
 // (not the field on a hero's company, nor another field on a garrison company); the check on an old world without
 // `_lairNamesV3` leaves the page's next draw as it was; a field of a later build is kept by the upgrade and in the
@@ -111,16 +113,17 @@ function withALeakedMark(): Obj {
 const THE_LEAKED_MARK = "characters.0.armies.2: a field this build doesn't know, _flakTargeted";
 const saveCheckLines = (log: Line[]) => log.filter((l) => (l.text ?? '').startsWith('[Save check] '));
 
-/** A battle's cut left on the fixture's first garrison company (world.provinces.12.garrisonArmies.0): a known leak. */
+/** A march's rally tag left on the fixture's first garrison company (world.provinces.12.garrisonArmies.0): a known
+ *  leak. */
 function withAKnownLeak(): Obj {
   const save = aCopyOfTheFixture();
   const provinces = listIn(must(save['world'] as Obj | undefined, 'world'), 'provinces');
   must(listIn(must(provinces[12], 'province 12'), 'garrisonArmies')[0], 'garrison company in province 12')[
-    '_tempStrReduction'
-  ] = 3;
+    '_fromGarrison'
+  ] = true;
   return save;
 }
-const THE_KNOWN_LEAK = "world.provinces.12.garrisonArmies.0: a field this build doesn't know, _tempStrReduction";
+const THE_KNOWN_LEAK = "world.provinces.12.garrisonArmies.0: a field this build doesn't know, _fromGarrison";
 
 describe('a save as this build writes it', () => {
   test('the check finds nothing, nothing stops the turn, and the GM log says nothing of it', async () => {
@@ -307,9 +310,6 @@ describe('the known list', () => {
 
   test("the Parked leaks of a battle's marks, each anchored at both ends and naming its Parked entry, or the older saves that may hold it", () => {
     expect(THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON.map((k) => /, (\w+)\$$/.exec(k.place.source)?.[1])).toEqual([
-      '_tempStrReduction',
-      '_archeryRed',
-      '_died',
       '_fromGarrison',
       '_navalHold',
       '_navalHold',
@@ -317,12 +317,7 @@ describe('the known list', () => {
     ]);
     const theShips =
       'A save written before the ships a beaten host leaves ashore came off his column may hold their mark: the next turn takes it off';
-    const cuts =
-      "A save written before the new turn wiped a garrison's battle marks may hold them: its next turn wipes them";
     expect(THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON.map((k) => k.parked)).toEqual([
-      cuts,
-      cuts,
-      "A save written before the new turn dropped a garrison's fallen companies may hold one: its next turn drops it",
       'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
       theShips,
       theShips,
@@ -334,21 +329,36 @@ describe('the known list', () => {
   });
 
   test('each entry lets exactly its place through, and no other', () => {
-    for (const field of ['_tempStrReduction', '_archeryRed', '_died', '_fromGarrison', '_navalHold'])
+    for (const field of ['_fromGarrison', '_navalHold'])
       expect(onTheList(`world.provinces.53.garrisonArmies.0: a field this build doesn't know, ${field}`), field).toBe(
         true,
       );
     expect(onTheList("characters.17.armies.3: a field this build doesn't know, _navalHold")).toBe(true);
     expect(onTheList("characters.17: a field this build doesn't know, _slainBy")).toBe(true);
     for (const other of [
-      "characters.0.armies.2: a field this build doesn't know, _tempStrReduction", // a hero's company: not the leak
+      "characters.0.armies.2: a field this build doesn't know, _fromGarrison", // a hero's company: not the leak
       "world.provinces.53.garrisonArmies.0: a field this build doesn't know, _flakTargeted", // another mark
-      'world.provinces.53.garrisonArmies.0._tempStrReduction: not the kind of value this build expects (number)',
+      'world.provinces.53.garrisonArmies.0._fromGarrison: not the kind of value this build expects (number)',
       "characters.17.armies.0: a field this build doesn't know, _slainBy",
-      "x world.provinces.53.garrisonArmies.0: a field this build doesn't know, _died",
-      "world.provinces.53.garrisonArmies.0: a field this build doesn't know, _diedOnce",
+      "x world.provinces.53.garrisonArmies.0: a field this build doesn't know, _fromGarrison",
+      "world.provinces.53.garrisonArmies.0: a field this build doesn't know, _fromGarrisonOnce",
     ])
       expect(onTheList(other), other).toBe(false);
+  });
+
+  test("a garrison company's battle cuts, which the new turn wipes, are on the list no more: each stops the turn, and its dead mark is a field the save's schema knows", () => {
+    const save = aCopyOfTheFixture();
+    const provinces = listIn(must(save['world'] as Obj | undefined, 'world'), 'provinces');
+    const company = must(listIn(must(provinces[12], 'province 12'), 'garrisonArmies')[0], 'garrison company');
+    company['_tempStrReduction'] = 3;
+    company['_archeryRed'] = 2;
+    // a company's dead mark is a field of every company in the schema (a hero's carries it), so the check names none
+    company['_died'] = true;
+    const at = "world.provinces.12.garrisonArmies.0: a field this build doesn't know, ";
+    expect(whatTheSavesCheckFindsBeforeTheTurn(JSON.stringify(save))).toEqual({
+      placesThatStopTheTurn: [`${at}_tempStrReduction`, `${at}_archeryRed`],
+      knownPlacesTheTurnRunsOn: [],
+    });
   });
 });
 

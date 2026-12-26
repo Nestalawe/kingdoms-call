@@ -372,6 +372,13 @@ export const THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE: readonly string[] = O
   THE_AUDIENCE_OF_EACH_KIND,
 ).flatMap(([kind, audience]) => (isAnAudienceOfOneRealmAlone(audience) ? [kind] : []));
 
+/** The kinds whose audience, in their area's table, is their event's (the caller gives it), in the table's order: the
+ *  pinned table of the audiences such lines are filed with holds each of them
+ *  (tests/fixtures/the-audiences-lines-are-filed-with/). */
+export const THE_KINDS_WHOSE_AUDIENCE_IS_THEIR_EVENTS: readonly string[] = Object.entries(
+  THE_AUDIENCE_OF_EACH_KIND,
+).flatMap(([kind, audience]) => (audience === "its event's" ? [kind] : []));
+
 /** Whether a fight's line is for its hero's realm alone, by its kind's audience. */
 function isForItsHerosRealmAlone(fact: LineFact): fact is TheFactOfAFightsLineForItsHerosRealmAlone {
   return THE_AUDIENCE_OF_EACH_KIND[fact.kind] === "its hero's realm alone";
