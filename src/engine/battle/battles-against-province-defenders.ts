@@ -15,8 +15,6 @@ import { THE_BATTLE_AGAINST_THE_DEFENDERS_STAGES_IN_THE_ORDER_THEY_RUN } from '.
 // ── ARMY BATTLE NARRATIVE ENGINE ────
 // Narrative vocabulary helpers (the verbs of an attack and of a defence are the prose's,
 // src/views/prose/the-words-of-a-battles-lines.ts; the engine draws an attack's by its index)
-export const LOSE_VERBS = ['is repulsed by', 'retreats before', 'cannot break', 'is driven back by'];
-
 export function combatVsNPC(
   turnContext: TurnContext,
   c: HeroInABattle,

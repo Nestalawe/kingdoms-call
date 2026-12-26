@@ -13,7 +13,6 @@ import {
 import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { seaPenalty, terrainMod } from './terrain-and-unit-strength.ts';
 import { KC_THE_GROUNDS_FACTORS_A_BATTLES_NOTE_NAMES_A_UNIT_FOR } from '../../content/kingdoms-call-data.ts';
-import type { Quality } from '../../content/kingdoms-call-data.ts';
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { APursuitOfTheBeaten } from '../rules/the-registry-of-content-effects.ts';
@@ -119,13 +118,6 @@ export function theNameAForcesHeaderIsCheckedBy(theForce: TheForceABattlesHeader
       break;
   }
   return name.replace(' (wandering)', '');
-}
-
-export function qualityAdj(quality: Quality) {
-  return (
-    { Green: 'inexperienced', Average: 'seasoned', Veteran: 'veteran', Elite: 'elite', Crack: 'crack' }[quality] ||
-    'seasoned'
-  );
 }
 
 // A character's Encounter-Plan "battlecry" — the words they shout at an enemy (a monster in a

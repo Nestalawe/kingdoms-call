@@ -4,7 +4,7 @@ import {
 } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { TM, creditBeastUnit } from './perks.ts';
 import { theDeedsABattlesMeritIsCreditedTo } from '../rules-on-plain-values/the-merit-a-hero-or-the-figure-a-realm-holds-an-imperial-title-by-as-its-row-measures-it.ts';
-import type { Character, MajorTitleKey, MinorTitleKey, Province } from '../../schemas/saved-game-state.ts';
+import type { Character, MinorTitleKey, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
 // ── TITLE HOLDERS AND BATTLE MERIT ────
@@ -95,20 +95,6 @@ export function creditBattle(
   if (victor && victor.alive !== false) (victor.armies || []).forEach((a) => creditBeastUnit(TM(victor), a, 1)); // a dead victor showed no mastery of the beast
 }
 
-export function charHoldsTitle(turnContext: TurnContext, c: Character | null | undefined, key: MajorTitleKey) {
-  const { G } = turnContext;
-  return !!(
-    c &&
-    G._titleHolders &&
-    G._titleHolders[key] &&
-    G._titleHolders[key].charId != null &&
-    G._titleHolders[key].charId === c.id
-  );
-}
-export function playerHoldsTitle(turnContext: TurnContext, pi: number | null | undefined, key: MajorTitleKey) {
-  const { G } = turnContext;
-  return !!(G._titleHolders && G._titleHolders[key] && G._titleHolders[key].playerIndex === pi);
-}
 /** A hero as his minor titles are read: his id (a Hunting Rumours copy's is a string no holder's id matches). */
 interface AHeroAsHisMinorTitlesAreRead {
   readonly id: Character['id'] | string;
