@@ -38,3 +38,15 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
+
+## 447. When Spread Dread is ordered where Terror already grips, what does it lay?
+
+Found on 27 December 2026 (#1215). *Unlocks:* building R-534 (B-60).
+
+1. **A new stack with its own three turns.** As every other Terror laid (R-530): the old stacks still fade on their own turns, and at three a new one replaces the oldest. The order is free and any hero may give it in any phase, so one hero can raise a province to three stacks in one turn.
+2. **A new stack, one a province a turn from the order.** As (1), but a second Spread Dread there in the same turn is refused: Terror by the order grows one stack a turn.
+3. **It renews the oldest stack.** No stack is added; the stack nearest its end starts its three turns again. The order holds Terror where it is and never deepens it.
+
+*Assessment:* (2), it follows the stack rule and keeps the order from doing in one turn what battles do in three. *Example:* Skarn stands in Grimfen, whose one stack fades next turn, and orders Spread Dread in phases 1 and 2: (1) three stacks, (2) two, (3) one, renewed.
+
+*Touches:* R-311, R-530, R-534

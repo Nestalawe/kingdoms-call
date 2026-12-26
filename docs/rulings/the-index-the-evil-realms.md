@@ -22,4 +22,5 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-320](R-320-an-evil-realms-win-in-its-allys-province-lays-terror-and-the-ally-pays-the-tribute.md) | An Evil realm's win in its ally's province lays Terror there, and the ally pays the tribute | 2026-12-12 | Confirmed |
 | [R-321](R-321-another-evil-realms-province-takes-the-stack-a-slain-hero-lays.md) | Another Evil realm's province takes the stack a slain hero lays | 2026-12-12 | Confirmed |
 | [R-530](R-530-each-stack-of-terror-lasts-three-turns-and-a-fourth-replaces-the-oldest.md) | Each stack of Terror lasts three turns, and a fourth replaces the oldest | 2026-12-26 | Confirmed |
+| [R-534](R-534-spread-dread-may-be-ordered-where-terror-already-grips.md) | Spread Dread may be ordered where Terror already grips | 2026-12-27 | Decided, not built (open question) |
 | [R-531](R-531-a-realm-sees-the-terror-on-the-provinces-it-holds-and-whose-it-is-once-met.md) | A realm sees the Terror on the provinces it holds, and whose it is once met | 2026-12-26 | Confirmed |
