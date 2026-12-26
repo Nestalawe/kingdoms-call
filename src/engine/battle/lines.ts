@@ -166,8 +166,6 @@ export const BATTLE_FLANK_TERRAINS: ReadonlySet<string | null> = new Set(['plain
 /** The multipliers of the four lines behind the flanks: the front, the second line, the reserve, the deep reserve. */
 type TheLinesMultipliers = readonly [front: number, second: number, reserve: number, deepReserve: number];
 export const BATTLE_LINE_MULTS: TheLinesMultipliers = KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS.theFourLinesFactors; // front · second line (not shooting over) · reserve · deep reserve
-export const BATTLE_LINE_MULTS_FLANK: TheLinesMultipliers =
-  KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS.theFourLinesFactorsUnderFlankingTactics; // sd09's fallback if its data row carries no `lines`
 export const BATTLE_RANGED_IN_FRONT = KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS.aRangedUnitInTheFront,
   BATTLE_FLYER_BEYOND_CAP = KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS.aFlyerBeyondTheCap,
   BATTLE_FLYER_CAP_MIN = KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS.theFewestFlyersTheCapAllows,
@@ -193,7 +191,8 @@ function isFourLineMultipliers(l: unknown): l is TheLinesMultipliers {
 export function flankLineMults(): TheLinesMultipliers {
   // the discoveries' registry's: "strength: a realm's discoveries weight the lines behind the front"
   const l = theWeightsADiscoveryGivesTheLinesBehindTheFront();
-  return isFourLineMultipliers(l) ? l : BATTLE_LINE_MULTS_FLANK;
+  if (!isFourLineMultipliers(l)) throw new TypeError("Flanking Tactics' row holds no list of four lines"); // (its row, sd09's, holds one)
+  return l;
 }
 // A row's place comes from its unit's type: 'fly' for the winged riders and the flying beasts (no place
 // in the line), 'cav', 'arc' (ranged), and 'foot' for everything else — infantry, the walking and

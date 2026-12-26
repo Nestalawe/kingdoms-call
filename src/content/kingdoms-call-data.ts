@@ -15435,7 +15435,7 @@ export const KC_A_CARRIED_ON_BATTLES_DEATH_CHANCES_BY_ITS_ROUNDS = {
 
 // ── THE BATTLE GRID'S TABLES ────
 // The engine reads each by its own name in battle/lines.ts (BATTLE_FRONT_RANGE, BATTLE_FACING, BATTLE_LINE_MULTS,
-// BATTLE_LINE_MULTS_FLANK, BATTLE_RANGED_IN_FRONT, BATTLE_FLYER_BEYOND_CAP, BATTLE_FLYER_CAP_MIN, BATTLE_FLANK_TAC_CAP,
+// BATTLE_RANGED_IN_FRONT, BATTLE_FLYER_BEYOND_CAP, BATTLE_FLYER_CAP_MIN, BATTLE_FLANK_TAC_CAP,
 // BATTLE_LINEUP_MAX); the battle-lines guide is the comment above BATTLE_FRONT_RANGE in lines.ts.
 // The front the ground allows, rolled fresh for each battle and the same for both sides: the fewest and the most units
 // (a ground the table doesn't hold reads the plain's).
@@ -15459,12 +15459,11 @@ export const KC_WHO_FACES_WHOM_IN_THE_BATTLE_LINE_AND_THE_FACTOR_IT_GIVES = {
   turned: 0.75,
 };
 // The lines' factors and limits: the four lines behind the flanks (the front, the second line, the reserve, the deep
-// reserve), and the same under Flanking Tactics where its data row carries no `lines`; a ranged unit that steps into
+// reserve; under Flanking Tactics they are its own row's `lines`, sd09's); a ranged unit that steps into
 // the front; a flyer beyond the enemy's ground units in line plus their flyers, and the fewest that cap allows; the
 // Tactical levels the flanks and the line-up's swaps count; the most swaps the side that scouted makes at the line-up.
 export const KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS = {
   theFourLinesFactors: [1, 0.5, 0.25, 0.125], // front · second line (not shooting over) · reserve · deep reserve
-  theFourLinesFactorsUnderFlankingTactics: [1, 0.75, 0.5, 0.25], // sd09's fallback if its data row carries no `lines`
   aRangedUnitInTheFront: 0.75,
   aFlyerBeyondTheCap: 0.5,
   theFewestFlyersTheCapAllows: 2,

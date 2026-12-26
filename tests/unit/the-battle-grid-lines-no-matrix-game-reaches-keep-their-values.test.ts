@@ -2,7 +2,7 @@
 // (both sets, every realm's report identical); these are proved here, each on its value:
 // - a ground the tables don't hold (the front's width, the width line's words): the matrix's provinces hold only the
 //   six grounds the tables name;
-// - Flanking Tactics' lines when the data file's row has no list of four (its fallback's figures);
+// - Flanking Tactics' lines, the data file's row's four;
 // - a row with no unit on it (the grid's place, the grid print's short code), or one whose type no table names;
 // - the grid print's side label when there is none;
 // - a cell or a grid with a part missing (typeOfX, abilityHas), a facing table that is missing, and a shot at a unit
@@ -19,7 +19,6 @@ import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   BATTLE_FACING,
-  BATTLE_LINE_MULTS_FLANK,
   abilityBack,
   abilityHas,
   backMult,
@@ -43,7 +42,6 @@ import {
   theWordsOfAnAbilityInTheLadder,
 } from '../../src/views/prose/the-words-of-a-battles-lines.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
-import { DISC_BY_ID } from '../../src/engine/discoveries.ts';
 
 /** A unit of a type, as the grid's rows hold it. */
 const army = (type: string) => ({ type, quality: 'Average', race: 'Human', unitName: '' });
@@ -68,22 +66,8 @@ describe('a ground the tables do not hold reads the open plain', () => {
 });
 
 describe("Flanking Tactics' lines", () => {
-  test("the data file's four lines, or the fallback when its row has no list of four", () => {
-    const sd09: unknown = Reflect.get(DISC_BY_ID, 'sd09');
+  test("the data file's four lines", () => {
     expect(flankLineMults()).toEqual([1, 0.5625, 0.3125, 0.1563]);
-    try {
-      Reflect.set(DISC_BY_ID, 'sd09', { effect: { kind: 'flankBonus', lines: [1, 0.5, 0.25] } });
-      expect(flankLineMults()).toBe(BATTLE_LINE_MULTS_FLANK);
-      Reflect.set(DISC_BY_ID, 'sd09', { effect: { kind: 'flankBonus' } });
-      expect(flankLineMults()).toBe(BATTLE_LINE_MULTS_FLANK);
-      Reflect.set(DISC_BY_ID, 'sd09', {});
-      expect(flankLineMults()).toBe(BATTLE_LINE_MULTS_FLANK);
-      Reflect.deleteProperty(DISC_BY_ID, 'sd09');
-      expect(flankLineMults()).toBe(BATTLE_LINE_MULTS_FLANK);
-    } finally {
-      Reflect.set(DISC_BY_ID, 'sd09', sd09);
-    }
-    expect(BATTLE_LINE_MULTS_FLANK, "the fallback's four lines, as the engine had them").toEqual([1, 0.75, 0.5, 0.25]);
   });
 });
 
