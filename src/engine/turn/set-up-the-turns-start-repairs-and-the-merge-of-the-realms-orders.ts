@@ -3,7 +3,6 @@ import { KC_MAGIC_SCHOOLS, KC_SKILLS, SPELL_DEFS_P } from '../../content/kingdom
 import { DUEL_STANCES_P } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { TEMPERS_P } from '../world/tables.ts';
 import { noteServedRealm } from '../heroes/charms-and-neutrals.ts';
-import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { isAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import type { TurnContext, TurnOrder } from './context.ts';
 import type { Character, GameState, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
@@ -64,13 +63,13 @@ type TheStateAsTheTurnsStartWritesIt = Omit<GameState, 'turnOrders'> & {
   _pendingHireOrders?: unknown[];
   _pendingSynthPlans?: unknown[];
 };
-/** The world's characters, where the code tests the list for a gap. */
+/** The world's characters, where the code tests the list for a gap in it. */
 function theCharactersOf(G: Pick<GameState, 'characters'>): readonly (Character | null | undefined)[] {
-  return asItsGuardReadsIt(G.characters) ?? [];
+  return G.characters;
 }
-/** The realms, where the code tests the list for a gap. */
+/** The realms, where the code tests the list for a gap in it. */
 function theRealmsOf(G: Pick<GameState, 'players'>): readonly (Realm | null | undefined)[] {
-  return asItsGuardReadsIt(G.players) ?? [];
+  return G.players;
 }
 /** A value whose fields JavaScript reads (any value but `null` and `undefined`), each field as `unknown`. */
 type AValueReadByItsFields = Readonly<Partial<Record<string, unknown>>>;
@@ -130,7 +129,6 @@ export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: 
   // count, and an older save's count leaves it here.
   delete G._nameRepairs;
 
-  // 2. Merge all player orders into G.turnOrders + apply encounter plans
   // CRITICAL: reset turnOrders completely first — stale orders from a previous turn
   // must NEVER carry over. Every character starts this turn with a clean slate (Defend).
   G.turnOrders = {};
@@ -141,8 +139,8 @@ export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: 
   // pending pre-orders for a resurrect/charm target could likewise be re-applied turns later.
   G._resurrectedThisTurn = [];
   G._pendingResurrectOrders = [];
-  theCharactersOf(G).forEach((ch) => {
-    if (ch?.alive && ch.player != null) noteServedRealm(ch, ch.player);
+  G.characters.forEach((ch) => {
+    if (ch.alive && ch.player != null) noteServedRealm(ch, ch.player);
   }); // service history (Resurrect)
   // the dead each realm saw fall, or whose bodies it came on, last turn: its report has shown them (R-430;
   // knownDeadHeroIds, every body it ever knew of, is kept)
@@ -152,7 +150,7 @@ export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: 
   G._pendingCharmOrders = [];
   G._pendingHireOrders = []; // 2026-09-21: hire pre-orders are held, not written straight to the real hero
   G._pendingSynthPlans = []; // 2026-09-21: encounter plans from hire/resurrect/charm pre-order cards
-  (asItsGuardReadsIt(G.characters) ?? [])
+  G.characters
     .filter((c) => c.player !== null && c.alive)
     .forEach((c) => {
       G.turnOrders[c.id] = [null, null, null, null, null];
@@ -570,7 +568,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
   // a conceded realm's characters ALWAYS hold — override whatever was submitted.
   theRealmsOf(G).forEach((p, pi) => {
     if (!p?.conceded || aComputerRealm) return;
-    (asItsGuardReadsIt(G.characters) ?? [])
+    G.characters
       .filter((c) => c.alive && c.player === pi)
       .forEach((c) => {
         G.turnOrders[c.id] = [0, 1, 2, 3, 4].map(() => ({

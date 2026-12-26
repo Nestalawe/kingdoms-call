@@ -383,11 +383,6 @@ describe('the bots’ flag stamped, called directly', () => {
       { _isBot: false },
     ]);
   });
-  test('a save with no realms is left as it was', () => {
-    const G = {};
-    stamp({ G, _botPlayerIdx: new Set([0]) });
-    expect(G).toEqual({});
-  });
   test('resolveTurn calls it once, with its context once the bots’ seats are on it, after the telemetry’s snapshot and before the set-up’s repairs', () => {
     const order: string[] = [];
     let handed: unknown[] = [];

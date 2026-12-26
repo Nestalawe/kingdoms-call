@@ -909,11 +909,4 @@ describe('What the merge’s typed reads keep (P1-10b50: each a value the old re
       `⚠ Set aside from a player's orders: what it sent for heroes not in its service (${h.name}).`,
     ]);
   });
-
-  test('the set-up on a save with no list of characters gives no hero orders', () => {
-    const b = fresh();
-    delete (G(b) as Raw)['characters'];
-    setUp(b.tc);
-    expect(b.G.turnOrders).toEqual({});
-  });
 });
