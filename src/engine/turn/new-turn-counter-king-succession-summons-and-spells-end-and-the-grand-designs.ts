@@ -254,7 +254,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       return;
     }
     p.heirPending = false;
-    const deadKing = G.characters.find((c) => c.isKing && c.player === pi && !c.alive);
+    const deadKing = G.characters.find((c) => c.isKing && c.player === pi); // (no king of the realm lives: the first check)
     if (deadKing) deadKing.isKing = false; // demote the fallen king so the realm has exactly one monarch
     const heirSkills: SkillLevels = { melee: 2, archery: 1, sage: 1 };
     // his alignment's skill a level more, as the king's (its row)
@@ -289,7 +289,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       spellsUsedThisTurn: [],
       locationName: heirProv.name,
       _isHeir: true,
-      _crownedTurn: G.turn || 0,
+      _crownedTurn: G.turn,
       _pendingSkillAllocation: 4, // player allocates 4 more skills, and may set name + temper, before ordering
     };
     // A computer realm sends no heir's choices, so only a player's order could take the mark off its new king, and the
@@ -487,7 +487,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // real winners.
   (G._pendingRises ?? []).forEach((queued) => {
     const r = theRiseQueuedThere(queued);
-    const _ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
+    const _ch = (asItsGuardReadsIt(G.characters) ?? []).find((c) => c.id === r.charId);
     if (_ch?.alive) {
       _ch.armies = asItsGuardReadsIt(_ch.armies) ?? [];
       _ch.armies.push(r.unit);
