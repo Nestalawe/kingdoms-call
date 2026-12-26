@@ -252,7 +252,6 @@
   "a fallen monarch's crown answers only to its own realm": [],
   "a fallen monarch's spirit has passed beyond recall": [],
   "a field's archives are spent and the research turns to another": [],
-  "a fleet cannot move between land provinces without crossing the sea": [],
   "a garrison is driven back but not broken": ["told+actor+seen:battle"],
   "a garrison throws a hero's attack back": ["told+actor+seen:battle"],
   "a guardian drags a fallen hero's possessions into its hoard": ["told+actor"],

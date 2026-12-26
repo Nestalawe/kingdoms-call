@@ -89,8 +89,6 @@ export function theWordsOfTheMoveOrdersLine(fact: TheFactOfTheMoveOrdersLine): s
       return `${fact.heroName} finds the waters of ${fact.provinceName} sealed by an enemy blockade — the crossing is barred this turn.`;
     case 'a column is turned back at a flooded province':
       return `${fact.heroName} is turned back at ${fact.provinceName}: the province has been FLOODED and acts as open sea this turn. Land armies cannot wade across — only fleets (or flying units) may pass until the waters recede at turn's end.`;
-    case 'a fleet cannot move between land provinces without crossing the sea':
-      return `${fact.heroName} leads only naval armies (${fact.unitTypes.join(', ')}) and cannot move directly between land provinces without crossing sea.`;
     case 'a column has too little shipping to put to sea':
       return (
         `${fact.heroName} cannot put to sea: ${String(fact.landUnitTypes.length)} land arm${fact.landUnitTypes.length !== 1 ? 'ies' : 'y'} (${fact.landUnitTypes.join(', ')}) need ${String(fact.hullsNeeded)} hull${fact.hullsNeeded !== 1 ? 's' : ''} of shipping, but the force has only ${String(fact.berths)} berth${fact.berths !== 1 ? 's' : ''} aboard its hulls` +

@@ -104,11 +104,6 @@ export type TheFactOfTheMoveOrdersLine =
   | { kind: 'a column finds the waters sealed by an enemy blockade'; heroName: string; provinceName: string }
   | { kind: 'a column is turned back at a flooded province'; heroName: string; provinceName: string }
   | {
-      kind: 'a fleet cannot move between land provinces without crossing the sea';
-      heroName: string;
-      unitTypes: string[];
-    }
-  | {
       kind: 'a column has too little shipping to put to sea';
       heroName: string;
       landUnitTypes: string[];
@@ -320,7 +315,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_MOVE_ORDERS_LINE: Readonly<
   "a column is turned back where a neutral realm's host stands": "its event's",
   'a column finds the waters sealed by an enemy blockade': "its event's",
   'a column is turned back at a flooded province': "its event's",
-  'a fleet cannot move between land provinces without crossing the sea': "its event's",
   'a column has too little shipping to put to sea': "its event's",
   'a column cannot enter a flooded province without sea movement': "its event's",
   'a column is stranded by a flood with no sea movement': "its event's",

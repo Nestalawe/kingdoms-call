@@ -52,7 +52,7 @@ import {
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { effStat, isVeiled } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { clearNavalHold, navalHeldIn, navalHoldLine } from '../units/sea-lift-stranding-and-retreats.ts';
-import { contingentUnifyChance, getSeaCapability, refreshMovePool, setMovePool } from '../units/movement-pools.ts';
+import { contingentUnifyChance, getSeaCapability, refreshMovePool } from '../units/movement-pools.ts';
 import { commandHandoverLine, pickBattleCommander, relocateChar, syncLeaderCopy } from '../battle/best-commander.ts';
 import {
   SKILLGAIN_COMMON,
@@ -185,19 +185,14 @@ export function resolveMoveOrder(
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm marches');
   theRealmIsHanded(player);
   theProvinceIsHanded(prov);
-  // Safety net: if this owned hero never had a move pool computed (both pools undefined) —
-  // e.g. a hero hired in a previous turn whose start-of-turn init was somehow missed —
-  // compute it now so they aren't wrongly told they have no movement left. We only do this
-  // when BOTH pools are undefined (never set), never when a pool is 0 from being spent.
-  if (movePoints[c.id] === undefined && seaMovePoints[c.id] === undefined) {
-    setMovePool(turnContext, c);
-  }
   // Reconcile the pool with the character's CURRENT army composition before checking it, so
   // any mid-turn change (a recruit or mercenary hire to this hero, a transfer/gift, a
   // disband, a spell-raised unit) is reflected here even if the handler that made the change
   // did not itself refresh. refreshMovePool preserves moves already spent and discounts
   // light-travel moves, so this is idempotent — it never refunds or double-charges — and
   // closes the whole class of "movement points wrongly zeroed after gaining armies" bugs.
+  // A hero whose pools were never worked out this turn gets them here too: from none, the refresh gives him the
+  // pools of the column he leads now.
   if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, c);
   const mp = movePoints[c.id] ?? 0;
   const smpAvail = seaMovePoints[c.id] ?? 0;
@@ -448,32 +443,20 @@ export function resolveMoveOrder(
       }
       const armies = asItsGuardReadsIt(c.armies) ?? [];
       const landArmies = armies.filter((a) => !AERIAL_TYPES.has(a.type) && !SEA_TYPES.has(a.type));
-      let seaBlocked: Extract<
-        TheFactOfTheMoveOrdersLine,
-        {
-          kind:
-            | 'a fleet cannot move between land provinces without crossing the sea'
-            | 'a column has too little shipping to put to sea';
-        }
-      >;
-      if (armies.length > 0 && armies.every((a) => SEA_TYPES.has(a.type))) {
-        seaBlocked = {
-          kind: 'a fleet cannot move between land provinces without crossing the sea',
-          heroName: c.name,
-          unitTypes: armies.map((a) => a.type),
-        };
-      } else {
-        // Restate the ACTUAL capacity rule: light foot take half a hull, everything else a
-        // full one, and primal sea beasts (which swim but carry nothing) provide no capacity.
-        const LIGHT_MSG = new Set(KC_UNIT_CLASS.lightFoot);
-        const hulls = armies.reduce((s, a) => s + carrierBerths(a), 0); // berths (a turtle's Island Back offers two)
-        const capNeed = landArmies.reduce((s, a) => s + (LIGHT_MSG.has(a.type) ? 0.5 : 1), 0);
-        const swimmers = armies.filter((a) => PRIMAL_SEA_TYPES.has(a.type));
-        // hulls and flyers pool their lift, so the block message must account for both —
-        // otherwise a player with griffons is told only about his shipping.
-        const _flyLift = armies.filter((a) => FLYING_TYPES.has(a.type)).length;
-        const _stuck = landArmies.filter((a) => !isAirCarriable(a));
-        seaBlocked = {
+      // (a column all of ships can always put to sea, so the one turned back here leads land units)
+      // Restate the ACTUAL capacity rule: light foot take half a hull, everything else a
+      // full one, and primal sea beasts (which swim but carry nothing) provide no capacity.
+      const LIGHT_MSG = new Set(KC_UNIT_CLASS.lightFoot);
+      const hulls = armies.reduce((s, a) => s + carrierBerths(a), 0); // berths (a turtle's Island Back offers two)
+      const capNeed = landArmies.reduce((s, a) => s + (LIGHT_MSG.has(a.type) ? 0.5 : 1), 0);
+      const swimmers = armies.filter((a) => PRIMAL_SEA_TYPES.has(a.type));
+      // hulls and flyers pool their lift, so the block message must account for both —
+      // otherwise a player with griffons is told only about his shipping.
+      const _flyLift = armies.filter((a) => FLYING_TYPES.has(a.type)).length;
+      const _stuck = landArmies.filter((a) => !isAirCarriable(a));
+      emit(turnContext, {
+        type: 'move',
+        fact: {
           kind: 'a column has too little shipping to put to sea',
           heroName: c.name,
           landUnitTypes: landArmies.map((a) => a.type),
@@ -482,11 +465,7 @@ export function resolveMoveOrder(
           flyers: _flyLift,
           unliftableUnitTypes: _stuck.map((a) => a.type),
           swimmingUnitTypes: swimmers.map((a) => a.type),
-        };
-      }
-      emit(turnContext, {
-        type: 'move',
-        fact: seaBlocked,
+        },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
@@ -2131,7 +2110,6 @@ export function resolveMoveOrder(
         toProv.npcArmies = 0;
         delete toProv._leaderlessDefenders; // clear any stale intel now it's ours
         if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
-        if (!toProv.visitedBy.includes(c.player)) toProv.visitedBy.push(c.player);
         // (Exploration for this move already applied above at move-in — no extra bump here.)
         emit(turnContext, {
           type: 'move',
