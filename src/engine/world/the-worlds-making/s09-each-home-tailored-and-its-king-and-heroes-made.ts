@@ -48,6 +48,7 @@ import {
   doesACapitalOfTheAlignmentOpenBesideCreatures,
   doesACapitalOfTheAlignmentOpenBesideMonsters,
   doesACapitalOfTheAlignmentOpenBesideTheRitualStones,
+  doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn,
   theSkeletalCompaniesAKingOfTheAlignmentStartsWith,
   theSkillAKingOfTheAlignmentStartsWith,
 } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
@@ -565,6 +566,8 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
       skills: kingSkills,
       aptitude: {},
       armies: (() => {
+        // a king whose alignment's row says so starts with its skeletal companies only (R-517)
+        if (doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn(sp.alignment)) return [];
         const nonGarrison = startArmyPool.filter((t) => !t.toLowerCase().includes('garrison'));
         let pool = nonGarrison.length > 0 ? nonGarrison : startArmyPool;
         // Never hand a king a starting unit his own Druid skill can't lead cleanly. Own-race troops
@@ -593,7 +596,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     ABILITIES_P.forEach((ab) => {
       king.aptitude[ab] = rP(A_KING_AND_HIS_HEROES.eachAptitude.theLeast, A_KING_AND_HIS_HEROES.eachAptitude.theMost);
     });
-    // Undead kings get 2 skeletal companies in addition to normal starting armies (its row; R-257)
+    // An Undead king's 2 skeletal companies, his only ones (its row; R-517)
     for (let i = 0; i < theSkeletalCompaniesAKingOfTheAlignmentStartsWith(sp.alignment); i++) {
       king.armies.push({
         type: THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE,

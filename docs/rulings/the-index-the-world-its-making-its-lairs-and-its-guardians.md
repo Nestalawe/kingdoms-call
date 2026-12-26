@@ -34,3 +34,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-513](R-513-a-home-offers-three-land-unit-types-of-its-race-drawn-at-random.md) | A home offers three land unit types of its race, drawn at random | 2026-12-26 | Confirmed |
 | [R-514](R-514-no-home-offers-a-flying-unit-and-no-king-starts-with-one.md) | No home offers a flying unit, and no king starts with one | 2026-12-26 | Confirmed |
 | [R-515](R-515-seas-and-creature-and-monster-land-are-made-with-defenders-and-no-chieftain.md) | Seas, and Creature and Monster land, are made with defenders and no chieftain | 2026-12-26 | Confirmed |
+| [R-517](R-517-an-undead-king-starts-with-his-two-skeletal-companies-and-no-others.md) | An Undead king starts with his two skeletal companies and no others | 2026-12-26 | Confirmed |
