@@ -1219,7 +1219,7 @@ export interface AMirrorImageItsVictimMaySeeThrough {
 /** The line of a combat spell that has no other step to write it, with the facts its kind records beside
  *  the caster's and the target's names. */
 export type TheLineOfACombatSpell =
-  | { readonly kind: 'the caster conjures a mirror image' | 'the caster weaves a second mirror image' }
+  | { readonly kind: 'the caster conjures a mirror image' }
   | { readonly kind: 'the caster conjures a phantom of the target' }
   | { readonly kind: 'the caster fades from sight'; readonly invPct: number }
   | {
@@ -1347,8 +1347,6 @@ export type AStepOfACombatSpell =
       readonly theImagesPlan: readonly string[];
       readonly theRounds: number;
     }
-  /** The image that fights, and the one cast, vanish. */
-  | { readonly kind: 'the images vanish' }
   /** A target's will that may throw the spell off (the resolver's roll: d100() at most it), and the steps if it
    *  doesn't. */
   | {

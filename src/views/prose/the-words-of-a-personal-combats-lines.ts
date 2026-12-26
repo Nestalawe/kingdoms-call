@@ -262,8 +262,6 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
       return `  🌀 Telekinetic Storm rips ${String(fact.targetName)} for ${String(fact.dealt)} damage; the strain costs ${String(fact.casterName)} ${String(fact.self)} damage. (Target HP ${String(fact.targetHp)})`;
     case 'the caster conjures a mirror image':
       return `  ${String(fact.casterName)} conjures a Mirror Image.`;
-    case 'the caster weaves a second mirror image':
-      return `  ${String(fact.casterName)} weaves a second Mirror Image — the competing illusions unravel and both vanish.`;
     case 'the caster conjures a phantom of the target':
       return `  🪞 ${fact.casterName} conjures a phantom of ${fact.targetName} — ${fact.targetName2} turns on their own mirror, and ${fact.casterName2} concentrates to hold it.`;
     case 'the caster fades from sight':

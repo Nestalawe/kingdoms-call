@@ -260,7 +260,6 @@ export type TheFactOfAPersonalCombatsLine =
       targetHp: AValueInALinesWords;
     }
   | { kind: 'the caster conjures a mirror image'; casterName: AValueInALinesWords }
-  | { kind: 'the caster weaves a second mirror image'; casterName: AValueInALinesWords }
   | {
       kind: 'the caster conjures a phantom of the target';
       casterName: string;
@@ -1047,7 +1046,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: {
   "psychic blast sears the target's mind": "the fight's",
   'a telekinetic storm rips the target': "the fight's",
   'the caster conjures a mirror image': "the fight's",
-  'the caster weaves a second mirror image': "the fight's",
   'the caster conjures a phantom of the target': "the fight's",
   'the caster fades from sight': "the fight's",
   "the hand of death claims part of the target's health": "the fight's",
@@ -1276,7 +1274,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: Readonly<
   "psychic blast sears the target's mind": 'd',
   'a telekinetic storm rips the target': 'd',
   'the caster conjures a mirror image': 'd',
-  'the caster weaves a second mirror image': 'd',
   'the caster conjures a phantom of the target': 'd',
   'the caster fades from sight': 'd',
   "the hand of death claims part of the target's health": 'd',

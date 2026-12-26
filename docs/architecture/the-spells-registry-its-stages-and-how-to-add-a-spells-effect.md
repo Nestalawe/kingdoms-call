@@ -84,7 +84,7 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   his Melee, Archery and schools, his plan, what a Charm reads of him (a crowned hero, swayed this turn, his will), and
   the fight's Mirror Image (no fight, one fighting, or none). The steps it adds: a cut to the foes' aim at the caster; a
   flight bonus; the caster's flight doubled; a skill halved; an image conjured (the resolver builds the phantom from
-  the HP, plan and rounds given); the images vanish; a will that may throw the spell off (the resolver rolls `d100()`
+  the HP, plan and rounds given); a will that may throw the spell off (the resolver rolls `d100()`
   against it); and a line alone. A stun names what stuns, the blast or the caster's grip.
 - **A fighter's spell adds to his steal** (`personalCombat`): Invisibility's 15% to a thief's steal in the
   fight he cast it in. Its runner, `theChanceAThiefsSpellsAddToHisSteal`, is asked by `pcAct`'s theft with the spells
