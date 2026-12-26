@@ -49,12 +49,13 @@
 // src/engine/rules-on-plain-values/ (the registries import nothing else: npm run lint:arch), so each compiles on its own
 // with tsconfig.json's settings. Each copy is whole: its program reads every file of it, the ten registries its roots.
 // The copy as it is is written once, and each planted copy is a program of its own over it, with the planted texts
-// read in place of those files'. Each program is built from the last (TypeScript's incremental builder, as `tsc
-// --watch` uses): a file a copy leaves as it is keeps its syntax tree, and only the files a change reaches (the
-// planted files, the last copy's, and every file that reads them) are checked again, so the 15,000-line data file is
-// checked again only when a plant reaches it. The copies are split by registry, one test each ("as they are" first):
-// no test holds more than four copies, and each one's limit is one TypeScript program's (the first program built,
-// over the whole copy, is the longest).
+// read in place of those files'. The copy as it is is checked whole, once, and each planted copy's program is built
+// from that one (TypeScript's incremental builder, as `tsc --watch` uses): a file a copy leaves as it is keeps its
+// syntax tree, and only the files its own plant reaches (the planted files and every file that reads them) are
+// checked again, so the 15,000-line data file is checked again only when a plant reaches it, and no copy checks
+// again what the copy before it planted. The copies are split by registry, one test each ("as they are" first): no
+// test holds more than four copies, and each one's limit is one TypeScript program's (the first program built, over
+// the whole copy, is the longest; a registry's test run alone builds it first).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -353,12 +354,15 @@ for (const file of [...COPIED, ...BESIDE]) {
 /** The syntax trees read so far, by file name and text: a file a copy leaves as it is is parsed once, and a planted
  *  file's tree is its own text's. */
 const theSyntaxTrees = new Map<string, ts.SourceFile[]>();
-/** The last copy's program, which the next is built from: TypeScript checks again each file a copy changes and each
- *  file that reads what changed (its own and the last copy's plants), and keeps the rest's errors. */
-let theLastProgram: ts.SemanticDiagnosticsBuilderProgram | undefined;
+/** The program of the copy as it is, checked whole, which each planted copy's is built from: TypeScript checks again
+ *  each file that copy changes and each file that reads what changed, and keeps the rest's errors. */
+let theProgramOfTheCopyAsItIs: ts.SemanticDiagnosticsBuilderProgram | undefined;
 
 /** One copy's errors: the copy as it is with the planted texts read in place of those files'. */
 function errorsInTheCopy(name: string, planted: Record<string, string>): string[] {
+  const isAsItIs = Object.keys(planted).length === 0;
+  // A planted copy's test run alone (-t) builds the copy as it is first, and checks it whole.
+  if (!isAsItIs && !theProgramOfTheCopyAsItIs) errorsInTheCopy('as they are', {});
   const texts = new Map(Object.entries(planted).map(([file, text]) => [path.join(THE_COPY, file), text]));
   const host = ts.createIncrementalCompilerHost(OPTIONS, {
     ...ts.sys,
@@ -388,9 +392,9 @@ function errorsInTheCopy(name: string, planted: Record<string, string>): string[
     ].map((file) => path.join(THE_COPY, file)),
     OPTIONS,
     host,
-    theLastProgram,
+    theProgramOfTheCopyAsItIs,
   );
-  theLastProgram = program;
+  if (isAsItIs) theProgramOfTheCopyAsItIs = program;
   // Every file's errors at once: asked for the whole program, the builder checks again each file the change reaches
   // before it gives any. (Asked for one file first, it gives that file's errors from the last copy.)
   const semantic = program.getSemanticDiagnostics();
