@@ -384,6 +384,114 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(errs).toEqual([]);
   });
 
+  test('blighted land: cracked earth drawn over the hex on every terrain, no icon, in the legend and under its icon button (R-517)', () => {
+    // Batch "the report and the map", items 7 and 10: the 🥀 icon is gone; a blighted hex has dark cracks over its
+    // terrain colour, drawn as shapes (R-004), under the hex's glyph, outline, name and marks, and never in the way
+    // of a click.
+    const TERRAINS = ['plain', 'desert', 'forest', 'jungle', 'mountain'];
+    const theBlight = {
+      kingdom: { color: '#123456' },
+      playerIndex: 0,
+      ownedProvinces: [{ id: 1, name: 'Ashfield' }],
+      worldMeta: {
+        cols: 4,
+        rows: 2,
+        provinces: [
+          ...TERRAINS.map((terrain, i) => ({
+            id: i + 1,
+            row: i < 4 ? 0 : 1,
+            col: i % 4,
+            terrain,
+            name: `Ash ${terrain}`,
+            tier: i === 0 ? 'owned' : i % 2 ? 'live' : 'border',
+            blighted: true,
+            explored: 40,
+          })),
+          { id: 6, row: 1, col: 1, terrain: 'plain', name: 'Greenfield', tier: 'live' },
+          { id: 7, row: 1, col: 2, terrain: 'plain', name: 'Holyfield', tier: 'owned', consecrated: true },
+        ],
+      },
+    };
+    stage(`currentReport = ${JSON.stringify(theBlight)};`);
+    call('showFullscreenMap');
+    const map = doc.querySelector('#map-fullscreen-modal svg');
+    expect(map?.textContent ?? '', 'no wilted rose anywhere on the map').not.toContain('🥀');
+    const hexOf = (id: number) => map?.querySelector(`g[data-prov="${String(id)}"]`);
+    const drawn = TERRAINS.map((terrain, i) => {
+      const hex = hexOf(i + 1);
+      const cracks = hex?.querySelectorAll('.sym-blight') ?? [];
+      expect(cracks, `${terrain}: one overlay, in the hex's own group`).toHaveLength(1);
+      const overlay = cracks[0];
+      const kinds = [...(hex?.children ?? [])].map((el) => (el === overlay ? 'cracks' : el.tagName));
+      expect(kinds[0], `${terrain}: the terrain's fill stays first (a lit hex copies it)`).toBe('polygon');
+      expect(kinds[1], `${terrain}: the cracks lie on the fill, under the glyph, the outline and the name`).toBe(
+        'cracks',
+      );
+      expect(kinds.lastIndexOf('text'), `${terrain}: the name is drawn after them`).toBeGreaterThan(1);
+      expect(overlay?.tagName, 'drawn shapes, not a font glyph').toBe('g');
+      expect(overlay?.textContent ?? '').toBe('');
+      expect(overlay?.getAttribute('pointer-events'), 'a click falls through to the hex').toBe('none');
+      expect(overlay?.querySelectorAll('[id]'), 'no id: the inline and fullscreen maps share the page').toHaveLength(0);
+      const paths = [...(overlay?.querySelectorAll('path') ?? [])];
+      const dark = paths.at(-1);
+      expect(dark?.getAttribute('stroke')).toBe('#1f171c');
+      expect(dark?.getAttribute('fill')).toBe('none');
+      expect(dark?.getAttribute('stroke-linejoin')).toBe('round');
+      // every point of the cracks lies inside the hex once scaled to it
+      const scale = Number(/scale\(([\d.]+)\)/.exec(overlay?.getAttribute('transform') ?? '')?.[1]);
+      const fillPoints = (hex?.querySelector('polygon')?.getAttribute('points') ?? '')
+        .split(' ')
+        .map((pt) => pt.split(',').map(Number));
+      const radius =
+        (Math.max(...fillPoints.map((pt) => pt[1] ?? 0)) - Math.min(...fillPoints.map((pt) => pt[1] ?? 0))) / 2;
+      const points = [...(dark?.getAttribute('d') ?? '').matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [
+        Number(m[1]) * scale,
+        Number(m[2]) * scale,
+      ]);
+      expect(points.length, `${terrain}: branching cracks`).toBeGreaterThan(15);
+      for (const [px = 0, py = 0] of points) {
+        // a pointy-top hex of this radius: inside its flat sides and its four slanted ones
+        expect(Math.abs(px), `${terrain}: within the flat sides`).toBeLessThan((radius * Math.sqrt(3)) / 2);
+        expect(Math.abs(py) + Math.abs(px) / Math.sqrt(3), `${terrain}: within the slanted sides`).toBeLessThan(radius);
+      }
+      expect(
+        Math.max(...points.map((pt) => Math.abs(pt[0] ?? 0))),
+        `${terrain}: they reach across the hex`,
+      ).toBeGreaterThan(radius * 0.6);
+      return { d: dark?.getAttribute('d'), fill: hex?.querySelector('polygon')?.getAttribute('fill') };
+    });
+    expect(new Set(drawn.map((h) => h.d)).size, 'the same cracks on every terrain').toBe(1);
+    expect(new Set(drawn.map((h) => h.fill)).size, 'each over its own terrain colour').toBe(TERRAINS.length);
+    expect(hexOf(6)?.querySelector('.sym-blight'), 'land that is not blighted has none').toBeNull();
+    expect(hexOf(7)?.querySelector('.sym-blight'), 'nor has holy ground').toBeNull();
+    expect(map?.querySelectorAll('.sym-consec'), 'holy ground keeps its mark').toHaveLength(1);
+
+    // its icon button hides it, and shows cracks, not a rose; the legend names it
+    expect((stage('MAP_ICON_TYPES') as readonly { key: string }[]).find((t) => t.key === 'blight')).toEqual({
+      key: 'blight',
+      cracks: true,
+      label: 'Blighted',
+    });
+    expect(stage('"blight" in MAP_SYM'), 'the rose has left the symbol table').toBe(false);
+    const bar = doc.getElementById('map-icon-toggles');
+    if (bar) {
+      bar.innerHTML = '';
+      Reflect.set(bar, '_built', false);
+    }
+    call('buildMapIconToggles');
+    const button = doc.querySelector('#map-icon-toggles button[data-icon="blight"]');
+    expect(button?.textContent).toContain('Blighted');
+    expect(button?.querySelector('svg path')?.getAttribute('d')).toBe(drawn[0]?.d);
+    call('toggleMapIcon', 'blight');
+    expect(doc.getElementById('map-icon-style')?.textContent).toBe('.sym-blight{display:none!important;}');
+    call('toggleMapIcon', 'blight');
+    stage('applyMapSymLegend()');
+    const legend = doc.querySelector('#map-legend [data-mapcracks]');
+    expect(legend?.querySelector('svg path')?.getAttribute('d')).toBe(drawn[0]?.d);
+    expect(legend?.parentElement?.textContent).toContain('Blighted land');
+    expect(errs).toEqual([]);
+  });
+
   test("a province lit from the report: its hex's outline, and taken off again", () => {
     stage(`currentReport = ${JSON.stringify(REPORT)};`);
     call('showFullscreenMap');
@@ -686,5 +794,64 @@ describe("the orders column's header: group by location, collapse all and expand
   });
   test('no page errors', () => {
     expect(errorsHere).toEqual([]);
+  });
+});
+
+describe("the popup of a province on blighted land: its tax of 1g, a Blighted line, an Undead realm's Grave Goods (R-518)", () => {
+  // Batch "the report and the map", item 14: the popup showed the province's own tax (9g) on land that pays 1g, and
+  // never said the land was blighted.
+  const theWorldOf = (alignment: string) => ({
+    kingdom: { color: '#123456', alignment },
+    playerIndex: 0,
+    ownedProvinces: [
+      { id: 1, name: 'Ashfield', tax: 9 },
+      { id: 4, name: 'Greenfield', tax: 7 },
+    ],
+    worldMeta: {
+      cols: 4,
+      rows: 1,
+      provinces: [
+        { id: 1, row: 0, col: 0, terrain: 'plain', name: 'Ashfield', tier: 'owned', blighted: true },
+        { id: 2, row: 0, col: 1, terrain: 'forest', name: 'Ashwood', tier: 'live', blighted: true },
+        { id: 3, row: 0, col: 2, terrain: 'desert', name: 'Ashsand', tier: 'border', blighted: true },
+        { id: 4, row: 0, col: 3, terrain: 'plain', name: 'Greenfield', tier: 'owned', blighted: false },
+      ],
+    },
+  });
+  const thePopupOf = (id: number): string => {
+    const hex = doc.querySelector(`#map-fullscreen-modal g[data-prov="${String(id)}"]`);
+    const MouseEv = P['MouseEvent'] as typeof MouseEvent;
+    hex?.dispatchEvent(new MouseEv('mousemove', { clientX: 1, clientY: 2 }));
+    const words = (doc.getElementById('map-tooltip')?.textContent ?? '').replace(/\s+/g, ' ');
+    hex?.dispatchEvent(new MouseEv('mouseleave'));
+    return words;
+  };
+
+  test('a living realm: its own blighted province reads 1g/turn and says why; another it sees or borders says Blighted; unblighted land is as before', () => {
+    stage(`currentReport = ${JSON.stringify(theWorldOf('Good'))};`);
+    call('showFullscreenMap');
+    const own = thePopupOf(1);
+    expect(own).toContain('Plain · 1g/turn · Your province');
+    expect(own).not.toContain('9g');
+    expect(own).toContain('Blighted land: it pays 1g tax a turn, whatever it paid before');
+    expect(own, 'no Grave Goods for a realm that is not Undead').not.toContain('Grave Goods');
+    expect(thePopupOf(2), 'a province it sees this turn').toContain('Blighted land');
+    expect(thePopupOf(3), 'a province on its border').toContain('Blighted land');
+    const green = thePopupOf(4);
+    expect(green).toContain('Plain · 7g/turn · Your province');
+    expect(green).not.toContain('Blighted');
+  });
+
+  test('an Undead realm reads its Grave Goods too: 1g tax and 5g, 6g in all', () => {
+    stage(`currentReport = ${JSON.stringify(theWorldOf('Undead'))};`);
+    call('showFullscreenMap');
+    const own = thePopupOf(1);
+    expect(own).toContain('Plain · 1g/turn · Your province');
+    expect(own).toContain(
+      'Blighted land: it pays 1g tax a turn, whatever it paid before, and 5g Grave Goods each Early Winter (6g in all)',
+    );
+    expect(thePopupOf(2), "another realm's blighted land pays it nothing").not.toContain('Grave Goods');
+    expect(thePopupOf(4)).not.toContain('Grave Goods');
+    expect(errs).toEqual([]);
   });
 });

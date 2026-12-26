@@ -159,6 +159,19 @@ describe("the masking (the other columns', hash.ts)", () => {
     expect(maskPayload({ player_index: -1, entries: lines })).toEqual({ player_index: -1, entries: lines });
   });
 
+  test("the orders a realm gave, copied onto its snapshot, go with the stamps: the turn's input, not its result (R-514)", () => {
+    const orders = JSON.stringify({ orders: { 3: [{ action: 'Move', target: 'Redford' }] }, forTurn: 4 });
+    expect(maskPayload({ player_index: 0, entries: { ordersGiven: orders, kingdom: { gold: 1 } } })).toEqual({
+      player_index: 0,
+      entries: { kingdom: { gold: 1 } },
+    });
+    // only at the snapshot's top level: the same key deeper in is play
+    expect(maskPayload({ player_index: 0, entries: { kingdom: { ordersGiven: 2 } } })).toEqual({
+      player_index: 0,
+      entries: { kingdom: { ordersGiven: 2 } },
+    });
+  });
+
   test('once hashed, clock readings inside the parsed save and a rebuilt stamp make no difference', async () => {
     const a = await turn();
     const { db, calls } = aRecordedFake();

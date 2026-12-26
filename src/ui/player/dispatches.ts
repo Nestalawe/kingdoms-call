@@ -300,7 +300,7 @@ export async function initMessaging(
   {
     const k = report?.kingdom ?? {};
     _msgOut = k.conceded ? 'conceded' : k.eliminated ? 'eliminated' : null;
-    _msgGameOver = !!(game?.status === 'complete' || report?.titles?.gameOver);
+    _msgGameOver = theGameIsOver(game, report);
     _msgBlockOut = !!game?.block_eliminated_msgs;
   }
   if (!same) {
@@ -915,6 +915,14 @@ export let _deskRightView = 'report';
 // right-panel tab), so the current/past-turn code sets this flag via refreshOrdersVisibility()
 // rather than poking the column's display directly — otherwise it would override the tab and stack
 // Orders on top of Report.
+/** Whether the game takes no more orders or dispatches: its row says it is complete, or the realm's report names the
+ *  victor. */
+export function theGameIsOver(
+  game: { readonly status?: unknown } | null | undefined,
+  report: { readonly titles?: { readonly gameOver?: unknown } | null | undefined } | null | undefined,
+): boolean {
+  return !!(game?.status === 'complete' || report?.titles?.gameOver);
+}
 export let _ordersAvailable = true;
 export function setDeskView(side: string, view: string) {
   if (side === 'left') {

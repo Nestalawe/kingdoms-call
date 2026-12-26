@@ -251,6 +251,7 @@
           <span style="display:flex;align-items:center;gap:5px"><span data-mapsym="duel"></span> Personal combat (duel, encounter or assassination)</span>
           <span style="display:flex;align-items:center;gap:5px"><span data-mapsym="capital"></span> Home capital (left flank, in that realm's colour)</span>
           <span style="display:flex;align-items:center;gap:5px"><span data-mapsym="flag"></span> Your army in the field</span>
+          <span style="display:flex;align-items:center;gap:5px"><span data-mapcracks></span> Blighted land (cracked earth)</span>
           <span style="display:flex;align-items:center;gap:5px"><span data-mapsym="ritual"></span> Ritual site</span>
           <span style="display:flex;align-items:center;gap:5px"><span data-mapsym="barrow"></span> Barrow</span>
           <span style="display:flex;align-items:center;gap:5px"><span data-mapsym="lair"></span> Lair</span>
@@ -427,6 +428,9 @@
             <!-- The Concede control is in the realm block at the top of the orders form -->
           </div>
         </div><!-- end orders-card -->
+        <!-- What the column shows when no orders can be given: a finished game's notice, a past turn's orders as
+             sent. Its own container, never the live form's, so nothing typed into the form is lost. -->
+        <div id="orders-read-only" style="display:none;padding:0 0 12px"></div>
       </div><!-- end orders column -->
 
       <!-- Right-edge spacer -->

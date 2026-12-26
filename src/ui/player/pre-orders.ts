@@ -20,6 +20,7 @@ import { doSaveOrders, doSubmitOrders, restoreSubmitWrap } from './briefing-and-
 import { buildTargetField, refreshExploreNotes, theBloodOfferingsHint } from './order-targets.ts';
 import type { AHeroAsTheTargetFieldsReadHim, TheReportAsTheTargetFieldsReadIt } from './order-targets.ts';
 import { leadsArmiesP, provLinkHtml } from './map-symbols.ts';
+import { aHerosNameThatLightsHisProvince } from './a-heros-header-bar-in-the-orders-and-the-chronicle.ts';
 import {
   actionsFor,
   getOrderExtra,
@@ -632,7 +633,7 @@ export function injectResurrectOrders(
     note.style.cssText = 'border:2px dashed #b9a7c9;opacity:0.85;margin-top:8px';
     note.innerHTML = String(kcHtml`
       <div class="orders-char-head" style="background:#f5eeff;color:#2e2e2e">
-        \u2728 ${dead.name}
+        \u2728 ${aHerosNameThatLightsHisProvince(dead.locationId, dead.name, true)}
         <span style="color:#46275f;font-size:.7rem;margin-left:6px">(raised in Early Winter \u2014 no orders to give)</span>
       </div>
       <div style="padding:6px 10px 8px;background:#f5eeff;font-size:.76rem;line-height:1.6;color:#46275f">
@@ -688,7 +689,7 @@ export function injectResurrectOrders(
   card.innerHTML = String(kcHtml`
     <div class="orders-char-head" style="background:#f5eeff;color:#2e2e2e">
       <button type="button" class="sec-toggle" aria-expanded="true" title="Minimise / maximise" onclick="toggleSection(this)">&#9662;</button>
-      \u2728 ${dead.name}
+      \u2728 ${aHerosNameThatLightsHisProvince(fakeChar.locationId, dead.name, true)}
       <span style="color:#46275f;font-size:.7rem;margin-left:6px">(if raised \u2014 can act from ${SEASONS_R[firstActable] ?? 'next turn'})</span>
       <span style="margin-left:auto;font-size:.7rem;color:#231e16">📍 ${provLinkHtml(fakeChar.locationId, fakeChar.locationName || '?')} · Land: 5/turn · Sea: 5/turn</span>
     </div>
@@ -872,7 +873,7 @@ export function injectCharmOrders(charId: unknown, ph: number, heroId: unknown, 
   card.innerHTML = String(kcHtml`
     <div class="orders-char-head" style="background:#eaf6f8;color:#2e2e2e">
       <button type="button" class="sec-toggle" aria-expanded="true" title="Minimise / maximise" onclick="toggleSection(this)">&#9662;</button>
-      \u2728 ${wanderer.name}
+      \u2728 ${aHerosNameThatLightsHisProvince(fakeChar.locationId, wanderer.name, true)}
       <span style="color:#185562;font-size:.7rem;margin-left:6px">(if charmed \u2014 can act from ${SEASONS_C[firstActable] ?? 'next turn'})</span>
       <span style="margin-left:auto;font-size:.7rem;color:#231e16">📍 ${provLinkHtml(fakeChar.locationId, fakeChar.locationName || '?')} · Land: 5/turn · Sea: 5/turn</span>
     </div>
@@ -1058,7 +1059,7 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
   card.innerHTML = String(kcHtml`
     <div class="orders-char-head" style="background:#fdf5e0;color:#2e2e2e">
       <button type="button" class="sec-toggle" aria-expanded="true" title="Minimise / maximise this hero's orders" onclick="toggleSection(this)">&#9662;</button>
-      ⚔ ${heroData.name}
+      ⚔ ${aHerosNameThatLightsHisProvince(fakeChar.locationId, heroData.name, true)}
       <span style="color:#c8922a;font-size:.7rem;margin-left:6px">(newly hired — can act from ${SEASONS_H[firstActable] ?? 'next turn'})</span>
       <span style="margin-left:auto;font-size:.7rem;color:#231e16">📍 ${provLinkHtml(fakeChar.locationId, fakeChar.locationName || '?')} · Land: 5/turn · Sea: 5/turn</span>
     </div>

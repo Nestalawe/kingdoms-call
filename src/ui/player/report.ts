@@ -52,7 +52,12 @@ import {
   mapSymHtml,
 } from './map-symbols.ts';
 import { renderPlayerMap } from './map.ts';
-import { initMessaging, refreshOrdersVisibility } from './dispatches.ts';
+import { initMessaging, refreshOrdersVisibility, theGameIsOver } from './dispatches.ts';
+import {
+  theOpenGameIsOverNow,
+  theOrdersColumnShowsAPastTurnsOrders,
+  theOrdersColumnShowsTheLiveTurn,
+} from './the-orders-column-read-only-a-finished-games-notice-and-a-past-turns-orders.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import {
@@ -62,6 +67,10 @@ import {
   thisOrElse,
 } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { theStateParsed } from './game-lists.ts';
+import {
+  theGraveGoodsWordsOfABlightedProvince,
+  whatABlightedProvincePaysItsRealm,
+} from './what-a-province-on-blighted-land-pays-in-the-maps-popup-and-your-provinces.ts';
 import type { AGameForItsReport, ARealmForItsReportScreen } from '../../db/the-db-interface-and-its-areas.ts';
 import type { AHeroAsTheOrderFormBuildsHim, TheReportAsTheOrderFormHoldsIt } from './orders-form.ts';
 
@@ -138,6 +147,8 @@ type AHeroSightedAsTheListsReadHim = NonNullable<Parameters<typeof spiedExtraP>[
   readonly race?: string | undefined;
   readonly alignment?: string | undefined;
   readonly kingdom?: string | undefined;
+  /** His realm's colour, for an enemy hero: his name and his realm's are drawn in it (R-516). */
+  readonly kingdomColor?: string | null | undefined;
   readonly locationName?: string | undefined;
   readonly topSkill?: { readonly skill: string; readonly level: number } | null | undefined;
   readonly spiedSkills?: Readonly<Partial<Record<string, number>>> | null | undefined;
@@ -589,11 +600,15 @@ async function theReportOpened(gamePlayerId: string) {
 
   // Status pill
   const submitted = gp.orders_submitted;
-  theElementWithTheId('report-status-pill', HTMLElement).innerHTML = submitted
-    ? '<span class="pill pill-blue">✓ Orders submitted</span>'
-    : g.status === 'active'
-      ? '<span class="pill pill-amber">⏳ Orders needed</span>'
-      : '<span class="pill pill-green">Waiting to start</span>';
+  const over = theGameIsOver(g, report);
+  theOpenGameIsOverNow(over);
+  theElementWithTheId('report-status-pill', HTMLElement).innerHTML = over
+    ? '<span class="pill pill-red">The game is over</span>'
+    : submitted
+      ? '<span class="pill pill-blue">✓ Orders submitted</span>'
+      : g.status === 'active'
+        ? '<span class="pill pill-amber">⏳ Orders needed</span>'
+        : '<span class="pill pill-green">Waiting to start</span>';
   {
     const _dl = document.getElementById('turn-deadline-line');
     if (_dl) {
@@ -619,13 +634,19 @@ async function theReportOpened(gamePlayerId: string) {
       if (_lr) _lr.innerHTML = '';
     }
     theElementWithTheId('orders-card', HTMLElement).style.display = 'none';
+    theElementWithTheId('orders-read-only', HTMLElement).style.display = 'none';
     refreshOrdersVisibility(false); // Turn 0 setup — no orders yet (desk-safe)
     return;
   }
 
-  theElementWithTheId('orders-card', HTMLElement).style.display = 'block';
-  refreshOrdersVisibility(true); // live turn — orders available; on desktop the desk tab decides display
-  // (so Orders never overrides applyDeskViews and stacks over Report)
+  // The live turn's orders: the form, or the notice that the game is over (R-513). On desktop the desk tab decides
+  // display (so Orders never overrides applyDeskViews and stacks over Report).
+  theOrdersColumnShowsTheLiveTurn();
+  if (over) {
+    // a finished game takes no orders, so no form is built for it; the read-only report is shown as ever
+    renderReportView(report);
+    return;
+  }
 
   // Orders form (current turn only). Built here, before the shared read-only view renders; it lives
   // in its own container (orders-column), so building it first is harmless. Past-turn views hide
@@ -966,12 +987,15 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
   // Provinces list your provinces alphabetically by name (a copy — never sort the report array in
   // place).
   const provs = [...(report.ownedProvinces ?? [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
+  // blighted land pays the row's tax, and an Undead realm its Grave Goods (R-518): the map's word of each province
+  const theBlighted = new Set((report.worldMeta?.provinces ?? []).filter((p) => !!p.blighted).map((p) => p.id));
+  const theBlight = whatABlightedProvincePaysItsRealm(kingdom.alignment);
   const provincesCard = provs.length
     ? provs.map(
         (p) => kcHtml`<div class="prov-entry">
         <div class="prov-name">${p.name} <span style="font-size:.7rem;color:var(--stone);font-family:serif">${capitalise(p.terrain)}</span></div>
         <div class="prov-detail">
-          Tax: ${p.tax}g/turn · ${formatRace(p.race)} · Explored: ${(p.explored ?? 0) || 0}%<br>
+          Tax: ${theBlighted.has(p.id) ? kcHtml`${theBlight.theTax}g/turn (blighted land)${theGraveGoodsWordsOfABlightedProvince(kingdom.alignment)}` : kcHtml`${p.tax}g/turn`} · ${formatRace(p.race)} · Explored: ${(p.explored ?? 0) || 0}%<br>
           ${
             (p.features ?? []).filter((f) => f.discovered && !f.cleared).length > 0
               ? kcHtml`Known lairs: ${kcJoinP(
@@ -1168,8 +1192,10 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
               : s.topSkill
                 ? kcHtml`${skillFameLabelM(s.topSkill.level)} ${topStr}`
                 : 'No known skills';
+          // his name and his realm's, in his realm's colour, darkened where it must be to read on the parchment (R-516)
+          const inHisRealmsColour = s.kingdomColor ? kcHtml` style="color:${reportColour(s.kingdomColor)}"` : '';
           return kcHtml`<div class="intel-entry" style="border-left-color:#7a1c1c">
-          👁 <strong>${s.name}</strong> of ${s.kingdom}${s.race || s.alignment ? ` (${[s.race, s.alignment].filter(Boolean).join(', ')})` : ''} — ${s.locationName}<br>
+          👁 <strong${inHisRealmsColour}>${s.name}</strong> of <span class="realm-name"${s.kingdomColor ? kcHtml` style="color:${reportColour(s.kingdomColor)};font-weight:600"` : ''}>${s.kingdom}</span>${s.race || s.alignment ? ` (${[s.race, s.alignment].filter(Boolean).join(', ')})` : ''} — ${s.locationName}<br>
           <span style="font-size:.78rem">${skillLine}${spiedExtraP(s)}${s.armyBand ? kcHtml` · <span style="color:#2f281c">${s.armyBand}</span>` : ''}${s.inOwnedProvince ? kcHtml` · <span style="color:#e05050">In your territory</span>` : ''}</span>
         </div>`;
         }),
@@ -1224,7 +1250,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
           ? others.map((ch) => {
               const who =
                 ch.category === 'enemy'
-                  ? kcHtml`<strong${ch.color ? kcHtml` style="color:${reportColour(ch.color)}"` : ''}>${ch.name}</strong>${ch.isKing ? ' 👑' : ''} of ${(ch.kingdom ?? '') || 'an enemy realm'}`
+                  ? kcHtml`<strong${ch.color ? kcHtml` style="color:${reportColour(ch.color)}"` : ''}>${ch.name}</strong>${ch.isKing ? ' 👑' : ''} of <span class="realm-name"${ch.color ? kcHtml` style="color:${reportColour(ch.color)};font-weight:600"` : ''}>${(ch.kingdom ?? '') || 'an enemy realm'}</span>`
                   : kcHtml`<strong${ch.isNeutralGuard ? kcHtml` style="color:${CHIEFTAIN_MARKER_COLOR}"` : ''}>${ch.name}</strong>${ch.isNeutralGuard ? ' (local chieftain)' : ' (wandering)'}`;
               const force =
                 ch.armies && ch.armies.length > 0
@@ -1245,7 +1271,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
                       .map(([k, v]) => `${(theSkillsNames[k] ?? '') || k} ${String(v)}`)
                       .join(', ')}`
                   : '';
-              return kcHtml`<div style="padding:1px 0;font-size:.78rem">${who}${force}${sk}</div>`;
+              return kcHtml`<div class="spied-hero" style="padding:1px 0;font-size:.78rem">${who}${force}${sk}</div>`;
             })
           : kcHtml`<div style="padding:1px 0;font-size:.76rem;color:#2f281c">No other characters present at turn's end.</div>`;
       intelHtml.push(kcHtml`<div class="intel-entry" style="border-left-color:#2d7a2d;background:#f2faf2">
@@ -1566,9 +1592,11 @@ async function thePastTurnShown(gameId: string, playerIndex: number, turn: numbe
   banner.style.display = 'block';
   const pi = playerIndex;
 
-  // Strictly hide orders and submit sections — past-turn views must never affect orders.
+  // Strictly hide orders and submit sections — past-turn views must never affect orders. The column comes back below
+  // with that turn's orders as sent, read only, in a container of its own (R-514).
   theElementWithTheId('orders-card', HTMLElement).style.display = 'none';
-  refreshOrdersVisibility(false); // past turn — orders unavailable (desk-safe)
+  theElementWithTheId('orders-read-only', HTMLElement).style.display = 'none';
+  refreshOrdersVisibility(false); // past turn — no orders to give (desk-safe)
   const sw = document.getElementById('orders-submit-wrap');
   if (sw) sw.style.display = 'none';
   theElementWithTheId('orders-msg', HTMLElement).innerHTML = '';
@@ -1585,6 +1613,21 @@ async function thePastTurnShown(gameId: string, playerIndex: number, turn: numbe
   } catch {
     snapshot = null;
   }
+  // The orders given while this report was read are on the NEXT snapshot: the GM page copies them there when it runs
+  // the turn (R-514). A snapshot is best-effort, so none, or one from before the orders were kept, says so.
+  let theNextSnapshot: unknown = null;
+  try {
+    const { data: nextRows } = await thePagesDb.theChroniclesLogs.theLogOfThisRealmInThisTurn(gameId, turn + 1, pi);
+    const e = nextRows?.[0]?.entries;
+    if (e) theNextSnapshot = typeof e === 'string' ? theStateParsed(e) : e;
+  } catch {
+    theNextSnapshot = null;
+  }
+  theOrdersColumnShowsAPastTurnsOrders(
+    snapshotTurnLabel(turn),
+    snapshot !== null && isATurnReport(snapshot) ? snapshot : {},
+    theNextSnapshot,
+  );
 
   banner.innerHTML = String(
     kcHtml`Viewing Turn ${snapshotTurnLabel(turn)}${turn === 0 ? ' (founding)' : ''} — read only. <button onclick="returnToCurrentReport()" style="margin-left:8px;font-size:.72rem;padding:2px 7px;border:1px solid #c8922a;background:transparent;color:#5a3f08;cursor:pointer;border-radius:2px">← Current Turn</button>`,
@@ -1652,8 +1695,7 @@ export function returnToCurrentReport() {
   viewedTurn = null;
   refreshTurnNavHighlight();
   theElementWithTheId('prev-report-banner', HTMLElement).style.display = 'none';
-  theElementWithTheId('orders-card', HTMLElement).style.display = 'block';
-  refreshOrdersVisibility(true); // back on the live turn — orders available (desk tab governs display)
+  theOrdersColumnShowsTheLiveTurn(); // back on the live turn: its form, or a finished game's notice (R-513)
   // Restore the correct submit wrap based on the TRUE submitted state (not on whatever DOM happens
   // to be there). If the live turn is not submitted, ensure a live Submit button — this clears any
   // stale "success / ↺ Resubmit" block from an earlier submission. If it IS submitted, leave the
