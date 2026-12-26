@@ -15,11 +15,10 @@
 // written from the force's record in every form, the leaderless check's copy of those words the same, and a fallen
 // commander's host named "<his name>'s leaderless host" as the check finds him), and the place of a battle's tally has no words of its own; `theTurnsLinesInWords` gives a battle's lines
 // their kinds' tiers (a casualty list's line 'k' before the first header and 'd' after, the fortune 'd'
-// when a side brings no strength, whatever words the names hold; a line with no fact 'k') and puts its losses tally
+// when a side brings no strength, whatever words the names hold; a line of a kind no table lists 'k') and puts its losses tally
 // where its casualty lists begin, every line with the fight's audience, hero and place; a battle with nothing to tally has no tally line, one whose lines are all for one realm
 // alone files no tally place, two battles side by side keep their own; the GM's log in words has the 17 keys in their
-// order and its kind last, no fact and no tier left to work out, and a line that holds its words already is
-// stored as it is, with no kind. Level 1:
+// order and its kind last, no fact and no tier left to work out. Level 1:
 // `forceMarker`, `emitBattle` and the words pass on a context made in the test
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -38,7 +37,6 @@ import {
   narrate,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   type EventButItsWords,
-  type LogLine,
   type NarrativeLine,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../src/engine/turn/events-and-their-audiences.ts';
@@ -397,7 +395,7 @@ describe("a battle's lines in words", () => {
     expect(theTurnsLinesInWords(tc.turnLog).gmLog.map((l) => l.bTier)).toEqual(['k', 'k', 'k', 'd', 's']);
   });
 
-  test("a battle's line with no fact, or of a kind no area's table lists, is in the short account; no lines give no tiers", () => {
+  test("a battle's line of a kind no area's table lists is in the short account; no lines give no tiers", () => {
     const tc = newContext();
     const narrative = aBattle(tc);
     narrate(narrative, {
@@ -411,15 +409,6 @@ describe("a battle's lines in words", () => {
         .gmLog.map((l) => l.bTier)
         .slice(-3),
     ).toEqual(['d', 'k', 's']);
-    const lines = tc.turnLog.slice(3, 6);
-    const [aLineInWords, ...rest] = lines;
-    if (aLineInWords === undefined) throw new Error('no line');
-    const inWords: LogLine = { ...aLineInWords, text: 'The levy holds.' };
-    delete inWords.fact;
-    expect(theTiersOfABattlesLines([inWords, ...rest])).toEqual({
-      tiers: ['k', 'd', 'd'],
-      whereTheCasualtyListsBegin: 1,
-    });
     expect(theTiersOfABattlesLines([])).toEqual({ tiers: [], whereTheCasualtyListsBegin: -1 });
   });
 
@@ -469,35 +458,7 @@ describe("the GM's log in words is stored in the form it had, each line's kind a
     expect(gmLog.filter((l) => l.text?.startsWith('⚑FORCE⚑'))).toHaveLength(2);
   });
 
-  test('a line that holds its words already is stored as it is, in its place among the rest', () => {
-    // emit files every line as a fact; a line holding its words, as the GM's log stores it, is made here
-    // from one emit filed.
-    const tc = newContext();
-    const told: EventButItsWords = {
-      audience: { realms: [0] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-    };
-    const aLine = { kind: 'the battle for a province begins', provName: 'Greyford' } as const;
-    const inWords = (text: string) => {
-      const line = tc.turnLog.pop();
-      if (line === undefined) throw new Error('no line filed');
-      const stored: LogLine = { ...line, text };
-      delete stored.fact;
-      tc.turnLog.push(stored);
-    };
-    emit(tc, { type: 'system', fact: aLine, ...told });
-    inWords('The levy marches out.');
-    fileTheBattle(tc, aBattle(tc));
-    emit(tc, { type: 'system', fact: aLine, ...told, form: 'bare' });
-    inWords('The levy comes home.');
-    const { gmLog } = theTurnsLinesInWords(tc.turnLog);
-    expect(gmLog[0]).toBe(tc.turnLog[0]);
-    expect(gmLog.at(-1)).toBe(tc.turnLog.at(-1));
-    expect(gmLog).toHaveLength(tc.turnLog.length);
-  });
-
-  test("beside it, each stored line's kind in its order (none for a line that holds its words), as each stores it", () => {
+  test("beside it, each stored line's kind in its order, as each stores it", () => {
     const tc = newContext();
     const told: EventButItsWords = {
       audience: { realms: [0] },
@@ -508,29 +469,18 @@ describe("the GM's log in words is stored in the form it had, each line's kind a
     emit(tc, { type: 'system', fact: aLine, ...told });
     const narrative = aBattle(tc);
     fileTheBattle(tc, narrative);
-    // the battle's first line and its onlookers' summary hold their words
-    const inWords = (at: number, text: string) => {
-      const line = tc.turnLog[at];
-      if (line === undefined) throw new Error('no line filed');
-      const stored: LogLine = { ...line, text };
-      delete stored.fact;
-      tc.turnLog[at] = stored;
-    };
-    inWords(1, 'The levy marches out.');
-    inWords(tc.turnLog.length - 1, 'The onlookers saw it.');
     const { gmLog, theKindOfEachStoredLine } = theTurnsLinesInWords(tc.turnLog);
     const kinds = narrative.map((l) => l.kind);
     expect(theKindOfEachStoredLine).toEqual([
       'the battle for a province begins',
-      null,
-      ...kinds.slice(1, 4),
+      ...kinds.slice(0, 4),
       "a battle's losses, tallied from its lines",
       ...kinds.slice(4),
-      null,
+      THE_SUMMARY.kind,
     ]);
     expect(theKindOfEachStoredLine).toHaveLength(gmLog.length);
     expect(gmLog.map((l) => l.kind ?? null)).toEqual(theKindOfEachStoredLine);
-    expect(gmLog.filter((l) => Object.keys(l).includes('kind'))).toHaveLength(gmLog.length - 2);
+    expect(gmLog.filter((l) => Object.keys(l).includes('kind'))).toHaveLength(gmLog.length);
   });
 });
 
