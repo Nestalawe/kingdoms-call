@@ -641,7 +641,6 @@
   "a vow is sworn only in a province of the realm": [],
   "a wandering hero accepts the realm's terms by courier": ["told+actor"],
   "a wandering hero learns from the fighting": ["the GM's alone"],
-  "among the bones a hero recovers what the fallen left": [],
   "an Earthquake rends a province": ["actor+seen:battle", "told+actor+seen:battle"],
   "an Evil or Undead realm declares war without warning": ["told"],
   "an Evil realm's Terror falls where its hero slays a hero": ["told+actor"],

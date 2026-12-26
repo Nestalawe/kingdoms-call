@@ -205,8 +205,6 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return theWordsOfTheItemsLore(fact.items);
     case 'a hero clears a lair and hauls out its magic':
       return `Victory! ${fact.heroName} claims ${String(fact.gold)}g from ${theNameWithItsArticle(fact.siteName)} and hauls out ${itemNameList(fact.items, false)}.`;
-    case 'among the bones a hero recovers what the fallen left':
-      return `Among the bones of the fallen, ${fact.heroName} recovers ${itemNameList(fact.items, false)}.`;
     case 'a hero clears a lair that holds no magic':
       return `Victory! ${fact.heroName} claims ${String(fact.gold)}g from ${theNameWithItsArticle(fact.siteName)}, though the lair holds no magic${fact.stolenItemNames.length ? ` — a thief got here first and lifted ${fact.stolenItemNames.join(', ')}` : ''}.`;
     case "a sworn hero keeps only a share of a lair's gold":

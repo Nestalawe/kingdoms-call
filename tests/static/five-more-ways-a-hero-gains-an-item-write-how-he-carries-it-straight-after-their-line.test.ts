@@ -1,6 +1,6 @@
 // 2026-10-13 (item 10): every way a hero gains an item writes the note of how he carries it (settleTheItemsAHeroGained)
-// straight after its own line. Six ways no case of the orders' reaches are read here in the code: the lair's hoard, a
-// thief's take from a lair, the bones of the fallen, a dead hero's possessions, the price of mercy and a drop in the
+// straight after its own line. Five ways no case of the orders' reaches are read here in the code: the lair's hoard, a
+// thief's take from a lair, a dead hero's possessions, the price of mercy and a drop in the
 // rout. Each line is a fact found by its kind's name, and the call must come within the given number of statements
 // after it (innermost statements, in the order they start: tests/lib/source.ts). The other four are cases, which read
 // the lines a turn writes: Send Item by hand and by courier (lib/item-and-army-order-cases.ts), Steal and the Grand
@@ -8,7 +8,7 @@
 // unit/a-hero-who-gains-an-item-is-told-whether-he-wears-it-has-no-room-needs-no-slot-or-cannot-use-it.test.ts.
 //
 // Level 0 (static): the GM page's code, read by its syntax tree; nothing runs. It reads the code: no case stages
-// these six.
+// these five.
 import { expect, test } from 'vitest';
 import { statementsFollowing } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
@@ -16,7 +16,6 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 const PATHS: [string, RegExp, number][] = [
   ['lair hoard', /a hero clears a lair and hauls out its magic/, 4],
   ['lair theft', /a thief slips a magic item from a lair.{1,2}s hoard/, 2],
-  ['bones of the fallen', /among the bones a hero recovers what the fallen left/, 3],
   ["a dead hero's possessions", /a hero takes a fallen foe.{1,2}s possessions/, 2],
   ['the mercy price', /a fighter surrenders an item to the foe as the price of mercy/, 2],
   ['a drop in the rout', /in the rout the runner drops an item the one who stays claims/, 2],

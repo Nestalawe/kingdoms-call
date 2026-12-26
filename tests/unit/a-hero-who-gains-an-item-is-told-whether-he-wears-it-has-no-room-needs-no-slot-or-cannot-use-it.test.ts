@@ -6,8 +6,8 @@
 // both ring slots full, an item with no slot, an item of another folk, two at once, and an item he does not hold.
 // Every way a hero gains an item writes the note straight after its own line: the four the orders' cases reach are
 // cases (Send Item by hand and by courier, lib/item-and-army-order-cases.ts; Steal and the Grand Heist,
-// lib/espionage-order-cases.ts), the six others a read of the code
-// (static/six-more-ways-a-hero-gains-an-item-write-how-he-carries-it-straight-after-their-line.test.ts).
+// lib/espionage-order-cases.ts), the five others a read of the code
+// (static/five-more-ways-a-hero-gains-an-item-write-how-he-carries-it-straight-after-their-line.test.ts).
 //
 // Level 1 (unit): the two functions called on hand-made heroes, the item table imported with the whole engine loaded
 // (tests/lib/the-whole-engine.ts: equipment.ts re-tiers the table as it loads). Not lower: the note is a computed

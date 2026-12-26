@@ -79,10 +79,9 @@ import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-c
 /** A lair with a guardian, as Hunting Rumours asks after it. */
 type ALairWithAGuardian = ProvinceFeature & { readonly monster: NonNullable<ProvinceFeature['monster']> };
 /** A site as the search reads it: its guardian marked when a thief has made off with part of his hoard (the fight's
- *  mark), and the kit of challengers its guardian slew, as an older save may hold it. */
+ *  mark). */
 type ALairAsTheSearchReadsIt = Omit<ProvinceFeature, 'monster'> & {
   monster: (NonNullable<ProvinceFeature['monster']> & { _treasureStolen?: boolean | undefined }) | null;
-  lairItems?: Item[] | null | undefined;
 };
 /** The province a search is made in, its sites as the search reads them. */
 type TheProvinceAsTheSearchReadsIt = Omit<Province, 'features'> & { features: ALairAsTheSearchReadsIt[] };
@@ -936,52 +935,9 @@ export function resolveSearchLairOrder(
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
       }); // worn at once, or no room
-    // recover any items earlier challengers left behind when the guardian slew them.
-    const _leftByTheFallen = f.lairItems ?? [];
-    if (_leftByTheFallen.length > 0) {
-      const _recovered = _leftByTheFallen.slice();
-      _recovered.forEach((it) => {
-        c.items.push(it);
-        applyItemMaxHp(c, it, turnContext.G.players);
-      });
-      f.lairItems = [];
-      emit(turnContext, {
-        type: 'explore',
-        fact: {
-          kind: 'among the bones a hero recovers what the fallen left',
-          heroName: c.name,
-          items: theItemsAsTheLineNamesThem(_recovered),
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        province: prov.id,
-      });
-      _recovered.forEach((it) => {
-        emit(turnContext, {
-          type: 'explore',
-          fact: { kind: 'the lore of the items a lair gave up', items: theItemsAsTheirLoreIsTold([it], itemLore) },
-          audience: { actor: c.player, realms: [c.player] },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          province: prov.id,
-        });
-      }); // lore line per recovered relic
-      emit(turnContext, {
-        type: 'explore',
-        fact: {
-          kind: 'a hero notes how he carries what a lair gave up',
-          theItemsHeGained: settleTheItemsAHeroGained(c, _recovered),
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        province: prov.id,
-      });
-    }
     // Only claim "no magic" when the fight truly yielded no items — no tier drops AND no
-    // Alchemical bonus AND no recovered lair items.
-    else if (drops.length === 0)
+    // Alchemical bonus.
+    if (drops.length === 0)
       emit(turnContext, {
         type: 'explore',
         fact: {
