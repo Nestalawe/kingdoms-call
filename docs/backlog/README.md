@@ -138,7 +138,7 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
 6. The computer realms' weaknesses: built (the batch of 20 December). They are not tuned again for
    [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md).
 7. The sweeps of [Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps): the
-   tests and the tools (B-31), the docs (B-32), the other maintainers-only defects (B-33), the dead code (B-30).
+   tests and the tools (B-31), the docs (B-32), the other maintainers-only defects (B-33, done), the dead code (B-30).
 8. Phase 1's later rows, then the later phases.
 
 A batch of docs only, or of tests only, may run beside an engine batch.
