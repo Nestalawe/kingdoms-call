@@ -340,7 +340,6 @@ export type TheFactOfAPersonalCombatsLine =
       cut: AValueInALinesWords;
       foeHp: AValueInALinesWords;
     }
-  | { kind: 'the foe is struck down where they stand'; foeName: AValueInALinesWords }
   | { kind: 'the foe cannot be gripped by it'; foeName: AValueInALinesWords }
   | { kind: 'the foe must hold their nerve'; foeName: AValueInALinesWords; tc: number; tr: number }
   | { kind: 'the foe is overcome with sheer terror'; foeName: AValueInALinesWords }
@@ -1077,7 +1076,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: {
   'every blow against the guardian will bite back': "the fight's",
   'a ward shrouds the guardian': "the fight's",
   "death's touch tears the foe's strength in half": "the fight's",
-  'the foe is struck down where they stand': "the fight's",
   'the foe cannot be gripped by it': "the fight's",
   'the foe must hold their nerve': "the fight's",
   'the foe is overcome with sheer terror': "the fight's",
@@ -1307,7 +1305,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: Readonly<
   'every blow against the guardian will bite back': 'd',
   'a ward shrouds the guardian': 'd',
   "death's touch tears the foe's strength in half": 'd',
-  'the foe is struck down where they stand': 'd',
   'the foe cannot be gripped by it': 'd',
   'the foe must hold their nerve': 'd',
   'the foe is overcome with sheer terror': 'd',

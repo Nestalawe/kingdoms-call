@@ -724,12 +724,6 @@ export function pcMonsterSpecial(
       foeHp: Math.max(0, Math.round(foe.hp)),
     });
   }
-  // ── Instant kill ──
-  const ik = /(\d+)% instant kill/i.exec(eff);
-  if (ik && kcRng() * 100 < parseInt(String(ik[1]))) {
-    foe.hp = 0;
-    narrate(narrative, { kind: 'the foe is struck down where they stand', foeName: foe.name });
-  }
   // A real contest (see
   // pcCourageChance): nerve comes from martial mastery, temper and faith, and the creature's own
   // stature sets how hard it presses.

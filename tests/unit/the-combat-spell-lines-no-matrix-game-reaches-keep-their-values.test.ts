@@ -6,8 +6,8 @@
 //   as none), Curse on the best of Melee, Archery and the best school, and Charm against a king, a mind lately swayed,
 //   a will that resists it (or doesn't) and a guardian, and the dice it draws: no
 //   die for the will of a foe never charmed;
-// - a guardian's power: an older save's damage range (no weight), a range of nothing, a power that raises his Melee,
-//   and a power that kills outright (or never);
+// - a guardian's power: an older save's damage range (no weight), a range of nothing, and a power that raises his
+//   Melee;
 // - the fight: a Druid's beast ward halved by a curse on his Druid, or gone with it, his Druid counted to 5 for it
 //   and a Mirror Shard that makes the
 //   illusion harder to see through;
@@ -265,16 +265,6 @@ describe("a guardian's power", () => {
     const narrative = usePower(g, aHero(), { name: 'Battle Rage', dmgW: 0, effect: 'gains +2 melee' });
     expect(g.melee).toBe(5);
     expect(lineOf(narrative, "the guardian's melee surges")).toMatchObject({ actorMelee: 5 });
-  });
-
-  test('a power that kills outright: at 100 in 100 the foe falls, at 0 in 100 never', () => {
-    const killed = (effect: string) => {
-      const foe = aHero();
-      const narrative = usePower(aGuardian(), foe, { name: 'Death Gaze', dmgW: 0, effect }, 0);
-      return [foe.hp, kinds(narrative).includes('the foe is struck down where they stand')];
-    };
-    expect(killed('100% instant kill')).toEqual([0, true]);
-    expect(killed('0% instant kill')).toEqual([40, false]);
   });
 });
 
