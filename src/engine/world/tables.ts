@@ -211,14 +211,14 @@ export function fullRaceLandRoster(race: string) {
   });
   return [...types, ...garrison];
 }
-/** The land types a new world's home offers (R-513): three of its race's whole land list, drawn with the dice handed
- *  in, whatever the home's terrain, then the race's garrison. The three come in the order drawn: the king's two
+/** The land types a new world's home offers (R-513): three of its race's whole land list but its flyer (R-514: no
+ *  home offers a flying unit), drawn with the dice handed in, whatever the home's terrain, then the race's garrison. The three come in the order drawn: the king's two
  *  starting companies are of the first two (S9). A race with three types or fewer offers them all. */
 export function theLandTypesAHomeOffers(race: string, rnd: () => number = kcRng): string[] {
   const whole = fullRaceLandRoster(race);
   const isAGarrison = (t: string) => t.toLowerCase().includes('garrison');
   const drawn = shuffleP(
-    whole.filter((t) => !isAGarrison(t)),
+    whole.filter((t) => !isAGarrison(t) && !GEN_FLYER_TYPES.has(t)),
     rnd,
   ).slice(0, THE_HOMES.theLandUnitTypesAHomeOffers);
   return [...drawn, ...whole.filter(isAGarrison)];

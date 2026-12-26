@@ -14,6 +14,7 @@
 // (the pass is the turn's first step, called here on its own).
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { KC_UNIT_CLASS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
@@ -41,8 +42,9 @@ const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'] as const;
 const isAGarrison = (type: string) => type.toLowerCase().includes('garrison');
 const isAFleet = (type: string) => SEA_TYPES_GEN.has(type);
 const theLandTypesOf = (types: readonly string[]) => types.filter((t) => !isAGarrison(t) && !isAFleet(t));
-/** The race's whole land list without its garrison: what a home's three are drawn from. */
-const theWholeListOf = (race: string) => theLandTypesOf(fullRaceLandRoster(race));
+/** The race's whole land list without its garrison and its flyer (R-514): what a home's three are drawn from. */
+const FLYERS: readonly string[] = KC_UNIT_CLASS.flying;
+const theWholeListOf = (race: string) => theLandTypesOf(fullRaceLandRoster(race)).filter((t) => !FLYERS.includes(t));
 
 /** Dice that give the same numbers in the same order every time, from `start`. */
 function diceFrom(start: number): () => number {
