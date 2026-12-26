@@ -93,7 +93,6 @@ export type AnItemAHeroCarries =
       NonNullable<Parameters<typeof itemSlot>[0]> & {
         readonly equipped?: boolean | undefined;
         readonly desc?: string | undefined;
-        readonly _spent?: unknown;
         readonly effect?:
           { readonly stat?: string | undefined; readonly spell?: string | undefined } | null | undefined;
       })

@@ -272,7 +272,7 @@ form is added under its kind.
   of another kind is never one of them.
 - **The item a hero carries as the order form's forecasts hand it** (`AnItemAHeroCarries`) is the rules' item too
   (`itemSlot`'s: a report's item always has its name), with the fields the item fields read (`equipped`, `desc`,
-  `_spent`, the spell an item casts): the forecasts hand the report's own items back, so the type the code reads them as
+  the spell an item casts): the forecasts hand the report's own items back, so the type the code reads them as
   is theirs.
 - **A battle side parsed from its log line** (`⚑FORCE⚑{json}`) goes through a check that throws, for none, the
   `TypeError` its first field's read threw, and is read field by field as `unknown` (`theForceTheMarkerHolds`); its

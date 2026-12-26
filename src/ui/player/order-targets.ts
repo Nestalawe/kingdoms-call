@@ -1514,7 +1514,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       ]);
       // Items received via Give Item in an earlier phase are usable here too.
       const active = predictedItems(c.id, ph).filter((it): it is AnItem =>
-        Boolean(it?.effect && ACTIVE_ITEM_STATS.has(it.effect.stat) && !it._spent),
+        Boolean(it?.effect && ACTIVE_ITEM_STATS.has(it.effect.stat)),
       );
       // Same reasoning as Equip Items above: "No usable items" is a claim about a pack the player
       // cannot see. A charmed hero will use their own tricks or not; you do not get to inventory them.
