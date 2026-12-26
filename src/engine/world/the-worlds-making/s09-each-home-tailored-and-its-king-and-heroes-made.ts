@@ -39,7 +39,6 @@ import {
   theFleetAHomeOfItsRaceOffers,
   theLandTypesAHomeOffers,
 } from '../tables.ts';
-import { getDruidLevel } from '../../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   ALIGNMENTS_P,
   theWageOfAHeroInService,
@@ -569,15 +568,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         // a king whose alignment's row says so starts with its skeletal companies only (R-523)
         if (doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn(sp.alignment)) return [];
         const nonGarrison = startArmyPool.filter((t) => !t.toLowerCase().includes('garrison'));
-        let pool = nonGarrison.length > 0 ? nonGarrison : startArmyPool;
-        // Never hand a king a starting unit his own Druid skill can't lead cleanly. Own-race troops
-        // are commanded as if Druid 1 (the same-race rule), so keep only types whose required Druid
-        // level is within reach — this filters out exotic own-race beasts (Eagle Riders, Noble
-        // Griffons, Wyvern Riders, etc.) that would otherwise saddle a low-Druid king with a
-        // strength penalty from turn one. Fall back to the full pool only if nothing qualifies.
-        const kingDruidReach = Math.max(1, Number(kingSkills['druid']) || 0);
-        const safe = pool.filter((t) => getDruidLevel(t) <= kingDruidReach);
-        if (safe.length > 0) pool = safe;
+        const pool = nonGarrison.length > 0 ? nonGarrison : startArmyPool;
         const t1 = (pool[0] ?? '') || 'Shieldwall Levies',
           t2 = (pool[Math.min(1, pool.length - 1)] ?? '') || (pool[0] ?? '') || 'Shieldwall Levies';
         const a1: Army = { type: t1, quality: 'Average', race: sp.race, unitName: theOneMadeSure(armyUnitName(t1)) };
