@@ -13,11 +13,6 @@
       "count": 5
     }
   },
-  "src/engine/battle/blood-harvest-and-iron-throne.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/engine/battle/evil-terror.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -268,11 +263,6 @@
   },
   "src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts": {
     "@typescript-eslint/no-dynamic-delete": {
-      "count": 1
-    }
-  },
-  "src/engine/turn/intrusion-warnings.ts": {
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },

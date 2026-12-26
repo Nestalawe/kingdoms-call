@@ -22,8 +22,7 @@ import type { TurnContext } from './context.ts';
 // After each phase resolves, scan for situations where players need to be notified about things
 // happening in their territory or in provinces where their heroes are present.
 export function generateIntrusionNotifications(turnContext: TurnContext, ph: number) {
-  const { SEASONS, _intrusionAcc, G } = turnContext;
-  const phaseLabel = SEASONS[ph];
+  const { _intrusionAcc, G } = turnContext;
   const characters = asItsGuardReadsIt(G.characters) ?? [];
   G.players.forEach((targetPlayer, targetPi) => {
     const targetOwnedProvs = new Set(targetPlayer.provinces);
