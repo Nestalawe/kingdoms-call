@@ -134,7 +134,6 @@ export function assignLairGrades(
   provinces: readonly AProvinceAsTheGradingReadsIt[],
   homeIds: readonly number[] | null | undefined,
   cols: number,
-  rows: number,
   relicCount: number,
 ) {
   const lairsFound: ALairAsTheGradingFindsIt[] = [];
