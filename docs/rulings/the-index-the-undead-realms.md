@@ -36,3 +36,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-349](R-349-holy-ground-an-undead-realm-takes-is-never-holy-again-and-one-company-rises.md) | Holy ground an Undead realm takes is never holy again, and one company rises | 2026-12-13 | Confirmed |
 | [R-489](R-489-a-hero-of-an-undead-realm-raises-the-fallen-as-undead.md) | A hero of an Undead realm raises the fallen as Undead | 2026-12-21 | Confirmed |
 | [R-492](R-492-freed-souls-wait-the-full-turn-too-counted-from-their-freeing.md) | Freed souls wait the full turn too, counted from their freeing | 2026-12-21 | Confirmed |
+| [R-517](R-517-blighted-land-shows-as-cracked-earth-over-its-hex-with-no-icon.md) | Blighted land shows as cracked earth over its hex, with no icon | 2026-12-26 | Confirmed |

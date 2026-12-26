@@ -25,6 +25,10 @@ import {
   terrorNoteP,
   txtGlyph,
 } from './map-symbols.ts';
+import {
+  theCrackedEarthOfABlightedHex,
+  theCrackedEarthSwatchHtml,
+} from './blighted-lands-cracked-earth-on-the-map-its-legend-and-its-icon-button.ts';
 import { heroBlocksP, heroGroupP, refreshHeroMoveButtonsP } from './move-analysis.ts';
 import { thePagesDb } from './startup.ts';
 import { asItsGuardReadsIt } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -353,6 +357,11 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     fill.setAttribute('stroke', 'rgba(0,0,0,0.4)');
     fill.setAttribute('stroke-width', '0.5');
     g.appendChild(fill);
+
+    // UNDEAD — Blight the Land: cracked earth over the terrain's colour marks blighted land, for every realm that sees
+    // it (R-517). It lies on the fill and under the terrain's glyph, the outline and the name, so it hides none of
+    // them; the fill stays the group's first polygon (highlightMapProv copies it).
+    if (known && pd.blighted) g.appendChild(theCrackedEarthOfABlightedHex(svgNS, x, y, HS - 1.5));
 
     // Terrain icon
     if (known && pd.terrain) {
@@ -802,20 +811,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ctxt.setAttribute('class', 'sym-consec');
       symbolLayer.appendChild(ctxt);
     }
-    // UNDEAD — Blight the Land: a 🥀 in the same corner marks blighted land, for every realm that sees it
-    // (blighted land is never consecrated, so the two never share it)
-    if (pd.blighted) {
-      const btxt = document.createElementNS(svgNS, 'text');
-      btxt.setAttribute('x', String(x + HS * 0.42));
-      btxt.setAttribute('y', String(y - HS * 0.2));
-      btxt.setAttribute('text-anchor', 'middle');
-      btxt.setAttribute('font-size', '8');
-      btxt.setAttribute('pointer-events', 'none');
-      btxt.setAttribute('filter', 'drop-shadow(0 0 2px #000)');
-      mapSymSvg(btxt, MAP_SYM.blight);
-      btxt.setAttribute('class', 'sym-blight');
-      symbolLayer.appendChild(btxt);
-    }
+    // (Blighted land has no icon: its cracked earth is drawn with the hex's fill, above: R-517.)
 
     // Capital crown — a ♛ at the TOP-LEFT of any hex that is a realm's HOME CAPITAL, drawn in that
     // realm's own colour. Shown to ANYONE who can see the province (owned, occupied, bordering,
@@ -1167,6 +1163,8 @@ export const MAP_ICON_TYPES: readonly {
   readonly sym?: string;
   readonly dot?: string;
   readonly badge?: string;
+  /** Blighted land's button: a small hex of cracked earth, as the map draws it. */
+  readonly cracks?: true;
 }[] = [
   { key: 'char', emoji: '\u{1F464}', label: 'Heroes' },
   { key: 'flag', sym: 'flag', label: 'Army flags' },
@@ -1176,7 +1174,7 @@ export const MAP_ICON_TYPES: readonly {
   { key: 'capital', sym: 'capital', label: 'Capitals' },
   { key: 'dead', sym: 'dead', label: 'Fallen' },
   { key: 'consec', sym: 'consecrate', label: 'Consecrated' },
-  { key: 'blight', sym: 'blight', label: 'Blighted' },
+  { key: 'blight', cracks: true, label: 'Blighted' },
   { key: 'ritual', sym: 'ritual', label: 'Ritual sites' },
   { key: 'barrow', sym: 'barrow', label: 'Barrows' },
   { key: 'prosper', dot: '#FFD700', label: 'Prosperity' },
@@ -1221,6 +1219,7 @@ export function buildMapIconToggles(): void {
     if (t.dot)
       return kcHtml`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${t.dot};vertical-align:0"></span>`;
     if (t.badge) return mapRaceBadgeHtml(t.badge);
+    if (t.cracks) return theCrackedEarthSwatchHtml('.95rem');
     return '';
   };
   bar.innerHTML = String(
