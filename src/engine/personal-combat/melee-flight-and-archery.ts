@@ -492,7 +492,7 @@ export function pcFireShot(
   for (let v = 0; v < volley && foe.hp > 0; v++) pcFireOne(turnContext, actor, foe, narrative);
 }
 // ONE archery to-hit, the mirror of pcHitChance: it takes the target's Invisibility-type reduction (Invisibility,
-// Potion of Invisibility, Grey Cloak Draught, Potion of Fleetness…), applies the dodge multiplier before the clamp,
+// Potion of Invisibility, Grey Cloak Draught, Potion of Fleetness…)
 // and shows the chance and the roll it compares. The defender's temper GUARD does not turn arrows — guard is a melee
 // trait.
 // Archery follows melee exactly — +5%/level past 5, modifiers off the real figure,
@@ -519,7 +519,6 @@ export function pcArrowHitChance(
       whatTheFoeIs: foe.kind,
       theFoesKind: () => pcFoeCat(foe),
     }); // duelHit discoveries
-  chance = chance * (foe.status.dodge || 1);
   return Math.max(PC_HIT_MIN, Math.min(PC_HIT_MAX, dispFloor(chance)));
 }
 export function pcFireOne(

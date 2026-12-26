@@ -174,7 +174,6 @@ export function pcHitChance(
       whatTheFoeIs: defender.kind,
       theFoesKind: () => pcFoeCat(defender),
     }); // duelHit discoveries (Duelling Code …)
-  chance = chance * (defender.status.dodge || 1); // (no effect currently sets status.dodge — kept as a hook)
   // ── The defender's STANCE lowers the ceiling itself ────
   // Testing found the +14 Cautious guard was doing nothing above about Melee 4: a Melee 6 Berserk
   // raws 85+18=103, and subtracting 14 still leaves 89, which the 80% cap flattens anyway. The

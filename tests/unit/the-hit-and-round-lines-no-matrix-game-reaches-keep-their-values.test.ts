@@ -68,13 +68,11 @@ describe('the to-hit and the blow', () => {
     expect(pcHitSkill(noStatus({ meleeRaw: 4 }), 'melee')).toBe(4);
   });
   // a plain fighter swinging at another: 30 + 10 × Melee 2 = 50 (no temper's bonus or guard)
-  test('the unseen, a worn dodge and a status dodge (of 0: none) come off the to-hit as before', () => {
+  test('the unseen and a worn dodge come off the to-hit as before', () => {
     const chance = (defender: AFighterInAPersonalCombat) => pcHitChance(tc, fighter(), defender);
     expect(chance(fighter())).toBe(50);
     expect(chance(fighter({ status: status({ toHitReduce: 25 }) }))).toBe(25);
     expect(chance(fighter({ arm: { names: ['Quicksilver Mail'], dodge: 10 } }))).toBe(40);
-    expect(chance(fighter({ status: status({ dodge: 0 }) }))).toBe(50);
-    expect(chance(fighter({ status: status({ dodge: 0.5 }) }))).toBe(25);
   });
   test('an arrow: the unseen and a worn dodge come off as before', () => {
     const chance = (foe: AFighterInAPersonalCombat) => pcArrowHitChance(tc, fighter({ archery: 2 }), foe);

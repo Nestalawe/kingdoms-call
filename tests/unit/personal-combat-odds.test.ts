@@ -92,7 +92,6 @@ describe('the chances every fight rolls', () => {
     auraPenalty: fc.integer({ min: 0, max: 20 }),
     hitBonus: fc.integer({ min: 0, max: 40 }),
     toHitReduce: fc.integer({ min: 0, max: 40 }),
-    dodge: fc.constantFrom(1, 0.5),
     fleeBonus: fc.integer({ min: 0, max: 40 }),
     fleePenalty: fc.integer({ min: 0, max: 40 }),
     fleeDoubled: fc.boolean(),

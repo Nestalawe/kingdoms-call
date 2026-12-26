@@ -107,8 +107,6 @@ interface AnItemAsItsKindIsTested {
 // hp, maxHp current / maximum hit points
 // stun rounds the combatant cannot act
 // hitPenalty % penalty to this combatant's own to-hit (decays 5%/round)
-// dodge incoming-attack difficulty multiplier vs THIS combatant
-// (1 = normal, 0.5 = twice as hard to hit — Invisibility)
 // meleeHalvedRounds his own turns this combatant's melee damage is halved (Spiritwrack)
 // silenceRounds rounds this combatant cannot cast or use archery (a scroll or bell: the action is lost)
 // wrackRounds his own turns this combatant is bound by Spiritwrack (the action waits: R-478, R-479)
@@ -369,7 +367,6 @@ export function pcNewStatus(): AFightersStatus {
   return {
     stun: 0,
     hitPenalty: 0,
-    dodge: 1,
     meleeHalvedRounds: 0,
     silenceRounds: 0,
     wrackRounds: 0,

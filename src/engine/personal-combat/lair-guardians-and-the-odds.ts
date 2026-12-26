@@ -266,7 +266,6 @@ export function simulateLairOdds(
       const tactics = hc.encounterPlan.tactics;
       if (!tactics) throw new TypeError("Cannot read properties of undefined (reading 'slice')"); // set just above
       hero.tactics = tactics.slice();
-      hero._vsGuardian = true;
       const mon = pcBuildGuardian(turnContext, feature, mc, []);
       const res = asItsGuardReadsIt(
         resolvePersonalCombat(turnContext, hero, mon, {
@@ -354,9 +353,6 @@ export function resolveEncounter(
   // ── Build both sides and hand the fight to the engine ──
   const hero = pcCharCombatant(turnContext, c, "against a lair's guardians");
   if (Array.isArray(tactics) && tactics.length) hero.tactics = tactics.slice();
-  // this fight is against a lair guardian. Nothing reads the mark now (KD-203): every hit, in every fight, is held to
-  // half the target's most HP (R-248, aHitHeldToHalfHisMostHp).
-  hero._vsGuardian = true;
   const mon = pcBuildGuardian(turnContext, feature, m, narrative);
   narrate(narrative, {
     kind: "the guardian's speed and plan",
