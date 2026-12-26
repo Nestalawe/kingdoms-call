@@ -29,3 +29,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-200](R-200-a-garrisons-whales-roll-to-sink-an-attackers-ships-too.md) | A garrison's whales roll to sink an attacker's ships too | 2026-12-05 | Confirmed |
 | [R-211](R-211-a-commander-slain-in-the-duel-still-leads-his-own-races-companies-freely.md) | A commander slain in the duel still leads his own race's companies freely | 2026-12-05 | Decided, not built |
 | [R-439](R-439-the-winner-of-a-stalled-battle-on-an-enemys-province-storms-its-garrison-the-next-phase.md) | The winner of a stalled battle on an enemy's province storms its garrison the next phase | 2026-12-19 | Confirmed |
+| [R-518](R-518-heroes-who-attack-defenders-with-no-commander-in-one-phase-fight-as-one-host.md) | Heroes who attack defenders with no commander in one phase fight as one host | 2026-12-26 | Decided, not built |
