@@ -382,7 +382,7 @@ describe('order-targets.ts: the target field', () => {
     // who holds it only when the order resolves; a capital is refused whoever holds it
     expect([say({ tier: 'enemy' }), say({ tier: 'enemy', isAFoundingCapital: true })]).toEqual([
       'Ashmere is not yours yet. If your realm holds it when this order resolves, it is blighted for good, for 3g; if not, the order is refused and no gold is spent.',
-      '⚠ Ashmere is a capital, and a capital is never blighted.',
+      '⚠ Ashmere is not yours yet: the order is refused, and no gold is spent, unless your realm holds it when the order resolves. Even then: Ashmere is a capital, and a capital is never blighted.',
     ]);
   });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {

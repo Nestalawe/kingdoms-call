@@ -1065,19 +1065,25 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         : null;
       const thePrice = theOrder.theNumbers.thePrice.value;
       const theName = loc?.name ?? 'his province';
+      // of a province not his realm's yet, the turn's first answer comes first (it refuses the order unless his realm
+      // holds the province by then), and what would refuse it even then follows
+      const notYetAndEvenThen = (theReason: string) =>
+        itIsHisRealmsNow
+          ? `⚠ ${theReason}`
+          : `⚠ ${theName} is not yours yet: the order is refused, and no gold is spent, unless your realm holds it when the order resolves. Even then: ${theReason}`;
       const theForecast =
         theAnswer === null
           ? '⚠ Province unknown this phase.'
           : theAnswer.refused === 'it is not a province of his realm'
             ? `⚠ ${theName} is not your realm's.`
             : theAnswer.refused === 'it is a capital'
-              ? `⚠ ${theName} is a capital, and a capital is never blighted.`
+              ? notYetAndEvenThen(`${theName} is a capital, and a capital is never blighted.`)
               : theAnswer.refused === 'it is the sea'
-                ? `⚠ ${theName} is open sea, and the sea is never blighted.`
+                ? notYetAndEvenThen(`${theName} is open sea, and the sea is never blighted.`)
                 : theAnswer.refused === 'it is blighted already'
-                  ? `⚠ ${theName} is blighted already.`
+                  ? notYetAndEvenThen(`${theName} is blighted already.`)
                   : theAnswer.refused === 'the treasury cannot pay'
-                    ? `⚠ The treasury cannot pay ${String(thePrice)}g.`
+                    ? notYetAndEvenThen(`The treasury cannot pay ${String(thePrice)}g.`)
                     : itIsHisRealmsNow
                       ? `Blights ${theName} for good, for ${String(thePrice)}g.`
                       : `${theName} is not yours yet. If your realm holds it when this order resolves, it is blighted for good, for ${String(thePrice)}g; if not, the order is refused and no gold is spent.`;
@@ -1585,6 +1591,10 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         warn = `Consecration flows from the White arts — a hero must count White Magic ${String(theAnswer.theLeast)} or more.`;
       else if (theAnswer.refused === 'the treasury cannot pay')
         warn = `The treasury holds ${String(report.kingdom?.gold ?? 0)}g; a consecration costs ${String(theAnswer.thePrice)}g.`;
+      // of a province not his realm's yet, the turn's first answer comes first, and what would refuse it even then
+      // follows
+      if (warn && loc && theAnswer && !ownedHere)
+        warn = `${String(loc.name)} is not yours yet: the order is refused, and no gold is spent, unless your realm holds it when the order resolves. Even then: ${warn}`;
       const okMsg = ownedHere
         ? `Consecrates ${loc ? String(loc.name) : 'current province'} for ${String(thePrice)}g — holy ground (${String(consecIds.length)} held).`
         : `${loc ? String(loc.name) : 'This province'} is not yours yet. If your realm holds it when this order resolves, it is consecrated for ${String(thePrice)}g; if not, the order is refused and no gold is spent.`;
