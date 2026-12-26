@@ -85,7 +85,6 @@ import { theProvincesTheAncestorsWatch } from './the-ancestors-watch-a-pagan-rea
 import { theMistHidesWhatStandsThereFrom } from './the-mist-a-pagan-king-calls-over-the-ritual-sites-sacred-to-his-realm.ts';
 import { theAlliesWhoseSightARealmShares } from '../rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import { garrisonMoveRate } from '../units/movement.ts';
-import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import type {
   Army,
   Character,
@@ -281,7 +280,7 @@ export interface FeatureAsKnown {
   sacredTo?: number;
   /** Its name, or "an unknown realm" until this realm has met it (R-046). */
   sacredToRealmName?: string;
-  /** A barrow (R-333): a site with no guardian its province's holder always knows. */
+  /** A barrow (R-333): a site with no guardian, found as a lair is (R-532). */
   barrow: AsItIs<boolean>;
   monsterName: AsItIs<string>;
   monsterPower: AsItIs<string>;
@@ -1049,7 +1048,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       const threshold = theShareOfAProvinceExploredAtWhichAFeatureShows(idx, total);
       const discovered = featDiscovered(f, realm);
       const revealedByExploring = explored >= threshold;
-      if (!(discovered || revealedByExploring || (owned && isASiteWithNoGuardian(f)))) return;
+      // a barrow or a ritual site is found as a lair is: holding its province shows nothing (R-532)
+      if (!(discovered || revealedByExploring)) return;
       const g = asSaved(f);
       features.push({
         index: idx,

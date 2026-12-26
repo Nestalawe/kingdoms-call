@@ -100,15 +100,16 @@ export function theBarrowsPlaced(
   };
   const besideABarrow = (id: number): boolean => neighboursOf(id).some((n) => holdsABarrow(provinces[n]));
   const placed: number[] = [];
-  const lay = (p: AProvinceAsTheBarrowsAreLaidIn): void => {
+  // the barrow near an Undead capital is known to its realm from the start (R-532): `knownTo`, its seat
+  const lay = (p: AProvinceAsTheBarrowsAreLaidIn, knownTo: number | null = null): void => {
     p.features.push({
       name: pick(theNames) ?? theNames[0],
       barrow: true,
       monster: null,
-      discovered: false,
+      discovered: knownTo != null,
       cleared: false,
       treasure: 0,
-      discoveredBy: [],
+      discoveredBy: knownTo != null ? [knownTo] : [],
     });
     placed.push(p.id);
   };
@@ -120,7 +121,7 @@ export function theBarrowsPlaced(
     const near = theLandNear(world, home).filter(isFree);
     const unheld = near.filter((p) => p.owner == null);
     const p = pick(unheld.length > 0 ? unheld : near);
-    if (p) lay(p);
+    if (p) lay(p, realms.indexOf(realm));
   }
   // the rest, each the land farthest from every barrow so far, never beside one, until the share of the land holds one
   // or none may take one (R-502)

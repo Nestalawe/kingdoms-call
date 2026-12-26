@@ -48,7 +48,7 @@ import type {
   TheStateAsTheCastReadsIt,
   ASpellAsTheCastReadsIt,
 } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
-import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import { theBarrowsARealmHoldsAndHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 
 // ── THE CAST SPELL ORDER ──
 // A hero works a spell as a phase order: the casting limits (a school's casts a turn, a mastery spell once a turn), the
@@ -281,7 +281,7 @@ export function resolveCastSpellOrder(
     chars: asItsGuardReadsIt(G.characters) ?? [],
     itemCast: !!_itemCast,
     necroAuto,
-    theBarrowsHisRealmHolds: theBarrowsARealmHolds(G.world.provinces, c.player),
+    theBarrowsHisRealmHolds: theBarrowsARealmHoldsAndHasFound(G.world.provinces, c.player),
   }).chance;
   if (necroAuto && !_itemCast) c._necroAutoUsed = true;
   // ── TARGET STILL HERE? ── Refused BEFORE the roll, so a spell that was never worked costs

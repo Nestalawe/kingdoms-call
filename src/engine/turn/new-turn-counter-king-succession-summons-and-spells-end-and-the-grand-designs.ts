@@ -20,11 +20,9 @@ import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
 import { doesAKingOfThisAlignmentRiseByLichdom } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
-import {
-  theBarrowsARealmHolds,
-  theSkillAKingOfTheAlignmentStartsWith,
-} from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import { theSkillAKingOfTheAlignmentStartsWith } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import type { Army, Character, Mercenary, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
+import { theBarrowsARealmHoldsAndHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { theStacksOfTerrorPastTheirLastTurnFade } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 
 /** A hero as the succession crowns him: his id and his realm's index plain numbers (the brands are the saved state's)
@@ -167,7 +165,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     G.characters
       .filter((c) => c.isKing && c.player === pi && !c.alive && c._lichReturn)
       .forEach((k) => {
-        if (theBarrowsARealmHolds(G.world.provinces, pi) > 0) return;
+        if (theBarrowsARealmHoldsAndHasFound(G.world.provinces, pi) > 0) return;
         delete k._lichReturn;
         emit(turnContext, {
           type: 'system',

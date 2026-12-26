@@ -27,6 +27,7 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { doesAProvinceHoldARitualSiteARealmHasFound } from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { theBlightedProvincesARealmHoldsInTheWorld } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
@@ -449,8 +450,9 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           armyTypes: prov.armyTypes,
           isItHeldByNoRealm: prov.owner == null,
           isItHeldByTheSidesRealm: prov.owner != null,
-          // Ground of the Old Gods (R-374): the garrison defends a province holding a ritual site
-          doesItHoldARitualSite: prov.features.some((f) => !!f.ritualSite),
+          // Ground of the Old Gods (R-374): the garrison defends a province holding a ritual site its realm has
+          // found (R-532)
+          doesItHoldARitualSite: doesAProvinceHoldARitualSiteARealmHasFound(prov, prov.owner),
         },
         theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, prov.owner, (f) =>
           featDiscovered(f, prov.owner),

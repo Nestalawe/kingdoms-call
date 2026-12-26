@@ -1377,10 +1377,10 @@ function theBrokerABotsKingGives(
  *  checks as his realm's view shows them; null where there is no site. */
 function theRitesHeMayPerformIn(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
-  // a ritual site as its view lists the features where he stands (R-043): one it discovered, or on its own ground
+  // a ritual site as its view lists the features where he stands (R-043): one its realm has found (R-532)
   const itsOwn = whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
   const site = (botTheProvinceAsItsViewListsIt(input, P.id)?.features ?? []).find(
-    (f) => !!f.ritualSite && (f.discovered || itsOwn),
+    (f) => !!f.ritualSite && (f.discovered || f.revealedByExploring),
   );
   if (!site) return null;
   // the Wild Hunt only at a ritual site it may use, as its view shows (R-376 to R-378): its realm's rites open,

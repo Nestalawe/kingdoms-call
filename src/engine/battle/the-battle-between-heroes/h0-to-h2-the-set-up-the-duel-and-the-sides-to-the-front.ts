@@ -65,6 +65,7 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { doesAProvinceHoldARitualSiteARealmHasFound } from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT } from '../ladder.ts';
@@ -621,8 +622,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     armyTypes: prov.armyTypes,
     isItHeldByNoRealm: prov.owner == null,
     isItHeldByTheSidesRealm: prov.owner != null && prov.owner === theRealm,
-    // Ground of the Old Gods (R-374): whether the province holds a ritual site
-    doesItHoldARitualSite: prov.features.some((f) => !!f.ritualSite),
+    // Ground of the Old Gods (R-374): whether the province holds a ritual site the side's realm has found (R-532)
+    doesItHoldARitualSite: doesAProvinceHoldARitualSiteARealmHasFound(prov, theRealm),
   });
   const atkWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
     isItAttacking: true,

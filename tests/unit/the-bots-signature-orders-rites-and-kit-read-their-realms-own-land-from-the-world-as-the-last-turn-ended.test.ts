@@ -68,10 +68,11 @@ describe("a computer realm's signature orders, rites and kit read its own land f
     ).toBe(true);
   });
 
-  test("a host uses a ritual site it hasn't found on land its view shows as its own", () => {
+  test('a host uses a ritual site its realm knows on land its view shows as its own', () => {
     const b = aBoardWithNoLandOfItsOwn(THE_ALIGNMENT_ORDERS['perform-rite'].alignment);
     // (woken for realm 0: the Rite of Blood needs a woken site sacred to it or an ally, R-376)
-    b.X['features'] = [{ tier: 'Weak', ritualSite: true, discoveredBy: [], sacredTo: 0 }];
+    // (and known to it, as a site it woke is: an unfound site is not in its view, R-532)
+    b.X['features'] = [{ tier: 'Weak', ritualSite: true, discovered: true, discoveredBy: [0], sacredTo: 0 }];
     b.X['armyTypes'] = [];
     // nor beside it (the Wild Hunt may bind from a wild province next to the site, R-379)
     for (const q of b.ring1) q['armyTypes'] = [];

@@ -33,7 +33,8 @@ const { newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns: partO
 const { newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile: partTwo } =
   await import('../../src/engine/turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts');
 
-const aBarrow = [{ name: 'Barrow of the Old Kings', barrow: true }];
+/** A barrow Grimholt (realm 0) has found: one it holds but has not found raises no king (R-532). */
+const aBarrow = [{ name: 'Barrow of the Old Kings', barrow: true, discovered: true, discoveredBy: [0] }];
 
 /** Grimholt (realm 0, Undead) holds Barrowmere (the middle, a barrow), Varn's Ford (beside it) and, unless `noFar`,
  *  Thornmere (two hexes from Varn's Ford, a barrow); King Morth (40 HP at most, a sword, a living company and a
@@ -100,6 +101,17 @@ describe('an Undead king slain rises at the barrow his realm holds nearest where
     slainAndTheTurnTurns(s, (b) => {
       for (const p of b.G.world.provinces)
         if ((p['features'] as readonly { barrow?: boolean }[]).some((f) => f.barrow)) b.own(p, 1);
+    });
+    expect(s.morth.alive).toBe(false);
+    expect(theLivingKingsOf(s.b, 0)).toHaveLength(1);
+    expect(theLivingKingsOf(s.b, 0)[0]?.id).not.toBe(s.morth.id);
+  });
+  test('with its barrows held but none of them found, he stays dead and the heir is crowned (R-532)', () => {
+    const s = stage();
+    slainAndTheTurnTurns(s, (b) => {
+      for (const p of b.G.world.provinces)
+        for (const f of p['features'] as { barrow?: boolean; discovered?: boolean; discoveredBy?: number[] }[])
+          if (f.barrow) Object.assign(f, { discovered: false, discoveredBy: [] });
     });
     expect(s.morth.alive).toBe(false);
     expect(theLivingKingsOf(s.b, 0)).toHaveLength(1);

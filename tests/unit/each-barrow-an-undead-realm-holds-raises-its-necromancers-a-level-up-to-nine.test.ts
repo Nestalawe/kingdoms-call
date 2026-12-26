@@ -25,11 +25,17 @@ const aHero = (necromancy: number) => ({
   skills: { necromancy },
   items: [],
 });
-/** A province held by `owner`, with a barrow or a lair. */
+/** A province held by `owner`, with a barrow its holder has found (an unfound one raises nothing: R-532) or a lair. */
 const aProvince = (id: number, owner: number | null, barrow: boolean) => ({
   id,
   owner,
-  features: [{ name: barrow ? 'Barrow of the Old Kings' : 'Wolf Den', barrow: barrow || undefined }],
+  features: [
+    {
+      name: barrow ? 'Barrow of the Old Kings' : 'Wolf Den',
+      barrow: barrow || undefined,
+      ...(barrow && owner != null ? { discovered: true, discoveredBy: [owner] } : {}),
+    },
+  ],
 });
 /** The turn's context: realm 0 of the creed given, realm 1 Divine; the world's provinces as given. */
 const aTurnOf = (

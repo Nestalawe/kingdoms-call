@@ -1049,7 +1049,7 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // a Pagan realm's Rite of Awakening (R-366 to R-369): a rite of Perform Rite (R-366), not an order of
-  // its own. A hero of the realm in a province it holds wakes its ritual site, found or not (R-367), for the row's
+  // its own. A hero of the realm in a province it holds wakes its ritual site, once the realm has found it (R-532), for the row's
   // price; the site is then sacred to the realm (the feature's `sacredTo`), woken once (R-368), and pays the realm it
   // is sacred to the row's gold every turn with the taxes, whoever holds the province (R-369). Asked on plain values
   // (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, Early Winter, the report, the order form

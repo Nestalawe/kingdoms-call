@@ -988,6 +988,9 @@ export const GameStateSchema = z.object({
     )
     .optional(),
   _guardianHpV2: z.boolean().optional(),
+  // a world whose barrows and ritual sites are found as lairs are (R-532): a new world from its making, a running
+  // game's save once it is mended (each realm then knows the sites in the provinces it held)
+  _sitesHeldKnownV1: z.boolean().optional(),
   _phaseSkillSnapshot: z.record(z.string(), SkillLevelsSchema).optional(),
   _pendingRises: z.array(z.unknown()).optional(),
   _titleGainsByPlayer: z

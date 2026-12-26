@@ -9,7 +9,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-239](R-239-the-wild-hunts-beasts-count-druid-mastery-from-their-own-need.md) | The Wild Hunt's beasts count Druid mastery from their own need | 2026-12-07 | Confirmed |
 | [R-365](R-365-pagans-sites-are-called-ritual-sites-in-every-text-players-read.md) | Pagan's sites are called ritual sites in every text players read | 2026-12-14 | Confirmed |
 | [R-366](R-366-the-pagan-rites-are-one-order-perform-rite-and-one-rite-a-province-a-turn-covers-them-all.md) | The Pagan rites are one order, Perform Rite, and one rite a province a turn covers them all | 2026-12-14 | Confirmed |
-| [R-367](R-367-any-ritual-site-in-a-province-the-realm-holds-may-be-woken-found-or-not.md) | Any ritual site in a province the realm holds may be woken, found or not | 2026-12-14 | Confirmed |
+| [R-367](R-367-any-ritual-site-in-a-province-the-realm-holds-may-be-woken-found-or-not.md) | Any ritual site in a province the realm holds may be woken, found or not | 2026-12-14 | Superseded |
 | [R-368](R-368-a-woken-ritual-site-is-sacred-to-one-pagan-realm-at-a-time-and-is-woken-once.md) | A woken ritual site is sacred to one Pagan realm at a time, and is woken once | 2026-12-14 | Confirmed |
 | [R-369](R-369-a-woken-ritual-site-pays-3g-every-turn-to-the-realm-it-is-sacred-to.md) | A woken ritual site pays 3g every turn to the realm it is sacred to | 2026-12-14 | Confirmed |
 | [R-370](R-370-every-realm-that-knows-a-ritual-site-sees-whether-it-is-woken-and-to-whom.md) | Every realm that knows a ritual site sees whether it is woken, and to whom it is sacred | 2026-12-14 | Confirmed |

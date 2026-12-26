@@ -2,7 +2,8 @@
 // R-334). World generation places a barrow in a fifth of the land provinces (the row's share, rounded), only when an
 // Undead realm plays (R-332): one of them one or two hexes from the Undead capital, never the capital itself, one no
 // realm holds if there is one (R-334). A barrow is a site with no guardian, hidden until found, never cleared (R-333);
-// its province's holder always knows it. A save of version 3 is given its barrows once by the upgrade's step to version
+// holding its province shows it to no realm, and the one near the Undead capital is known to its realm from the start
+// (R-532). A save of version 3 is given its barrows once by the upgrade's step to version
 // 4, drawn from a stream seeded by the world itself, so two copies of one save gain the same barrows, and a second
 // upgrade adds none (R-331). The upgrade keeps the rule of the day it went live, by lot (R-502): the version-3 save
 // fixture, its first realm made Undead, gains exactly the barrows that rule gives (a pinned list; a new world's rule
@@ -77,21 +78,28 @@ describe('a new world with an Undead realm', () => {
       for (const p of barrows) {
         const theBarrow = p.features.filter((f) => (f as { barrow?: boolean }).barrow);
         expect(theBarrow.length).toBe(1);
-        expect(theBarrow[0]).toMatchObject({ monster: null, discovered: false, cleared: false, treasure: 0 });
+        expect(theBarrow[0]).toMatchObject({ monster: null, cleared: false, treasure: 0 });
       }
+      // hidden until found, but the one near the Undead capital, which its realm knows from the start (R-532)
+      const known = barrows.filter((p) => p.features.some((f) => (f as { barrow?: boolean }).barrow && f.discovered));
+      expect(known.length).toBe(1);
+      expect(withinTwo(G, capital).has(known[0]?.id ?? -1)).toBe(true);
     });
   }
 
-  test("a barrow is known to its province's holder, and to no other realm until found", () => {
+  test('holding a barrow’s province shows it to no realm: it is known once found (R-532)', () => {
     const G = aWorld(1, 'Undead');
-    const p = theBarrowProvinces(G)[0];
-    if (!p) throw new Error('no barrow');
+    const p = theBarrowProvinces(G).find((q) => !q.features.some((f) => f.discovered));
+    if (!p) throw new Error('no unfound barrow');
     Object.assign(p, { owner: 1 });
     G.players[1]?.provinces.push(p.id);
     const seenBy = (realm: number) =>
       playerView(G, realm)
         .provinces.find((q) => q.id === p.id)
         ?.features.some((f) => f.barrow) ?? false;
+    expect([seenBy(1), seenBy(2)]).toEqual([false, false]);
+    const theBarrow = p.features.find((f) => (f as { barrow?: boolean }).barrow);
+    Object.assign(theBarrow ?? {}, { discovered: true, discoveredBy: [1] });
     expect([seenBy(1), seenBy(2)]).toEqual([true, false]);
   });
 });

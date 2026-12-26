@@ -51,10 +51,14 @@ describe('the graves of a barrow province never rot (R-337)', () => {
   });
 });
 
+/** Every barrow's holder has found it (an unfound barrow fills none: R-532, in
+ *  a-barrow-or-ritual-site-gives-its-holder-nothing-until-found-and-holding-shows-neither.test.ts). */
+const FOUND = () => true;
+
 describe('an Undead realm tops up the graves of each barrow it holds (R-336)', () => {
   test('a humanoid barrow with 1 grave gains 2, each Average, of a kind it recruits by lot, garrisons left out', () => {
     const p = aProvince({ owner: 0, graves: 1 });
-    const told = theGravesOfTheBarrowsRefilled([p], REALMS, aDie());
+    const told = theGravesOfTheBarrowsRefilled([p], REALMS, aDie(), FOUND);
     expect(p.battleGraves.slice(1)).toMatchObject([
       { type: 'Shieldwall Levies', quality: THE_ROW.theQualityOfItsDead, race: 'Human' },
       { type: 'Yeoman Longbows', quality: THE_ROW.theQualityOfItsDead, race: 'Human' },
@@ -64,23 +68,23 @@ describe('an Undead realm tops up the graves of each barrow it holds (R-336)', (
   });
   test('one with 4 graves gains none, and loses none', () => {
     const p = aProvince({ owner: 0, graves: 4 });
-    expect([theGravesOfTheBarrowsRefilled([p], REALMS, aDie()), p.battleGraves.length]).toEqual([[], 4]);
+    expect([theGravesOfTheBarrowsRefilled([p], REALMS, aDie(), FOUND), p.battleGraves.length]).toEqual([[], 4]);
   });
   test('a creature barrow tops up to 1, of its beasts', () => {
     const p = aProvince({ owner: 0, race: 'Primal:Wolf', armyTypes: ['Dire Wolves'] });
-    theGravesOfTheBarrowsRefilled([p], REALMS, aDie());
+    theGravesOfTheBarrowsRefilled([p], REALMS, aDie(), FOUND);
     expect(p.battleGraves.map((g) => g.type)).toEqual(
       Array.from({ length: THE_ROW.theNumbers.theGravesOfAWildBarrow.value }, () => 'Dire Wolves'),
     );
   });
   test("the row's counts: a humanoid barrow's 3, a wild one's 1", () => {
     const p = aProvince({ owner: 0 });
-    theGravesOfTheBarrowsRefilled([p], REALMS, aDie());
+    theGravesOfTheBarrowsRefilled([p], REALMS, aDie(), FOUND);
     expect([p.battleGraves.length, THE_ROW.theNumbers.theGravesOfAHumanoidBarrow.value]).toEqual([3, 3]);
   });
   test("a barrow Esterhold holds, or no realm, gains none; nor a province of Grimholt's with no barrow", () => {
     const ps = [aProvince({ owner: 1 }), aProvince({ owner: null }), aProvince({ owner: 0, barrow: false })];
-    expect([theGravesOfTheBarrowsRefilled(ps, REALMS, aDie()), ps.map((p) => p.battleGraves.length)]).toEqual([
+    expect([theGravesOfTheBarrowsRefilled(ps, REALMS, aDie(), FOUND), ps.map((p) => p.battleGraves.length)]).toEqual([
       [],
       [0, 0, 0],
     ]);

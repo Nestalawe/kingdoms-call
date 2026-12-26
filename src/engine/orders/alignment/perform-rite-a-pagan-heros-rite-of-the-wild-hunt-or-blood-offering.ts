@@ -2,12 +2,12 @@
 // the Ley), one rite a province a turn (R-008). Who may give it (the creed alone) is the alignment abilities'
 // registry's, at "orderValidity: who may give an alignment order"; the rest is the order's own. Its dice in their
 // place: the Wild Hunt's beasts' names, drawn in its loop.
+import { hasARealmFoundTheFeatureAtAPlace } from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { THE_RACE_OF_THE_WILD } from '../../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { WILD_HUNT_UNITS, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../../items/tiers-and-hoards.ts';
 import { recordBattleGraves } from '../../graves.ts';
-import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { armyUnitName } from '../../dice-and-army-names.ts';
 import {
   emit,
@@ -286,7 +286,7 @@ function resolveTheRiteOfTheLey(
 }
 
 /** The Rite of Awakening (R-366 to R-368): the hero wakes the ritual site of the province he stands in,
- *  his realm's (found or not, R-367), for the row's price; the site is then sacred to his realm, woken once (R-368), and
+ *  his realm's (a site his realm has found, R-532), for the row's price; the site is then sacred to his realm, woken once (R-368), and
  *  the province's one rite is spent (R-008). A refusal leaves the site, the treasury and the province's rite as they
  *  were. */
 function resolveTheRiteOfAwakening(
@@ -384,12 +384,11 @@ export function resolvePerformRiteOrder(
     });
     return;
   }
-  // a ritual site in your OWN province is always known to you (it shows on your map), so the
-  // rite may be performed there without first Exploring. Elsewhere, the site must be
-  // discovered.
+  // the site must be one his realm has found, in its own province too (R-532): holding the land shows no site, so an
+  // order at an unfound one is answered as where there is none
   theProvinceIsHanded(prov);
   const _riteSite = (asItsGuardReadsIt(prov.features) ?? []).find(
-    (f) => f.ritualSite && (featDiscovered(f, c.player) || prov.owner === c.player),
+    (f, itsPlace) => f.ritualSite && hasARealmFoundTheFeatureAtAPlace(prov, itsPlace, c.player),
   );
   if (!_riteSite) {
     emit(turnContext, {

@@ -43,6 +43,11 @@
 //   9. every guardian's brute strength given its kind's words (R-137), with no flag: a perk already in them
 //      is left untouched;
 //   10. the retired Library (sd30) struck from every realm's discoveries, with any gap in the list.
+// And one more behind its flag, after the numbered steps (so a world they give barrows is mended too) and before
+// the check:
+//   10a. each barrow and ritual site in a province a realm holds made known to that realm, once (behind
+//      _sitesHeldKnownV1, which world generation sets: R-532; holding the province showed it before, so no realm
+//      loses a site it could see).
 // Each runs on every load behind its flag, not as a numbered step: a world without
 // the flag, whatever its version, gets the pass. How many lairs it renamed and guardians it cut, it returns: the turn
 // tells the GM.
@@ -73,6 +78,7 @@ import { normaliseOwnedNames, normaliseStrandedGuards } from '../heroes/fame-and
 import { migrateItemTiers } from '../items/equipment.ts';
 import { migrateMaxHpV2, retireDiscoveries } from '../heroes/skills-and-hp.ts';
 import { renameLairsThematicP } from '../names.ts';
+import { everyBarrowAndRitualSiteARealmHoldsKnownToIt } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { GUARDIAN_PERKS_THE_REGISTRY_HOLDS } from '../../content/guardian-perks-their-kinds-numbers-and-words.ts';
 import { THE_BEASTS_CLASSES_AN_OLD_SAVES_NEUTRAL_HERO_MAY_WEAR_AS_HIS_RACE } from '../../content/kingdoms-call-data.ts';
 import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from './the-saved-games-version-this-build-writes.ts';
@@ -536,6 +542,10 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
     if (theVersionOf(save) >= step.version) continue;
     step.upgrade(save);
     save.schemaVersion = step.version;
+  }
+  if (!save._sitesHeldKnownV1) {
+    everyBarrowAndRitualSiteARealmHoldsKnownToIt(save.world.provinces);
+    save._sitesHeldKnownV1 = true;
   }
   // the check: what it finds is told; the save stays as upgraded (its parse's output is never used)
   const whereTheSaveDiffersFromThisBuildsSchema = whereASavedGameDiffersFromThisBuildsSchema(save);

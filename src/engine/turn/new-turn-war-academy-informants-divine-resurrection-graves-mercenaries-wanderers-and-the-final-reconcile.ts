@@ -1,4 +1,5 @@
 import { kcRng } from '../rng.ts';
+import { doesAProvinceHoldABarrowARealmHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import {
   doTheGravesOfAProvinceRot,
   theGravesOfTheBarrowsRefilled,
@@ -356,9 +357,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       if (G.turn < (grave?.killedOnTurn ?? 0) + theRiseLichdomGives().theTurnsUntilTheRise) return; // not yet due
       const whereHeFell = G.world.provinces[king.location];
       const theBarrow = theBarrowAKingRisesAt(
-        G.world.provinces.filter(
-          (p) => p.owner === pi && (asItsGuardReadsIt(p.features) ?? []).some((f) => !!f.barrow),
-        ),
+        G.world.provinces.filter((p) => p.owner === pi && doesAProvinceHoldABarrowARealmHasFound(p, pi)),
         (p) => (whereHeFell ? hexDistP(whereHeFell, p, G.world.cols) : 0),
       );
       if (!theBarrow) return; // (part one saw to it: none held, the heir is crowned)
@@ -400,7 +399,9 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     p.battleGraves = p.battleGraves.filter(() => kcRng() > decay);
   });
   // ... and each barrow an Undead realm holds tops its graves up (R-336), told to its holder
-  for (const told of theGravesOfTheBarrowsRefilled(G.world.provinces, G.players, kcRng)) {
+  for (const told of theGravesOfTheBarrowsRefilled(G.world.provinces, G.players, kcRng, (p) =>
+    doesAProvinceHoldABarrowARealmHasFound(p, p.owner),
+  )) {
     const p = G.world.provinces[told.provinceId];
     if (!p) continue;
     emit(turnContext, {

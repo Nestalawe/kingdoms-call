@@ -972,7 +972,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     }
 
     // Barrows (R-465): a drawn mound at the end of the bottom-left row, after the ritual site, in any hex where this
-    // realm knows a barrow (found by exploring, or held: R-333). A shape, not a font glyph (R-004), and never the ⚰
+    // realm knows a barrow (found by exploring: R-532). A shape, not a font glyph (R-004), and never the ⚰
     // that opens a battle's losses.
     if ((pd.features ?? []).some((f) => f.barrow)) {
       const _flagBW =

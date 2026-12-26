@@ -12,4 +12,6 @@ site is woken, and the realm it is sacred to ("an unknown realm" until it has me
 Example: Brackmoor found the Blood Altar at Elder Howe. Its map reads "woken, sacred to Hollowmere's gods". Brackmoor
 never found the Grey Ring's site, so it sees nothing there.
 
+**Note:** since 2026-12-26 a realm knows a ritual site only by finding it: holding its province shows nothing ([R-532](R-532-barrows-and-ritual-sites-are-found-as-lairs-are-and-give-nothing-until-found.md)).
+
 In the maintainer's words: "Go with all your recommendations".

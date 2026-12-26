@@ -2014,9 +2014,9 @@ function ownedProvincesOf(view: PlayerView) {
         return p.features
           .map((f) => {
             const known = f.discovered;
-            // a ritual site in your OWN province is always visible — you hold the ground and know your
-            // own standing stones. Other features still follow the explore-threshold reveal.
-            const canSee = known || f.revealedByExploring || !!f.ritualSite || !!f.barrow;
+            // a ritual site and a barrow follow the explore-threshold reveal as a lair does: holding the ground
+            // shows neither (R-532)
+            const canSee = known || f.revealedByExploring;
             if (!canSee) return null;
             return {
               name: f.name,
@@ -2141,7 +2141,8 @@ function knownFeaturesOf(view: PlayerView) {
       const _rum: Partial<Record<string, ALairRumour>> = view.me._lairRumours ?? {};
       p.features.forEach((f) => {
         const _fi = f.index;
-        if (!(f.discovered || (p.seen.owned && (!!f.ritualSite || !!f.barrow)))) return;
+        // a ritual site or a barrow is known once found, by discovery or by the share explored (R-532)
+        if (!(f.discovered || ((!!f.ritualSite || !!f.barrow) && f.revealedByExploring))) return;
         knownFeatures.push({
           province: p.name,
           name: f.name,
@@ -2635,7 +2636,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           return p.features
             .filter((f) => {
               if (f.cleared) return false;
-              return f.discovered || f.revealedByExploring || (isOwned && (!!f.ritualSite || !!f.barrow));
+              return f.discovered || f.revealedByExploring;
             })
             .map((f) => ({
               name: f.name,
