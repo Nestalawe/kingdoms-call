@@ -205,8 +205,8 @@ export function pcUseCombatItem(
   const fs = foe.status;
   // The fighter as the lines' facts hold him: the prose writes "The <name>" for a guardian.
   const who: AFighterOfAPersonalCombat = { name: actor.name, isAGuardian: actor.kind === 'monster' };
-  const hurt = (d: number, label?: string) => {
-    const dealt = pcTakeHit(turnContext, foe, d, narrative, actor.name, (label ?? '') || nm);
+  const hurt = (d: number) => {
+    const dealt = pcTakeHit(turnContext, foe, d, narrative, actor.name, nm);
     if (dealt)
       narrate(narrative, {
         kind: 'a combat item strikes the foe',
