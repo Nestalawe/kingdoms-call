@@ -1212,10 +1212,6 @@ export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
 }
 // 2026-09-28 (a maintainer, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm
 // has no fighting slayer, a wandering fighter is worth more hops than any other wanderer (seek / broker choices).
-// BOT_SLAYER_FIGHTERS_ONLY (option 1, strict): true = only a fighter may hold the slayer role at all. Tested
-// 2026-09-28: 2.5× the clears per slayer, but 60% fewer slayers and −14% lairs cleared overall (the trainee
-// slayers grow into hunters and are the group-practice partners), so it ships OFF; the hiring preference stays on.
-export const BOT_SLAYER_FIGHTERS_ONLY = false;
 export function botIsFighter(h: Character | null | undefined) {
   return theSkillsAreAFightersSkills(h?.skills);
 }

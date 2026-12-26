@@ -229,8 +229,6 @@ form is added under its kind.
   `TheTitlesRecordAsTheChangesWriteIt`), one written with a callee's result its schema is narrower than (the game's
   end, its standings as `computeStandings` gives them: `TheStateAsTheVictoryWritesIt`), and a hero's field written
   `null` the schema's `optional()` doesn't name (a bot's second role where none ranks: `theSecondRoleWritten`).
-- **A constant flag set `false`** (`BOT_SLAYER_FIGHTERS_ONLY`, a choice kept off) is read through a reader typed
-  `boolean` (`theSlayersMustFight`): read as it is, lint's `no-unnecessary-condition` calls the test always false.
 - **The readers of a value of any kind** (`theField`, `thisOrElse`, `isAList`, `theListToSearch`, `theDateOf`) are in
   `src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts`, which every page may import. A field
   written on a game's state as parsed (`gs.botDiplomacy = v`) is `Reflect.set` after a check that throws, for a value

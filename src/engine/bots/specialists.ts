@@ -58,7 +58,6 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import {
   BOT_NAVAL_TYPES,
-  BOT_SLAYER_FIGHTERS_ONLY,
   BOT_SPECIALIST_ROLES,
   botDefenceNeed,
   botEnemyChars,
@@ -69,7 +68,6 @@ import {
   botHeroCap,
   botHomeId,
   botIsEdge,
-  botIsFighter,
   botIsValuable,
   botLandCount,
   botLandReach,
@@ -253,10 +251,6 @@ function aProvinceItsWatchAnswers(input: TheInputAComputerRealmPlansFrom, q: Pro
     doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand(input.realm()?.alignment)
   );
 }
-/** Whether only a fighter may be a slayer (BOT_SLAYER_FIGHTERS_ONLY, off), read as a flag. */
-function theSlayersMustFight(): boolean {
-  return BOT_SLAYER_FIGHTERS_ONLY;
-}
 /** The skill a specialist's role trains (BOT_SPECIALIST_SKILLS), read by any role's name. */
 function theSkillOfTheRole(role: string): string | undefined {
   const skills: Readonly<Partial<Record<string, string>>> = BOT_SPECIALIST_SKILLS;
@@ -388,7 +382,6 @@ export function botSpecialistRoles(
         ((Number(s.melee) || 0) + (Number(s.archery) || 0) + (Number(s.tactical) || 0)) *
           theAptitudes.whatEachLevelOfAFightingSkillTakesOffAThinkingRolesCandidate
       );
-    if (theSlayersMustFight() && role === 'slayer' && !botIsFighter(c)) return -1e9; // 2026-09-28 (option 1, strict — off by default)
     if (role === 'slayer')
       return (
         (Number(s.melee) || 0) * theAptitudes.theWorthOfEachLevelOfMeleeForASlayer +
@@ -432,16 +425,7 @@ export function botSpecialistRoles(
   for (const c of heroes) {
     if (n >= slots) break;
     if (taken.has(c.id) || c.isKing) continue;
-    let role = unmapped > 0 ? 'scout' : 'slayer';
-    if (theSlayersMustFight() && role === 'slayer' && !botIsFighter(c)) {
-      let b: { readonly r: string; readonly a: number } | null = null;
-      for (const r of ['mage', 'scholar', 'scout', 'spy', 'thief']) {
-        const a = apt(c, r);
-        if (a > -1e8 && (!b || a > b.a)) b = { r, a };
-      }
-      if (!b) continue;
-      role = b.r;
-    } // a non-fighter takes his best other craft
+    const role = unmapped > 0 ? 'scout' : 'slayer';
     taken.add(c.id);
     byId[c.id] = role;
     filled[role] = (filled[role] ?? 0) + 1;
