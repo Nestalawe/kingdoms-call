@@ -278,7 +278,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       // its turns until the return and its share of health, from the row (a pure read: the filter took it, so it gives one)
       const theReturn = theReturnARealmsAlignmentGivesItsFallen(G.players[grave.player]?.alignment);
       if (theReturn === null) return;
-      if (G.turn < theTurnDivineGraceReturnsHim(G, grave, theReturn)) return; // not yet due
+      if (G.turn < theTurnDivineGraceReturnsHim(grave, theReturn)) return; // not yet due
       const hero = G.characters.find((h) => h.id === grave.id);
       // a living hero with a stale grave is not raised again
       if (!hero || hero.alive) return;
