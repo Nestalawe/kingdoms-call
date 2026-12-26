@@ -55,11 +55,6 @@ import type { TurnContext, TurnOrder } from '../turn/context.ts';
 /** A unit of a province's garrison as the chase's claim reads it: the realm whose hulls a naval retreat left ashore
  *  there (the sea lift's mark), or none. */
 type AGarrisonUnitAsTheClaimReadsIt = ArmyInABattle & { readonly _navalHold?: number | null };
-/** Whether a hero lives, read again after the battle since the test that narrowed it (a battle may slay him): the
- *  compiler keeps a test's narrowing across a call. */
-function whetherTheQuarryLivesNow(hero: Pick<Character, 'alive'>): boolean {
-  return hero.alive;
-}
 /** Whether a province's battle is unresolved, read again after the battle since the test that narrowed it (a battle
  *  may leave it so): the compiler keeps a test's narrowing across a call. */
 function whetherItsBattleIsUnresolvedNow(prov: Pick<Province, '_battleUnresolved'>): boolean | undefined {
@@ -578,10 +573,9 @@ function theChaseGoesOnAStep(
     } // a slain pursuer stays where they fell
     if (combinedDef.location !== quarry.location) {
       const np = G.world.provinces[combinedDef.location];
-      if (whetherTheQuarryLivesNow(quarry)) {
-        quarry.location = combinedDef.location;
-        if (np) quarry.locationName = np.name;
-      } // a slain quarry stays where they fell
+      // (a slain quarry's host never falls back, so he lives here)
+      quarry.location = combinedDef.location;
+      if (np) quarry.locationName = np.name;
       // The quarry's unified defenders rout with them rather than being left behind alone.
       if (np) {
         np.characters = asItsGuardReadsIt(np.characters) ?? [];
@@ -859,8 +853,6 @@ function theChaseGoesOnAStep(
     if (quarry.player !== null) quarry.hp = Math.max(1, enc.defHp);
     if (enc.atkKilled || enc.atkHp <= 0) {
       if (_escapesTheEnd(c)) {
-        const theChasersHp = asItsGuardReadsIt(c.hp);
-        if (theChasersHp != null && theChasersHp <= 0) c.hp = 1;
         emit(turnContext, {
           type: 'combat',
           fact: _garrethEscapeLine(c),
