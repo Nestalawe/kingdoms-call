@@ -260,9 +260,6 @@ export type AGameInTheGameMastersList = Pick<
   >[];
 };
 
-/** A game, every column, with every column of its realms (the GM page's list without games.meta). */
-export type AGameWithItsRealms = AGame & { readonly game_players: ARealm[] };
-
 // A read names the columns its readers use. A read whose row the page hands
 // on whole (the game the GM has open, read all over the GM page) keeps every column a reader could read.
 

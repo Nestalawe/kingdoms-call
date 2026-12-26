@@ -81,10 +81,11 @@ import {
   makeAFakeDbHoldingTheGameMastersTurn,
   makeAFakeDbHoldingTheGameMastersWorld,
   type AChangeTheGameMastersTurnSent,
+  type AGameWithItsRealms,
   type ARowTheGameMastersWorldHolds,
   type TheGameMastersWorld,
 } from '../lib/fake-db.ts';
-import type { AGameWithItsRealms, ARealm, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
+import type { ARealm, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 import { GAME, slotRowsJson } from '../lib/matrix-game.ts';
 import { newWorldOnFreshEngineModules } from '../lib/the-matrix-games-world-made-on-fresh-engine-modules.ts';
 import { plantAtStart, plantedSite } from '../lib/source.ts';

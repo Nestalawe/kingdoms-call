@@ -20,8 +20,12 @@
 // import.meta, so Playwright can compile it for a browser spec (playwright.config.ts leaves only tests/lib/boot.ts to
 // Node).
 import { readPage, bootJsdom, DB_VERSION, type PageWindow } from './boot.ts';
-import { makeAFakeDbHoldingTheGameMastersTurn, type AChangeTheGameMastersTurnSent } from './fake-db.ts';
-import type { AGameWithItsRealms, ARealm } from '../../src/db/the-db-interface-and-its-areas.ts';
+import {
+  makeAFakeDbHoldingTheGameMastersTurn,
+  type AChangeTheGameMastersTurnSent,
+  type AGameWithItsRealms,
+} from './fake-db.ts';
+import type { ARealm } from '../../src/db/the-db-interface-and-its-areas.ts';
 
 /** One line of the GM's log, as a test reads it. */
 export interface ALogLine {

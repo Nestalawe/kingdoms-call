@@ -16,8 +16,6 @@ import type { AGame, AGameInTheGameMastersList } from '../../db/the-db-interface
 import { signInWithTheFormsAddressAndPassword } from '../shared/signing-in-and-changing-the-password.ts';
 import { fmtDeadline } from '../shared/a-turns-deadline-in-the-readers-own-time.ts';
 
-/** A game as the watcher reads it: its light columns and its realms'. */
-type AGameAsTheWatcherReadsIt = AGameInTheGameMastersList & Partial<Pick<AGame, 'game_state'>>;
 /** A game as the reload before its due turn reads it: its id, its turn and its name. */
 type AGameAsTheReloadReadsIt = Pick<AGame, 'id' | 'turn' | 'name'>;
 /** The signed-in account, where the code reads it unguarded: for none, the TypeError reading its address threw. */
@@ -99,7 +97,7 @@ export async function autoTurnTick() {
       currentUser.id,
     );
     if (error || !theGamesRead) return;
-    const data: readonly AGameAsTheWatcherReadsIt[] = theGamesRead;
+    const data: readonly AGameInTheGameMastersList[] = theGamesRead;
     // An ARCHIVED game is put away, so the watcher leaves it alone (2026-09-27 item 1).
     const watched = data
       .filter((g) => !gameArchived(g))
@@ -138,7 +136,6 @@ export async function autoTurnTick() {
       try {
         if (currentGame?.id === g.id) {
           currentGame.turn = g.turn;
-          if (g.game_state !== undefined) currentGame.game_state = g.game_state;
           if (asItsGuardReadsIt(g.meta) !== undefined) currentGame.meta = g.meta;
         }
         const _res = await runTurn({ auto: true, game: g, reason: r.reason });
