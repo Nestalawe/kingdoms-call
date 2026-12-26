@@ -308,12 +308,10 @@ describe('a fighter whose record holds no most HP is read at 20', () => {
   });
   test('a healing draught is wanted below half of 20 (at 9 HP, not 10); a ward only below 20', () => {
     const wanted = (hp: number, effect: AnEffect) =>
-      pcCombatItemWanted(
-        unrecorded(hp),
-        fighter(),
-        { name: 'a made-up draught', effect: { stat: 'combatUse', ...effect } },
-        {},
-      );
+      pcCombatItemWanted(unrecorded(hp), fighter(), {
+        name: 'a made-up draught',
+        effect: { stat: 'combatUse', ...effect },
+      });
     expect([wanted(10, { use: 'heal', amt: 30, below: 0.5 }), wanted(9, { use: 'heal', amt: 30, below: 0.5 })]).toEqual(
       [false, true],
     );
