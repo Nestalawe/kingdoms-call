@@ -55,16 +55,15 @@ interface TheStateAsTheLairsReadIt {
   _awardedItems?: string[] | null | undefined;
   nextItemId?: number | undefined;
 }
-/** A lair found by its guardian's power, and the province it lies in. */
+/** A lair found by its guardian's power (one of the four the odds name), and the province it lies in. */
 interface ALairAndItsProvince {
   readonly f: ALairAsTheStockingReadsIt;
   readonly prov: AProvinceAsTheStockingReadsIt;
+  readonly power: keyof typeof LAIR_ITEM_ODDS;
 }
-/** A fresh lair to stock: its slots still to fill, its guardian's power, its region (the nearest king's home) and its
- *  province. */
+/** A fresh lair to stock: its slots still to fill, its region (the nearest king's home) and its province. */
 interface ALairToStock extends ALairAndItsProvince {
   slots: number;
-  readonly power: string;
   readonly region: number;
   readonly provId: number;
 }
@@ -164,17 +163,17 @@ export function rollMagicItemFor(
   const cats = shuffleP(live.filter((c) => (Number(found[c]) || 0) === low));
   const cat = cats[0];
   const pool = madeSureByTheStocking(preferFreshEffects(avail(cat, atTier ? t : null), takenEffects));
-  return pool.length ? pool[Math.floor(kcRng() * pool.length)] : rollMagicItem(monsterPower, takenNames, takenEffects);
+  return pool[Math.floor(kcRng() * pool.length)];
 }
 export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefined) {
   const provs = gs?.world?.provinces ?? [];
   const powOf = (f: ALairAsTheStockingReadsIt) => (f.monster?.power ?? '') || 'Weak';
   const lairs: ALairAndItsProvince[] = [];
-  ['Legendary', 'Powerful', 'Moderate', 'Weak'].forEach((pw) => {
+  (['Legendary', 'Powerful', 'Moderate', 'Weak'] as const).forEach((pw) => {
     const tier: ALairAndItsProvince[] = [];
     provs.forEach((p) => {
       (p.features ?? []).forEach((f) => {
-        if (f && !isASiteWithNoGuardian(f) && powOf(f) === pw) tier.push({ f, prov: p });
+        if (f && !isASiteWithNoGuardian(f) && powOf(f) === pw) tier.push({ f, prov: p, power: pw });
       });
     });
     shuffleP(tier).forEach((x) => lairs.push(x)); // {f,prov} pairs — the province is NEVER stored on the feature (game_state is JSON-serialised, and that would be circular)
@@ -185,18 +184,16 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
   // Gold + migration for every lair; item SLOTS are rolled here but not filled (ensureLairHoard's
   // own item rolls are bypassed by pre-marking _hoardV2 below).
   const work: ALairToStock[] = [];
-  lairs.forEach(({ f, prov }) => {
+  lairs.forEach(({ f, prov, power }) => {
     const fresh = !f._hoardV2 && !f.cleared;
     ensureLairHoard(f, gs, { noItems: true });
     if (!fresh) return;
-    // the odds read by any power's name
-    const odds: Readonly<Partial<Record<string, (typeof LAIR_ITEM_ODDS)['Weak']>>> = LAIR_ITEM_ODDS;
-    const T = odds[powOf(f)] ?? LAIR_ITEM_ODDS.Weak;
+    const T = LAIR_ITEM_ODDS[power];
     let slots = 0;
     if (kcRng() < T.itemChance) slots++;
     if (kcRng() < T.bonusItem) slots++;
     if (kcRng() < (T.thirdItem || 0)) slots++;
-    work.push({ f, slots, power: powOf(f), region: lairRegionOf(gs, prov), provId: prov.id, prov });
+    work.push({ f, slots, power, region: lairRegionOf(gs, prov), provId: prov.id, prov });
   });
   if (!work.length) return;
   // the names handed out, the same list each item given below adds to
@@ -228,7 +225,6 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
       const q = provs[Number(id)]; // a key provSet wrote from a province's id
       if (!q) continue;
       const effects = madeSureByTheStocking(provEff[id]);
-      if (!effects.size) continue;
       if (hexDistP(prov, q, _cols) <= r) effects.forEach((k) => out.add(k));
     }
     return out;
@@ -248,7 +244,7 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
   };
   awarded.forEach((n) => {
     const it = byName.get(theNameAnItemIsFoundUnder(n)); // a minted copy's older name (R-458) as its row
-    if (it) catCount[itemHoardCategory(it)] = (Number(catCount[itemHoardCategory(it)]) || 0) + 1;
+    if (it) catCount[itemHoardCategory(it)] = Number(catCount[itemHoardCategory(it)]) + 1;
   });
   const give = (
     f: ALairAsTheStockingReadsIt,
@@ -264,8 +260,8 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
     gs.nextItemId = id + 1;
     madeSureByTheStocking(f.hoardItems).push({ ...base, effect: { ...base.effect }, id });
     const cat = itemHoardCategory(base);
-    catCount[cat] = (Number(catCount[cat]) || 0) + 1;
-    if (reg != null) countsFor(reg)[cat] = (Number(countsFor(reg)[cat]) || 0) + 1;
+    catCount[cat] = Number(catCount[cat]) + 1;
+    if (reg != null) countsFor(reg)[cat] = Number(countsFor(reg)[cat]) + 1;
   };
   // 1. Legendaries — all of them, whatever the map size.
   const legs = shuffleP(ALL_MAGIC_ITEMS_P.filter((it) => isLegendaryItem(it) && !taken.has(it.name)));
@@ -325,15 +321,11 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
         nearOk = cats.filter((c) => inCatOf(c).some((it) => !barred.has(itemEffectKey(it))));
         if (nearOk.length) break;
       }
-      if (!nearOk.length) {
-        nearOk = cats;
-        barred = new Set<string>();
-      }
       // Lowest count IN THIS REGION first; the world tally breaks ties, so the map stays level too.
-      const low = Math.min(...nearOk.map((c) => Number(rc[c]) || 0));
-      const tiedR = nearOk.filter((c) => (Number(rc[c]) || 0) === low);
-      const lowW = Math.min(...tiedR.map((c) => Number(catCount[c]) || 0));
-      const pool = shuffleP(tiedR.filter((c) => (Number(catCount[c]) || 0) === lowW));
+      const low = Math.min(...nearOk.map((c) => Number(rc[c])));
+      const tiedR = nearOk.filter((c) => Number(rc[c]) === low);
+      const lowW = Math.min(...tiedR.map((c) => Number(catCount[c])));
+      const pool = shuffleP(tiedR.filter((c) => Number(catCount[c]) === lowW));
       const cat = pool[0];
       const inCat = inCatOf(cat);
       // Effect filter: never an effect barred nearby while any alternative exists, then prefer a
@@ -381,7 +373,7 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
   });
   const gap = (w: ALairToStock, k: string, skip?: ALairToStock) => {
     let m = Infinity;
-    for (const v of holders.get(k) ?? []) {
+    for (const v of madeSureByTheStocking(holders.get(k))) {
       if (v === w || v === skip) continue;
       const d = hexDistP(w.prov, v.prov, _cols);
       if (d < m) m = d;

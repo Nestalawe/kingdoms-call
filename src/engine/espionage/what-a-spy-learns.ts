@@ -160,11 +160,7 @@ export function applySpySuccess(turnContext: TurnContext, c: Character, sprov: A
             desc: _disc.desc,
             turnDiscovered: G.turn,
           });
-          try {
-            TM(c).discoveries += figures.theTitleMeritsDiscoveriesACopiedOneAdds;
-          } catch {
-            // the title merit's count never stops the theft
-          }
+          TM(c).discoveries += figures.theTitleMeritsDiscoveriesACopiedOneAdds;
           emit(turnContext, {
             type: 'spy',
             fact: {
