@@ -53,6 +53,13 @@ knip finds it (`npm run knip`, `knip.ts`): files nothing imports, exports nothin
 counts as used) and dependencies nothing uses, from the pages' real entries. The ratchet counts what it finds
 (`unusedCode`), so it only falls.
 
+**knip cannot see into the modules a test holds whole** (a stand-in with `vi.spyOn` on the module, or the module kept
+under one name): it counts their every export as used, so an export nothing reads there is in no count, and only
+reading the module finds it. [The list of them](../../tests/the-modules-knip-cannot-see-into.json) is kept true by
+`tests/static/the-architecture-rules-refuse-planted-imports-cycles-and-unused-code.test.ts`, which plants an export in
+every module of `src/`. It cannot see into the pages' entries or the generated database types either: `knip.ts`
+names those.
+
 ## The module map
 
 Generated from the imports by dependency-cruiser (one box a folder; an arrow is an import, `import type` included).
