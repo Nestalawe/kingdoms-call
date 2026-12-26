@@ -45,8 +45,6 @@ type AUnitsChanceOfAFate = (a: ArmyInABattle) => number;
 interface TheOptionsOfEveryUnitsFate {
   /** The dice (the tests feed their own); else kcRng. */
   rng?: (() => number) | null;
-  /** The quality tiers, lowest first; else QUALITY_TIERS. */
-  tiers?: readonly string[] | null;
   /** Receives each unit's line. */
   say?: ((line: TheFactOfOneOfABattlesSentences) => void) | null;
   /** The units' owner, as each line names him (a side's record or the defenders'; the prose writes the
@@ -88,7 +86,6 @@ export function rollUnitFates(
   o: UnitFateOptions,
 ) {
   const rng = o.rng ?? kcRng,
-    tiers = o.tiers ?? QUALITY_TIERS,
     say =
       o.say ??
       (() => {
@@ -117,7 +114,7 @@ export function rollUnitFates(
   const theForce = force ?? [];
   theForce.forEach((a) => {
     if (!a) return;
-    const idx = tiers.indexOf(a.quality),
+    const idx = QUALITY_TIERS.indexOf(a.quality),
       roll = rng();
     if (roll < o.dieAt(a)) {
       // The registry's "a beaten unit fails its death roll" (Regenerating Hide): a line by which the unit lives, or none.
@@ -159,7 +156,7 @@ export function rollUnitFates(
     if (o.won) {
       if (roll < o.promoteTo(a) && idx >= 0 && idx < 4) {
         const q0 = a.quality;
-        a.quality = tiers[idx + 1] ?? q0;
+        a.quality = QUALITY_TIERS[idx + 1] ?? q0;
         r.promoted++;
         if (o.notable) a._notable = true;
         say({
@@ -234,7 +231,7 @@ export function rollUnitFates(
       }
     } else if (roll2 < o.promoteTo(a) && idx >= 0 && idx < 4) {
       const q0 = a.quality;
-      a.quality = tiers[idx + 1] ?? q0;
+      a.quality = QUALITY_TIERS[idx + 1] ?? q0;
       r.promoted++;
       if (o.notable) a._notable = true;
       say({
