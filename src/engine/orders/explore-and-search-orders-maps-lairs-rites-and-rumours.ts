@@ -67,7 +67,6 @@ import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders
 import type { TheFactOfTheExploreAndSearchOrdersLine } from './the-facts-the-explore-and-search-orders-lines-record.ts';
 import type { Character, Item, Province, ProvinceFeature, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
-import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // ── THE EXPLORE AND SEARCH ORDERS ──
 // Five orders a hero spends a phase on where he stands: Explore, Hunting Rumours, Search Lair, Chart the Unknown
@@ -489,8 +488,9 @@ export function resolveSearchLairOrder(
   }
   // 2026-09-29: a search that NAMES a lair searches that lair or none — no falling back on some
   // other uncleared lair here (that fallback sent heroes into guardians they had never assessed).
-  const _named = target !== '' && !isNaN(parseInt(target));
-  if (_named && !prov.features[fi]) {
+  // A search that names none searches the first: the list holds one, so only a named lair can be missing.
+  const f = prov.features[fi];
+  if (!f) {
     emit(turnContext, {
       type: 'explore',
       fact: { kind: 'the lair a hero meant to search is not here', heroName: c.name, provinceName: prov.name },
@@ -499,16 +499,6 @@ export function resolveSearchLairOrder(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
-    return;
-  }
-  // the sites, as the search's fallbacks guard them (a gap in the list is passed over)
-  const theSites: readonly (ALairAsTheSearchReadsIt | null | undefined)[] = prov.features;
-  const f =
-    theSites[fi] ??
-    theSites.find((fe) => fe && !fe.cleared && !isASiteWithNoGuardian(fe)) ??
-    theSites.find((fe) => fe && !isASiteWithNoGuardian(fe)) ??
-    theSites[0];
-  if (!f) {
     return;
   }
   // A RITUAL SITE CANNOT BE SEARCHED (the owner, 2026-09-20): it holds no guardian and no hoard, and
@@ -757,7 +747,6 @@ export function resolveSearchLairOrder(
             fact: {
               kind: "a thief slips a magic item from a lair's hoard",
               heroName: c.name,
-              isLegendary: isLegendaryItem(_it),
               itemName: _it.name,
               itemDesc: _it.desc,
               chance: _ch,

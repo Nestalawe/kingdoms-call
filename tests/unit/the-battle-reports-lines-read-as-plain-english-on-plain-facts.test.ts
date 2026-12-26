@@ -74,19 +74,17 @@ describe('a name that brings its own "the" is never written "the the"', () => {
         provinceName: 'Ashvale',
       }),
     ).toBe('Lady Wren revisits the cleared Drowned Mill in Ashvale.');
-    const slips = (itemName: string, isLegendary: boolean) =>
+    const slips = (itemName: string) =>
       theWordsOfTheExploreAndSearchOrdersLine({
         kind: "a thief slips a magic item from a lair's hoard",
         heroName: 'Lady Wren',
-        isLegendary,
         itemName,
         itemDesc: '+1 Command',
         chance: 40,
         roll: 12,
       });
-    expect(slips('The Ember Crown', false)).toMatch(/^🗝 Lady Wren also slips the Ember Crown \(\+1 Command\) out /);
-    expect(slips('The Ember Crown', true)).toMatch(/^🗝 Lady Wren also slips the LEGENDARY Ember Crown \(/);
-    expect(slips('Boots of the Wind', false)).toMatch(/^🗝 Lady Wren also slips the Boots of the Wind \(/);
+    expect(slips('The Ember Crown')).toMatch(/^🗝 Lady Wren also slips the Ember Crown \(\+1 Command\) out /);
+    expect(slips('Boots of the Wind')).toMatch(/^🗝 Lady Wren also slips the Boots of the Wind \(/);
   });
   test('a hero on the march discovers "The Riven Gate", and a lair without "the" keeps one', () => {
     expect(

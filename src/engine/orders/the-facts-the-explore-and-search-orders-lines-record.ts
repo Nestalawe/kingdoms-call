@@ -290,7 +290,6 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
   | {
       kind: "a thief slips a magic item from a lair's hoard";
       heroName: string;
-      isLegendary: boolean;
       itemName: string;
       itemDesc: string;
       chance: number;
