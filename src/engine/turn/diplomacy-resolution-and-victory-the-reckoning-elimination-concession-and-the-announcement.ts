@@ -453,7 +453,7 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
   {
     // the earliest turn a claim may be lodged is RECKONING_MIN_TURN, not the turn titles go public.
     // A realm that lodges one earlier is told when the throne opens.
-    if (!G.reckoning && reckoningCalls.size > 0 && G.turn < RECKONING_MIN_TURN) {
+    if (reckoningCalls.size > 0 && G.turn < RECKONING_MIN_TURN) {
       for (const pi of reckoningCalls) {
         emit(turnContext, {
           type: 'system',
