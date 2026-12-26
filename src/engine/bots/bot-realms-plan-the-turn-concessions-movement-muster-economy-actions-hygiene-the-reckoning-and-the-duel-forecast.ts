@@ -159,7 +159,7 @@ export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
         b.encounterPlan = { tactics: autoEncounterPlan(theContext, b), notes: '', _auto: true };
       const COMBAT_ONLY = COMBAT_ONLY_TACTICS;
       const filt = (pl: readonly string[] | undefined) =>
-        (pl ?? ['ME']).filter((t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()));
+        (pl ?? []).filter((t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()));
       // a duel before a battle: no rule of a situation outside it counts
       const A = pcCharCombatant(theContext, a, 'any'),
         B = pcCharCombatant(theContext, b, 'any');
