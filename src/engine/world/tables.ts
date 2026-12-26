@@ -15,7 +15,10 @@ import {
   THE_HEARTLAND_OF_EACH_HUMANOID_RACE,
   THE_HUMANOID_FLEET_TYPES,
 } from '../../content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
-import { THE_PROVINCE_POOLS_AND_THEIR_CHANCES } from '../../content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
+import {
+  THE_HOMES,
+  THE_PROVINCE_POOLS_AND_THEIR_CHANCES,
+} from '../../content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { kcRng } from '../rng.ts';
 import { shuffleP } from '../battle/fortune.ts';
 import { rollMagicItem } from '../items/equipment.ts';
@@ -150,7 +153,7 @@ export const theFleetAHomeOfItsRaceOffers = (theRace: string): string | undefine
 // 2026-09-12: there were too many humanoid flyers in play. Half the provinces that would have
 // offered one now offer another ground unit of the same cell instead, where the cell has one to
 // spare; where it has none, the flyer stays (nothing is borrowed from another terrain).
-// The king's home province is untouched (fullRaceLandRoster always grants the complete racial roster).
+// The king's home province is dealt its own way: three types of its race's whole land list (theLandTypesAHomeOffers).
 export function provincePoolSize(rnd: (() => number) | null | undefined) {
   const theUnitTypes = THE_PROVINCE_POOLS_AND_THEIR_CHANCES.theUnitTypesAHumanoidProvinceOffers;
   return (rnd ?? kcRng)() < theUnitTypes.theChanceOfTheFewer ? theUnitTypes.theFewer : theUnitTypes.theMore;
@@ -186,10 +189,11 @@ export function buildHumanoidPool(terrain: string, race: string, count: number, 
   }
   return { types, garrison };
 }
-// A king's home province recruits EVERY land unit of his race — not just the roster of the home's
-// own terrain. Union of the race's PROVINCE_ARMIES_P cells across all land terrains, non-garrison
-// types first (in table order), the racial garrison last. Fleets are never added here: a coastal
-// home earns its racial fleet through the coastal / Naval-skill rules.
+// Every land unit of a race, whatever the terrain: the list a home's three types are drawn from
+// (theLandTypesAHomeOffers), and what a home of a world made before R-513 offers whole. Union of the race's
+// PROVINCE_ARMIES_P cells across all land terrains, non-garrison types first (in table order), the racial
+// garrison last. Fleets are never listed here: a coastal home earns its racial fleet through the coastal /
+// Naval-skill rules.
 export function fullRaceLandRoster(race: string) {
   // the cells read by any terrain's and race's name
   const cells: Readonly<Partial<Record<string, Readonly<Partial<Record<string, readonly string[]>>>>>> =
@@ -207,9 +211,21 @@ export function fullRaceLandRoster(race: string) {
   });
   return [...types, ...garrison];
 }
-// Existing saves: every king's home province recruits his race's FULL land roster. Idempotent -
-// appends any missing land type to the home's armyTypes, keeping fleets and order. Runs at the top
-// of every runTurn; a no-op once the roster is complete.
+/** The land types a new world's home offers (R-513): three of its race's whole land list, drawn with the dice handed
+ *  in, whatever the home's terrain, then the race's garrison. The three come in the order drawn: the king's two
+ *  starting companies are of the first two (S9). A race with three types or fewer offers them all. */
+export function theLandTypesAHomeOffers(race: string, rnd: () => number = kcRng): string[] {
+  const whole = fullRaceLandRoster(race);
+  const isAGarrison = (t: string) => t.toLowerCase().includes('garrison');
+  const drawn = shuffleP(
+    whole.filter((t) => !isAGarrison(t)),
+    rnd,
+  ).slice(0, THE_HOMES.theLandUnitTypesAHomeOffers);
+  return [...drawn, ...whole.filter(isAGarrison)];
+}
+// Each turn's start, in a running game: a home keeps the land types it holds (R-513: the three it was made with, or
+// the whole list of a world made before; no type is added, so a unit added to the game later reaches new worlds
+// only). A coastal home with no fleet is given its race's. Safe to repeat.
 export function backfillHomeRosters(gs: TheStateAsTheBackfillReadsIt | null | undefined) {
   (gs?.players ?? []).forEach((pl, pi) => {
     if (!pl) return;
@@ -217,11 +233,6 @@ export function backfillHomeRosters(gs: TheStateAsTheBackfillReadsIt | null | un
     const h = hid != null ? (gs?.world?.provinces ?? [])[hid] : null;
     if (!h || h.terrain === 'sea' || !pl.race || h.race !== pl.race) return;
     if (!Array.isArray(h.armyTypes)) h.armyTypes = [];
-    // the units it offers, the same list each push below fills
-    const armyTypes = h.armyTypes;
-    fullRaceLandRoster(pl.race).forEach((u) => {
-      if (!armyTypes.includes(u)) armyTypes.push(u);
-    });
     // 2026-09-25 (a maintainer's decision): a coastal capital always offers its racial fleet — add it to any running
     // game whose home rolled without one.
     const fleet = theFleetAHomeOfItsRaceOffers(pl.race);

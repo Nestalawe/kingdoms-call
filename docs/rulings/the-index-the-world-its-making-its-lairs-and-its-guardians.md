@@ -31,3 +31,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-502](R-502-barrows-go-in-a-fifth-of-the-land-spread-out-and-never-side-by-side.md) | Barrows go in a fifth of the land, spread out, and never side by side | 2026-12-21 | Confirmed |
 | [R-503](R-503-a-ritual-site-and-a-barrow-may-share-a-province-or-stand-side-by-side.md) | A ritual site and a barrow may share a province, or stand side by side | 2026-12-21 | Confirmed |
 | [R-511](R-511-lairs-side-by-side-differ-while-any-weak-item-is-left.md) | Lairs side by side differ while any Weak item is left | 2026-12-25 | Confirmed |
+| [R-513](R-513-a-home-offers-three-land-unit-types-of-its-race-drawn-at-random.md) | A home offers three land unit types of its race, drawn at random | 2026-12-26 | Confirmed |

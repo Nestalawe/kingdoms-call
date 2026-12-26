@@ -276,10 +276,10 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
       // Randomise the available army pool: every humanoid province offers 2-3 recruitable unit
       // types IN ADDITION to its race's garrison unit (which is always available). Primal provinces
       // have a single wild unit and are capped by the size of their own pool.
-      // (The king's home province gets its full racial pool restored separately.)
+      // (A king's home province is dealt its three types in S9: R-513.)
       let armyPool: string[];
       if (race !== null && humanoidRaces.has(race)) {
-        const hp = buildHumanoidPool(terrain, race, provincePoolSize(kcRng), kcRng); // provisional: the race-allocation pass below rebuilds it the same way (item 15: 2 or 3 types; home restores its full roster separately)
+        const hp = buildHumanoidPool(terrain, race, provincePoolSize(kcRng), kcRng); // provisional: the race-allocation pass below rebuilds it the same way (item 15: 2 or 3 types; a home is dealt its three types in S9)
         armyPool = [...hp.types, ...hp.garrison];
       } else {
         // Primal (single wild unit) and sea provinces keep whatever their pool already holds.

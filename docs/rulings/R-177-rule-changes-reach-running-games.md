@@ -6,8 +6,8 @@
 - **Enforced by:** no test yet
 
 There is one set of rules. A change reaches every game, running ones too, from its next turn; no game keeps the
-rules it started with, and no game is created with a switch for them. ([R-094](R-094-new-units-in-running-games.md)
-says how new units reach a running game.) This holds for the new alignment abilities: each reaches every game as it goes
+rules it started with, and no game is created with a switch for them. ([R-513](R-513-a-home-offers-three-land-unit-types-of-its-race-drawn-at-random.md)
+says what a running game's provinces keep: the units they were made with.) This holds for the new alignment abilities: each reaches every game as it goes
 live, and so do the changes every realm shares. Example: Lady Wren's realm is on turn 12 of a running game when a new
 ability of her alignment goes live; she has it from turn 13.
 

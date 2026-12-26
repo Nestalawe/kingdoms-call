@@ -5,8 +5,9 @@
 // - getDruidLevel, on both pages, asks Druid 1 of the three winged riders and of the four new units, as of Levies;
 // - primalStrikeChance, on the GM page: a winged rider's strike lands one time in two whatever the Druid, a beast's
 //   runs 30% + 10% a level to 90;
-// - backfillHomeRosters, on the GM page: in a running game the new units reach a realm's capital on its next turn,
-//   and every other province keeps the pool it was generated with (the ruling R-094);
+// - backfillHomeRosters, on the GM page: in a running game a realm's capital, like every other province, keeps the
+//   pool it was generated with (the ruling R-513, which replaced R-094), and a coastal capital with no fleet is
+//   given its race's;
 // - the player page's PRIMAL_ARMY_SPEEDS and druidNeedP: each beast's move, and the two crowns' needs (no crown waives one).
 //
 // Level 4 (page): each page booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts). The rules
@@ -26,7 +27,7 @@ import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import { PRIMAL_ARMY_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
 import { LIVE, ROSTER as THE_WILD_ROSTER } from '../lib/primal-decided.ts';
-import { NEW_UNITS, RACES, ROSTER, unitsOf, type ArmyRace } from '../lib/roster-decided.ts';
+import { NEW_UNITS, RACES, ROSTER, type ArmyRace } from '../lib/roster-decided.ts';
 
 const THE_WINGED_RIDERS = ['Eagle Riders', 'Noble Griffons', 'Wyvern Riders'];
 
@@ -128,10 +129,10 @@ describe('the GM page', () => {
     });
   });
 
-  // Ruling R-094 (the maintainer, 2026-10-11, "Option 1 is fine, leave it capitals only"): in a running game the new
-  // units reach a realm's capital on its next turn (backfillHomeRosters, which runs at the top of every turn, appends
-  // every missing land type of the race); every other province keeps the pool it was generated with. The cells are
-  // the province rosters of plain and forest before the new units (tests/unit/the-engines-tables-give-each-army-unit-…).
+  // Ruling R-513 (the owner's batch of 26 December 2026, item 1; it replaced R-094): in a running game a realm's
+  // capital keeps the land types it holds, as every other province keeps the pool it was generated with
+  // (backfillHomeRosters, which runs at the top of every turn, adds only a coastal capital's missing fleet). The cells
+  // are the province rosters of plain and forest before the new units (tests/unit/the-engines-tables-give-each-army-unit-…).
   const THE_HOME_CELL_BEFORE: Readonly<Record<ArmyRace, readonly string[]>> = {
     Human: ['Shieldwall Levies', 'Free Lances', 'Yeoman Longbows', 'Gilded Lances', 'Noble Griffons', 'Human Garrison'],
     Elven: ['Elven Bowmen', 'Eagle Riders', 'Elven Garrison'],
@@ -165,9 +166,8 @@ describe('the GM page', () => {
       });
       return { home: capital.armyTypes, other: another.armyTypes };
     };
-    test("a running game's capital gains every land unit of the race, the new one included", () => {
-      const got = theStateAfterTheBackfill().home;
-      for (const unit of unitsOf(race, (row) => row.type !== 'naval')) expect(got).toContain(unit);
+    test("a running game's capital keeps the land types it holds, and gains none", () => {
+      expect(theStateAfterTheBackfill().home.join()).toBe(THE_HOME_CELL_BEFORE[race].join());
     });
     test('a province that is not the capital keeps the pool it was generated with', () => {
       expect(theStateAfterTheBackfill().other.join()).toBe(THE_OTHER_CELL_BEFORE[race].join());
