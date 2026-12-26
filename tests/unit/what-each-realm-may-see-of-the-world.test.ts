@@ -408,13 +408,10 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     expect(p).toMatchObject({ remembered: null, features: [], wanderersItCouldHire: [], neighbours: [5, 1, 11, 6] });
   });
 
-  test('the features it knows: discovered (with its treasure), explored far enough (without), a ritual site in its own land', () => {
+  test('the features it knows: discovered (with its treasure), explored far enough (without); no unfound ritual site, in its own land either (R-532)', () => {
     const own = province(view, 7).features;
-    expect(own.map((f) => [f.index, f.name, f.discovered, f.treasure])).toEqual([
-      [0, 'Standing Stones', false, null],
-      [1, 'Troll Den', true, 50],
-    ]);
-    expect(own[1]).toMatchObject({ monsterName: 'Cave Troll', monsterPower: 'Strong', monsterCat: 'Giant' });
+    expect(own.map((f) => [f.index, f.name, f.discovered, f.treasure])).toEqual([[1, 'Troll Den', true, 50]]);
+    expect(own[0]).toMatchObject({ monsterName: 'Cave Troll', monsterPower: 'Strong', monsterCat: 'Giant' });
     // 60% explored: the first of two features (50%), not the second (100%), and no treasure; a ritual site elsewhere is not known
     expect(province(view, 3).features.map((f) => [f.index, f.revealedByExploring, f.discovered, f.treasure])).toEqual([
       [0, true, false, null],

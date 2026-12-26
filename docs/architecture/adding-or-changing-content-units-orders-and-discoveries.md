@@ -198,10 +198,13 @@ or the cap is quietly broken. The player portal's hero card counts with the same
 The orders' cases marked "(item 24)" in `tests/lib/recruit-hire-and-realm-works-order-cases.ts` and
 `tests/lib/item-and-army-order-cases.ts` hold the three orders.
 
-## Terror goes only when its province changes hands
+## A stack of Terror lasts three turns, and all go when its province changes hands
 
 `weakenTheDefendersByTheTerrorThere` (`src/engine/battle/evil-terror.ts`) runs at the start of every battle and
-weakens the defenders only when the attacker is Terror's own realm or its ally; it never spends the mark (R-309).
+weakens the defenders only when the attacker is Terror's own realm or its ally; it never spends the mark (R-530).
+Each stack keeps the turn it was laid on (`_terrorLaidOnTurns`), and the new turn's start drops each one past its
+three turns (`theStacksOfTerrorPastTheirLastTurnFade`); a save with no such list reads every stack as laid on
+`_terrorTurn`.
 `setProvinceOwner` (`src/engine/realms/relations-and-captures.ts`) lifts every stack when the province changes hands
 (R-307), through the marks' module's `liftEveryStackOfTerrorFromAProvince`
 (`src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts`), which deletes the province's

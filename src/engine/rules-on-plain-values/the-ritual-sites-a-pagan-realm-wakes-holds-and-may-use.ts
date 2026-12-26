@@ -151,7 +151,7 @@ export interface TheFactsTheRiteOfAwakeningsChecksRead {
   readonly theTreasury: () => number;
 }
 /** Why a hero may not wake the ritual site of the province he stands in, or (refused: null) that he may (R-367,
- *  R-368): his realm holds the province (its site found or not); the site isn't woken yet; and the treasury holds the
+ *  R-368): his realm holds the province (the caller hands a site his realm has found: R-532); the site isn't woken yet; and the treasury holds the
  *  row's price. */
 export function whyAHeroMayNotWakeARitualSite(
   facts: TheFactsTheRiteOfAwakeningsChecksRead,

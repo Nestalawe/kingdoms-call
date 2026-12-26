@@ -15,3 +15,5 @@ Invisibility, Cael would lose him.
 In the maintainers' words: "Go, as recommended"
 
 **Note:** A quarry caught after his Vanish can die in that fight: [R-434](R-434-a-quarry-the-hounds-of-god-catch-after-his-vanish-can-die-in-that-fight.md).
+
+**Note:** A quarry gone to ground after fleeing a fight is not found by the Hounds of God: [R-533](R-533-a-hero-who-flees-a-fight-with-another-hero-goes-to-ground-for-the-rest-of-the-turn.md).

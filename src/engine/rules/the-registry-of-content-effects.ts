@@ -1964,11 +1964,10 @@ export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
 }
 
 /** How a realm's alignment raises its fallen on holy ground (Divine grace: the death, the succession and the turn's
- *  start read it): the turns after the one they fell in at whose start a fallen hero rises (R-491: the turn
- *  after next) and its king (the next), and the share of their maximum health they rise with. */
+ *  start read it): the turns after the one they fell in at whose start a fallen hero rises, its king too (R-528:
+ *  the next turn), and the share of their maximum health they rise with. */
 export interface TheReturnARealmsAlignmentGivesItsFallen {
   readonly theTurnsUntilTheReturn: number;
-  readonly theTurnsUntilAKingsReturn: number;
   readonly theShareOfHealth: number;
 }
 
@@ -2445,7 +2444,7 @@ export interface TheStagesOfEachHookPoint {
      *  runner adds them (bloodHarvest). */
     readonly "a realm's discoveries add to a blood harvest": (theEffect: TheEffectOfADiscovery) => number;
     /** The share of strength a discovery an Evil realm holds adds to what each stack of its Terror costs a province's
-     *  defenders against it and its allies (R-309); the runner adds them (each stack it lays, and its line). */
+     *  defenders against it and its allies (R-530); the runner adds them (each stack it lays, and its line). */
     readonly "a realm's discoveries add to the terror a victory leaves": (theEffect: TheEffectOfADiscovery) => number;
   };
   /** A unit's or a force's movement. */

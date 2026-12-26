@@ -12,3 +12,5 @@ Example: Captain Mord of Grimholt stands in Fernwick, Esterhold's, while the two
 of Grimholt's Terror. In Grimholt's own Brackmoor he is refused.
 
 In the maintainer's words: "in any province unowned by the Evil realm performing the order"
+
+**Note:** Where Terror already grips the province the order is no longer refused: it adds no stack and starts every stack's three turns again ([R-534](R-534-spread-dread-where-terror-already-grips-adds-no-stack-and-starts-every-stacks-three-turns-again.md)).

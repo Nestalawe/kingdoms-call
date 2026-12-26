@@ -169,7 +169,7 @@ describe("Terror weakens the defenders only against its realm and that realm's a
     expect(theTerrorFelt(lines)).toEqual([]);
     expect(theTerrorLeftOn(w.field)).toEqual({ stacks: 2, by: 0 });
   });
-  test('Grimholt finds its Terror there in a second battle as in the first: no battle spends it (R-309)', () => {
+  test('Grimholt finds its Terror there in a second battle as in the first: no battle spends it (R-530)', () => {
     const w = aWorld();
     grimholtsTerrorOn(w);
     const first = theTerrorFelt(aBattle(w, 0, 3, 3)).length;

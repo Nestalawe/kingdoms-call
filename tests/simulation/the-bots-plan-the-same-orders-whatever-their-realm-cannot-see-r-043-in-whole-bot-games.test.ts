@@ -103,6 +103,8 @@ interface WhatTheRealmSees {
   dark: ReadonlySet<number>;
   /** The provinces none of its sight rules shows now (it may remember them). */
   unseenNow: ReadonlySet<number>;
+  /** The provinces its watch-fires reach (R-274): none, for a realm that reads no watch-fires. */
+  withinItsWatchFires: ReadonlySet<number>;
   /** Whether its report may show other realms' treasuries (the titles' standings, once public). */
   mayReadTreasuries: boolean;
   /** The Titles card as its view of a world shows it, as text: the race (each title's holder's merit as a share) and
@@ -323,14 +325,24 @@ const VARIATIONS: readonly AVariation[] = [
     },
   },
   {
-    // how a realm it never met stands with it, which its report shows no card for: each such pair made a war
+    // how a realm it never met stands with it, which its report shows no card for: each such pair made a war.
+    // A realm never met whose hero leads companies where this realm's watch-fires reach is left as it stands: the
+    // watch-fires show the host of a realm at war with it and do not ask whether the two have met (R-274), so the war
+    // made here would put that host in its view. No game makes such a war (a realm declares one only on a realm it
+    // has met). So this variation no longer guards the plan against that one pair's relation (a maintainer's choice,
+    // 27 December 2026; the watch-fires' question is KD-910).
     name: 'how each realm it never met stands with it',
     at: ['diplomacy', 'plan'],
     apply: ({ G }, s) => {
       const met = (G.players[s.realm]?.['_encountered'] ?? []) as readonly number[];
+      const theRealmsItsWatchFiresWouldShow = new Set(
+        G.characters
+          .filter((c) => c.alive && (c.armies?.length ?? 0) > 0 && s.withinItsWatchFires.has(c.location))
+          .map((c) => c.player),
+      );
       let changed = false;
       G.players.forEach((p, j) => {
-        if (j === s.realm || met.includes(j) || p.eliminated) return;
+        if (j === s.realm || met.includes(j) || p.eliminated || theRealmsItsWatchFiresWouldShow.has(j)) return;
         G.relations[`${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`] = 'enemy';
         changed = true;
       });
@@ -787,6 +799,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           realm: r,
           dark,
           unseenNow,
+          withinItsWatchFires: new Set(v.provinces.filter((p) => p.seen.withinTheWatchFires).map((p) => p.id)),
           mayReadTreasuries: v.titles.public,
           theTitlesCardItSeesIn: (state) => {
             const t = theView(state).titles;

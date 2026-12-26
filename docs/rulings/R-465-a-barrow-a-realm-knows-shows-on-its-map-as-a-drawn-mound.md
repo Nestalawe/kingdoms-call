@@ -12,5 +12,7 @@ army banner, the Wonder, the ritual site, then the barrow. The same mound marks 
 Known Lairs card and in the map's legend, and the map's "Barrows" button hides and shows it. The ⚰ stays the mark of a
 battle's losses alone.
 
+**Note:** since 2026-12-26 a barrow is known only by finding it: holding its province shows nothing ([R-532](R-532-barrows-and-ritual-sites-are-found-as-lairs-are-and-give-nothing-until-found.md)).
+
 Example: Captain Vesk explores Barrowmere and finds its barrow; from the next report, Barrowmere's hex shows the grey
 mound at its lower left, beside the moon of the ritual site there.

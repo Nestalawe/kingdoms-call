@@ -33,6 +33,7 @@ import {
   effStat,
   isHiddenByInvisibilityFrom,
   isVanished,
+  hasAHeroGoneToGroundAfterFleeing,
   theOddsShownAsALineTellsIt,
   theStatShownAsALineTellsIt,
 } from '../heroes/effective-skills-and-hidden-heroes.ts';
@@ -323,7 +324,12 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
     // R-119: a hero whose Invisibility holds is not to be found by another realm's spy (the line names no one)
     const _tgt = (asItsGuardReadsIt(G.characters) ?? []).find(
       (x: Character | null | undefined) =>
-        x && String(x.id) === _tid && x.alive && !isHiddenByInvisibilityFrom(turnContext, x, c.player),
+        x &&
+        String(x.id) === _tid &&
+        x.alive &&
+        !isHiddenByInvisibilityFrom(turnContext, x, c.player) &&
+        // nor is a hero of another realm gone to ground after fleeing a fight this turn (R-533)
+        !(x.player !== c.player && hasAHeroGoneToGroundAfterFleeing(turnContext, x)),
     );
     if (_tgt?.location !== c.location || _tgt.player === c.player) {
       emit(turnContext, {
@@ -740,7 +746,9 @@ export function resolveStealOrder(
       ch.id === targetId &&
       ch.location === c.location &&
       !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
-      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom)
+      !isAHeroHeldCaptive(ch) && // a captive is no mark (Ransom)
+      // nor a hero of another realm gone to ground after fleeing a fight this turn (R-533)
+      !(ch.player !== c.player && hasAHeroGoneToGroundAfterFleeing(turnContext, ch)),
   );
   if (!victim) {
     emit(turnContext, {
@@ -1285,7 +1293,9 @@ export function resolveAssassinateOrder(
       ch.location === c.location &&
       ch.player !== c.player &&
       !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
-      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom)
+      !isAHeroHeldCaptive(ch) && // a captive is no mark (Ransom)
+      // nor a hero of another realm gone to ground after fleeing a fight this turn (R-533)
+      !(ch.player !== c.player && hasAHeroGoneToGroundAfterFleeing(turnContext, ch)),
   );
   if (!victim) {
     emit(turnContext, {

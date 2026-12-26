@@ -27,3 +27,6 @@ A hero who begs for his life and is spared moves the same way: [R-484](R-484-a-s
 
 In the maintainer's words: "if a hero flees a combat with another hero, they should move to a random adjacent
 province, one that their realm controls if there is one"
+
+**Note:** His later orders this turn no longer run from where he now stands: he goes to ground, and they are
+lost ([R-533](R-533-a-hero-who-flees-a-fight-with-another-hero-goes-to-ground-for-the-rest-of-the-turn.md)). The rest of this ruling stands.

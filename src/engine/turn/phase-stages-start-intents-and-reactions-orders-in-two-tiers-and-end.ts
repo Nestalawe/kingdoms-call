@@ -45,6 +45,7 @@ import { resolveUnitGainInProvince, theSeasonOfThePhase } from '../battle/hosts-
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import { advancePursuit } from '../heroes/pursuits-and-the-catch-roll.ts';
+import { hasAHeroGoneToGroundAfterFleeing } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { flagEnemyStandoffs, resolveWarFronts } from '../battle/war-fronts-and-enemy-stand-offs.ts';
 import { processOrder } from '../orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts';
 
@@ -332,6 +333,12 @@ export function resolvePhaseOrdersInTwoTiersAroundTheDefendStep(
     // A coward who begged for mercy this turn is broken and out of action — skip all remaining
     // orders.
     if (c._mercyFledTurn === G.turn) {
+      turnContext._logCtx = { charId: null, phase: null };
+      return;
+    }
+    // A hero who fled a fight with another hero this turn has gone to ground (R-533): his order of this phase, and
+    // every later one, is lost.
+    if (hasAHeroGoneToGroundAfterFleeing(turnContext, c)) {
       turnContext._logCtx = { charId: null, phase: null };
       return;
     }

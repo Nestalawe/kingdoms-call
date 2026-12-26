@@ -253,7 +253,7 @@ describe("the bots' estimate", () => {
       1.5, 1.1, 1.1,
     ]);
   });
-  test('its site not yet found (Favour 0): still ×1.5 defending its ritual-site province (R-374), ×1 attacking', () => {
-    expect([estimate('Pagan', true, 0, false), estimate('Pagan', false, 0, false)]).toEqual([1.5, 1]);
+  test('its site not yet found (Favour 0): ×1 defending its ritual-site province, as attacking: an unfound site gives nothing (R-532)', () => {
+    expect([estimate('Pagan', true, 0, false), estimate('Pagan', false, 0, false)]).toEqual([1, 1]);
   });
 });

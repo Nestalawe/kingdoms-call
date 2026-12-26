@@ -28,6 +28,7 @@ import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import { theCastsAHerosTitlesAddInHisBestSchool } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import {
   effStat,
+  hasAHeroGoneToGroundAfterFleeing,
   isHiddenByInvisibilityFrom,
   isHiddenChar,
   isVanished,
@@ -48,7 +49,7 @@ import type {
   TheStateAsTheCastReadsIt,
   ASpellAsTheCastReadsIt,
 } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
-import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import { theBarrowsARealmHoldsAndHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 
 // ── THE CAST SPELL ORDER ──
 // A hero works a spell as a phase order: the casting limits (a school's casts a turn, a mastery spell once a turn), the
@@ -281,7 +282,7 @@ export function resolveCastSpellOrder(
     chars: asItsGuardReadsIt(G.characters) ?? [],
     itemCast: !!_itemCast,
     necroAuto,
-    theBarrowsHisRealmHolds: theBarrowsARealmHolds(G.world.provinces, c.player),
+    theBarrowsHisRealmHolds: theBarrowsARealmHoldsAndHasFound(G.world.provinces, c.player),
   }).chance;
   if (necroAuto && !_itemCast) c._necroAutoUsed = true;
   // ── TARGET STILL HERE? ── Refused BEFORE the roll, so a spell that was never worked costs
@@ -412,6 +413,20 @@ export function resolveCastSpellOrder(
   const aFriendsSpellOnAnAlly =
     !!targetChar && theSpellMayBeCastOnAnAllysHero(spellName) && areAllied(turnContext, c.player, targetChar.player);
   const aHostileMark = !!targetChar && targetChar.player !== c.player && !aFriendsSpellOnAnAlly;
+  // A hero gone to ground after fleeing a fight this turn (R-533) is found by no hostile spell: refused before the
+  // roll, as a mark gone from the province is, with a line that names no one, and the cast costs no slot.
+  if (targetChar && aHostileMark && hasAHeroGoneToGroundAfterFleeing(turnContext, targetChar)) {
+    o._castNotWorked = true;
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: "a spell's mark is nowhere to be found", heroName: c.name, spellName: spellName },
+      audience: { actor: c.player, realms: [c.player] },
+      province: prov.id,
+      hero: c.id,
+      phase: ph,
+    });
+    return;
+  }
   // THIEF L9 Vanish: a vanished character cannot be reached by ANY hostile spell for the rest
   // of the turn.
   if (targetChar && aHostileMark && isVanished(turnContext, targetChar)) {

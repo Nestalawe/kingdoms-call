@@ -124,6 +124,28 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
   >
 >;
 
+/** The name a hero's skill breakdown gives the levels each ability adds (R-526): a creed's alignment skill by its
+ *  alignment ("Undead alignment"), its barrows by how many the realm holds ("Barrows held (2)"), and each other rule
+ *  by its own name, so a reader sees which rule each level comes from. One name for each effect above, and no other:
+ *  an effect with no name here fails to compile. */
+export const THE_NAME_A_SKILL_BREAKDOWN_GIVES_THE_LEVELS_EACH_ABILITY_ADDS = {
+  'good-alignment-skill': () => `${GOOD_ALIGNMENT_SKILL.alignment} alignment`,
+  'divine-alignment-skill': () => `${DIVINE_ALIGNMENT_SKILL.alignment} alignment`,
+  'undead-alignment-skill': () => `${UNDEAD_ALIGNMENT_SKILL.alignment} alignment`,
+  'druidic-alignment-skill': () => `${DRUIDIC_ALIGNMENT_SKILL.alignment} alignment`,
+  'pagan-alignment-skill': () => `${PAGAN_ALIGNMENT_SKILL.alignment} alignment`,
+  'neutral-alignment-skill': () => `${NEUTRAL_ALIGNMENT_SKILL.alignment} alignment`,
+  guilds: () => 'Guilds',
+  'barrows-strengthen-the-necromancers': (facts) => `Barrows held (${String(facts.theBarrowsHisRealmHolds)})`,
+  'fellowship-of-the-table': () => 'Fellowship of the Table',
+  'the-vow-of-the-quest': () => 'Vow of the Quest',
+  'the-vow-of-the-champion': () => 'Vow of the Champion',
+  'the-vow-of-the-lore': () => 'Vow of the Lore',
+} satisfies Record<
+  keyof typeof A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT,
+  (facts: { readonly theBarrowsHisRealmHolds: number }) => string
+>;
+
 /** "aHerosStanding: a realm's alignment multiplies the chance a hero's skill rises": Guilds (R-399), its row's
  *  factor for a rise in Spy or Thief, in the field and by Practice; none (1) for any other skill. */
 export const A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES = {

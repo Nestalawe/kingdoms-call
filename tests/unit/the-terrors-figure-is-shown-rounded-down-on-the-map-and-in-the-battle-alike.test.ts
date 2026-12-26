@@ -45,6 +45,19 @@ test('a share with a fraction of a percent is shown rounded down', () => {
 });
 
 test("the report's reading shows that figure: 12% for one stack of an eighth, the battle's figure", () => {
-  const province = { _terrorStacks: 1, _terrorTurn: 3, _terrorPct: 0.125, _terrorisedBy: 0 };
-  expect(terrorReadingOf(province, 0)).toEqual({ pct: 12, stacks: 1, byYou: true });
+  const province = {
+    _terrorStacks: 1,
+    _terrorTurn: 3,
+    _terrorPct: 0.125,
+    _terrorisedBy: 0,
+    _terrorLaidOnTurns: [3],
+    itsRealmsName: 'Grimholt',
+  };
+  expect(terrorReadingOf(province, 0)).toEqual({
+    pct: 12,
+    stacks: 1,
+    byYou: true,
+    itsRealmsName: 'Grimholt',
+    theTurnsAtWhoseStartItsStacksFade: [6],
+  });
 });

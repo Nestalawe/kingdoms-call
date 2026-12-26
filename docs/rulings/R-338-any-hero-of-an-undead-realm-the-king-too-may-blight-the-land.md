@@ -6,7 +6,9 @@
 - **Enforced by:** [`blight-the-land-an-undead-hero-blights-a-province-of-his-realm-for-good`](../../tests/unit/blight-the-land-an-undead-hero-blights-a-province-of-his-realm-for-good.test.ts)
 
 Blight the Land is a hero's order of an Undead realm, for 3g: the hero blights the province he stands in, for good. It
-must be a province of a people (never the wild's) that his realm holds, never a capital, and not blighted already.
+must be a land province that his realm holds, a people's or the wild's, never the sea
+([R-529](R-529-every-land-province-can-be-blighted-the-wilds-too-and-the-sea-never.md)), never a capital, and not blighted
+already.
 Blighted land raises no living company for anyone: a Recruit Armies order there is refused with a line (its
 mercenaries are hired as anywhere; skeletons may still rise there). **Builder's readings:** "a capital" is any realm's
 founding capital; which land a computer realm's hero blights is

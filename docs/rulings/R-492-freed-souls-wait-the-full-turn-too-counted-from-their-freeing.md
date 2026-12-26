@@ -1,9 +1,12 @@
 # R-492: Freed souls wait the full turn too, counted from their freeing
 
 - **Decided:** 2026-12-21, a maintainer
-- **Status:** Confirmed
+- **Status:** Superseded
 - **Source:** Question 421 (PR #1117's plan, 21 December 2026): freed souls: do they wait the full turn too? Answer: 1, yes: they return "as if just fallen" (R-346), two turns from the turn they are freed.
 - **Enforced by:** [`the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls`](../../tests/unit/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls.test.ts)
+
+Superseded by [R-528](R-528-a-divine-hero-returns-at-the-start-of-the-next-turn-as-a-king-does-and-a-freed-soul-too.md) on 2026-12-26: a Divine hero, and a freed soul, returns at the start of the
+next turn, as a king does. Its text below is the old rule.
 
 A soul an Undead realm's hero bound goes free when that realm's king falls
 ([R-347](R-347-any-death-of-the-undead-king-frees-every-soul-he-bound.md)), and returns by Divine Grace as if he

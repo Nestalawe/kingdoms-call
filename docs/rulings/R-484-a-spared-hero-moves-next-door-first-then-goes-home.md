@@ -15,3 +15,5 @@ Example: Spared by the hunter in Marrow Fen, Aldric limps to Greywatch, his own 
 of the turn he makes his way home to the capital, and his riders join Greywatch's garrison.
 
 In the maintainer's words: "2"
+
+**Note:** Until he goes home he is gone to ground, as any hero who flees such a fight is: [R-533](R-533-a-hero-who-flees-a-fight-with-another-hero-goes-to-ground-for-the-rest-of-the-turn.md).

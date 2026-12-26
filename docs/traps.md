@@ -254,16 +254,17 @@ Creature and Monster units as his Druid level. Checks: the orders' cases marked 
 orders; a new path, nothing.
 [Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-beast-joining-a-column-checks-its-leaders-druid).
 
-## Terror goes only when its province changes hands
+## A stack of Terror lasts three turns, and all go when its province changes hands
 
-A battle never spends Terror (R-309). Only `setProvinceOwner` (a change of hands, R-307), Vow of Mercy and a lift
-where Terror's own realm holds the province take it, each through the marks' module's
-`liftEveryStackOfTerrorFromAProvince`. A new path that changes a province's owner goes through `setProvinceOwner`, or
-the Terror stays behind. Checks:
+A battle never spends Terror, and each stack is gone at the start of the third turn after the one it is laid in
+(R-530). `setProvinceOwner` (a change of hands, R-307), Vow of Mercy and a lift where Terror's own realm holds the
+province take every stack at once, each through the marks' module's `liftEveryStackOfTerrorFromAProvince`. A new
+path that changes a province's owner goes through `setProvinceOwner`, or the Terror stays behind; a new path that
+lays a stack goes through `layATerrorStackOnAProvince`, or the stack has no turn to fade on. Checks:
 `terror-three-stacks`, `the-marks-on-a-province-each-read-laid-lifted-and-faded` and
 `an-evil-realms-report-reads-the-terror-gripping-each-province` and
 `terror-lasts-weakens-only-its-realms-attacks-and-goes-when-its-province-changes-hands`.
-[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#terror-goes-only-when-its-province-changes-hands).
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-stack-of-terror-lasts-three-turns-and-all-go-when-its-province-changes-hands).
 
 ## A realm's alignment's rule is a row of its abilities
 

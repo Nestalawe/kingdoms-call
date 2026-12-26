@@ -461,11 +461,11 @@ export const ALIGNMENT_ABILITIES = {
       theGoldOfABlightedProvince: {
         value: 5,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'Grave Goods: each Early Winter, each blighted province you hold pays you {N}g',
-        inTheRulebooksParagraphOnGold: 'Grave Goods, {N}g from each blighted province it holds',
-        inTheIntrosTable: 'each blighted province pays you {N}g a turn',
-        inTheReportsSummary: 'Grave Goods: each Early Winter, each blighted province you hold pays you {N}g',
-        inTheJoinForm: 'each blighted province pays you {N}g a turn',
+        inItsCreedsSection: 'Grave Goods: each Early Winter, each blighted province you hold pays you an extra {N}g',
+        inTheRulebooksParagraphOnGold: 'Grave Goods, an extra {N}g from each blighted province it holds',
+        inTheIntrosTable: 'each blighted province pays you an extra {N}g a turn',
+        inTheReportsSummary: 'Grave Goods: each Early Winter, each blighted province you hold pays you an extra {N}g',
+        inTheJoinForm: 'each blighted province pays you an extra {N}g a turn',
       },
     },
   },
@@ -1049,7 +1049,7 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // a Pagan realm's Rite of Awakening (R-366 to R-369): a rite of Perform Rite (R-366), not an order of
-  // its own. A hero of the realm in a province it holds wakes its ritual site, found or not (R-367), for the row's
+  // its own. A hero of the realm in a province it holds wakes its ritual site, once the realm has found it (R-532), for the row's
   // price; the site is then sacred to the realm (the feature's `sacredTo`), woken once (R-368), and pays the realm it
   // is sacred to the row's gold every turn with the taxes, whoever holds the province (R-369). Asked on plain values
   // (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, Early Winter, the report, the order form
@@ -1203,27 +1203,20 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // Divine grace: a Divine realm's slain heroes rise at the start of the turn after
-  // next, missing a whole turn, and its king at the start of the next turn (R-491; a freed soul counts from its freeing,
-  // R-492), at half health on the nearest consecrated province it holds, spending its consecration (the turn's start,
-  // 7d; R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
+  // Divine grace: a Divine realm's slain heroes, its king included, rise at the start of the next turn (R-528; a freed
+  // soul counts from its freeing), at half health on the nearest consecrated province it holds, spending its
+  // consecration (the turn's start, 7d; R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
   // death, the succession and the return. Two exceptions: one slain on blighted land never rises by it, and one
   // whose soul an Undead realm's hero took waits until its king falls (the soul taken, R-344 to R-348)
   'divine-grace': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      // the turns after the one he fell in, at whose start a hero who isn't king rises (R-491: he misses a whole turn)
+      // the turns after the one he fell in, at whose start he rises, a hero as the king (R-528)
       theTurnsUntilTheReturn: {
-        value: 2,
-        writtenAs: 'as the turn it lasts until',
-        inItsCreedsSection: 'returns to life at the start of {N}',
-      },
-      // the turns after the one he fell in, at whose start the realm's king rises (R-491: the owner's answer 420, 2)
-      theTurnsUntilAKingsReturn: {
         value: 1,
         writtenAs: 'as the turn it lasts until',
-        inItsCreedsSection: 'king returns sooner, at the start of {N}',
+        inItsCreedsSection: 'returns to life at the start of {N}',
       },
       theShareOfHealthTheFallenRiseWith: {
         value: 0.5,
@@ -1257,9 +1250,24 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // an Evil realm's Terror: every victory of its host lays a stack of it on the battle's province and each
-  // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies until the province changes
-  // hands (src/engine/battle/evil-terror.ts; its figures are on plain values, which the report reads too)
-  terror: { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
+  // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies. Each stack lasts the
+  // row's turns, the one it is laid in among them (R-530), and all go when the province changes hands
+  // (src/engine/battle/evil-terror.ts; its other figures are on plain values, which the report reads too)
+  terror: {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      // the turns a stack works in, the turn it is laid in the first: it is gone at the start of the turn after them
+      theTurnsAStackLasts: {
+        value: 3,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'Each stack lasts {N} turns',
+        inTheIntrosTable: 'each stack for {N} turns',
+        inTheReportsSummary: 'Each stack lasts {N} turns',
+        inTheJoinForm: 'each stack for {N} turns',
+      },
+    },
+  },
   // an Evil or an Undead realm's declaration of war on a realm it has met stands from the turn's first phase, with no
   // warning. Read in src/engine/rules-on-plain-values/, which the player portal shares (the forecast of a
   // march). The books state no number for it
@@ -1631,7 +1639,8 @@ export const ALIGNMENT_ABILITIES = {
     theNumbers: {},
   },
   // an Evil realm's Spread Dread: a hero of an Evil realm lays one stack of his realm's Terror on the province
-  // he stands in, unless Terror already grips it; never in a province his realm holds (R-311). Free, and not once a turn
+  // he stands in; where Terror already grips it, no stack is added and every stack there starts its three turns again
+  // (R-534); never in a province his realm holds (R-311). Free, and not once a turn
   'spread-dread': {
     howItIsUsed: "a hero's order",
     alignment: 'Evil',
@@ -2078,7 +2087,7 @@ export interface APartOfTheViewOnlySomeCreedsRead {
  *  each named by the fields it holds. */
 export const THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ = {
   // a province's `terror` (its record's `_terrorStacks`, `_terrorTurn`, `_terrorPct` and `_terrorisedBy`), and the
-  // report's readings of it (src/views/turn-report.ts's `theTerrorAnEvilRealmSees`)
+  // report's readings of it (src/views/turn-report.ts's `theTerrorARealmSees`)
   'a-provinces-terror': { theCreedsWhoseRealmsReadIt: ['Evil'] },
   // Watch-fires (R-274): the provinces its watch-fires reach (a province's `seen.withinTheWatchFires`), where it
   // sees each hero of a realm at war with it who leads companies, with his best skill (a hero's `topSkill` in the

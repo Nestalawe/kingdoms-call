@@ -118,10 +118,10 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: only the heroes of an ${THE_ALIGNMENT_ORDERS['spread-dread'].alignment} realm spread dread.`;
     case 'dread is spread only beyond the realm':
       return `${fact.heroName}: ${fact.provinceName} is your own realm's ground — dread is spread only in a province your realm doesn't hold.`;
-    case 'Terror already grips the province':
-      return `${fact.heroName}: Terror already grips ${fact.provinceName} — there is no more dread to spread there.`;
+    case 'a hero spreads dread anew where Terror grips':
+      return `💀 Spread Dread — ${fact.heroName} spreads dread anew through ${fact.provinceName}: no stack is added, and the ${fact.stacks === 1 ? '1 stack of Terror there lasts' : `${String(fact.stacks)} stacks of Terror there last`} three turns from this turn.`;
     case 'a hero spreads dread':
-      return `💀 Spread Dread — ${fact.heroName} spreads dread through ${fact.provinceName}: a stack of ${fact.realmName}'s Terror falls on it, and its defenders fight demoralised against ${fact.realmName} and its allies, until the province changes hands.`;
+      return `💀 Spread Dread — ${fact.heroName} spreads dread through ${fact.provinceName}: a stack of ${fact.realmName}'s Terror falls on it, and its defenders fight demoralised against ${fact.realmName} and its allies, for three turns or until the province changes hands.`;
     case 'a hero whose realm keeps no vows cannot swear one':
       return `${fact.heroName}: only the heroes of a ${THE_ALIGNMENT_ORDERS['swear-a-vow'].alignment} realm swear vows.`;
     case 'a Swear a Vow order names no vow':
@@ -162,8 +162,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: ${fact.provinceName} is not your realm's — you may blight only land your realm holds.`;
     case 'a capital is never blighted':
       return `${fact.heroName}: ${fact.provinceName} is a capital, and a capital is never blighted.`;
-    case "the wild's land is never blighted":
-      return `${fact.heroName}: ${fact.provinceName} is the wild's land — only a people's land can be blighted.`;
+    case 'the sea is never blighted':
+      return `${fact.heroName}: ${fact.provinceName} is open sea, and the sea is never blighted.`;
     case 'the province is blighted already':
       return `${fact.heroName}: ${fact.provinceName} is blighted already.`;
     case 'the treasury cannot pay to blight the land':

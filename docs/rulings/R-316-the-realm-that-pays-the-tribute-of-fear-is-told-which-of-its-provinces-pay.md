@@ -11,4 +11,8 @@ It learns nothing of the Terror on provinces it doesn't hold, nor how many stack
 Example: Fernwick's report reads "Fernwick pays Grimholt 2g in Tribute of Fear for its 2 provinces under its Terror:
 Brackmoor, Esterhold."
 
+**Note:** since 2026-12-26 a realm also sees the Terror on the provinces it holds on its map and in its report, the
+number of stacks too ([R-531](R-531-a-realm-sees-the-terror-on-the-provinces-it-holds-and-whose-it-is-once-met.md)),
+so "nor how many stacks grip its own" no longer stands. The tribute's line is as it was.
+
 In the maintainer's words: "yes they should be told which of their provinces are under terror"

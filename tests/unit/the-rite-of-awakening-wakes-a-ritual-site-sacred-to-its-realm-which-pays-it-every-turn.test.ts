@@ -1,6 +1,6 @@
 // The Rite of Awakening (R-366 to R-370). Perform Rite is one order with its rites to choose, and R-008's
 // one rite a province a turn covers them all (R-366). A hero of a Pagan realm, in a province his realm holds, wakes its
-// ritual site for 5g, found or not (R-367); the site is then sacred to his realm, and it is woken once (R-368). Each
+// ritual site for 5g, once his realm has found it (R-532); the site is then sacred to his realm, and it is woken once (R-368). Each
 // woken site pays 3g every turn, with the taxes, to the realm it is sacred to, whoever holds its province (R-369), and
 // every realm that knows the site sees whether it is woken and to whom it is sacred (R-370), "an unknown realm" until it
 // has met that realm (R-046). The rules on plain values
@@ -37,9 +37,10 @@ const aRitualSite = (name: string) => ({
   treasure: 0,
 });
 
-/** Hollowmere (realm 0, Pagan), 20g; Seer Wenna in the Grey Ring (Hollowmere's, a ritual site); Elder Howe (no
+/** Hollowmere (realm 0, Pagan), 20g; Seer Wenna in the Grey Ring (Hollowmere's, not explored, a ritual site it has
+ *  found unless `theGreyRingsSiteIsUnfound`); Elder Howe (no
  *  realm's, a ritual site Hollowmere has found); Fernholm (Brackmoor's, realm 1, Good, no site). */
-const hollowmere = () => {
+const hollowmere = (theGreyRingsSiteIsUnfound = false) => {
   const G = aWorld(SEED);
   G.players.forEach((realm, i) => {
     realm.alignment = i === 0 ? 'Pagan' : 'Good';
@@ -57,7 +58,15 @@ const hollowmere = () => {
   own(G, greyRing, 0);
   own(G, elderHowe, null);
   own(G, fernholm, 1);
-  Object.assign(greyRing, { name: 'the Grey Ring', features: [aRitualSite('Circle of the Old Gods')] });
+  Object.assign(greyRing, {
+    name: 'the Grey Ring',
+    exploredBy: {},
+    features: [
+      theGreyRingsSiteIsUnfound
+        ? aRitualSite('Circle of the Old Gods')
+        : { ...aRitualSite('Circle of the Old Gods'), discovered: true, discoveredBy: [0] },
+    ],
+  });
   Object.assign(elderHowe, { name: 'Elder Howe', features: [{ ...aRitualSite('Blood Altar'), discoveredBy: [0] }] });
   Object.assign(fernholm, { name: 'Fernholm' });
   place(G, wenna, greyRing);
@@ -81,9 +90,18 @@ describe('the Rite of Awakening (R-366, R-367, R-368)', () => {
       theSiteOf(r.greyRing)?.['sacredTo'],
       r.realm['gold'],
       r.greyRing['_riteTurn'] === r.G.turn,
-      // found or not (R-367): the site was found by no realm, and the realm knows it now
       theSiteOf(r.greyRing)?.['discoveredBy'],
     ]).toEqual([[['a hero wakes a ritual site', 'Circle of the Old Gods', 5]], 0, 15, true, [0]]);
+  });
+  test('a site his realm holds but has not found cannot be woken: he is told he finds no site, and nothing changes (R-532)', () => {
+    const r = hollowmere(true);
+    const told = rite(r, 'Awakening');
+    expect([
+      told.map((f) => f.kind),
+      theSiteOf(r.greyRing)?.['sacredTo'],
+      r.realm['gold'],
+      theSiteOf(r.greyRing)?.['discoveredBy'],
+    ]).toEqual([['a hero finds no ritual site for a rite'], undefined, 20, []]);
   });
   test('refused, the site and the treasury as they were: Elder Howe (no realm holds it), Fernholm (no site), a woken site, a second rite this turn, and 4g', () => {
     const refused = (set: (r: Hollowmere) => void, where: (r: Hollowmere) => Hollowmere['greyRing']) => {

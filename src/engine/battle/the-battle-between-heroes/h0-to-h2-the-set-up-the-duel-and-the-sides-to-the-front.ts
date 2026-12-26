@@ -65,6 +65,7 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { doesAProvinceHoldARitualSiteARealmHasFound } from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT } from '../ladder.ts';
@@ -82,7 +83,7 @@ import {
 import { noteFieldBattle, recordBattleCmdrs } from '../../turn/mercenary-ids-and-battle-records.ts';
 import { charMinor } from '../../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-registry-of-the-minor-titles-perks.ts';
-import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, hasAHeroGoneToGroundAfterFleeing } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import {
   armStr,
   condottieriNarrative,
@@ -398,27 +399,35 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     defMorale = _duelOutcome.defMorale;
   // `||.alive===false` — see combatVsNPC: either commander may already be dead, leading a
   // leaderless host into a battle that has run over from an earlier phase.
-  const atkCmdrSlain = !!_duelOutcome.atkSlain || asItsGuardReadsIt(atk.alive) === false;
-  const defCmdrSlain = !!_duelOutcome.defSlain || asItsGuardReadsIt(def.alive) === false;
+  // A commander gone to ground after fleeing a fight this turn (R-533) leads no host either: it fights as a host whose
+  // commander fell does, under a captain, with none of his skills.
+  const atkCmdrHides = hasAHeroGoneToGroundAfterFleeing(turnContext, atk);
+  const defCmdrHides = hasAHeroGoneToGroundAfterFleeing(turnContext, def);
+  const atkCmdrSlain = !!_duelOutcome.atkSlain || asItsGuardReadsIt(atk.alive) === false || atkCmdrHides;
+  const defCmdrSlain = !!_duelOutcome.defSlain || asItsGuardReadsIt(def.alive) === false || defCmdrHides;
   // A commander slain in the duel takes their skills to the grave: the host fights on under the
   // senior surviving captain — demoralised (handled above), and with no Tactical, Archery, Naval,
   // Druid or spellcraft for this battle. Their surviving armies are dispersed AFTER the battle
   // (garrison / retreat / mercenaries) by the end-of-phase fallen-commander sweep.
   if (atkCmdrSlain) {
-    narrate(narrative, {
-      kind: 'the attacker is cut down before the lines join, and a captain takes command',
-      atkName: atk.name,
-    });
+    narrate(
+      narrative,
+      atkCmdrHides
+        ? { kind: 'a commander has gone to ground after his flight, and a captain takes command', heroName: atk.name }
+        : { kind: 'the attacker is cut down before the lines join, and a captain takes command', atkName: atk.name },
+    );
     atkTact = 0;
     atkTactBonus = 1;
     atk._druidNegated = true;
     atk._tacticalNegated = true;
   }
   if (defCmdrSlain) {
-    narrate(narrative, {
-      kind: 'the defender is slain before his army, and a veteran takes command',
-      defName: def.name,
-    });
+    narrate(
+      narrative,
+      defCmdrHides
+        ? { kind: 'a commander has gone to ground after his flight, and a captain takes command', heroName: def.name }
+        : { kind: 'the defender is slain before his army, and a veteran takes command', defName: def.name },
+    );
     defTact = 0;
     defTactBonus = 1;
     def._druidNegated = true;
@@ -621,8 +630,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     armyTypes: prov.armyTypes,
     isItHeldByNoRealm: prov.owner == null,
     isItHeldByTheSidesRealm: prov.owner != null && prov.owner === theRealm,
-    // Ground of the Old Gods (R-374): whether the province holds a ritual site
-    doesItHoldARitualSite: prov.features.some((f) => !!f.ritualSite),
+    // Ground of the Old Gods (R-374): whether the province holds a ritual site the side's realm has found (R-532)
+    doesItHoldARitualSite: doesAProvinceHoldARitualSiteARealmHasFound(prov, theRealm),
   });
   const atkWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
     isItAttacking: true,

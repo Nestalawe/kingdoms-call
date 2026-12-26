@@ -89,7 +89,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'a hero swears a vow'; heroName: string; vow: AVow; provinceName: string }
   | { kind: 'only an Evil realm spreads dread'; heroName: string }
   | { kind: 'dread is spread only beyond the realm'; heroName: string; provinceName: string }
-  | { kind: 'Terror already grips the province'; heroName: string; provinceName: string }
+  | { kind: 'a hero spreads dread anew where Terror grips'; heroName: string; provinceName: string; stacks: number }
   | {
       kind: 'a hero spreads dread';
       /** The realm whose Terror it is, by its seat and its name (the count reads the seat). */
@@ -128,7 +128,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'only an Undead realm blights the land'; heroName: string }
   | { kind: 'only land of the realm can be blighted'; heroName: string; provinceName: string }
   | { kind: 'a capital is never blighted'; heroName: string; provinceName: string }
-  | { kind: "the wild's land is never blighted"; heroName: string; provinceName: string }
+  | { kind: 'the sea is never blighted'; heroName: string; provinceName: string }
   | { kind: 'the province is blighted already'; heroName: string; provinceName: string }
   | { kind: 'the treasury cannot pay to blight the land'; heroName: string; cost: number }
   | {
@@ -337,7 +337,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a hero swears a vow': "its event's",
   'only an Evil realm spreads dread': "its event's",
   'dread is spread only beyond the realm': "its event's",
-  'Terror already grips the province': "its event's",
+  'a hero spreads dread anew where Terror grips': "its event's",
   'a hero spreads dread': "its event's",
   "only a Good crown lends the king's arm": "its event's",
   'only the king lends his arm': "its event's",
@@ -353,7 +353,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'only an Undead realm blights the land': "its event's",
   'only land of the realm can be blighted': "its event's",
   'a capital is never blighted': "its event's",
-  "the wild's land is never blighted": "its event's",
+  'the sea is never blighted': "its event's",
   'the province is blighted already': "its event's",
   'the treasury cannot pay to blight the land': "its event's",
   'a hero blights the land': "its event's",

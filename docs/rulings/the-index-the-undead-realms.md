@@ -35,6 +35,9 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-348](R-348-a-divine-king-whose-soul-is-bound-is-succeeded-and-freed-returns-as-a-hero.md) | A Divine king whose soul is bound is succeeded, and freed returns as a hero | 2026-12-13 | Confirmed |
 | [R-349](R-349-holy-ground-an-undead-realm-takes-is-never-holy-again-and-one-company-rises.md) | Holy ground an Undead realm takes is never holy again, and one company rises | 2026-12-13 | Confirmed |
 | [R-489](R-489-a-hero-of-an-undead-realm-raises-the-fallen-as-undead.md) | A hero of an Undead realm raises the fallen as Undead | 2026-12-21 | Confirmed |
-| [R-492](R-492-freed-souls-wait-the-full-turn-too-counted-from-their-freeing.md) | Freed souls wait the full turn too, counted from their freeing | 2026-12-21 | Confirmed |
+| [R-492](R-492-freed-souls-wait-the-full-turn-too-counted-from-their-freeing.md) | Freed souls wait the full turn too, counted from their freeing | 2026-12-21 | Superseded |
 | [R-517](R-517-blighted-land-shows-as-cracked-earth-over-its-hex-with-no-icon.md) | Blighted land shows as cracked earth over its hex, with no icon | 2026-12-26 | Confirmed |
 | [R-518](R-518-a-blighted-provinces-popup-and-its-line-in-your-provinces-say-what-it-pays.md) | A blighted province's popup and its line in Your Provinces say what it pays | 2026-12-26 | Confirmed |
+| [R-527](R-527-the-books-say-grave-goods-is-an-extra-5g-beside-the-1-tax-so-6g-in-all.md) | The books say Grave Goods is an extra 5g beside the 1 tax, so 6g in all | 2026-12-26 | Confirmed |
+| [R-529](R-529-every-land-province-can-be-blighted-the-wilds-too-and-the-sea-never.md) | Every land province can be blighted, the wild's too, and the sea never | 2026-12-26 | Confirmed |
+| [R-532](R-532-barrows-and-ritual-sites-are-found-as-lairs-are-and-give-nothing-until-found.md) | Barrows and ritual sites are found as lairs are, and give nothing until found | 2026-12-26 | Confirmed |

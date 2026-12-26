@@ -30,14 +30,23 @@ const afterThePhases = theStage as unknown as Fn;
 
 /** Barrowmere (the middle) held by the realm given (Grimholt, realm 0, of the creed given), a barrow or blighted as
  *  given, its garrison 2 skeletons, and Captain Vesk of Grimholt (no Necromancy) leading 1 skeleton there. */
-const stage = (o: { holder?: number | null; creed?: string; barrow?: boolean; blighted?: boolean }) => {
+const stage = (o: {
+  holder?: number | null;
+  creed?: string;
+  barrow?: boolean;
+  blighted?: boolean;
+  /** The barrow is one Grimholt has not found (R-532). */
+  unfound?: boolean;
+}) => {
   const b = board(engine, world, 4);
   plainRealms(b);
   Object.assign(must(b.G.players[0], 'realm 0'), { name: 'Grimholt', alignment: o.creed ?? 'Undead' });
   b.own(b.X, o.holder === undefined ? 0 : o.holder);
   Object.assign(b.X, {
     name: 'Barrowmere',
-    features: o.barrow ? [{ name: 'Barrow of the Old Kings', barrow: true }] : [],
+    features: o.barrow
+      ? [{ name: 'Barrow of the Old Kings', barrow: true, discovered: !o.unfound, discoveredBy: o.unfound ? [] : [0] }]
+      : [],
     garrisonArmies: [skeletal('Bones a'), skeletal('Bones b')],
   });
   if (o.blighted) Object.assign(b.G.world, { blightedProvIds: [b.X.id] });
@@ -60,6 +69,9 @@ const whatKeeps = (o: Parameters<typeof stage>[0]) => {
 describe('the standing dead keep in a barrow or blighted province their Undead realm holds (R-341)', () => {
   test("in Barrowmere, a barrow Grimholt holds: the garrison's 2 and Vesk's 1 keep", () => {
     expect(whatKeeps({ barrow: true })).toEqual({ garrison: 2, host: 1 });
+  });
+  test('in Barrowmere, a barrow Grimholt holds but has not found: they crumble (R-532)', () => {
+    expect(whatKeeps({ barrow: true, unfound: true })).toEqual({ garrison: 0, host: 0 });
   });
   test('in blighted Barrowmere, with no barrow: they keep too', () => {
     expect(whatKeeps({ blighted: true })).toEqual({ garrison: 2, host: 1 });

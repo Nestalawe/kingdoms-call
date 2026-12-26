@@ -52,16 +52,19 @@ function theKindsOfItsDead(p: AProvinceAsTheBarrowDeadReadIt): string[] {
   return (p.armyTypes ?? []).filter((t) => !garrisons.includes(t) && !fleets.includes(t));
 }
 
-/** Tops up the graves of each barrow a realm of the barrow dead's creed holds, in place, drawing kinds from `dice`;
- *  returns each barrow that gained graves, in the provinces' order. */
-export function theGravesOfTheBarrowsRefilled(
-  provinces: readonly (AProvinceAsTheBarrowDeadReadIt | null | undefined)[],
+/** Tops up the graves of each barrow a realm of the barrow dead's creed holds and has found (`hasItsHolderFoundIt`:
+ *  the caller's answer; an unfound barrow fills no grave, R-532), in place, drawing kinds from `dice`; returns each
+ *  barrow that gained graves, in the provinces' order. */
+export function theGravesOfTheBarrowsRefilled<TheProvince extends AProvinceAsTheBarrowDeadReadIt>(
+  provinces: readonly (TheProvince | null | undefined)[],
   realms: readonly ({ readonly alignment?: string | null | undefined } | null | undefined)[],
   dice: () => number,
+  hasItsHolderFoundIt: (theProvince: TheProvince & { readonly owner: number }) => boolean,
 ): ABarrowsGravesRefilled[] {
   const told: ABarrowsGravesRefilled[] = [];
   for (const p of provinces) {
     if (p?.owner == null || !holdsABarrow(p)) continue;
+    if (!hasItsHolderFoundIt({ ...p, owner: p.owner })) continue;
     if (realms[p.owner]?.alignment !== THE_BARROW_DEAD.alignment) continue;
     const kinds = theKindsOfItsDead(p);
     if (kinds.length === 0) continue;

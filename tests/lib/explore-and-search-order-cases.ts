@@ -129,7 +129,8 @@ export const ritualSite = (name = 'Circle of Test Stones'): Feature => ({
   treasure: 0,
 });
 /** A ritual site woken for realm 0 (sacred to its gods): the Wild Hunt and the Blood Offering need one (R-376). */
-export const aWokenRitualSite = (): Feature => ({ ...ritualSite(), sacredTo: 0 });
+/** A ritual site woken for realm 0, which knows the site it woke (R-532: an unfound site hosts no rite). */
+export const aWokenRitualSite = (): Feature => ({ ...ritualSite(), sacredTo: 0, discovered: true, discoveredBy: [0] });
 /** A real magic item of the game's (or the Mithril Armour), by name, as a hoard holds it. */
 export const magicItem = (b: Board, name: string): Record<string, unknown> => {
   const json = JSON.stringify(
@@ -290,6 +291,26 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     stage(b) {
       must(b.G.players[0], 'realm 0')['alignment'] = 'Pagan';
       withFeatures(b.X, ritualSite());
+      const h = at(b);
+      h.armies = companies(3);
+      return { hero: h, here: b.X, orders: plan(order('rite', '', 'S:0|E:1')) };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: {
+          qualities: qualities(char(o, h)),
+          refused: says(o, `finds no ritual site in ${here.name}`),
+        },
+        want: { qualities: ['Average', 'Average', 'Average'], refused: true },
+      };
+    },
+  },
+  {
+    name: 'Perform Rite: stones in a province of your own must be found first too: holding the land shows no site (R-532)',
+    stage(b) {
+      must(b.G.players[0], 'realm 0')['alignment'] = 'Pagan';
+      b.own(b.X, 0);
+      withFeatures(b.X, { ...ritualSite(), sacredTo: 0 });
       const h = at(b);
       h.armies = companies(3);
       return { hero: h, here: b.X, orders: plan(order('rite', '', 'S:0|E:1')) };

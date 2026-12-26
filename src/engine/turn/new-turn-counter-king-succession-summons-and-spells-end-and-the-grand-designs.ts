@@ -20,11 +20,10 @@ import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
 import { doesAKingOfThisAlignmentRiseByLichdom } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
-import {
-  theBarrowsARealmHolds,
-  theSkillAKingOfTheAlignmentStartsWith,
-} from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import { theSkillAKingOfTheAlignmentStartsWith } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import type { Army, Character, Mercenary, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
+import { theBarrowsARealmHoldsAndHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
+import { theStacksOfTerrorPastTheirLastTurnFade } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 
 /** A hero as the succession crowns him: his id and his realm's index plain numbers (the brands are the saved state's)
  *  and his aptitudes filled by any skill's name. The roll of heroes is written through a view of it: its schema is
@@ -127,7 +126,7 @@ function theRiseQueuedThere(queued: unknown): ARiseTheIronThroneQueued {
 //   4. what was summoned for the turn leaves: temporary companies (on heroes, in garrisons, among the mercenaries) and
 //      Wild Hunt bindings past their last turn; a hero hired this turn acts from every phase; the one-turn spell marks on
 //      heroes, companies and provinces end (Illusory Terrain and hidden lairs may fade; Part Sea and Flood give the
-//      land back), and the King's Arm lent this turn comes back (R-473);
+//      land back; each stack of Terror past its three turns fades, R-530), and the King's Arm lent this turn comes back (R-473);
 //   5. the Grand Designs: the Iron Throne's skeleton rises join their winners, and the Grand Library gives each Neutral
 //      realm that has it one Sage discovery.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else: it reads no value of the phase loop's. The
@@ -166,7 +165,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     G.characters
       .filter((c) => c.isKing && c.player === pi && !c.alive && c._lichReturn)
       .forEach((k) => {
-        if (theBarrowsARealmHolds(G.world.provinces, pi) > 0) return;
+        if (theBarrowsARealmHoldsAndHasFound(G.world.provinces, pi) > 0) return;
         delete k._lichReturn;
         emit(turnContext, {
           type: 'system',
@@ -414,6 +413,8 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     });
   });
   G.world.provinces.forEach((p: AProvinceAsTheNewTurnClearsIt) => {
+    // each stack of Terror past its three turns fades as the new turn begins (R-530)
+    theStacksOfTerrorPastTheirLastTurnFade(p, G.turn);
     if (p._blessBonus) {
       delete p._blessBonus;
     }

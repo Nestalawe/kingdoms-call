@@ -161,6 +161,7 @@ import {
 } from '../engine/rules/discoveries/a-realms-discoveries-in-its-heroes-orders-and-its-sight.ts';
 import {
   TERROR_MAX_STACKS,
+  theTurnAtWhoseStartAStackOfTerrorFades,
   TERROR_PCT_PER_STACK,
   theTerrorsFigureShown,
 } from '../engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
@@ -393,12 +394,24 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 // (src/engine/rules-on-plain-values/), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
 // report (an Evil realm sees each province's Terror on the map and in its report) read the same figures, and show the
 // share one way, rounded down (theTerrorsFigureShown), as the battle's lines do.
-// terrorReadingOf(p, viewer) → {pct, stacks, byYou} or null when no Terror grips the province.
+// terrorReadingOf(p, viewer) → {pct, stacks, byYou, itsRealmsName, theTurnsAtWhoseStartItsStacksFade} or null
+// when no Terror grips the province. Each stack fades at the start of the third turn after the one it was laid in
+// (R-530); a save with no turn for each stack reads them all as laid on the last one's turn.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
   const n = Math.min(TERROR_MAX_STACKS, Number(p?._terrorStacks) | 0);
-  if (!(n > 0) || p?._terrorTurn === undefined) return null;
+  if (!(n > 0) || p?._terrorTurn == null) return null;
+  const theLastTurn = p._terrorTurn;
   const per = typeof p._terrorPct === 'number' && p._terrorPct > 0 ? p._terrorPct : TERROR_PCT_PER_STACK;
-  return { pct: theTerrorsFigureShown(per * n), stacks: n, byYou: p._terrorisedBy === viewer };
+  const theTurnsLaidOn = p._terrorLaidOnTurns
+    ? p._terrorLaidOnTurns.slice(-n)
+    : Array.from({ length: n }, () => theLastTurn);
+  return {
+    pct: theTerrorsFigureShown(per * n),
+    stacks: n,
+    byYou: p._terrorisedBy === viewer,
+    itsRealmsName: p.itsRealmsName,
+    theTurnsAtWhoseStartItsStacksFade: theTurnsLaidOn.map(theTurnAtWhoseStartAStackOfTerrorFades),
+  };
 }
 export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheReport | null = null) {
   const playerIndex = view.realm;
@@ -1554,7 +1567,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       orcSpoilsG = lw.orcSpoilsG || 0;
     }
   }
-  theTerrorAnEvilRealmSees(view, worldMeta, ownedProvinces, intel);
+  theTerrorARealmSees(view, worldMeta, ownedProvinces, intel);
   const report = {
     playerIndex,
     playerName: player.name,
@@ -2001,9 +2014,9 @@ function ownedProvincesOf(view: PlayerView) {
         return p.features
           .map((f) => {
             const known = f.discovered;
-            // a ritual site in your OWN province is always visible — you hold the ground and know your
-            // own standing stones. Other features still follow the explore-threshold reveal.
-            const canSee = known || f.revealedByExploring || !!f.ritualSite || !!f.barrow;
+            // a ritual site and a barrow follow the explore-threshold reveal as a lair does: holding the ground
+            // shows neither (R-532)
+            const canSee = known || f.revealedByExploring;
             if (!canSee) return null;
             return {
               name: f.name,
@@ -2128,7 +2141,8 @@ function knownFeaturesOf(view: PlayerView) {
       const _rum: Partial<Record<string, ALairRumour>> = view.me._lairRumours ?? {};
       p.features.forEach((f) => {
         const _fi = f.index;
-        if (!(f.discovered || (p.seen.owned && (!!f.ritualSite || !!f.barrow)))) return;
+        // a ritual site or a barrow is known once found, by discovery or by the share explored (R-532)
+        if (!(f.discovered || ((!!f.ritualSite || !!f.barrow) && f.revealedByExploring))) return;
         knownFeatures.push({
           province: p.name,
           name: f.name,
@@ -2622,7 +2636,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           return p.features
             .filter((f) => {
               if (f.cleared) return false;
-              return f.discovered || f.revealedByExploring || (isOwned && (!!f.ritualSite || !!f.barrow));
+              return f.discovered || f.revealedByExploring;
             })
             .map((f) => ({
               name: f.name,
@@ -2657,7 +2671,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
   return provinceOrderData;
 }
 
-function theTerrorAnEvilRealmSees(
+function theTerrorARealmSees(
   view: PlayerView,
   worldMeta: ReturnType<typeof worldMetaOf>,
   ownedProvinces: ReturnType<typeof ownedProvincesOf>,
@@ -2666,9 +2680,14 @@ function theTerrorAnEvilRealmSees(
   const playerIndex = view.realm;
   // EVIL sees the Terror: every province of the map that Terror grips carries its
   // reading, the realm's own provinces in the report's list too, and a province it has visited but does not hold
-  // gets an intel line. No other crown is told.
-  if (doesARealmOfTheAlignmentReadThePart('a-provinces-terror', view.me.alignment)) {
-    const _tr = (id: number) => terrorReadingOf(view.provinces[id]?.terror, playerIndex);
+  // gets an intel line (R-102). Any other crown reads the Terror on the provinces it holds, on its map and in its
+  // list, and no other province's (R-531).
+  const evil = doesARealmOfTheAlignmentReadThePart('a-provinces-terror', view.me.alignment);
+  const _tr = (id: number) => {
+    const p = view.provinces[id];
+    return p && (evil || p.seen.owned) ? terrorReadingOf(p.terror, playerIndex) : null;
+  };
+  {
     (asItsGuardReadsIt(worldMeta.provinces) ?? []).forEach((r: AProvinceTheTerrorIsReadOn | null | undefined) => {
       if (!r) return;
       const t = _tr(r.id);
@@ -2679,13 +2698,13 @@ function theTerrorAnEvilRealmSees(
       const t = _tr(r.id);
       if (t) Object.assign(r, { terror: t });
     });
-    view.provinces
+    (evil ? view.provinces : [])
       .filter((p: ProvinceAsSeen | null | undefined) => p && p.seen.visited && !p.seen.owned)
       .forEach((p) => {
         const t = _tr(p.id);
         if (t)
           intel.push(
-            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your' : 'its realm and its'} allies, until it changes hands.`,
+            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your' : 'its realm and its'} allies, each stack for three turns, or until it changes hands.`,
           );
       });
   }

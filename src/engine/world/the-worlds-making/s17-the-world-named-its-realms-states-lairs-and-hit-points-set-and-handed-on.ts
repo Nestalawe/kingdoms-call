@@ -14,6 +14,12 @@ import { grantMithrilToDwarves } from '../../personal-combat/helpers.ts';
 import { assignLairGrades } from '../../chances-and-lair-grades.ts';
 import { kcRng } from '../../rng.ts';
 import { theBarrowsPlaced } from '../the-barrows-placed-in-a-world-with-an-undead-realm.ts';
+import {
+  theBarrowsAndRitualSitesMixedInAmongTheLairs,
+  theSiteIsKnownToARealmFromTheStart,
+} from '../the-barrows-and-ritual-sites-a-realm-has-found.ts';
+import { getNeighborsP } from '../map-helpers.ts';
+import { doesACapitalOfTheAlignmentOpenBesideTheRitualStones } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { theRitualSitesPlaced } from '../the-ritual-sites-placed-in-a-world-with-a-pagan-realm.ts';
 import { theGravesSeededInEveryHumanoidProvince } from '../the-graves-seeded-in-every-humanoid-province-at-the-worlds-making.ts';
 import {
@@ -120,6 +126,16 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   // the barrows, once every lair is graded and stocked, only when an Undead realm plays (R-331 to R-334: with none, no
   // die is drawn, so such a world draws the same dice as a world without barrows)
   theBarrowsPlaced(_newGameState.world, players, kcRng);
+  // barrows and ritual sites are found as lairs are (R-532): the ritual site beside a Pagan capital is known to its
+  // realm from the start (the barrow near an Undead capital: theBarrowsPlaced), and each is mixed in among its
+  // province's lairs (no die is drawn)
+  players.forEach((pl, seat) => {
+    const home = provinces[pl.homeProvinceId];
+    if (!home || !doesACapitalOfTheAlignmentOpenBesideTheRitualStones(pl.alignment)) return;
+    for (const n of getNeighborsP(home, cols, rows, provinces))
+      for (const f of n.features) if (f.ritualSite) theSiteIsKnownToARealmFromTheStart(f, seat);
+  });
+  theBarrowsAndRitualSitesMixedInAmongTheLairs(provinces);
   // the graves every humanoid province holds, in every world (R-350)
   theGravesSeededInEveryHumanoidProvince(_newGameState.world.provinces, kcRng);
   // a band or none in every humanoid province but the homes, in every world (batch E item 14, R-498): from turn 1 they
@@ -144,6 +160,9 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
     _guardiansV2: true,
     _guardiansVer: GUARDIAN_TABLE_VER,
     _guardianHpV2: true,
+    // a new world's barrows and ritual sites are found as lairs are from its making (R-532): a running game's save,
+    // which has no mark, is mended once so each realm keeps the sites its land showed it
+    _sitesHeldKnownV1: true,
     // R-255: a game begun with so few realms may only declare war, however many remain (a game saved before holds no
     // mark, and keeps its diplomacy)
     diplomacyWarOnly: players.length <= THE_DIPLOMACY_LADDER.theMostRealmsAGameBegunWithMayOnlyDeclareWar,

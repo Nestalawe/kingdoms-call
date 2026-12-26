@@ -4531,7 +4531,8 @@ function theFieldsConsecration(markup: string): string {
   const words = theWordsOf(said);
   const done = /^Consecrates .* for (\d+)g — holy ground \((\d+) held\)/.exec(words);
   if (done) return `it consecrates: ${String(done[2])} held, ${String(done[1])}g`;
-  if (words.includes('is not yours this phase')) return "not his realm's";
+  // (a province not his realm's yet: the field's first words are the turn's first answer, R-525)
+  if (words.includes('is not yours yet')) return "not his realm's";
   if (words.includes('is your capital, where holy ground begins')) return 'the capital';
   if (words.includes('is already consecrated')) return 'holy already';
   if (words.includes('borders neither your capital nor your consecrated ground')) return 'beside neither';

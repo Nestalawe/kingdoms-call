@@ -1,6 +1,6 @@
 import { KC_A_PRE_BATTLE_DUELS_FIGURES } from '../../content/kingdoms-call-data.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
-import { isVanished } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import { hasAHeroGoneToGroundAfterFleeing, isVanished } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { awardKillXP, awardWinHp } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import { pushBattlecry } from './battle-report-lines-and-force-markers.ts';
 import { duelStanceOf, ensureEncounterPlan } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -46,6 +46,10 @@ export function preBattleDuel(
   // THIEF L9 Vanish: no one rides out against a commander who is not there, and none may call him
   // out.
   if (isVanished(turnContext, atk) || isVanished(turnContext, def)) return { atkMorale, defMorale };
+  // A commander gone to ground after fleeing a fight this turn (R-533) leads no host: he answers no challenge, calls
+  // none, and no one is shamed.
+  if (hasAHeroGoneToGroundAfterFleeing(turnContext, atk) || hasAHeroGoneToGroundAfterFleeing(turnContext, def))
+    return { atkMorale, defMorale };
   const demoralise = (who: Character, why: WhyACommandersForceIsDemoralised) => {
     if (who === atk) atkMorale = DUEL_MORALE_PENALTY;
     else defMorale = DUEL_MORALE_PENALTY;

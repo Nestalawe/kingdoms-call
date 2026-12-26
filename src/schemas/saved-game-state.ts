@@ -374,6 +374,9 @@ export const CharacterSchema = z.object({
   _leaderlessHost: z.boolean().optional(),
   // the turn the hero worked Vanish (Thief 9)
   _vanishTurn: z.number().optional(),
+  // the turn the hero fled a fight with another hero and went to ground (R-533): he hides until the turn ends.
+  // Optional, so an older save meets it
+  _fledAFightTurn: z.number().optional(),
   // Lend the King's Arm (R-473): on the hero lent it, the skill, the king's trained level in it, and the turn;
   // on the king, the skill and the turn. The new turn takes both away. Optional, so an older save meets it
   _theKingsArm: z.object({ skill: z.string(), level: z.number(), turn: z.number() }).optional(),
@@ -519,6 +522,9 @@ export const ProvinceSchema = z.object({
   _terrorTurn: z.number().optional(),
   _terrorisedBy: z.number().optional(),
   _terrorPct: z.number().optional(),
+  // the turn each stack of Terror was laid on, the oldest first (R-530); a running game's Terror saved without it
+  // fades all together, three turns after _terrorTurn
+  _terrorLaidOnTurns: z.array(z.number()).optional(),
   _evilConqTurn: z.number().optional(),
   _sabotagedForTurn: z.number().optional(),
   _blockadeTurn: z.number().optional(),
@@ -985,6 +991,9 @@ export const GameStateSchema = z.object({
     )
     .optional(),
   _guardianHpV2: z.boolean().optional(),
+  // a world whose barrows and ritual sites are found as lairs are (R-532): a new world from its making, a running
+  // game's save once it is mended (each realm then knows the sites in the provinces it held)
+  _sitesHeldKnownV1: z.boolean().optional(),
   _phaseSkillSnapshot: z.record(z.string(), SkillLevelsSchema).optional(),
   _pendingRises: z.array(z.unknown()).optional(),
   _titleGainsByPlayer: z

@@ -1155,6 +1155,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `⚑ With ${fact.atkName} cut down before the lines were joined, the senior captain of the host takes command — the attack goes in regardless, though without their fallen leader's guiding hand.`;
     case 'the defender is slain before his army, and a veteran takes command':
       return `⚑ With ${fact.defName} slain before their army, a steady-handed veteran steps into command — the defence holds its ground, leaderless but unbowed.`;
+    case 'a commander has gone to ground after his flight, and a captain takes command':
+      return `⚑ ${fact.heroName} fled a fight earlier this turn and has gone to ground: he does not lead. A captain takes command of his host, which fights without his skills.`;
     case "the attacker fights to win back his realm's capital":
       return `🏠 ${theLabelOfASide(fact.atkName)} fights to win back ${fact.provName}, the realm's own capital — home ground lends the assault ×1.5 strength.`;
     case "the attacker's siegecraft wears down the defenders' fortifications":
@@ -1555,7 +1557,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the iron throne of skulls raises the enemy's fallen as skeletons":
       return `\u{1F480} Iron Throne of Skulls — ${String(fact.raisedCount)} of the enemy's fallen claw their way up to serve as your skeletons.`;
     case 'terror radiates from a province after an evil victory':
-      return `💀 ${fact.realmName}'s Terror ${fact.onTheFieldItself ? `radiates from ${fact.provName}` : `spreads from the field of ${fact.provName}`}${fact.surroundingLands.length ? ` into the surrounding lands (${fact.surroundingLands.join(', ')})` : ''} — the armies defending there fight demoralised against ${fact.realmName} and its allies (−${String(fact.terrorPctPerStack)}% per terror, stacking), until each province changes hands.`;
+      return `💀 ${fact.realmName}'s Terror ${fact.onTheFieldItself ? `radiates from ${fact.provName}` : `spreads from the field of ${fact.provName}`}${fact.surroundingLands.length ? ` into the surrounding lands (${fact.surroundingLands.join(', ')})` : ''} — the armies defending there fight demoralised against ${fact.realmName} and its allies (−${String(fact.terrorPctPerStack)}% per terror, stacking), each stack for three turns, or until its province changes hands.`;
     case 'terror lingers in a province and its defenders fight demoralised':
       return `💀 ${fact.realmName}'s Terror lingers in ${fact.provName} — defenders fight at −${String(fact.terrorPct)}% strength (${String(fact.terrorStacks)} terror stack${fact.terrorStacks !== 1 ? 's' : ''} from earlier Evil victories nearby).`;
     case "a hero not at war with the province's realm gains a host inside it":

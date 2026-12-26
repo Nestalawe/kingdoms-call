@@ -94,6 +94,11 @@ export function aHeroWhoFledAFightWithAnotherHeroRunsNextDoor(
   const theHeroes: readonly (Character | null | undefined)[] = asItsGuardReadsIt(G.characters) ?? [];
   const runner = theHeroes.find((h) => h?.id === fledId);
   if (!runner || asItsGuardReadsIt(runner.alive) === false || runner.location !== from.id) return null;
+  // he goes to ground for the rest of the turn (R-533), with a road out or with none: his chase and his watch end
+  runner._fledAFightTurn = G.turn;
+  if (runner._pursuit) runner._pursuit.active = false;
+  delete runner._defend;
+  delete runner._defendReactedPhase;
   const to = theProvinceAHeroWhoFledRunsTo(turnContext, runner, from);
   const realm = runner.player;
   if (!to) {

@@ -113,7 +113,7 @@ are the graves' file's). Each runner gives the first ability's value, or null fo
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: a hero two turns on, a king one (R-491), half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
+| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: the next turn's start (R-528), half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
 | `fate`: **a realm's alignment lays terror after its victory** | Evil's Terror | both battles, after any victory: whether it lays Terror (`spreadTerror`) |

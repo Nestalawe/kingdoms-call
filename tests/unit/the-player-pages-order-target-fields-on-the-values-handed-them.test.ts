@@ -315,8 +315,17 @@ describe('order-targets.ts: the target field', () => {
     const say = (white = 2) => placeholderOf(field({ isKing: false, skills: { white } }, 'Consecrate'));
     g['currentReport'] = { ...report([prov(7)]), characters: [] };
     expect(say()).toContain('Province unknown this phase.');
+    // a province the realm doesn't hold yet (batch 2026-12-26, item 7): the order may be given, for the turn checks who
+    // holds it only when the order resolves; the field says so, and that a refused order spends no gold
+    g['currentReport'] = report([prov(7, { tier: 'enemy', neighbors: [8] }), prov(8, { tier: 'owned' })], {
+      homeProvinceId: 8,
+    });
+    expect(say()).toBe(
+      'P7 is not yours yet. If your realm holds it when this order resolves, it is consecrated for 5g; if not, the order is refused and no gold is spent.',
+    );
+    // what would refuse it even then is still said
     g['currentReport'] = report([prov(7, { tier: 'enemy' })]);
-    expect(say()).toContain('is not yours this phase');
+    expect(say()).toContain('borders neither your capital nor your consecrated ground');
     g['currentReport'] = report([prov(7, { tier: 'owned' })], { homeProvinceId: 7 });
     expect(say()).toContain('is your capital, where holy ground begins');
     g['currentReport'] = report([prov(7, { tier: 'owned', neighbors: [9] }), prov(9, { tier: 'owned' })], {
@@ -368,6 +377,12 @@ describe('order-targets.ts: the target field', () => {
       'Blights Ashmere for good, for 3g.',
       '⚠ Ashmere is a capital, and a capital is never blighted.',
       '⚠ Ashmere is a capital, and a capital is never blighted.',
+    ]);
+    // a province the realm doesn't hold yet (batch 2026-12-26, item 7): the order may be given, for the turn checks
+    // who holds it only when the order resolves; a capital is refused whoever holds it
+    expect([say({ tier: 'enemy' }), say({ tier: 'enemy', isAFoundingCapital: true })]).toEqual([
+      'Ashmere is not yours yet. If your realm holds it when this order resolves, it is blighted for good, for 3g; if not, the order is refused and no gold is spent.',
+      '⚠ Ashmere is not yours yet: the order is refused, and no gold is spent, unless your realm holds it when the order resolves. Even then: Ashmere is a capital, and a capital is never blighted.',
     ]);
   });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {

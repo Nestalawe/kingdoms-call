@@ -32,5 +32,6 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-434](R-434-a-quarry-the-hounds-of-god-catch-after-his-vanish-can-die-in-that-fight.md) | A quarry the Hounds of God catch after his Vanish can die in that fight | 2026-12-18 | Confirmed |
 | [R-435](R-435-the-last-rites-stop-the-iron-throne-too.md) | The Last Rites stop the Iron Throne too | 2026-12-18 | Confirmed |
 | [R-490](R-490-a-divine-realm-cannot-raise-a-hero-of-the-undead-creed.md) | A Divine realm cannot raise a hero of the Undead creed | 2026-12-21 | Confirmed |
-| [R-491](R-491-a-divine-hero-returns-at-the-start-of-the-second-turn-after-his-fall-and-a-divine-king-at-the-next.md) | A Divine hero returns at the start of the second turn after his fall, and a Divine king at the next | 2026-12-21 | Confirmed |
+| [R-491](R-491-a-divine-hero-returns-at-the-start-of-the-second-turn-after-his-fall-and-a-divine-king-at-the-next.md) | A Divine hero returns at the start of the second turn after his fall, and a Divine king at the next | 2026-12-21 | Superseded |
 | [R-493](R-493-the-realms-report-tells-when-each-fallen-divine-hero-returns-and-where-he-most-likely-rises.md) | The realm's report tells when each fallen Divine hero returns, and where he most likely rises | 2026-12-21 | Confirmed |
+| [R-528](R-528-a-divine-hero-returns-at-the-start-of-the-next-turn-as-a-king-does-and-a-freed-soul-too.md) | A Divine hero returns at the start of the next turn, as a king does, and a freed soul too | 2026-12-26 | Confirmed |

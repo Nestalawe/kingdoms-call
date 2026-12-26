@@ -15,4 +15,6 @@ with no ritual site, Favour alone counts. Both battles give it, and the bots wei
 Example: Hollowmere's Favour is 2 (×1.2). Its garrison in the Grey Ring, a ritual-site province, fights at ×1.5 when
 Brackmoor attacks; in Fernholm, with no ritual site, at ×1.2. With Favour 7, it fights at ×1.7 in both.
 
+**Note:** since 2026-12-26 the ritual site must be one the defending realm has found ([R-532](R-532-barrows-and-ritual-sites-are-found-as-lairs-are-and-give-nothing-until-found.md)).
+
 In the maintainer's words: "Go with all your recommendations".

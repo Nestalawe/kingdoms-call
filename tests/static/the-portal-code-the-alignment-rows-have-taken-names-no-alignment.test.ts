@@ -46,7 +46,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   ['src/ui/player/report.ts', 'renderReportView', 'B-06bs'],
   ['src/ui/player/map-symbols.ts', '_ownerLineP', 'B-06bu'],
   ['src/engine/sight/what-each-realm-may-see-of-the-world.ts', 'playerView', 'B-06bx'],
-  ['src/views/turn-report.ts', 'theTerrorAnEvilRealmSees', 'B-06bx'],
+  ['src/views/turn-report.ts', 'theTerrorARealmSees', 'B-06bx'],
 ];
 
 const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'utf8');

@@ -19,7 +19,7 @@ import { skillLevel } from '../titles/perks.ts';
 import type { HeroOfSkills } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import type { SkillLevels } from '../../schemas/saved-game-state.ts';
 import type { TheSituationAHerosSkillIsReadIn } from '../rules/the-registry-of-content-effects.ts';
-import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import { theBarrowsARealmHoldsAndHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 
 // Its types: each parameter typed as wide as the body's guards, so each guard stays. A table read by any skill's name
 // is read through a typed local inside its function.
@@ -34,6 +34,16 @@ interface AHeroAsTheHidingTestsReadHim extends AHeroAsHisSkillIsRead {
   readonly _vanishTurn?: number | null | undefined;
   readonly _invisTurn?: number | null | undefined;
 }
+/** Whether a hero has gone to ground this turn after fleeing a fight with another hero (R-533): from his flight until
+ *  the turn ends he hides. No order or reaction of another realm aimed at a hero finds him (not the Hounds of God
+ *  either), he gives no order, keeps no watch, commands no host and answers no duel. The companies he leads can still
+ *  be attacked. */
+export function hasAHeroGoneToGroundAfterFleeing(
+  turnContext: { readonly G: { readonly turn: number } },
+  ch: { readonly _fledAFightTurn?: number | null | undefined } | null | undefined,
+): boolean {
+  return ch?._fledAFightTurn != null && ch._fledAFightTurn === turnContext.G.turn;
+}
 /** The state as these read it: the turn, the heroes (searched for an aura's bearer) and the realms, each list guarded
  *  as if it may be missing. */
 interface TheStateAsTheseReadIt {
@@ -41,8 +51,9 @@ interface TheStateAsTheseReadIt {
   readonly characters?: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined;
   /** The relations between the realms (a hero's allies: R-268); none reads as no alliance. */
   readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined;
-  /** The world's provinces, as the barrows a realm holds are counted (R-335); none reads as none held. */
-  readonly world?: { readonly provinces?: Parameters<typeof theBarrowsARealmHolds>[0] } | null | undefined;
+  /** The world's provinces, as the barrows a realm holds and has found are counted (R-335, R-532); none reads as
+   *  none held. */
+  readonly world?: { readonly provinces?: Parameters<typeof theBarrowsARealmHoldsAndHasFound>[0] } | null | undefined;
   readonly players?:
     | readonly (
         | { readonly _clairCharThisTurn?: number | null | undefined; readonly alignment?: string | null | undefined }
@@ -87,7 +98,7 @@ export function effStat(
       theAlignmentOfTheRealmAHeroServes(G.players, c),
       theSituation,
       G.relations,
-      theBarrowsARealmHolds(G.world?.provinces, c.player),
+      theBarrowsARealmHoldsAndHasFound(G.world?.provinces, c.player),
     ),
   );
 }
@@ -211,7 +222,7 @@ export function theSkillInPlayAsALineTellsIt(
     'any',
     null,
     true,
-    theBarrowsARealmHolds(G.world?.provinces, ch.player),
+    theBarrowsARealmHoldsAndHasFound(G.world?.provinces, ch.player),
   );
   const raw = skillLevel(ch, skill);
   const { total } = b;
@@ -225,7 +236,8 @@ export function theSkillInPlayAsALineTellsIt(
   };
 }
 /** The levels his realm's alignment adds to a hero's skill, as a line tells it (a Divine realm's White, R-280),
- *  named as the report's breakdown names it ("Divine alignment"); null when it adds none. */
+ *  named as the report's breakdown names each rule that adds some ("Divine alignment", "Undead alignment and Barrows
+ *  held (2)"); null when it adds none. */
 export function theLevelsHisRealmsAlignmentAddsAsALineTellsIt(
   turnContext: { readonly G: TheStateAsTheseReadIt },
   ch: AHeroAsHisSkillIsRead,
@@ -240,10 +252,16 @@ export function theLevelsHisRealmsAlignmentAddsAsALineTellsIt(
     'any',
     null,
     true,
-    theBarrowsARealmHolds(G.world?.provinces, ch.player),
+    theBarrowsARealmHoldsAndHasFound(G.world?.provinces, ch.player),
   );
-  const theAlignments = b.sources.find((s) => s.kind === 'alignment' && s.delta > 0);
-  return theAlignments ? { label: theAlignments.label, delta: theAlignments.delta } : null;
+  // every rule of his realm's alignment that raises it (R-526: each is a source of its own), added and each named
+  const theAlignments = b.sources.filter((s) => s.kind === 'alignment' && s.delta > 0);
+  return theAlignments.length
+    ? {
+        label: theAlignments.map((s) => s.label).join(' and '),
+        delta: theAlignments.reduce((theLevels, s) => theLevels + s.delta, 0),
+      }
+    : null;
 }
 
 // Cloak of Many Faces: this hero cannot be targeted by Spy, Psychic Blast, Curse or Encounter

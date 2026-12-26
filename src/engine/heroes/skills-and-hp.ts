@@ -10,9 +10,8 @@ import {
   theTrainedLevelOfAHerosSkillThatCounts,
 } from '../rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { activeItems } from '../items/equipment.ts';
-import { theLevelsARealmsAlignmentRaisesAHerosSkillBy } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theLevelsEachAbilityOfARealmsAlignmentRaisesAHerosSkillBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
-import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
   theTrainedLevelAHeroCounts,
   type AHeroAsTheKingsArmReadsHim,
@@ -241,10 +240,12 @@ export function skillBonusBreakdown(
   }
   // the levels the rules of his realm's alignment add (the alignment abilities' registry): never his trained level.
   // A hero who serves no realm (a wanderer, a neutral guard) has none (R-260), though a realm of no creed reads as Neutral
-  out.rules =
+  // (each rule's levels apart, R-526: the breakdown names the rule each level comes from, an Undead realm's barrows
+  // by their count and not under its alignment's name)
+  const theRulesOfHisRealm =
     c.player == null
-      ? 0
-      : theLevelsARealmsAlignmentRaisesAHerosSkillBy(theAlignmentOfHisRealm, {
+      ? []
+      : theLevelsEachAbilityOfARealmsAlignmentRaisesAHerosSkillBy(theAlignmentOfHisRealm, {
           theSkill: stat,
           theTrainedLevel: out.base,
           theSituation,
@@ -271,12 +272,9 @@ export function skillBonusBreakdown(
               : [],
           theBarrowsHisRealmHolds,
         });
-  if (out.rules)
-    out.sources.push({
-      label: `${theAlignmentARealmReadsAs(theAlignmentOfHisRealm)} alignment`,
-      delta: out.rules,
-      kind: 'alignment',
-    });
+  out.rules = theRulesOfHisRealm.reduce((theLevels, each) => theLevels + each.theLevels, 0);
+  for (const each of theRulesOfHisRealm)
+    out.sources.push({ label: each.theName, delta: each.theLevels, kind: 'alignment' });
   const _trained = theTrainedLevelOfAHerosSkillThatCounts(stat, out.base);
   out.total = theLevelAHerosSkillCountsAt(stat, out.base, out.items, out.aura, out.curse, out.rules);
   out.bonus = out.total - _trained; // what the extras are actually WORTH

@@ -1762,7 +1762,10 @@ export function botFervourMult(
   const doesItHoldARitualSite =
     !!defendingItsOwnProvince &&
     theProvinceItDefends != null &&
-    (theProvinces[theProvinceItDefends]?.features ?? []).some((f) => !!f.ritualSite);
+    // a site its realm has found, as its view shows it (R-532)
+    (theProvinces[theProvinceItDefends]?.features ?? []).some(
+      (f) => !!f.ritualSite && (f.discovered || f.revealedByExploring),
+    );
   if (theRealm != null)
     for (const s of THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
       theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),

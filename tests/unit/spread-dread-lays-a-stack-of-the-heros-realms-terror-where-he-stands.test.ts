@@ -1,8 +1,8 @@
 // Spread Dread (R-311): a hero of an Evil realm lays one stack of his realm's Terror on the province he
-// stands in, unless Terror already grips it, and never in a province his realm holds. Captain Mord of Grimholt (Evil)
-// stands in Fernwick, a province of Esterhold's; Grimholt's line names the realm whose Terror it is. Refused: where
-// Terror already grips Fernwick (its stacks stay as they were), in a province of Grimholt's own, and for a hero of a
-// realm of another creed.
+// stands in, and never in a province his realm holds. Captain Mord of Grimholt (Evil) stands in Fernwick, a province of
+// Esterhold's; Grimholt's line names the realm whose Terror it is. Where Terror already grips Fernwick, the order adds
+// no stack: every stack there starts its three turns again, whoever's Terror it is (R-534). Refused: in a province of
+// Grimholt's own, and for a hero of a realm of another creed.
 // Level 1 (unit): processOrder, called as the phase loop calls it, on the middle of a bot world made on the engine's
 // modules (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts), so the order's row, its resolver
 // and who may give it are reached as a turn reaches them; nothing else of the turn runs. Not lower: the order is the
@@ -59,7 +59,7 @@ describe("Spread Dread lays a stack of the hero's realm's Terror where he stands
     spreadDread(b, mord);
     expect(terrorOn(fernwick)).toEqual({ stacks: 1, by: 0 });
     expect(toldTo(b, mord)).toEqual([
-      "💀 Spread Dread — Captain Mord spreads dread through Fernwick: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, until the province changes hands.",
+      "💀 Spread Dread — Captain Mord spreads dread through Fernwick: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, for three turns or until the province changes hands.",
     ]);
   });
   test('in a province no realm holds, as in any other the realm does not hold', () => {
@@ -68,14 +68,34 @@ describe("Spread Dread lays a stack of the hero's realm's Terror where he stands
     spreadDread(b, mord);
     expect(terrorOn(fernwick)).toEqual({ stacks: 1, by: 0 });
   });
-  test('where Terror already grips the province: refused, and its stacks stay as they were', () => {
+  test('where Terror already grips the province: no stack is added, and every stack starts its three turns again (R-534)', () => {
     const { b, mord, fernwick } = stage();
-    Object.assign(fernwick, { _terrorStacks: 2, _terrorTurn: 1, _terrorisedBy: 2, _terrorPct: 0.1 });
+    b.G.turn = 7;
+    Object.assign(fernwick, {
+      _terrorStacks: 2,
+      _terrorTurn: 6,
+      _terrorLaidOnTurns: [5, 6],
+      _terrorisedBy: 2,
+      _terrorPct: 0.1,
+    });
     spreadDread(b, mord);
+    // the count, the realm whose Terror it is and its share a stack stay; each stack is as one laid this turn
     expect(terrorOn(fernwick)).toEqual({ stacks: 2, by: 2 });
+    expect([fernwick['_terrorLaidOnTurns'], fernwick['_terrorTurn'], fernwick['_terrorPct']]).toEqual([[7, 7], 7, 0.1]);
     expect(toldTo(b, mord)).toEqual([
-      'Captain Mord: Terror already grips Fernwick — there is no more dread to spread there.',
+      '💀 Spread Dread — Captain Mord spreads dread anew through Fernwick: no stack is added, and the 2 stacks of Terror there last three turns from this turn.',
     ]);
+  });
+  test('a second Spread Dread there in the same turn changes nothing more: one stack stays one', () => {
+    const { b, mord, fernwick } = stage();
+    b.G.turn = 7;
+    spreadDread(b, mord);
+    spreadDread(b, mord);
+    expect(terrorOn(fernwick)).toEqual({ stacks: 1, by: 0 });
+    expect(fernwick['_terrorLaidOnTurns']).toEqual([7]);
+    expect(toldTo(b, mord)[1]).toBe(
+      '💀 Spread Dread — Captain Mord spreads dread anew through Fernwick: no stack is added, and the 1 stack of Terror there lasts three turns from this turn.',
+    );
   });
   test("in a province of Grimholt's own: refused (R-311)", () => {
     const { b, mord, fernwick } = stage();

@@ -1,4 +1,5 @@
 import { doTheDeadStandThere } from '../rules-on-plain-values/the-standing-dead-skeletal-companies-that-keep-in-a-barrow-or-blighted-province.ts';
+import { doesAProvinceHoldABarrowARealmHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { monarchRestProvId } from '../grand-design.ts';
 import { senseGravesUnderfoot } from '../graves.ts';
 import { relOfReport } from '../heroes/fame-and-consecration.ts';
@@ -100,7 +101,8 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       doTheDeadStandThere({
         theAlignmentOfItsRealm: G.players[pi]?.alignment,
         itsRealmHoldsIt: pv.owner === pi,
-        itHoldsABarrow: pv.features.some((f) => !!f.barrow),
+        // a barrow its realm has found (R-532)
+        itHoldsABarrow: doesAProvinceHoldABarrowARealmHasFound(pv, pi),
         itIsBlighted: isBlighted(G.world, pv.id),
       });
     // (a) led by a character with no Necromancy

@@ -972,7 +972,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     }
 
     // Barrows (R-465): a drawn mound at the end of the bottom-left row, after the ritual site, in any hex where this
-    // realm knows a barrow (found by exploring, or held: R-333). A shape, not a font glyph (R-004), and never the ⚰
+    // realm knows a barrow (found by exploring: R-532). A shape, not a font glyph (R-004), and never the ⚰
     // that opens a battle's losses.
     if ((pd.features ?? []).some((f) => f.barrow)) {
       const _flagBW =
@@ -994,6 +994,39 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       const bNode = mapSymSvg(btxt, MAP_SYM.barrow);
       bNode.setAttribute('class', 'sym-barrow');
       symbolLayer.appendChild(bNode);
+    }
+    // TERROR (R-531): a province whose Terror the realm may see (its own province's; an Evil realm, every
+    // province's) carries a small red skull and the number of its stacks, on the hex's centre line under the
+    // terrain's glyph: clear of the prosperity dot (top-left), the marks of both flanks and the bottom row, and
+    // drawn over the cracked earth of blighted land, which lies under every mark. A shape, not a font glyph (R-004).
+    const theStacksOfTerror = Number(pd.terror?.stacks) || 0;
+    if (theStacksOfTerror > 0 && Number(pd.terror?.pct) > 0) {
+      const tg = document.createElementNS(svgNS, 'g');
+      tg.setAttribute('class', 'sym-terror');
+      tg.setAttribute('pointer-events', 'none');
+      const ttxt = document.createElementNS(svgNS, 'text');
+      ttxt.setAttribute('x', String(x - 2.4));
+      ttxt.setAttribute('y', String(y + 8));
+      ttxt.setAttribute('font-size', '5.5');
+      ttxt.setAttribute('stroke', '#241a12');
+      ttxt.setAttribute('stroke-width', '0.35');
+      ttxt.setAttribute('pointer-events', 'none');
+      ttxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))');
+      tg.appendChild(mapSymSvg(ttxt, MAP_SYM.terror));
+      const tn = document.createElementNS(svgNS, 'text');
+      tn.setAttribute('x', String(x + 2.6));
+      tn.setAttribute('y', String(y + 7.4));
+      tn.setAttribute('text-anchor', 'middle');
+      tn.setAttribute('font-size', '5');
+      tn.setAttribute('font-weight', '700');
+      tn.setAttribute('fill', MAP_SYM.terror.fill ?? '#ff5a4d');
+      tn.setAttribute('stroke', '#241a12');
+      tn.setAttribute('stroke-width', '0.35');
+      tn.setAttribute('paint-order', 'stroke');
+      tn.setAttribute('pointer-events', 'none');
+      tn.textContent = String(theStacksOfTerror);
+      tg.appendChild(tn);
+      symbolLayer.appendChild(tg);
     }
 
     // Tooltip
@@ -1046,7 +1079,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
               kcHtml`<br><span style="color:#f0d060">\u2728 Consecrated \u2014 holy ground (${CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP}, resurrections return here)</span>`,
             );
           h.push(_grandDesignNote(pd));
-          h.push(terrorNoteP(pd)); // item 23: an Evil realm sees the Terror
+          h.push(terrorNoteP(pd)); // the Terror the realm may see (R-102, R-531)
           h.push(kcHtml`<br>${mapRaceBadgeHtml(formatRace(pd.race))} ${formatRace(pd.race)}`); // the hex's own race badge
           if (pd.explored !== undefined) h.push(kcHtml`<br>\u{1F50D} ${pd.explored}% explored`);
           h.push(lairsAndRites());
@@ -1064,7 +1097,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
           h.push(kcHtml`<br>${_ownerLineP(pd)}`);
           h.push(theBlightedLine);
           h.push(_grandDesignNote(pd));
-          h.push(terrorNoteP(pd)); // item 23: an Evil realm sees the Terror
+          h.push(terrorNoteP(pd)); // the Terror the realm may see (R-102, R-531)
           if (pd.explored !== undefined) h.push(kcHtml`<br>\u{1F50D} ${pd.explored}% explored`);
           h.push(lairsAndRites());
           h.push(natives());
@@ -1080,7 +1113,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
           h.push(kcHtml`<br>${_ownerLineP(pd)}`);
           h.push(theBlightedLine);
           h.push(_grandDesignNote(pd));
-          h.push(terrorNoteP(pd)); // item 23: an Evil realm sees the Terror
+          h.push(terrorNoteP(pd)); // the Terror the realm may see (R-102, R-531)
           h.push(natives());
           h.push(_graveNote(pd)); // grave lore is remembered even for distant ground
         }
@@ -1190,6 +1223,7 @@ export const MAP_ICON_TYPES: readonly {
   { key: 'blight', cracks: true, label: 'Blighted' },
   { key: 'ritual', sym: 'ritual', label: 'Ritual sites' },
   { key: 'barrow', sym: 'barrow', label: 'Barrows' },
+  { key: 'terror', sym: 'terror', label: 'Terror' },
   { key: 'prosper', dot: '#FFD700', label: 'Prosperity' },
   { key: 'graves', sym: 'gravesFresh', label: 'Graves' },
   { key: 'race', badge: 'Human', label: 'Races' },

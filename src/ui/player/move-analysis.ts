@@ -364,7 +364,7 @@ export const ENCOUNTER_TACTICS = [
   {
     code: 'FL',
     label:
-      'Flee — attempt to escape from the encounter; escaping another hero, he runs to a neighbouring province with his companies (does not affect duels; see Duel stance)',
+      'Flee — attempt to escape from the encounter; escaping another hero, he runs to a neighbouring province with his companies and goes to ground: for the rest of the turn he gives no order, and no order aimed at a hero finds him (does not affect duels; see Duel stance)',
   },
   { code: 'SC', label: 'Scout — scout the lair for secrets and special functions', retired: true }, // withdrawn; mirrors SCOUT_ENABLED in the GM engine
 ];

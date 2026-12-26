@@ -4,7 +4,7 @@ import { getNeighborsP, neighborInDir } from '../world/map-helpers.ts';
 import { whatAMarchsOrderNames } from '../rules-on-plain-values/what-a-marchs-order-names.ts';
 import { orderCharRef } from '../heroes/charms-and-neutrals.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
-import { totalInit } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import { hasAHeroGoneToGroundAfterFleeing, totalInit } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
   theHeroesWhoMustActFirstInAPhase,
   theOrderTheHeroesActInAPhase,
@@ -133,6 +133,8 @@ export function actingThisPhase(turnContext: Pick<TurnContext, 'G'>, ph: number)
     if (c.player === null || !c.alive) return false;
     // a hero held captive does not act: no intent, no Defend, no watch (Ransom)
     if (isAHeroHeldCaptive(c)) return false;
+    // nor does a hero gone to ground after fleeing a fight this turn (R-533)
+    if (hasAHeroGoneToGroundAfterFleeing(turnContext, c)) return false;
     if (c.hiredInPhase != null && c.hiredInPhase >= 0 && ph <= c.hiredInPhase) return false;
     // A charmed ENEMY hero is under your banner (c.player already swapped) but must not act on
     // your orders until the phase AFTER the cast — mirrors the hiredInPhase gate for a sworn

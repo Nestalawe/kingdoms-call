@@ -954,12 +954,8 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'spread-dread': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['spread-dread'].key,
-    takesEffectIn: [{ kind: 'a hero spreads dread' }],
-    isRefusedIn: [
-      'only an Evil realm spreads dread',
-      'dread is spread only beyond the realm',
-      'Terror already grips the province',
-    ],
+    takesEffectIn: [{ kind: 'a hero spreads dread' }, { kind: 'a hero spreads dread anew where Terror grips' }],
+    isRefusedIn: ['only an Evil realm spreads dread', 'dread is spread only beyond the realm'],
   },
   'night-attack': {
     by: 'an order that takes effect',
@@ -992,7 +988,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'only an Undead realm blights the land',
       'only land of the realm can be blighted',
       'a capital is never blighted',
-      "the wild's land is never blighted",
+      'the sea is never blighted',
       'the province is blighted already',
       'the treasury cannot pay to blight the land',
     ],
