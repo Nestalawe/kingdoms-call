@@ -210,15 +210,17 @@ describe("botSignaturePre: an Undead realm's hero blights the province he stands
     expect(theOrderOf('Undead', { tax: 2 })).toBe('blight_land 47');
     expect(CREEDS.filter((creed) => theOrderOf(creed).startsWith('blight_land'))).toEqual(['Undead']);
   });
-  test("none: a province of his realm of lower tax, the capital, another realm's capital it holds, blighted already, the wild's land, or the wages unmet", () => {
+  test("the wild's land is blighted as any land (R-529)", () => {
+    expect(theOrderOf('Undead', { wild: true })).toBe('blight_land 47');
+  });
+  test("none: a province of his realm of lower tax, the capital, another realm's capital it holds, blighted already, or the wages unmet", () => {
     expect([
       theOrderOf('Undead', { tax: 6 }),
       theOrderOf('Undead', { home: true }),
       theOrderOf('Undead', { anothersHome: true }),
       theOrderOf('Undead', { blighted: true }),
-      theOrderOf('Undead', { wild: true }),
       theOrderOf('Undead', { budget: 10, upkeep: 8 }),
-    ]).toEqual(['none 50', 'none 50', 'none 50', 'none 50', 'none 50', 'none 10']);
+    ]).toEqual(['none 50', 'none 50', 'none 50', 'none 50', 'none 10']);
   });
 });
 

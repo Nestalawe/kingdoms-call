@@ -1058,7 +1058,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ? whyAHeroMayNotBlightAProvince({
             itIsHisRealms: true,
             isItACapital: () => !!curP.isAFoundingCapital,
-            theRaceOfItsFolk: () => curP.race,
+            isItSea: () => curP.terrain === 'sea',
             isItBlightedAlready: () => !!curP.blighted,
             theTreasury: () => report.kingdom?.gold ?? Infinity,
           })
@@ -1072,8 +1072,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             ? `⚠ ${theName} is not your realm's.`
             : theAnswer.refused === 'it is a capital'
               ? `⚠ ${theName} is a capital, and a capital is never blighted.`
-              : theAnswer.refused === "it is the wild's land"
-                ? `⚠ ${theName} is the wild's land — only a people's land can be blighted.`
+              : theAnswer.refused === 'it is the sea'
+                ? `⚠ ${theName} is open sea, and the sea is never blighted.`
                 : theAnswer.refused === 'it is blighted already'
                   ? `⚠ ${theName} is blighted already.`
                   : theAnswer.refused === 'the treasury cannot pay'
@@ -1082,7 +1082,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
                       ? `Blights ${theName} for good, for ${String(thePrice)}g.`
                       : `${theName} is not yours yet. If your realm holds it when this order resolves, it is blighted for good, for ${String(thePrice)}g; if not, the order is refused and no gold is spent.`;
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theForecast}" readonly>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; a province of a people you hold, never a capital.</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; any land province you hold, a people's or the wild's, never the sea or a capital.</div>`;
     }
 
     // ── DRUIDIC: HIDDEN PATHS (R-361, R-362) ── the king's host is hidden in forest and jungle from the sight of

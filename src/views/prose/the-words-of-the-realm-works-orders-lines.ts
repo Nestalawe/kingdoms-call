@@ -162,8 +162,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: ${fact.provinceName} is not your realm's — you may blight only land your realm holds.`;
     case 'a capital is never blighted':
       return `${fact.heroName}: ${fact.provinceName} is a capital, and a capital is never blighted.`;
-    case "the wild's land is never blighted":
-      return `${fact.heroName}: ${fact.provinceName} is the wild's land — only a people's land can be blighted.`;
+    case 'the sea is never blighted':
+      return `${fact.heroName}: ${fact.provinceName} is open sea, and the sea is never blighted.`;
     case 'the province is blighted already':
       return `${fact.heroName}: ${fact.provinceName} is blighted already.`;
     case 'the treasury cannot pay to blight the land':

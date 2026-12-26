@@ -86,14 +86,28 @@ describe('Blight the Land blights a province of the realm for good, for 3g (R-33
       { isHomeCapitalOfOwner: false, isAFoundingCapital: true },
     ]);
   });
-  test("refused in the wild's land", () => {
-    const { b, vesk, varnsFord } = stage();
-    varnsFord['race'] = 'Primal:Wolf';
+  test("the wild's land is blighted as any land (R-529): Creature and Monster land alike, and no beast is raised there after", () => {
+    for (const [race, theBeast] of [
+      ['Primal:Bear', 'Great Bears'],
+      ['Primal:Troll', 'Cave Trolls'],
+    ] as const) {
+      const { b, vesk, grimholt, varnsFord } = stage();
+      Object.assign(varnsFord, { race, armyTypes: [theBeast] });
+      give(b, vesk, 'blight_land');
+      expect([blighted(b), grimholt['gold']], race).toEqual([[varnsFord.id], 17]);
+      give(b, vesk, 'recruit', `${theBeast}|1`);
+      expect([vesk.armies.length, grimholt['gold']], race).toEqual([0, 17]);
+      expect(toldTo(b, vesk).at(-1), race).toBe(
+        "Captain Vesk cannot raise living companies in Varn's Ford: the land is blighted.",
+      );
+    }
+  });
+  test('refused at sea (R-529), in a sea province Grimholt holds, and nothing is paid', () => {
+    const { b, vesk, grimholt, varnsFord } = stage();
+    Object.assign(varnsFord, { terrain: 'sea', race: null, armyTypes: [] });
     give(b, vesk, 'blight_land');
-    expect(blighted(b)).toEqual([]);
-    expect(toldTo(b, vesk)).toEqual([
-      "Captain Vesk: Varn's Ford is the wild's land — only a people's land can be blighted.",
-    ]);
+    expect([blighted(b), grimholt['gold']]).toEqual([[], 20]);
+    expect(toldTo(b, vesk)).toEqual(["Captain Vesk: Varn's Ford is open sea, and the sea is never blighted."]);
   });
   test('refused a second time: it is blighted already, and the second costs nothing', () => {
     const { b, vesk, grimholt, varnsFord } = stage();

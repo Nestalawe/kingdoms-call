@@ -1009,7 +1009,7 @@ function theAwakeningABotsHeroGives(
 }
 
 /** BLIGHT THE LAND (R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
- *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), it is taxed no more
+ *  view shows the turn's checks pass there (his realm's, no sea, no capital, not blighted), it is taxed no more
  *  than blighting makes up for (R-415), it holds a garrison, has one ordered this turn or raises none, no other
  *  hero of the realm blights it this turn, and the treasury pays the price beyond the wages. */
 function theBlightABotsHeroGives(
@@ -1027,7 +1027,7 @@ function theBlightABotsHeroGives(
     whyAHeroMayNotBlightAProvince({
       itIsHisRealms: view.sight.owned.has(P.id),
       isItACapital: () => !!here.isAFoundingCapital,
-      theRaceOfItsFolk: () => (typeof here.race === 'string' ? here.race : null),
+      isItSea: () => here.terrain === 'sea',
       isItBlightedAlready: () => !!here.blighted,
       theTreasury: () => theGoldACreedOrderMaySpend(L),
     }).refused !== null

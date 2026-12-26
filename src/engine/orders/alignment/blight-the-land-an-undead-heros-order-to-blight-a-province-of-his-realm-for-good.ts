@@ -1,8 +1,8 @@
-// Blight the Land (R-338 to R-340): an Undead realm's hero's order, any hero's, the king's too: the
-// humanoid province of his realm he stands in is blighted, for good, for the row's price. Who may give it (the creed
+// Blight the Land (R-338 to R-340, R-529): an Undead realm's hero's order, any hero's, the king's too: the
+// land province of his realm he stands in is blighted, for good, for the row's price. Who may give it (the creed
 // alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the checks are
-// the shared ones on plain values (whyAHeroMayNotBlightAProvince): his realm's province, never a capital (any realm's
-// founding capital), never the wild's land, never blighted already, and the treasury. The mark is the world's
+// the shared ones on plain values (whyAHeroMayNotBlightAProvince): his realm's province, never the sea, never a capital (any
+// realm's founding capital), never blighted already, and the treasury. The mark is the world's
 // (layBlight). It draws no die.
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { homeProvinceIdFor } from '../../grand-design.ts';
@@ -51,7 +51,7 @@ export function resolveBlightTheLandOrder(
   const theAnswer = whyAHeroMayNotBlightAProvince({
     itIsHisRealms: prov.owner === c.player,
     isItACapital: () => G.players.some((_, pi) => homeProvinceIdFor(G, pi) === prov.id),
-    theRaceOfItsFolk: () => prov.race,
+    isItSea: () => prov.terrain === 'sea',
     isItBlightedAlready: () => isBlighted(G.world, prov.id),
     theTreasury: () => player.gold || 0,
   });
@@ -63,8 +63,8 @@ export function resolveBlightTheLandOrder(
     tell({ kind: 'a capital is never blighted', heroName: c.name, provinceName: prov.name });
     return;
   }
-  if (theAnswer.refused === "it is the wild's land") {
-    tell({ kind: "the wild's land is never blighted", heroName: c.name, provinceName: prov.name });
+  if (theAnswer.refused === 'it is the sea') {
+    tell({ kind: 'the sea is never blighted', heroName: c.name, provinceName: prov.name });
     return;
   }
   if (theAnswer.refused === 'it is blighted already') {

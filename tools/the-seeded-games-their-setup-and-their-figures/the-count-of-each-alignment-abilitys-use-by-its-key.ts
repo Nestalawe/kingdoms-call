@@ -992,7 +992,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'only an Undead realm blights the land',
       'only land of the realm can be blighted',
       'a capital is never blighted',
-      "the wild's land is never blighted",
+      'the sea is never blighted',
       'the province is blighted already',
       'the treasury cannot pay to blight the land',
     ],
