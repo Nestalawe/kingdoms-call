@@ -555,7 +555,7 @@ export function resolvePerformRiteOrder(
       b.quality = risen;
     }
   });
-  if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, c); // the host is smaller now — pace may change
+  refreshMovePool(turnContext, c); // the host is smaller now — pace may change
   emit(turnContext, {
     type: 'combat',
     fact: {

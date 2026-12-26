@@ -123,7 +123,7 @@
   },
   "src/engine/orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     },
     "no-empty": {
       "count": 1

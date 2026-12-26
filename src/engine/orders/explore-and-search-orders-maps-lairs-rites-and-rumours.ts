@@ -4,13 +4,7 @@ import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-val
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { theShareOfALairsGoldASwornHerosBondLetsHimKeep } from '../rules/the-registry-of-alignment-abilities.ts';
 import { kcRng } from '../rng.ts';
-import {
-  ENCOUNTER_CLEAR_GOLD_BANDS,
-  encounterClearGold,
-  ensureLairHoard,
-  featureTreasure,
-  setFeatureTreasure,
-} from '../world/tables.ts';
+import { encounterClearGold, ensureLairHoard, featureTreasure, setFeatureTreasure } from '../world/tables.ts';
 import { guardianCanUseItem, itemLore } from '../items/tiers-and-hoards.ts';
 import { isLegendaryItem } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import {
@@ -790,13 +784,10 @@ export function resolveSearchLairOrder(
     // TITLE MERIT: Monster-Bane — HP of the beast overcome (half credit if
     // pacified by parley, R-157).
     if (f.monster) TM(c).monster += Math.round((f.monster.hp || 0) * (encounter.pacified ? 0.5 : 1));
+    // the guardian's power: the realm's lore rolls its extra find by it (below)
     const tier = (f.monster?.power ?? '') || 'Weak';
-    // Reward ladder — tougher monsters are meaningfully more worthwhile (gold + item odds +
-    // HP).
-    const bands: Readonly<Partial<Record<string, readonly [number, number]>>> = ENCOUNTER_CLEAR_GOLD_BANDS; // by any power
-    const T = { gold: bands[tier] ?? [1, 5] }; // one gold table; no HP reward
     // pay out the cached clear-gold roll so a scouted figure is exactly honoured; if the site
-    // was never scouted, encounterClearGold rolls it now from the same tier band (T.gold).
+    // was never scouted, encounterClearGold rolls it now from its guardian's band.
     const gold = encounterClearGold(f);
     const goldFinal = Math.round(
       gold *
