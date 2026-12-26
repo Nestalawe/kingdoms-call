@@ -1051,9 +1051,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the heroes of an ${theOrder.alignment} realm blight the land" disabled>`;
       const loc = predictedLocation(c.id, ph);
       const curP = loc ? (report.worldMeta?.provinces ?? []).find((p) => p.id === loc.id) : null;
+      // the turn checks who holds the province only when the order resolves (batch 2026-12-26, item 7): of a province
+      // not his realm's yet, the field gives what would refuse the order even then, and that a refusal spends no gold
+      const itIsHisRealmsNow = curP?.tier === 'owned';
       const theAnswer = curP
         ? whyAHeroMayNotBlightAProvince({
-            itIsHisRealms: curP.tier === 'owned',
+            itIsHisRealms: true,
             isItACapital: () => !!curP.isAFoundingCapital,
             theRaceOfItsFolk: () => curP.race,
             isItBlightedAlready: () => !!curP.blighted,
@@ -1066,7 +1069,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         theAnswer === null
           ? '⚠ Province unknown this phase.'
           : theAnswer.refused === 'it is not a province of his realm'
-            ? `⚠ ${theName} is not yours this phase — you may blight only land you hold.`
+            ? `⚠ ${theName} is not your realm's.`
             : theAnswer.refused === 'it is a capital'
               ? `⚠ ${theName} is a capital, and a capital is never blighted.`
               : theAnswer.refused === "it is the wild's land"
@@ -1075,7 +1078,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
                   ? `⚠ ${theName} is blighted already.`
                   : theAnswer.refused === 'the treasury cannot pay'
                     ? `⚠ The treasury cannot pay ${String(thePrice)}g.`
-                    : `Blights ${theName} for good, for ${String(thePrice)}g.`;
+                    : itIsHisRealmsNow
+                      ? `Blights ${theName} for good, for ${String(thePrice)}g.`
+                      : `${theName} is not yours yet. If your realm holds it when this order resolves, it is blighted for good, for ${String(thePrice)}g; if not, the order is refused and no gold is spent.`;
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theForecast}" readonly>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; a province of a people you hold, never a capital.</div>`;
     }
@@ -1549,7 +1554,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theAnswer = loc
         ? whyAHeroMayNotConsecrateAProvince({
             theProvinceId: theIdOrNoProvince(loc.id),
-            itIsHisRealms: ownedHere,
+            // the turn checks who holds the province only when the order resolves (batch 2026-12-26, item 7): of a
+            // province not his realm's yet, the field gives what would refuse the order even then
+            itIsHisRealms: true,
             theCapital: () => theCapital,
             isItBlighted: () => !!curP?.blighted,
             isItDesecrated: () => !!curP?.desecrated,
@@ -1564,7 +1571,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       let warn = '';
       if (!loc || !theAnswer) warn = 'Province unknown this phase.';
       else if (theAnswer.refused === 'it is not a province of his realm')
-        warn = `${String(loc.name)} is not yours this phase — you may only consecrate land you hold.`;
+        warn = `${String(loc.name)} is not your realm's.`;
       else if (theAnswer.refused === 'it is the capital')
         warn = `${String(loc.name)} is your capital, where holy ground begins — consecrate a province beside it.`;
       else if (theAnswer.refused === 'it is desecrated')
@@ -1578,7 +1585,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         warn = `Consecration flows from the White arts — a hero must count White Magic ${String(theAnswer.theLeast)} or more.`;
       else if (theAnswer.refused === 'the treasury cannot pay')
         warn = `The treasury holds ${String(report.kingdom?.gold ?? 0)}g; a consecration costs ${String(theAnswer.thePrice)}g.`;
-      const okMsg = `Consecrates ${loc ? String(loc.name) : 'current province'} for ${String(thePrice)}g — holy ground (${String(consecIds.length)} held).`;
+      const okMsg = ownedHere
+        ? `Consecrates ${loc ? String(loc.name) : 'current province'} for ${String(thePrice)}g — holy ground (${String(consecIds.length)} held).`
+        : `${loc ? String(loc.name) : 'This province'} is not yours yet. If your realm holds it when this order resolves, it is consecrated for ${String(thePrice)}g; if not, the order is refused and no gold is spent.`;
       const inputBox = warn
         ? kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="⚠ ${warn}" readonly style="border-color:var(--crimson);color:var(--crimson)">`
         : kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${okMsg}" readonly>`;
