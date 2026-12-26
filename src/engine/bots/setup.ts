@@ -3,7 +3,6 @@ import {
   THE_BOTS_STARTING_SKILLS_BY_ALIGNMENT,
   THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE,
 } from '../../content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
-import { THE_BOTS_REALMS } from '../../content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { kcRng } from '../rng.ts';
 import { RACES_P, TEMPERS_P } from '../world/tables.ts';
 import { ALIGNMENTS_P, alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
@@ -168,51 +167,62 @@ export function pickBotAlignment(takenCounts: Readonly<Partial<Record<string, nu
   const ties = safePool.filter((a) => (takenCounts[a] ?? 0) === bestN);
   return theOneThePickFell(ties[Math.floor(kcRng() * ties.length)]);
 }
-// ── BALANCED ALIGNMENT SPREAD ────
-// With humans in the game the bots' alignments are not merely "spread out": they are chosen so that EACH human
-// faces roughly half bots who would court them and half who would not. A bot within BOT_ALLY_ALIGN_DIST steps of a
-// human's creed offers him a Treat every turn (a future ally); a bot farther off weighs war and peace by botWarAssess
-// (src/engine/bots/war.ts). So the alignments, set at the world's making, decide who courts whom.
+// ── THE ALIGNMENTS BESIDE PLAYERS: EVEN ACROSS ALL THE REALMS (R-516) ────
+// With players in the game the computer realms' alignments are dealt one seat at a time, by three rules in order:
 //
-// Greedy, one bot slot at a time. For each legal candidate alignment we count, per human, whether
-// that candidate would be a friend of theirs, and charge the side that human already has MORE of:
+// 1. The alignments only one realm a game may hold go together. If a realm holds some of them and others are free,
+//    the seat takes a free one (a player's lone realm of one is met by a computer realm of the other, even with one
+//    computer realm). If none is held, a seat may take one only while enough seats are left for all of them: the
+//    computer realms hold them all or none.
+// 2. Even across all the realms, the players' counted: of the alignments the seat may take, only those the fewest
+//    realms hold.
+// 3. Among those, each player's shorter column first. A computer realm within BOT_ALLY_ALIGN_DIST steps of a
+//    player's creed offers him a Treat every turn (a future ally); one farther off weighs war and peace by
+//    botWarAssess (src/engine/bots/war.ts). A candidate is charged, for each player, the column it would join:
 //
-// cost = Σ_humans ( candidate is that human's friend ? friendsSoFar[h]: foesSoFar[h] )
+//    cost = Σ_players ( candidate is that player's friend ? friendsSoFar[h] : foesSoFar[h] )
 //
-// so every pick fills whichever column is currently shorter for each human, and the two converge on
-// half and half. A small spread term keeps alignment variety (and so a varied world) when the
-// balance term ties, and ties are then broken at random. Divine/Undead uniqueness is honoured
-// exactly as
-// pickBotAlignment does. `humanAligns` empty (an all-bot game) → fall back to pickBotAlignment.
+//    The least cost wins, and one die settles what is still tied.
+//
+// `slotsLeft` is the number of computer realms still to be dealt, this one counted. `humanAligns` empty (an
+// all-bot game) → pickBotAlignment, whose dice stay as they were.
 export function pickBotAlignmentBalanced(
   takenCounts: Readonly<Partial<Record<string, number>>>,
   humanAligns: readonly string[] | null | undefined,
   friends: readonly number[],
   foes: readonly number[],
+  slotsLeft: number,
 ) {
   if (!humanAligns?.length) return pickBotAlignment(takenCounts);
-  const used = new Set(Object.keys(takenCounts).filter((a) => Number(takenCounts[a]) > 0));
-  const legal = ALIGNMENTS_P.filter((a) => !(BOT_UNIQUE_ALIGNS.includes(a) && used.has(a)));
+  const heldBy = (a: string) => takenCounts[a] ?? 0;
+  const isOneAGame = (a: string) => BOT_UNIQUE_ALIGNS.includes(a);
+  const oneAGame = ALIGNMENTS_P.filter(isOneAGame);
+  const free = oneAGame.filter((a) => heldBy(a) === 0);
+  const someAreHeld = free.length < oneAGame.length;
+  const legal =
+    someAreHeld && free.length
+      ? free
+      : ALIGNMENTS_P.filter((a) => !isOneAGame(a) || (!someAreHeld && slotsLeft >= oneAGame.length));
   const pool = legal.length ? legal : [THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS];
+  const fewest = Math.min(...pool.map(heldBy));
   let best: { readonly cost: number; readonly ties: string[] } | null = null;
-  for (const a of pool) {
+  for (const a of pool.filter((b) => heldBy(b) === fewest)) {
     let cost = 0;
     humanAligns.forEach((ha, h) => {
       const friendly = alignDistP(a, ha) <= BOT_ALLY_ALIGN_DIST();
       cost += friendly ? (friends[h] ?? 0) : (foes[h] ?? 0);
     });
-    cost += (takenCounts[a] ?? 0) * THE_BOTS_REALMS.theCostOfEachRealmOfAnAlignmentInPlay; // mild preference for an alignment not yet in play
     if (!best || cost < best.cost) best = { cost, ties: [a] };
-    else if (Math.abs(cost - best.cost) < 1e-9) best.ties.push(a);
+    else if (cost === best.cost) best.ties.push(a);
   }
   if (best === null) throw new TypeError("Cannot read properties of null (reading 'ties')"); // the pool holds one
   return theOneThePickFell(best.ties[Math.floor(kcRng() * best.ties.length)]);
 }
 // Generate `count` bot setup objects, given the ids startIndex..startIndex+count-1 (the GM page's Turn 0 then seats
-// them in the lowest free seats: src/ui/gm/turn-zero.ts). humanSetups seed the alignment spread + uniqueness so bots
-// avoid clustering on the humans' choices, and drive the half-friendly / half-hostile balance described above; their
-// realms' names and their kings' names are kept back (R-495). The names given before are forgotten first, so the same
-// dice and the same players give the same names whatever was drawn up before.
+// them in the lowest free seats: src/ui/gm/turn-zero.ts). humanSetups are counted with the bots, so the alignments are
+// even across all the realms (R-516, above); their realms' names and their kings' names are kept back (R-495). The
+// names given before are forgotten first, so the same dice and the same players give the same names whatever was
+// drawn up before.
 export function generateBotSetups(
   humanSetups: readonly AHumansSetupAsTheBotsReadIt[] | null | undefined,
   count: number,
@@ -241,7 +251,7 @@ export function generateBotSetups(
     if (s.kingName) keepAHerosNameBack(s.kingName);
   });
   for (let i = 0; i < count; i++) {
-    const alignment = pickBotAlignmentBalanced(takenCounts, humanAligns, friends, foes);
+    const alignment = pickBotAlignmentBalanced(takenCounts, humanAligns, friends, foes, count - i);
     humanAligns.forEach((ha, h) => {
       if (alignDistP(alignment, ha) <= BOT_ALLY_ALIGN_DIST()) friends[h] = Number(friends[h]) + 1;
       else foes[h] = Number(foes[h]) + 1;

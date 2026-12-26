@@ -149,12 +149,6 @@ export const THE_PROVINCE_POOLS_AND_THEIR_CHANCES = {
   theShareOfCoastsThatOfferAFleet: 0.8,
 } as const;
 
-/** The bots' realms (src/engine/bots/setup.ts): the cost an alignment already in play adds for each realm that holds it
- *  (their names: THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE). */
-export const THE_BOTS_REALMS = {
-  theCostOfEachRealmOfAnAlignmentInPlay: 0.25,
-} as const;
-
 /** The ritual sites (batch E item 18, R-501): placed only when a Pagan realm plays, once the wild country is final (S17),
  *  spread as evenly as the map allows, no two side by side and none in a capital (R-500); the Pagan home's neighbour site
  *  (S9, R-227) counts first. The share of the land provinces that hold one (rounded), where the map allows. */
