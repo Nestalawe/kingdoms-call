@@ -5,13 +5,13 @@
 // its message names each place. A known place lets the turn run, and the GM is told (the turn's end writes
 // the `[Save check]` line, and the message says it too). resolveTurn checks and tells too (the balance matrix fails a
 // game on any place), so the tests' staged worlds, which aren't whole saves, still play.
-// The known list holds the Parked leaks of a battle's marks, each a field a turn of today's build can still save (none
-// reported live): a garrison company's dead mark. And the marks a save written before their fix may hold: a garrison
-// company's strength cuts, which the save's next turn wipes; a garrison company's rally tag, which a march that slipped
-// in or came veiled left, and which nothing reads; the mark of ships a beaten host left ashore, which the upgrade takes
-// off; who slew a hero raised the turn he fell, which the save's next turn wipes.
-// Each entry names its Parked entry or the older saves, and each leak's fix removes its entry or names the older
-// saves. Not the balance matrix's list (tools/balance/a-game-fails-on-the-save-check.ts), which lets no leak through.
+// The known list holds the marks of a battle that a save written before their fix may hold: a garrison company's rally
+// tag, which a march that slipped in or came veiled left, and which nothing reads; the mark of ships a beaten host left
+// ashore, which the upgrade takes off; who slew a hero raised the turn he fell, which the save's next turn wipes.
+// A garrison company's strength cuts are on it no more: the new turn wipes them, and a save that still holds one stops
+// its turn. Nor is its dead mark: the save's schema knows that field on every company, so the check never named it.
+// Each entry names the older saves, and each leak's fix removes its entry or names the older saves. Not the balance
+// matrix's list (tools/balance/a-game-fails-on-the-save-check.ts), which lets no leak through.
 // Its dice: the upgrade renames an old world's lairs from the dice (a world without _lairNamesV3); on the copy it draws
 // from dice of its own, lent for the check and given back, so the page's dice, and the seed the shell then draws for
 // the turn, are as without the check.
@@ -29,28 +29,12 @@ export interface AKnownPlaceTheSaveCheckFinds {
 }
 
 const A_GARRISON_COMPANYS = String.raw`^world\.provinces\.\d+\.garrisonArmies\.\d+: a field this build doesn't know, `;
-const AN_OLDER_SAVES_STRENGTH_CUTS =
-  "A save written before the new turn wiped a garrison's battle marks may hold them: its next turn wipes them";
-
 const AN_OLDER_SAVES_SHIPS_LEFT_ASHORE =
   'A save written before the ships a beaten host leaves ashore came off his column may hold their mark: the next turn takes it off';
 
 /** The known places: a turn runs on a save holding one, and the GM is told. Each fix removes its entry, or names the
  *  older saves that may hold it. */
 export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCheckFinds[] = [
-  {
-    place: new RegExp(A_GARRISON_COMPANYS + '_tempStrReduction$'),
-    parked: AN_OLDER_SAVES_STRENGTH_CUTS,
-  },
-  {
-    place: new RegExp(A_GARRISON_COMPANYS + '_archeryRed$'),
-    parked: AN_OLDER_SAVES_STRENGTH_CUTS,
-  },
-  {
-    place: new RegExp(A_GARRISON_COMPANYS + '_died$'),
-    parked:
-      "A save written before the new turn dropped a garrison's fallen companies may hold one: its next turn drops it",
-  },
   {
     place: new RegExp(A_GARRISON_COMPANYS + '_fromGarrison$'),
     parked:
