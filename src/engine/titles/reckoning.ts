@@ -111,7 +111,7 @@ export interface ASkillBonusAtItsPointOfUse {
 }
 
 export function _legendaryNames() {
-  return new Set((asItsGuardReadsIt(ITEMS_BY_TIER[4]) ?? []).map((it) => it.name));
+  return new Set(ITEMS_BY_TIER[4].map((it) => it.name));
 }
 /** A hero's merit towards each Imperial Title a hero holds, by its key, in the rows' order: each as its row measures it
  *  (TITLE_DEFS' `howTheHolderIsFound`), his skills raised by the items he uses and his deeds a count of his
@@ -511,11 +511,16 @@ export function extraSkillBonuses(
   const out: Partial<Record<string, ASkillBonusAtItsPointOfUse[]>> = {};
   if (!c) return out;
   const nameOf = (k: string) => (MINOR_TITLES.find((t) => t.key === k)?.name ?? '') || k;
-  const notes: Readonly<Partial<Record<string, string>>> = SKILL_EXTRA_SCOPE_NOTE;
-  const add = (skill: string, label: string, delta: number, kind: string, scope: string) => {
+  const add = (
+    skill: string,
+    label: string,
+    delta: number,
+    kind: string,
+    scope: keyof typeof SKILL_EXTRA_SCOPE_NOTE,
+  ) => {
     const here = out[skill] ?? [];
     out[skill] = here;
-    here.push({ label, delta, kind, scope, note: notes[scope] ?? '' });
+    here.push({ label, delta, kind, scope, note: SKILL_EXTRA_SCOPE_NOTE[scope] });
   };
   SKILL_EXTRA_MINORS.forEach(([key, skills, delta, kind, scope]) => {
     const h = minorHolders[key];
