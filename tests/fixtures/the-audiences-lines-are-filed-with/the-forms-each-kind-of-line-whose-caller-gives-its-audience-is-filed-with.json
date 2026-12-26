@@ -871,7 +871,7 @@
   "the treasury cannot pay to blight the land": [],
   "the treasury cannot pay to grow the wild": [],
   "the wages are reckoned": ["the GM's alone"],
-  "the wanderer slips a killing blow": ["told+actor+seen:battle", "seen:battle"],
+  "the wanderer slips a killing blow": ["seen:battle", "told+actor+seen:battle"],
   "the waters of a province draw back": [],
   "the wild grows forest or jungle": [],
   "the world sees the Philosopher's Stone burned out": [],
