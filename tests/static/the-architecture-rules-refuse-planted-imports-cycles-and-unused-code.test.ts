@@ -3,7 +3,8 @@
 // of them still there; on a copy of the repository it refuses one planted import for each of its rules, a cycle
 // through imports that bring code among them, and lets a cycle of type-only imports through; a known violation that
 // was fixed but left in the list is found, and the command docs/ARCHITECTURE.md gives takes it out. knip (npm run knip,
-// knip.ts) finds a planted unused file, export and dependency, and the ratchet's count (unusedCode) rises by each.
+// knip.ts) finds a planted unused file, export and dependency, and the ratchet's count (unusedCode) rises by each; and
+// the modules of src/ it cannot see into are the ones knip.ts names and the ones its list names, no more and no fewer.
 // Level 0 (static): the two tools read the sources of a temporary copy (node_modules linked) and nothing runs. The
 // copy is made once, before the tests, and put back byte for byte as it was made after each test, so no test's plants
 // reach the next. Each test takes a few seconds (knip about 1.5 s a run), so each has a time limit sized to its runs,
@@ -27,9 +28,14 @@
 // the copy's own `node_modules/…`, whether dependency-cruiser gives a path up the same drive or, with the copy on
 // another drive than the clone (as on GitHub's Windows computer), a full path. knip (`npm run knip`, `knip.ts`) finds
 // a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by each; an
-// export planted in the dice's module and the world's making's is found too. Red with the cycle rule counting
+// export planted in the dice's module and the world's making's is found too. With an export nothing reads planted in
+// every module of `src/`, knip finds it in each but the ones it cannot see into: the pages' entries and the file
+// `knip.ts` tells it to leave out, and the modules a test holds whole, which
+// `tests/the-modules-knip-cannot-see-into.json` lists (a module on the list that knip sees into fails it, and so does
+// a module off the list that knip doesn't). Red with the cycle rule counting
 // type-only imports, with the engine's rule taken out, with the prose's or the views' rule taken out or counting
-// type-only imports, with the prose's counting the facts files, or with knip told to skip unused files.
+// type-only imports, with the prose's counting the facts files, with knip told to skip unused files, with the list
+// empty, or with the clock's module or a page's entry added to it.
 // Level 0: the two tools read the sources of a temporary copy and nothing runs (a few seconds a test). TypeScript, in
 // `static/`
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -41,12 +47,22 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { lintArch as theChecksImportRules } from '../../tools/checking-the-code/check.ts';
 import { npm, packageProgram } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 import { KNOWN_ARCHITECTURE_VIOLATIONS_FILE, unusedCode } from '../../tools/the-ratchet/ratchet.ts';
+import knipConfig from '../../knip.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import { gitInThisCheckout } from '../lib/git-in-this-checkout.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const depcruise = (args: string[]) => packageProgram(ROOT, 'dependency-cruiser', 'depcruise', args);
 const knipProgram = (args: string[]) => packageProgram(ROOT, 'knip', 'knip', args);
+/** The list of the modules of src/ knip cannot see into (its `about` says what that means, and what to do). */
+const THE_MODULES_KNIP_CANNOT_SEE_INTO = 'tests/the-modules-knip-cannot-see-into.json';
+function theModulesKnipCannotSeeInto(): string[] {
+  const list: unknown = JSON.parse(fs.readFileSync(path.join(ROOT, THE_MODULES_KNIP_CANNOT_SEE_INTO), 'utf8'));
+  const modules: unknown = list !== null && typeof list === 'object' && 'modules' in list ? list.modules : undefined;
+  if (!Array.isArray(modules) || !modules.every((m) => typeof m === 'string'))
+    throw new Error(`${THE_MODULES_KNIP_CANNOT_SEE_INTO} holds no list of modules.`);
+  return modules;
+}
 /** The copy of the repository the tests plant in: made once, before the tests, and put back as it was made after each
  *  test, so no test's plants reach the next. */
 let theCopy = '';
@@ -469,6 +485,40 @@ describe('knip: unused files, exports and dependencies (npm run knip), counted b
         'files src/engine/planted-file-nothing-imports.ts src/engine/planted-file-nothing-imports.ts',
       ]);
       expect(unusedCode(dir)).toBe(unusedHere + 5);
+    },
+  );
+
+  // knip once on the copy, with an export nothing reads planted in every module of src/ (the plants: one allowance)
+  test(
+    'sees into every module of src/ but the ones knip.ts names and the ones its list names, and into none of those',
+    timeLimitForTheWork({ toolRuns: 1, everyFileReads: 1 }),
+    () => {
+      const dir = theCopy;
+      const modules = [...theCopysFiles.keys()].filter((f) => /^src\/.*\.ts$/.test(f) && !f.endsWith('.d.ts')).sort();
+      for (const file of modules)
+        plant(dir, file, fs.readFileSync(path.join(dir, file), 'utf8') + '\nexport const plantedNothingReads = 1;\n');
+      const found = new Set(knip(dir));
+      const notSeenInto = modules.filter((file) => !found.has(`exports ${file} plantedNothingReads`));
+      // What knip.ts says itself: a page's entry (knip counts an entry's exports as used), and a file whose unused
+      // exports it is told to leave out.
+      const namedByItsConfig = new Set([
+        ...knipConfig.entry.filter((entry) => entry.startsWith('src/')),
+        ...Object.entries(knipConfig.ignoreIssues)
+          .filter(([, kinds]) => kinds.includes('exports'))
+          .map(([file]) => file),
+      ]);
+      const listed = theModulesKnipCannotSeeInto();
+      expect(listed, 'the list is sorted, each module once').toEqual([...new Set(listed)].sort());
+      const theListAndKnipDiffer = {
+        notSeenIntoButNotOnTheList: notSeenInto.filter((f) => !namedByItsConfig.has(f) && !listed.includes(f)),
+        onTheListButSeenInto: listed.filter((f) => !notSeenInto.includes(f)),
+        onTheListButNamedByKnipsConfig: listed.filter((f) => namedByItsConfig.has(f)),
+      };
+      expect(theListAndKnipDiffer, `${THE_MODULES_KNIP_CANNOT_SEE_INTO}: its "about" says what to do`).toEqual({
+        notSeenIntoButNotOnTheList: [],
+        onTheListButSeenInto: [],
+        onTheListButNamedByKnipsConfig: [],
+      });
     },
   );
 });
