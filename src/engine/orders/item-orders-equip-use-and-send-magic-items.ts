@@ -315,7 +315,7 @@ export function resolveSendItemOrder(
     });
     return;
   }
-  if (isPreOrderRef(extra) && (recip.player !== c.player || !recip.alive || recip._charmTempControl)) {
+  if (isPreOrderRef(extra) && (recip.player !== c.player || !recip.alive)) {
     emit(turnContext, {
       type: 'item',
       fact: {
