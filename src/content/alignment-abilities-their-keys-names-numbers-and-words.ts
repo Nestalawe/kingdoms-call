@@ -1203,27 +1203,20 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // Divine grace: a Divine realm's slain heroes rise at the start of the turn after
-  // next, missing a whole turn, and its king at the start of the next turn (R-491; a freed soul counts from its freeing,
-  // R-492), at half health on the nearest consecrated province it holds, spending its consecration (the turn's start,
-  // 7d; R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
+  // Divine grace: a Divine realm's slain heroes, its king included, rise at the start of the next turn (R-528; a freed
+  // soul counts from its freeing), at half health on the nearest consecrated province it holds, spending its
+  // consecration (the turn's start, 7d; R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
   // death, the succession and the return. Two exceptions: one slain on blighted land never rises by it, and one
   // whose soul an Undead realm's hero took waits until its king falls (the soul taken, R-344 to R-348)
   'divine-grace': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      // the turns after the one he fell in, at whose start a hero who isn't king rises (R-491: he misses a whole turn)
+      // the turns after the one he fell in, at whose start he rises, a hero as the king (R-528)
       theTurnsUntilTheReturn: {
-        value: 2,
-        writtenAs: 'as the turn it lasts until',
-        inItsCreedsSection: 'returns to life at the start of {N}',
-      },
-      // the turns after the one he fell in, at whose start the realm's king rises (R-491: the owner's answer 420, 2)
-      theTurnsUntilAKingsReturn: {
         value: 1,
         writtenAs: 'as the turn it lasts until',
-        inItsCreedsSection: 'king returns sooner, at the start of {N}',
+        inItsCreedsSection: 'returns to life at the start of {N}',
       },
       theShareOfHealthTheFallenRiseWith: {
         value: 0.5,

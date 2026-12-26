@@ -263,13 +263,12 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   });
 
-  // 7d. Divine realm resurrection — a fallen hero returns at the start of the turn after next, missing a whole turn,
-  // and the king the divine promised a return at the start of the next (R-491). This step runs AFTER the turn counter
-  // advanced (§7 above), so when a hero dies during turn N's resolution their grave carries killedOnTurn=N and G.turn is
-  // now N+1: the king rises on this very pass, ready for turn N+1's orders; a hero waits for the pass that starts N+2.
-  // A soul an Undead realm's hero bound waits until its king falls; freed, it returns as if just fallen, and a king
-  // freed returns as a hero of his realm, not its king, waiting as a hero does (the soul taken: R-345 to R-348;
-  // R-492). The longest dead first. The realm's report foresees it (theDivineReturnsARealmAwaits, R-493).
+  // 7d. Divine realm resurrection — a fallen hero returns at the start of the next turn, as the king the divine
+  // promised a return does (R-528). This step runs AFTER the turn counter advanced (§7 above), so when a hero dies
+  // during turn N's resolution their grave carries killedOnTurn=N and G.turn is now N+1: he rises on this very pass,
+  // ready for turn N+1's orders. A soul an Undead realm's hero bound waits until its king falls; freed, it returns as
+  // if just fallen, and a king freed returns as a hero of his realm, not its king (the soul taken: R-345 to R-348).
+  // The longest dead first. The realm's report foresees it (theDivineReturnsARealmAwaits, R-493).
   if (!asItsGuardReadsIt(G.heroGraveyard)) G.heroGraveyard = [];
   G.heroGraveyard
     .filter((g) => doesDivineGraceAwaitThisGrave(G, g))

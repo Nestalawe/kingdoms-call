@@ -660,7 +660,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     },
     'the-bands-come-to-the-league': {},
     condottieri: { theStrengthOfAHiredCompany: 1.5, theStrengthAgainstBeasts: 1.75 },
-    'divine-grace': { theTurnsUntilTheReturn: 2, theTurnsUntilAKingsReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
+    'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 2, theChanceACompanyRises: 50 },
     terror: {},
     'war-without-warning-of-an-evil-realm': {},

@@ -653,7 +653,7 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect([k.alive, k.isKing]).toEqual([true, true]);
   });
 
-  test('a Divine hero who fell in turn 3 lies dead through turn 4 and rises as turn 5 starts; his king, fallen with him, rises as turn 4 starts (R-491)', () => {
+  test('a Divine hero who fell in turn 3 rises as turn 4 starts, as his king, fallen with him, does (R-528)', () => {
     const b = fresh();
     b.G.turn = 3;
     const d = fallenHero(b, 0, b.X, { killedOnTurn: 3 });
@@ -661,9 +661,8 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     consecrated(b, 0, home(b), ring1(b, 3));
     holdsOnly(b, 0, [home(b), 10], [ring1(b, 3), 5]);
     after(b);
-    expect([b.G.turn, d.alive, !!graveOf(b, d), k.alive, k.isKing]).toEqual([4, false, true, true, true]);
-    after(b);
-    expect([b.G.turn, d.alive, !!graveOf(b, d), realm(b, 0)['consecratedProvIds']]).toEqual([5, true, false, []]);
+    expect([b.G.turn, d.alive, !!graveOf(b, d), k.alive, k.isKing]).toEqual([4, true, false, true, true]);
+    expect(realm(b, 0)['consecratedProvIds']).toEqual([]);
   });
 
   test('a Divine king promised his return with no consecrated ground left loses the promise with the grace', () => {
@@ -1100,8 +1099,7 @@ describe('The new turn’s second part: properties', () => {
         fc.array(
           fc.record({
             realm: fc.integer({ min: 0, max: 2 }),
-            // turns since the turn he fell in (-1: a grave of the new turn; 0: he fell in the turn just played and
-            // misses the next whole turn, R-491; due from 1)
+            // turns since the turn he fell in (-1: a grave of the new turn, not yet due; R-528: due from 0)
             ago: fc.integer({ min: -1, max: 2 }),
             at: fc.integer({ min: 0, max: 5 }),
           }),
@@ -1123,7 +1121,7 @@ describe('The new turn’s second part: properties', () => {
           after(b);
           creeds.forEach((cr, pi) => {
             const risen = ds.filter((d, i) => d.alive && spec[i]?.realm === pi);
-            const due = spec.filter((x) => x.realm === pi && x.ago >= 1).length;
+            const due = spec.filter((x) => x.realm === pi && x.ago >= 0).length;
             const left = realm(b, pi)['consecratedProvIds'] as number[];
             expect(risen.length).toBe(cr === 'Divine' ? Math.min(due, must(before[pi], 'b').length) : 0);
             expect(left.length).toBe(must(before[pi], 'b').length - risen.length);
@@ -1134,7 +1132,7 @@ describe('The new turn’s second part: properties', () => {
             });
           });
           expect(ds.map((d) => [d.alive, !!graveOf(b, d)])).toEqual(ds.map((d) => [d.alive, !d.alive]));
-          expect(ds.filter((d, i) => d.alive && must(spec[i], 's').ago < 1)).toEqual([]);
+          expect(ds.filter((d, i) => d.alive && must(spec[i], 's').ago < 0)).toEqual([]);
         },
       ),
       { seed: SEED, numRuns: 150 },

@@ -1964,11 +1964,10 @@ export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
 }
 
 /** How a realm's alignment raises its fallen on holy ground (Divine grace: the death, the succession and the turn's
- *  start read it): the turns after the one they fell in at whose start a fallen hero rises (R-491: the turn
- *  after next) and its king (the next), and the share of their maximum health they rise with. */
+ *  start read it): the turns after the one they fell in at whose start a fallen hero rises, its king too (R-528:
+ *  the next turn), and the share of their maximum health they rise with. */
 export interface TheReturnARealmsAlignmentGivesItsFallen {
   readonly theTurnsUntilTheReturn: number;
-  readonly theTurnsUntilAKingsReturn: number;
   readonly theShareOfHealth: number;
 }
 

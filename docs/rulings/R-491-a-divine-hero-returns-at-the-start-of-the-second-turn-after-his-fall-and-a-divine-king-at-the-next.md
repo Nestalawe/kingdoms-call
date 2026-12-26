@@ -1,9 +1,12 @@
 # R-491: A Divine hero returns at the start of the second turn after his fall, and a Divine king at the next
 
 - **Decided:** 2026-12-21, a maintainer
-- **Status:** Confirmed
+- **Status:** Superseded
 - **Source:** Question 420 (PR #1117's plan, 21 December 2026): does a fallen Divine king miss the full turn too? Answer: 2, no: a king still rises at the next turn's start; only heroes wait. With it, question 422 (does Lichdom change too? Answer: 1, no) and question 424 (may his realm still Resurrect him during the turn he waits? Answer: 1, yes, as built).
 - **Enforced by:** [`new-turn-war-academy-to-the-final-reconcile-called-directly`](../../tests/unit/new-turn-war-academy-to-the-final-reconcile-called-directly.test.ts), [`new-turn-war-academy-to-the-final-reconcile-in-a-whole-turn`](../../tests/scenario/new-turn-war-academy-to-the-final-reconcile-in-a-whole-turn.test.ts), [`the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls`](../../tests/unit/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls.test.ts), [`the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage`](../../tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts), [`each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says`](../../tests/static/each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says.test.ts)
+
+Superseded by [R-528](R-528-a-divine-hero-returns-at-the-start-of-the-next-turn-as-a-king-does-and-a-freed-soul-too.md) on 2026-12-26: a Divine hero, and a freed soul, returns at the start of the
+next turn, as a king does. Its text below is the old rule.
 
 A hero of a Divine realm who isn't its king, slain in one turn, returns by Divine Grace at the start of the second turn
 after: he misses the whole of the next turn and gives no orders in it. Everything else about the return stands: the

@@ -1,9 +1,8 @@
 // The soul taken (R-344 to R-348): a Divine realm's hero slain by the blow or spell of a hero of an Undead
 // realm has his soul bound. A bound soul blocks Divine Grace and every realm's Resurrect. Any death of the Undead realm's
-// king frees the souls it bound: they return by Divine Grace as if just fallen, missing the whole turn after the one
-// they are freed in and rising at the start of the turn after that (R-492). A Divine king whose soul is bound is
-// succeeded; freed, he returns as a hero of his realm, not its king, and waits as a hero does. And a Divine hero slain
-// on blighted land never returns by Divine Grace.
+// king frees the souls it bound: they return by Divine Grace as if just fallen, at the start of the turn after the one
+// they are freed in (R-528). A Divine king whose soul is bound is succeeded; freed, he returns as a hero of his realm,
+// not its king. And a Divine hero slain on blighted land never returns by Divine Grace.
 // Sir Aldo of Esterhold (realm 1, Divine, holy ground at Ashvale) falls at Varn's Ford to Captain Vesk of Grimholt
 // (realm 0, Undead, King Morth); Brother Osric of Esterhold stands over the body with Resurrect.
 // Level 1 (unit): the hero's death (handleHeroDeath), both parts of the new turn and Resurrect's work called as the
@@ -85,13 +84,11 @@ describe("a Divine hero slain by an Undead realm's hero: his soul is bound (R-34
     expect([s.aldo.alive, s.b.G.players[1]?.['consecratedProvIds']]).toEqual([false, [s.ashvale.id]]);
     expect(s.b.lines().some((l) => l.text.includes('Sir Aldo') && l.text.includes('soul'))).toBe(true);
   });
-  test('King Morth slain: Sir Aldo still lies dead through the next turn, and rises at holy Ashvale the turn after, spending it (R-492)', () => {
+  test('King Morth slain: the next turn Sir Aldo rises at holy Ashvale, spending it (R-528)', () => {
     const s = stage();
     slain(s, s.aldo, s.vesk);
     theTurnTurns(s);
     slain(s, s.morth, null);
-    theTurnTurns(s);
-    expect([s.aldo.alive, s.b.G.players[1]?.['consecratedProvIds']]).toEqual([false, [s.ashvale.id]]);
     theTurnTurns(s);
     expect([s.aldo.alive, s.aldo.location, s.aldo.hp, s.b.G.players[1]?.['consecratedProvIds']]).toEqual([
       true,
@@ -100,11 +97,9 @@ describe("a Divine hero slain by an Undead realm's hero: his soul is bound (R-34
       [],
     ]);
   });
-  test('slain by a hero of an Evil realm, Sir Aldo returns by Divine Grace as ever: dead through the next turn, risen the turn after (R-491)', () => {
+  test('slain by a hero of an Evil realm, Sir Aldo returns the next turn as ever (R-528)', () => {
     const s = stage({ slayersCreed: 'Evil' });
     slain(s, s.aldo, s.vesk);
-    theTurnTurns(s);
-    expect(s.aldo.alive).toBe(false);
     theTurnTurns(s);
     expect([s.aldo.alive, s.aldo.location]).toEqual([true, s.ashvale.id]);
   });
@@ -125,16 +120,8 @@ describe("a Divine hero slain by an Undead realm's hero: his soul is bound (R-34
     const free = stage();
     slain(free, free.aldo, null);
     expect([cast(free), free.aldo.alive]).toEqual([true, true]);
-    // the turn he waits for Divine Grace, Resurrect still reaches him, and Ashvale stays holy (R-491)
-    const waiting = stage();
-    slain(waiting, waiting.aldo, null);
-    theTurnTurns(waiting);
-    expect(waiting.aldo.alive).toBe(false);
-    expect([cast(waiting), waiting.aldo.alive, waiting.b.G.players[1]?.['consecratedProvIds']]).toEqual([
-      true,
-      true,
-      [waiting.ashvale.id],
-    ]);
+    // (raised by Resurrect in the turn he fell, Ashvale stays holy: the grace has nothing left to do)
+    expect(free.b.G.players[1]?.['consecratedProvIds']).toEqual([free.ashvale.id]);
   });
 });
 
@@ -146,8 +133,6 @@ describe('a Divine king whose soul is bound (R-348), and a Divine hero slain on 
     const theKingsOfEsterhold = () => s.b.G.characters.filter((c) => c.player === 1 && c.isKing && c.alive);
     expect([s.odo.alive, theKingsOfEsterhold().length]).toEqual([false, 1]);
     slain(s, s.morth, null);
-    theTurnTurns(s);
-    expect(s.odo.alive).toBe(false); // a freed king waits as a hero does (R-492)
     theTurnTurns(s);
     expect([s.odo.alive, s.odo.isKing, theKingsOfEsterhold().length]).toEqual([true, false, 1]);
   });

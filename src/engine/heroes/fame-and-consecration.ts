@@ -126,18 +126,15 @@ export function doesDivineGraceAwaitThisGrave(
     (!g._monarch || g._soulFreedOnTurn != null || state.characters.some((h) => h.id === g.id && h._divineReturn))
   );
 }
-/** The turn at whose start Divine Grace returns the hero of a grave it awaits (R-491, R-492): counted from the turn he
- *  fell, or a freed soul from the turn he was freed; a hero at the turn after next, the king it promised a return at the
- *  next. */
+/** The turn at whose start Divine Grace returns the hero of a grave it awaits (R-528): counted from the turn he fell,
+ *  or a freed soul from the turn he was freed; the next turn, for a hero as for the king it promised a return. */
 export function theTurnDivineGraceReturnsHim(
   state: Pick<GameState, 'characters'>,
   grave: Grave,
   theReturn: TheReturnARealmsAlignmentGivesItsFallen,
 ): number {
-  const theKingItPromised = !!grave._monarch && state.characters.some((h) => h.id === grave.id && h._divineReturn);
   return (
-    theTurnAReturnIsCountedFrom(grave.killedOnTurn || 0, grave._soulFreedOnTurn) +
-    (theKingItPromised ? theReturn.theTurnsUntilAKingsReturn : theReturn.theTurnsUntilTheReturn)
+    theTurnAReturnIsCountedFrom(grave.killedOnTurn || 0, grave._soulFreedOnTurn) + theReturn.theTurnsUntilTheReturn
   );
 }
 /** A fallen hero of a realm Divine Grace waits to return, as his realm's report foresees it (R-493). */

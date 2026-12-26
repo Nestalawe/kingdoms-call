@@ -166,7 +166,7 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
     case 'a Divine hero slain on blighted land is beyond Divine Grace':
       return `🥀 ${fact.heroName} fell on blighted land: Divine Grace cannot reach him there, and he will not return by it.`;
     case 'the souls a fallen Undead king held bound are freed':
-      return `🕊️ With ${fact.kingName} fallen, the souls his realm held bound go free: ${fact.heroNames.join(', ')}. Divine Grace may return them as if just fallen: at the start of the turn after next.`;
+      return `🕊️ With ${fact.kingName} fallen, the souls his realm held bound go free: ${fact.heroNames.join(', ')}. Divine Grace may return them as if just fallen: at the start of the next turn.`;
     case 'a fallen Undead king waits to rise at a barrow':
       return `💀 ${fact.heroName}, king of an Undead realm, has fallen — but no heir is crowned while he waits. If the realm holds a barrow at the start of the next turn, he rises there, at the one nearest where he fell, at half health, without armies or items; if it holds none, an heir takes the crown.`;
     case "an Evil realm's Terror falls where its hero slays a hero":
