@@ -304,15 +304,16 @@ test('ritual sites: only where a Pagan realm plays, a fifth of the land spread o
 });
 
 // The maintainers' answers of 24 November (Run 3's scoping, #756), each a case below.
-test('a neutral guard hero stands in every unclaimed land province and every guarded sea', () => {
+test("a neutral guard hero stands in every unclaimed land province of a people; a sea's and the wild's defenders have none (R-515)", () => {
   expect(
     source(
       'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
     ),
-  ).toContain(".filter((p) => p.owner === null && (p.terrain !== 'sea' || p.neutralDefenders.length > 0))");
+  ).toContain("p.owner === null && p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race);");
   expect(FULL).toContain(
-    'Unclaimed provinces are held by a neutral guard — a small garrison, led by a guardian hero, the local chieftain: when the world is made, one stands in every unclaimed land province and in every sea that has a guard.',
+    'In a land province of a people (Human, Elven, Dwarven or Orcish) a guardian hero leads it, the local chieftain: when the world is made, one stands in every unclaimed land province of a people. A sea that has a guard, and a land province of Creatures or Monsters, has no chieftain: its defenders hold it with no commander, and they fight any host that enters all the same.',
   );
+  expect(FULL).not.toContain('one stands in every unclaimed land province and in every sea that has a guard');
   expect(FULL).not.toContain('sometimes led by a guardian hero');
 });
 

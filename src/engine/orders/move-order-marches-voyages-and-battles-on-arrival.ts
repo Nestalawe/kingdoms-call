@@ -2060,8 +2060,8 @@ export function resolveMoveOrder(
       (asItsGuardReadsIt(toProv.neutralDefenders) ?? []).length > 0 &&
       (asItsGuardReadsIt(c.armies) ?? []).length > 0
     ) {
-      // ── Leaderless neutral garrison ── The province's guard commander is dead (slain in a
-      // pre-battle duel), but their surviving troops still hold the ground. They fight as a
+      // ── Leaderless neutral garrison ── The province has no guard commander (a sea or wild land,
+      // made with none: R-515; or he was slain in a pre-battle duel), but its troops hold the ground. They fight as a
       // commanderless garrison — no Tactical, no duel, no spells — but they DO fight.
       c._attackedFrom = prov.id;
       if (!toProv._battleUnresolved || toProv._battleBegunBy == null) toProv._battleBegunBy = c.player; // R-250 (c)

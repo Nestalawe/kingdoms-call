@@ -21,6 +21,7 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   theColumnAHeroMarchesWithInAPhase,
+  theFirstStepOfAMarchTowardAFarProvince,
   whatAGarrisonHoldsAsAPhaseBegins,
   whatAHeroCarriesAsAPhaseBegins,
   whatAHeroLeadsAsAPhaseBegins,
@@ -191,6 +192,52 @@ describe('where a hero will stand, on the orders handed in', () => {
     expect(where(report, ordersOf({ 1: [{ action: 'Move', target: 'prov:2' }] }), 1, 1)).toBe(2);
     expect(where(report, ordersOf({}), 1, 1)).toBe(1);
     expect(where(report, ordersOf({ 1: [{ action: 'Move', target: 'prov:0' }] }), 1, 1)).toBe(0);
+  });
+});
+
+describe('the first step of a march toward a far province, round defenders with no commander (R-515)', () => {
+  /** A map six provinces wide and two high (id = row × 6 + column), all plains no realm holds; the hero Aldo of
+   *  realm 0 in province 0 with his two companies. The provinces of `defended` hold defenders with no commander that
+   *  the realm knows of. */
+  function aReportOfOpenGround(defended: readonly number[]) {
+    const report = aReport();
+    const provinces = Array.from({ length: 12 }, (_, id) => ({
+      id,
+      row: Math.floor(id / 6),
+      col: id % 6,
+      name: `Province ${String(id)}`,
+      terrain: 'plains',
+      owner: null,
+      ...(defended.includes(id) ? { defendersWithNoCommander: true } : {}),
+    }));
+    const [aldo] = report.characters;
+    return {
+      ...report,
+      worldMeta: { cols: 6, rows: 2, provinces },
+      ownedProvinces: [],
+      provinceOrderData: {},
+      characters: aldo ? [{ ...aldo, locationId: 0, locationName: 'Province 0' }] : [],
+    };
+  }
+  const theStep = (defended: readonly number[]) =>
+    theFirstStepOfAMarchTowardAFarProvince(
+      ...([aReportOfOpenGround(defended), ordersOf({}), 1, 1, 3] as unknown as Parameters<
+        typeof theFirstStepOfAMarchTowardAFarProvince
+      >),
+    )?.id;
+  test('of two routes as short, the march takes the one that passes no defenders the realm knows of', () => {
+    // from province 0 to province 3, three steps either along the top row or by the bottom row
+    const open = theStep([]);
+    expect(open).toBeDefined();
+    const round = theStep([Number(open)]);
+    expect(round).toBeDefined();
+    expect(round).not.toBe(open);
+    // the other way round too: with the second route's first step defended, the first is taken
+    expect(theStep([Number(round)])).toBe(open);
+  });
+  test('the shortest route always wins: with defenders on every route as short, the march takes its first', () => {
+    const open = theStep([]);
+    expect(theStep([1, 2, 4, 5, 6, 7, 8, 9, 10, 11])).toBe(open);
   });
 });
 

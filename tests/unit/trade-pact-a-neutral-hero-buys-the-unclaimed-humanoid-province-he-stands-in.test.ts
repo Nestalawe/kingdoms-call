@@ -31,8 +31,13 @@ const brackmoor = (creed = 'Neutral') => {
   });
   const realm = G.players[0];
   const hale = G.characters.find((c) => c.alive && c.player === 0 && !c.isKing);
-  const [ashvale, fenmark] = G.world.provinces.filter((p) => p.owner === null && p.terrain !== 'sea');
-  const roff = G.characters.find((c) => c.alive && c['_isNeutralGuard'] === true && c.location === ashvale?.id);
+  // two provinces of a people, each made with its chieftain (R-515: the wild's land has none)
+  const chieftainOf = (id: number | undefined) =>
+    G.characters.find((c) => c.alive && c['_isNeutralGuard'] === true && c.location === id);
+  const [ashvale, fenmark] = G.world.provinces.filter(
+    (p) => p.owner === null && p.terrain !== 'sea' && chieftainOf(p.id),
+  );
+  const roff = chieftainOf(ashvale?.id);
   const hollowmeres = G.world.provinces.find((p) => p.owner === 1 && p.terrain !== 'sea');
   const sea = G.world.provinces.find((p) => p.terrain === 'sea');
   if (!realm || !hale || !ashvale || !fenmark || !roff || !hollowmeres || !sea)

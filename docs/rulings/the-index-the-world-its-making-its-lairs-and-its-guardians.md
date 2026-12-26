@@ -33,3 +33,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-511](R-511-lairs-side-by-side-differ-while-any-weak-item-is-left.md) | Lairs side by side differ while any Weak item is left | 2026-12-25 | Confirmed |
 | [R-513](R-513-a-home-offers-three-land-unit-types-of-its-race-drawn-at-random.md) | A home offers three land unit types of its race, drawn at random | 2026-12-26 | Confirmed |
 | [R-514](R-514-no-home-offers-a-flying-unit-and-no-king-starts-with-one.md) | No home offers a flying unit, and no king starts with one | 2026-12-26 | Confirmed |
+| [R-515](R-515-seas-and-creature-and-monster-land-are-made-with-defenders-and-no-chieftain.md) | Seas, and Creature and Monster land, are made with defenders and no chieftain | 2026-12-26 | Confirmed |

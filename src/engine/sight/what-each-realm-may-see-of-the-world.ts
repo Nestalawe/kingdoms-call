@@ -421,6 +421,9 @@ export interface ProvinceAsSeen {
     leader: { id?: AsItIs<number>; name: AsItIs<string>; race?: AsItIs<string>; skills?: unknown } | null;
     armyCount: number;
     armies: ArmyAsSeen[] | null;
+    /** Whether defenders hold the province with no commander (R-515: marked so, no realm holding it, one of them
+     *  left): a far march goes round them, as it goes round a chieftain's host. */
+    holdItWithNoCommander?: true;
   };
   /** The heroes the map shows here (the sight rule: line of sight, Invisibility, a Spy's pierce, the Spy contest in its
    *  own land, the next-to-spied glance): its own provinces, a hero of its own there, spied, or next to a spied one. */
@@ -1200,6 +1203,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
                 : null,
               armyCount: guardArmies.length,
               armies: owned || spied ? guardArmies.map((a) => armyAsSeen(a, false, false)) : null,
+              ...(q.owner == null && q._leaderlessDefenders === true && (q.neutralDefenders ?? []).length > 0
+                ? { holdItWithNoCommander: true as const }
+                : {}),
             },
           }
         : {}),
