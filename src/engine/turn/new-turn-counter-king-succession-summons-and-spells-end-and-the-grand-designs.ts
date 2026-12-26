@@ -157,7 +157,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // 7a-bis. A Divine king awaiting return whose realm no longer holds ANY consecrated ground cannot
   // come back (only a king can consecrate, so none can be made while he lies dead): the grace is
   // lost now and 7b crowns an heir in this same pass.
-  (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined, pi) => {
+  G.players.forEach((p: Realm | null | undefined, pi) => {
     if (theReturnARealmsAlignmentGivesItsFallen(p?.alignment) === null) return; // Divine grace (its row)
     G.characters
       .filter((c) => c.isKing && c.player === pi && !c.alive && c._divineReturn)
@@ -176,7 +176,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
 
   // 7a-ter. Lichdom (R-343): an Undead king awaiting his rise whose realm holds no barrow now cannot rise: the
   // mark goes and 7b crowns an heir in this same pass.
-  (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined, pi) => {
+  G.players.forEach((p: Realm | null | undefined, pi) => {
     if (!doesAKingOfThisAlignmentRiseByLichdom(p?.alignment)) return;
     G.characters
       .filter((c) => c.isKing && c.player === pi && !c.alive && c._lichReturn)
@@ -328,7 +328,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // host (elemental included) was later folded into a province garrison, or a temp unit that
   // somehow reached the mercenary pool. The per-character sweep below only sees living characters'
   // armies, so these would linger forever.
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p: Province | null | undefined) => {
+  G.world.provinces.forEach((p: Province | null | undefined) => {
     if (
       p &&
       (asItsGuardReadsIt(p.garrisonArmies) ?? []).some(
@@ -487,7 +487,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // real winners.
   (G._pendingRises ?? []).forEach((queued) => {
     const r = theRiseQueuedThere(queued);
-    const _ch = (asItsGuardReadsIt(G.characters) ?? []).find((c) => c.id === r.charId);
+    const _ch = G.characters.find((c) => c.id === r.charId);
     if (_ch?.alive) {
       _ch.armies = asItsGuardReadsIt(_ch.armies) ?? [];
       _ch.armies.push(r.unit);
@@ -496,7 +496,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   G._pendingRises = [];
 
   // GRAND DESIGN — Neutral (Grand Library): one guaranteed Sage discovery each turn, reported.
-  (asItsGuardReadsIt(G.players) ?? []).forEach((pl, pi) => {
+  G.players.forEach((pl, pi) => {
     if (!theWonderServesTheRealm(turnContext, pi, 'grand-library')) return;
     pl.discoveries = asItsGuardReadsIt(pl.discoveries) ?? [];
     const _known = new Set(pl.discoveries.map((d) => d.id));

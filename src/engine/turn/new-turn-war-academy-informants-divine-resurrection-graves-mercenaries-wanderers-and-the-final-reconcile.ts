@@ -184,7 +184,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     // Provinces the player can already see this turn: those they own, or that hold one of their
     // characters.
     const _seen = new Set<number>();
-    (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((pv, idx) => {
+    G.world.provinces.forEach((pv, idx) => {
       if (pv.owner === pi) _seen.add(idx);
     });
     (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
@@ -230,9 +230,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   G.players.forEach((p, pi) => {
     // (the discoveries' registry's: "visibility: a realm's discoveries chart a province")
     if (!doARealmsDiscoveriesChartAProvince(G.players[pi])) return;
-    const _unseen = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
-      (pv) => ((pv.exploredBy?.[pi] ?? 0) || 0) < 100,
-    );
+    const _unseen = G.world.provinces.filter((pv) => ((pv.exploredBy?.[pi] ?? 0) || 0) < 100);
     if (_unseen.length === 0) {
       emit(turnContext, {
         type: 'explore',
@@ -562,8 +560,8 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
           hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         });
-        (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined) => {
-          if (p?._resurrectableMonarchId === g.id) p._resurrectableMonarchId = null;
+        G.players.forEach((p) => {
+          if (p._resurrectableMonarchId === g.id) p._resurrectableMonarchId = null;
         });
       });
     }
@@ -572,19 +570,17 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // living character in, is added to that realm's permanent knownDeadHeroIds — so a corpse you can
   // see on your map stays a legal Resurrect target after you march on. Monarch graves are excluded:
   // they are borne home and gated separately (_resurrectableMonarchId).
-  (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined, pi) => {
+  G.players.forEach((p: Realm | null | undefined, pi) => {
     if (!p) return;
     const seeProv = new Set(
-      (asItsGuardReadsIt(asItsGuardReadsIt(G.world)?.provinces) ?? [])
-        .filter((pv: Province | null | undefined) => pv?.owner === pi)
-        .map((pv) => pv.id),
+      G.world.provinces.filter((pv: Province | null | undefined) => pv?.owner === pi).map((pv) => pv.id),
     );
     (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
       if (c?.alive && c.player === pi && asItsGuardReadsIt(c.location) != null) seeProv.add(c.location);
     });
     if (!Array.isArray(p.knownDeadHeroIds)) p.knownDeadHeroIds = [];
     const theKnownDead = p.knownDeadHeroIds;
-    (asItsGuardReadsIt(G.heroGraveyard) ?? []).forEach((g: Grave | null | undefined) => {
+    G.heroGraveyard.forEach((g: Grave | null | undefined) => {
       if (!g || g._monarch || asItsGuardReadsIt(g.location) == null) return;
       if (seeProv.has(g.location) && !theKnownDead.includes(g.id)) theKnownDead.push(g.id);
     });
