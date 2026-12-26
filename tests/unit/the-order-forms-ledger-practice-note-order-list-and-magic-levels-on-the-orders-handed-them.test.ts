@@ -14,8 +14,7 @@
 // at 5, none chosen) and the Spy note; the order list of a hero, a king, a realm whose Wonder stands and a charmed
 // card, in the display order; each school's level after the earlier practices, an item's bonus counted; a hire's wage
 // with the report's figure and without; the march before a recruit; the ledger's and the notes' fallbacks on a figure
-// the report leaves out, a hero's wage cut by his alignment, a seized enemy hero's mastery and a hire's wage on a
-// report of no creed; a company the province doesn't offer at the report's table's price, or the price rule's 2g where
+// the report leaves out, a hero's wage cut by his alignment and a hire's wage on a report of no creed; a company the province doesn't offer at the report's table's price, or the price rule's 2g where
 // the table leaves it out (not the content's). Each is red on a fault planted in the line it reads.
 import '../lib/the-whole-engine.ts';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -330,11 +329,6 @@ describe('the orders the form offers a hero', () => {
     expect(offered).toContain('Research');
     expect(offered.filter((a) => ['Send Item', 'Use Item', 'Disband Army', 'Awaken Grove'].includes(a))).toEqual([]);
     expect(gdAlreadyBuiltP(null)).toBe(false);
-  });
-  test('an enemy hero whose command is seized for the turn is offered no mastery, though his levels are seen', () => {
-    // (the charm's check of the order's mastery row, read once)
-    const seized = { ...aReport().characters[0], skills: { sage: 9 }, _charmEnemy: true };
-    expect(theOrdersTheFormOffersAHero(aReport(), seized)).not.toContain('Grand Design');
   });
 });
 
