@@ -28,7 +28,6 @@ export function generateNewGame(
     { run: eachHomeTailoredAndItsKingAndHeroesMade },
     { run: theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome },
     { run: theNeutralRacesRebalancedToWithinOneProvince },
-    { run: everyLandProvinceLiftedToTheTaxFloor },
     { run: everyCoastalHumanoidProvinceOffersItsRacesFleet },
     { run: everyNeutralProvincesDefendersBroughtInsideItsTaxsBand },
     { run: everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits },
@@ -125,8 +124,8 @@ export function generateNewGame(
       theWildBeastsOnTheMap,
     });
 
-  // S10 to S15, each in its own file: wild country near the two crowns, the neutral races rebalanced, the tax
-  // floor, the coastal shipyards, the defender band audit and the strongest neutral mix
+  // S10, S11 and S13 to S15, each in its own file: wild country near the two crowns, the neutral races rebalanced, the
+  // coastal shipyards, the defender band audit and the strongest neutral mix
   theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
     cols,
     rows,
@@ -139,7 +138,6 @@ export function generateNewGame(
     theWildBeastsOnTheMap,
   });
   theNeutralRacesRebalancedToWithinOneProvince({ cols, rows, provinces, humanoidRaces, offEven, offOdd, playerStarts });
-  everyLandProvinceLiftedToTheTaxFloor({ provinces });
   everyCoastalHumanoidProvinceOffersItsRacesFleet({
     provinces,
     humanoidRaces,

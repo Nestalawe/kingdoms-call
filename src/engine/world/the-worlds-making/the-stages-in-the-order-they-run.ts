@@ -1,5 +1,5 @@
-// The world's making's stages, S0 to S17, in the order generateNewGame (src/engine/world/generate.ts) runs them: the
-// one home of their order, their ids and their names in game terms (the stages: docs/architecture/
+// The world's making's stages, S0 to S17 (there is no S12), in the order generateNewGame (src/engine/world/generate.ts)
+// runs them: the one home of their order, their ids and their names in game terms (the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md). generate.ts takes each stage's
 // function from this list, under the function's own name, and generateNewGame calls them in its order, threading what
 // one stage makes to the next (the stages read and make different things, so each call names what its stage reads);
@@ -19,14 +19,13 @@ import { aCoastalHomeBordersAnOpenWaterSea } from './s08-a-coastal-home-borders-
 import { eachHomeTailoredAndItsKingAndHeroesMade } from './s09-each-home-tailored-and-its-king-and-heroes-made.ts';
 import { theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome } from './s10-the-two-crowns-given-wild-country-within-two-provinces-of-home.ts';
 import { theNeutralRacesRebalancedToWithinOneProvince } from './s11-the-neutral-races-rebalanced-to-within-one-province.ts';
-import { everyLandProvinceLiftedToTheTaxFloor } from './s12-every-land-province-lifted-to-the-tax-floor.ts';
 import { everyCoastalHumanoidProvinceOffersItsRacesFleet } from './s13-every-coastal-humanoid-province-offers-its-races-fleet.ts';
 import { everyNeutralProvincesDefendersBroughtInsideItsTaxsBand } from './s14-every-neutral-provinces-defenders-brought-inside-its-taxs-band.ts';
 import { everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits } from './s15-every-neutral-province-fields-the-strongest-mix-of-its-own-units.ts';
 import { everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince } from './s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts';
 import { theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn } from './s17-the-world-named-its-realms-states-lairs-and-hit-points-set-and-handed-on.ts';
 
-/** A stage of the world's making as the list holds it: its id (S0 to S17), what it makes in game terms, and its
+/** A stage of the world's making as the list holds it: its id (S0 to S17, with no S12), what it makes in game terms, and its
  *  function, which takes the typed object of what the stage reads (its own `What…Reads`). */
 export interface AStageOfTheWorldsMakingInItsList {
   readonly stage: `S${number}`;
@@ -88,11 +87,6 @@ export const THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN = [
     stage: 'S11',
     inGameTerms: 'the neutral races rebalanced, to within one province',
     run: theNeutralRacesRebalancedToWithinOneProvince,
-  },
-  {
-    stage: 'S12',
-    inGameTerms: 'every land province lifted to the tax floor',
-    run: everyLandProvinceLiftedToTheTaxFloor,
   },
   {
     stage: 'S13',

@@ -3,7 +3,8 @@
 // - generateNewGame takes the stages' functions from the list as it starts (not as its module loads), one name an
 //   entry, each its entry's function's own name, in the list's order, and generate.ts imports none from a stage's file;
 // - generateNewGame calls each of them once, in the list's order (a stage dropped, added or moved fails it);
-// - the list's ids are S0, S1, … in order, and each names a function of its own;
+// - the list's ids rise in order from S0, each the number its file's name opens with, and each names a function of
+//   its own;
 // - what the tools read from the list's syntax tree (tools/the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts:
 //   the world proof's stage table and the world-making counts' list) is the list as it runs, entry by entry;
 // - the checks are red on a planted generate.ts that swaps two stages' calls, drops one, or binds two names swapped.
@@ -79,10 +80,15 @@ test("generateNewGame calls each stage's function once, in the list's order", ()
   expect(here.called, "generateNewGame's calls of the stages, against the list").toEqual(theListsFunctions);
 });
 
-test("the list's ids are S0, S1, … in order, and each stage's function is its own", () => {
+test("the list's ids rise in order from S0, each the number its file's name opens with, and each stage's function is its own", () => {
+  // the list holds no S12: the stages after S11 keep their ids and the numbers their files' names open with
+  const ids = theStagesTheListHolds().map((s) => ({ id: Number(s.stage.slice(1)), file: path.basename(s.file) }));
   expect(THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN.map((s) => s.stage)).toEqual(
-    THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN.map((_, i) => `S${String(i)}`),
+    ids.map((s) => `S${String(s.id)}`),
   );
+  expect(ids[0]?.id).toBe(0);
+  expect(ids.filter((s, i) => i > 0 && s.id <= (ids[i - 1]?.id ?? Infinity))).toEqual([]);
+  expect(ids.filter((s) => !s.file.startsWith(`s${String(s.id).padStart(2, '0')}-`))).toEqual([]);
   expect(theListsFunctions.filter((f, i) => f === '' || theListsFunctions.indexOf(f) !== i)).toEqual([]);
 });
 
@@ -99,14 +105,13 @@ test('what the tools read from the list is the list as it runs, entry by entry',
 });
 
 // Each plant changes generate.ts's text as a row could by mistake; the checks must part from the list on it.
-const S12 = 'everyLandProvinceLiftedToTheTaxFloor({ provinces });';
 const S14 = 'everyNeutralProvincesDefendersBroughtInsideItsTaxsBand({ provinces });';
 const S15 = 'everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits({ provinces });';
 const S14s = '{ run: everyNeutralProvincesDefendersBroughtInsideItsTaxsBand },';
 const S15s = '{ run: everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits },';
 test.for([
   { plant: "S14's and S15's calls swapped", old: `${S14}\n  ${S15}`, new: `${S15}\n  ${S14}` },
-  { plant: "S12's call dropped", old: `${S12}\n  `, new: '' },
+  { plant: "S14's call dropped", old: `${S14}\n  `, new: '' },
   { plant: "S14's and S15's names bound swapped", old: `${S14s}\n    ${S15s}`, new: `${S15s}\n    ${S14s}` },
 ])('the checks are red on a planted generate.ts: $plant', ({ old, new: planted }) => {
   expect(generateText.includes(old), `${GENERATE} holds the plant's text`).toBe(true);

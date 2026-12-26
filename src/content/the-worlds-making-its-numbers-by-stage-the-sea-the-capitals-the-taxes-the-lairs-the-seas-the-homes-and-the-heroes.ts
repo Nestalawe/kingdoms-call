@@ -1,7 +1,7 @@
 // The world's making's numbers, one row a
 // stage, in the order the making reads them: the sea share the GM picks, the capitals' spacing, each home's ring, the
 // provinces' taxes, peoples, unit pools, features and lairs, the seas by kind and their guardians, the homes, the kings
-// and their heroes, the wild country, the tax floor, the neutral heroes, the province pools' chances and the bots'
+// and their heroes, the wild country, the neutral heroes, the province pools' chances and the bots'
 // realms. The world's making (src/engine/world/generate.ts, src/engine/world/tables.ts and src/engine/bots/setup.ts)
 // reads each from here. A chance is the share of the die (0 to 1) under which a thing happens; a range is the least and
 // the most a die rolls, both included. A value changed makes other worlds from the same seed. Nothing here imports the
@@ -117,9 +117,6 @@ export const A_KING_AND_HIS_HEROES = {
 
 /** S10. The wild country near the two crowns: the chance its defenders are Veterans. */
 export const THE_WILD_COUNTRY_NEAR_THE_TWO_CROWNS = { theChanceItsDefendersAreVeterans: 0.5 } as const;
-
-/** S12. The tax floor: the least tax of a land province (every land tax is already rolled at least this: KD-454). */
-export const THE_TAX_FLOOR = { theLeastTaxOfALandProvince: 2 } as const;
 
 /** S15. The strongest neutral mix: the weight a defender's grade sorts by when the grades' table gives it none. */
 export const THE_STRONGEST_NEUTRAL_MIX = { theWeightOfAGradeTheTableGivesNone: 2 } as const;
