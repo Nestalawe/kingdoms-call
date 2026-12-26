@@ -7,7 +7,7 @@
 // - a spy who serves no realm, a march that leaves no figure, an item with no id, a hero with no pack;
 // - an order that names no hero or a pre-order card, a charm read with no state;
 // - a neutral hero's lesson when a hero has no skills or no name, or his teacher's province is missing;
-// - Wraith's Touch (no matrix game raises Wraiths), a province's name lookup;
+// - Wraith's Touch (no matrix game raises Wraiths);
 // - the names' fallbacks: an alignment, a category or a guardian the tables don't name, a name or a category that is
 //   missing or '', the heroes' safety net once every name is taken, a lair's last resort, a map with a gap.
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played. None of
@@ -41,8 +41,7 @@ import {
   orderCharRef,
   progressNeutralHeroes,
 } from '../../src/engine/heroes/charms-and-neutrals.ts';
-import { applyWraithTouch, provName } from '../../src/engine/world/map-helpers.ts';
-import type { TurnContext } from '../../src/engine/turn/context.ts';
+import { applyWraithTouch } from '../../src/engine/world/map-helpers.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 
 /** A unit, as a force holds it. */
@@ -254,7 +253,7 @@ describe("a neutral hero's lesson, on heroes with parts missing", () => {
   });
 });
 
-describe("Wraith's Touch, and a province's name by id", () => {
+describe("Wraith's Touch", () => {
   test("the enemy's best unit is set back one tier, and the force's line says so", () => {
     const narr: NarrativeLine[] = [];
     const enemy = [null, unit('Green'), unit('Veteran'), unit('Elite')];
@@ -272,11 +271,6 @@ describe("Wraith's Touch, and a province's name by id", () => {
     applyWraithTouch([unit('Elite', { _isWraith: true })], greens, narr);
     expect(narr).toEqual([]);
     expect(greens).toEqual([unit('Green'), null]);
-  });
-  test("provName: a province's name, or 'unknown' where it has none or isn't there", () => {
-    const tc = { G: { world: { provinces: [{ name: '' }, { name: 'Karnholt' }] } } };
-    const of = (id: number) => provName(tc as unknown as TurnContext, id); // provName reads only the world's provinces
-    expect([of(0), of(1), of(5)]).toEqual(['unknown', 'Karnholt', 'unknown']);
   });
 });
 

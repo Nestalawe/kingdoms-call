@@ -195,13 +195,8 @@ export function hexDistP(a: APlaceOnTheMap, b: APlaceOnTheMap, cols: number) {
   return Math.max(dc, dr, (dc + dr) >> 1);
 }
 
-// ── PLACES ON THE MAP ── a province's name by id, the province a hero stands in, and the
+// ── PLACES ON THE MAP ── the province a hero stands in, and the
 // neighbour in a compass direction. Each takes the turn's context first (src/engine/turn/context.ts).
-export function provName(turnContext: TurnContext, id: number) {
-  const { G } = turnContext;
-  const name = G.world.provinces[id]?.name ?? '';
-  return name || 'unknown';
-}
 export function provOf(turnContext: TurnContext, c: { readonly location: number }) {
   const { G } = turnContext;
   return G.world.provinces[c.location];
