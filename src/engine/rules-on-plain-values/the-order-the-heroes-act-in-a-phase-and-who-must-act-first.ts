@@ -184,8 +184,7 @@ export function theHeroesWhoMustActFirstInAPhase(
       });
     }
     // (d) A pursuer acts immediately after the character he is chasing (AK [3.0]).
-    if ((action === THE_HERO_ORDERS.pursue.key || action === THE_HERO_ORDERS.encounter.key) && tgt && tgt.id !== it.id)
-      edges.push([tgt.id, it.id]); // an Encounter chaser acts right after their quarry
+    if (action === THE_HERO_ORDERS.encounter.key && tgt && tgt.id !== it.id) edges.push([tgt.id, it.id]); // an Encounter chaser acts right after their quarry
     if (it.theHeroHePursues !== null) {
       const pt = byId(it.theHeroHePursues);
       if (pt && pt.id !== it.id) edges.push([pt.id, it.id]);
