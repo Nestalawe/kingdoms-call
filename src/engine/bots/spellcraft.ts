@@ -158,10 +158,6 @@ function theStepBack(
   if (back === undefined || dir === undefined) throw new TypeError('A path found holds every step back to its start');
   return [dir, back];
 }
-/** The realm's known dead, as the cast plan once read them for a Resurrect (its errand pass's bodies are raised now). */
-function theKnownDeadOf(input: TheInputAComputerRealmPlansFrom): Set<number> {
-  return new Set(input.realm()?.knownDeadHeroIds ?? []);
-}
 /** The order of a plan at a place the loop's count makes sure of: for none, the TypeError its read would throw. */
 function theOrderOfThePlan(plan: readonly PhaseOrder[], k: number): PhaseOrder {
   const o = plan[k];
@@ -352,7 +348,6 @@ export function botCastPlan(
   }
   // ── RESURRECT a known fallen hero lying here, of any realm or none, whose wage it can afford (R-488) ──
   if (lvl('white') >= 1) {
-    theKnownDeadOf(input); // read by nothing, but still read (a world of no players' list throws here)
     // 2026-09-28: the same bodies the errand pass raises (botRaiseTargets)
     const grave = botRaiseTargets(input).find((x) => x.loc === prov.id);
     if (grave) push('white', theNameOfTheSpell('resurrect'), grave.g.id, 'Resurrect ' + String(grave.g.name));
