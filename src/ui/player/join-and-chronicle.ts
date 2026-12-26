@@ -20,9 +20,10 @@ import { GUARD_POWER_COLORS_P } from './items-and-heroes.ts';
 import { show } from './init.ts';
 import { roundReportNumbers, unitEmoji } from './order-chances.ts';
 import { updateAlignmentDesc, updateRaceDesc, updateTemperDesc } from './briefing-and-submit.ts';
-import { CHIEFTAIN_MARKER_COLOR, provLinkHtml, reportColour } from './map-symbols.ts';
+import { CHIEFTAIN_MARKER_COLOR, reportColour } from './map-symbols.ts';
 import {
   aHerosHeaderBar,
+  aHerosNameThatLightsHisProvince,
   type AHeroAsHisHeaderBarShowsHim,
 } from './a-heros-header-bar-in-the-orders-and-the-chronicle.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
@@ -1123,7 +1124,7 @@ export function buildChronicle(
         ${aHerosHeaderBar(c, {
           cls: 'cc-head',
           toggleTitle: 'Minimise / maximise this character',
-          name: kcHtml`<span class="cc-name">${provLinkHtml(c.locationId, c.name, 'hero-name', `Hover to light up where ${String(c.name)} stands on the map — click or tap to show it`)}</span>`,
+          name: kcHtml`<span class="cc-name">${aHerosNameThatLightsHisProvince(c.locationId, c.name)}</span>`,
         })}
         <div style="padding:6px 8px">`);
 

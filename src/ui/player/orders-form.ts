@@ -58,7 +58,10 @@ import {
 } from './skills-and-projections.ts';
 import { buildTargetField, refreshExploreNotes } from './order-targets.ts';
 import { renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
-import { aHerosHeaderBar } from './a-heros-header-bar-in-the-orders-and-the-chronicle.ts';
+import {
+  aHerosHeaderBar,
+  aHerosNameThatLightsHisProvince,
+} from './a-heros-header-bar-in-the-orders-and-the-chronicle.ts';
 import { effSkillP } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
   actionsFor,
@@ -507,7 +510,7 @@ function theOrdersFormBuilt(
     <div class="orders-char-block" data-hero="${c.id}">
       ${aHerosHeaderBar(c, {
         toggleTitle: "Minimise / maximise this hero's orders",
-        name: c.name,
+        name: aHerosNameThatLightsHisProvince(c.locationId, c.name), // as in the Chronicle (R-515)
         after: kcHtml`<button type="button" class="hero-move hero-move-up" ${_hi === 0 ? 'disabled' : ''} title="Move this hero up the orders column" onclick="moveHeroBlock(${kcArg(String(c.id))},-1)">&#9650;</button>
         <button type="button" class="hero-move hero-move-down" ${_hi >= _hn - 1 ? 'disabled' : ''} title="Move this hero down the orders column" onclick="moveHeroBlock(${kcArg(String(c.id))},1)">&#9660;</button>`,
       })}

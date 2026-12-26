@@ -58,3 +58,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-505](R-505-an-empty-deadline-reads-a-dash.md) | An empty deadline reads "—" | 2026-12-24 | Confirmed |
 | [R-513](R-513-once-a-game-is-over-the-orders-column-has-no-order-form.md) | Once a game is over, the Orders column has no order form | 2026-12-26 | Confirmed |
 | [R-514](R-514-a-past-turn-shows-the-orders-the-realm-sent-that-turn-read-only.md) | A past turn shows the orders the realm sent that turn, read only | 2026-12-26 | Confirmed |
+| [R-515](R-515-a-heros-name-in-the-orders-lights-the-province-he-stands-in.md) | A hero's name in the Orders lights the province he stands in | 2026-12-26 | Confirmed |

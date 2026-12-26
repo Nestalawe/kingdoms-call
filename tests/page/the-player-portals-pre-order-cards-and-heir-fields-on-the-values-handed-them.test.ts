@@ -4,7 +4,8 @@
 // Offering's choices, Resubmit, a target field rebuilt, a field built for a hero the report doesn't hold, a raised
 // hero's card moved to its earlier caster with its orders carried over, the card of a hero hired by a hero hired this
 // turn, a card's orders poured back from the saved draft, the temper and alignment of a raised or charmed hero of
-// none, and the realm of the lord a charmed hero still serves.
+// none, the realm of the lord a charmed hero still serves, and a hero's name in his orders bar and on the cards of a
+// hero to be raised, charmed or hired lighting the province he stands in (R-515).
 // Level 4 (page): pre-orders.ts loads the page's start-up (its database client), so no lower level reaches it; the
 // portal is booted in jsdom (tests/lib/boot.ts) on the fake Db at an older database, so it stops at its notice with
 // every module loaded.
@@ -430,6 +431,76 @@ describe('a raised or a charmed hero of no alignment (B-06br)', () => {
     expect(alignments({}, {}), 'none given').toEqual([none, none]);
     expect(alignments({ alignment: '' }, { alignment: '' }), 'an empty one').toEqual([none, none]);
     expect(alignments({ alignment: 'Evil' }, { alignment: 'Druidic' }), 'his own').toEqual(['Evil', 'Druidic']);
+    expect(errs, 'no page error').toEqual([]);
+  });
+});
+
+describe("a hero's name in the Orders lights the province he stands in (R-515)", () => {
+  /** What the name in a card's heading does: its words, and the province it lights, hovered or tapped. */
+  const theNameIn = (head: Element | null | undefined) => {
+    const link = head?.querySelector('.prov-link.hero-name');
+    return {
+      name: link?.textContent,
+      enter: link?.getAttribute('onmouseenter'),
+      leave: link?.getAttribute('onmouseleave'),
+      click: link?.getAttribute('onclick'),
+      title: link?.getAttribute('title'),
+    };
+  };
+  const lights = (name: string, province: number) => ({
+    name,
+    enter: `highlightMapProv(${String(province)},true)`,
+    leave: `highlightMapProv(${String(province)},false)`,
+    click: `locateOnMap(${String(province)})`,
+    title: `Hover to light up where ${name} stands on the map — click or tap to show it`,
+  });
+  test("each hero's orders bar: his name is the link, as in the Chronicle; a hero with no province named shows his name alone", () => {
+    const heroes = [
+      { id: 1, name: 'Aldric', isKing: true, alive: true, locationId: 5, locationName: 'Fernholt', skills: {} },
+      { id: 2, name: 'Brand', alive: true, skills: {} },
+    ];
+    stage(`currentReport = ${JSON.stringify({ characters: heroes })}; currentGamePlayer = { id: 'R1' };`);
+    call('buildOrdersForm', heroes, false, null, 3);
+    const headOf = (id: number) =>
+      doc.querySelector(`#orders-form .orders-char-block[data-hero="${String(id)}"] .orders-char-head`);
+    expect(theNameIn(headOf(1))).toEqual(lights('Aldric', 5));
+    expect(headOf(2)?.textContent).toContain('Brand');
+    expect(headOf(2)?.querySelector('.prov-link.hero-name')).toBeNull();
+    doc.getElementById('orders-form')?.replaceChildren();
+    expect(errs, 'no page error').toEqual([]);
+  });
+  test('the cards of a hero to be raised, charmed or hired: each name lights where he will stand', async () => {
+    stage(
+      `currentReport = ${JSON.stringify({
+        characters: [
+          { id: 1, name: 'Healer', alive: true, skills: { white: 3 }, armies: [], items: [], locationId: 4 },
+        ],
+        knownDeadHeroes: [{ id: 7, name: 'Fallen Friend', race: 'Elven', locationId: 3 }],
+        visibleChars: [{ id: 5, name: 'Wandering Wren', isKing: false, armies: 0, locationId: 6 }],
+        provinceOrderData: {
+          4: {
+            availableHeroes: [
+              { id: 9, name: 'Sellsword Sam', race: 'Human', alignment: 'Good', skills: {}, locationId: 4 },
+            ],
+          },
+        },
+      })};`,
+    );
+    doc.body.insertAdjacentHTML(
+      'beforeend',
+      `<div id="hn-test"><div class="orders-char-block" data-fakeid="1"><select id="po-action-1-0"><option value="Hire Hero" selected>Hire Hero</option></select>
+        <select id="po-target-1-0"><option value="9" selected>9</option></select></div></div>`,
+    );
+    call('injectResurrectOrders', 1, 0, 7, null);
+    call('injectCharmOrders', 1, 0, 5, 'charm-orders-test');
+    call('syncHiredHeroCard', 1, 0);
+    const headOf = (id: string) => doc.getElementById(id)?.querySelector('.orders-char-head');
+    expect(theNameIn(headOf('resurrect-orders-7'))).toEqual(lights('Fallen Friend', 3));
+    expect(theNameIn(headOf('charm-orders-test'))).toEqual(lights('Wandering Wren', 6));
+    expect(theNameIn(headOf('hired-hero-orders-1-0'))).toEqual(lights('Sellsword Sam', 4));
+    for (const id of ['hn-test', 'resurrect-orders-7', 'charm-orders-test', 'hired-hero-orders-1-0'])
+      doc.getElementById(id)?.remove();
+    await settle(0);
     expect(errs, 'no page error').toEqual([]);
   });
 });
