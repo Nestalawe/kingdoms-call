@@ -627,12 +627,12 @@ describe('Practice Skill, called directly', () => {
     });
   });
 
-  test('a field candidate of another phase is kept; with no phase on the line, the turn’s current phase is closed', () => {
+  test('a field candidate of another phase is kept, and the line’s phase is closed', () => {
     const b = fresh();
     const h = elf(b, { spy: 3 });
     h['_sgPending'] = { phase: 1, skill: 'melee' };
     b.tc._currentPhase = 3;
-    b.tc._logCtx = { charId: h.id, phase: null };
+    b.tc._logCtx = { charId: h.id, phase: 3 };
     rolls([1], () => {
       fn('resolvePracticeSkillOrder')(b.tc, h, 3, 'spy');
     });

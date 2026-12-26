@@ -520,7 +520,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
       // 2026-09-26b (the owner): a Practice rise IS this phase's one skill rise — it closes the phase
       // to experience gains and voids any field candidates already drawn up this phase.
       {
-        const _gp = turnContext._logCtx.phase ?? turnContext._currentPhase;
+        const _gp = turnContext._logCtx.phase; // the line's phase, which processOrder sets before the order is worked
         (c._sgLog.gainedPhases ?? (c._sgLog.gainedPhases = {}))[String(_gp)] = true;
         const h: AHeroAsAPracticesRiseClosesHisPhase = c;
         if (h._sgPending?.phase === _gp) h._sgPending = null;
