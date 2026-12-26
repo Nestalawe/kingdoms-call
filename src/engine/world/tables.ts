@@ -291,9 +291,6 @@ export const SEA_TYPES_GEN = new Set(KC_UNIT_CLASS.sea);
 export function beastCommandCount(a: AUnitAsTheBeastCommandCountsIt | null | undefined) {
   return !!a && countsAgainstBeastCommand(unitAsItsRealmSeesIt(a));
 }
-export function beastsLed(c: AHeroAsTheBeastCommandReadsHim | null | undefined) {
-  return (c?.armies ?? []).filter(beastCommandCount).length;
-}
 export function beastCommandRoom(
   c: AHeroAsTheBeastCommandReadsHim | null | undefined,
   chars: TheHeroesAsASkillIsReadBesideThem,
