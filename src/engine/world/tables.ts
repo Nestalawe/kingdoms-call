@@ -236,8 +236,7 @@ export function backfillHomeRosters(gs: TheStateAsTheBackfillReadsIt | null | un
     // 2026-09-25 (a maintainer's decision): a coastal capital always offers its racial fleet — add it to any running
     // game whose home rolled without one.
     const fleet = theFleetAHomeOfItsRaceOffers(pl.race);
-    if (fleet && !h.armyTypes.includes(fleet) && typeof discProvCoastal === 'function' && discProvCoastal(gs, h))
-      h.armyTypes.push(fleet);
+    if (fleet && !h.armyTypes.includes(fleet) && discProvCoastal(gs, h)) h.armyTypes.push(fleet);
   });
 }
 // ── WORLD-GEN TUNING ── Share of LAND provinces that are Primal (wild Creature / Monster country).
