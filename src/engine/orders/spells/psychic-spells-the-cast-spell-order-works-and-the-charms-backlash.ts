@@ -363,19 +363,6 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
       province: prov.id,
     });
   };
-  // Charm cannot reach the dead. (targetChar is already alive-filtered at resolution, so a
-  // hero who fell earlier this turn never arrives here — this makes the rule explicit and
-  // guards any future path that might resolve a target without the alive check.)
-  if (asItsGuardReadsIt(t.alive) === false) {
-    emit(turnContext, {
-      type: 'system',
-      fact: { kind: 'a Charm finds no living mind to sway', heroName: c.name, targetName: t.name },
-      audience: { actor: c.player, realms: [c.player] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-    });
-    return false;
-  }
   // Charm sways only a LONE hero — one leading no armies (wandering OR enemy alike). A hero
   // at the head of a column is beyond a single enchanter's reach.
   if ((asItsGuardReadsIt(t.armies) ?? []).length > 0) {
