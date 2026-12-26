@@ -236,7 +236,6 @@ export type TheFactOfTheEspionageOrdersLine =
       torchedCompany: ACompanyPutToTheTorch | null;
     }
   | { kind: 'a hero lacks the Thief mastery for a Grand Heist'; heroName: string }
-  | { kind: 'a thief has already attempted a Grand Heist this turn'; heroName: string }
   | { kind: 'a Grand Heist needs ground a rival crown holds'; heroName: string; provinceName: string }
   | {
       kind: 'a Grand Heist on a realm not at war is refused';
@@ -364,7 +363,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_ESPIONAGE_ORDERS_LINE: Readonly<
   'Sabotage of a province whose owner is not at war is refused': "its event's",
   "a spy's agents sabotage a province": "its event's",
   'a hero lacks the Thief mastery for a Grand Heist': "its event's",
-  'a thief has already attempted a Grand Heist this turn': "its event's",
   'a Grand Heist needs ground a rival crown holds': "its event's",
   'a Grand Heist on a realm not at war is refused': "its event's",
   'a Grand Heist needs a capital or rich country': "its event's",

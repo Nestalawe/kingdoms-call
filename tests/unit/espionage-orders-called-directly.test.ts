@@ -935,17 +935,6 @@ describe('Grand Heist, called directly', () => {
     });
     expect([gold(b, 0), gold(b, 1)]).toEqual([55, 51]);
   });
-  test('an attempt already spent this turn is refused (processOrder’s once-a-turn check comes first in a turn)', () => {
-    const { b, h } = stage();
-    h['_grandHeistTurn'] = b.G.turn;
-    rolls([1], () => {
-      play(b, h, o('grand_heist'), 1);
-    });
-    expect(textOf(b, h)).toContain(
-      `${h.name} has already attempted a Grand Heist this turn — one great job a season is all the nerves will bear.`,
-    );
-    expect(gold(b, 1)).toBe(100);
-  });
   test('the dice pick a parcel among those bound for the robbed realm’s heroes, then an item in it; the others ride on', () => {
     const { b, h } = stage(7, 0);
     const a = rival(b, { at: ring1(b, 0) });

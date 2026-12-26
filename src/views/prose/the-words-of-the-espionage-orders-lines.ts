@@ -149,8 +149,6 @@ export function theWordsOfTheEspionageOrdersLine(fact: TheFactOfTheEspionageOrde
     }
     case 'a hero lacks the Thief mastery for a Grand Heist':
       return `${fact.heroName} lacks the Thief mastery (7) for a Grand Heist.`;
-    case 'a thief has already attempted a Grand Heist this turn':
-      return `${fact.heroName} has already attempted a Grand Heist this turn — one great job a season is all the nerves will bear.`;
     case 'a Grand Heist needs ground a rival crown holds':
       return `${fact.heroName} looks for vaults to crack in ${fact.provinceName}, but no rival crown holds this ground — a Grand Heist is staged in an enemy's own country.`;
     case 'a Grand Heist on a realm not at war is refused':

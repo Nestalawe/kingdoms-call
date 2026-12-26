@@ -1032,16 +1032,6 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
     });
     return;
   }
-  if (c._grandHeistTurn === G.turn) {
-    emit(turnContext, {
-      type: 'system',
-      fact: { kind: 'a thief has already attempted a Grand Heist this turn', heroName: c.name },
-      audience: { actor: c.player, realms: [c.player] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-    });
-    return;
-  }
   theProvinceIsHanded(prov);
   const vp = prov.owner;
   if (vp == null || vp === c.player) {
@@ -1089,7 +1079,8 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
     });
     return;
   }
-  c._grandHeistTurn = G.turn; // the attempt is spent, win or lose
+  // the attempt is spent, win or lose: the save keeps the turn, and processOrder's once-a-turn charge refuses a second
+  c._grandHeistTurn = G.turn;
   // Who could catch him, and how well watched are the vaults?
   const _ghWardens = (asItsGuardReadsIt(G.characters) ?? []).filter(
     (x: Character | null | undefined) => x && x.alive && x.player === vp && x.location === prov.id,
@@ -1334,7 +1325,7 @@ export function resolveAssassinateOrder(
     });
     return;
   }
-  const chance = Math.min(80, 25 + skillLevel(c, 'spy') * 6) - (victim.isKing ? 25 : 0);
+  const chance = 25 + skillLevel(c, 'spy') * 6 - (victim.isKing ? 25 : 0);
   const roll = d100();
   markProvinceCombat(prov, [c.player, victim.player]); // purple swords: knife-work counts as a personal combat
   // The roll line is the ASSASSIN'S working: it names their own Spy level and the odds, so it
