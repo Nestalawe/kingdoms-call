@@ -82,10 +82,10 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
   // declaration by either side makes both Enemies, overriding a Treat. A one-sided Treat does
   // nothing.
   {
-    const np = (asItsGuardReadsIt(G.players) ?? []).length;
+    const np = G.players.length;
     // The overtures each realm received THIS turn, for its Diplomacy card (a maintainer's decision of 8 October 2026)
     // (buildTurnReport → diplomacy.known[].offeredUs). Rebuilt every turn, so it is always last turn's.
-    (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined) => {
+    G.players.forEach((p: Realm | null | undefined) => {
       if (p) p._overturesIn = [];
     });
     const theDeclarationAsItMayStand = (from: number, to: number) => {
@@ -379,12 +379,12 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
             if (pv._battleUnresolved) return; // already a contest — it resumes at the top of Spring
             const foe = c.player === a ? b : a;
             const onFoeLand = pv.owner === foe;
-            const besideFoe = (asItsGuardReadsIt(G.characters) ?? []).some(
+            const besideFoe = G.characters.some(
               (o: Character | null | undefined) =>
                 o?.alive && o.location === pv.id && o.player === foe && (asItsGuardReadsIt(o.armies) ?? []).length > 0,
             );
             if (!onFoeLand && !besideFoe) return;
-            const n = (asItsGuardReadsIt(c.armies) ?? []).length;
+            const n = c.armies.length;
             emit(turnContext, {
               type: 'system',
               fact: {
@@ -471,7 +471,7 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
     }
     if (!G.reckoning && reckoningCalls.size > 0 && G.turn >= RECKONING_MIN_TURN) {
       for (const pi of reckoningCalls) {
-        const kingAlive = (asItsGuardReadsIt(G.characters) ?? []).some((c) => c.alive && c.isKing && c.player === pi);
+        const kingAlive = G.characters.some((c) => c.alive && c.isKing && c.player === pi);
         if (!kingAlive) {
           emit(turnContext, {
             type: 'system',
@@ -565,7 +565,7 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
       const theClaimantsSeat = G.reckoning.by;
       const claimantAlive =
         (G.players[G.reckoning.by]?.provinces ?? []).length > 0 ||
-        (asItsGuardReadsIt(G.characters) ?? []).some((c) => c.alive && c.player === theClaimantsSeat);
+        G.characters.some((c) => c.alive && c.player === theClaimantsSeat);
       // the claimant's PERSONAL floor is held for the life of the claim too, so rivals can break a
       // bloc's claim by striking the claimant himself, not only by shrinking the whole bloc.
       const _ownNow = reckoningOwnShare(G, G.reckoning.by),
@@ -617,7 +617,7 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
     // no step is taken, and the bar the contesting realms must drive the claimant below stays
     // exactly where it was when the throne was claimed.
     if (!G.gameOver && !G.reckoning && G.turn >= RECKONING_DECAY_FROM_TURN) {
-      const nP = (asItsGuardReadsIt(G.players) ?? []).length;
+      const nP = G.players.length;
       const before = reckoningThresholdPct(nP, reckoningDecayOf(G));
       if (before > RECKONING_FLOOR_PCT) {
         G.reckoningDecaySteps = reckoningDecayOf(G) + 1;
@@ -659,8 +659,7 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
       .map((p, pi) => ({
         pi,
         alive:
-          (asItsGuardReadsIt(p.provinces) ?? []).length > 0 ||
-          (asItsGuardReadsIt(G.characters) ?? []).some((c) => c.alive && c.player === pi),
+          (asItsGuardReadsIt(p.provinces) ?? []).length > 0 || G.characters.some((c) => c.alive && c.player === pi),
       }))
       .filter((x) => x.alive);
     const theOneLeft = live.length === 1 ? live[0] : undefined;
@@ -679,18 +678,13 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
   // still-living realm remains — or every such realm is in ONE mutual alliance — the game ends at
   // once: the sole survivor wins, or, for an allied bloc, the bloc member with the highest Legacy
   // score takes the crown and the standings are shown.
-  if (
-    !G.gameOver &&
-    G.players.length > 1 &&
-    (asItsGuardReadsIt(G.players) ?? []).some((p: Realm | null | undefined) => p?.conceded)
-  ) {
+  if (!G.gameOver && G.players.length > 1 && G.players.some((p: Realm | null | undefined) => p?.conceded)) {
     const live = G.players
       .map((p, pi) => ({
         pi,
         alive:
           !p.conceded &&
-          ((asItsGuardReadsIt(p.provinces) ?? []).length > 0 ||
-            (asItsGuardReadsIt(G.characters) ?? []).some((c) => c.alive && c.player === pi)),
+          ((asItsGuardReadsIt(p.provinces) ?? []).length > 0 || G.characters.some((c) => c.alive && c.player === pi)),
       }))
       .filter((x) => x.alive)
       .map((x) => x.pi);
@@ -704,13 +698,13 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
       // they would be at a contested Reckoning, so the game ends with a proper final table.
       delete G.reckoning; // any claim in its grace period is overtaken by this
       const rw = reckoningWinner(G);
-      const stand = asItsGuardReadsIt(rw.standings)?.standings ?? [];
+      const stand = rw.standings.standings;
       let winner = live.length === 1 ? live[0] : null;
       if (winner == null && live.length > 1) {
         const best = stand.filter((s) => live.includes(s.index)).sort((a, b) => b.score - a.score)[0];
-        winner = best ? best.index : live[0];
+        if (best !== undefined) winner = best.index; // each realm still in it has its row on the standings
       }
-      const _nOut = (asItsGuardReadsIt(G.players) ?? []).filter((p: Realm | null | undefined) => p?.conceded).length;
+      const _nOut = G.players.filter((p: Realm | null | undefined) => p?.conceded).length;
       tellTheBarsFall(true);
       emit(turnContext, {
         type: 'system',
