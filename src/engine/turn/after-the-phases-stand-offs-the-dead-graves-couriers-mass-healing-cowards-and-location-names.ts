@@ -250,9 +250,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
         const pi = _orig ? _orig.player : null;
         dest =
           pi != null
-            ? (asItsGuardReadsIt(G.characters) ?? []).find(
-                (ch: Character | null | undefined) => ch?.alive && ch.player === pi && ch.isKing,
-              )
+            ? G.characters.find((ch: Character | null | undefined) => ch?.alive && ch.player === pi && ch.isKing)
             : null;
       }
       // the parcel's items by name, joined: a lost parcel whose items have no names is told of by no line
@@ -392,7 +390,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
     (asItsGuardReadsIt(G.characters) ?? []).forEach((healer: Character | null | undefined) => {
       if (!healer?.alive || healer.player == null || asItsGuardReadsIt(healer.location) == null) return;
       if (perkTier(healer, 'white') < 1) return; // WHITE L6+
-      (asItsGuardReadsIt(G.characters) ?? []).forEach((t: Character | null | undefined) => {
+      G.characters.forEach((t: Character | null | undefined) => {
         if (!t?.alive || t.location !== healer.location || _mhDone.has(t.id)) return;
         const friendly =
           t.player === healer.player ||
@@ -400,7 +398,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
         if (!friendly) return;
         const max = t.maxHp;
         if ((asItsGuardReadsIt(t.hp) ?? max) < max) {
-          const _before = asItsGuardReadsIt(t.hp) ?? max;
+          const _before = t.hp;
           t.hp = Math.min(max, _before + Math.max(1, Math.ceil(max * MASS_HEALING_PCT)));
           _mhDone.add(t.id);
           emit(turnContext, {
@@ -527,7 +525,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   turnContext.whatTheSavesUpgradeFound.heroesCarriedOverToTheEarnedHpPool.forEach((r) => {
     // one-time note for saves migrated to the earned-HP pool (the save's upgrade found them: engine/saves/): his own
     // realm alone is told, as of every other change to his maximum HP (R-179)
-    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
+    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c) => c.id === r.charId);
     if (!ch) return;
     emit(turnContext, {
       type: 'system',
@@ -545,7 +543,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   turnContext.whatTheSavesUpgradeFound.heroesWhoseMaximumHpAGiftSetAsideCut.forEach((r) => {
     // R-431: a hero whose maximum fell with his realm's gift set aside (the save's upgrade found him): his own realm
     // alone is told, once, with the gift's name
-    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
+    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c) => c.id === r.charId);
     if (!ch) return;
     emit(turnContext, {
       type: 'system',
