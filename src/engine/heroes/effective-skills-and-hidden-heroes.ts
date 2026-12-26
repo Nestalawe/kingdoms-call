@@ -42,7 +42,7 @@ export function hasAHeroGoneToGroundAfterFleeing(
   turnContext: { readonly G: { readonly turn: number } },
   ch: { readonly _fledAFightTurn?: number | null | undefined } | null | undefined,
 ): boolean {
-  return ch?._fledAFightTurn === turnContext.G.turn;
+  return ch?._fledAFightTurn != null && ch._fledAFightTurn === turnContext.G.turn;
 }
 /** The state as these read it: the turn, the heroes (searched for an aura's bearer) and the realms, each list guarded
  *  as if it may be missing. */
