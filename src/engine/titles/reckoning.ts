@@ -496,22 +496,20 @@ export const SKILL_EXTRA_SCOPE_NOTE = {
   order: 'this skill’s own order roll only',
 };
 // `minorHolders` is the map of the holders the turn reads (the view hands this turn's, none before Titles go public:
-// R-446); with none handed, the turn's own map (`_minorHolders`).
-// (A hero's id is only compared: a test's stand-in holds it as words. The holders' map is the turn's, or the view's.)
+// R-446).
+// (A hero's id is only compared: a test's stand-in holds it as words. The holders' map is the view's.)
 export function extraSkillBonuses(
   c: { readonly id: unknown; readonly player: number | null } | null | undefined,
   state:
     | {
-        readonly _minorHolders?: Readonly<Partial<Record<string, unknown>>> | undefined;
         readonly players?: readonly (ARealmAsTheDiscoveriesReadIt | null | undefined)[] | null | undefined;
       }
     | null
     | undefined,
-  minorHolders: Readonly<Partial<Record<string, unknown>>> | null | undefined,
+  minorHolders: Readonly<Partial<Record<string, unknown>>>,
 ): Partial<Record<string, ASkillBonusAtItsPointOfUse[]>> {
   const out: Partial<Record<string, ASkillBonusAtItsPointOfUse[]>> = {};
   if (!c) return out;
-  const mh = minorHolders ?? state?._minorHolders ?? {};
   const nameOf = (k: string) => (MINOR_TITLES.find((t) => t.key === k)?.name ?? '') || k;
   const notes: Readonly<Partial<Record<string, string>>> = SKILL_EXTRA_SCOPE_NOTE;
   const add = (skill: string, label: string, delta: number, kind: string, scope: string) => {
@@ -520,7 +518,7 @@ export function extraSkillBonuses(
     here.push({ label, delta, kind, scope, note: notes[scope] ?? '' });
   };
   SKILL_EXTRA_MINORS.forEach(([key, skills, delta, kind, scope]) => {
-    const h = mh[key];
+    const h = minorHolders[key];
     if (!h || Reflect.get(Object(h), 'charId') !== c.id) return;
     skills.forEach((sk) => {
       add(sk, nameOf(key), delta, kind, scope);
