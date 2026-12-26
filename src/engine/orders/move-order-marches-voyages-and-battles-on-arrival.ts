@@ -193,7 +193,7 @@ export function resolveMoveOrder(
   // closes the whole class of "movement points wrongly zeroed after gaining armies" bugs.
   // A hero whose pools were never worked out this turn gets them here too: from none, the refresh gives him the
   // pools of the column he leads now.
-  if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, c);
+  refreshMovePool(turnContext, c);
   const mp = movePoints[c.id] ?? 0;
   const smpAvail = seaMovePoints[c.id] ?? 0;
   if (!theLeysEnd && mp <= 0 && smpAvail <= 0) {
@@ -1514,7 +1514,7 @@ export function resolveMoveOrder(
           if (!ch || !Array.isArray(ch.armies)) return;
           const _n = ch.armies.length;
           ch.armies = ch.armies.filter((a) => !_leftElsewhere.includes(a));
-          if (ch.armies.length !== _n && typeof refreshMovePool === 'function') refreshMovePool(turnContext, ch);
+          if (ch.armies.length !== _n) refreshMovePool(turnContext, ch);
         });
       }
       // A garrison company the attackers' Control Undead turned stands in their host now: the garrison, rebuilt
@@ -1747,7 +1747,7 @@ export function resolveMoveOrder(
         });
         defChar.armies = (asItsGuardReadsIt(defChar.armies) ?? []).concat(_join);
         toProv.garrisonArmies = [];
-        if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, defChar); // added units may change his pace
+        refreshMovePool(turnContext, defChar); // added units may change his pace
         emit(turnContext, {
           type: 'combat',
           fact: {
