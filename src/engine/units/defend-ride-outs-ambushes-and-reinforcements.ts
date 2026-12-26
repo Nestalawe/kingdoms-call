@@ -1111,8 +1111,10 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
     turnContext._combatSkillProv = null;
   });
 }
-// Since he was ordered there before anyone knew what the enemy would do, he is walked in during
-// this pre-pass and is standing in the line when the invader arrives.
+// ── REINFORCEMENTS HURRIED IN ────
+// A commander ordered to march his column into a province of his own realm, which an enemy marches on in the same
+// phase and would reach before him by initiative. Since he was ordered there before anyone knew what the enemy would
+// do, he is walked in during this pre-pass and is standing in the line when the invader arrives.
 //
 // NOTE: this covers defenders arriving in time. Full end-of-phase battle resolution (one battle
 // per province, after every order in the phase) is NOT implemented — see DEV_LOG "flagged /
