@@ -194,3 +194,143 @@ describe('once the game is over, the orders column has no order form (R-513)', (
     expect(errs).toEqual([]);
   });
 });
+
+/** The orders a realm sent, as the form writes them: the king marches and the captain recruits, each with a plan; a
+ *  declaration, a research choice and a call for the reckoning. */
+const SENT = {
+  forTurn: 2,
+  orders: {
+    1: [
+      { action: 'Move', target: 'prov:3', extra: '', desc: 'Move' },
+      { action: 'Defend', target: '', extra: '', desc: 'Defend' },
+      { action: 'Spy', target: 'char:9', extra: '', desc: 'Spy — on Lord Vex' },
+      { action: 'Defend', target: '', extra: '', desc: 'Defend' },
+      { action: 'Defend', target: '', extra: '', desc: 'Defend' },
+    ],
+    2: [{ action: 'Recruit', target: 'Spearmen,Archers', extra: '', desc: 'Recruit — Spearmen,Archers' }],
+    hired_9_via_1_ph1: [null, null, { action: 'Rest', target: '', extra: '', desc: '' }],
+  },
+  encounterPlans: {
+    1: { tactics: ['ME', 'FL'], notes: 'Hold the ford <b>', duelStance: 'accept' },
+    2: { tactics: ['ME'], notes: '', duelStance: 'refuse' },
+  },
+  diplomacy: { 2: 'enemy', 3: 'treat' },
+  discoveryChoices: { k1: 'd2' },
+  callReckoning: true,
+};
+/** The report the realm read while it gave them: its heroes as they were named and stood then. */
+const THE_PAST_REPORT = {
+  characters: [
+    { id: 1, name: 'Princess Maren', isKing: true, alive: true, locationId: 3, locationName: 'Redford' },
+    { id: 2, name: 'Sergeant Orrin', alive: true, locationId: 5, locationName: 'Low Fen' },
+    { id: 6, name: 'Old Tam', alive: false },
+  ],
+  visibleChars: [{ id: 9, name: 'Lord Vex' }],
+  worldMeta: { provinces: [{ id: 3, name: 'Redford' }] },
+  allKingdoms: [
+    { index: 2, name: 'Grimholt' },
+    { index: 3, name: 'Esterhold' },
+  ],
+  diplomacy: {
+    known: [
+      { index: 2, name: 'Grimholt', relation: 'neutral' },
+      { index: 3, name: 'Esterhold', relation: 'enemy' },
+    ],
+  },
+  pendingDiscoveryChoices: [
+    {
+      key: 'k1',
+      options: [
+        { id: 'd1', name: 'Iron Ploughs' },
+        { id: 'd2', name: 'Deep Wells' },
+      ],
+    },
+  ],
+};
+/** The turn's logs for the realm: the snapshot of the turn viewed (key 1, "Turn 2"), and the next one (key 2), which
+ *  holds the orders given while that report was read. */
+const theSnapshots =
+  (next: unknown) =>
+  (...args: unknown[]): AnAnswer => {
+    if (args[2] !== 0) return ok(null);
+    if (args[1] === 1) return ok([{ entries: THE_PAST_REPORT }]);
+    if (args[1] === 2) return ok(next === undefined ? [] : [{ entries: next }]);
+    return ok([]);
+  };
+
+describe('a past turn shows the orders the realm sent that turn, read only (R-514)', () => {
+  test('the orders as sent: each hero by his name that turn, his plan, the declarations, the research and the reckoning', async () => {
+    await call('openReport', 'R1');
+    // an order picked in the live form and not yet saved
+    const theLiveOrder = 'document.querySelector(\'#orders-form select[id^="po-action-1-"]\')';
+    stage(`${theLiveOrder}.selectedIndex = 1`);
+    const picked = stage(`${theLiveOrder}.value`);
+    expect(picked).not.toBe('Defend');
+    answers['log'] = theSnapshots({ kingdom: {}, ordersGiven: JSON.stringify(SENT) });
+    await call('loadPastReport', 'G1', 0, 1);
+    expect(theColumn()).toEqual(READ_ONLY);
+    const shown = textOf('orders-read-only');
+    expect(shown).toContain('Orders — Turn 2');
+    expect(shown).toContain('as sent');
+    expect(shown).toContain(
+      '👑 Princess Maren Spring: Move — RedfordEarly Summer: DefendLate Summer: Spy — Lord VexFall: Defend',
+    );
+    expect(shown).toContain('If attacked: Melee, then Flee');
+    expect(shown).toContain('Duels: 🛡 Accept');
+    expect(shown).toContain('Notes: Hold the ford <b>');
+    expect(shown).toContain('⚔ Sergeant Orrin Spring: Recruit — Spearmen,ArchersEarly Summer: Defend');
+    expect(shown).not.toContain('Old Tam');
+    expect(shown).not.toContain('Queen Maren'); // the live report's name for her
+    expect(shown).toContain('⚔ Lord Vex (newly hired) Spring: —Early Summer: —Late Summer: RestFall: Defend');
+    expect(shown).toContain('Grimholt: Declare War');
+    expect(shown).toContain('Esterhold: Propose Peace');
+    expect(shown).toContain('Research kept: Deep Wells');
+    expect(shown).toContain('The reckoning was called');
+    // read only, and nothing of the live form's: no field, no id the form's code could find
+    const readOnly = theElement('orders-read-only');
+    expect(readOnly.querySelectorAll('select, input, textarea, button').length).toBe(0);
+    expect([...readOnly.querySelectorAll('[id]')].map((el) => el.id)).toEqual([]);
+    expect(readOnly.innerHTML).not.toContain('<b>');
+    // the live form is as it was, and comes back with the current turn
+    expect(stage(`${theLiveOrder}.value`)).toBe(picked);
+    call('returnToCurrentReport');
+    expect(theColumn()).toEqual(LIVE);
+    expect(stage(`${theLiveOrder}.value`)).toBe(picked);
+    expect(errs).toEqual([]);
+  });
+  test.each([
+    [
+      'a turn run before the orders were kept (no row, or a row without them)',
+      undefined,
+      "Orders weren't kept for this turn",
+    ],
+    ['a snapshot without them', { kingdom: {} }, "Orders weren't kept for this turn"],
+    ['a realm that gave none', { ordersGiven: null }, 'No orders were sent for this turn'],
+    [
+      'orders written for another turn, which the turn refused',
+      { ordersGiven: { ...SENT, forTurn: 1 } },
+      'No orders were sent for this turn',
+    ],
+    ['orders that can not be read', { ordersGiven: '{"orders":' }, "Orders weren't kept for this turn"],
+  ])('%s: the column says so', async (_, next, words) => {
+    await call('openReport', 'R1');
+    answers['log'] = theSnapshots(next);
+    await call('loadPastReport', 'G1', 0, 1);
+    expect(theColumn()).toEqual(READ_ONLY);
+    expect(textOf('orders-read-only')).toContain('Orders — Turn 2');
+    expect(textOf('orders-read-only')).toContain(words);
+    expect(errs).toEqual([]);
+  });
+  test('the orders held as an object read the same, and a finished game still shows them', async () => {
+    answers['game'] = () => ok(aGame({ status: 'complete' }));
+    await call('openReport', 'R1');
+    answers['log'] = theSnapshots({ ordersGiven: SENT });
+    await call('loadPastReport', 'G1', 0, 1);
+    expect(theColumn()).toEqual(READ_ONLY);
+    expect(textOf('orders-read-only')).toContain('Princess Maren Spring: Move — Redford');
+    expect(textOf('orders-read-only')).not.toContain('The game is over');
+    call('returnToCurrentReport');
+    expect(textOf('orders-read-only')).toContain('The game is over');
+    expect(errs).toEqual([]);
+  });
+});

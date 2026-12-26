@@ -55,6 +55,7 @@ import { renderPlayerMap } from './map.ts';
 import { initMessaging, refreshOrdersVisibility, theGameIsOver } from './dispatches.ts';
 import {
   theOpenGameIsOverNow,
+  theOrdersColumnShowsAPastTurnsOrders,
   theOrdersColumnShowsTheLiveTurn,
 } from './the-orders-column-read-only-a-finished-games-notice-and-a-past-turns-orders.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
@@ -1580,9 +1581,11 @@ async function thePastTurnShown(gameId: string, playerIndex: number, turn: numbe
   banner.style.display = 'block';
   const pi = playerIndex;
 
-  // Strictly hide orders and submit sections — past-turn views must never affect orders.
+  // Strictly hide orders and submit sections — past-turn views must never affect orders. The column comes back below
+  // with that turn's orders as sent, read only, in a container of its own (R-514).
   theElementWithTheId('orders-card', HTMLElement).style.display = 'none';
-  refreshOrdersVisibility(false); // past turn — orders unavailable (desk-safe)
+  theElementWithTheId('orders-read-only', HTMLElement).style.display = 'none';
+  refreshOrdersVisibility(false); // past turn — no orders to give (desk-safe)
   const sw = document.getElementById('orders-submit-wrap');
   if (sw) sw.style.display = 'none';
   theElementWithTheId('orders-msg', HTMLElement).innerHTML = '';
@@ -1599,6 +1602,21 @@ async function thePastTurnShown(gameId: string, playerIndex: number, turn: numbe
   } catch {
     snapshot = null;
   }
+  // The orders given while this report was read are on the NEXT snapshot: the GM page copies them there when it runs
+  // the turn (R-514). A snapshot is best-effort, so none, or one from before the orders were kept, says so.
+  let theNextSnapshot: unknown = null;
+  try {
+    const { data: nextRows } = await thePagesDb.theChroniclesLogs.theLogOfThisRealmInThisTurn(gameId, turn + 1, pi);
+    const e = nextRows?.[0]?.entries;
+    if (e) theNextSnapshot = typeof e === 'string' ? theStateParsed(e) : e;
+  } catch {
+    theNextSnapshot = null;
+  }
+  theOrdersColumnShowsAPastTurnsOrders(
+    snapshotTurnLabel(turn),
+    snapshot !== null && isATurnReport(snapshot) ? snapshot : {},
+    theNextSnapshot,
+  );
 
   banner.innerHTML = String(
     kcHtml`Viewing Turn ${snapshotTurnLabel(turn)}${turn === 0 ? ' (founding)' : ''} — read only. <button onclick="returnToCurrentReport()" style="margin-left:8px;font-size:.72rem;padding:2px 7px;border:1px solid #c8922a;background:transparent;color:#5a3f08;cursor:pointer;border-radius:2px">← Current Turn</button>`,

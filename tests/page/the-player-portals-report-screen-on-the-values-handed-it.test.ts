@@ -291,7 +291,13 @@ describe('opening a report: what the database holds', () => {
     buttons[2]?.click();
     expect(theElement('prev-report-banner').style.display).toBe('none');
     expect(theElement('orders-card').style.display).toBe('block');
-    expect(theAsked('log').length).toBe(2); // the older turn's snapshot, then the GM's log; none for the live one
+    // the older turn's snapshot, the one after it (it holds the orders given that turn: R-514), then the GM's log; none
+    // for the live one
+    expect(theAsked('log')).toEqual([
+      ['G1', 0, 0],
+      ['G1', 1, 0],
+      ['G1', 0, -1],
+    ]);
     // a game row with no turn: Turn 1, no buttons, the live turn 1
     answers['game'] = () => ok(aGame({ turn: undefined }));
     await theReportOpened();

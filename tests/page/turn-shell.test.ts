@@ -436,6 +436,25 @@ test('a turn report fails after the save: the turn stands, and the orders stay s
   }
 }, 30_000);
 
+test('a realm that gave no orders has a snapshot that says so: its orders are none (R-514)', async () => {
+  const t = await stage([SENT, '']);
+  try {
+    const writes = recordWrites(t);
+    expect(await t.run()).toMatchObject({ ok: true, committed: true, turn: 2 });
+    const snapshots = writes
+      .filter((w) => w.call.endsWith('.writeThisLog'))
+      .map((w) => w.args[0] as Row)
+      .filter((row) => row['player_index'] !== -1)
+      .map((row) => [row['player_index'], (row['entries'] as Row)['ordersGiven']]);
+    expect(snapshots).toEqual([
+      [0, SENT],
+      [1, null],
+    ]);
+  } finally {
+    t.W.close();
+  }
+}, 30_000);
+
 // Passes on its base too: it holds the shell's writes for any later change to keep.
 test("a turn's writes: the clear, the save, then each realm's report, the GM's log and the telemetry", async () => {
   const t = await stage();
@@ -472,7 +491,9 @@ test("a turn's writes: the clear, the save, then each realm's report, the GM's l
     const metaOf = t.W.eval('(gs)=>JSON.stringify(buildGameMeta(gs))') as (gs: unknown) => string;
     expect(saved['meta'], 'the summary is of the world saved').toEqual(JSON.parse(metaOf(world)));
 
-    // Each realm's report: on its own row, the same as its turn_logs snapshot, stamped with the page's build.
+    // Each realm's report: on its own row, stamped with the page's build; its turn_logs snapshot is the report with the
+    // orders the realm gave for the turn just run, as its row held them, sent or a draft (R-514). The report on the
+    // realm's own row carries no orders.
     const stamp = t.W.eval('KC_BUILD_STAMP') as string;
     for (const [realm, [report, snapshot]] of [
       [report0, snapshot0?.[0]],
@@ -484,12 +505,13 @@ test("a turn's writes: the clear, the save, then each realm's report, the GM's l
       ]);
       const sent = JSON.parse(String((report as unknown[])[1])) as Row;
       expect(sent).toMatchObject({ playerIndex: realm, turnNumber: 2, engineStamp: stamp });
+      expect(sent).not.toHaveProperty('ordersGiven');
       expect(Object.keys(snapshot as Row)).toEqual(['game_id', 'player_index', 'turn', 'entries']);
-      expect(snapshot, `realm ${String(realm)}'s snapshot is its report`).toEqual({
+      expect(snapshot, `realm ${String(realm)}'s snapshot is its report and the orders it gave`).toEqual({
         game_id: 'G1',
         player_index: realm,
         turn: 1,
-        entries: sent,
+        entries: { ...sent, ordersGiven: [SENT, DRAFT][realm] },
       });
     }
 

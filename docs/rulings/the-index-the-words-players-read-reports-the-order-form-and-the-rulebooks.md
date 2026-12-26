@@ -57,3 +57,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-469](R-469-every-minimise-button-in-the-turn-report-sits-left-of-its-title.md) | Every minimise button in the turn report sits left of its title | 2026-12-20 | Confirmed |
 | [R-505](R-505-an-empty-deadline-reads-a-dash.md) | An empty deadline reads "—" | 2026-12-24 | Confirmed |
 | [R-513](R-513-once-a-game-is-over-the-orders-column-has-no-order-form.md) | Once a game is over, the Orders column has no order form | 2026-12-26 | Confirmed |
+| [R-514](R-514-a-past-turn-shows-the-orders-the-realm-sent-that-turn-read-only.md) | A past turn shows the orders the realm sent that turn, read only | 2026-12-26 | Confirmed |

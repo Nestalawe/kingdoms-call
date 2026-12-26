@@ -7,6 +7,8 @@
 // - the stand-in database's own ids and stamps on each row (`id`, `created_at`, `updated_at`): rowPlay below;
 // - the build stamp (`build` on telemetry and results rows, `engineStamp` in a report): it changes with every edit of
 //   the GM portal;
+// - the orders a realm gave, copied by the page onto the realm's `turn_logs` snapshot (`ordersGiven`, R-514): the
+//   turn's input, which every other column already answers for, and no part of what the turn worked out;
 // - clock readings (any ISO date-time string): the page's pinned clock moves on 1 ms at each reading, so code that
 //   reads the clock once more shifts every later time without changing a thing in play.
 import { createHash } from 'node:crypto';
@@ -15,7 +17,7 @@ import { createHash } from 'node:crypto';
 export const PROSE_KEYS = new Set(['text', 'desc', 'lore', 'flavour']);
 /** Keys the stand-in database or the build adds to a row or a report, at its top level only (a character's `id`
  *  inside the state is play). */
-export const STAMP_KEYS = new Set(['id', 'created_at', 'updated_at', 'build', 'engineStamp']);
+export const STAMP_KEYS = new Set(['id', 'created_at', 'updated_at', 'build', 'engineStamp', 'ordersGiven']);
 const ISO_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/;
 
 /** The first 12 hex characters of the SHA-256 of `text`. */
