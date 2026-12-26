@@ -557,7 +557,7 @@ export function navalSplitRetreat(
   };
   let stayed = false;
   if (seaOk.length) {
-    const dest = bestRetreat(turnContext, ch, seaOk) ?? seaOk[0];
+    const dest = bestRetreat(turnContext, ch, seaOk);
     if (!dest) throw new TypeError("Cannot read properties of undefined (reading 'characters')"); // (a list just found not empty)
     const ashore = pickStrandedUnits(standing, ch); // exactly who the hulls cannot lift
     const taken = standing.filter((a) => !ashore.includes(a));
@@ -620,7 +620,7 @@ export function navalSplitRetreat(
   }
   const goInland = standing.filter((a) => !SEA_TYPES.has(a.type));
   if (landFriendly.length && goInland.length) {
-    const dest = bestRetreat(turnContext, ch, landFriendly) ?? landFriendly[0];
+    const dest = bestRetreat(turnContext, ch, landFriendly);
     if (!dest) throw new TypeError("Cannot read properties of undefined (reading 'characters')"); // (a list just found not empty)
     ch.armies = (asItsGuardReadsIt(ch.armies) ?? []).filter((a) => !ships.includes(a));
     move(dest);

@@ -705,11 +705,11 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       const retreatTo =
         fromProv && fromProv.id !== prov.id && friendlyAdj.some((p2) => p2.id === fromProv.id)
           ? fromProv
-          : (bestRetreat(
+          : bestRetreat(
               turnContext,
               c,
               friendlyAdj.filter((p2) => p2.id !== prov.id),
-            ) ?? friendlyAdj[0]); // must be ADJACENT (and friendly, enterable) — never a stale far-off origin; with a choice, the most valuable ground wins
+            ); // must be ADJACENT (and friendly, enterable) — never a stale far-off origin; with a choice, the most valuable ground wins
       if (!retreatTo) throw new TypeError("Cannot read properties of undefined (reading 'name')"); // (this branch has ground to fall back on)
       narrate(narrative, {
         kind: "the attacker's forces retreat to a province",
