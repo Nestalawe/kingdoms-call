@@ -5,13 +5,14 @@
 // a force, add nothing.
 // Why: no race test checks the share (planted at +5% a company, every race and beast script stays green), and the
 // balance matrix sees it only as hashes that changed.
-// Level 1 (unit): the engine's function called directly on plain values; nothing else runs. Not lower: the
-// share is a value the code works out, which a syntax tree can't evaluate.
+// Level 1 (unit): the pursuits both battles read (pursuitsOfTheBeaten) called directly on plain values, and Ride Them
+// Down's share taken from them by its line; nothing else runs. Not lower: the share is a value the code works out,
+// which a syntax tree can't evaluate.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { hasItemBase } from '../../src/engine/items/equipment.ts';
-import { rideThemDownBonus } from '../../src/engine/units/movement.ts';
+import { pursuitsOfTheBeaten, theFractionThePursuitsAdd } from '../../src/engine/units/movement.ts';
 import { CharacterSchema, type Character } from '../../src/schemas/saved-game-state.ts';
 
 /** Ride Them Down's numbers as both books write them: +6% a company, to +18%. */
@@ -19,6 +20,18 @@ const A_COMPANY = 0.06;
 const THE_CAP = 0.18;
 
 const lances = (n: number) => Array.from({ length: n }, () => ({ type: 'Free Lances' }));
+
+/** Ride Them Down's share alone, of the pursuits a winning force makes of the beaten in a battle between heroes. */
+const rideThemDownBonus = (
+  force: Parameters<typeof pursuitsOfTheBeaten>[0],
+  ground: string,
+  commander: Character | null,
+): number =>
+  theFractionThePursuitsAdd(
+    pursuitsOfTheBeaten(force, ground, commander, 'between heroes').filter(
+      (p) => p.line === 'the free lances ride the beaten down',
+    ),
+  );
 
 /** A commander carrying the items given, every other field as a hero's at birth (parsed by the saved game's schema). */
 function aCommander(name: string, items: readonly object[]): Character {

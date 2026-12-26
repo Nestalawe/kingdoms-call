@@ -80,8 +80,7 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   winner's own (Run Them Down's half against neutral guards), how the ground lets it run, and which line the battle
   writes for it; handed the winning force, the ground and whether its commander carries the War-Horn of the Plains, asked
   only by an effect that needs it; `pursuitsOfTheBeaten`, `src/engine/units/movement.ts`, asks it for both battles,
-  which add the fractions in order unless a Shield Fort holds, and `rideThemDownBonus` keeps Ride Them Down's share
-  alone); and **a force holds the sea lanes** (both battles' retreat asks it; no ability acts there: R-147
+  which add the fractions in order unless a Shield Fort holds); and **a force holds the sea lanes** (both battles' retreat asks it; no ability acts there: R-147
   retired the Corsair Fleet's two). The turn's end
   (`src/engine/rules/unit-abilities/a-province-raises-a-unit-at-the-turns-end.ts`), `turnEnd`'s first stage, **a
   province raises a unit** (Raiders' Muster): Early Winter asks it for each province a realm holds, after the wages,

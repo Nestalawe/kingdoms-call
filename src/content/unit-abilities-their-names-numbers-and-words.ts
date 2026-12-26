@@ -444,7 +444,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Breach and Swamp',
     numbers: { toSinkAHull: { value: 0.25, theBooksWriteIt: 'a chance' } },
   },
-  // ── The rout (shieldFortHolds and rideThemDownBonus, src/engine/units/movement.ts, and the rout of both
+  // ── The rout (shieldFortHolds and pursuitsOfTheBeaten, src/engine/units/movement.ts, and the rout of both
   // battles) ──
   // The beaten force holds (fate): when at least half the front line is Guard, a beaten force never routs: with a road
   // open it withdraws in good order, trapped it holds the province contested. With no line placed (an estimate), half

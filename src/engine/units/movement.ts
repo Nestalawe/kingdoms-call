@@ -77,20 +77,6 @@ export function theFractionThePursuitsAdd(pursuits: readonly APursuitOfTheBeaten
 export function theFactorThePursuitsPutOnTheWinnersOwnDeathRolls(pursuits: readonly APursuitOfTheBeaten[]): number {
   return pursuits.reduce((factor, p) => factor * p.theFactorOnTheWinnersOwnDeathRolls, 1);
 }
-// HUMAN — Ride Them Down's share alone: +6% per Free Lances company in the winning force to each beaten unit's
-// destruction roll, to +18%, in open country only (the commander's War-Horn of the Plains: +18% on any ground). Its
-// effect is the registry's; the battles read it among the pursuits above.
-export function rideThemDownBonus(
-  force: readonly ForceUnit[] | null | undefined,
-  terrain: string,
-  cmdr: Character | null | undefined,
-): number {
-  return theFractionThePursuitsAdd(
-    pursuitsOfTheBeaten(force, terrain, cmdr, 'between heroes').filter(
-      (p) => p.line === 'the free lances ride the beaten down',
-    ),
-  );
-}
 // Telekinetic Storm (battle magic) HALVES the effectiveness of a commander's Tactical bonus for the
 // battle (it does not negate it). `_tacticalMult` defaults to 1; the spell sets it to 0.5. We
 // halve
