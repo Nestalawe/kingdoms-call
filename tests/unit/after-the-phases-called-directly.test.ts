@@ -585,15 +585,22 @@ describe('After the phases: what only a direct call can stage', () => {
     expect(k.items).toEqual([]);
   });
 
-  test('neither a wandering necromancer, a fallen one, nor one standing nowhere is handed to the graves', () => {
+  test('neither a wandering necromancer nor a fallen one is handed to the graves', () => {
     const b = fresh();
     wanderer(b, { necromancy: 1 });
     const d = at(b, { necromancy: 1 });
     d.alive = false;
-    const lost = at(b, { necromancy: 1 });
-    lost.location = 9999;
     const calls = standIn(b, ['senseGravesUnderfoot'], () => after(b));
     expect(calls).toEqual([]);
+  });
+
+  test('a necromancer standing nowhere senses no graves: no line, and no mark of a reading this turn', () => {
+    const b = fresh();
+    const lost = at(b, { necromancy: 1 });
+    lost.location = 9999;
+    after(b);
+    expect(texts(b).filter((t) => t.includes(lost.name))).toEqual([]);
+    expect('_gravesSensedTurn' in lost).toBe(false);
   });
 
   test("a world with no roll of heroes, no list of provinces and no list of realms: the stage runs through, and a parcel and an old save's note find no one", () => {
