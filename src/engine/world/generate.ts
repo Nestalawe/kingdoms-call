@@ -119,7 +119,6 @@ export function generateNewGame(
       offEven,
       offOdd,
       primalDefs,
-      featurePools,
       homeCells,
       theWildBeastsOnTheMap,
     });

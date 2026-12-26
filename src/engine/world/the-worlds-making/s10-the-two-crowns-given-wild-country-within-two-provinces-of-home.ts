@@ -94,7 +94,7 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
       return creatureUnits.includes(t) ? 'creature' : monsterUnits.includes(t) ? 'monster' : null;
     };
     const _homeIds = new Set(players.map((pl) => pl.homeProvinceId));
-    const _pairIds = new Set(playerStarts.flatMap((h) => h._homePairIds ?? []));
+    const _pairIds = new Set(playerStarts.flatMap((h) => theOneMadeSure(h._homePairIds)));
     const _ringIds = new Set<number>();
     playerStarts.forEach((h) => {
       _nb(h).forEach((n) => _ringIds.add(n.id));
