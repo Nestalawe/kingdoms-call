@@ -122,7 +122,8 @@ lint's `no-undef` refuses a read of the world there. Turn 0 and the tests' stage
   2. sets `_turnCommitted=true` on the line after that save succeeds;
   3. calls the Spy-stealth step, then the views' `buildReports(resolved.whatTheReportsRead())`, and writes each realm's
      report, stamped with the build that
-     wrote it (`engineStamp`), and its `turn_logs` snapshot, then the GM's log in words, as the views wrote it
+     wrote it (`engineStamp`), and its `turn_logs` snapshot (the report, with the orders the realm gave for the turn
+     just run, `ordersGiven`, which the player portal shows on a past turn: R-514), then the GM's log in words, as the views wrote it
      (`buildReports`' `gmLog`, with the stealth step's lines at its end), then telemetry.
 
   Steps 2–3 are **post-commit**: a failure there must never restore orders or retry the turn

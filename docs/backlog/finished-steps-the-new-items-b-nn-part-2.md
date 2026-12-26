@@ -153,3 +153,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-42: #1171 [B-42] The guides' link check reads every guide and trusts only what git keeps
 - B-33: #1173, #1174, #1175, #1176, #1177, #1178, #1179, #1180, #1181, #1182, #1183, #1184, #1185, #1186, #1187, #1188, #1189, #1190, #1191, #1192, #1193, #1208 [B-33] The maintainers-only defects, parts 1 to 21, and the sweep's last rows: the defects in the bots, the portal, sight and the rest that no player notices
 - B-56: #1214 Batch 2026-12-26, the new world: a home offers three land unit types and no flyer, seas and wild land have no chieftain, the computer realms' alignments are even across all realms, an Undead king starts with his two skeletal companies only (R-519 to R-523)
+- B-57: #1213 Batch 2026-12-26: the report and the map (past turns' orders, no orders once the game is over, blighted land's cracked earth and its 1g, realm colours)

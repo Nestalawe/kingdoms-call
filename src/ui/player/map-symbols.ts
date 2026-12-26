@@ -1,5 +1,6 @@
 import { kcArg, kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import { KC_TERRAIN_COLORS } from '../../content/kingdoms-call-data.ts';
+import { theCrackedEarthSwatchHtml } from './blighted-lands-cracked-earth-on-the-map-its-legend-and-its-icon-button.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import {
   THE_NAME_THE_MAP_GIVES_EACH_STATE_TWO_REALMS_STAND_IN,
@@ -419,7 +420,6 @@ export const MAP_SYM: Readonly<
     | 'capital'
     | 'flag'
     | 'consecrate'
-    | 'blight'
     | 'ritual'
     | 'barrow'
     | 'wonder'
@@ -462,7 +462,6 @@ export const MAP_SYM: Readonly<
   },
   flag: { glyph: '⚑', text: true, fill: null, legend: '#c8922a', label: 'your army in the field' },
   consecrate: { glyph: '✨', text: false, fill: null, label: 'consecrated — holy ground' },
-  blight: { glyph: '🥀', text: false, fill: null, label: 'blighted — for good' },
   ritual: { glyph: '🌙', text: false, fill: null, label: 'a ritual site you have discovered' },
   barrow: {
     glyph: '∩',
@@ -560,6 +559,11 @@ export function applyMapSymLegend(root?: ParentNode | null) {
       ),
     );
     if (!el.getAttribute('title')) el.setAttribute('title', sym.label);
+  });
+  // blighted land has no symbol: its swatch is a small hex of the cracked earth the map draws (R-517)
+  (root ?? document).querySelectorAll('[data-mapcracks]').forEach((el) => {
+    el.innerHTML = String(theCrackedEarthSwatchHtml('1.15rem'));
+    if (!el.getAttribute('title')) el.setAttribute('title', 'blighted — for good');
   });
 }
 // The popup's own copy of the hex's race badge — the same lettered disc at text size, so the corner

@@ -58,6 +58,19 @@ function files(): string[] {
 
 const lines = (text: string, re: RegExp) => text.split('\n').filter((l) => re.test(l)).length;
 
+// Every count that reads a file's syntax tree reads the same one (the registries' counts and the counts of the rules
+// pulled out, below): a file is parsed once for its text, not once a count. The last text of each file is kept, so a
+// copy of a file with a line planted is parsed again, and the file as it is after it.
+const theSyntaxTrees = new Map<string, { text: string; tree: ts.SourceFile }>();
+/** A file's syntax tree, parsed once for its text and kept for every count that reads it. */
+function theSyntaxTreeOf(file: string, text: string): ts.SourceFile {
+  const kept = theSyntaxTrees.get(file);
+  if (kept?.text === text) return kept.tree;
+  const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  theSyntaxTrees.set(file, { text, tree });
+  return tree;
+}
+
 // The ts-nocheck line has no count: lint refuses it in every TypeScript file (eslint.config.js's ban-ts-comment).
 // The tests on the old database stand-in have no count: the stand-in is deleted, so an import of it fails to resolve.
 
@@ -169,7 +182,7 @@ export function unitNameChecksByFunction(file: string, text: string): Map<string
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** The files whose unit-name checks unitNameChecksInEngine counts. */
@@ -287,7 +300,7 @@ function isAWordOfAListAnItemsKeyIsTestedAgainst(
  *  '(top)'. */
 export function itemEffectChecksByFunction(file: string, text: string): Map<string, number> {
   const counts = new Map<string, number>();
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const source = theSyntaxTreeOf(file, text);
   const listsRead = theListsAnItemsKeyIsTestedAgainst(source);
   const visit = (node: ts.Node, inside: string): void => {
     const named = nameOfAFunction(node);
@@ -356,7 +369,7 @@ export function spellChecksByFunction(file: string, text: string): Map<string, n
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** The spell checks in the files of src/engine/ outside src/engine/rules/ (the files unitNameChecksInEngine counts),
@@ -429,7 +442,7 @@ export function discoveryChecksByFunction(file: string, text: string): Map<strin
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** The discovery checks in the files of src/engine/ outside src/engine/rules/ (the files unitNameChecksInEngine
@@ -559,7 +572,7 @@ export function guardianPerkChecksByFunction(file: string, text: string): Map<st
       visit(child, fn, theBound);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)', new Set());
+  visit(theSyntaxTreeOf(file, text), '(top)', new Set());
   return counts;
 }
 /** The checks of a guardian's perk in the files of src/engine/ outside src/engine/rules/ (the files
@@ -603,7 +616,7 @@ export function alignmentOrderChecksByFunction(file: string, text: string): Map<
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** The alignment orders' keys named in the files of src/engine/ outside src/engine/rules/ (the files
@@ -645,7 +658,7 @@ export function alignmentChecksByFunction(file: string, text: string): Map<strin
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** The alignments' names in the files of src/engine/ outside src/engine/rules/ (the files unitNameChecksInEngine
@@ -775,7 +788,7 @@ export function economyNumbersByFunction(file: string, text: string): Map<string
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** The numbers in the functions and tables listed, for the files given as [path from the repository's root, text]. */
@@ -875,7 +888,7 @@ export function titleChecksByFunction(file: string, text: string): Map<string, n
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** The titles' keys and names in the files of src/engine/ outside src/engine/rules/ (the files unitNameChecksInEngine
@@ -978,7 +991,7 @@ export function worldMakingCountsByFunction(file: string, text: string): Map<str
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(theSyntaxTreeOf(file, text), '(top)');
   return counts;
 }
 /** One of the world's making's counts over the functions and tables listed, for the files given as [path from the
@@ -1009,16 +1022,7 @@ export const worldMakingListsInEngine = (codeFiles: readonly (readonly [file: st
 // docs/architecture/the-toolchain-the-checks-and-the-harness.md; the registry's in
 // docs/architecture/the-rule-registry-and-the-one-source-for-shared-rules.md), so each count only falls. Each has its
 // by-function helper, and a static test (named in its comment) holds the functions its rows have taken at 0. Every
-// syntax tree they read is parsed once and shared (theSyntaxTreeOf): nine counts over the same files, one parse each.
-const theSyntaxTrees = new Map<string, { text: string; tree: ts.SourceFile }>();
-/** A file's syntax tree, parsed once for its text and kept for every count that reads it. */
-function theSyntaxTreeOf(file: string, text: string): ts.SourceFile {
-  const kept = theSyntaxTrees.get(file);
-  if (kept?.text === text) return kept.tree;
-  const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
-  theSyntaxTrees.set(file, { text, tree });
-  return tree;
-}
+// syntax tree they read is parsed once and shared (theSyntaxTreeOf, above).
 /** A string that one of a count's listed functions holds but is not the count's word: its file, its function (or
  *  '(top)'), the word, and why. Each lets one such string of its function through. */
 export type AWordThatIsNotTheCountsWord = readonly [file: string, fn: string, word: string, why: string];

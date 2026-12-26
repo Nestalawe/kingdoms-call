@@ -1,7 +1,8 @@
 // A hero's header bar, one for the orders column and the Chronicle (batch "the player report and map", item 16,
 // R-468): the minimise button first, the crown or the sword and his name, the Hired badge, then on the right the
 // province he stands in (lit on the map, as any province's name) and his land and sea speeds. The orders column adds
-// its ▲ ▼ arrows after them; the Chronicle keeps no order, so has none.
+// its ▲ ▼ arrows after them; the Chronicle keeps no order, so has none. His name lights the province he stands in, in
+// both and on the cards of a hero to be raised, charmed or hired (R-467, R-515).
 import { kcHtml } from '../shared/kc-safe.ts';
 import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { provLinkHtml } from './map-symbols.ts';
@@ -23,6 +24,18 @@ interface HowAPlaceDrawsTheBar {
   readonly toggleTitle: string;
   readonly name: unknown;
   readonly after?: unknown;
+}
+
+/** A hero's name as a heading shows it: hovering it lights the hex of the province he stands in, and a click or a tap
+ *  brings the map to it, as a province's name does (R-467, R-515). A hero whose province isn't named shows his name
+ *  alone. `onLight` is for a heading with a light background, where the dotted line takes the name's own colour. */
+export function aHerosNameThatLightsHisProvince(locationId: unknown, name: unknown, onLight?: boolean) {
+  return provLinkHtml(
+    locationId,
+    name,
+    onLight ? 'hero-name on-light' : 'hero-name',
+    `Hover to light up where ${String(name)} stands on the map — click or tap to show it`,
+  );
 }
 
 export function aHerosHeaderBar(c: AHeroAsHisHeaderBarShowsHim, how: HowAPlaceDrawsTheBar) {

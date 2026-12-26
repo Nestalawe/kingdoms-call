@@ -638,6 +638,10 @@ section {
   color: inherit;
   border-bottom-color: rgba(255, 255, 255, 0.6);
 }
+/* the same on a light heading: the cards of a hero to be raised, charmed or hired (R-515) */
+.prov-link.hero-name.on-light {
+  border-bottom-color: currentColor;
+}
 .prov-link.prov-auto {
   color: inherit;
   border-bottom: 1px dotted rgba(122, 28, 28, 0.55);

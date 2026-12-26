@@ -296,12 +296,19 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
       // chronicle for this turn later. Keyed by the RESOLVED turn number (G.turn-1), matching the
       // "Turn N results" the player sees. Stored as a separate turn_logs row
       // (player_index = this player) — the GM full log uses player_index = -1.
+      // The snapshot also keeps the orders the realm gave for the turn just run, as its row held them (sent, or a
+      // draft the turn played), so the player portal can show a past turn's orders read only (R-514): the realm's own
+      // row is cleared each turn. They were given while the realm read the report before this one, which is where the
+      // portal shows them. A realm that gave none has none there, which reads "no orders were sent"; a snapshot written
+      // before the orders were kept has no such field at all.
       try {
+        const theRealmsRow = theLoadedRowOf(realmsLoaded, gp).id;
+        const given = ordersSnapshot.find((snap) => snap.id === theRealmsRow)?.orders;
         await thePagesDb.theTurnAsTheGameMasterRunsIt.writeThisLog({
           game_id: theGame.id,
           player_index: gp.player_index,
           turn: G.turn - 1,
-          entries: theListOrObjectAsJsonWritesIt(report),
+          entries: theListOrObjectAsJsonWritesIt({ ...report, ordersGiven: given ?? null }),
         });
       } catch {
         /* snapshot is best-effort — never block the turn on it */
