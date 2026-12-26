@@ -92,7 +92,7 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
     const hpNow = asItsGuardReadsIt(c.hp);
     const hpAtStart = c._hpAtPhaseStart;
     const _herbalShare =
-      c.alive && c.player != null && hpNow != null && hpAtStart != null && hpNow < hpAtStart && hpNow < c.maxHp
+      c.alive && c.player != null && hpNow != null && hpAtStart != null && hpNow < hpAtStart
         ? theShareARealmsDiscoveriesDressAFightersWoundsBy(G.players[c.player])
         : null;
     if (_herbalShare !== null && hpNow != null && hpAtStart != null) {
