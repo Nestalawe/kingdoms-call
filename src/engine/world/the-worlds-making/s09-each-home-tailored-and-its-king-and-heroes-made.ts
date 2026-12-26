@@ -438,7 +438,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
             unitName: theOneMadeSure(armyUnitName(primalUnit)),
           }));
           cand.npcArmies = cand.neutralDefenders.length;
-          if (_besideTheStones && !cand.features.some((f) => f.ritualSite)) {
+          if (_besideTheStones) {
             cand.features.push({
               name: theOneMadeSure(RITUAL_SITE_NAMES[Math.floor(kcRng() * RITUAL_SITE_NAMES.length)]),
               ritualSite: true,
