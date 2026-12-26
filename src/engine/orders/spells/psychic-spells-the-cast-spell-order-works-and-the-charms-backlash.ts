@@ -29,7 +29,7 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../turn/events-and-their-audiences.ts';
-import { effStat, isHiddenByInvisibilityFrom, recalcHeroPay } from '../../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, recalcHeroPay } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { setMovePool } from '../../units/movement-pools.ts';
 import { awardKillXP } from '../../heroes/experience-skill-rises-and-earned-hp.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -542,15 +542,11 @@ export function workOratory({ turnContext, G, c, prov, targetChar }: TheNamesAnA
   const aCompanion =
     targetChar !== undefined && theCompanionsOfAHeroAsTheTurnStands(turnContext, c).some((x) => x.id === targetChar.id);
   if (targetChar && targetChar.player !== c.player && !aCompanion) {
-    // R-119: the refusal names the hero it was aimed at as R-119 has an order name him
-    const theRefusalNamesHim = !isHiddenByInvisibilityFrom(turnContext, targetChar, c.player);
+    // R-119: the refusal names the hero it was aimed at: a mark whose Invisibility holds is refused before the roll
+    // (resolveCastSpellOrder), so the mark met here is never hidden from the caster's realm
     emit(turnContext, {
       type: 'system',
-      fact: {
-        kind: "Oratory cannot stir another realm's troops",
-        heroName: c.name,
-        targetName: theRefusalNamesHim ? targetChar.name : null,
-      },
+      fact: { kind: "Oratory cannot stir another realm's troops", heroName: c.name, targetName: targetChar.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
