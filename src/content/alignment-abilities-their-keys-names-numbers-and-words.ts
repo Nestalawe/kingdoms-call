@@ -1639,7 +1639,8 @@ export const ALIGNMENT_ABILITIES = {
     theNumbers: {},
   },
   // an Evil realm's Spread Dread: a hero of an Evil realm lays one stack of his realm's Terror on the province
-  // he stands in, unless Terror already grips it; never in a province his realm holds (R-311). Free, and not once a turn
+  // he stands in; where Terror already grips it, no stack is added and every stack there starts its three turns again
+  // (R-534); never in a province his realm holds (R-311). Free, and not once a turn
   'spread-dread': {
     howItIsUsed: "a hero's order",
     alignment: 'Evil',

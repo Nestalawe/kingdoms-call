@@ -89,7 +89,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'a hero swears a vow'; heroName: string; vow: AVow; provinceName: string }
   | { kind: 'only an Evil realm spreads dread'; heroName: string }
   | { kind: 'dread is spread only beyond the realm'; heroName: string; provinceName: string }
-  | { kind: 'Terror already grips the province'; heroName: string; provinceName: string }
+  | { kind: 'a hero spreads dread anew where Terror grips'; heroName: string; provinceName: string; stacks: number }
   | {
       kind: 'a hero spreads dread';
       /** The realm whose Terror it is, by its seat and its name (the count reads the seat). */
@@ -337,7 +337,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a hero swears a vow': "its event's",
   'only an Evil realm spreads dread': "its event's",
   'dread is spread only beyond the realm': "its event's",
-  'Terror already grips the province': "its event's",
+  'a hero spreads dread anew where Terror grips': "its event's",
   'a hero spreads dread': "its event's",
   "only a Good crown lends the king's arm": "its event's",
   'only the king lends his arm': "its event's",

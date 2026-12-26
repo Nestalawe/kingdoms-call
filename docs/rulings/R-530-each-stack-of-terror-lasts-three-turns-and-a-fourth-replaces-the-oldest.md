@@ -20,10 +20,8 @@ the start of the third turn after that one. No save is changed to get this.
 
 This replaces [R-309](R-309-terror-lasts-until-something-removes-it.md), under which Terror never faded.
 
-**Note:** Spread Dread is refused while any Terror grips the province
-([R-311](R-311-spread-dread-is-given-in-any-province-the-heros-realm-doesnt-hold.md)), so a hero cannot yet use it to
-keep Terror from running out. [R-534](R-534-spread-dread-may-be-ordered-where-terror-already-grips.md) lifts that
-refusal, and is not built.
+**Note:** Spread Dread is the one exception: where Terror already grips a province it adds no stack and starts every
+stack's three turns again ([R-534](R-534-spread-dread-where-terror-already-grips-adds-no-stack-and-starts-every-stacks-three-turns-again.md)).
 
 Example: Grimholt (Evil) wins at Brackmoor in turn 4 and again in turn 6, so Brackmoor has two stacks and its
 defenders fight at −20% against Grimholt. When turn 7 begins the first stack fades: one stack, −10%. When turn 9

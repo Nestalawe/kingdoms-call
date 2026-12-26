@@ -12,7 +12,6 @@ test checks that each such ruling has its row
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 | B-58 | **Heroes who attack defenders with no commander in one phase fight as one host** ([R-524](../rulings/R-524-heroes-who-attack-defenders-with-no-commander-in-one-phase-fight-as-one-host.md)). Today each hero fights such defenders alone, in turn; against a chieftain they join. Test first, in the battle on arrival of the move order. An engine change: it carries its balance report. | Players who send two heroes into a guarded sea or a province of Creatures or Monsters win battles they now lose one hero at a time; in new worlds that is every such province (R-521). | – | Small | – | ⬜ | | |
-| B-60 | **Spread Dread may be ordered where Terror already grips** ([R-534](../rulings/R-534-spread-dread-may-be-ordered-where-terror-already-grips.md)). Today it is refused there. Waits on [question 447](../questions-for-the-maintainers.md): what the order lays. Test first, on the order's resolver; then the order form's hint, both rulebooks and the computer realms' use of the order. An engine change: it carries its balance report. | Evil players keep Terror on a province past its three turns by keeping a hero there. | – | Small | – | ⬜ | | |
 
 ## The groups
 

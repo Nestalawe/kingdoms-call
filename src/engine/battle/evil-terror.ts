@@ -7,6 +7,7 @@ import {
 } from '../rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import {
+  everyStackOfTerrorOnAProvinceStartsItsTurnsAgain,
   layATerrorStackOnAProvince,
   liftTheTerrorFromAProvinceItsRealmHolds,
   terrorLingersOnAProvince,
@@ -92,12 +93,18 @@ export function layTerrorWhereAnEvilRealmsHeroSlaysAHero(
   return true;
 }
 
-/** One stack of a realm's Terror on the province where its hero spreads dread (Spread Dread), unless Terror
- *  already grips it. Whether it was laid. */
-export function spreadDreadWhereAHeroStands(turnContext: TurnContext, prov: Province, byPlayer: number): boolean {
-  if (terrorLingersOnAProvince(prov)) return false;
+/** Spread Dread on the province where a realm's hero stands: one stack of its Terror where none lies; where Terror
+ *  already grips it, whoever's it is, no stack is added and every stack there starts its three turns again (R-534).
+ *  The stacks it renewed, or 'a stack is laid'. */
+export function spreadDreadWhereAHeroStands(
+  turnContext: TurnContext,
+  prov: Province,
+  byPlayer: number,
+): 'a stack is laid' | { theStacksRenewed: number } {
+  if (terrorLingersOnAProvince(prov))
+    return { theStacksRenewed: everyStackOfTerrorOnAProvinceStartsItsTurnsAgain(prov, turnContext.G.turn) };
   layATerrorStackOnAProvince(prov, turnContext.G.turn, byPlayer, theShareAStackOfARealmsTerror(turnContext, byPlayer));
-  return true;
+  return 'a stack is laid';
 }
 
 /** Whether a host of this realm feels the Terror on a province: the realm whose Terror it is, or its ally (R-309). */

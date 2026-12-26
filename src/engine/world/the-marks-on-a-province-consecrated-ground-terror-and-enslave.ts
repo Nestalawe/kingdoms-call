@@ -169,6 +169,14 @@ export function layATerrorStackOnAProvince(
   tp._terrorisedBy = byPlayer;
   tp._terrorPct = theShareAStack;
 }
+/** Every stack of Terror on a province starts its three turns again, as one laid this turn; the count, the realm whose
+ *  Terror it is and its share a stack stay (R-534: Spread Dread where Terror already grips). How many stacks. */
+export function everyStackOfTerrorOnAProvinceStartsItsTurnsAgain(prov: AProvinceAsTerrorMarksIt, turn: number): number {
+  const theStacks = theTurnsEachStackOfTerrorWasLaidOn(prov).length;
+  prov._terrorLaidOnTurns = Array.from({ length: theStacks }, () => turn);
+  prov._terrorTurn = turn;
+  return theStacks;
+}
 /** Lifts the Terror from a province its own realm holds (an older save's: no realm lays Terror on its own ground),
  *  every field of it, its share a stack too. */
 export function liftTheTerrorFromAProvinceItsRealmHolds(prov: AProvinceAsTerrorMarksIt) {

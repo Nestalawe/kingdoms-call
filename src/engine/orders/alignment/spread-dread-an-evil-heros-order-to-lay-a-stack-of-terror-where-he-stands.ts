@@ -1,5 +1,6 @@
 // Spread Dread (R-311): an Evil realm's hero's order, free and not once a turn (any hero, in any phase):
-// the province he stands in gains one stack of his realm's Terror, unless Terror already grips it. It is refused in a
+// the province he stands in gains one stack of his realm's Terror; where Terror already grips it, no stack is added and
+// every stack there starts its three turns again (R-534). It is refused in a
 // province his realm holds (R-311): a realm's Terror on its own ground is never felt. Who may give it (the creed alone)
 // is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the stack itself is
 // battle/evil-terror.ts's (spreadDreadWhereAHeroStands), as every other Terror laid.
@@ -51,13 +52,20 @@ export function resolveSpreadDreadOrder(
     });
     return;
   }
-  if (!spreadDreadWhereAHeroStands(turnContext, prov, c.player)) {
+  const whatItDid = spreadDreadWhereAHeroStands(turnContext, prov, c.player);
+  if (whatItDid !== 'a stack is laid') {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: 'Terror already grips the province', heroName: c.name, provinceName: prov.name },
+      fact: {
+        kind: 'a hero spreads dread anew where Terror grips',
+        heroName: c.name,
+        provinceName: prov.name,
+        stacks: whatItDid.theStacksRenewed,
+      },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
     });
     return;
   }
