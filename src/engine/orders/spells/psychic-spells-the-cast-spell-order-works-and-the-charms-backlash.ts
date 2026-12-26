@@ -119,7 +119,7 @@ export function charmBacklash(
   const filterPlan = (plan: AHeroAsTheCastMarksHim['encounterPlan']) =>
     (plan?.tactics ?? ['ME']).filter(
       // split gives at least one piece: `?? ''` never holds
-      (x) => COMBAT_ONLY.has((x.split(':')[0] ?? '').toUpperCase()) || x.toUpperCase().startsWith('CA:'),
+      (x) => COMBAT_ONLY.has((x.split(':')[0] ?? '').toUpperCase()),
     );
   const atkPlan = filterPlan(t.encounterPlan);
   if (!atkPlan.length) atkPlan.push('ME');
@@ -446,7 +446,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     delete t._defend;
     delete t._pursuit;
     delete t._defendReactedPhase;
-    if (typeof setMovePool === 'function') setMovePool(turnContext, t);
+    setMovePool(turnContext, t);
     t._charmImmuneTurn = G.turn + 1; // closed to any further Charm for the whole of next turn
     t._charmResist = Math.min(95, (Number(t._charmResist) || 0) + 30); // +30% resistance to every later Charm, cumulative (capped 95%)
     emit(turnContext, {
@@ -497,7 +497,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     delete t._defend;
     delete t._pursuit;
     delete t._defendReactedPhase; // drop any watch/chase set under their old lord
-    if (typeof setMovePool === 'function') setMovePool(turnContext, t);
+    setMovePool(turnContext, t);
     const applied = _applyCharmOrders(t);
     emit(turnContext, {
       type: 'hire',
