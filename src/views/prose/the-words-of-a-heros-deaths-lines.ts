@@ -170,7 +170,7 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
     case 'a fallen Undead king waits to rise at a barrow':
       return `💀 ${fact.heroName}, king of an Undead realm, has fallen — but no heir is crowned while he waits. If the realm holds a barrow at the start of the next turn, he rises there, at the one nearest where he fell, at half health, without armies or items; if it holds none, an heir takes the crown.`;
     case "an Evil realm's Terror falls where its hero slays a hero":
-      return `💀 ${fact.realmName}'s Terror falls on ${fact.provinceName}, where ${fact.slayerName} slew ${fact.heroName} — the armies defending there fight demoralised against ${fact.realmName} and its allies, until the province changes hands.`;
+      return `💀 ${fact.realmName}'s Terror falls on ${fact.provinceName}, where ${fact.slayerName} slew ${fact.heroName} — the armies defending there fight demoralised against ${fact.realmName} and its allies, for three turns or until the province changes hands.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`a hero's death lines have no words for ${JSON.stringify(aKindWithNoWords)}`);

@@ -1250,9 +1250,24 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // an Evil realm's Terror: every victory of its host lays a stack of it on the battle's province and each
-  // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies until the province changes
-  // hands (src/engine/battle/evil-terror.ts; its figures are on plain values, which the report reads too)
-  terror: { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
+  // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies. Each stack lasts the
+  // row's turns, the one it is laid in among them (R-530), and all go when the province changes hands
+  // (src/engine/battle/evil-terror.ts; its other figures are on plain values, which the report reads too)
+  terror: {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      // the turns a stack works in, the turn it is laid in the first: it is gone at the start of the turn after them
+      theTurnsAStackLasts: {
+        value: 3,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'Each stack lasts {N} turns',
+        inTheIntrosTable: 'each stack for {N} turns',
+        inTheReportsSummary: 'Each stack lasts {N} turns',
+        inTheJoinForm: 'each stack for {N} turns',
+      },
+    },
+  },
   // an Evil or an Undead realm's declaration of war on a realm it has met stands from the turn's first phase, with no
   // warning. Read in src/engine/rules-on-plain-values/, which the player portal shares (the forecast of a
   // march). The books state no number for it

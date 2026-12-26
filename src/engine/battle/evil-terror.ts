@@ -26,7 +26,7 @@ import { narrate } from '../turn/events-and-their-audiences.ts';
 // ── EVIL TERROR EFFECT ────
 // Every battle an Evil realm's host wins, attacking or defending, at any margin, terrorises the battle province AND
 // every adjacent province but the victor's own (R-307: a realm's Terror on its own ground
-// is never felt, and a capture wipes it). Terror lasts until the province changes hands (R-309): no battle spends it.
+// is never felt, and a capture wipes it). Each stack lasts three turns (R-530), and all go when the province changes hands: no battle spends it.
 // It weakens the defenders there only when the attacker is the realm whose Terror it is, or that realm's ally
 // (−10% strength per stack, at most 3 stacks: −30%); a save already holding more is read as 3. The two figures,
 // TERROR_PCT_PER_STACK and TERROR_MAX_STACKS, are on plain values

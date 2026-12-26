@@ -9,7 +9,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-306](R-306-sack-and-burn-has-no-effect-for-now.md) | Sack and Burn has no effect for now | 2026-12-11 | Confirmed |
 | [R-307](R-307-a-provinces-terror-goes-when-it-changes-hands.md) | A province's Terror goes when it changes hands | 2026-12-11 | Confirmed |
 | [R-308](R-308-an-evil-realms-hero-who-slays-a-hero-leaves-a-stack-of-terror-where-he-falls.md) | An Evil realm's hero who slays a hero leaves a stack of Terror where he falls | 2026-12-11 | Confirmed |
-| [R-309](R-309-terror-lasts-until-something-removes-it.md) | Terror lasts until something removes it | 2026-12-11 | Confirmed |
+| [R-309](R-309-terror-lasts-until-something-removes-it.md) | Terror lasts until something removes it | 2026-12-11 | Superseded |
 | [R-310](R-310-a-provinces-terror-belongs-to-the-evil-realm-whose-stack-came-first.md) | A province's Terror belongs to the Evil realm whose stack came first | 2026-12-11 | Confirmed |
 | [R-311](R-311-spread-dread-is-given-in-any-province-the-heros-realm-doesnt-hold.md) | Spread Dread is given in any province the hero's realm doesn't hold | 2026-12-11 | Confirmed |
 | [R-313](R-313-savage-fury-counts-for-any-force-of-an-evil-realm-with-a-monster-a-garrison-included.md) | Savage Fury counts for any force of an Evil realm with a Monster, a garrison included | 2026-12-11 | Confirmed |
@@ -21,3 +21,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-319](R-319-a-curse-cast-by-night-weighs-the-halved-tactical.md) | A Curse cast on a commander the night falls on weighs his halved Tactical | 2026-12-12 | Confirmed |
 | [R-320](R-320-an-evil-realms-win-in-its-allys-province-lays-terror-and-the-ally-pays-the-tribute.md) | An Evil realm's win in its ally's province lays Terror there, and the ally pays the tribute | 2026-12-12 | Confirmed |
 | [R-321](R-321-another-evil-realms-province-takes-the-stack-a-slain-hero-lays.md) | Another Evil realm's province takes the stack a slain hero lays | 2026-12-12 | Confirmed |
+| [R-530](R-530-each-stack-of-terror-lasts-three-turns-and-a-fourth-replaces-the-oldest.md) | Each stack of Terror lasts three turns, and a fourth replaces the oldest | 2026-12-26 | Confirmed |

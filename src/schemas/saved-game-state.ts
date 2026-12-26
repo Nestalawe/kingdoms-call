@@ -519,6 +519,9 @@ export const ProvinceSchema = z.object({
   _terrorTurn: z.number().optional(),
   _terrorisedBy: z.number().optional(),
   _terrorPct: z.number().optional(),
+  // the turn each stack of Terror was laid on, the oldest first (R-530); a running game's Terror saved without it
+  // fades all together, three turns after _terrorTurn
+  _terrorLaidOnTurns: z.array(z.number()).optional(),
   _evilConqTurn: z.number().optional(),
   _sabotagedForTurn: z.number().optional(),
   _blockadeTurn: z.number().optional(),

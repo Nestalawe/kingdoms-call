@@ -662,7 +662,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     condottieri: { theStrengthOfAHiredCompany: 1.5, theStrengthAgainstBeasts: 1.75 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 2, theChanceACompanyRises: 50 },
-    terror: {},
+    terror: { theTurnsAStackLasts: 3 },
     'war-without-warning-of-an-evil-realm': {},
     'war-without-warning-of-an-undead-realm': {},
     'the-risen-dead-follow-only-the-undead': {},

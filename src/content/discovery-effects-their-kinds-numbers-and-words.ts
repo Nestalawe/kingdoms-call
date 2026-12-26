@@ -195,7 +195,7 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   // the gold a Pagan victor's blood harvest takes more for each enemy unit destroyed
   'blood-harvest': { kind: 'bloodHarvest' },
   // the share of strength each stack of an Evil realm's Terror costs a province's defenders more, against it and its
-  // allies (R-309)
+  // allies (R-530)
   'lingering-terror': { kind: 'terror' },
   // the move points a land unit of Speed 1–2 the effect reaches gains a turn
   marching: { kind: 'move' },

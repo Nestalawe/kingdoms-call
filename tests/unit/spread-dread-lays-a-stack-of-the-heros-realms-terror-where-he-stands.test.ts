@@ -59,7 +59,7 @@ describe("Spread Dread lays a stack of the hero's realm's Terror where he stands
     spreadDread(b, mord);
     expect(terrorOn(fernwick)).toEqual({ stacks: 1, by: 0 });
     expect(toldTo(b, mord)).toEqual([
-      "💀 Spread Dread — Captain Mord spreads dread through Fernwick: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, until the province changes hands.",
+      "💀 Spread Dread — Captain Mord spreads dread through Fernwick: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, for three turns or until the province changes hands.",
     ]);
   });
   test('in a province no realm holds, as in any other the realm does not hold', () => {

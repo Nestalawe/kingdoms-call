@@ -2685,7 +2685,7 @@ function theTerrorAnEvilRealmSees(
         const t = _tr(p.id);
         if (t)
           intel.push(
-            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your' : 'its realm and its'} allies, until it changes hands.`,
+            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your' : 'its realm and its'} allies, each stack for three turns, or until it changes hands.`,
           );
       });
   }

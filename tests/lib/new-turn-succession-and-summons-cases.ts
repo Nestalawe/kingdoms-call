@@ -1140,6 +1140,81 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
     },
   },
   {
+    name: 'a stack of Terror laid three turns before the new one fades at its start, and a later stack stays (R-530)',
+    stage(b) {
+      turnIs(b, 5);
+      const p = ring2(b, 4);
+      Object.assign(p, {
+        _terrorStacks: 2,
+        _terrorTurn: 5,
+        _terrorisedBy: 0,
+        _terrorPct: 0.1,
+        _terrorLaidOnTurns: [3, 5],
+      });
+      return { there: p, orders: [] };
+    },
+    check(o, s) {
+      const p = province(o, there(s));
+      return {
+        got: {
+          turn: o.world.turn,
+          stacks: p['_terrorStacks'],
+          laidOn: p['_terrorLaidOnTurns'],
+          by: p['_terrorisedBy'],
+        },
+        want: { turn: 6, stacks: 1, laidOn: [5], by: 0 },
+      };
+    },
+  },
+  {
+    name: 'when its last stack fades, the Terror leaves no field behind (R-530)',
+    stage(b) {
+      turnIs(b, 5);
+      const p = ring2(b, 4);
+      Object.assign(p, {
+        _terrorStacks: 2,
+        _terrorTurn: 3,
+        _terrorisedBy: 0,
+        _terrorPct: 0.1,
+        _terrorLaidOnTurns: [3, 3],
+      });
+      return { there: p, orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          marks: marks(province(o, there(s)), [
+            '_terrorStacks',
+            '_terrorTurn',
+            '_terrorisedBy',
+            '_terrorPct',
+            '_terrorLaidOnTurns',
+          ]),
+        },
+        want: { marks: [] },
+      };
+    },
+  },
+  {
+    name: 'Terror a running game saved with no turn for each stack: all fade together three turns after the last was laid, not before (R-530)',
+    stage(b) {
+      turnIs(b, 5);
+      const [gone, kept] = [ring2(b, 4), ring2(b, 5)];
+      Object.assign(gone, { _terrorStacks: 3, _terrorTurn: 3, _terrorisedBy: 0, _terrorPct: 0.1 });
+      Object.assign(kept, { _terrorStacks: 3, _terrorTurn: 4, _terrorisedBy: 0, _terrorPct: 0.1 });
+      return { there: gone, places: [kept], orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          gone: province(o, there(s))['_terrorStacks'],
+          kept: province(o, must(s.places?.[0], 'the other province'))['_terrorStacks'],
+        },
+        want: { gone: undefined, kept: 3 },
+      };
+    },
+  },
+  {
     name: 'Illusory Terrain an enemy hero walked into is dispelled at the turn’s end, whatever the dice',
     stage(b) {
       const p = ring2(b, 4);

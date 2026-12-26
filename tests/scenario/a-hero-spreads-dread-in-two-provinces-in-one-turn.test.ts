@@ -104,8 +104,8 @@ test('a hero of Grimholt spreads dread in Fernwick, then in Brackmoor, in one tu
     L.filter((e) => (e.text ?? '').startsWith('💀 Spread Dread — Captain Mord')).map((e) => e.text),
     'Grimholt is told of each, in its season',
   ).toEqual([
-    "💀 Spread Dread — Captain Mord spreads dread through Fernwick: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, until the province changes hands.",
-    "💀 Spread Dread — Captain Mord spreads dread through Brackmoor: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, until the province changes hands.",
+    "💀 Spread Dread — Captain Mord spreads dread through Fernwick: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, for three turns or until the province changes hands.",
+    "💀 Spread Dread — Captain Mord spreads dread through Brackmoor: a stack of Grimholt's Terror falls on it, and its defenders fight demoralised against Grimholt and its allies, for three turns or until the province changes hands.",
   ]);
   expect([terrorOn(r.extra.fernwick), terrorOn(r.extra.brackmoor)]).toEqual([
     { owner: 1, stacks: 1, by: 0 },

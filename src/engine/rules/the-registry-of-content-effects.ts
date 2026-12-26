@@ -2444,7 +2444,7 @@ export interface TheStagesOfEachHookPoint {
      *  runner adds them (bloodHarvest). */
     readonly "a realm's discoveries add to a blood harvest": (theEffect: TheEffectOfADiscovery) => number;
     /** The share of strength a discovery an Evil realm holds adds to what each stack of its Terror costs a province's
-     *  defenders against it and its allies (R-309); the runner adds them (each stack it lays, and its line). */
+     *  defenders against it and its allies (R-530); the runner adds them (each stack it lays, and its line). */
     readonly "a realm's discoveries add to the terror a victory leaves": (theEffect: TheEffectOfADiscovery) => number;
   };
   /** A unit's or a force's movement. */

@@ -121,7 +121,7 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
     case 'Terror already grips the province':
       return `${fact.heroName}: Terror already grips ${fact.provinceName} — there is no more dread to spread there.`;
     case 'a hero spreads dread':
-      return `💀 Spread Dread — ${fact.heroName} spreads dread through ${fact.provinceName}: a stack of ${fact.realmName}'s Terror falls on it, and its defenders fight demoralised against ${fact.realmName} and its allies, until the province changes hands.`;
+      return `💀 Spread Dread — ${fact.heroName} spreads dread through ${fact.provinceName}: a stack of ${fact.realmName}'s Terror falls on it, and its defenders fight demoralised against ${fact.realmName} and its allies, for three turns or until the province changes hands.`;
     case 'a hero whose realm keeps no vows cannot swear one':
       return `${fact.heroName}: only the heroes of a ${THE_ALIGNMENT_ORDERS['swear-a-vow'].alignment} realm swear vows.`;
     case 'a Swear a Vow order names no vow':

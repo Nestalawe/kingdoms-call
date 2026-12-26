@@ -1,4 +1,7 @@
-import { TERROR_MAX_STACKS } from '../rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
+import {
+  TERROR_MAX_STACKS,
+  theTurnAtWhoseStartAStackOfTerrorFades,
+} from '../rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
 import {
   theBlightedProvincesARealmHolds,
   type AProvinceAsGraveGoodsReadIt,
@@ -9,8 +12,9 @@ import type { Province } from '../../schemas/saved-game-state.ts';
 // The marks a realm's alignment leaves on a province, each laid, lifted and faded here, and each with its own
 // wipe: consecrated ground (a Divine realm's, laid by its heroes: player.consecratedProvIds), wiped when its province
 // changes hands or passes from the realm, and spent by a Divine return; Terror (an Evil victory's, on the province:
-// _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct), which no battle spends: it lasts until the province changes
-// hands or a Vow of Mercy lifts it (R-307, R-309); and Enslave (an older save's Evil conquest's, on the
+// _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct, and the turn each stack was laid on, _terrorLaidOnTurns),
+// which no battle spends: each stack fades at the start of the third turn after the one it was laid in (R-530), and
+// all go when the province changes hands or a Vow of Mercy lifts them (R-307); and Enslave (an older save's Evil conquest's, on the
 // province: _enslavedUntil), which fades with the turns; and the blight (an Undead hero's, on the world:
 // world.blightedProvIds), which nothing wipes (R-340).
 // Most reads of a mark are here too, but Terror's stacks are also read where they act: the battle's weakening
@@ -108,16 +112,48 @@ export function theBlightedProvincesARealmHoldsInTheWorld(
 
 // ── TERROR ──
 /** A province as Terror reads and writes it. */
-type AProvinceAsTerrorMarksIt = Pick<Province, '_terrorStacks' | '_terrorTurn' | '_terrorisedBy' | '_terrorPct'>;
-/** Whether Terror lingers on a province (it lasts until the province changes hands: R-309). */
+type AProvinceAsTerrorMarksIt = Pick<
+  Province,
+  '_terrorStacks' | '_terrorTurn' | '_terrorisedBy' | '_terrorPct' | '_terrorLaidOnTurns'
+>;
+/** The turn each stack of Terror on a province was laid on, the oldest first (R-530): the save's list; or, for a
+ *  running game's Terror saved before each stack kept its turn, the turn the last was laid on for every stack (so all
+ *  fade together, three turns after it), a count above the most read as the most. None where no Terror lingers. */
+export function theTurnsEachStackOfTerrorWasLaidOn(prov: AProvinceAsTerrorMarksIt): number[] {
+  if (!prov._terrorStacks || prov._terrorTurn === undefined) return [];
+  if (prov._terrorLaidOnTurns) return [...prov._terrorLaidOnTurns];
+  return Array.from({ length: Math.min(TERROR_MAX_STACKS, prov._terrorStacks) }, () => prov._terrorTurn ?? 0);
+}
+/** The turn at whose start each stack of Terror on a province fades, the first to go first (R-530). */
+export function theTurnsAtWhoseStartEachStackOfTerrorFades(prov: AProvinceAsTerrorMarksIt): number[] {
+  return theTurnsEachStackOfTerrorWasLaidOn(prov).map(theTurnAtWhoseStartAStackOfTerrorFades);
+}
+/** At the start of a turn, the stacks of Terror on a province past their turns fade (R-530); the others stay as they
+ *  are, and when the last goes every field of the Terror goes with it. How many faded. A province whose Terror is
+ *  all still in its turns is left untouched: a running game's keeps the shape it was saved in. */
+export function theStacksOfTerrorPastTheirLastTurnFade(prov: AProvinceAsTerrorMarksIt, turn: number): number {
+  const theTurns = theTurnsEachStackOfTerrorWasLaidOn(prov);
+  const theStacksLeft = theTurns.filter((laidOn) => theTurnAtWhoseStartAStackOfTerrorFades(laidOn) > turn);
+  const faded = theTurns.length - theStacksLeft.length;
+  if (faded === 0) return 0;
+  if (theStacksLeft.length === 0) {
+    liftEveryStackOfTerrorFromAProvince(prov);
+    return faded;
+  }
+  prov._terrorLaidOnTurns = theStacksLeft;
+  prov._terrorStacks = theStacksLeft.length;
+  return faded;
+}
+/** Whether Terror lingers on a province (each stack for its three turns, R-530; until the province changes hands). */
 export function terrorLingersOnAProvince<TheProvince extends AProvinceAsTerrorMarksIt>(
   prov: TheProvince,
 ): prov is TheProvince & { _terrorStacks: number; _terrorTurn: number } {
   return !(!prov._terrorStacks || prov._terrorTurn === undefined);
 }
-/** Lays a stack of Terror on a province (at most TERROR_MAX_STACKS), by a realm, this turn, at its share a stack. The
- *  first realm to lay Terror where none lies owns it, at its share a stack; a later realm's stack only adds to the
- *  count (R-310). */
+/** Lays a stack of Terror on a province, by a realm, this turn, at its share a stack. Each stack keeps the turn it was
+ *  laid on, so a new one never renews the older ones; where TERROR_MAX_STACKS already lie, the new one replaces the
+ *  oldest (R-530). The first realm to lay Terror where none lies owns it, at its share a stack; a later realm's stack
+ *  only adds to the count (R-310). */
 export function layATerrorStackOnAProvince(
   tp: AProvinceAsTerrorMarksIt,
   turn: number,
@@ -125,7 +161,9 @@ export function layATerrorStackOnAProvince(
   theShareAStack: number,
 ) {
   const someLies = (tp._terrorStacks ?? 0) > 0 && tp._terrorisedBy !== undefined;
-  tp._terrorStacks = Math.min(TERROR_MAX_STACKS, (tp._terrorStacks || 0) + 1);
+  const theTurns = [...theTurnsEachStackOfTerrorWasLaidOn(tp), turn].slice(-TERROR_MAX_STACKS);
+  tp._terrorLaidOnTurns = theTurns;
+  tp._terrorStacks = theTurns.length;
   tp._terrorTurn = turn;
   if (someLies) return;
   tp._terrorisedBy = byPlayer;
@@ -145,6 +183,7 @@ export function liftEveryStackOfTerrorFromAProvince(prov: AProvinceAsTerrorMarks
   delete prov._terrorTurn;
   delete prov._terrorisedBy;
   delete prov._terrorPct;
+  delete prov._terrorLaidOnTurns;
   return thereWasTerror;
 }
 

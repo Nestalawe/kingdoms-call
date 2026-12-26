@@ -144,7 +144,7 @@ test("an Evil realm's hero who slays a hero in a challenge lays a stack of his r
     'one line, naming the slayer and the slain, to Grimholt alone',
   ).toEqual([
     [
-      "💀 Grimholt's Terror falls on Fernwick, where Captain Mord slew Sir Holt — the armies defending there fight demoralised against Grimholt and its allies, until the province changes hands.",
+      "💀 Grimholt's Terror falls on Fernwick, where Captain Mord slew Sir Holt — the armies defending there fight demoralised against Grimholt and its allies, for three turns or until the province changes hands.",
       [0],
     ],
   ]);
