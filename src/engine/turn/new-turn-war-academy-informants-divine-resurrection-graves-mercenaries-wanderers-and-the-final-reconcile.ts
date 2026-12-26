@@ -94,7 +94,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   turnContext: TurnContext,
 ): void {
   const { G }: { readonly G: TheStateAsTheNewTurnClearsIt } = turnContext;
-  // 7d. sd08 War Academy: promote one random army in each player's home province (the discoveries' registry's:
+  // 7c3. sd08 War Academy: promote one random army in each player's home province (the discoveries' registry's:
   // "turnEnd: a realm's discoveries promote the capital's armies", its chance or nothing)
   G.players.forEach((p, pi) => {
     const _waChance = theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(G.players[pi]);
@@ -105,7 +105,6 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       (c) => c.alive && c.player === pi && c.location === homeProv.id,
     );
     const allArmies = charsAtHome.flatMap((c) => asItsGuardReadsIt(c.armies) ?? []);
-    if (allArmies.length === 0) return;
     const tiers = QUALITY_TIERS.slice();
     // Skeletal armies never gain experience/quality tiers — the dead don't learn.
     const eligible = allArmies.filter((a) => !a._isSkeletal && tiers.indexOf(a.quality) < 4);
@@ -143,7 +142,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       });
   });
 
-  // 7d-bis. `regen` discoveries (sd65 Physick Gardens): every wounded living character of the realm
+  // 7c4. `regen` discoveries (sd65 Physick Gardens): every wounded living character of the realm
   // recovers a few HP at the end of the turn (the discoveries' registry's: "turnEnd: a realm's
   // discoveries heal the wounded", whether it holds any, then for each wounded hero, the king's effects for the king).
   G.players.forEach((p, pi) => {
@@ -178,7 +177,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   });
 
-  // 7e. sd22 Informant Network: reveal one random enemy character location
+  // 7c5. sd22 Informant Network: reveal one random enemy character location
   G.players.forEach((p, pi) => {
     // (the discoveries' registry's: "visibility: a realm's discoveries name an unseen captain")
     if (!doARealmsDiscoveriesNameAnUnseenCaptain(G.players[pi])) return;
@@ -192,12 +191,11 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       if (c.alive && c.player === pi) _seen.add(c.location);
     });
     // R-119: the informants pass over a hero whose Invisibility held this turn (the counter has moved on: the turn
-    // played is the one before)
+    // played is the one before). A hero of the realm's own stands in a province it sees, so none is among them.
     const enemyChars = (asItsGuardReadsIt(G.characters) ?? []).filter(
       (c) =>
         c.alive &&
         c.player !== null &&
-        c.player !== pi &&
         !c.isKing &&
         !_seen.has(c.location) &&
         !isHiddenByInvisibilityFrom(turnContext, c, pi, G.turn - 1),
@@ -319,8 +317,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       hero.killedThisTurn = false;
       hero.armies = [];
       hero.items = [];
-      hero.location = homeProv.id;
-      if (!homeProv.characters.includes(hero.id)) homeProv.characters.push(hero.id);
+      hero.location = homeProv.id; // (the final reconcile lists him there)
       G.heroGraveyard = G.heroGraveyard.filter((g) => g.id !== grave.id);
       // Log to turn report
       emit(turnContext, {
@@ -368,8 +365,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       king.killedThisTurn = false;
       king.armies = [];
       king.items = [];
-      king.location = theBarrow.id;
-      if (!theBarrow.characters.includes(king.id)) theBarrow.characters.push(king.id);
+      king.location = theBarrow.id; // (the final reconcile lists him there)
       G.heroGraveyard = G.heroGraveyard.filter((g) => g.id !== king.id);
       emit(turnContext, {
         type: 'explore',
@@ -630,11 +626,9 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         .filter((n): n is Province => n != null && n.terrain !== 'sea');
       if (!neighbors.length) return;
       const dest = theOneThePickFell(neighbors[Math.floor(kcRng() * neighbors.length)]);
-      p.characters = (asItsGuardReadsIt(p.characters) ?? []).filter((id) => id !== c.id);
+      // (the final reconcile takes him off the list of the province he left and lists him where he stands)
       c.location = dest.id;
       c.locationName = dest.name;
-      dest.characters = asItsGuardReadsIt(dest.characters) ?? [];
-      dest.characters.push(c.id);
     });
 
   // Clear resolved orders from the saved state so they can never be re-applied next turn. Next

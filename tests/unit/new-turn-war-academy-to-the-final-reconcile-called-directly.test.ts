@@ -32,7 +32,7 @@
 // grave; a king with no ground left, or no longer marked king; a living hero with a stale grave of the turn before
 // (left as he is); graves on a missing realm's ground, a grave-keeping effect with no rate; bands and wanderers
 // standing nowhere, no mercenary list; the repair counts (the retired discoveries' on the turn's context, as the save's
-// upgrade found them); graves with no place; provinces with no list; guards bare, on a realm's land,
+// upgrade found them); graves with no place; guards bare, on a realm's land,
 // holding, fallen. Properties (fast-check): the Academy drills exactly the companies at home that may rise and whose
 // die is under 7%, each told, or says none rose; the gardens mend each wounded hero by what his realm knows, to his
 // maximum; graves rot exactly at or under their ground's rate; each band retires (told once) or moves on to its own
@@ -843,18 +843,6 @@ describe('The new turn’s second part: what only a direct call can stage', () =
       must(landAround(b, ring1(b, 3))[0], 'the first').id,
       999,
     ]);
-  });
-
-  test('a wanderer drifts out of a province with no list and into one with none', () => {
-    const b = fresh();
-    const w = wanderer(b, NO_TITLE_SKILLS);
-    delete (b.X as Partial<Province>).characters;
-    const to = must(landAround(b, b.X)[0], 'the first');
-    delete (to as Partial<Province>).characters;
-    const calls = standIn(b, ['reconcileProvinceCharacters'], () => rolled(b, [0.3, 0]), {
-      reconcileProvinceCharacters: () => undefined,
-    });
-    expect([calls.length, b.X.characters, to.characters, w['locationName']]).toEqual([1, [], [w.id], to.name]);
   });
 
   test('every province’s list is rebuilt from where each hero stands, the fallen kept where they fell', () => {
