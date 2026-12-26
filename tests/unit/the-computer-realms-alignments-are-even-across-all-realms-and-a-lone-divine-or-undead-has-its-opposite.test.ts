@@ -1,5 +1,5 @@
 // The computer realms' alignments are dealt evenly across all the realms of a game, the players' included, and a lone
-// Divine or Undead realm is given its opposite (R-516; the batch of 26 December 2026, item 4). Before it the computer
+// Divine or Undead realm is given its opposite (R-522; the batch of 26 December 2026, item 4). Before it the computer
 // realms were dealt so that each player met half friends and half foes, whatever the players already held.
 // - `generateBotSetups` with players, over many seeds: no alignment is held by two realms more than another that a
 //   computer realm could still have taken (Divine and Undead, one realm a game each, aside); a player's Divine is

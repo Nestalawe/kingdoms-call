@@ -2202,7 +2202,7 @@ function worldMetaOf(view: PlayerView) {
             }
           : {};
       // defenders holding ground no realm holds with no commander to lead them (a sea's, the wild's, a fallen guard's:
-      // R-515), where this realm knows of them: a province it has visited, whose defenders its report already
+      // R-521), where this realm knows of them: a province it has visited, whose defenders its report already
       // counts. The order form's march forecast reads it, as the turn's route goes round them; the map draws nothing
       // of it (R-477).
       const theDefendersWithNoCommanderItKnowsOf = () =>

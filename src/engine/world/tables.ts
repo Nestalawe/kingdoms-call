@@ -190,7 +190,7 @@ export function buildHumanoidPool(terrain: string, race: string, count: number, 
   return { types, garrison };
 }
 // Every land unit of a race, whatever the terrain: the list a home's three types are drawn from
-// (theLandTypesAHomeOffers), and what a home of a world made before R-513 offers whole. Union of the race's
+// (theLandTypesAHomeOffers), and what a home of a world made before R-519 offers whole. Union of the race's
 // PROVINCE_ARMIES_P cells across all land terrains, non-garrison types first (in table order), the racial
 // garrison last. Fleets are never listed here: a coastal home earns its racial fleet through the coastal /
 // Naval-skill rules.
@@ -211,7 +211,7 @@ export function fullRaceLandRoster(race: string) {
   });
   return [...types, ...garrison];
 }
-/** The land types a new world's home offers (R-513): three of its race's whole land list but its flyer (R-514: no
+/** The land types a new world's home offers (R-519): three of its race's whole land list but its flyer (R-520: no
  *  home offers a flying unit), drawn with the dice handed in, whatever the home's terrain, then the race's garrison. The three come in the order drawn: the king's two
  *  starting companies are of the first two (S9). A race with three types or fewer offers them all. */
 export function theLandTypesAHomeOffers(race: string, rnd: () => number = kcRng): string[] {
@@ -223,7 +223,7 @@ export function theLandTypesAHomeOffers(race: string, rnd: () => number = kcRng)
   ).slice(0, THE_HOMES.theLandUnitTypesAHomeOffers);
   return [...drawn, ...whole.filter(isAGarrison)];
 }
-// Each turn's start, in a running game: a home keeps the land types it holds (R-513: the three it was made with, or
+// Each turn's start, in a running game: a home keeps the land types it holds (R-519: the three it was made with, or
 // the whole list of a world made before; no type is added, so a unit added to the game later reaches new worlds
 // only). A coastal home with no fleet is given its race's. Safe to repeat.
 export function backfillHomeRosters(gs: TheStateAsTheBackfillReadsIt | null | undefined) {

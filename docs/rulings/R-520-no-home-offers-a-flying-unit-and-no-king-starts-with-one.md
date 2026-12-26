@@ -1,4 +1,4 @@
-# R-514: No home offers a flying unit, and no king starts with one
+# R-520: No home offers a flying unit, and no king starts with one
 
 - **Decided:** 2026-12-26, a maintainer
 - **Status:** Confirmed
@@ -6,7 +6,7 @@
 - **Enforced by:** [`no-home-offers-a-flying-unit-and-no-king-starts-with-one`](../../tests/unit/no-home-offers-a-flying-unit-and-no-king-starts-with-one.test.ts)
 
 A new world's home province never offers its race's flying unit (Noble Griffons, Eagle Riders, Gnomish Gyrocopters,
-Wyvern Riders): its three land types ([R-513](R-513-a-home-offers-three-land-unit-types-of-its-race-drawn-at-random.md))
+Wyvern Riders): its three land types ([R-519](R-519-a-home-offers-three-land-unit-types-of-its-race-drawn-at-random.md))
 are drawn from the race's other land units. So no king starts with a company of flyers. An ordinary province of a
 people offers a flyer as before: where its ground has one, and half the time another unit of the same ground takes its
 place. A running game keeps its worlds, so a home there keeps the flyer it offers.

@@ -31,7 +31,7 @@ const brackmoor = (creed = 'Neutral') => {
   });
   const realm = G.players[0];
   const hale = G.characters.find((c) => c.alive && c.player === 0 && !c.isKing);
-  // two provinces of a people, each made with its chieftain (R-515: the wild's land has none)
+  // two provinces of a people, each made with its chieftain (R-521: the wild's land has none)
   const chieftainOf = (id: number | undefined) =>
     G.characters.find((c) => c.alive && c['_isNeutralGuard'] === true && c.location === id);
   const [ashvale, fenmark] = G.world.provinces.filter(

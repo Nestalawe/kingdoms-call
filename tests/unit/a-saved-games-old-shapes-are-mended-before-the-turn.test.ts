@@ -5,7 +5,7 @@
 // - a hero hired last turn, with no earned-HP pool yet, gets one, and nothing is told; a save from before the pool has
 //   its heroes carried over, and the upgrade returns them for the turn's end to tell (the save keeps no note);
 // - lairs' guardians from an older guardian table are re-read from today's;
-// - a realm's home that lacks a unit of its people's whole list is left without it (R-513: a home keeps the types it
+// - a realm's home that lacks a unit of its people's whole list is left without it (R-519: a home keeps the types it
 //   holds);
 // - a pool offering the retired Corsair Fleet offers the Galleon Fleet instead (a Corsair company already raised is
 //   kept);
@@ -379,7 +379,7 @@ const OLD_SHAPES: OldShape[] = [
     },
   },
   {
-    name: "a realm's home that lacks a unit of its people's whole list is left without it (R-513)",
+    name: "a realm's home that lacks a unit of its people's whole list is left without it (R-519)",
     pass: 'backfillHomeRosters',
     stage(s) {
       const realm = must(s.players[0], 'realm 0');

@@ -1,5 +1,5 @@
 // Seas, and land provinces of Creatures and Monsters, are made with their defenders and no local chieftain to lead
-// them; an unclaimed province of a people keeps its chieftain (R-515; the batch of 26 December 2026, item 3: fewer
+// them; an unclaimed province of a people keeps its chieftain (R-521; the batch of 26 December 2026, item 3: fewer
 // heroes in the game). Before it every unclaimed land province and every defended sea was made with a chieftain.
 // On worlds made by the engine from fixed seeds (three sizes, four seeds each):
 // - no hero of no realm stands in a sea or in Creature or Monster land;

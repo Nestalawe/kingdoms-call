@@ -1,4 +1,4 @@
-// An Undead king starts with his two skeletal companies and no others (R-517; the batch of 26 December 2026,
+// An Undead king starts with his two skeletal companies and no others (R-523; the batch of 26 December 2026,
 // item 6). Before it he started with four: two of his realm's own race, as every king has, and the two skeletal ones
 // besides.
 // - A new world (the world's making called on fixed seeds) with one Undead realm among three others: the Undead king

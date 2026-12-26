@@ -195,7 +195,7 @@ describe('where a hero will stand, on the orders handed in', () => {
   });
 });
 
-describe('the first step of a march toward a far province, round defenders with no commander (R-515)', () => {
+describe('the first step of a march toward a far province, round defenders with no commander (R-521)', () => {
   /** A map six provinces wide and two high (id = row × 6 + column), all plains no realm holds; the hero Aldo of
    *  realm 0 in province 0 with his two companies. The provinces of `defended` hold defenders with no commander that
    *  the realm knows of. */

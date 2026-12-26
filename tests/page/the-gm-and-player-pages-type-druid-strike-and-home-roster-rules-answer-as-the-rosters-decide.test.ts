@@ -6,7 +6,7 @@
 // - primalStrikeChance, on the GM page: a winged rider's strike lands one time in two whatever the Druid, a beast's
 //   runs 30% + 10% a level to 90;
 // - backfillHomeRosters, on the GM page: in a running game a realm's capital, like every other province, keeps the
-//   pool it was generated with (the ruling R-513, which replaced R-094), and a coastal capital with no fleet is
+//   pool it was generated with (the ruling R-519, which replaced R-094), and a coastal capital with no fleet is
 //   given its race's;
 // - the player page's PRIMAL_ARMY_SPEEDS and druidNeedP: each beast's move, and the two crowns' needs (no crown waives one).
 //
@@ -129,7 +129,7 @@ describe('the GM page', () => {
     });
   });
 
-  // Ruling R-513 (the owner's batch of 26 December 2026, item 1; it replaced R-094): in a running game a realm's
+  // Ruling R-519 (the owner's batch of 26 December 2026, item 1; it replaced R-094): in a running game a realm's
   // capital keeps the land types it holds, as every other province keeps the pool it was generated with
   // (backfillHomeRosters, which runs at the top of every turn, adds only a coastal capital's missing fleet). The cells
   // are the province rosters of plain and forest before the new units (tests/unit/the-engines-tables-give-each-army-unit-…).

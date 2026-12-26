@@ -1,4 +1,4 @@
-// No home offers a flying unit, and no king starts with one (R-514; the batch of 26 December 2026, item 2: fewer
+// No home offers a flying unit, and no king starts with one (R-520; the batch of 26 December 2026, item 2: fewer
 // flyers in the game). Before it a home offered its race's flyer with the rest of its list, and a king could start
 // with a company of them.
 // - The draw (`theLandTypesAHomeOffers`, on dice handed in): never a flyer (`KC_UNIT_CLASS.flying`), whatever the

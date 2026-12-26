@@ -1432,7 +1432,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       [...new Set(Array.from({ length: 30 }, () => balanced(taken, humans, friends, foes, 2) as string))].sort();
     expect(picks({}, ['Good'], [1], [0])).toEqual(['Evil', 'Neutral', 'Pagan', 'Undead']);
     expect(picks({}, ['Good'], [], [5])).toEqual(['Divine', 'Druidic', 'Good']);
-    // a realm is Divine and none Undead: the next computer realm is Undead, whatever the columns (R-516)
+    // a realm is Divine and none Undead: the next computer realm is Undead, whatever the columns (R-522)
     expect(picks({ Divine: 1 }, ['Good'], [0], [1])).toEqual(['Undead']);
     expect(picks({ Good: 1 }, ['Good'], [0], [1])).toEqual(['Divine', 'Druidic']);
     expect(picks({ Divine: 0 }, ['Good'], [0], [1])).toEqual(['Divine', 'Druidic', 'Good']);

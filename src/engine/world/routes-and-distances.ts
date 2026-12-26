@@ -52,7 +52,7 @@ export function provDistance(
 // the terrain the character's armies can actually cross. Returns null if no route. A province a
 // player's column can pass THROUGH without starting a fight or being turned back: their own land,
 // an ally's, or unowned ground with no live armed neutral guard and no defenders holding it with no
-// commander (R-515: a sea's, the wild's, or a fallen guard's).
+// commander (R-521: a sea's, the wild's, or a fallen guard's).
 export function provSafePassageFor(turnContext: TurnContext, p: Province | null | undefined, pi: number | null) {
   const { G } = turnContext;
   if (!p) return false;

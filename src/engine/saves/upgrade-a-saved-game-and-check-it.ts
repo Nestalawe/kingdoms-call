@@ -10,7 +10,7 @@
 //      version is behind (migrateLairGuardiansV2);
 //   2. each realm of an older save without a home given one, its first province, else its king's place
 //      (homeProvinceIdFor only reads it), then backfillHomeRosters: a coastal
-//      home with no fleet is given its people's (its land types stay as they are: R-513);
+//      home with no fleet is given its people's (its land types stay as they are: R-519);
 //   3. retireCorsairPools: no province offers the retired Corsair Fleet (the Galleon Fleet in its place);
 //   4. retireDiscoveries: no realm holds a retired Sage discovery, and each held one reads as its table says;
 //   5. migrateLegacyUnitNames: the units and races renamed are called by their new names;
@@ -509,7 +509,7 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   refuseASaveFromANewerBuild(save);
   migrateMaxHpV2(save); // derived max HP (one-time recompute for older saves, silent resync otherwise)
   everyRealmWithoutAHomeGivenOne(save);
-  backfillHomeRosters(save); // a coastal home offers its people's fleet (a home's land types stay as they are: R-513)
+  backfillHomeRosters(save); // a coastal home offers its people's fleet (a home's land types stay as they are: R-519)
   retireCorsairPools(save); // 2026-10-15 (D3): no province offers the retired Corsair Fleet
   retireDiscoveries(save); // strip retired Sage discovery ids (sd34, ag05) from live saves
   migrateLegacyUnitNames(save); // pre-2026.09.06 unit-type strings → current names (idempotent)

@@ -117,7 +117,7 @@ export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormRe
   readonly _hiddenSkills?: unknown;
 }
 /** A province of the report's map as the march forecast reads it: its place, ground and owner, the heroes seen
- *  there, and whether the realm knows of defenders holding it with no commander (R-515). */
+ *  there, and whether the realm knows of defenders holding it with no commander (R-521). */
 interface AProvinceOfTheReportsMap {
   readonly id: number;
   readonly row: number;
@@ -672,7 +672,7 @@ function theStepTowardAFarProvinceTheTurnTakes(
     );
   const known = (owner: number | null | undefined) => (report.diplomacy?.known ?? []).find((k) => k?.index === owner);
   // (a guard the report shows: a hero of no realm sworn to the province, leading any company; or defenders the realm
-  // knows hold it with no commander: a sea's, the wild's, a fallen guard's, R-515)
+  // knows hold it with no commander: a sea's, the wild's, a fallen guard's, R-521)
   const anArmedGuardIsSeen = (p: AProvinceOfTheReportsMap) =>
     p.defendersWithNoCommander === true ||
     (p.characters ?? []).some((x) => x?.isWanderer && x.isNeutralGuard && x.armyBand && x.armyBand !== 'no armies');

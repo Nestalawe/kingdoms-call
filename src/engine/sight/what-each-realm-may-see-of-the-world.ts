@@ -421,7 +421,7 @@ export interface ProvinceAsSeen {
     leader: { id?: AsItIs<number>; name: AsItIs<string>; race?: AsItIs<string>; skills?: unknown } | null;
     armyCount: number;
     armies: ArmyAsSeen[] | null;
-    /** Whether defenders hold the province with no commander (R-515: marked so, no realm holding it, one of them
+    /** Whether defenders hold the province with no commander (R-521: marked so, no realm holding it, one of them
      *  left): a far march goes round them, as it goes round a chieftain's host. */
     holdItWithNoCommander?: true;
   };

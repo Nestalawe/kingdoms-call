@@ -1,5 +1,5 @@
 // What a realm's report says of a province held by defenders with no commander (a sea's, the wild's, a fallen
-// guard's: R-515). The rule of sight stays as built (R-477): a realm sees heroes leading hosts across its border,
+// guard's: R-521). The rule of sight stays as built (R-477): a realm sees heroes leading hosts across its border,
 // never the units garrisoned in a province. So:
 // - next to its land, never visited: the report's map gives nothing of the defenders, no hero and no fact;
 // - once the realm has visited the province (its report already counts the defenders there): the map province

@@ -1,4 +1,4 @@
-// A home offers three land unit types of its race, its garrison and, on a coast, its fleet (R-513; the batch of
+// A home offers three land unit types of its race, its garrison and, on a coast, its fleet (R-519; the batch of
 // 26 December 2026, item 1). Before it a home offered every land unit of its race, and each turn's start filled a
 // running game's home up to that whole list again.
 // - The draw (`theLandTypesAHomeOffers`, on dice handed in): three different types of the race's whole land list,
@@ -42,7 +42,7 @@ const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'] as const;
 const isAGarrison = (type: string) => type.toLowerCase().includes('garrison');
 const isAFleet = (type: string) => SEA_TYPES_GEN.has(type);
 const theLandTypesOf = (types: readonly string[]) => types.filter((t) => !isAGarrison(t) && !isAFleet(t));
-/** The race's whole land list without its garrison and its flyer (R-514): what a home's three are drawn from. */
+/** The race's whole land list without its garrison and its flyer (R-520): what a home's three are drawn from. */
 const FLYERS: readonly string[] = KC_UNIT_CLASS.flying;
 const theWholeListOf = (race: string) => theLandTypesOf(fullRaceLandRoster(race)).filter((t) => !FLYERS.includes(t));
 
@@ -150,7 +150,7 @@ describe('a new world', () => {
           expect(fleets.length).toBeLessThanOrEqual(1);
           expect(fleets.length).toBeGreaterThanOrEqual(touchesTheSea(G, realm.homeProvinceId) ? 1 : 0);
           // the king's two companies of his race are of two of his home's three (a king who leads only skeletal
-          // companies has none of his race: R-517)
+          // companies has none of his race: R-523)
           const king = G.characters[realm.king];
           const hisOwn = (king?.armies ?? []).filter((a) => !a._isSkeletal);
           const leadsOnlyTheDead = (king?.armies ?? []).length > 0 && hisOwn.length === 0;

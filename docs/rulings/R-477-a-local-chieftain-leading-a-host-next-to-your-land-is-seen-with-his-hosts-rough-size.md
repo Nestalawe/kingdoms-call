@@ -15,12 +15,12 @@ most 25%) doesn't hide him while he leads a host there. A chieftain with no comp
 wandering hero, nor the defenders of a province with no chieftain to lead them. As with R-259, this sight puts him
 neither among the heroes a Clairvoyance can watch nor among those an Encounter order can name.
 
-**Note:** since [R-515](R-515-seas-and-creature-and-monster-land-are-made-with-defenders-and-no-chieftain.md) (26
+**Note:** since [R-521](R-521-seas-and-creature-and-monster-land-are-made-with-defenders-and-no-chieftain.md) (26
 December 2026) a new world's seas and its Creature and Monster land are made with defenders and no chieftain, so
 by this rule those defenders are not seen from the border (a maintainer's answer of 26 December 2026: show nothing).
 
 Example: next to your Fernmoor you see Chieftain Oskar in Bramblevale with a large host; in a world made before
-R-515, the guard of the Grey Sound shows as a small escort from your coast.
+R-521, the guard of the Grey Sound shows as a small escort from your coast.
 
 In the maintainer's words: "realms should also be able to see forces led by Local Chieftains in provinces adjacent to
 provinces they control, just as they see forces led by other realms' heroes"

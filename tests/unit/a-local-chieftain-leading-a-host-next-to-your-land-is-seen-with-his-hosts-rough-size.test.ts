@@ -146,7 +146,7 @@ test('a chieftain with no companies next to your land is not seen this way', asy
 
 test('a guarded sea next to your coast shows its chieftain’s fleet (Q401)', async () => {
   const { G, P, near, held, chief, moveTo, view, seenIn } = await stage();
-  // a sea with a chieftain, as a world made before R-515 has (a new world's seas have none), and a land province
+  // a sea with a chieftain, as a world made before R-521 has (a new world's seas have none), and a land province
   // beside it that realm 0 is given; no other land of realm 0 touches the sea
   const sea = P.find(
     (p) =>

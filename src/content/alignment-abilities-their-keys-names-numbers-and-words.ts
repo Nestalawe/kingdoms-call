@@ -88,7 +88,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   /** Its realm's discoveries add nothing to its chance of zeal, where they add none (R-213: an Undead realm's). */
   readonly itsDiscoveriesAddNoZeal?: true;
   /** A king's starting companies of this row: whether they are his only ones, his realm's own race's two left
-   *  out (R-517). */
+   *  out (R-523). */
   readonly theyReplaceTheCompaniesOfHisRealmsOwnRace?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (a Druidic home), in the
    *  order the die reads them. */
@@ -1329,7 +1329,7 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Undead king starts with 2 companies of skeletal Shieldwall Levies, and none of his realm's own race (R-517)
+  // an Undead king starts with 2 companies of skeletal Shieldwall Levies, and none of his realm's own race (R-523)
   'an-undead-king-starts-with-a-skeletal-company': {
     howItIsUsed: 'always on',
     alignment: 'Undead',
@@ -2040,7 +2040,7 @@ export const THE_NAME_OF_EACH_VOW = {
  *  no rule reads one for the other. */
 export const THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS = 'Undead';
 
-/** The unit an Undead king's skeletal companies are (the row 'an-undead-king-starts-with-a-skeletal-company', R-517):
+/** The unit an Undead king's skeletal companies are (the row 'an-undead-king-starts-with-a-skeletal-company', R-523):
  *  the world's making gives each its type and draws its name from this unit's. */
 export const THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE = 'Shieldwall Levies';
 

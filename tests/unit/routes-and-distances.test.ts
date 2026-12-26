@@ -1,7 +1,7 @@
 // Routes and distances, called directly on the engine's modules:
 // - provSafePassageFor (the balance matrix never runs it): a province a realm's column may pass through without a
 //   fight: its own, an ally's, or unowned ground with no living, armed neutral guard and no defenders holding it with
-//   no commander (R-515). Not a rival's, at war or not.
+//   no commander (R-521). Not a rival's, at war or not.
 // - stepTowardPreferSafe (the matrix never runs it either: its one caller, a Move order to a far province, isn't in the
 //   matrix's games): the shortest route always wins; of the shortest routes, one over safe ground is taken when there
 //   is one. Staged cases, then a property (fast-check, seeded from KC_SEED) on made-up maps of land, sea and owners.
@@ -152,7 +152,7 @@ describe('provSafePassageFor', () => {
     expect([safe(4), safe(5), safe(6), safe(7)]).toEqual([true, false, true, true]);
   });
 
-  test('unowned ground held by defenders with no commander is not safe; with none of them left it is (R-515)', () => {
+  test('unowned ground held by defenders with no commander is not safe; with none of them left it is (R-521)', () => {
     expect([safe(8), safe(9)]).toEqual([false, true]);
   });
 

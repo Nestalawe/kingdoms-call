@@ -1,4 +1,4 @@
-# R-515: Seas, and Creature and Monster land, are made with defenders and no chieftain
+# R-521: Seas, and Creature and Monster land, are made with defenders and no chieftain
 
 - **Decided:** 2026-12-26, a maintainer
 - **Status:** Confirmed

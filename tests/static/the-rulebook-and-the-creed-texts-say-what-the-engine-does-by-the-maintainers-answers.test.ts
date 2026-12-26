@@ -304,7 +304,7 @@ test('ritual sites: only where a Pagan realm plays, a fifth of the land spread o
 });
 
 // The maintainers' answers of 24 November (Run 3's scoping, #756), each a case below.
-test("a neutral guard hero stands in every unclaimed land province of a people; a sea's and the wild's defenders have none (R-515)", () => {
+test("a neutral guard hero stands in every unclaimed land province of a people; a sea's and the wild's defenders have none (R-521)", () => {
   expect(
     source(
       'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',

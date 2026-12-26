@@ -181,7 +181,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     best.tax = THE_HOMES.theTaxOfAHome;
     best.race = sp.race;
     // The home province offers three land types of the king's race, drawn from the race's whole land
-    // list whatever the home's terrain, and its garrison (R-513). Dealing them here overwrites anything
+    // list whatever the home's terrain, and its garrison (R-519). Dealing them here overwrites anything
     // the coastal pass added, so a coastal capital is re-offered its racial fleet just below.
     best.armyTypes = theLandTypesAHomeOffers(sp.race, kcRng);
     if (!best.armyTypes.length) best.armyTypes = ['Shieldwall Levies'];
@@ -550,7 +550,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     }
 
     const kingId = allChars.length;
-    // King's starting armies are of the land types his home offers (R-513: never a unit his home can't
+    // King's starting armies are of the land types his home offers (R-519: never a unit his home can't
     // raise), no fleets, so a Naval-skilled king still opens with land units and must recruit ships himself.
     const startArmyPool = best.armyTypes.filter((t) => !SEA_TYPES_GEN.has(t));
     const king: AHeroAsTheWorldMakesHim = {
@@ -566,7 +566,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
       skills: kingSkills,
       aptitude: {},
       armies: (() => {
-        // a king whose alignment's row says so starts with its skeletal companies only (R-517)
+        // a king whose alignment's row says so starts with its skeletal companies only (R-523)
         if (doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn(sp.alignment)) return [];
         const nonGarrison = startArmyPool.filter((t) => !t.toLowerCase().includes('garrison'));
         let pool = nonGarrison.length > 0 ? nonGarrison : startArmyPool;
@@ -596,7 +596,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     ABILITIES_P.forEach((ab) => {
       king.aptitude[ab] = rP(A_KING_AND_HIS_HEROES.eachAptitude.theLeast, A_KING_AND_HIS_HEROES.eachAptitude.theMost);
     });
-    // An Undead king's 2 skeletal companies, his only ones (its row; R-517)
+    // An Undead king's 2 skeletal companies, his only ones (its row; R-523)
     for (let i = 0; i < theSkeletalCompaniesAKingOfTheAlignmentStartsWith(sp.alignment); i++) {
       king.armies.push({
         type: THE_UNIT_AN_UNDEAD_KINGS_SKELETAL_COMPANIES_ARE,

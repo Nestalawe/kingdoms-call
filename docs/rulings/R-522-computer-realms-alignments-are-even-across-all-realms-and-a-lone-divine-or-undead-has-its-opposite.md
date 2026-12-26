@@ -1,4 +1,4 @@
-# R-516: Computer realms' alignments are even across all realms, and a lone Divine or Undead has its opposite
+# R-522: Computer realms' alignments are even across all realms, and a lone Divine or Undead has its opposite
 
 - **Decided:** 2026-12-26, a maintainer
 - **Status:** Confirmed

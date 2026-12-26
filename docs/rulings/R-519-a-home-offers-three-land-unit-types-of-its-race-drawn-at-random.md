@@ -1,4 +1,4 @@
-# R-513: A home offers three land unit types of its race, drawn at random
+# R-519: A home offers three land unit types of its race, drawn at random
 
 - **Decided:** 2026-12-26, a maintainer
 - **Status:** Confirmed

@@ -2,7 +2,7 @@
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): the neutral heroes. Garreth the
 // Independent's province drawn first, then every unowned land province of a people gets a neutral hero dealt from the
 // decks (his skills, creed, race and temper) to lead its defenders, added to the heroes' list. A sea, and a land
-// province of Creatures or Monsters, gets none (R-515): its defenders hold it with no commander, and it is marked so.
+// province of Creatures or Monsters, gets none (R-521): its defenders hold it with no commander, and it is marked so.
 import { KC_A_HEROS_WAGE_IN_SERVICE } from '../../../content/kingdoms-call-data.ts';
 import { THE_NEUTRAL_HEROES_SKILLS_IN_THEIR_TIE_BREAK_ORDER } from '../../../content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
 import {
@@ -35,14 +35,14 @@ export interface WhatTheNeutralHeroesRead {
 
 /** S16, the neutral heroes: Garreth's province drawn, then a guard hero for every unowned land province of a people,
  *  pushed onto the heroes' list and his province's, in place; every other unowned province with defenders (a sea,
- *  Creature or Monster land) marked as held by defenders with no commander (R-515). It returns nothing: the naming
+ *  Creature or Monster land) marked as held by defenders with no commander (R-521). It returns nothing: the naming
  *  pass (S17) reads the heroes from the two lists. */
 export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
   provinces,
   allChars,
 }: WhatTheNeutralHeroesRead) {
   // Neutral heroes — one per unowned land province of a people, leading the province's neutral armies.
-  // A sea with defenders and a land province of Creatures or Monsters gets none (R-515: fewer heroes in
+  // A sea with defenders and a land province of Creatures or Monsters gets none (R-521: fewer heroes in
   // the game): its defenders are marked as holding it with no commander, so a host that enters fights
   // them (the move order reads the mark) and a far march goes round them. Neutral
   // heroes start with a spread of skills (INCLUDING magic schools) so they are more useful —
@@ -68,7 +68,7 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
   const _dealAlign = _mkDeck(theWanderingHeroesDeckOfAlignments());
   const _dealRace = _mkDeck(RACES_P);
   const _dealTemper = _mkDeck(TEMPERS_P.slice(0, THE_NEUTRAL_HEROES.theTempersOneIsDealtFrom));
-  /** Whether an unowned province is made with a chieftain: land of a people (R-515). */
+  /** Whether an unowned province is made with a chieftain: land of a people (R-521). */
   const getsAChieftain = (p: AProvinceAsTheWorldIsMadeIt) =>
     p.owner === null && p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race);
   provinces
@@ -77,7 +77,7 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
       p._leaderlessDefenders = true;
     });
   // ── SECRET Easter egg: reserve Garreth the Independent and pick which neutral LAND province he
-  // guards: one of a people, where a chieftain stands (R-515). Reserving his name parts BEFORE the loop keeps "Garreth"/"the Independent" out of every
+  // guards: one of a people, where a chieftain stands (R-521). Reserving his name parts BEFORE the loop keeps "Garreth"/"the Independent" out of every
   // other hero's draw (item: unique names). He is otherwise an ordinary neutral guard.
   const _garrethLandProvs = provinces.filter((p) => getsAChieftain(p) && p.neutralDefenders.length > 0);
   const _garrethPool = _garrethLandProvs.length ? _garrethLandProvs : provinces.filter(getsAChieftain);

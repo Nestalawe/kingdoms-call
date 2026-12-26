@@ -167,7 +167,7 @@ export function pickBotAlignment(takenCounts: Readonly<Partial<Record<string, nu
   const ties = safePool.filter((a) => (takenCounts[a] ?? 0) === bestN);
   return theOneThePickFell(ties[Math.floor(kcRng() * ties.length)]);
 }
-// ── THE ALIGNMENTS BESIDE PLAYERS: EVEN ACROSS ALL THE REALMS (R-516) ────
+// ── THE ALIGNMENTS BESIDE PLAYERS: EVEN ACROSS ALL THE REALMS (R-522) ────
 // With players in the game the computer realms' alignments are dealt one seat at a time, by three rules in order:
 //
 // 1. The alignments only one realm a game may hold go together. If a realm holds some of them and others are free,
@@ -220,7 +220,7 @@ export function pickBotAlignmentBalanced(
 }
 // Generate `count` bot setup objects, given the ids startIndex..startIndex+count-1 (the GM page's Turn 0 then seats
 // them in the lowest free seats: src/ui/gm/turn-zero.ts). humanSetups are counted with the bots, so the alignments are
-// even across all the realms (R-516, above); their realms' names and their kings' names are kept back (R-495). The
+// even across all the realms (R-522, above); their realms' names and their kings' names are kept back (R-495). The
 // names given before are forgotten first, so the same dice and the same players give the same names whatever was
 // drawn up before.
 export function generateBotSetups(

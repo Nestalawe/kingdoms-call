@@ -1,4 +1,4 @@
-# R-517: An Undead king starts with his two skeletal companies and no others
+# R-523: An Undead king starts with his two skeletal companies and no others
 
 - **Decided:** 2026-12-26, a maintainer
 - **Status:** Confirmed
