@@ -124,10 +124,6 @@ export function theWordsOfTheMoveOrdersLine(fact: TheFactOfTheMoveOrdersLine): s
       return `${fact.heroName} makes a coastal landing in ${fact.provinceName}.`;
     case 'a column leading naval units cannot march overland':
       return `${fact.heroName} cannot march overland while leading naval units (${fact.navalUnitTypes.join(', ')}) — ships and sea-beasts cannot cross land. Leave them behind to march, or sail to an adjacent sea province.`;
-    case 'a fleet on land can only sail to an adjacent sea province':
-      return `${fact.heroName} leads only naval armies (${fact.unitTypes.join(', ')}) and cannot march overland — from a land province a fleet can only sail to an adjacent sea province.`;
-    case 'a column cannot enter the terrain of a province':
-      return `${fact.heroName} cannot enter ${fact.provinceName} (${fact.terrain}).`;
     case 'a hero has no land movement points left this turn':
       return `${fact.heroName} has no land movement points left this turn.`;
     case 'a necromancer senses graves underfoot on the march':

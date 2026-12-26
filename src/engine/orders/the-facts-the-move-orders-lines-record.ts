@@ -132,8 +132,6 @@ export type TheFactOfTheMoveOrdersLine =
   | { kind: "a hero's reavers drive their longships onto the shingle"; heroName: string; provinceName: string }
   | { kind: 'a hero makes a coastal landing'; heroName: string; provinceName: string }
   | { kind: 'a column leading naval units cannot march overland'; heroName: string; navalUnitTypes: string[] }
-  | { kind: 'a fleet on land can only sail to an adjacent sea province'; heroName: string; unitTypes: string[] }
-  | { kind: 'a column cannot enter the terrain of a province'; heroName: string; provinceName: string; terrain: string }
   | { kind: 'a hero has no land movement points left this turn'; heroName: string }
   | { kind: 'a necromancer senses graves underfoot on the march'; heroName: string; provinceName: string }
   | { kind: "a veiling illusion clouds a hero's search on the march"; heroName: string; provinceName: string }
@@ -333,8 +331,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_MOVE_ORDERS_LINE: Readonly<
   "a hero's reavers drive their longships onto the shingle": "its event's",
   'a hero makes a coastal landing': "its event's",
   'a column leading naval units cannot march overland': "its event's",
-  'a fleet on land can only sail to an adjacent sea province': "its event's",
-  'a column cannot enter the terrain of a province': "its event's",
   'a hero has no land movement points left this turn': "its event's",
   'a necromancer senses graves underfoot on the march': "its event's",
   "a veiling illusion clouds a hero's search on the march": "its event's",

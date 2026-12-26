@@ -40,10 +40,10 @@ function theExploreLines(n: number): readonly string[] {
 }
 
 /** The type of a march's lines, `'move'`, and of the lines of what the march maps, `'explore'`: the words of the
- *  kinds of a march's and an explorer's discoveries, but no discovery's (resolveMoveOrder, 33 and 2 times, in the
+ *  kinds of a march's and an explorer's discoveries, but no discovery's (resolveMoveOrder, 30 and 2 times, in the
  *  order written; an ally's order the unify rolls read is the Move row's key; R-250's turning back is one). */
 const THE_MARCHS_LINES_AND_ORDERS: readonly string[] = [
-  ...Array<string>(24).fill('move'),
+  ...Array<string>(21).fill('move'),
   'explore',
   ...Array<string>(9).fill('move'),
   'explore',

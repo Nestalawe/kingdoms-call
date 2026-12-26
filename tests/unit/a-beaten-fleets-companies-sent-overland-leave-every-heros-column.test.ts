@@ -5,7 +5,7 @@
 // hero's column at once, dies with the garrison in the next phase, and the hero's ships later put the same, dead,
 // record ashore in another garrison, which the save's check refuses. A company the split garrisons overland leaves
 // every hero's column, as the ships it leaves ashore already do; a company
-// that rallied into the battle from a garrison or a leaderless host loses the marks it carried there; and the split hands
+// that rallied into the battle from a garrison loses the marks it carried there; and the split hands
 // the companies it sent overland back to its caller (the turn's _companiesSentOverland), which takes them off the
 // garrison and the leaderless hosts it keeps in lists of its own (that part: tests/scenario/a-beaten-fleets-left-over-
 // garrison-and-leaderless-companies-are-in-one-place.test.ts).
@@ -140,14 +140,14 @@ function theBeatenFleetSplits(marks: Record<string, unknown> = {}) {
   const defender = lead(9101, [company('Galleon Fleet', 1), company('Gilded Lances', 1), company('Gilded Lances', 2)]);
   const ally = lead(9102, [company('Gilded Lances', 3), company('Gilded Lances', 4)]);
   // the companies that rallied into the battle, from the garrison and from a fallen hero's leaderless host, with the
-  // marks the Move order gives them; Green, so the weakest, the first the hull leaves behind
+  // marks the Move order gives the garrison's; Green, so the weakest, the first the hull leaves behind
   const fromTheGarrison: Army = {
     ...company('Shieldwall Levies', 1),
     quality: 'Green',
     _fromGarrison: true,
     _garrisonOf: site.id,
   };
-  const fromAHost: Army = { ...company('Shieldwall Levies', 2), quality: 'Green', _fromLeaderless: 9103 };
+  const fromAHost: Army = { ...company('Shieldwall Levies', 2), quality: 'Green' };
   // the battle's pooled copy of the beaten side, as the Move order makes it: the same company records
   const pooled: Character = { ...defender, armies: [...defender.armies, ...ally.armies, fromTheGarrison, fromAHost] };
   pooled.armies.forEach((a) => Object.assign(a, marks));
@@ -175,7 +175,7 @@ test('a company the beaten fleet sends overland to a garrison is led by no hero 
   expect(ashore, 'the rallied companies, the weakest, are among those sent overland').toEqual(
     expect.arrayContaining([fromTheGarrison, fromAHost]),
   );
-  const marked = ashore.filter((a) => ['_fromGarrison', '_garrisonOf', '_fromLeaderless'].some((k) => k in a));
+  const marked = ashore.filter((a) => ['_fromGarrison', '_garrisonOf'].some((k) => k in a));
   expect(
     marked.map((a) => a.unitName),
     'no company in the garrison keeps a rally mark',
