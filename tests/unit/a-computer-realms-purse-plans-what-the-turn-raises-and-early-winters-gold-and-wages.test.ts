@@ -41,8 +41,6 @@ function theMuster(opts: { levies: string[]; itsHome: boolean; druid?: number })
     upkeepCap: 999,
     theGoldTheWagesLeave: 999,
     defReserve: 0,
-    navReserve: 0,
-    airReserve: 0,
   });
   const theKing = G.characters.find((h) => h.id === king.id);
   if (!theKing) throw new Error('the staged king is not in the world');

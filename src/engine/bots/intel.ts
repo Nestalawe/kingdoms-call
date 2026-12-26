@@ -215,8 +215,6 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   warChest?: number;
   diag?: TheBotLedgersTally;
   defReserve?: number;
-  navReserve?: number;
-  airReserve?: number;
   nav?: ABotsWagePool | null;
   air?: ABotsWagePool | null;
   hired?: Set<number>;

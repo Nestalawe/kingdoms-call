@@ -36,8 +36,6 @@ function theMuster(opts: { creed: string; budget: number; elsewhere?: boolean })
     upkeepCap: 99,
     theGoldTheWagesLeave: 99,
     defReserve: 0,
-    navReserve: 0,
-    airReserve: 0,
   });
   const theHero = G.characters.find((h) => h.id === hero.id);
   if (!theHero) throw new Error('the staged hero is not in the world');
