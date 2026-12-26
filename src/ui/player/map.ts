@@ -32,6 +32,10 @@ import {
 import { heroBlocksP, heroGroupP, refreshHeroMoveButtonsP } from './move-analysis.ts';
 import { thePagesDb } from './startup.ts';
 import { asItsGuardReadsIt } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
+import {
+  theGraveGoodsWordsOfABlightedProvince,
+  whatABlightedProvincePaysItsRealm,
+} from './what-a-province-on-blighted-land-pays-in-the-maps-popup-and-your-provinces.ts';
 import { CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP } from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import type { AProvinceThePopupReads } from './map-symbols.ts';
 import type { TheReportAsTheTitlesReadIt } from './titles.ts';
@@ -1026,10 +1030,17 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
               : '',
           ];
         };
+        // blighted land says so in every popup (R-518); a realm's own reads what it pays
+        const theBlight = whatABlightedProvincePaysItsRealm(report.kingdom?.alignment);
+        const theBlightedLine = pd.blighted ? kcHtml`<br><span style="color:#c9b8d8">Blighted land</span>` : '';
         if (isOwned) {
           h.push(
-            kcHtml`${capitalise(pd.terrain)} · <span style="color:#e8b84b">${pd.tax ?? '?'}g/turn</span> · <span style="color:#8fbc5a">Your province</span>`,
+            kcHtml`${capitalise(pd.terrain)} · <span style="color:#e8b84b">${pd.blighted ? theBlight.theTax : (pd.tax ?? '?')}g/turn</span> · <span style="color:#8fbc5a">Your province</span>`,
           );
+          if (pd.blighted)
+            h.push(
+              kcHtml`<br><span style="color:#c9b8d8">Blighted land: it pays ${theBlight.theTax}g tax a turn, whatever it paid before${theGraveGoodsWordsOfABlightedProvince(report.kingdom?.alignment)}</span>`,
+            );
           if (pd.consecrated)
             h.push(
               kcHtml`<br><span style="color:#f0d060">\u2728 Consecrated \u2014 holy ground (${CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP}, resurrections return here)</span>`,
@@ -1051,6 +1062,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
           h.push(`${capitalise((pd.terrain ?? '') || '?')} · ${(pd.wealth ?? '') || '?'}`);
           if (pd.race !== undefined) h.push(` · ${formatRace(pd.race)}`);
           h.push(kcHtml`<br>${_ownerLineP(pd)}`);
+          h.push(theBlightedLine);
           h.push(_grandDesignNote(pd));
           h.push(terrorNoteP(pd)); // item 23: an Evil realm sees the Terror
           if (pd.explored !== undefined) h.push(kcHtml`<br>\u{1F50D} ${pd.explored}% explored`);
@@ -1066,6 +1078,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
         } else {
           h.push(`${capitalise((pd.terrain ?? '') || '?')} terrain · ${(pd.wealth ?? '') || 'unknown wealth'}`);
           h.push(kcHtml`<br>${_ownerLineP(pd)}`);
+          h.push(theBlightedLine);
           h.push(_grandDesignNote(pd));
           h.push(terrorNoteP(pd)); // item 23: an Evil realm sees the Terror
           h.push(natives());

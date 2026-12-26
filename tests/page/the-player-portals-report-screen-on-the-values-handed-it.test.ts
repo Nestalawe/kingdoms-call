@@ -1126,3 +1126,37 @@ describe('the folds', () => {
     call('toggleSection', outside);
   });
 });
+
+describe('Your Provinces on blighted land (R-518)', () => {
+  // Batch "the report and the map", item 14: the list showed the province's own tax on land that pays 1g.
+  const theList = (alignment: string) => {
+    theViewOf({
+      kingdom: { ...A_LEDGER, alignment },
+      ownedProvinces: [
+        { id: 1, name: 'Ashfield', terrain: 'plain', tax: 9, race: 'Human' },
+        { id: 2, name: 'Greenfield', terrain: 'plain', tax: 7, race: 'Human' },
+      ],
+      worldMeta: {
+        cols: 2,
+        rows: 1,
+        provinces: [
+          { id: 1, row: 0, col: 0, terrain: 'plain', name: 'Ashfield', tier: 'owned', blighted: true },
+          { id: 2, row: 0, col: 1, terrain: 'plain', name: 'Greenfield', tier: 'owned', blighted: false },
+        ],
+      },
+    });
+    return textOf('report-provinces');
+  };
+  test('a blighted province reads 1g/turn and says it is blighted; the others read their own tax', () => {
+    const list = theList('Good');
+    expect(list).toContain('Tax: 1g/turn (blighted land) ·');
+    expect(list).not.toContain('9g');
+    expect(list).toContain('Tax: 7g/turn ·');
+    expect(list).not.toContain('Grave Goods');
+  });
+  test('an Undead realm reads its Grave Goods beside it', () => {
+    const list = theList('Undead');
+    expect(list).toContain('Tax: 1g/turn (blighted land), and 5g Grave Goods each Early Winter (6g in all) ·');
+    expect(list).toContain('Tax: 7g/turn ·');
+  });
+});

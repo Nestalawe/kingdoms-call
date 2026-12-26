@@ -17,4 +17,6 @@ provinces it owns, sees this turn or borders; a province it only remembers shows
 Example: Grimholt blights Varn's Ford, a forest. On every map that sees it, the green hex is crossed by dark cracks;
 its prosperity dot stays where it was.
 
-In the maintainer's words: "a 'cracked earth' pattern over the hex, no icon"
+In the maintainer's words: "some options for instead of using an icon to show blight, to put some sort of background pattern
+over the terrain of the hex, so it will be more obvious that the province is blighted"; from the options drawn, the
+maintainer chose the cracked earth, with no icon.

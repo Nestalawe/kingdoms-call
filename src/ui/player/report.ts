@@ -67,6 +67,10 @@ import {
   thisOrElse,
 } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { theStateParsed } from './game-lists.ts';
+import {
+  theGraveGoodsWordsOfABlightedProvince,
+  whatABlightedProvincePaysItsRealm,
+} from './what-a-province-on-blighted-land-pays-in-the-maps-popup-and-your-provinces.ts';
 import type { AGameForItsReport, ARealmForItsReportScreen } from '../../db/the-db-interface-and-its-areas.ts';
 import type { AHeroAsTheOrderFormBuildsHim, TheReportAsTheOrderFormHoldsIt } from './orders-form.ts';
 
@@ -983,12 +987,15 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
   // Provinces list your provinces alphabetically by name (a copy — never sort the report array in
   // place).
   const provs = [...(report.ownedProvinces ?? [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
+  // blighted land pays the row's tax, and an Undead realm its Grave Goods (R-518): the map's word of each province
+  const theBlighted = new Set((report.worldMeta?.provinces ?? []).filter((p) => !!p.blighted).map((p) => p.id));
+  const theBlight = whatABlightedProvincePaysItsRealm(kingdom.alignment);
   const provincesCard = provs.length
     ? provs.map(
         (p) => kcHtml`<div class="prov-entry">
         <div class="prov-name">${p.name} <span style="font-size:.7rem;color:var(--stone);font-family:serif">${capitalise(p.terrain)}</span></div>
         <div class="prov-detail">
-          Tax: ${p.tax}g/turn · ${formatRace(p.race)} · Explored: ${(p.explored ?? 0) || 0}%<br>
+          Tax: ${theBlighted.has(p.id) ? kcHtml`${theBlight.theTax}g/turn (blighted land)${theGraveGoodsWordsOfABlightedProvince(kingdom.alignment)}` : kcHtml`${p.tax}g/turn`} · ${formatRace(p.race)} · Explored: ${(p.explored ?? 0) || 0}%<br>
           ${
             (p.features ?? []).filter((f) => f.discovered && !f.cleared).length > 0
               ? kcHtml`Known lairs: ${kcJoinP(

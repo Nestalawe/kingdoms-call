@@ -30,10 +30,15 @@
 // realm's own ground under the Shield of the Realm: the treasury ledger and the army card count it; whether a sworn
 // hero's vow forbids him to lead companies: the order list and the recruit's Muster to; whether it forbids a skill of
 // his to rise: the Practice Skill field; the skeletal companies Bind the Bones raises: its field's forecast; Blight the
-// Land's checks: its field's forecast; the words of what was thrown: the Dispatches' error lines).
+// Land's checks: its field's forecast; the tax of blighted land and an Undead realm's Grave Goods: the map's popup and
+// Your Provinces; the words of what was thrown: the Dispatches' error lines).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
-export { whyAHeroMayNotBlightAProvince } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
+export {
+  whyAHeroMayNotBlightAProvince,
+  theTaxOfAProvinceOnBlightedLand,
+} from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
+export { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 export {
   whyAHeroMayNotGrowTheWild,
   THE_GROUNDS_THE_WILD_GROWS,

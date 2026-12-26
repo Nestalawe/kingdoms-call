@@ -796,3 +796,62 @@ describe("the orders column's header: group by location, collapse all and expand
     expect(errorsHere).toEqual([]);
   });
 });
+
+describe("the popup of a province on blighted land: its tax of 1g, a Blighted line, an Undead realm's Grave Goods (R-518)", () => {
+  // Batch "the report and the map", item 14: the popup showed the province's own tax (9g) on land that pays 1g, and
+  // never said the land was blighted.
+  const theWorldOf = (alignment: string) => ({
+    kingdom: { color: '#123456', alignment },
+    playerIndex: 0,
+    ownedProvinces: [
+      { id: 1, name: 'Ashfield', tax: 9 },
+      { id: 4, name: 'Greenfield', tax: 7 },
+    ],
+    worldMeta: {
+      cols: 4,
+      rows: 1,
+      provinces: [
+        { id: 1, row: 0, col: 0, terrain: 'plain', name: 'Ashfield', tier: 'owned', blighted: true },
+        { id: 2, row: 0, col: 1, terrain: 'forest', name: 'Ashwood', tier: 'live', blighted: true },
+        { id: 3, row: 0, col: 2, terrain: 'desert', name: 'Ashsand', tier: 'border', blighted: true },
+        { id: 4, row: 0, col: 3, terrain: 'plain', name: 'Greenfield', tier: 'owned', blighted: false },
+      ],
+    },
+  });
+  const thePopupOf = (id: number): string => {
+    const hex = doc.querySelector(`#map-fullscreen-modal g[data-prov="${String(id)}"]`);
+    const MouseEv = P['MouseEvent'] as typeof MouseEvent;
+    hex?.dispatchEvent(new MouseEv('mousemove', { clientX: 1, clientY: 2 }));
+    const words = (doc.getElementById('map-tooltip')?.textContent ?? '').replace(/\s+/g, ' ');
+    hex?.dispatchEvent(new MouseEv('mouseleave'));
+    return words;
+  };
+
+  test('a living realm: its own blighted province reads 1g/turn and says why; another it sees or borders says Blighted; unblighted land is as before', () => {
+    stage(`currentReport = ${JSON.stringify(theWorldOf('Good'))};`);
+    call('showFullscreenMap');
+    const own = thePopupOf(1);
+    expect(own).toContain('Plain · 1g/turn · Your province');
+    expect(own).not.toContain('9g');
+    expect(own).toContain('Blighted land: it pays 1g tax a turn, whatever it paid before');
+    expect(own, 'no Grave Goods for a realm that is not Undead').not.toContain('Grave Goods');
+    expect(thePopupOf(2), 'a province it sees this turn').toContain('Blighted land');
+    expect(thePopupOf(3), 'a province on its border').toContain('Blighted land');
+    const green = thePopupOf(4);
+    expect(green).toContain('Plain · 7g/turn · Your province');
+    expect(green).not.toContain('Blighted');
+  });
+
+  test('an Undead realm reads its Grave Goods too: 1g tax and 5g, 6g in all', () => {
+    stage(`currentReport = ${JSON.stringify(theWorldOf('Undead'))};`);
+    call('showFullscreenMap');
+    const own = thePopupOf(1);
+    expect(own).toContain('Plain · 1g/turn · Your province');
+    expect(own).toContain(
+      'Blighted land: it pays 1g tax a turn, whatever it paid before, and 5g Grave Goods each Early Winter (6g in all)',
+    );
+    expect(thePopupOf(2), "another realm's blighted land pays it nothing").not.toContain('Grave Goods');
+    expect(thePopupOf(4)).not.toContain('Grave Goods');
+    expect(errs).toEqual([]);
+  });
+});

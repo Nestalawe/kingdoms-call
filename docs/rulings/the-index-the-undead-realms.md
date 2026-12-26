@@ -37,3 +37,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-489](R-489-a-hero-of-an-undead-realm-raises-the-fallen-as-undead.md) | A hero of an Undead realm raises the fallen as Undead | 2026-12-21 | Confirmed |
 | [R-492](R-492-freed-souls-wait-the-full-turn-too-counted-from-their-freeing.md) | Freed souls wait the full turn too, counted from their freeing | 2026-12-21 | Confirmed |
 | [R-517](R-517-blighted-land-shows-as-cracked-earth-over-its-hex-with-no-icon.md) | Blighted land shows as cracked earth over its hex, with no icon | 2026-12-26 | Confirmed |
+| [R-518](R-518-a-blighted-provinces-popup-and-its-line-in-your-provinces-say-what-it-pays.md) | A blighted province's popup and its line in Your Provinces say what it pays | 2026-12-26 | Confirmed |
