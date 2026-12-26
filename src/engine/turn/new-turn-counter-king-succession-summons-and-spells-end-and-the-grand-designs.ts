@@ -45,6 +45,22 @@ type ACompanyAsTheNewTurnClearsIt = Army & {
   _flakTargeted?: unknown;
   _disbanded?: unknown;
 };
+/** The marks of a battle still on a company are cleared as the new turn begins, so that it starts the turn whole: the
+ *  strength a spell or a battle took from it, Terror's, the tier-ups, Lightning Advance's ambush and Flak Screen's. A
+ *  mark is deleted where it holds a value (Terror's: where it is set at all); one held at 0 or false stays as it is.
+ *  The new turn's three sweeps call it: a hero's companies, a province's neutral defenders and its garrison. A battle's
+ *  own end wipes the same marks but the turn's (`_turnStrReduction`): wipeABattlesMarksFromItsUnits
+ *  (battle/a-battles-marks-on-its-units-wiped-at-its-end.ts). A new battle-only mark joins both. */
+function theMarksOfABattleStillOnACompanyAreCleared(a: ACompanyAsTheNewTurnClearsIt): void {
+  if (a._tempStrReduction) delete a._tempStrReduction;
+  if (a._terrorMult != null) delete a._terrorMult;
+  if (a._turnStrReduction) delete a._turnStrReduction;
+  if (a._archeryRed) delete a._archeryRed;
+  if (a._tacUp) delete a._tacUp;
+  if (a._drumUp) delete a._drumUp;
+  if (a._laNoTerrain) delete a._laNoTerrain;
+  if (a._flakTargeted) delete a._flakTargeted;
+}
 /** A hero as the new turn clears the turn's spell marks off him (the saved state's schema lacks them: each is
  *  deleted, never read). */
 type AHeroAsTheNewTurnClearsHim = Character & {
@@ -402,14 +418,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // Units fully recover between turns — clear any lingering battle-scoped strength loss
     // (e.g. a Telekinetic Storm cast in an action phase that saw no ensuing battle).
     (asItsGuardReadsIt(c.armies) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt) => {
-      if (a._tempStrReduction) delete a._tempStrReduction;
-      if (a._terrorMult != null) delete a._terrorMult;
-      if (a._turnStrReduction) delete a._turnStrReduction;
-      if (a._archeryRed) delete a._archeryRed;
-      if (a._tacUp) delete a._tacUp;
-      if (a._drumUp) delete a._drumUp;
-      if (a._laNoTerrain) delete a._laNoTerrain;
-      if (a._flakTargeted) delete a._flakTargeted;
+      theMarksOfABattleStillOnACompanyAreCleared(a);
     });
   });
   G.world.provinces.forEach((p: AProvinceAsTheNewTurnClearsIt) => {
@@ -429,14 +438,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // defenders
     // (e.g. a Telekinetic Storm cast with no ensuing battle) so units fully recover between turns.
     (asItsGuardReadsIt(p.neutralDefenders) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt) => {
-      if (a._tempStrReduction) delete a._tempStrReduction;
-      if (a._terrorMult != null) delete a._terrorMult;
-      if (a._turnStrReduction) delete a._turnStrReduction;
-      if (a._archeryRed) delete a._archeryRed;
-      if (a._tacUp) delete a._tacUp;
-      if (a._drumUp) delete a._drumUp;
-      if (a._laNoTerrain) delete a._laNoTerrain;
-      if (a._flakTargeted) delete a._flakTargeted;
+      theMarksOfABattleStillOnACompanyAreCleared(a);
       // a company a battle disbanded, which this list still holds (a caller put it back after the battle, or the
       // company had turned to a hero's side): its mark must not reach the save, which would stop the next turn
       delete a._disbanded;
@@ -474,14 +476,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       p.garrisonArmies = p.garrisonArmies.filter((a: Army | null | undefined) => !a?._died);
     (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt | null | undefined) => {
       if (!a) return; // a gap in the list is left as it is
-      if (a._tempStrReduction) delete a._tempStrReduction;
-      if (a._terrorMult != null) delete a._terrorMult;
-      if (a._turnStrReduction) delete a._turnStrReduction;
-      if (a._archeryRed) delete a._archeryRed;
-      if (a._tacUp) delete a._tacUp;
-      if (a._drumUp) delete a._drumUp;
-      if (a._laNoTerrain) delete a._laNoTerrain;
-      if (a._flakTargeted) delete a._flakTargeted;
+      theMarksOfABattleStillOnACompanyAreCleared(a);
     });
   });
 
