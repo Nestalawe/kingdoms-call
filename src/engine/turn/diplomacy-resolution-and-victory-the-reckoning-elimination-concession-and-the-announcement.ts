@@ -116,6 +116,12 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         theStateThePairsEntryHolds(G.relations, from, to) === THE_STATES_TWO_REALMS_STAND_IN.neutral
       )
         return null;
+      // allies have nothing better to agree on: a Treat between them is dropped (the portal and the bots send none)
+      if (
+        d === THE_TREAT_DECLARATION &&
+        theStateThePairsEntryHolds(G.relations, from, to) === THE_STATES_TWO_REALMS_STAND_IN.allied
+      )
+        return null;
       return d;
     };
     // R-275: a Treat that would ally a Good realm with an Evil or Undead one (the pair at peace) is
@@ -164,15 +170,10 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           } else next = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
         } else if (da === THE_TREAT_DECLARATION && db === THE_TREAT_DECLARATION) {
           const aStepUp = THE_DIPLOMACY_LADDER.aMutualTreatMovesThePair;
-          next =
-            cur === THE_STATES_TWO_REALMS_STAND_IN.atWar
-              ? aStepUp.fromWar
-              : cur === THE_STATES_TWO_REALMS_STAND_IN.neutral
-                ? aStepUp.fromNeutral
-                : aStepUp.fromAnAllianceOrAnyOther;
+          next = cur === THE_STATES_TWO_REALMS_STAND_IN.atWar ? aStepUp.fromWar : aStepUp.fromNeutral;
         }
-        // ── OVERTURES RECEIVED ── A realm that is offered peace or an alliance is TOLD SO, whether
-        // or not it answered in kind. The word used matches what the offer would actually achieve
+        // ── OVERTURES RECEIVED ── A realm that is offered peace or an alliance is TOLD SO,
+        // unless it sent a Treat too (then the pact is told). The word used matches what the offer would actually achieve
         // from the current relation (each line's fact holds a realm's name, or its seat where it has none).
         const _mutual = da === THE_TREAT_DECLARATION && db === THE_TREAT_DECLARATION;
         const _tellOffered = (to: number, from: number) => {
@@ -181,10 +182,10 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           // realms may be treated with). The offer is also kept for the Diplomacy card.
           const _tp = G.players[to];
           theTwoRealmsMeet(G, to, from);
-          // When both sides treated and the relation actually moved, the pact announcement below
-          // says it all — no need to also report the overture that produced it.
-          if (_mutual && next !== cur) return;
-          if (_tp && !_mutual)
+          // When both sides treated the relation moved, and the pact announcement below says it all: no
+          // need to also report the overture that produced it.
+          if (_mutual) return;
+          if (_tp)
             (_tp._overturesIn ??= []).push({
               from,
               kind:
@@ -198,7 +199,6 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
               kind: 'a realm is sent an overture',
               from: { realmName: (G.players[from]?.name ?? '') || null, seat: from },
               ofPeace: cur === THE_DIPLOMACY_LADDER.anOvertureIsOfPeaceWhenThePairIs,
-              answeredInKind: _mutual,
             },
             audience: { actor: null, realms: [to] },
             hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

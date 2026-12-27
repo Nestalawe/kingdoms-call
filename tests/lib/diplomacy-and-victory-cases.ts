@@ -245,8 +245,8 @@ export const allied = (x: string, y: string) =>
   `🤝 ${x} and ${y} are now ALLIED — your armies may pass freely through one another's lands and will never come to blows.`;
 export const broken = (breaker: string, both: boolean, na: string, nb: string) =>
   `💔 ${breaker} ${both ? 'have' : 'has'} broken the alliance between ${na} and ${nb} — the two realms are NEUTRAL once more. Neither may march an army across the other's border; a further declaration of war would open hostilities.`;
-export const overture = (from: string, word: 'peace' | 'an alliance', answered: boolean) =>
-  `🕊 ${from} has sent you an overture of ${word}.${answered ? ' You answered in kind.' : ` Declare a Treat toward ${from} with next turn's orders to answer it.`}`;
+export const overture = (from: string, word: 'peace' | 'an alliance') =>
+  `🕊 ${from} has sent you an overture of ${word}. Declare a Treat toward ${from} with next turn's orders to answer it.`;
 export const unanswered = (from: string, kind: 'peace' | 'alliance', to: string) =>
   `${from}'s overture of ${kind} to ${to} went unanswered this year — relations are unchanged.`;
 /** R-275: realm `x`'s Treat for an alliance with `y` is refused, as no Good realm allies with an Evil or Undead one. */
@@ -387,7 +387,7 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
     name: 'a Treat sent to an enemy alone: the enemy is told of an overture of peace it may answer next turn, and the sender that it went unanswered',
     stage: () => sending({ 0: { diplomacy: { 1: 'treat' } } }),
     check(o) {
-      const offer = overture(nm(o, 0), 'peace', false);
+      const offer = overture(nm(o, 0), 'peace');
       const back = unanswered(nm(o, 0), 'peace', nm(o, 1));
       return {
         got: {
@@ -421,7 +421,7 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
         want: {
           relation: 'enemy',
           said: [
-            [[0], overture(nm(o, 1), 'peace', false)],
+            [[0], overture(nm(o, 1), 'peace')],
             [[1], unanswered(nm(o, 1), 'peace', nm(o, 0))],
           ],
           overtures: [{ from: 1, kind: 'peace' }],
@@ -438,7 +438,7 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
         want: {
           relation: 'enemy',
           said: [
-            [[1], overture(nm(o, 0), 'peace', false)],
+            [[1], overture(nm(o, 0), 'peace')],
             [[0], unanswered(nm(o, 0), 'peace', nm(o, 1))],
           ],
           overtures: [{ from: 0, kind: 'peace' }],
@@ -705,7 +705,7 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
         want: {
           relation: 'neutral',
           said: [
-            [[1], overture(nm(o, 3), 'an alliance', false)],
+            [[1], overture(nm(o, 3), 'an alliance')],
             [[3], unanswered(nm(o, 3), 'alliance', nm(o, 1))],
           ],
           overtures: [{ from: 3, kind: 'alliance' }],
@@ -722,14 +722,14 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
         got: { relation: relation(o, 1, 3), said: said(o), overtures: overturesIn(o, 3) },
         want: {
           relation: 'enemy',
-          said: [[[3], overture(nm(o, 1), 'an alliance', false)], ...toEach(1, 3, war(nm(o, 1), nm(o, 3)))],
+          said: [[[3], overture(nm(o, 1), 'an alliance')], ...toEach(1, 3, war(nm(o, 1), nm(o, 3)))],
           overtures: [{ from: 1, kind: 'alliance' }],
         },
       };
     },
   },
   {
-    name: 'in a game of four, allies who both send a Treat (the portal offers none) are told they answered in kind and that it went unanswered; nothing changes',
+    name: 'in a game of four, allies who both send a Treat (the portal offers none) are told nothing, and nothing changes: a Treat to an ally is dropped',
     realms: 4,
     stage: () => sending({ 0: { diplomacy: { 2: 'treat' } }, 2: { diplomacy: { 0: 'treat' } } }),
     check(o) {
@@ -737,12 +737,7 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
         got: { relation: relation(o, 0, 2), said: said(o), overtures: [overturesIn(o, 0), overturesIn(o, 2)] },
         want: {
           relation: 'allied',
-          said: [
-            [[2], overture(nm(o, 0), 'an alliance', true)],
-            [[0], overture(nm(o, 2), 'an alliance', true)],
-            [[0], unanswered(nm(o, 0), 'alliance', nm(o, 2))],
-            [[2], unanswered(nm(o, 2), 'alliance', nm(o, 0))],
-          ],
+          said: [],
           overtures: [[], []],
         },
       };
@@ -865,18 +860,15 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'an ally that declares war while the other sends a Treat still breaks the alliance, and is told of the offer first',
+    name: 'an ally that declares war while the other sends a Treat still breaks the alliance, and is told of no offer',
     stage: () => sending({ 0: { diplomacy: { 2: 'enemy' } }, 2: { diplomacy: { 0: 'treat' } } }),
     check(o) {
       return {
         got: { relation: relation(o, 0, 2), said: said(o), overtures: overturesIn(o, 0) },
         want: {
           relation: 'neutral',
-          said: [
-            [[0], overture(nm(o, 2), 'an alliance', false)],
-            ...toEach(0, 2, broken(nm(o, 0), false, nm(o, 0), nm(o, 2))),
-          ],
-          overtures: [{ from: 2, kind: 'alliance' }],
+          said: toEach(0, 2, broken(nm(o, 0), false, nm(o, 0), nm(o, 2))),
+          overtures: [],
         },
       };
     },

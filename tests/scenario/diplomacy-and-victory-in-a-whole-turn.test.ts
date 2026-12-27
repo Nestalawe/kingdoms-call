@@ -20,8 +20,8 @@
 // and it has met the sender) and to the sender as unanswered, also when answered by war; in a game of three a Treat to
 // a realm at peace is dropped; pairs settled in order; last turn's overtures forgotten. Alliances (in a game of four):
 // a mutual Treat between realms at peace makes allies, each named first in its own line; an offer alone or answered by
-// war; allies treating each other; an ally declaring war breaks
-// the alliance to peace (either realm, both: "have"), told of an offer first; a realm breaking with an Evil ally leaves
+// war; allies treating each other told nothing; an ally declaring war breaks
+// the alliance to peace (either realm, both: "have"), told of no offer; a realm breaking with an Evil ally leaves
 // them at peace; an Evil breaker at war from the first season, nothing more said. War fronts: a new war warns both
 // realms of each host on the foe's land or beside his host ("1 unit"), not one at home, not the foe of a host under
 // Invisibility, and none for peace or a broken alliance. The Reckoning: too early (before turn 10), lodged from turn 10
