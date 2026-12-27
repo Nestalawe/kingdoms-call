@@ -29,7 +29,7 @@ test("the rulebook: another realm's hero beside yours is always seen, and what y
   expect(R, '…and what you learn of them').toMatch(
     /You see their name, the realm they serve and a rough sense of how large a force they lead/,
   );
-  expect(R, '…Invisibility still hides').toMatch(/Invisibility is the one exception to both/);
+  expect(R, '…Invisibility still hides').toMatch(/Invisibility beats both your hero beside him and your Spy/);
   expect(R, '…wanderers keep a stated chance to slip by').toMatch(/5% chance per Spy level \(up to 25%\)/);
   expect(R, '…with no older concealment rule').not.toMatch(/older concealment rule/);
   expect(R, '…and no Spy-level accuracy ladder remains').not.toMatch(/Accuracy of what you learn scales separately/);

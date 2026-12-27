@@ -147,7 +147,10 @@ test('every facing multiplier in BATTLE_FACING appears in the rulebook\'s "Who f
     FACING.freeFlank,
     FACING.turned,
   ];
-  const missing = [...new Set(nums)].filter((n) => !step.includes('×' + String(n)));
+  const missing = [...new Set(nums)].filter(
+    // the whole number: the ×1.2 of the wrap isn't met by a ×1.25
+    (n) => !new RegExp(`×${String(n).replace('.', '\\.')}(?!\\.?\\d)`).test(step),
+  );
   expect(
     nums.every((n) => typeof n === 'number') && missing.length === 0,
     'every facing multiplier appears in that table' +

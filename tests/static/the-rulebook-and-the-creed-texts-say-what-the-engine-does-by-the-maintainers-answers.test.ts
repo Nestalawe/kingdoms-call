@@ -567,6 +567,7 @@ test('a computer realm weighs each war, and its grudge gives way at five times i
     new RegExp(
       'Normal: a computer realm follows its alignment\\. ' +
         'It offers alliance to realms close to it on the alignment wheel \\(human or computer\\), and weighs war with each of the rest: its strength, a prize on its border, its other wars\\. ' +
+        "It doesn't declare war on sight\\. " +
         `A human king who declares war on it is never offered peace by it again, unless he grows to ${words[Number(yields)] ?? ''} its strength\\. ` +
         `Then it treats for peace, and alliance, until he is no more than ${words[Number(comesBack)] ?? ''} its strength again\\.`,
     ),

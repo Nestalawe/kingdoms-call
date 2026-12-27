@@ -2376,13 +2376,13 @@
     <tr><td>Infantry in the front</td><td>a ranged unit in the front</td><td class="num">×1.25</td></tr>
     <tr><td>Ranged, shooting over its fighter</td><td>infantry opposite</td><td class="num">×1.25</td></tr>
     <tr><td>Ranged, shooting over its fighter</td><td>cavalry opposite</td><td class="num">×0.75</td></tr>
-    <tr><td>A front unit with nobody opposite</td><td>wraps round the end of the enemy line</td><td class="num">×1.2</td></tr>
-    <tr><td>The end unit it wraps round</td><td>struck from the side, unless a spare flank rider of its own guards it</td><td class="num">×0.9</td></tr>
+    <tr><td>A front unit with nobody opposite</td><td>wraps round the end of the enemy line, unless a spare flank rider meets it</td><td class="num">×1.2</td></tr>
+    <tr><td>The end unit it wraps round</td><td>struck from the side, unless spare flank riders of its own meet every unit wrapping there</td><td class="num">×0.9</td></tr>
     <tr><td>A flank rider riding free</td><td>nobody to duel, no end to guard</td><td class="num">×1.3</td></tr>
     <tr><td>Second-line ranged units whose flank is turned</td><td>see below</td><td class="num">×0.75</td></tr>
   </table></div>
   <ul>
-    <li><strong>Flank riders</strong> pair off in duels. One left over guards an end of your line that is under threat. With no end to guard, it rides free.</li>
+    <li><strong>Flank riders</strong> pair off in duels. One left over guards an end of your line that is under threat: it fights a unit that would have wrapped round it, which then gets no ×1.2. With no end to guard, it rides free.</li>
     <li><strong>Turning the flank.</strong> On open ground a free rider turns the enemy's flank, unless infantry anchor both ends of the enemy line.</li>
   </ul>
 
@@ -2408,7 +2408,7 @@
     <tr><td>Fanatical zeal</td><td class="num">×1.30</td><td>the whole side, when it fires (below)</td></tr>
     <tr><td>Own ground</td><td class="num">×1.25</td><td>the defender</td></tr>
     <tr><td>Home capital</td><td class="num">×1.5 in all</td><td>the realm that founded it, defending it</td></tr>
-    <tr><td>Winning back a capital</td><td class="num">×1.5</td><td>a king attacking to retake his own captured capital</td></tr>
+    <tr><td>Winning back a capital</td><td class="num">×1.5</td><td>the realm that founded it, attacking to take it back, whoever commands</td></tr>
   </table></div>
   <ul>
     <li><strong>Your creed's edges.</strong> Each is set out under its creed: <a href="#divine">Divine</a>, <a href="#good">Good</a>, <a href="#druidic">Druidic</a>, <a href="#neutral">Neutral</a>, <a href="#evil">Evil</a>, <a href="#undead">Undead</a>. Smite the Unholy, Shield of the Realm, Home of the Wild, Condottieri and Savage fury are some.</li>
@@ -2419,7 +2419,7 @@
   <ul>
     <li>Before a battle each side rolls for <strong>zeal</strong>. If it fires, the whole side fights at <strong>×1.30</strong>.</li>
     <li>No creed adds a chance of its own: you roll only what your discoveries add.</li>
-    <li>An Undead realm never rolls. Its skeletal units are always fanatical (<a href="#undead">the dead fear nothing</a>).</li>
+    <li>An Undead realm never rolls for zeal and never gets this ×1.30. In a host one of its heroes leads, its skeletal units get a bonus of their own in every battle: <a href="#undead">the dead fear nothing</a>.</li>
   </ul>
 
   <h3 id="fortune-of-battle">The fortune of battle</h3>
@@ -2481,7 +2481,7 @@
   <ul>
     <li>It falls back to a <strong>friendly province</strong> next door. A beaten landing may return to the unclaimed sea it sailed from, if its ships can still carry it.</li>
     <li>It never retreats into a <strong>Flooded</strong> province. It takes ground laid dry by <strong>Part Sea</strong> only if no ordinary land is open.</li>
-    <li>A Flooded province that Part Sea lays dry counts as parted, not flooded, until the turn ends. Then the land the Flood covered comes back.</li>
+    <li>A Flooded province that Part Sea lays dry counts as ground laid dry, so an army may fall back there on the same terms. When the turn ends, it is once more the land it was before the Flood.</li>
     <li><strong>At sea</strong>, an army whose ships can no longer carry it may come ashore on friendly land next door, but can't sail on to another sea.</li>
     <li>Beaten defenders can stay and go on contesting their province, so allow more than one phase to take it.</li>
   </ul>
@@ -2494,7 +2494,7 @@
   </ul>
   <p>Of that guard, each that holds its ground has a 50% chance to lose a quality tier. A Green unit that would lose one disbands instead. But none loses it behind a Shield Fort, nor do Levies and Men-at-Arms under the Gilded Lances' Knightly Example.</p>
   <ul>
-    <li><strong>A leaderless army</strong> with no friendly province next door scatters into bands when its commander is killed. At sea it holds the water as its garrison instead, if the water is yours or unclaimed (<a href="#sea-transport">Losing ships at sea</a>).</li>
+    <li><strong>Otherwise, only a leaderless army</strong> turns mercenary: when its commander is killed and no friendly province is next door, it scatters into bands. At sea it holds the water as its garrison instead, if the water is yours or unclaimed (<a href="#sea-transport">Losing ships at sea</a>).</li>
     <li><strong>A new world has bands of its own.</strong> Each province of a people, but no capital, has an even chance of one: an Average land unit it recruits, never its garrison. The wild and the sea have none.</li>
     <li><strong>Any realm may hire</strong> a band it reaches, its old master included.</li>
     <li><strong>They move.</strong> Each turn a quarter of the bands retire. The rest walk toward a Neutral realm's capital, if there is one (<a href="#neutral">The bands come to the League</a>).</li>
@@ -2580,7 +2580,7 @@
   <ul>
     <li><strong>When.</strong> A character follows his encounter plan while it has tactics left. After that he fights in melee each round. Once his HP falls below his temper's threshold, he has a chance each round to try to flee.</li>
     <li><strong>The chance</strong> to get away is <strong>30%</strong> plus his temper's flee figure: +25% from a slow guardian, −15% from a fast one. Then bonuses count, such as Invisibility (+30) or Charm (doubles it).</li>
-    <li><strong>A failed escape</strong> gives the foe a free strike of 1–4.</li>
+    <li><strong>A failed escape</strong> gives the foe a free melee attack, at its usual chance to hit and its usual damage. A stunned foe gets none.</li>
     <li>Lair guardians and monsters never flee.</li>
   </ul>
   <p><strong>Where he goes.</strong> This is for a fight between heroes <strong>outside an army battle</strong>: an Encounter or chase, an ambush, a caught thief's brawl, a Charm turned to blows.</p>
@@ -2721,7 +2721,7 @@
     <tr><td>Legendary</td><td>about one in three</td><td>there is none</td></tr>
   </table></div>
   <ul>
-    <li><strong>To clear a grade reliably, send a hero of the next grade's measure.</strong> Some guardians of each grade are far worse than these odds.</li>
+    <li><strong>To clear a grade reliably, send a hero of the next grade's measure.</strong> Some guardians of each grade are far harder to beat than these odds suggest.</li>
     <li><strong>For a Legendary lair,</strong> bring a Legendary hero at full health, learn the guardian's weakness, and choose a school it doesn't ward against.</li>
     <li><strong>Hunting Rumours</strong> tests your hero against that very lair: when its odds and these tables disagree, trust them.</li>
   </ul>
@@ -2750,13 +2750,13 @@
   <div class="wrap"><table class="tbl">
     <caption>The kinds of weakness</caption>
     <tr><th>Weak to</th><th>What it does</th></tr>
-    <tr><td>A school of magic</td><td>A spell of that school takes hold <strong>95%</strong> of the time, at any level of skill. Its damage and effects double: twice the burn, the to-hit penalty, the rounds of stun or silence.</td></tr>
+    <tr><td>A school of magic</td><td>A spell of that school takes hold <strong>95%</strong> of the time, at any level of skill. Its damage and effects double: twice the burn, the to-hit penalty, the rounds of stun. Spiritwrack's silence isn't doubled: it lasts one round longer, up to 4.</td></tr>
     <tr><td>Archery</td><td>Arrows do double damage.</td></tr>
     <tr><td>A race (Human, Elven, Dwarven or Orcish)</td><td>A character of that blood does double damage with everything.</td></tr>
     <tr><td>An alignment</td><td>A character serving a realm of that alignment does double damage with everything.</td></tr>
   </table></div>
   <ul>
-    <li><strong>Schools.</strong> All undead are weak to White Magic, and so are many fiends. Constructs shatter under Elemental, the fey wither under Necromancy, giants fall for Illusory, and dragons lie open to Psychic.</li>
+    <li><strong>Schools.</strong> All undead are weak to White Magic. Other kinds vary: most constructs shatter under Elemental, most fey wither under Necromancy, most giants fall for Illusory, and many dragons lie open to Psychic, as many fiends do to White.</li>
     <li><strong>Learning it.</strong> Go Hunting Rumours, or use the right attack and see it bite.</li>
     <li><strong>Once learned,</strong> your realm knows it for the rest of the game, for that <strong>kind of creature</strong>. Your Known Lairs list marks every lair of that kind.</li>
   </ul>
@@ -2865,7 +2865,7 @@
   <p><strong>Other realms' battles.</strong> If a hero of yours stands in a province as a phase begins, your report gives the one-line result of any battle fought there that phase, whoever fought it.</p>
 
   <h3 id="seeing-characters">Seeing other realms' characters</h3>
-  <h4>Always seen</h4>
+  <h4>Always seen, except as under Hidden below</h4>
   <ul>
     <li><strong>Beside your character.</strong> If a character of yours ends the turn in a province, every other realm's hero there is always seen, however good their Spy.
       <ul><li>You see their name, the realm they serve and a rough sense of how large a force they lead. Skills, items and exact troops need a Spy.</li></ul></li>
@@ -2891,11 +2891,11 @@
 
   <h4>Hidden</h4>
   <ul>
-    <li><strong><a href="#invisibility">Invisibility</a></strong> is the one exception to both: a hero it was cast on this turn, leading no army, is hidden beside your hero and under your Spy alike, and every enemy order and ambush aimed at him misses him. Only Clairvoyance sees through it.
+    <li><strong><a href="#invisibility">Invisibility</a></strong> beats both your hero beside him and your Spy: a hero it was cast on this turn, leading no army, is hidden from each, and every enemy order and ambush aimed at him misses him. Only Clairvoyance sees through it.
       <ul><li>While he leads units, the spell waits: he is seen and fought as if he had none. It hides him from the moment he leads none.</li></ul></li>
     <li><strong>A Pagan realm's mist</strong> (<a href="#call-the-mist">Call the Mist</a>) hides every hero, host and garrison at and beside a ritual site woken to its gods, from every realm but its allies, until the turn's end.
       <ul><li>Only Clairvoyance on a hero sees through. You still see all that stands in a province you hold.</li></ul></li>
-    <li><strong>A Druidic king's host</strong> on <a href="#hidden-paths">Hidden Paths</a> in forest or jungle isn't seen from your border.</li>
+    <li><strong>A Druidic king's host</strong> on <a href="#hidden-paths">Hidden Paths</a> in forest or jungle isn't seen from your border, nor by watch-fires. Your hero beside him, or your Spy, still sees him.</li>
   </ul>
 
   <h4>Sight some creeds have</h4>
@@ -2916,14 +2916,14 @@
 
   <h3 id="spotting-a-lurking-enemy">Spotting a lurking enemy in your own province</h3>
   <p>When an enemy character leading no army is in a province you own, and no character of yours is there, your garrison may spot him:</p>
-  <p style="text-align:center"><strong>spot chance = 100 − (20% × enemy Spy) + (10% × your best Spy present)</strong>, held between 25% and 95%</p>
+  <p style="text-align:center"><strong>spot chance = 100 − (20% × enemy Spy) + (10% × the best Spy of your allies there)</strong>, held between 25% and 95%</p>
   <div class="wrap"><table class="tbl">
-    <caption>Chance a turn to spot him, with no Spy of yours there</caption>
+    <caption>Chance a turn to spot him, with no ally's Spy there</caption>
     <tr><th>Enemy's Spy level</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
     <tr><td>Spot chance</td><td class="num">95%</td><td class="num">80%</td><td class="num">60%</td><td class="num">40%</td><td class="num">25%</td><td class="num">25%</td></tr>
   </table></div>
   <ul>
-    <li><strong>Your best Spy</strong> is the highest among your own or allied characters in the province. Both sides' Spy counts to level 5.</li>
+    <li><strong>Your allies' Spy:</strong> the highest level among your allies' characters in the province. Beside a character of your own he is always seen, with no roll. Both sides' Spy counts to level 5.</li>
     <li><strong>The base is 100</strong> in any land you hold, whether you charted it or took it by the sword.</li>
     <li><strong>One roll</strong> per enemy character, per province, per turn. Your map, the warnings, and a hero's chance to learn Spy from it all follow that roll. Kings are spotted like heroes.</li>
     <li><strong>Spotted,</strong> he shows what a hero beside him would see: name, realm and the rough size of his force.</li>
@@ -2947,7 +2947,7 @@
   <ul>
     <li>He must stand in your spy's province. It works on another realm's hero, a wandering hero or a local chieftain.</li>
     <li>It reveals every skill level, every magic item they carry and every army unit they lead.</li>
-    <li>For its odds: it succeeds at 25% + 10% per Spy level, and your realm's spying discoveries add to it.</li>
+    <li><strong>The odds:</strong> it succeeds at 25% + 10% per Spy level, and your realm's spying discoveries add to it.</li>
     <li><strong>The risk:</strong> win or lose, you may be caught.</li>
   </ul>
   <h4>Spy on a rival's home capital</h4>
@@ -3051,6 +3051,8 @@
     <li><strong>A realm that has <a href="#conceding">conceded</a>:</strong> war is the only declaration you can make on it. You can make none on a realm that is extinguished.</li>
   </ul>
 
+  <p id="safe-start"><strong>Safe Start</strong> is an option your GM may choose when making a game: no realm may offer a Treaty or declare war until the orders for turn 6.</p>
+
   <h3 id="neutral-borders">Neutral realms keep out of each other's way</h3>
   <ul>
     <li><strong>A character leading an army is turned back</strong>, spending no move, at the border of a realm you are Neutral with. The same goes for any province where that realm's armies stand, whoever holds it.</li>
@@ -3065,7 +3067,7 @@
   <h3 id="warfront">War fronts: when war finds armies already in place</h3>
   <p>A turn can open with two realms at war and an army of one already standing in the other's province, or both sharing one. That is a <strong>war front</strong>.</p>
   <ol>
-    <li><strong>You are warned.</strong> When war is declared at the end of a turn, both Chronicles name the armies on a war front. An Evil or Undead declaration gives no such warning: its armies attack in that turn's phase 1.</li>
+    <li><strong>You are warned.</strong> When war is declared at the end of a turn, both Chronicles name the armies on a war front. An Evil or Undead declaration gives no such warning: its armies already in place attack at the end of that turn's phase 1.</li>
     <li><strong>Phase 1 is yours to act.</strong> Either side may withdraw, march in more units, attack first with a Move, or put a general on <a href="#defend">Defend</a> next door.</li>
     <li><strong>At the end of phase 1</strong>, after all orders, the Defend step and all marches, any army still standing where it began the turn <strong>turns on the province</strong> as the <strong>attacker</strong>.</li>
   </ol>
@@ -3087,7 +3089,7 @@
   <ul>
     <li>In a game begun with <strong>three realms or fewer</strong>, computer-run realms counted, <strong>war is the only declaration</strong>. You may make it on a realm you have met. There is no peace and no alliance.</li>
     <li>The count is taken when the game begins: a game begun with four or more keeps its diplomacy, however many remain.</li>
-    <li><strong>Safe Start</strong> still holds back every declaration until it ends.</li>
+    <li><a href="#safe-start"><strong>Safe Start</strong></a> still holds back every declaration until it ends.</li>
     <li>In a small game begun before this rule, no alliance can be sealed, but realms may still make peace.</li>
   </ul>
 
@@ -3104,7 +3106,7 @@
   <ul>
     <li><strong>Normal:</strong> a computer realm follows its alignment.
       <ul>
-        <li>It offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest: its strength, a prize on its border, its other wars.</li>
+        <li>It offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest: its strength, a prize on its border, its other wars. It doesn't declare war on sight.</li>
         <li>A human king who declares war on it is never offered peace by it again, unless he grows to five times its strength. Then it treats for peace, and alliance, until he is no more than twice its strength again.</li>
       </ul></li>
     <li><strong>Aggressive:</strong> every computer realm is at war with every human realm it meets, and never allies with one. They still deal with one another by alignment.
@@ -3241,7 +3243,7 @@
   <ul>
     <li>From that turn its heroes only Defend.</li>
     <li>Its <a href="#dispatches">dispatches</a> are limited.</li>
-    <li>It makes no declaration, and no peace or alliance can be made with it. But <strong>war may still be declared on it</strong>, once Safe Start has ended, to take its land.</li>
+    <li>It makes no declaration, and no peace or alliance can be made with it. But <strong>war may still be declared on it</strong>, once <a href="#safe-start">Safe Start</a> has ended, to take its land.</li>
   </ul>
   <p>A realm is <strong>extinguished</strong> when its king has fallen and it has no land left. It is closed to every declaration.</p>
   <p><strong>The last realm standing.</strong> If only one realm that hasn't conceded remains, it wins at once. If every realm still standing is in one mutual alliance, the one with the highest Legacy wins at once. The final standings are shown.</p>

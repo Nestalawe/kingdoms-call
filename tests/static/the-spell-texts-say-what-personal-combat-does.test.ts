@@ -77,7 +77,10 @@ test(
       ['data file', dd('Invisibility')],
       ['order form', hint('Invisibility')],
       ['rulebook, the spell', /80% chance that no enemy player sees (?:you|them)[^.]*\./.exec(rulebook)?.[0] ?? ''],
-      ['rulebook, what a realm sees', /Invisibility is the one exception to both:[^.]*\./.exec(rulebook)?.[0] ?? ''],
+      [
+        'rulebook, what a realm sees',
+        /Invisibility beats both your hero beside him and your Spy:[^.]*\./.exec(rulebook)?.[0] ?? '',
+      ],
     ] as const) {
       expect(t.length > 20, `${w}: Invisibility's text was read`).toBe(true);
       expect(said.test(t), `${w}: an enemy order and ambush aimed at him misses him`).toBe(true);
