@@ -521,12 +521,12 @@ describe('The new turn: what only a direct call can stage', () => {
     const last = must(ps[ps.length - 1], 'the last province');
     const ill = { caster: 0, terrain: 'swamp' };
     [first, last].forEach((p) =>
-      Object.assign(p, markedWith(['_blessBonus', '_holyBonus']), { _illusoryTerrain: { ...ill } }),
+      Object.assign(p, markedWith(['_earthquakeTax', '_tempStrReduction']), { _illusoryTerrain: { ...ill } }),
     );
     withDice(engine, [0.1, 0.5], () => {
       settle(b);
     });
-    expect([first, last].map((p) => marks(p, ['_blessBonus', '_holyBonus', '_illusoryTerrain']))).toEqual([
+    expect([first, last].map((p) => marks(p, ['_earthquakeTax', '_tempStrReduction', '_illusoryTerrain']))).toEqual([
       [],
       ['_illusoryTerrain'],
     ]);

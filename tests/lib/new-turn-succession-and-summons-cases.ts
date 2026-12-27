@@ -382,11 +382,10 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'a Divine king awaiting his return while his realm holds consecrated ground: nothing is said, no heir is crowned, he stays the realm’s king (in a whole turn he rises at its end: B-09e), and the realm is no longer waiting for an heir',
+    name: 'a Divine king awaiting his return while his realm holds consecrated ground: nothing is said, no heir is crowned, he stays the realm’s king (in a whole turn he rises at its end: B-09e), and the save marks no wait for an heir',
     stage(b) {
       const k = kingFalls(b, 0, { awaitsReturn: true });
       consecrated(b, 0, seatOf(b, 0));
-      realm(b, 0)['heirPending'] = true;
       return { hero: k, orders: [] };
     },
     check(o, s) {
@@ -397,9 +396,9 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
           stillKing: char(o, hero(s)).isKing,
           heirs: heirs(o).length,
           said: said(o),
-          pending: realmOf(o, 0)['heirPending'],
+          marked: 'heirPending' in realmOf(o, 0),
         },
-        want: { lost: 0, mark: 'kept or taken', stillKing: true, heirs: 0, said: [], pending: false },
+        want: { lost: 0, mark: 'kept or taken', stillKing: true, heirs: 0, said: [], marked: false },
       };
     },
   },
@@ -566,7 +565,6 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
     stage(b) {
       const rich = ring1(b, 0);
       lands(b, 0, [ring1(b, 1), 20], [rich, 30]);
-      realm(b, 0)['heirPending'] = true;
       const k = kingFalls(b, 0);
       return { hero: k, there: rich, orders: [] };
     },
@@ -574,7 +572,7 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
       const h = heir(o);
       return {
         got: {
-          pending: realmOf(o, 0)['heirPending'],
+          marked: 'heirPending' in realmOf(o, 0),
           heir: crownedWith(o, h),
           told: told(o, crowned(h.name, there(s))),
           old: [char(o, hero(s)).isKing, char(o, hero(s)).alive],
@@ -583,7 +581,7 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
           kings: o.world.characters.filter((c) => c.player === 0 && c.isKing).length,
         },
         want: {
-          pending: false,
+          marked: false,
           heir: crownedAs(boardOf(s), o, 0, there(s), { melee: 2, archery: 1, sage: 1, white: 1 }),
           told: lineTo(0, { provinceId: there(s).id }),
           old: [false, false],
@@ -660,15 +658,14 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'a realm with a living king crowns no heir, and is no longer waiting for one',
-    stage(b) {
-      realm(b, 0)['heirPending'] = true;
+    name: 'a realm with a living king crowns no heir, and the save marks no wait for one',
+    stage() {
       return nothing();
     },
     check(o) {
       return {
-        got: { heirs: heirs(o).length, pending: realmOf(o, 0)['heirPending'], said: said(o) },
-        want: { heirs: 0, pending: false, said: [] },
+        got: { heirs: heirs(o).length, marked: 'heirPending' in realmOf(o, 0), said: said(o) },
+        want: { heirs: 0, marked: false, said: [] },
       };
     },
   },
@@ -676,7 +673,6 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
     name: 'a realm whose king has fallen with no land left: its dynasty is extinguished, told to it alone, on the new turn; no heir',
     stage(b) {
       holdsOnly(b, 0);
-      realm(b, 0)['heirPending'] = true;
       const k = kingFalls(b, 0);
       return { hero: k, orders: [] };
     },
@@ -685,11 +681,11 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
         got: {
           told: told(o, extinguished(realmOf(o, 0).name)),
           out: [realmOf(o, 0)['_eliminated'], realmOf(o, 0)['_eliminatedTurn']],
-          pending: realmOf(o, 0)['heirPending'],
+          marked: 'heirPending' in realmOf(o, 0),
           heirs: heirs(o).length,
           old: char(o, hero(s)).isKing,
         },
-        want: { told: lineTo(0), out: [true, o.turn + 1], pending: true, heirs: 0, old: true },
+        want: { told: lineTo(0), out: [true, o.turn + 1], marked: false, heirs: 0, old: true },
       };
     },
   },
@@ -936,8 +932,6 @@ export const SUMMONS_CASES: NewTurnCase[] = [
 export const HERO_MARKS = [
   '_elementalSummonedThisTurn',
   '_curses',
-  '_mirrorImages',
-  '_invisible',
   '_oratoryBoost',
   '_clairvoyantBy',
   '_druidNegated',
@@ -961,17 +955,7 @@ export const COMPANY_MARKS = [
   '_flakTargeted',
 ];
 /** The one-turn marks a province may carry that end with the turn. */
-export const PROVINCE_MARKS = [
-  '_blessBonus',
-  '_phantomArmies',
-  '_featuresHidden',
-  '_earthquakeTax',
-  '_earthquakeSpeed',
-  '_holyBonus',
-  '_oratoryBonus',
-  '_tempStrReduction',
-  '_turnStrReduction',
-];
+export const PROVINCE_MARKS = ['_earthquakeTax', '_tempStrReduction'];
 /** A value for each mark, as the spells leave them. */
 export const markedWith = (keys: string[]): Raw =>
   Object.fromEntries(

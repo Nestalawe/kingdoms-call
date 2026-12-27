@@ -664,6 +664,7 @@ export const RealmSchema = z.object({
     })
     .optional(),
   _overturesIn: z.array(z.object({ from: z.number(), kind: z.string() })).optional(),
+  // whether the realm waited for an heir: written by older builds, read by nothing; kept so an older save still loads
   heirPending: z.boolean().optional(),
   knownDeadHeroIds: z.array(z.number()).optional(),
   seenDeadHeroIds: z.array(z.unknown()).optional(),
