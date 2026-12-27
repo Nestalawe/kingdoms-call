@@ -169,10 +169,14 @@ describe('an order that names a hero, and a charm read with no state', () => {
     expect(orderCharRef(G, 5)).toBe(null);
     expect(orderCharRef(null, 2)).toBe(null);
   });
-  test('isCharmedNow: with no state, a hero with no charm turn is charmed when the state is undefined, as it was', () => {
-    expect(isCharmedNow(null, {})).toBe(false);
-    expect(isCharmedNow(undefined, {})).toBe(true);
-    expect(isCharmedNow(undefined, { _charmedTurn: 3 })).toBe(false);
+  test('isCharmedNow: with no state there is no turn to be charmed in, but a seized hero is charmed whatever the turn', () => {
+    for (const noState of [null, undefined]) {
+      expect(isCharmedNow(noState, {})).toBe(false);
+      expect(isCharmedNow(noState, { _charmedTurn: 3 })).toBe(false);
+      expect(isCharmedNow(noState, { _charmTempControl: true })).toBe(true);
+    }
+    expect(isCharmedNow({ turn: 3 }, {})).toBe(false);
+    expect(isCharmedNow({ turn: 3 }, { _charmedTurn: 2 })).toBe(false);
     expect(isCharmedNow({ turn: 3 }, { _charmedTurn: 3 })).toBe(true);
   });
 });
