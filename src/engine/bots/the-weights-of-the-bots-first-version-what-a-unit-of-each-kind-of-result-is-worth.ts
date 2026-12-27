@@ -264,7 +264,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   specialistsUnarmedFighters: {
     theWorthOfEachRankOfAGuardianToALairTarget: 2,
     whatEachStepAwayTakesOffALairTarget: 2,
-    theProvincesAwayAnUnarmedFighterLooksForALair: 4,
   },
   /** What it weighs: the comment on `TheWeightsOfAMagesWorkSchema`. */
   specialistsMageWork: {
@@ -551,13 +550,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTurnsANoteOnAnEnemyCharacterIsKept: 6,
     theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: 3,
   },
-  /** What it weighs: the comment on `TheWeightsOfStrategyLairRatingSchema`. */
-  strategyLairRating: {
-    whatEachLevelOfMeleeAddsToAHeroesLairRating: 6,
-    whatEachLevelOfTacticalAddsToAHeroesLairRating: 3,
-    whatEachLevelOfArcheryAddsToAHeroesLairRating: 2,
-    whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating: 4,
-  },
   /** What it weighs: the comment on `TheWeightsOfMovementRaisingTheFallenSchema`. */
   movementRaisingTheFallen: {
     theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen: 0.5,
@@ -757,12 +749,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What it weighs: the comment on `TheWeightsOfSpellcraftGuardiansSchema`. */
   spellcraftGuardians: {
     theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: 101,
-    theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,
-    theRatingAGuardianOfModeratePowerAdds: 12,
-    theRatingAGuardianOfPowerfulPowerAdds: 28,
-    theRatingAGuardianOfLegendaryPowerAdds: 44,
-    theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: 10,
-    theMarginOfRatingAHeroNeedsOverAGuardian: 1.5,
   },
   /** What it weighs: the comment on `TheWeightsOfSpellcraftFreePhasesSchema`. */
   spellcraftFreePhases: {

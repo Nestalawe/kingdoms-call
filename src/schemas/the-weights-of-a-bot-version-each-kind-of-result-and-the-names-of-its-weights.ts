@@ -544,14 +544,12 @@ const TheWeightsOfAMagesWorkSchema = z.object({
   theMostCastsAMageGivesToBlessAProvince: z.number(),
 });
 
-/** Which lair an unarmed fighter goes to, and how far (botLairTarget, bots/specialists.ts: called only by the plan's tests today; the reach is read by nothing). */
+/** Which lair an unarmed fighter goes to (botLairTarget, bots/specialists.ts: called only by the plan's tests today). */
 const TheWeightsOfAnUnarmedFightersLairSchema = z.object({
   /** Each rank of a guardian's power adds this to the worth of its lair as a target for an unarmed fighter. */
   theWorthOfEachRankOfAGuardianToALairTarget: z.number(),
   /** Each step away takes this off the worth of a lair as a target for an unarmed fighter. */
   whatEachStepAwayTakesOffALairTarget: z.number(),
-  /** An unarmed fighter looks for a lair this many steps away at most. */
-  theProvincesAwayAnUnarmedFighterLooksForALair: z.number(),
 });
 
 /** Where a defender takes his post, how far he walks to it and what he does there (botDefenderPost, botDefenderOrders, botHomeThreat, bots/specialists.ts). */
@@ -1052,19 +1050,6 @@ const TheWeightsOfStrategyReachSchema = z.object({
   theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: z.number(),
 });
 
-/** What each of a hero's skills adds to his rating against a guardian, as the weights write it: read by nothing (KD-632); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
-const TheWeightsOfStrategyLairRatingSchema = z.object({
-  /** Each level of Melee adds this to a hero's rating against a guardian, as the bots judge it. */
-  whatEachLevelOfMeleeAddsToAHeroesLairRating: z.number(),
-  /** Each level of Tactical adds this to a hero's rating against a guardian, as the bots judge it. */
-  whatEachLevelOfTacticalAddsToAHeroesLairRating: z.number(),
-  /** Each level of Archery adds this to a hero's rating against a guardian, as the bots judge it. */
-  whatEachLevelOfArcheryAddsToAHeroesLairRating: z.number(),
-  /** Each level of Elemental, Necromancy and Psychic taken together adds this to a hero's rating against a guardian,
-   *  as the bots judge it. */
-  whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating: z.number(),
-});
-
 /** Which mage walks to raise a fallen hero, and how far (botResurrectErrands, bots/movement.ts). */
 const TheWeightsOfMovementRaisingTheFallenSchema = z.object({
   /** A hero is sent to raise a fallen hero only while his hit points are at least this share of his most. */
@@ -1424,22 +1409,10 @@ const TheWeightsOfSpellcraftCrossTrainingSchema = z.object({
   theHoldersOfACraftFromWhichTheCourtWantsNoMore: z.number(),
 });
 
-/** Whether a hero is taken to beat a lair's guardian (botCanBeatGuardian, bots/spellcraft.ts): only the rumour band is read; the rest is read by nothing (KD-632). */
+/** Whether a hero is taken to beat a lair's guardian (botCanBeatGuardian, bots/spellcraft.ts). */
 const TheWeightsOfSpellcraftGuardiansSchema = z.object({
   /** A hero is taken to beat a lair's guardian when the rumour of his odds he bought is in this band or above (the bands are Hunting Rumours' own: RUMOUR_ODDS_BANDS). */
   theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: z.number(),
-  /** A hero whose Melee and Archery are both below this level is not rated against a guardian at all: he is taken not to beat him. */
-  theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: z.number(),
-  /** A guardian of Moderate power adds this to his hit points when he is rated. */
-  theRatingAGuardianOfModeratePowerAdds: z.number(),
-  /** A guardian of Powerful power adds this to his hit points when he is rated. */
-  theRatingAGuardianOfPowerfulPowerAdds: z.number(),
-  /** A guardian of Legendary power adds this to his hit points when he is rated. */
-  theRatingAGuardianOfLegendaryPowerAdds: z.number(),
-  /** A guardian with no hit points written is rated as if he had this many. */
-  theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: z.number(),
-  /** A hero is taken to beat a guardian only if his rating is at least this multiple of the guardian's. */
-  theMarginOfRatingAHeroNeedsOverAGuardian: z.number(),
 });
 
 /** When a bot hero rests in his free phases, and when he drills or researches in them (runBotActions, bots/spellcraft.ts). */
@@ -1516,7 +1489,6 @@ export const TheWeightsOfABotVersionSchema = z.object({
   strategyHostsAndMusters: TheWeightsOfStrategyHostsAndMustersSchema,
   strategyPractice: TheWeightsOfStrategyPracticeSchema,
   strategyReach: TheWeightsOfStrategyReachSchema,
-  strategyLairRating: TheWeightsOfStrategyLairRatingSchema,
   movementRaisingTheFallen: TheWeightsOfMovementRaisingTheFallenSchema,
   movementCompanions: TheWeightsOfMovementCompanionsSchema,
   movementSplitsAndMusters: TheWeightsOfMovementSplitsAndMustersSchema,
