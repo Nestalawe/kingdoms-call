@@ -1629,10 +1629,6 @@ export function botRoleReady(
   }
   return true;
 }
-/** An order a hero's secondary role gave, marked so (`_role2`, which the order's schema doesn't name). */
-function theSecondRoleMarked(o: { readonly action: string; _role2?: string }, r2: string): void {
-  o._role2 = r2;
-}
 export function botSpecialistOrders(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -1645,12 +1641,7 @@ export function botSpecialistOrders(
   const r2 = c._botRole2;
   if (r2 && r2 !== role && botRoleReady(input, c, role)) {
     const w2 = botRoleWork(input, c, pre, r2, L);
-    if (w2) {
-      w2.forEach((o) => {
-        if (o && !pre.includes(o)) theSecondRoleMarked(o, r2);
-      });
-      return w2;
-    }
+    if (w2) return w2;
   }
   return botRoleTrain(input, c, pre, role);
 }
