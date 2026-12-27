@@ -16,9 +16,7 @@ import type { UnitType } from './kingdoms-call-data.ts';
  *  full strength (×1, where others fight at less) as `no penalty`, or as `full strength` (a unit's place in the line);
  *  a unit's base strength as `base strength 6`; a share of a unit's strength as `55%` (0.55); ×2 as `double` and ×0.5
  *  as `half`, and ×0.5 that halves a figure (the winner's own losses) as `halve`, the verb, or `half casualties`; a count
- *  as a word (`two`). A number the
- *  books leave out (Driven Before Them's cap, which the units beside them never reach) says so, and the words test
- *  checks that they still do. */
+ *  as a word (`two`). */
 export type HowTheBooksWriteANumber =
   | 'a multiplier'
   | 'a fraction added'
@@ -31,8 +29,7 @@ export type HowTheBooksWriteANumber =
   | 'double'
   | 'half'
   | 'halve'
-  | 'a count in words'
-  | 'a fraction the books leave out';
+  | 'a count in words';
 
 /** One number of an ability, and how the books write it. */
 export interface ANumberOfAnAbility {
@@ -287,11 +284,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
   'driven-before-them': {
     unit: 'Orc Berserkers',
     name: 'Driven Before Them',
-    numbers: {
-      perGoblinHordeBeside: { value: 0.1, theBooksWriteIt: 'a fraction added' },
-      // Two units at most stand beside them (+20%), so the cap never binds.
-      atMost: { value: 0.3, theBooksWriteIt: 'a fraction the books leave out' },
-    },
+    numbers: { perGoblinHordeBeside: { value: 0.1, theBooksWriteIt: 'a fraction added' } },
     counts: ['Goblin Horde'],
   },
   // Marked by the enemy's line: with the unit on the other side, a unit of mine it marks fights at less.
@@ -444,7 +437,7 @@ export const UNIT_ABILITIES_THE_REGISTRY_HOLDS = {
     name: 'Breach and Swamp',
     numbers: { toSinkAHull: { value: 0.25, theBooksWriteIt: 'a chance' } },
   },
-  // ── The rout (shieldFortHolds and rideThemDownBonus, src/engine/units/movement.ts, and the rout of both
+  // ── The rout (shieldFortHolds and pursuitsOfTheBeaten, src/engine/units/movement.ts, and the rout of both
   // battles) ──
   // The beaten force holds (fate): when at least half the front line is Guard, a beaten force never routs: with a road
   // open it withdraws in good order, trapped it holds the province contested. With no line placed (an estimate), half

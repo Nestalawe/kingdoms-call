@@ -107,7 +107,6 @@ export function ironThroneRaise(
   const { G } = turnContext;
   if (winnerChar?.player == null || winnerChar.id == null || !Array.isArray(deadUnits)) return;
   if (theLastRites.areSaid) return;
-  const _pl = G.players[winnerChar.player];
   if (!theWonderServesTheRealm(turnContext, winnerChar.player, 'iron-throne-of-skulls')) return;
   // Combat runs on shallow COPIES whose sync-back keeps only armies already on the real
   // character, so a freshly-raised skeleton pushed to the copy is dropped. Queue by the winner's

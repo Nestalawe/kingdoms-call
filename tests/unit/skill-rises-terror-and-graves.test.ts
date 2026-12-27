@@ -1,5 +1,4 @@
 // Helpers of the turn, called directly on the engine's modules:
-// - qualityAdj (the balance matrix never runs it: nothing calls it): a unit's quality in words.
 // - spreadTerror (property, fast-check): however many Evil victories, the battle province and each neighbour the
 //   victor doesn't hold hold at most TERROR_MAX_STACKS stacks of Terror, one a victory up to that; its own hold none
 //   (R-307).
@@ -36,8 +35,6 @@ const restoreLog = quietEngineLog(engine);
 afterAll(restoreLog);
 const tc = aFreshTurnsContextOnTheWorld(engine, botWorld(engine, 2, { cols: 10, rows: 6 }));
 // (the engine's own modules, fresh with it)
-const { qualityAdj: qualityAdjAsItsModuleExportsIt } =
-  await import('../../src/engine/battle/battle-report-lines-and-force-markers.ts');
 const theTerror = await import('../../src/engine/battle/evil-terror.ts');
 const { TERROR_MAX_STACKS } =
   await import('../../src/engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts');
@@ -64,19 +61,6 @@ const G = tc.G as {
   players: { race: string }[];
   characters: Hero[];
 };
-
-test('qualityAdj: a unit quality in words, and "seasoned" for anything else', () => {
-  const qualityAdj = qualityAdjAsItsModuleExportsIt as unknown as (quality: unknown) => string;
-  expect(['Green', 'Average', 'Veteran', 'Elite', 'Crack'].map(qualityAdj)).toEqual([
-    'inexperienced',
-    'seasoned',
-    'veteran',
-    'elite',
-    'crack',
-  ]);
-  expect(qualityAdj('Legendary')).toBe('seasoned');
-  expect(qualityAdj(undefined)).toBe('seasoned');
-});
 
 describe('spreadTerror', () => {
   const spreadTerror = theTerror.spreadTerror as unknown as (

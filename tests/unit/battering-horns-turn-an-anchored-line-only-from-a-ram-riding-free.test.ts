@@ -40,13 +40,13 @@ const fight = (rams: Spec, line: Spec, width: number, tac: number) => {
   const me = battleGrid(rows(rams), width, 'plain', { tac, enemy: rows(line), enemyTac: 0 });
   const them = battleGrid(rows(line), width, 'plain', { tac: 0, enemy: rows(rams), enemyTac: tac });
   battleFacing(me, them, 'plain');
-  return { rams: faceOf(me), line: faceOf(them), ramsFlanks: me.flanks.map((x) => x.r.a?.type) };
+  return { rams: faceOf(me), line: faceOf(them), ramsFlanks: me.flanks.map((x) => x.r.a.type) };
 };
 const faceOf = (g: BattleGrid): AFacedSide => {
   if (!g.face) throw new Error('battleFacing faced no grid');
   return g.face;
 };
-const faced = (face: AFacedSide, type: keyof typeof BASE) => face.units.filter((u) => u.row.a?.type === type);
+const faced = (face: AFacedSide, type: keyof typeof BASE) => face.units.filter((u) => u.row.a.type === type);
 
 describe('Battering Horns turn an anchored line only from a Ram riding free', () => {
   test('a Ram riding free turns a line that Levies anchor at both ends: the Longbows behind shoot at ×0.75', () => {

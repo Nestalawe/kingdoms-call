@@ -3,8 +3,7 @@
 //   and the phase the context names as it is when the line is written, not as it was when the context was made. It
 //   is a plain object, whole at birth: every field holds its start value, the one the tests' list of
 //   them writes (tests/lib/the-fields-resolve-turn-adds-to-the-turns-context.ts), and none is left to be set later.
-// - The title lookups the balance matrix never runs (charHoldsTitle, playerHoldsTitle: nothing calls them today), and
-//   charMinor beside them: true for the holder only.
+// - charMinor, the minor titles' lookup: true for the holder only.
 // - Relations (property, fast-check): whatever G.relations holds, two realms stand to each other as they stand the
 //   other way round, are never both at war and allied, a realm is itself, and a missing realm is neutral.
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs.
@@ -14,11 +13,10 @@
 // slot rows, the turn and an empty log, and is a plain object, whole at birth: every field its start value, as the
 // tests' list of them writes it (the bot realms read from the rows); `emit` files a line under the hero and phase the
 // context names when the line is written (a hero's own, then the phase being resolved, then End of Turn once the phases
-// are over); the title lookups the balance matrix never runs (`charHoldsTitle`, `playerHoldsTitle`: nothing calls them
-// today) and `charMinor` are true for the holder only; and, as a property (fast-check), two realms stand to each other
+// are over); `charMinor` is true for the holder only; and, as a property (fast-check), two realms stand to each other
 // as they do the other way round, are never both at war and allied, a realm is itself and a missing realm is neutral,
-// whatever `G.relations` holds. Each check fails on a planted fault: `log` ignoring the phase, `charHoldsTitle`
-// comparing the realm, `playerHoldsTitle` without its guard, `relationBetween` keying a pair one way only. Level 1:
+// whatever `G.relations` holds. Each check fails on a planted fault: `log` ignoring the phase,
+// `relationBetween` keying a pair one way only. Level 1:
 // each function is called on a context made in the test; nothing else of the turn runs
 import '../lib/the-whole-engine.ts';
 import { types } from 'node:util';
@@ -140,32 +138,12 @@ describe('createTurnContext', () => {
 
 describe('the title lookups', () => {
   type Lookup = (tc: TurnContext, who: unknown, key: string) => boolean;
-  const charHoldsTitle = theTitleHolders.charHoldsTitle as unknown as Lookup;
-  const playerHoldsTitle = theTitleHolders.playerHoldsTitle as unknown as Lookup;
   const charMinor = theTitleHolders.charMinor as unknown as Lookup;
   const holders = {
-    _titleHolders: { marshal: { charId: 11, playerIndex: 1 }, sea: { charId: null, playerIndex: 2 } },
     _minorHolders: { naturalist: { charId: 12 } },
   };
   const tc = turnContext({ turn: 9, ...holders });
   const bare = turnContext({ turn: 9 });
-
-  test('charHoldsTitle: the holder only', () => {
-    expect(charHoldsTitle(tc, { id: 11 }, 'marshal')).toBe(true);
-    expect(charHoldsTitle(tc, { id: 12 }, 'marshal')).toBe(false);
-    expect(charHoldsTitle(tc, { id: 11 }, 'monster')).toBe(false);
-    expect(charHoldsTitle(tc, null, 'marshal')).toBe(false);
-    expect(charHoldsTitle(tc, { id: null }, 'sea')).toBe(false); // a title held by a realm, not a hero
-    expect(charHoldsTitle(bare, { id: 11 }, 'marshal')).toBe(false);
-  });
-
-  test("playerHoldsTitle: the holder's realm only", () => {
-    expect(playerHoldsTitle(tc, 1, 'marshal')).toBe(true);
-    expect(playerHoldsTitle(tc, 2, 'sea')).toBe(true);
-    expect(playerHoldsTitle(tc, 0, 'marshal')).toBe(false);
-    expect(playerHoldsTitle(tc, 1, 'monster')).toBe(false);
-    expect(playerHoldsTitle(bare, 1, 'marshal')).toBe(false);
-  });
 
   test('charMinor: the holder only', () => {
     expect(charMinor(tc, { id: 12 }, 'naturalist')).toBe(true);

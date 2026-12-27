@@ -31,7 +31,6 @@ import {
   type WhomAUnitFaced,
   type WhomAUnitMeets,
   type WhyAUnitFacesAsItDoes,
-  type WhyAUnitStandsWhereItDoes,
   type AUnitTheTerrainMarks,
   type AUnitsDruidShortfall,
   type TheClausesOfAShotThatWeakensItsTarget,
@@ -596,8 +595,8 @@ export const UNIT_SHORT: Readonly<Record<string, string | undefined>> = {
   'Water Elemental': 'WatEl',
   'Darkness Elemental': 'DrkEl',
 } satisfies Record<UnitType, string>;
-export function shortUnit(row: AUnitAsTheGridNamesIt | null | undefined) {
-  const t = (row?.a ? row.a.type : '') || (row?.name ?? '') || 'unit'; // a type or a name that is '' reads the next
+export function shortUnit(row: AUnitAsTheGridNamesIt) {
+  const t = row.a.type || 'unit'; // a type that is '' reads 'unit'
   return UNIT_SHORT[t] ?? t.replace(/[^A-Za-z]/g, '').slice(0, 5);
 }
 // The ground as the width line names it, and its verb.
@@ -622,34 +621,6 @@ export function theWordsOfAnAbilityInTheLadder(ability: AnAbilityAsTheLadderName
 /** Each ability that moved a figure, each after ", ". */
 function theAbilitiesAfterCommas(abilities: readonly AnAbilityAsTheLadderNamesIt[]): string {
   return abilities.map((n) => ', ' + theWordsOfAnAbilityInTheLadder(n)).join('');
-}
-
-/** Why a unit stands where it does in its grid (battleRegrid), in words. */
-export function theWordsOfWhyAUnitStandsWhereItDoes(why: WhyAUnitStandsWhereItDoes): string {
-  switch (why.kind) {
-    case 'its ability gives it its place':
-      return why.itsLine === 'front'
-        ? `${theNameOfTheAbility(why.ability.slug)} in the front line`
-        : `${theNameOfTheAbility(why.ability.slug)}: full strength from the second line`;
-    case 'a ranged unit in the front line':
-      return 'ranged in the front line';
-    case 'a unit in the front line':
-      return 'front line';
-    case 'a ranged unit shooting over its fighter':
-      return 'shooting over the ' + shortUnit(why.theFighter);
-    case 'a unit in the second line':
-      return 'second line';
-    case 'a unit in the reserve':
-      return 'reserve';
-    case 'a unit in the deep reserve':
-      return 'deep reserve';
-    case 'a rider on the flank':
-      return 'on the flank';
-    case 'a flyer in the air':
-      return 'in the air';
-    case 'a flyer in the air beyond the line':
-      return 'in the air, beyond the line';
-  }
 }
 
 /** Whom a unit meets, in words, after its own name. */

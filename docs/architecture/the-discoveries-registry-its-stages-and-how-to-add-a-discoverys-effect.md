@@ -68,7 +68,7 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   returns its row's `lines`. It has two runners. One is handed a side's realm and says whether it holds such an effect,
   so the grid weights that side's lines (both battles, and `commandScore`). The other is handed nothing: it gives the
   weights of the first discovery in content with such an effect, because the grid asks `flankLineMults` with no realm.
-  `flankLineMults` keeps its fallback for a row with no list of four.
+  `flankLineMults` takes a list of four lines, which the row holds.
 - `fate`'s **a realm's discoveries spare a beaten unit** (`deathRed`; `discDeathMult`, which both battles ask): handed
   the unit and its side. An effect for one side reaches no unit whose side isn't given. The runner adds the shares cut
   and gives the multiplier left on the chance of death, never below the kind's floor (×0.25, a quarter).

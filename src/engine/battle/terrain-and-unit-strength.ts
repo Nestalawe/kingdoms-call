@@ -612,11 +612,6 @@ export function armStr(
   }
   // (DRUIDIC — Home of the Wild is a factor of a Druidic realm's whole force in forest and jungle, R-352:
   // each battle's force-wide factors, not a step here.)
-  // ── LIVE TITLE PERK ── none: Grand Marshal (land) / Sea Lord (at sea) give the title-holder's armies
-  // nothing in a battle; those titles are end-of-turn intel lines.
-  if (heroChar) {
-    // no battle bonus (above)
-  }
   // ── DRUID MASTERY (2026-09-24, the owner) ── A Creature or Monster unit fights +20% for every level of
   // Druid its commander holds OVER the minimum needed to lead it (the DRUID_ARMY_LEVELS_P table),
   // counting Druid all the way to 9, capped at +100%. Where the requirement is WAIVED — sd40 Dragon

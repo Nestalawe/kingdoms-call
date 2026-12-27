@@ -68,19 +68,18 @@ export function theFortuneAsTheLineTellsIt(fortune: TheFortuneAsTheLineTellsIt):
 // or the ladder names, as plain values: a slug, a number, a unit's type or name, copied as the line is told. The prose
 // writes the words (the labels of armStr's, the commands', the whole force's, the grid's and the facing's).
 
-/** A unit as the battle grid names it (shortUnit, in the prose): its type, or its row's name where it has no unit (the
- *  bots' estimates). */
+/** A unit as the battle grid names it (shortUnit, in the prose): its type. */
 export interface AUnitAsTheGridNamesIt {
-  readonly a?: { readonly type: string } | null | undefined;
-  readonly name?: string | null | undefined;
+  readonly a: { readonly type: string };
 }
 
 /** A unit as the battle grid names it, copied from its row as the line is told. */
-export function aUnitAsTheGridNamesIt(row: AUnitAsTheGridNamesIt | null | undefined): AUnitAsTheGridNamesIt {
-  return { a: row?.a ? { type: row.a.type } : null, name: row?.name };
+export function aUnitAsTheGridNamesIt(row: AUnitAsTheGridNamesIt): AUnitAsTheGridNamesIt {
+  return { a: { type: row.a.type } };
 }
 
-/** Why a unit stands where it does in its side's grid, and fights at that place's multiplier (battleRegrid). */
+/** Why a unit stands where it does in its side's grid, and fights at that place's multiplier (battleRegrid). No line
+ *  tells it, so it has no words: the tests read its kind. */
 export type WhyAUnitStandsWhereItDoes =
   | {
       readonly kind: 'its ability gives it its place';
@@ -89,7 +88,7 @@ export type WhyAUnitStandsWhereItDoes =
     }
   | { readonly kind: 'a ranged unit in the front line' }
   | { readonly kind: 'a unit in the front line' }
-  | { readonly kind: 'a ranged unit shooting over its fighter'; readonly theFighter: AUnitAsTheGridNamesIt }
+  | { readonly kind: 'a ranged unit shooting over its fighter' }
   | { readonly kind: 'a unit in the second line' }
   | { readonly kind: 'a unit in the reserve' }
   | { readonly kind: 'a unit in the deep reserve' }

@@ -11,7 +11,7 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 type TheFateStages = TheStagesOfEachHookPoint['fate'];
 
 /** "strength: a realm's discoveries weight the lines behind the front" (Flanking Tactics, `flankBonus`): its row's
- *  `lines`, as written (flankLineMults takes a list of four, or its fallback). */
+ *  `lines`, as written (flankLineMults takes a list of four). */
 export const A_REALMS_DISCOVERIES_WEIGHT_THE_LINES_BEHIND_THE_FRONT = {
   'flanking-tactics': (e) => e.lines,
 } satisfies Partial<

@@ -10,7 +10,7 @@
 //
 // Red on each row's base by design (unitAbilityMult held 9; abilityFront 19 and abilityBack 6; battleFaceSide 11;
 // rollUnitFates 4; the eight volley functions of strength.ts 14 and applyMissileHit 3; battleGrid 1, battleRegrid 2
-// and abilityFlanksRough 3; applyFlakScreen 1 and applyBreachAndSwamp 1; by every name, rideThemDownBonus 2,
+// and abilityFlanksRough 3; applyFlakScreen 1 and applyBreachAndSwamp 1; by every name, rideThemDownBonus 2 (it has left since),
 // shieldFortHolds 3, combatVsChar 10 and combatVsNPC 3; by every name,
 // earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill 2 and resolveMoveOrder 1), as the player portal's
 // static test is: the one exception to refactor-only's rule that new tests pass before and after. There is no
@@ -21,7 +21,7 @@
 // registry has taken (`unitAbilityMult`; `abilityFront`, `abilityBack`; `battleFaceSide`; `rollUnitFates`;
 // `abilityMissileUnits`, `missileCap`, `missileCapReached`, `missileTargetPool`, `archeryBlockedBy`,
 // `eyesOfTheForestLine`, `missileDamageMult`, `abilityVolleys`, `applyMissileHit`; `battleGrid`, `battleRegrid`,
-// `abilityFlanksRough`; `applyFlakScreen`, `applyBreachAndSwamp`; `rideThemDownBonus`, `shieldFortHolds`,
+// `abilityFlanksRough`; `applyFlakScreen`, `applyBreachAndSwamp`; `pursuitsOfTheBeaten`, `shieldFortHolds`,
 // `combatVsChar`, `combatVsNPC`; `earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill`, `resolveMoveOrder`)
 // holds no string naming a unit type of `KC_UNIT_TYPE` that it compares, looks up by or passes to `has`, `get`,
 // `includes` or `indexOf`, counted by syntax tree with the ratchet's helper (`tools/the-ratchet/ratchet.ts`'s
@@ -34,7 +34,7 @@
 // template, planted in `unitAbilityMult` (the ratchet's helper green on each). Red on its row's base by design
 // (`unitAbilityMult` held 9; `abilityFront` 19 and `abilityBack` 6; `battleFaceSide` 11; `rollUnitFates` 4; the eight
 // volley functions of `strength.ts` 14 and `applyMissileHit` 3; `battleGrid` 1, `battleRegrid` 2 and
-// `abilityFlanksRough` 3; `applyFlakScreen` 1 and `applyBreachAndSwamp` 1; by every name, `rideThemDownBonus` 2,
+// `abilityFlanksRough` 3; `applyFlakScreen` 1 and `applyBreachAndSwamp` 1; by every name, `rideThemDownBonus` 2 (it has left since),
 // `shieldFortHolds` 3, `combatVsChar` 10 and `combatVsNPC` 3; Early Winter's 2 by every name and `resolveMoveOrder` 1),
 // the one exception to `refactor-only`'s rule. Level 0: syntax trees; nothing runs. TypeScript, in `static/`
 import fs from 'node:fs';
@@ -70,7 +70,11 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     'applyBreachAndSwamp',
     'P1-19i, before the battle',
   ],
-  ['src/engine/units/movement.ts', 'rideThemDownBonus', 'P1-19j, the rout'],
+  [
+    'src/engine/units/movement.ts',
+    'pursuitsOfTheBeaten',
+    'P1-19j, the rout (rideThemDownBonus, which it took, has left)',
+  ],
   ['src/engine/units/movement.ts', 'shieldFortHolds', 'P1-19j, the rout'],
   ['src/engine/battle/battles-between-heroes.ts', 'combatVsChar', 'P1-19j, the rout'],
   [

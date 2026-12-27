@@ -111,7 +111,7 @@ ES modules, built by Vite; every file is TypeScript (`.ts`).
     ([traps.md](../traps.md#a-battle-only-mark-is-not-part-of-the-saved-state)). Its two master tables, the cost and the
     speed by unit type, end in `satisfies Record<HumanoidUnitType, number>` (their written part; the primal rows are
     added as the file loads), and the schemas' file names a feature
-    (`ProvinceFeature`) and the title keys (`MajorTitleKey`, `MinorTitleKey`).
+    (`ProvinceFeature`) and a minor title's key (`MinorTitleKey`).
   - `tools/the-sites-pages/pages.ts` reads a module's imports that bring code, so an `import type` (of `src/schemas/`, say) adds no file
     to a page; a package's import (Zod) adds none either: its files aren't under `src/`
     ([traps.md](../traps.md#a-package-imported-from-src)).

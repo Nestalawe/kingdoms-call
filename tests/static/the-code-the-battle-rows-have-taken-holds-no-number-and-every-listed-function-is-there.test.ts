@@ -77,11 +77,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   ],
   [
     'src/engine/battle/lines.ts',
-    'BATTLE_LINE_MULTS_FLANK',
-    "B-06ay2, the battle grid: content's rows (the front's range, who faces whom, the lines' factors and limits)",
-  ],
-  [
-    'src/engine/battle/lines.ts',
     'BATTLE_RANGED_IN_FRONT',
     "B-06ay2, the battle grid: content's rows (the front's range, who faces whom, the lines' factors and limits)",
   ],

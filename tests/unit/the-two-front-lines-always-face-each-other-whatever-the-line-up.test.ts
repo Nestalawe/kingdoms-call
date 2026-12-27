@@ -54,8 +54,7 @@ const meet = (gA: BattleGrid, gD: BattleGrid) => {
   if (!a.n || !d.n) return true;
   return a.n <= d.n ? a.f >= d.f && a.l <= d.l : d.f >= a.f && d.l <= a.l;
 };
-const show = (g: BattleGrid) =>
-  g.front.map((x) => (x ? (x.r.a?.type.split(' ')[0] ?? '?').slice(0, 5) : '·')).join('|');
+const show = (g: BattleGrid) => g.front.map((x) => (x ? (x.r.a.type.split(' ')[0] ?? '?').slice(0, 5) : '·')).join('|');
 
 describe('the two fronts meet, whatever the line-up', () => {
   test('400 deploys of made-up sides: none leaves a front unit with nobody opposite while an enemy front unit has nobody opposite too', () => {

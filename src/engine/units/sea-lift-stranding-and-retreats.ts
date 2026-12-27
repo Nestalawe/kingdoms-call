@@ -98,10 +98,11 @@ export function seaLiftShortfall(
     lift.roomLeft < 0
       ? Math.max(0, lift.landUnits - lift.unitsThatMustSail - lift.humanoidFlyers)
       : lift.unitsLeftAshore.length;
-  return Math.max(1, halfBerthsShort * theUnitsAHalfBerthShortWeighsAs + beyondTheFlyers);
+  return halfBerthsShort * theUnitsAHalfBerthShortWeighsAs + beyondTheFlyers;
 }
 // The land units to put ashore so the rest can be carried: repeatedly the WEAKEST land unit whose
-// removal actually reduces the shortfall (fallback: the weakest outright). Never flyers or hulls.
+// removal actually reduces the shortfall (while it is above 0 the column holds one: the shortfall mirrors
+// seaLiftOfAColumn). Never flyers or hulls.
 export function pickStrandedUnits(
   armies: AColumnsUnits,
   leadChar: ALeaderAsTheSeaLiftReadsHim,
@@ -114,31 +115,18 @@ export function pickStrandedUnits(
     const cands = kept
       .filter((a) => !AERIAL_TYPES.has(a.type) && !SEA_TYPES.has(a.type))
       .sort((x, y) => unitBaseStrength(x) - unitBaseStrength(y) || (x._temporary ? 1 : 0) - (y._temporary ? 1 : 0));
-    const weakest = cands[0];
-    if (weakest === undefined) break; // none left to put ashore (the list holds units, never a gap)
-    let pick: AUnitAsTheSeaLiftMarksIt | null = null,
-      nsf = sf;
     for (const a of cands) {
       const s2 = seaLiftShortfall(
         kept.filter((x) => x !== a),
         leadChar,
       );
       if (s2 < sf) {
-        pick = a;
-        nsf = s2;
+        kept.splice(kept.indexOf(a), 1);
+        out.push(a);
+        sf = s2;
         break;
       }
     }
-    if (!pick) {
-      pick = weakest;
-      nsf = seaLiftShortfall(
-        kept.filter((x) => x !== pick),
-        leadChar,
-      );
-    }
-    kept.splice(kept.indexOf(pick), 1);
-    out.push(pick);
-    sf = nsf;
   }
   // Take back aboard, strongest first, anything that still fits once the rest are ashore — a unit
   // landed early to ease the shortfall may have room again after a heavier unit went.
@@ -557,7 +545,7 @@ export function navalSplitRetreat(
   };
   let stayed = false;
   if (seaOk.length) {
-    const dest = bestRetreat(turnContext, ch, seaOk) ?? seaOk[0];
+    const dest = bestRetreat(turnContext, ch, seaOk);
     if (!dest) throw new TypeError("Cannot read properties of undefined (reading 'characters')"); // (a list just found not empty)
     const ashore = pickStrandedUnits(standing, ch); // exactly who the hulls cannot lift
     const taken = standing.filter((a) => !ashore.includes(a));
@@ -620,7 +608,7 @@ export function navalSplitRetreat(
   }
   const goInland = standing.filter((a) => !SEA_TYPES.has(a.type));
   if (landFriendly.length && goInland.length) {
-    const dest = bestRetreat(turnContext, ch, landFriendly) ?? landFriendly[0];
+    const dest = bestRetreat(turnContext, ch, landFriendly);
     if (!dest) throw new TypeError("Cannot read properties of undefined (reading 'characters')"); // (a list just found not empty)
     ch.armies = (asItsGuardReadsIt(ch.armies) ?? []).filter((a) => !ships.includes(a));
     move(dest);

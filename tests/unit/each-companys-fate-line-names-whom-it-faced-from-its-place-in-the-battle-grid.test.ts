@@ -68,7 +68,7 @@ function fight(
 
 /** The army of a side's row by its name. */
 function armyOf(force: readonly BattleRow[], name: string | undefined): ArmyInABattle {
-  const a = force.find((r) => r.a?.unitName === name)?.a;
+  const a = force.find((r) => r.a.unitName === name)?.a;
   if (a?.unitName === undefined) throw new Error(`no company named ${String(name)}`);
   return a;
 }

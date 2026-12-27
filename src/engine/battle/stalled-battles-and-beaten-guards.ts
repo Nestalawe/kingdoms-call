@@ -322,9 +322,7 @@ export function resolveStalledBattles(
           } else if (adj.length > 0) {
             const _fromS = attacker._attackedFrom === undefined ? undefined : G.world.provinces[attacker._attackedFrom];
             const dest =
-              _fromS && adj.some((p2) => p2.id === _fromS.id)
-                ? _fromS
-                : (bestRetreat(turnContext, attacker, adj) ?? adj[0]); // with a choice, the most valuable ground wins
+              _fromS && adj.some((p2) => p2.id === _fromS.id) ? _fromS : bestRetreat(turnContext, attacker, adj); // with a choice, the most valuable ground wins
             if (!dest) throw new TypeError("Cannot read properties of undefined (reading 'characters')"); // (adj holds one)
             prov.characters = (asItsGuardReadsIt(prov.characters) ?? []).filter((id) => id !== attacker.id);
             dest.characters = asItsGuardReadsIt(dest.characters) ?? [];

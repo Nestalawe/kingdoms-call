@@ -531,11 +531,11 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       const defRetreatTo =
         defFromProv && defFromProv.id !== prov.id && defFriendlyAdj.some((p2) => p2.id === defFromProv.id)
           ? defFromProv
-          : (bestRetreat(
+          : bestRetreat(
               turnContext,
               def,
               defFriendlyAdj.filter((p2) => p2.id !== prov.id),
-            ) ?? defFriendlyAdj[0]); // adjacent only; with a choice, the most valuable ground wins
+            ); // adjacent only; with a choice, the most valuable ground wins
       if (!defRetreatTo) throw new TypeError("Cannot read properties of undefined (reading 'name')"); // (this branch has ground to fall back on)
       narrate(narrative, {
         kind: 'the loser retreats to a province',
@@ -733,11 +733,11 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       const retreatTo =
         fromProv && fromProv.id !== prov.id && atkFriendlyAdj.some((p2) => p2.id === fromProv.id)
           ? fromProv
-          : (bestRetreat(
+          : bestRetreat(
               turnContext,
               atk,
               atkFriendlyAdj.filter((p2) => p2.id !== prov.id),
-            ) ?? atkFriendlyAdj[0]); // adjacent only; with a choice, the most valuable ground wins
+            ); // adjacent only; with a choice, the most valuable ground wins
       if (!retreatTo) throw new TypeError("Cannot read properties of undefined (reading 'name')"); // (this branch has ground to fall back on)
       narrate(narrative, {
         kind: 'the loser retreats to a province',

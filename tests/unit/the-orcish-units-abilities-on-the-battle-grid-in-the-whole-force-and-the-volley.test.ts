@@ -11,9 +11,9 @@
 //   Orc Garrison     Bloodthirsty (×1.15 facing foot when defending) · Raiders' Muster (tests/scenario/raiders-muster-…)
 //                    No Hold the Gate (R-144): defending, hit from the side at a line's end (the Human units' file)
 // Grids placed and faced from rows made by the test (tests/lib/hand-made-battle-lines.ts), each side's strengths the
-// table below (BASE); each unit's facing and place in words through the prose (theWordsOfWhyAUnitFacesAsItDoes and
-// theWordsOfWhyAUnitStandsWhereItDoes). unitAbilityMult and missileDamageMult are called on units made by the test,
-// each with a quality, a race and a name (the types ask; neither reads them). Any page error is this file throwing (an
+// table below (BASE); each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes), its
+// place by the reason the grid gives it (its kind and its ability). unitAbilityMult and missileDamageMult are called on
+// units made by the test, each with a quality, a race and a name (the types ask; neither reads them). Any page error is this file throwing (an
 // unexpected console.error fails it: tests/setup/each.ts). Each scene also asks how many of a type it faced or placed,
 // so a scene that faces none fails.
 // Level 1 (unit): the grid, the facing and the force's strength are pure functions, called on the engine's modules.
@@ -29,10 +29,7 @@ import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { missileDamageMult, unitAbilityMult } from '../../src/engine/battle/strength.ts';
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
-import {
-  theWordsOfWhyAUnitFacesAsItDoes,
-  theWordsOfWhyAUnitStandsWhereItDoes,
-} from '../../src/views/prose/the-words-of-a-battles-lines.ts';
+import { theWordsOfWhyAUnitFacesAsItDoes } from '../../src/views/prose/the-words-of-a-battles-lines.ts';
 import { fight as fightOnTheHandMadeTable, type AFacedGrid, type ASidesUnits } from '../lib/hand-made-battle-lines.ts';
 
 /** The units' final strengths in these scenes (a type it doesn't name is 8). */
@@ -58,11 +55,9 @@ const fight = (mine: ASpec, theirs: ASpec, W: number, terrain: string) =>
   fightOnTheHandMadeTable(withTheirStrengths(mine), withTheirStrengths(theirs), W, terrain);
 
 /** A grid's faced units of a type. */
-const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a?.type === type);
+const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a.type === type);
 /** Why a faced unit faces as it does, in words. */
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
-/** Why a placed unit stands where it does, in words. */
-const whereWhy = (u: AFacedGrid['units'][number]) => theWordsOfWhyAUnitStandsWhereItDoes(u.why);
 /** A unit of a type as a force lists it. */
 const aUnit = (type: string): ArmyInABattle => ({ type, quality: 'Average', race: '', unitName: type });
 /** Within 1e-6. */
@@ -145,7 +140,7 @@ describe('Frenzy: Berserkers facing foot ×1.15; Driven Before Them: +10% per Go
     );
 
     test('the Berserkers, strongest, hold the centre with a Horde on each side', () => {
-      expect(r.me.front[1]?.r.a?.type).toBe('Orc Berserkers');
+      expect(r.me.front[1]?.r.a.type).toBe('Orc Berserkers');
     });
 
     test('Driven Before Them: two Hordes beside them, +20%, on top of Frenzy', () => {
@@ -178,7 +173,11 @@ describe('Brawling Archers: Black Arrows forced into the front fight at ×1, oth
     expect(front).toHaveLength(2);
     for (const u of front) {
       expect(near(u.mult, 1)).toBe(true);
-      expect(whereWhy(u)).toMatch(/Brawling Archers/);
+      expect(u.why).toEqual({
+        kind: 'its ability gives it its place',
+        ability: { slug: 'brawling-archers' },
+        itsLine: 'front',
+      });
     }
   });
 
@@ -237,7 +236,7 @@ describe("Terror From Above: with Wyverns on the other side, the enemy's stronge
     );
     const t = r.them.face.units.filter((u) => why(u).includes('Terror From Above'));
     expect(t).toHaveLength(1);
-    expect(t[0]?.row.a?.type).toBe('Men-at-Arms');
+    expect(t[0]?.row.a.type).toBe('Men-at-Arms');
     expect(near(t[0]?.m ?? Number.NaN, 0.85)).toBe(true);
   });
 

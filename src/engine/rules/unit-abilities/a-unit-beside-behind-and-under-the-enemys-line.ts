@@ -56,7 +56,7 @@ export const BESIDE_AND_BEHIND_IT_IN_THE_FRONT_LINE = {
     const { numbers, counts } = ROWS['driven-before-them'];
     const n = facts.theUnitsEitherSide.filter((u) => u !== null && counts.some((t) => t === u.unitType)).length;
     if (!n) return null;
-    const g = 1 + Math.min(numbers.atMost.value, numbers.perGoblinHordeBeside.value * n);
+    const g = 1 + numbers.perGoblinHordeBeside.value * n;
     return { multiplier: m * g, ability: { slug: 'driven-before-them', factor: g } };
   },
 } satisfies Partial<Record<UnitAbilitySlug, TheStrengthStages['beside and behind it in the front line']>>;
