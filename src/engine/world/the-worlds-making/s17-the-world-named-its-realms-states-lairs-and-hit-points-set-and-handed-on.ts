@@ -116,7 +116,6 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
     provinces,
     players.map((pl) => pl.homeProvinceId),
     sz.cols,
-    sz.rows,
     ITEMS_BY_TIER[4].length,
   );
   // name every lair AFTER its guardian is settled, from that guardian's own pools, and uniquely

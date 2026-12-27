@@ -1,6 +1,5 @@
 // Helpers of the turn, called directly on the engine's modules:
-// - provName (the balance matrix never runs it) and provOf: a province's name by id ('unknown' when there is none),
-//   and the province a hero stands in.
+// - provOf: the province a hero stands in.
 // - neighborInDir (property, fast-check): on any map, the six compass directions name exactly a province's neighbours,
 //   in getNeighborsP's order, the columns wrapping round and nothing past the top or bottom row.
 // - The hex step both call (src/engine/rules-on-plain-values/; src/shared/ hands the player portal its
@@ -15,8 +14,8 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Helpers of the turn, called directly on the engine's modules:
-// `provName` (the balance matrix never runs it) gives a province's name by id, `unknown` when it has none; `provOf` the
-// province a hero stands in. As properties (fast-check): on any map the six directions of `neighborInDir` name exactly
+// `provOf` gives the province a hero stands in. As properties (fast-check): on any map the six directions of
+// `neighborInDir` name exactly
 // a province's neighbours, in `getNeighborsP`'s order; the hex step both call names each direction's
 // neighbour on a staged map, on even and odd rows, at the edges and across the wrap; pre-battle damage never raises a
 // strength of at least 1 and never takes it below 1, nor, from a battle's damage alone, below a quarter
@@ -58,18 +57,10 @@ const theRecruitLimits = await import('../../src/engine/units/recruit-limits.ts'
 const { ARMY_SPEED_MASTER } = await import('../../src/engine/army-tables.ts');
 const { homeProvinceIdFor: homeProvinceIdForAsItsModuleExportsIt } = await import('../../src/engine/grand-design.ts');
 
-describe('provName and provOf', () => {
-  const provName = theMapHelpers.provName as unknown as (tc: TurnContext, id: unknown) => string;
+describe('provOf', () => {
   const provOf = theMapHelpers.provOf as unknown as (tc: TurnContext, c: { location: number }) => unknown;
   const tc = aFreshTurnsContextOnTheWorld(engine, {
     world: { cols: 2, rows: 1, provinces: [{ id: 0, name: 'Highmere' }, { id: 1 }] },
-  });
-
-  test("a province's name by id, and 'unknown' when it has none or there is no such province", () => {
-    expect(provName(tc, 0)).toBe('Highmere');
-    expect(provName(tc, 1)).toBe('unknown');
-    expect(provName(tc, 7)).toBe('unknown');
-    expect(provName(tc, null)).toBe('unknown');
   });
 
   test('the province a hero stands in', () => {

@@ -39,7 +39,6 @@ import {
   theFleetAHomeOfItsRaceOffers,
   theLandTypesAHomeOffers,
 } from '../tables.ts';
-import { getDruidLevel } from '../../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   ALIGNMENTS_P,
   theWageOfAHeroInService,
@@ -54,7 +53,7 @@ import {
 } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { ABILITIES_P, shuffleP } from '../../battle/fortune.ts';
 import { SEA_GUARDIAN_NAMES, nextHeroName } from '../../names.ts';
-import { FEATURE_POOLS_P, RITUAL_SITE_NAMES } from '../../items/tiers-and-hoards.ts';
+import { RITUAL_SITE_NAMES } from '../../items/tiers-and-hoards.ts';
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { neutralDefCount, rP } from '../../units/drill-and-spoils.ts';
 import { armyUnitName } from '../../dice-and-army-names.ts';
@@ -115,7 +114,7 @@ export const REALM_COLOURS: readonly string[] = [
 export const REALM_COLOUR_FALLBACK = '#c8b48c'; // an 11th seat should never happen; parchment-tan if it does
 
 /** What the homes read: the realms as the setup hands them, the set-up's (S0's) map size, provinces' list, hex grid's
- *  neighbour offsets for even and odd rows and content tables, the capitals (S1), and the count of the wild beasts on
+ *  neighbour offsets for even and odd rows and primal units' rows, the capitals (S1), and the count of the wild beasts on
  *  the map (S0's, R-252), which the creed's neighbour adds to and a re-raced wild province takes from. */
 export interface WhatTheHomesRead {
   readonly setupPlayers: readonly ARealmAsTheSetUpHandsIt[];
@@ -125,7 +124,6 @@ export interface WhatTheHomesRead {
   readonly offEven: readonly (readonly [number, number])[];
   readonly offOdd: readonly (readonly [number, number])[];
   readonly primalDefs: Readonly<Partial<Record<string, { readonly race?: string | undefined }>>>;
-  readonly featurePools: Readonly<Partial<Record<string, readonly string[]>>>;
   readonly homeCells: readonly ACellOfTheGrid[];
   readonly theWildBeastsOnTheMap: TheWildBeastsOnTheMap;
 }
@@ -148,7 +146,6 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
   offEven,
   offOdd,
   primalDefs,
-  featurePools,
   homeCells,
   theWildBeastsOnTheMap,
 }: WhatTheHomesRead) {
@@ -255,7 +252,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     const _isHumanoid = (n: AProvinceAsTheWorldIsMadeIt | null) => !!n && !isTheRaceTheWildsOrOneOfItsSubRaces(n.race);
     // when a tax band has to be FORCED, prefer a cell that is not an earlier king's guaranteed pair
     // member, so fixing this home can't silently break a neighbouring home's.
-    const _earlierPair = new Set(playerStarts.flatMap((h) => h._homePairIds ?? []));
+    const _earlierPair = new Set(playerStarts.flatMap((h) => theOneMadeSure(h._homePairIds)));
     const homeLandNbrs = [
       ..._rawLandNbrs.filter((n) => !_earlierPair.has(n.id)),
       ..._rawLandNbrs.filter((n) => _earlierPair.has(n.id)),
@@ -320,9 +317,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         // (a) this home's own pair, (b) an earlier king's pair, or (c) any cell in an earlier
         // king's ring (that would push their ring over the one-primal cap after their cap pass has
         // already run).
-        const _protectedIds = new Set(best._homePairIds ?? []);
+        const _protectedIds = new Set(best._homePairIds);
         playerStarts.forEach((h) => {
-          (h._homePairIds ?? []).forEach((id) => _protectedIds.add(id));
+          theOneMadeSure(h._homePairIds).forEach((id) => _protectedIds.add(id));
           getNeighborsP(h, cols, rows, provinces).forEach((n) => {
             _protectedIds.add(n.id);
           });
@@ -438,7 +435,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
             unitName: theOneMadeSure(armyUnitName(primalUnit)),
           }));
           cand.npcArmies = cand.neutralDefenders.length;
-          if (_besideTheStones && !cand.features.some((f) => f.ritualSite)) {
+          if (_besideTheStones) {
             cand.features.push({
               name: theOneMadeSure(RITUAL_SITE_NAMES[Math.floor(kcRng() * RITUAL_SITE_NAMES.length)]),
               ritualSite: true,
@@ -482,18 +479,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     {
       const weakMons = theBeastsAHomesWeakLairMayBeGiven();
       if (weakMons.length > 0) {
-        if (best.features.length === 0) {
-          const wpool = featurePools[best.terrain] ?? FEATURE_POOLS_P.plain;
-          best.features.push({
-            name: theOneMadeSure(wpool[Math.floor(kcRng() * wpool.length)]),
-            tier: 'Weak',
-            monster: { ...theOneMadeSure(weakMons[Math.floor(kcRng() * weakMons.length)]) },
-            discovered: true,
-            discoveredBy: [pi],
-            cleared: false,
-            treasure: Math.max(1, rP(1, THE_HOMES.theMostTreasureOfAHomesWeakLair)),
-          });
-        } else if (!best.features.some((f) => f.monster?.power === 'Weak')) {
+        if (!best.features.some((f) => f.monster?.power === 'Weak')) {
           // 2026-09-09g: softening a starting lair swaps its guardian, so its own difficulty must
           // follow — otherwise this one lair in the world reads Powerful while a Weak beast sits in
           // it.
@@ -569,17 +555,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         // a king whose alignment's row says so starts with its skeletal companies only (R-523)
         if (doTheSkeletalCompaniesAKingOfTheAlignmentStartsWithReplaceHisOwn(sp.alignment)) return [];
         const nonGarrison = startArmyPool.filter((t) => !t.toLowerCase().includes('garrison'));
-        let pool = nonGarrison.length > 0 ? nonGarrison : startArmyPool;
-        // Never hand a king a starting unit his own Druid skill can't lead cleanly. Own-race troops
-        // are commanded as if Druid 1 (the same-race rule), so keep only types whose required Druid
-        // level is within reach — this filters out exotic own-race beasts (Eagle Riders, Noble
-        // Griffons, Wyvern Riders, etc.) that would otherwise saddle a low-Druid king with a
-        // strength penalty from turn one. Fall back to the full pool only if nothing qualifies.
-        const kingDruidReach = Math.max(1, Number(kingSkills['druid']) || 0);
-        const safe = pool.filter((t) => getDruidLevel(t) <= kingDruidReach);
-        if (safe.length > 0) pool = safe;
-        const t1 = (pool[0] ?? '') || 'Shieldwall Levies',
-          t2 = (pool[Math.min(1, pool.length - 1)] ?? '') || (pool[0] ?? '') || 'Shieldwall Levies';
+        const pool = nonGarrison.length > 0 ? nonGarrison : startArmyPool;
+        const t1 = theOneMadeSure(pool[0]),
+          t2 = theOneMadeSure(pool[Math.min(1, pool.length - 1)]);
         const a1: Army = { type: t1, quality: 'Average', race: sp.race, unitName: theOneMadeSure(armyUnitName(t1)) };
         const a2: Army = { type: t2, quality: 'Average', race: sp.race, unitName: theOneMadeSure(armyUnitName(t2)) };
         return [a1, a2];

@@ -190,7 +190,7 @@ garrisons and the humanoid fleets, in `KC_UNIT_TYPES_RAISED_TWO_A_TURN_BESIDE_TH
 ## A beast joining a column checks its leader's Druid
 
 A realm's hero leads at most as many Creature and Monster units as his Druid level
-(`beastCommandCount`, `beastsLed`, `beastCommandRoom`, module level beside `druIdPenaltyMult`). The rule is enforced
+(`beastCommandCount`, `beastCommandRoom`, module level beside `druIdPenaltyMult`). The rule is enforced
 where a beast joins a column: Recruit Armies (overflow musters into the garrison), Pick Up Army, Leave/Transfer to a
 hero and Wild Calling. A new path that puts a living beast into a hero's `armies` must ask `beastCommandRoom` first,
 or the cap is quietly broken. The player portal's hero card counts with the same `countsAgainstBeastCommand`

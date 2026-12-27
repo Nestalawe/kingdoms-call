@@ -37,7 +37,7 @@ export function everyCoastalHumanoidProvinceOffersItsRacesFleet({
     });
     if (!coastal) return;
     if (p.armyTypes.some((t) => fleetTypes.has(t))) return;
-    const fleet = theOneMadeSure((fleetsByRace[String(p.race)] ?? ['Galleon Fleet'])[0]);
+    const fleet = theOneMadeSure(theOneMadeSure(fleetsByRace[String(p.race)])[0]);
     p.armyTypes.push(fleet);
   });
 }

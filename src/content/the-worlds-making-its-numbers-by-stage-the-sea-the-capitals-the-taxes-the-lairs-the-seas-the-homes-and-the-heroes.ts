@@ -1,9 +1,10 @@
 // The world's making's numbers, one row a
 // stage, in the order the making reads them: the sea share the GM picks, the capitals' spacing, each home's ring, the
 // provinces' taxes, peoples, unit pools, features and lairs, the seas by kind and their guardians, the homes, the kings
-// and their heroes, the wild country, the tax floor, the neutral heroes, the province pools' chances and the bots'
-// realms. The world's making (src/engine/world/generate.ts, src/engine/world/tables.ts and src/engine/bots/setup.ts)
-// reads each from here. A chance is the share of the die (0 to 1) under which a thing happens; a range is the least and
+// and their heroes, the wild country, the neutral heroes, the province pools' chances, the ritual sites, the barrows,
+// and the graves and the mercenary bands seeded. The world's making (its stages in
+// src/engine/world/the-worlds-making/ and the files beside them in src/engine/world/) reads each from here. A chance
+// is the share of the die (0 to 1) under which a thing happens; a range is the least and
 // the most a die rolls, both included. A value changed makes other worlds from the same seed. Nothing here imports the
 // engine.
 
@@ -90,8 +91,8 @@ export const THE_SEA_FEATURES_AND_THEIR_GUARDIANS = {
 
 /** S9. The homes: how well a realm knows its home (per cent) and the home's tax; the creed's neighbour beside the
  *  standing stones (the chance a land re-terrained there is forest, not jungle), its bank (the chance of the
- *  Creatures', not the Monsters', where either may be dealt) and the chance its defenders are Veterans; the most of a
- *  home's weak lair's treasure; the land unit types a home offers, drawn from its race's whole list (R-519). */
+ *  Creatures', not the Monsters', where either may be dealt) and the chance its defenders are Veterans; the land
+ *  unit types a home offers, drawn from its race's whole list (R-519). */
 export const THE_HOMES = {
   howWellARealmKnowsItsHome: 100,
   theTaxOfAHome: 10,
@@ -99,7 +100,6 @@ export const THE_HOMES = {
   theChanceTheStonesNeighbourIsForest: 0.5,
   theChanceTheCreedsNeighbourHoldsCreatures: 0.5,
   theChanceTheCreedsNeighboursDefendersAreVeterans: 0.5,
-  theMostTreasureOfAHomesWeakLair: 6,
 } as const;
 
 /** S9. A king and his heroes: the king's skills before his creed's and his own; the HP a king and a starting hero are
@@ -117,9 +117,6 @@ export const A_KING_AND_HIS_HEROES = {
 
 /** S10. The wild country near the two crowns: the chance its defenders are Veterans. */
 export const THE_WILD_COUNTRY_NEAR_THE_TWO_CROWNS = { theChanceItsDefendersAreVeterans: 0.5 } as const;
-
-/** S12. The tax floor: the least tax of a land province (every land tax is already rolled at least this: KD-454). */
-export const THE_TAX_FLOOR = { theLeastTaxOfALandProvince: 2 } as const;
 
 /** S15. The strongest neutral mix: the weight a defender's grade sorts by when the grades' table gives it none. */
 export const THE_STRONGEST_NEUTRAL_MIX = { theWeightOfAGradeTheTableGivesNone: 2 } as const;

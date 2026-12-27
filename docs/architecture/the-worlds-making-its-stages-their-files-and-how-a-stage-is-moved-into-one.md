@@ -1,8 +1,8 @@
 # The world's making: its stages, their files, and how a stage is moved into one
 
-`generateNewGame` (`src/engine/world/generate.ts`) makes a new world at Turn 0 in eighteen stages, S0 to S17: the
-set-up, the capitals, each home's ring, the provinces, and so on to the naming pass. Each stage is a function in a file
-of its own in `src/engine/world/the-worlds-making/`. **The stages' list**,
+`generateNewGame` (`src/engine/world/generate.ts`) makes a new world at Turn 0 in seventeen stages, S0 to S17 with no
+S12: the set-up, the capitals, each home's ring, the provinces, and so on to the naming pass. Each stage is a function in
+a file of its own in `src/engine/world/the-worlds-making/`. **The stages' list**,
 `the-stages-in-the-order-they-run.ts` beside them, is the one home of their order, their ids and their names in game
 terms: each entry is a stage's id, what it makes, and its function, in a typed `as const` list. `generateNewGame` takes
 the stages' functions from the list as it starts, each under its own name, and calls them in the list's order,

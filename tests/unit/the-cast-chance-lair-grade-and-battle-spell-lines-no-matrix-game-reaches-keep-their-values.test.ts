@@ -108,7 +108,7 @@ const aProvince = (id: number, col: number, features: unknown[] | undefined, ter
 type TheProvinces = Parameters<typeof assignLairGrades>[0];
 /** The provinces given, graded (the map does not wrap), and each lair's grade, province by province. */
 const graded = (provinces: ReturnType<typeof aProvince>[], homeIds: number[] | null, relics: number) => {
-  assignLairGrades(provinces as unknown as TheProvinces, homeIds, 0, 1, relics);
+  assignLairGrades(provinces as unknown as TheProvinces, homeIds, 0, relics);
   return provinces.map((p) => (p.features ?? []).map((f) => (f && typeof f === 'object' && 'tier' in f ? f.tier : f)));
 };
 const count = (grades: unknown[][], grade: string) => grades.flat().filter((g) => g === grade).length;

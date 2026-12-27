@@ -285,9 +285,7 @@ test('ritual sites: only where a Pagan realm plays, a fifth of the land spread o
   const making = (stage: string) => source(`src/engine/world/the-worlds-making/${stage}`);
   // the province pass and the wild country pass place none; the homes' pass places the Pagan's neighbour; S17 the rest
   expect(making('s03-every-province-made-its-terrain-tax-armies-and-lairs.ts')).not.toContain('ritualSite: true');
-  expect(making('s09-each-home-tailored-and-its-king-and-heroes-made.ts')).toContain(
-    'if (_besideTheStones && !cand.features.some((f) => f.ritualSite))',
-  );
+  expect(making('s09-each-home-tailored-and-its-king-and-heroes-made.ts')).toContain('ritualSite: true');
   const pass = fs
     .readdirSync(path.join(ROOT, 'src/engine/world/the-worlds-making'))
     .filter((file) => file.startsWith('s10-'));

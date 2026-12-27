@@ -241,11 +241,7 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         // CREATURE_ARMIES / MONSTER_ARMIES sets (Druidic favours Creatures, Evil favours Monsters).
         // 2026-10-13 (Creatures and Monsters IV): Great Bears in forest and mountain, Unicorn Herd on the plain
         // and in the forest, Mammoth Host on the plain and in the desert.
-        // the bank by any terrain's name
-        const bankByTerrain: Readonly<Partial<Record<string, readonly string[]>>> = wantCreature
-          ? THE_WILD_CREATURES_BY_TERRAIN
-          : THE_WILD_MONSTERS_BY_TERRAIN;
-        const pool = bankByTerrain[terrain] ?? (wantCreature ? ['Stone Giants'] : ['Cave Trolls']);
+        const pool = (wantCreature ? THE_WILD_CREATURES_BY_TERRAIN : THE_WILD_MONSTERS_BY_TERRAIN)[terrain];
         // of the beasts the terrain allows, the one the fewest provinces hold so far (R-252)
         primalUnit = theBeastDealtLeastSoFar(pool, theWildBeastsOnTheMap, kcRng);
         // Province race carries the singular sub-race noun (e.g. 'Primal:Stone Giant'); the player
