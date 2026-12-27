@@ -89,8 +89,6 @@ export function theWordsOfTheMoveOrdersLine(fact: TheFactOfTheMoveOrdersLine): s
       return `${fact.heroName} finds the waters of ${fact.provinceName} sealed by an enemy blockade — the crossing is barred this turn.`;
     case 'a column is turned back at a flooded province':
       return `${fact.heroName} is turned back at ${fact.provinceName}: the province has been FLOODED and acts as open sea this turn. Land armies cannot wade across — only fleets (or flying units) may pass until the waters recede at turn's end.`;
-    case 'a fleet cannot move between land provinces without crossing the sea':
-      return `${fact.heroName} leads only naval armies (${fact.unitTypes.join(', ')}) and cannot move directly between land provinces without crossing sea.`;
     case 'a column has too little shipping to put to sea':
       return (
         `${fact.heroName} cannot put to sea: ${String(fact.landUnitTypes.length)} land arm${fact.landUnitTypes.length !== 1 ? 'ies' : 'y'} (${fact.landUnitTypes.join(', ')}) need ${String(fact.hullsNeeded)} hull${fact.hullsNeeded !== 1 ? 's' : ''} of shipping, but the force has only ${String(fact.berths)} berth${fact.berths !== 1 ? 's' : ''} aboard its hulls` +
@@ -124,10 +122,6 @@ export function theWordsOfTheMoveOrdersLine(fact: TheFactOfTheMoveOrdersLine): s
       return `${fact.heroName} makes a coastal landing in ${fact.provinceName}.`;
     case 'a column leading naval units cannot march overland':
       return `${fact.heroName} cannot march overland while leading naval units (${fact.navalUnitTypes.join(', ')}) — ships and sea-beasts cannot cross land. Leave them behind to march, or sail to an adjacent sea province.`;
-    case 'a fleet on land can only sail to an adjacent sea province':
-      return `${fact.heroName} leads only naval armies (${fact.unitTypes.join(', ')}) and cannot march overland — from a land province a fleet can only sail to an adjacent sea province.`;
-    case 'a column cannot enter the terrain of a province':
-      return `${fact.heroName} cannot enter ${fact.provinceName} (${fact.terrain}).`;
     case 'a hero has no land movement points left this turn':
       return `${fact.heroName} has no land movement points left this turn.`;
     case 'a necromancer senses graves underfoot on the march':

@@ -194,7 +194,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a Legendary relic cannot be lifted from a lair':
       return `${fact.heroName} eyes ${theNameWithItsArticle(fact.guardianName ?? 'guardian')}'s relic, but a Legendary treasure is not something that can be spirited away — it must be won by defeating its keeper.`;
     case "a thief slips a magic item from a lair's hoard":
-      return `🗝 ${fact.heroName} also slips ${fact.isLegendary ? 'the LEGENDARY ' : 'the '}${theNameWithoutItsOwnArticle(fact.itemName)} (${fact.itemDesc}) out from under the guardian's nose! ${fmtRoll(fact.chance, fact.roll)}`;
+      return `🗝 ${fact.heroName} also slips the ${theNameWithoutItsOwnArticle(fact.itemName)} (${fact.itemDesc}) out from under the guardian's nose! ${fmtRoll(fact.chance, fact.roll)}`;
     case 'a hero notes how he carries what a lair gave up':
       return theWordsOfTheItemsAHeroGained(fact.theItemsHeGained);
     case "a thief cannot get near a hoard's magic":
@@ -205,8 +205,6 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return theWordsOfTheItemsLore(fact.items);
     case 'a hero clears a lair and hauls out its magic':
       return `Victory! ${fact.heroName} claims ${String(fact.gold)}g from ${theNameWithItsArticle(fact.siteName)} and hauls out ${itemNameList(fact.items, false)}.`;
-    case 'among the bones a hero recovers what the fallen left':
-      return `Among the bones of the fallen, ${fact.heroName} recovers ${itemNameList(fact.items, false)}.`;
     case 'a hero clears a lair that holds no magic':
       return `Victory! ${fact.heroName} claims ${String(fact.gold)}g from ${theNameWithItsArticle(fact.siteName)}, though the lair holds no magic${fact.stolenItemNames.length ? ` — a thief got here first and lifted ${fact.stolenItemNames.join(', ')}` : ''}.`;
     case "a sworn hero keeps only a share of a lair's gold":

@@ -27,12 +27,11 @@ import type { Army, Character, Province } from '../../schemas/saved-game-state.t
 import type { TurnContext } from '../turn/context.ts';
 
 /** A unit as the sea lift, the stranding and a naval retreat read and mark it: a unit in a battle, the realm whose
- *  hulls a naval retreat left ashore (navalHeldIn reads it; the battle's caller clears it), and where it rallied from
- *  (the retreat deletes both). */
+ *  hulls a naval retreat left ashore (navalHeldIn reads it; the battle's caller clears it), and whether it rallied from
+ *  a garrison (the retreat deletes the mark). */
 type AUnitAsTheSeaLiftMarksIt = ArmyInABattle & {
   _navalHold?: number | null;
   _fromGarrison?: boolean;
-  _fromLeaderless?: number;
 };
 /** A column's units as the sea lift reads them: a gap passed over, and none read as no units. */
 type AColumnsUnits = readonly (AUnitAsTheSeaLiftMarksIt | null | undefined)[] | null | undefined;
@@ -411,7 +410,6 @@ export function _navalLeaveBehind(
       // (a hero of no realm on ground no realm holds leaves no tag: one naming no realm reads as none, and is never cleared)
       if (owner != null) a._navalHold = owner;
       delete a._fromGarrison;
-      delete a._fromLeaderless;
       delete a._garrisonOf;
     });
     // A ship that rallied out of this province's own garrison is ALREADY in the array (the rally
@@ -587,13 +585,12 @@ export function navalSplitRetreat(
           // A battle fights on a pooled COPY of the beaten side's column, so the heroes it was pooled from still lead
           // these very companies: take them off every hero's column (they belong to the shore's garrison now; five
           // callers fight on pooled copies, and only two sweep their parties afterwards), and drop the marks a company
-          // rallied from a garrison or a leaderless host carries, as _navalLeaveBehind does. The companies are handed
+          // rallied from a garrison carries, as _navalLeaveBehind does. The companies are handed
           // back to the caller (_companiesSentOverland): one that rallied a garrison or a leaderless host keeps those in
           // lists of its own, and takes these off them as it takes off the ships left ashore.
           turnContext._companiesSentOverland.push(...real);
           real.forEach((a) => {
             delete a._fromGarrison;
-            delete a._fromLeaderless;
             delete a._garrisonOf;
           });
           wipeABattlesMarksFromItsUnits(real); // they leave the battle before its end, which wipes the rest's

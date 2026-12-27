@@ -669,7 +669,7 @@ const aBattle = (won: boolean, before: (...a: unknown[]) => void = noop) => {
 };
 const namesOf = (us: readonly Unit[]) => us.map((u) => u.unitName);
 /** Whether a unit still holds a mark the battle on arrival writes while it stands in a defender's line. */
-const marked = (u: Unit) => '_fromLeaderless' in u || '_fromGarrison' in u;
+const marked = (u: Unit) => '_fromGarrison' in u;
 
 describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => {
   test("an enemy province with no living defender: a fallen hero's leaderless host forms up with the garrison, and the march fights them all", () => {

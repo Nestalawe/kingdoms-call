@@ -290,7 +290,6 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
   | {
       kind: "a thief slips a magic item from a lair's hoard";
       heroName: string;
-      isLegendary: boolean;
       itemName: string;
       itemDesc: string;
       chance: number;
@@ -316,7 +315,6 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       siteName: string;
       items: AnItemAsTheLineNamesIt[];
     }
-  | { kind: 'among the bones a hero recovers what the fallen left'; heroName: string; items: AnItemAsTheLineNamesIt[] }
   | {
       kind: 'a hero clears a lair that holds no magic';
       heroName: string;
@@ -430,7 +428,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   "the realm's lore yields an extra find": "its event's",
   'the lore of the items a lair gave up': "its event's",
   'a hero clears a lair and hauls out its magic': "its event's",
-  'among the bones a hero recovers what the fallen left': "its event's",
   'a hero clears a lair that holds no magic': "its event's",
   "a sworn hero keeps only a share of a lair's gold": "its event's",
   'a hero is forced to retreat from a lair': "its event's",

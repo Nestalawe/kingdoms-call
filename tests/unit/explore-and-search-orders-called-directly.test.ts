@@ -23,7 +23,7 @@
 // thief's haul and relic, an emptied or bare hoard (a realm that knew it bare kept), a beast pacified (and one talked
 // down by parley in the guardian's own fight, its end stood in: half the Monster-Bane merit, no hit points, R-157), a
 // guardian of no grade counted at his lair's, the challengers' kit, a hero beaten back or fled, Battlefield Surgery,
-// and the fight's statistics record; a search naming no lair past a gap in the list; Discover Lost Ruin's empty order,
+// and the fight's statistics record; Discover Lost Ruin's empty order,
 // a guardian of no grade, two sites in one province; and an older save's lair stocked when first read (a clearer's gold
 // from its guardian's band, its items before hoards, one item rolled). 96 planted faults in the six functions, their
 // calls and `processOrder`'s checks each turn at least one of the two tests red, and every test goes red for at least
@@ -36,7 +36,6 @@ import {
   lair,
   magicItem,
   aWokenRitualSite,
-  ritualSite,
   type Feature,
 } from '../lib/explore-and-search-order-cases.ts';
 import {
@@ -501,29 +500,6 @@ describe('Search Lair, called directly: what follows the fight', () => {
       });
       expect(f['_pickedCleanBy']).toEqual([1, 0]);
     }
-  });
-
-  test('a search that names no lair, its first site a gap in the list: the first lair standing, else the first lair, else nothing', () => {
-    // (a save the schema reads holds no gap; the fallbacks are what the search keeps for one)
-    const searchWithAGap = (...sites: Feature[]) => {
-      const b = board(engine, world, 0);
-      withFeatures(b.X);
-      b.X['features'] = [null, ...sites];
-      realm0(b)['gold'] = 0;
-      const h = at(b);
-      fightEndsIn({ won: true }, () => {
-        play(b, h, o('search', ''));
-      });
-      return { b, h, t: textOf(b, h) };
-    };
-    const cleared = () => ({ ...lair('Drowned Mill', 'Weak'), cleared: true });
-    const first = searchWithAGap(cleared(), ritualSite(), lair('Old Sluice', 'Weak', { gold: 7 }));
-    expect({ gold: realm0(first.b)['gold'], revisits: first.t.includes('revisits') }).toEqual({
-      gold: 7,
-      revisits: false,
-    });
-    expect(searchWithAGap(ritualSite(), cleared()).t).toContain('revisits the cleared Drowned Mill');
-    expect(searchWithAGap(ritualSite()).t).toBe('');
   });
 
   test("a thief lifts one of the hoard's relics on a low roll, not on a high one, and never a Legendary one", () => {

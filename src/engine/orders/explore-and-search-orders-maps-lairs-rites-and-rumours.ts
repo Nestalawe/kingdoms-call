@@ -4,13 +4,7 @@ import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-val
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { theShareOfALairsGoldASwornHerosBondLetsHimKeep } from '../rules/the-registry-of-alignment-abilities.ts';
 import { kcRng } from '../rng.ts';
-import {
-  ENCOUNTER_CLEAR_GOLD_BANDS,
-  encounterClearGold,
-  ensureLairHoard,
-  featureTreasure,
-  setFeatureTreasure,
-} from '../world/tables.ts';
+import { encounterClearGold, ensureLairHoard, featureTreasure, setFeatureTreasure } from '../world/tables.ts';
 import { guardianCanUseItem, itemLore } from '../items/tiers-and-hoards.ts';
 import { isLegendaryItem } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import {
@@ -67,7 +61,6 @@ import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders
 import type { TheFactOfTheExploreAndSearchOrdersLine } from './the-facts-the-explore-and-search-orders-lines-record.ts';
 import type { Character, Item, Province, ProvinceFeature, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
-import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // ── THE EXPLORE AND SEARCH ORDERS ──
 // Five orders a hero spends a phase on where he stands: Explore, Hunting Rumours, Search Lair, Chart the Unknown
@@ -79,10 +72,9 @@ import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-c
 /** A lair with a guardian, as Hunting Rumours asks after it. */
 type ALairWithAGuardian = ProvinceFeature & { readonly monster: NonNullable<ProvinceFeature['monster']> };
 /** A site as the search reads it: its guardian marked when a thief has made off with part of his hoard (the fight's
- *  mark), and the kit of challengers its guardian slew, as an older save may hold it. */
+ *  mark). */
 type ALairAsTheSearchReadsIt = Omit<ProvinceFeature, 'monster'> & {
   monster: (NonNullable<ProvinceFeature['monster']> & { _treasureStolen?: boolean | undefined }) | null;
-  lairItems?: Item[] | null | undefined;
 };
 /** The province a search is made in, its sites as the search reads them. */
 type TheProvinceAsTheSearchReadsIt = Omit<Province, 'features'> & { features: ALairAsTheSearchReadsIt[] };
@@ -490,8 +482,9 @@ export function resolveSearchLairOrder(
   }
   // 2026-09-29: a search that NAMES a lair searches that lair or none — no falling back on some
   // other uncleared lair here (that fallback sent heroes into guardians they had never assessed).
-  const _named = target !== '' && !isNaN(parseInt(target));
-  if (_named && !prov.features[fi]) {
+  // A search that names none searches the first: the list holds one, so only a named lair can be missing.
+  const f = prov.features[fi];
+  if (!f) {
     emit(turnContext, {
       type: 'explore',
       fact: { kind: 'the lair a hero meant to search is not here', heroName: c.name, provinceName: prov.name },
@@ -500,16 +493,6 @@ export function resolveSearchLairOrder(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
-    return;
-  }
-  // the sites, as the search's fallbacks guard them (a gap in the list is passed over)
-  const theSites: readonly (ALairAsTheSearchReadsIt | null | undefined)[] = prov.features;
-  const f =
-    theSites[fi] ??
-    theSites.find((fe) => fe && !fe.cleared && !isASiteWithNoGuardian(fe)) ??
-    theSites.find((fe) => fe && !isASiteWithNoGuardian(fe)) ??
-    theSites[0];
-  if (!f) {
     return;
   }
   // A RITUAL SITE CANNOT BE SEARCHED (the owner, 2026-09-20): it holds no guardian and no hoard, and
@@ -758,7 +741,6 @@ export function resolveSearchLairOrder(
             fact: {
               kind: "a thief slips a magic item from a lair's hoard",
               heroName: c.name,
-              isLegendary: isLegendaryItem(_it),
               itemName: _it.name,
               itemDesc: _it.desc,
               chance: _ch,
@@ -802,13 +784,10 @@ export function resolveSearchLairOrder(
     // TITLE MERIT: Monster-Bane — HP of the beast overcome (half credit if
     // pacified by parley, R-157).
     if (f.monster) TM(c).monster += Math.round((f.monster.hp || 0) * (encounter.pacified ? 0.5 : 1));
+    // the guardian's power: the realm's lore rolls its extra find by it (below)
     const tier = (f.monster?.power ?? '') || 'Weak';
-    // Reward ladder — tougher monsters are meaningfully more worthwhile (gold + item odds +
-    // HP).
-    const bands: Readonly<Partial<Record<string, readonly [number, number]>>> = ENCOUNTER_CLEAR_GOLD_BANDS; // by any power
-    const T = { gold: bands[tier] ?? [1, 5] }; // one gold table; no HP reward
     // pay out the cached clear-gold roll so a scouted figure is exactly honoured; if the site
-    // was never scouted, encounterClearGold rolls it now from the same tier band (T.gold).
+    // was never scouted, encounterClearGold rolls it now from its guardian's band.
     const gold = encounterClearGold(f);
     const goldFinal = Math.round(
       gold *
@@ -936,52 +915,9 @@ export function resolveSearchLairOrder(
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
       }); // worn at once, or no room
-    // recover any items earlier challengers left behind when the guardian slew them.
-    const _leftByTheFallen = f.lairItems ?? [];
-    if (_leftByTheFallen.length > 0) {
-      const _recovered = _leftByTheFallen.slice();
-      _recovered.forEach((it) => {
-        c.items.push(it);
-        applyItemMaxHp(c, it, turnContext.G.players);
-      });
-      f.lairItems = [];
-      emit(turnContext, {
-        type: 'explore',
-        fact: {
-          kind: 'among the bones a hero recovers what the fallen left',
-          heroName: c.name,
-          items: theItemsAsTheLineNamesThem(_recovered),
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        province: prov.id,
-      });
-      _recovered.forEach((it) => {
-        emit(turnContext, {
-          type: 'explore',
-          fact: { kind: 'the lore of the items a lair gave up', items: theItemsAsTheirLoreIsTold([it], itemLore) },
-          audience: { actor: c.player, realms: [c.player] },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          province: prov.id,
-        });
-      }); // lore line per recovered relic
-      emit(turnContext, {
-        type: 'explore',
-        fact: {
-          kind: 'a hero notes how he carries what a lair gave up',
-          theItemsHeGained: settleTheItemsAHeroGained(c, _recovered),
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        province: prov.id,
-      });
-    }
     // Only claim "no magic" when the fight truly yielded no items — no tier drops AND no
-    // Alchemical bonus AND no recovered lair items.
-    else if (drops.length === 0)
+    // Alchemical bonus.
+    if (drops.length === 0)
       emit(turnContext, {
         type: 'explore',
         fact: {

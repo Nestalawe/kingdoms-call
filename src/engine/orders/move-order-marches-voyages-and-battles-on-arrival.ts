@@ -52,7 +52,7 @@ import {
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { effStat, isVeiled } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { clearNavalHold, navalHeldIn, navalHoldLine } from '../units/sea-lift-stranding-and-retreats.ts';
-import { contingentUnifyChance, getSeaCapability, refreshMovePool, setMovePool } from '../units/movement-pools.ts';
+import { contingentUnifyChance, getSeaCapability, refreshMovePool } from '../units/movement-pools.ts';
 import { commandHandoverLine, pickBattleCommander, relocateChar, syncLeaderCopy } from '../battle/best-commander.ts';
 import {
   SKILLGAIN_COMMON,
@@ -101,12 +101,11 @@ type TheStateAsTheMarchReadsIt = Omit<GameState, 'world' | 'turnOrders'> & {
   world: Omit<GameState['world'], 'provinces'> & { provinces: AProvinceAsTheMarchReadsIt[] };
   turnOrders: Record<string, (AnOrderAsTheMarchMarksIt | null | undefined)[] | undefined>;
 };
-/** A unit as the Move order marks it in a battle on arrival: a unit in a battle, and where it rallied from (the
- *  province's garrison, or a fallen hero's leaderless host: his id), set as it rallies and deleted once the battle is
+/** A unit as the Move order marks it in a battle on arrival: a unit in a battle, and whether it rallied from the
+ *  province's garrison, set as it rallies and deleted once the battle is
  *  over, and the realm whose hulls a naval retreat left ashore (navalHeldIn reads it; deleted at the battle's end). */
 type AUnitAsTheMarchMarksIt = ArmyInABattle & {
   _fromGarrison?: boolean;
-  _fromLeaderless?: number;
   _navalHold?: number | null;
 };
 /** What a march spots on the way in, held to be told after the line of the move itself: the fact, and the rest of
@@ -186,20 +185,15 @@ export function resolveMoveOrder(
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm marches');
   theRealmIsHanded(player);
   theProvinceIsHanded(prov);
-  // Safety net: if this owned hero never had a move pool computed (both pools undefined) —
-  // e.g. a hero hired in a previous turn whose start-of-turn init was somehow missed —
-  // compute it now so they aren't wrongly told they have no movement left. We only do this
-  // when BOTH pools are undefined (never set), never when a pool is 0 from being spent.
-  if (movePoints[c.id] === undefined && seaMovePoints[c.id] === undefined) {
-    setMovePool(turnContext, c);
-  }
   // Reconcile the pool with the character's CURRENT army composition before checking it, so
   // any mid-turn change (a recruit or mercenary hire to this hero, a transfer/gift, a
   // disband, a spell-raised unit) is reflected here even if the handler that made the change
   // did not itself refresh. refreshMovePool preserves moves already spent and discounts
   // light-travel moves, so this is idempotent — it never refunds or double-charges — and
   // closes the whole class of "movement points wrongly zeroed after gaining armies" bugs.
-  if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, c);
+  // A hero whose pools were never worked out this turn gets them here too: from none, the refresh gives him the
+  // pools of the column he leads now.
+  refreshMovePool(turnContext, c);
   const mp = movePoints[c.id] ?? 0;
   const smpAvail = seaMovePoints[c.id] ?? 0;
   if (!theLeysEnd && mp <= 0 && smpAvail <= 0) {
@@ -216,14 +210,15 @@ export function resolveMoveOrder(
   // the move case, so the ACTION line ("moves to / claims / battle") is reported FIRST and
   // the consequence (what was noticed on arrival) follows it.
   const _discoveryLines: ALineOfWhatTheMarchSpots[] = [];
-  let toProv: AProvinceAsTheMarchReadsIt | null | undefined = null;
+  // the province the step leads to: each branch below names one, or refuses the move
+  let toProv: AProvinceAsTheMarchReadsIt;
   const named = whatAMarchsOrderNames(target);
   if (theLeysEnd) {
     toProv = theLeysEnd; // the Rite of the Ley's end (R-380), however far
   } else if (named.by === 'compass') {
     const dir = named.direction;
-    toProv = neighborInDir(turnContext, prov, dir);
-    if (!toProv) {
+    const theNeighbourThatWay = neighborInDir(turnContext, prov, dir);
+    if (!theNeighbourThatWay) {
       emit(turnContext, {
         type: 'move',
         fact: { kind: 'a march to the edge of the world finds the icy wastes', heroName: c.name, direction: dir },
@@ -233,6 +228,7 @@ export function resolveMoveOrder(
       });
       return;
     }
+    toProv = theNeighbourThatWay;
   } else {
     // ABSOLUTE move target (player portal, v2026.09.10+): the order names the specific
     // province chosen at order time rather than a compass direction, so a character displaced
@@ -302,16 +298,6 @@ export function resolveMoveOrder(
         province: toProv.id,
       });
     }
-  }
-  if (!asItsGuardReadsIt(toProv)) {
-    emit(turnContext, {
-      type: 'move',
-      fact: { kind: 'a move names no province to march to', heroName: c.name },
-      audience: { actor: c.player, realms: [c.player] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-    });
-    return;
   }
   // NAVAL L9 Raid the Coast — a fleet-led raider launching FROM the sea INTO a coastal land
   // province plunders that province's treasury if the assault captures it (checked at the end
@@ -457,32 +443,20 @@ export function resolveMoveOrder(
       }
       const armies = asItsGuardReadsIt(c.armies) ?? [];
       const landArmies = armies.filter((a) => !AERIAL_TYPES.has(a.type) && !SEA_TYPES.has(a.type));
-      let seaBlocked: Extract<
-        TheFactOfTheMoveOrdersLine,
-        {
-          kind:
-            | 'a fleet cannot move between land provinces without crossing the sea'
-            | 'a column has too little shipping to put to sea';
-        }
-      >;
-      if (armies.length > 0 && armies.every((a) => SEA_TYPES.has(a.type))) {
-        seaBlocked = {
-          kind: 'a fleet cannot move between land provinces without crossing the sea',
-          heroName: c.name,
-          unitTypes: armies.map((a) => a.type),
-        };
-      } else {
-        // Restate the ACTUAL capacity rule: light foot take half a hull, everything else a
-        // full one, and primal sea beasts (which swim but carry nothing) provide no capacity.
-        const LIGHT_MSG = new Set(KC_UNIT_CLASS.lightFoot);
-        const hulls = armies.reduce((s, a) => s + carrierBerths(a), 0); // berths (a turtle's Island Back offers two)
-        const capNeed = landArmies.reduce((s, a) => s + (LIGHT_MSG.has(a.type) ? 0.5 : 1), 0);
-        const swimmers = armies.filter((a) => PRIMAL_SEA_TYPES.has(a.type));
-        // hulls and flyers pool their lift, so the block message must account for both —
-        // otherwise a player with griffons is told only about his shipping.
-        const _flyLift = armies.filter((a) => FLYING_TYPES.has(a.type)).length;
-        const _stuck = landArmies.filter((a) => !isAirCarriable(a));
-        seaBlocked = {
+      // (a column all of ships can always put to sea, so the one turned back here leads land units)
+      // Restate the ACTUAL capacity rule: light foot take half a hull, everything else a
+      // full one, and primal sea beasts (which swim but carry nothing) provide no capacity.
+      const LIGHT_MSG = new Set(KC_UNIT_CLASS.lightFoot);
+      const hulls = armies.reduce((s, a) => s + carrierBerths(a), 0); // berths (a turtle's Island Back offers two)
+      const capNeed = landArmies.reduce((s, a) => s + (LIGHT_MSG.has(a.type) ? 0.5 : 1), 0);
+      const swimmers = armies.filter((a) => PRIMAL_SEA_TYPES.has(a.type));
+      // hulls and flyers pool their lift, so the block message must account for both —
+      // otherwise a player with griffons is told only about his shipping.
+      const _flyLift = armies.filter((a) => FLYING_TYPES.has(a.type)).length;
+      const _stuck = landArmies.filter((a) => !isAirCarriable(a));
+      emit(turnContext, {
+        type: 'move',
+        fact: {
           kind: 'a column has too little shipping to put to sea',
           heroName: c.name,
           landUnitTypes: landArmies.map((a) => a.type),
@@ -491,11 +465,7 @@ export function resolveMoveOrder(
           flyers: _flyLift,
           unliftableUnitTypes: _stuck.map((a) => a.type),
           swimmingUnitTypes: swimmers.map((a) => a.type),
-        };
-      }
-      emit(turnContext, {
-        type: 'move',
-        fact: seaBlocked,
+        },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
@@ -543,7 +513,6 @@ export function resolveMoveOrder(
     }
     if ((asItsGuardReadsIt(c.armies) ?? []).length === 0) lightSeaMoves[c.id] = ((lightSeaMoves[c.id] ?? 0) || 0) + 1; // free-passage sea leg — don't charge a later fleet for it
     seaMovePoints[c.id] = smp - 1;
-    effStat(turnContext, c, 'naval');
     emit(turnContext, {
       type: 'move',
       fact: { kind: 'a hero moves across the sea', heroName: c.name, provinceName: toProv.name },
@@ -646,38 +615,7 @@ export function resolveMoveOrder(
       });
       return;
     }
-    if (!canEnterTerrain(c, toProv.terrain, sc)) {
-      const armies = asItsGuardReadsIt(c.armies) ?? [];
-      if (armies.length > 0 && armies.every((a) => SEA_TYPES.has(a.type))) {
-        // Naval-only force sitting on land: its only legal move is to an adjacent SEA
-        // province.
-        emit(turnContext, {
-          type: 'move',
-          fact: {
-            kind: 'a fleet on land can only sail to an adjacent sea province',
-            heroName: c.name,
-            unitTypes: armies.map((a) => a.type),
-          },
-          audience: { actor: c.player, realms: [c.player] },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        });
-        return;
-      }
-      emit(turnContext, {
-        type: 'move',
-        fact: {
-          kind: 'a column cannot enter the terrain of a province',
-          heroName: c.name,
-          provinceName: toProv.name,
-          terrain: toProv.terrain,
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-      });
-      return;
-    }
+    // (land is closed only to a column all of ships, which the test above has just turned back)
     if (mp <= 0) {
       emit(turnContext, {
         type: 'move',
@@ -1360,7 +1298,6 @@ export function resolveMoveOrder(
       });
       // Defender unify (defenders in same province always combine)
       const defReinforcements = theHostsThatDefendIt.filter((d) => d.id !== defChar.id);
-      effStat(turnContext, defChar, 'naval');
       // Item (reorder): the "…moves into… a battle is initiated" line must be the FIRST line
       // of the battle block — before the defender's reinforce/rally form-up. Those lines are
       // therefore COLLECTED here (not logged inline) and spliced into battle.narrative right
@@ -1390,9 +1327,8 @@ export function resolveMoveOrder(
       // • any leaderless host here — a hero of this player who fell earlier this turn but
       // whose army fought on; his troops rally to the living commander.
       // They are pooled onto combinedDef so they share the battle line, terrain, tactics and
-      // casualties. Their origin is tracked so survivors can be returned to the right place
-      // (garrison vs. leaderless host) afterwards: the marks are written just before the battle (below), once it is sure
-      // to be fought, so a column that slips in or comes veiled leaves none.
+      // casualties. The garrison's troops are marked just before the battle (below), once it is sure
+      // to be fought, so a column that slips in or comes veiled leaves no mark; a leaderless host keeps its own list.
       const _garrisonHere: AUnitAsTheMarchMarksIt[] = [...(asItsGuardReadsIt(toProv.garrisonArmies) ?? [])];
       const _leaderlessHosts = (asItsGuardReadsIt(G.characters) ?? []).filter(
         (dc) =>
@@ -1470,14 +1406,9 @@ export function resolveMoveOrder(
         });
         return;
       } // MARCH L7 slip
-      // The battle is fought: the rallied troops carry their origin into it, and its end below wipes the marks.
+      // The battle is fought: the garrison's troops carry their origin into it, and its end below wipes the mark.
       _garrisonHere.forEach((a) => {
         a._fromGarrison = true;
-      });
-      _leaderlessHosts.forEach((dc) => {
-        dc.armies.forEach((a: AUnitAsTheMarchMarksIt) => {
-          a._fromLeaderless = dc.id;
-        });
       });
       turnContext._companiesSentOverland = []; // what this battle's beaten fleet sends overland (navalSplitRetreat)
       const battle = combatVsChar(turnContext, combinedAtk, combinedDef, toProv);
@@ -1583,7 +1514,7 @@ export function resolveMoveOrder(
           if (!ch || !Array.isArray(ch.armies)) return;
           const _n = ch.armies.length;
           ch.armies = ch.armies.filter((a) => !_leftElsewhere.includes(a));
-          if (ch.armies.length !== _n && typeof refreshMovePool === 'function') refreshMovePool(turnContext, ch);
+          if (ch.armies.length !== _n) refreshMovePool(turnContext, ch);
         });
       }
       // A garrison company the attackers' Control Undead turned stands in their host now: the garrison, rebuilt
@@ -1603,9 +1534,6 @@ export function resolveMoveOrder(
         dc.armies = (asItsGuardReadsIt(dc.armies) ?? []).filter(
           (a: ArmyInABattle) => !a._died && !a._disbanded && !_leftElsewhere.includes(a),
         );
-        dc.armies.forEach((a: AUnitAsTheMarchMarksIt) => {
-          delete a._fromLeaderless;
-        });
         if (dc.armies.length === 0) delete dc._leaderlessHost;
       });
       // The garrison's home is toProv.garrisonArmies. Whether the survivors stay or fall back
@@ -1815,12 +1743,11 @@ export function resolveMoveOrder(
         const _join = toProv.garrisonArmies;
         _join.forEach((a: AUnitAsTheMarchMarksIt) => {
           delete a._fromGarrison;
-          delete a._fromLeaderless;
           a._garrisonOf = toProv.id;
         });
         defChar.armies = (asItsGuardReadsIt(defChar.armies) ?? []).concat(_join);
         toProv.garrisonArmies = [];
-        if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, defChar); // added units may change his pace
+        refreshMovePool(turnContext, defChar); // added units may change his pace
         emit(turnContext, {
           type: 'combat',
           fact: {
@@ -2183,7 +2110,6 @@ export function resolveMoveOrder(
         toProv.npcArmies = 0;
         delete toProv._leaderlessDefenders; // clear any stale intel now it's ours
         if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
-        if (!toProv.visitedBy.includes(c.player)) toProv.visitedBy.push(c.player);
         // (Exploration for this move already applied above at move-in — no extra bump here.)
         emit(turnContext, {
           type: 'move',
