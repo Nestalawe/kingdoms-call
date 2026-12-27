@@ -12,6 +12,7 @@
 //
 // Each check has a guard that its table or list was read. The game's own tables are checked against the same roster by
 // tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides.test.ts.
+import { withoutItsAnchors } from '../lib/a-rulebook-without-its-anchors.ts';
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';
@@ -20,8 +21,8 @@ import { entriesOf, fileDeclaring, pageStrings, pageText } from '../lib/source.t
 
 const PP = 'kingdoms-call-player-portal.html';
 const read = (f: string) => fs.readFileSync(sitePath(f), 'utf8');
-const rules = read('kingdoms-call-rules.html');
-const intro = read('kingdoms-call-rules-intro.html');
+const rules = withoutItsAnchors(read('kingdoms-call-rules.html'));
+const intro = withoutItsAnchors(read('kingdoms-call-rules-intro.html'));
 const pp = pageText(PP);
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;

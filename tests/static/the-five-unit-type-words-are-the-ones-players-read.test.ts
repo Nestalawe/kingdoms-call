@@ -14,6 +14,7 @@
 // Level 0 (static): the rulebooks as built (site/); the portals and the Hall of Fame from src/ by their syntax tree
 // (tests/lib/source.ts); the data file's table from its module, imported with the whole engine loaded
 // (tests/lib/the-whole-engine.ts); nothing runs.
+import { withoutItsAnchors } from '../lib/a-rulebook-without-its-anchors.ts';
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { KC_UNIT_BASE_STR } from '../../src/content/kingdoms-call-data.ts';
@@ -21,8 +22,8 @@ import { readPage } from '../lib/boot.ts';
 import { compactPage, entriesOf, fileDeclaring, pageStrings, pageText } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
-const rules = readPage('kingdoms-call-rules.html'),
-  intro = readPage('kingdoms-call-rules-intro.html');
+const rules = withoutItsAnchors(readPage('kingdoms-call-rules.html')),
+  intro = withoutItsAnchors(readPage('kingdoms-call-rules-intro.html'));
 const LB = 'kingdoms-call-leaderboard.html',
   PP = 'kingdoms-call-player-portal.html';
 const TYPE_CELL = /^(Infantry|Ranged|Cavalry|Flyer|Naval)( \(garrison\))?$/;

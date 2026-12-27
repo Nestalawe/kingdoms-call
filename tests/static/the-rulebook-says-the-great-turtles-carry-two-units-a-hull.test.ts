@@ -5,10 +5,11 @@
 //
 // Level 0 (static): the rulebook as built (site/), each row read from its markup, its tags stripped, its curly
 // quotes made straight and its white space made single; nothing runs.
+import { withoutItsAnchors } from '../lib/a-rulebook-without-its-anchors.ts';
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 
-const rules = readPage('kingdoms-call-rules.html');
+const rules = withoutItsAnchors(readPage('kingdoms-call-rules.html'));
 const stripTags = (s: string) => {
   let t = s;
   for (;;) {

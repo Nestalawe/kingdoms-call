@@ -16,6 +16,7 @@
 // both rulebooks say the better-explored side lines up second and the rulebook's "The line-up" step ties the swaps to
 // Tactical. The engine's values are imported (the tables from `engine/battle/lines.ts`), after
 // `lib/the-whole-engine.ts`
+import { withoutItsAnchors } from '../lib/a-rulebook-without-its-anchors.ts';
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { BATTLE_FACING, BATTLE_FRONT_RANGE } from '../../src/engine/battle/lines.ts';
@@ -72,7 +73,7 @@ test.for([
   ['rulebook', 'kingdoms-call-rules.html'],
   ['intro', 'kingdoms-call-rules-intro.html'],
 ] as const)('the %s claims for every terrain the front the engine allows, and no old wording', ([name, file]) => {
-  const text = strip(readPage(file));
+  const text = strip(withoutItsAnchors(readPage(file)));
   const claims: { width: string; terrains: string[] }[] = [];
   for (const s of sentences(text))
     for (const c of s.matchAll(CLAIM))
@@ -106,7 +107,7 @@ test.for([
   );
 });
 
-const rules = readPage('kingdoms-call-rules.html');
+const rules = withoutItsAnchors(readPage('kingdoms-call-rules.html'));
 
 test('the rulebook\'s "How a battle is fought" has its "The battle lines" step', () => {
   expect(rules.includes('<li><strong>The battle lines.</strong>')).toBe(true);
@@ -142,7 +143,7 @@ test('every facing multiplier in BATTLE_FACING appears in the rulebook\'s "Who f
 });
 
 test('the intro says each unit fights the enemy opposite it', () => {
-  expect(/\bopposite\b/.test(strip(readPage('kingdoms-call-rules-intro.html')))).toBe(true);
+  expect(/\bopposite\b/.test(strip(withoutItsAnchors(readPage('kingdoms-call-rules-intro.html'))))).toBe(true);
 });
 
 // Battle lines III: both rulebooks say the better-explored side lines up second, and the comprehensive one's "The
@@ -155,7 +156,7 @@ test('both rulebooks say the better-explored side lines up second (one swap per 
     'the rulebook\'s "How a battle is fought" has its "The line-up" step (lines up second; one swap per level of Tactical)',
   ).toBe(true);
   expect(
-    strip(readPage('kingdoms-call-rules-intro.html')).includes('lines up second'),
+    strip(withoutItsAnchors(readPage('kingdoms-call-rules-intro.html'))).includes('lines up second'),
     'the intro says the better-explored side lines up second',
   ).toBe(true);
 });

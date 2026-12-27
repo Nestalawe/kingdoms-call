@@ -9,6 +9,7 @@
 //
 // Each check has a guard that its table was read. The game's own tables are checked against the same roster by
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts.
+import { withoutItsAnchors } from '../lib/a-rulebook-without-its-anchors.ts';
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';
@@ -16,8 +17,8 @@ import { NEW_UNITS, RACES, ROSTER, SEA_LAND_PENALTY, isLand, unitsOf } from '../
 import { pageSource } from '../lib/source.ts';
 
 const read = (f: string) => fs.readFileSync(sitePath(f), 'utf8');
-const rules = read('kingdoms-call-rules.html');
-const intro = read('kingdoms-call-rules-intro.html');
+const rules = withoutItsAnchors(read('kingdoms-call-rules.html'));
+const intro = withoutItsAnchors(read('kingdoms-call-rules-intro.html'));
 const gm = pageSource('kingdoms-call-gm-portal.html');
 const pp = pageSource('kingdoms-call-player-portal.html');
 
