@@ -53,9 +53,12 @@ function theBandOfTheOdds(winPercent: number): { text: (guardianName: string) =>
   return band;
 }
 
-/** The class Discover Lost Ruin names, as its lines say it: the ritual sites, or "weak lairs". */
-function theLairsOfAClass(lairClass: string, ritual: string): string {
-  return lairClass === 'Ritual' ? ritual : `${lairClass.toLowerCase()} lairs`;
+/** The class Discover Lost Ruin names, as its lines say it: the ritual sites, the barrows, or "weak lairs"
+ *  (`the`: whether the ritual sites and the barrows take their article). */
+function theLairsOfAClass(lairClass: string, the: '' | 'the '): string {
+  if (lairClass === 'Ritual') return `${the}ritual sites`;
+  if (lairClass === 'Barrow') return `${the}barrows`;
+  return `${lairClass.toLowerCase()} lairs`;
 }
 
 /** The words of one fact of the explore and search orders' lines. */
@@ -219,13 +222,13 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero lacks the Explorer mastery to Discover a Lost Ruin':
       return `${fact.heroName} lacks the Explorer mastery (9) to Discover a Lost Ruin.`;
     case 'a hero finds no site of a class left to lay bare':
-      return `${fact.heroName} combs ${fact.provinceName} and the country about it for ${theLairsOfAClass(fact.lairClass, 'ritual sites')}, but every such secret hereabouts is already laid bare.`;
+      return `${fact.heroName} combs ${fact.provinceName} and the country about it for ${theLairsOfAClass(fact.lairClass, '')}, but every such secret hereabouts is already laid bare.`;
     case 'a hero lays bare the sites of a class': {
       const _drTxt = fact.byProvince
         .map((g) => `${g.siteNames.map((name) => name ?? 'a hidden lair').join(', ')} in ${g.provinceName}`)
         .join('; ');
       const provinces = fact.byProvince.length;
-      return `🏛 ${fact.heroName} reads the land for ${theLairsOfAClass(fact.lairClass, 'the ritual sites')} and lays bare ${String(fact.sites)} site${fact.sites !== 1 ? 's' : ''} across ${String(provinces)} province${provinces !== 1 ? 's' : ''} — ${_drTxt}.`;
+      return `🏛 ${fact.heroName} reads the land for ${theLairsOfAClass(fact.lairClass, 'the ')} and lays bare ${String(fact.sites)} site${fact.sites !== 1 ? 's' : ''} across ${String(provinces)} province${provinces !== 1 ? 's' : ''} — ${_drTxt}.`;
     }
     default: {
       const unknown: never = fact;

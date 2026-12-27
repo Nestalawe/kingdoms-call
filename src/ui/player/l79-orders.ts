@@ -62,7 +62,7 @@ const THE_FORMS_FIELDS_OF_EACH_MASTERY_ORDER: readonly (readonly [
     'discover_ruin',
     {
       target: 'lair_tier',
-      hint: "Explorer 9: name a class of lair. EVERY lair of that class in your province and in each bordering province is laid bare at once. A rival's Hide Lairs glamour still conceals what it covers.",
+      hint: "Explorer 9: name a class of lair, the ritual sites or the barrows. EVERY one of them in your province and in each bordering province is laid bare at once. A rival's Hide Lairs glamour still conceals what it covers.",
     },
   ],
   [

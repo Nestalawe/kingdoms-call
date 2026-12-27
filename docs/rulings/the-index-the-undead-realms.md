@@ -41,3 +41,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-527](R-527-the-books-say-grave-goods-is-an-extra-5g-beside-the-1-tax-so-6g-in-all.md) | The books say Grave Goods is an extra 5g beside the 1 tax, so 6g in all | 2026-12-26 | Confirmed |
 | [R-529](R-529-every-land-province-can-be-blighted-the-wilds-too-and-the-sea-never.md) | Every land province can be blighted, the wild's too, and the sea never | 2026-12-26 | Confirmed |
 | [R-532](R-532-barrows-and-ritual-sites-are-found-as-lairs-are-and-give-nothing-until-found.md) | Barrows and ritual sites are found as lairs are, and give nothing until found | 2026-12-26 | Confirmed |
+| [R-535](R-535-discover-lost-ruin-may-name-barrows.md) | Discover Lost Ruin may name barrows | 2026-12-27 | Confirmed |

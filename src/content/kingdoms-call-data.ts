@@ -333,7 +333,7 @@ export const MASTERY_UNLOCKS = {
     6: 'On entering a province you automatically spot one random undiscovered lair.',
     7: 'New order — Chart the Unknown: fully explore this province and reveal all its neighbours.',
     8: 'Each Explore action has a 50% chance to permanently raise the province tax base by +2 (max 10), once per province.',
-    9: 'New order — Discover Lost Ruin: guaranteed to find and reveal a hidden lair or treasure site.',
+    9: 'New order — Discover Lost Ruin: name a class of lair, the ritual sites or the barrows, and reveal every one in this province and each bordering it.',
   },
   white: {
     6: 'Mass Healing — at the end of every turn, all friendly characters sharing your province (you included) heal half their maximum HP.',

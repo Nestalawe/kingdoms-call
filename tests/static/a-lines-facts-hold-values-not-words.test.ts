@@ -260,7 +260,7 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // the line an ability places a unit in, 'front' or 'second': a slug the prose reads (battleRegrid)
   itsLine: ['its ability gives it its place'],
   // the class of lair Discover Lost Ruin names, as the order names it ('Weak', 'Moderate', 'Powerful', 'Legendary',
-  // 'Ritual'; 'Weak' when it names none): a slug the prose reads
+  // 'Ritual', 'Barrow'; 'Weak' when it names none): a slug the prose reads
   lairClass: ['a hero finds no site of a class left to lay bare', 'a hero lays bare the sites of a class'],
   // the way a hero slain outside a battle fell, one for each caller of reportHeroFall ('in the duel', "a thief's end",
   // …): a slug the prose reads

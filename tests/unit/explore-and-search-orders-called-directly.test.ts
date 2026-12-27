@@ -31,6 +31,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import {
   EXPLORE_AND_SEARCH_ORDER_CASES,
+  aBarrow,
   companies,
   lair,
   magicItem,
@@ -808,6 +809,13 @@ describe('Discover Lost Ruin, called directly', () => {
     };
     expect(layBare('', lair('Drowned Mill', 'Weak'), lair('Old Sluice', 'Moderate')).known).toEqual([true, false]);
     expect(layBare('Weak', noGrade).known).toEqual([true]);
+  });
+
+  test('a barrow is found only when barrows are named, and with none left the hero is told of barrows (R-535)', () => {
+    expect(layBare('Weak', aBarrow()).known).toEqual([false]);
+    expect(layBare('Ritual', aBarrow()).known).toEqual([false]);
+    expect(layBare('Barrow', { ...aBarrow(), _hidden: true, _hiddenBy: 1 }).known).toEqual([false]);
+    expect(layBare('Barrow', lair('Drowned Mill', 'Weak')).t).toContain('and the country about it for barrows, but');
   });
 
   test("two sites of the class in one province are named together, under the province's name", () => {

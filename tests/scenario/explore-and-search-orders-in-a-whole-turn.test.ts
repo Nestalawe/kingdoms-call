@@ -20,7 +20,7 @@
 // lair (an overwhelming hero; the fight rolls Melee experience, and the hoard none of Thief) or falls to its guardian,
 // his magic left in its hoard, and is abandoned when written for another province; Chart the Unknown (Explorer 7) charts here or a neighbour and glimpses the ring round it, refuses
 // ground out of reach, and is once a turn; Discover Lost Ruin (Explorer 9) lays bare every lair of the class named here
-// and next door, the old stones for "Ritual", none behind a rival's glamour, and reads an unknown class as Weak. Each
+// and next door, the old stones for "Ritual", the barrows for "Barrow", none behind a rival's glamour, and reads an unknown class as Weak. Each
 // is certain (an overwhelming or hopeless fight; a grave left by the Blood Offering may rot at the turn's end, so only
 // what is left is checked). Level 2: the order is read, checked (a mastery once a turn, a search written for another
 // province) and carried out inside `resolveTurn`
