@@ -1,4 +1,5 @@
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
+import { KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES } from '../../content/kingdoms-call-data.ts';
 import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { runBotConcessions } from './missions.ts';
 import { theBlightsComeAfterTheCompaniesRaisedThere } from './the-blight-a-realm-lays-only-after-the-companies-raised-there.ts';
@@ -166,7 +167,9 @@ export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
       B.tactics = filt(b.encounterPlan.tactics);
       if (!A.tactics.length) A.tactics = ['ME'];
       if (!B.tactics.length) B.tactics = ['ME'];
-      const res = resolvePersonalCombat(theContext, A, B, { maxRounds: 20 });
+      const res = resolvePersonalCombat(theContext, A, B, {
+        maxRounds: KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES.theMostRoundsADuelRuns,
+      });
       if (res.winner === A) win++;
       if (res.aHp <= 0 && res.winner !== A) felled++;
     }
