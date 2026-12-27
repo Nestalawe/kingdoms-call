@@ -141,6 +141,16 @@ test('an earlier Forced March aimed elsewhere: the later Move sets out from ther
   expect(errs, 'no page error').toEqual([]);
 });
 
+test('a later Forced March asks to be checked once an earlier Move changes, until the player aims it again', async () => {
+  await order(1, 'Forced March');
+  await order(0, 'Move');
+  await aim(0, 'prov:11');
+  expect(words('po-move-note-h1-1')).toContain('Update me');
+  await aim(1, '12');
+  expect(words('po-move-note-h1-1')).toBe('');
+  expect(errs, 'no page error').toEqual([]);
+});
+
 test("a neutral realm's border: the form says why he stays, until his Evil realm declares war there", async () => {
   await order(0, 'Move');
   await aim(0, 'prov:9');

@@ -4,7 +4,7 @@
 // src/content/kingdoms-call-data.ts, each named for its rule). Each case is worked out by hand from the rule, and the
 // figures are written here as literals, so a row's figure changed fails a case:
 // - a blow's chance to hit is 30% and 10% a level of the striker's Melee to level 5, then 5% a level: 85% at Melee 6,
-//   held to at least 5% (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT);
+//   held to at least 25% (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT);
 // - a halved blow is the blow divided by 2, rounded down (KC_A_BLOWS_DAMAGE_IN_PERSONAL_COMBAT);
 // - a Druid's beast ward divides a blow by 2, rounded; a Parry turns a melee blow at a die below 0.5 by 1 to half the
 //   parrier's Melee; Elemental Armour takes off 1 to 3 (KC_A_HIT_TAKEN_IN_PERSONAL_COMBAT);

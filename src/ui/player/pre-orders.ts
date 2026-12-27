@@ -183,7 +183,7 @@ export function onActionChange(charId: unknown, ph: number, charIdx: number): vo
   refreshOncePerTurnOptions(charId); // 2026-09-24: once-per-turn orders leave later phases' dropdowns
   refreshLaterCastSpells(charId, ph); // 2026-10-13: a Practice or Cast here changes later casts' limits
   setTimeout(refreshExploreNotes, 0); // earlier/later Explore projections depend on every order
-  setTimeout(refreshMovesThatSetOutFromElsewhere, 0); // …and so do every march's options and its notices
+  scheduleTheMovesRefresh(); // …and so do every march's options and its notices
 
   // Sync the hired-hero future-order card. syncHiredHeroCard injects it when this is a Hire Hero
   // order with a hero selected, and tears it down (and unregisters the placeholder) the moment the
@@ -232,7 +232,7 @@ export function onMoveEdited(charId: unknown, ph: number): void {
   const char = (currentReport?.characters ?? []).find((c) => String(c.id) === String(charId));
   if (!char) return;
   setTimeout(refreshExploreNotes, 0); // a changed path moves where later Explore orders land
-  setTimeout(refreshAllMoveModeNotes, 0); // …and changes which province each later move sets out for
+  scheduleTheMovesRefresh(); // …and changes which province each later move sets out for
   refreshMoveModeNote(charId, ph); // land / naval / flying notice for the newly chosen destination
   // The player just addressed THIS move — clear its own flag.
   const ownNote = document.getElementById(`po-move-note-${String(charId)}-${String(ph)}`);
@@ -267,6 +267,12 @@ function theMarchsFieldRebuilt(char: AHeroAsThePreOrderCardsHoldHim, ph: number,
 // again. Where he stands as a phase begins follows any earlier order of his, a comrade's (companies handed to him change
 // his pace) and the declarations of war (they open a border), so the form asks it whenever one changes. Phase by phase, as
 // a field built again changes only the phases after it.
+let theMovesRefresh: ReturnType<typeof setTimeout> | undefined;
+/** refreshMovesThatSetOutFromElsewhere once the page has done with a change: one refresh, however many ask for it. */
+export function scheduleTheMovesRefresh(): void {
+  clearTimeout(theMovesRefresh);
+  theMovesRefresh = setTimeout(refreshMovesThatSetOutFromElsewhere, 0);
+}
 export function refreshMovesThatSetOutFromElsewhere(): void {
   const heroes = (currentReport?.characters ?? []).filter((c) => c.alive !== false);
   for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++)

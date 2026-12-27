@@ -64,7 +64,7 @@ handed no kind of perk:
 - **a guardian's perks: a round starts** (`pcRoundStart`, when he wears wards): handed the chance his wards turn a stun
   (`pcStunWard`) and whether his items slough off every lingering harm. Wards that turn every stun clear a stun he is
   under; a whole lingering-harm ward, or his items, slough off every lingering harm.
-- **a guardian's perks: a lingering harm bites** (`pcRoundStart`, each tick, any fighter): the share of each tick his
+- **a guardian's perks: a lingering harm bites** (`pcRoundEnd`, each tick, any fighter): the share of each tick his
   ward turns, up to 100 (none worn: 0).
 - **a guardian's perks: a combat spell's chance: a ward against its school** (`pcCastCombatSpell`, once the chance is
   capped): the points his ward against the spell's school takes off, never below 5, and none against the school he is

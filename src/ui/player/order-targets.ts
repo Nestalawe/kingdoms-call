@@ -900,7 +900,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           })
           .filter(Boolean);
         return opts.length
-          ? kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curId}">${opts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(opts))}${theUpdateMeNote(c.id, ph)}${hintHtml}`
+          ? kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curId}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${opts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(opts))}${theUpdateMeNote(c.id, ph)}${hintHtml}`
           : kcHtml`<input id="po-target-${c.id}-${ph}" data-sets-out-from="${curId}" type="text" value="" placeholder="No adjacent province to march into" disabled>${hintHtml}`;
       }
       if (cfg.provKind === 'sea_adjacent') {
@@ -1054,7 +1054,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of an ${theOrder.alignment} realm strikes by night" disabled>`;
       if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING leads a ${theOrder.name}" disabled>`;
-      return kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curProv_?.id ?? ''}">${dirOpts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(dirOpts))}${theUpdateMeNote(c.id, ph)}
+      return kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curProv_?.id ?? ''}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(dirOpts))}${theUpdateMeNote(c.id, ph)}
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
     }
 
@@ -1375,7 +1375,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (targets.length === 0)
         return kcHtml`<select id="po-target-${c.id}-${ph}"><option value="" selected>— No character here can be hunted by ${c.name} —</option>${opts}</select>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}"><option value="">— Choose character to hunt down —</option>${opts}</select>
-        <div style="font-size:.72rem;color:var(--stone);margin-top:3px">Your hero sets out after this character and chases them across provinces — one province per phase, a movement point each (the chase stalls if they run out of movement). Once you share a province, the chance to corner them each phase is 70%, +5% per level of your Spy, −5% per level of theirs (5–100%); a Divine realm's hero on crusade always corners a hero of the realm crusaded against. When they catch up: two columns give battle; otherwise it is a personal duel — but to reach a quarry leading troops your hero must first slip through their camp: 60% less 8% per unit they lead, plus 5% per level of your Spy, less 5% per level of their Tactical (5–95%). Turned away by the sentries, the chase ends. Talk/Steal/Scout tactics don't apply — only combat tactics.</div>`;
+        <div style="font-size:.72rem;color:var(--stone);margin-top:3px">Your hero sets out after this character and chases them across provinces — one province per phase, a movement point each (the chase stalls if they run out of movement). Once you share a province, the chance to corner them each phase is 70%, +5% per level of your Spy, −5% per level of theirs (5–100%); a Divine realm's hero on crusade adds ${ALIGNMENT_ABILITIES['hounds-of-god'].theNumbers.theChanceMoreToCatch.value}% against a hero of the realm crusaded against. When they catch up: two columns give battle; otherwise it is a personal duel — but to reach a quarry leading troops your hero must first slip through their camp: 60% less 8% per unit they lead, plus 5% per level of your Spy, less 5% per level of their Tactical (5–95%). Turned away by the sentries, the chase ends. Talk/Steal/Scout tactics don't apply — only combat tactics.</div>`;
     }
 
     // ── STEAL ──

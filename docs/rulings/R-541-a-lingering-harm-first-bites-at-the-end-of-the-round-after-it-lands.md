@@ -14,5 +14,5 @@ they were, at most three.
 - It bites only while both fighters still stand and neither has left the fight.
 - An item that sloughs off lingering harms does so as a round starts, so before a bite.
 
-Example: in round 1 a vampire's Sanguine Drain festers on Captain Orrin, 4 damage a round for three rounds. He fights
-on through round 2 and loses 4 HP as it ends, then 4 more as rounds 3 and 4 end.
+Example: in round 1 a Blood Leech Cluster's Sanguine Drain festers on Captain Orrin, 2 damage a round for two rounds. He
+fights on through round 2 and loses 2 HP as it ends, then 2 more as round 3 ends.

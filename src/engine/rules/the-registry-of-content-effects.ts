@@ -1560,7 +1560,7 @@ export interface WhatAGuardiansPerksDoAsARoundStarts {
   readonly everyLingeringHarmSloughsOff?: { readonly theWardTheLineNames: string };
 }
 
-/** A guardian's lingering-harm ward as each tick of a lingering harm meets it (pcRoundStart, any fighter):
+/** A guardian's lingering-harm ward as each tick of a lingering harm meets it (pcRoundEnd, any fighter):
  *  the share of each tick it turns, 0 to a full ward's 100 (none worn: 0), and the ward the line names. */
 export interface AGuardiansLingeringHarmWard {
   readonly theShareItTurns: number;
@@ -3102,7 +3102,7 @@ export interface TheStagesOfEachHookPoint {
     readonly "a guardian's perks: a round starts": (
       facts: AFightersWardsAsAGuardiansPerksMeetARound,
     ) => WhatAGuardiansPerksDoAsARoundStarts;
-    /** The share of each tick of a lingering harm his perks turn, and the ward the line names (pcRoundStart, every
+    /** The share of each tick of a lingering harm his perks turn, and the ward the line names (pcRoundEnd, every
      *  fighter). The stage holds one effect. */
     readonly "a guardian's perks: a lingering harm bites": (
       theWards: TheWardsAsTheirEffectsReadThem | null | undefined,
