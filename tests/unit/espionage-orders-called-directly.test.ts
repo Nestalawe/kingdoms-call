@@ -1277,7 +1277,7 @@ describe('a pocket picked in a personal encounter (resolveCharVsChar, with the f
         dice.push([lowest, highest]);
         return take;
       };
-      const { narrative } = encounter(b.tc, atk, def, ['ME'], ['ME'], b.X, null, die, b.G) as { narrative: LineFact[] };
+      const { narrative } = encounter(b.tc, atk, def, ['ME'], ['ME'], die, b.G) as { narrative: LineFact[] };
       return { narrative, dice };
     } finally {
       theFight.mockRestore();

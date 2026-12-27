@@ -29,7 +29,7 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../turn/events-and-their-audiences.ts';
-import { effStat, recalcHeroPay } from '../../heroes/effective-skills-and-hidden-heroes.ts';
+import { recalcHeroPay } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { setMovePool } from '../../units/movement-pools.ts';
 import { awardKillXP } from '../../heroes/experience-skill-rises-and-earned-hp.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -140,17 +140,7 @@ export function charmBacklash(
     heroes: _duelChars,
   });
   markProvinceCombat(prov, [caster.player, t.player]);
-  const enc = resolveCharVsChar(
-    turnContext,
-    t,
-    caster,
-    atkPlan,
-    defPlan,
-    prov,
-    (...a: [hero: Parameters<typeof effStat>[1], stat: string]) => effStat(turnContext, ...a),
-    rng,
-    G,
-  );
+  const enc = resolveCharVsChar(turnContext, t, caster, atkPlan, defPlan, rng, G);
   enc.narrative.forEach((line) => {
     emitNarrLine(turnContext, line, {
       type: 'combat',

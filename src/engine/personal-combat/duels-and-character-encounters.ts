@@ -212,8 +212,6 @@ export function resolveCharVsChar(
   def: Character,
   atkTactics: string[] | null | undefined,
   defTactics: string[] | null | undefined,
-  prov: unknown, // handed by every caller, read by none
-  effStat: unknown, // handed by every caller, read by none
   rng: (lo: number, hi: number) => number,
   G: TurnContext['G'],
 ): HowAnEncounterBetweenHeroesEnds {

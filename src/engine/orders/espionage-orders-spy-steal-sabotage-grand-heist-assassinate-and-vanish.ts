@@ -155,17 +155,7 @@ export function thiefCaughtScuffle(
     heroes: _duelChars,
   });
   markProvinceCombat(prov, [thief.player, victim.player]); // purple swords: a personal combat, not a field battle
-  const enc = resolveCharVsChar(
-    turnContext,
-    thief,
-    victim,
-    atkPlan,
-    defPlan,
-    prov,
-    (...a: [hero: Parameters<typeof effStat>[1], stat: string]) => effStat(turnContext, ...a),
-    rng,
-    G,
-  );
+  const enc = resolveCharVsChar(turnContext, thief, victim, atkPlan, defPlan, rng, G);
   enc.narrative.forEach((line) => {
     emitNarrLine(turnContext, line, {
       type: 'combat',

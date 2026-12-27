@@ -163,7 +163,7 @@ test("every fight between two heroes (R-301): an Encounter's and the duel before
   const [crusader, foe] = [heroOf(0), heroOf(1)];
   const theEncounter = withTheDice(
     plannedDice(Array.from({ length: 4000 }, (_, i) => (i % 7) / 7)),
-    () => resolveCharVsChar(turnContext, foe, crusader, null, null, null, null, (lo) => lo, G).narrative,
+    () => resolveCharVsChar(turnContext, foe, crusader, null, null, (lo) => lo, G).narrative,
   );
   [crusader.hp, foe.hp] = [40, 40];
   const theDuel: NarrativeLine[] = [];
