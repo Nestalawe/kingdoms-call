@@ -24,7 +24,7 @@
 // ground's table to it), checked to be still so. An ability the books give no number (Rooted, Hold the Gate, Town
 // Watch, Battering Horns, Knightly Example, eight of the volley's, the three flank slots of rough ground, Deep Halls,
 // Raiders' Muster) is listed below, and its name is checked. A number the books write in words (double,
-// half, two, full strength) is matched as a whole word, case aside (the rulebook writes "DOUBLE volley damage").
+// half, two, full strength) is matched as a whole word, case aside.
 // Level 0 (static): the content's rows and tables imported (plain data), the player portal's blurbs by their syntax
 // tree (tests/lib/source.ts), the rulebook as built (site/); nothing runs.
 //

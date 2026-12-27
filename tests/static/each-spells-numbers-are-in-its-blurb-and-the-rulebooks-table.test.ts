@@ -580,10 +580,17 @@ const THE_FIGURES_IN_THEIR_PLACES = [
     'Holy Symbol',
     'rulebook',
     'combat',
-    `The foe suffers \u2212${fig(HS.cut)}% to hit per level (counted to 5, so \u2212${fig(HS.cut)}% to \u2212${fig(5 * HS.cut)}%), half as much again against the undead and fiends (\u2212${fig(5 * HS.cut * HS.times)}% at White 5); the holy light sears them for ${fig(HS.sears)}% of their maximum HP (${fig(HS.sears * HS.times)}% against undead and fiends); and the caster recovers ${fig(HS.recovers)}% of their own maximum HP.`,
+    `The foe suffers \u2212${fig(HS.cut)}% to hit per level (counted to 5, so \u2212${fig(HS.cut)}% to \u2212${fig(5 * HS.cut)}%), half as much again against the undead and fiends (\u2212${fig(5 * HS.cut * HS.times)}% at White 5).`,
   ],
+  [
+    'Holy Symbol',
+    'rulebook',
+    'combat',
+    `The holy light sears them for ${fig(HS.sears)}% of their maximum HP (${fig(HS.sears * HS.times)}% against undead and fiends).`,
+  ],
+  ['Holy Symbol', 'rulebook', 'combat', `The caster recovers ${fig(HS.recovers)}% of their own maximum HP.`],
   ['Holy Symbol', 'blurb', 'battle magic', `all enemy undead units fight at ${HS.kept} base strength.`],
-  ['Holy Symbol', 'rulebook', 'battle magic', `enemy undead companies fight at ${HS.kept} strength`],
+  ['Holy Symbol', 'rulebook', 'battle magic', `enemy undead units fight at ${HS.kept} strength`],
   [
     'Spiritwrack',
     'blurb',
@@ -616,7 +623,7 @@ const THE_FIGURES_IN_THEIR_PLACES = [
     'Hand of Death',
     'rulebook',
     'combat',
-    `${fig(HD.chance)}% per level chance \u2014 capped at ${fig(HD.most)}% however deeply you have studied \u2014 to strike for ${fig(HD.strikes)}% of the target's maximum HP`,
+    `${fig(HD.chance)}% per level chance, at most ${fig(HD.most)}%, to strike for ${fig(HD.strikes)}% of the target's maximum HP`,
   ],
   ['Hand of Death', 'rulebook', 'combat', `The ${fig(HD.most)}% is reached only against a guardian weak to Necromancy`],
   [

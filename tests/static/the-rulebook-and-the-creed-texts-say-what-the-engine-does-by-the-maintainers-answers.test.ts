@@ -465,7 +465,7 @@ test('Woodland Mastery lifts an Elven company, not every company; set aside (R-4
   expect(FULL).not.toMatch(/an elven realm's own troops/i);
   expect(FULL).not.toMatch(/woodland mastery/i);
   expect(INTRO).not.toMatch(/woodland mastery/i);
-  expect(FULL).toContain('every company of a Druidic realm fights ×1.5 in forest and jungle (Home of the Wild)');
+  expect(FULL).toContain('every unit of a Druidic realm fights ×1.5 in forest and jungle (Home of the Wild)');
 });
 
 test('each gift is for the units or characters of its own race; set aside (R-431), both books say so and name none of them', () => {
@@ -571,7 +571,7 @@ test('a seized hero refuses a mastery spell too, not only a mastery order', () =
     'theOrdersRow.aCastOfAMasterySpellIsAMastery === true &&',
   );
   expect(FULL).toContain(
-    "A seized enemy hero also refuses to disband your armies, to work your realm's signature action, or to use any mastery order or cast any mastery spell — their will is borrowed, not given.",
+    "A seized enemy hero also refuses to disband your armies, to work your realm's signature action, or to use any mastery order or cast any mastery spell.",
   );
 });
 
