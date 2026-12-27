@@ -34,7 +34,7 @@ import { flagEnemyStandoffs } from '../battle/war-fronts-and-enemy-stand-offs.ts
 import type { ElvenEscape, TurnContext } from './context.ts';
 import type { SkeletalCompaniesThatCrumbled } from './the-facts-the-lines-after-the-phases-record.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import type { Army, Character, GameState, Province, Realm } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
 // ── AFTER THE PHASES ──────────────────────────
@@ -107,7 +107,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       });
     // (a) led by a character with no Necromancy
     (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
-      if (c?.player == null || !Array.isArray(c.armies) || !c.armies.length) return;
+      if (c?.player == null || !Array.isArray(c.armies)) return;
       if (effStat(turnContext, c, 'necromancy') >= 1) return;
       if (theDeadStandIn(G.world.provinces[c.location], c.player)) return;
       const dead = c.armies.filter((a: Army | null | undefined) => a?._isSkeletal);
@@ -158,9 +158,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // whoever never moved — senseGravesUnderfoot's own per-turn guard skips anyone already read here.
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
     if (!c?.alive || c.player == null) return;
-    const pv = G.world.provinces[c.location];
-    if (!pv) return;
-    senseGravesUnderfoot(G, c, pv, (p2) => {
+    senseGravesUnderfoot(G, c, G.world.provinces[c.location], (p2) => {
       emit(turnContext, {
         type: 'explore',
         fact: { kind: 'a necromancer senses graves underfoot', heroName: c.name, provinceName: p2.name },
@@ -199,10 +197,8 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // ── DE-CONSECRATION ── A consecrated province that has passed out of the Divine king's hands
   // this turn (captured by an enemy, or otherwise not owned) loses its blessing — which also
   // frees a slot so the king may hallow new ground next turn (up to his White skill level).
-  (asItsGuardReadsIt(G.players) ?? []).forEach((pl: Realm | null | undefined, pi) => {
-    if (!pl) return;
+  (asItsGuardReadsIt(G.players) ?? []).forEach((pl, pi) => {
     const list = consecratedIds(pl);
-    if (!list.length) return;
     const kept = list.filter((pid) => {
       const pv = G.world.provinces[pid];
       return pv?.owner === pi;
@@ -250,9 +246,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
         const pi = _orig ? _orig.player : null;
         dest =
           pi != null
-            ? (asItsGuardReadsIt(G.characters) ?? []).find(
-                (ch: Character | null | undefined) => ch?.alive && ch.player === pi && ch.isKing,
-              )
+            ? G.characters.find((ch: Character | null | undefined) => ch?.alive && ch.player === pi && ch.isKing)
             : null;
       }
       // the parcel's items by name, joined: a lost parcel whose items have no names is told of by no line
@@ -392,7 +386,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
     (asItsGuardReadsIt(G.characters) ?? []).forEach((healer: Character | null | undefined) => {
       if (!healer?.alive || healer.player == null || asItsGuardReadsIt(healer.location) == null) return;
       if (perkTier(healer, 'white') < 1) return; // WHITE L6+
-      (asItsGuardReadsIt(G.characters) ?? []).forEach((t: Character | null | undefined) => {
+      G.characters.forEach((t: Character | null | undefined) => {
         if (!t?.alive || t.location !== healer.location || _mhDone.has(t.id)) return;
         const friendly =
           t.player === healer.player ||
@@ -400,7 +394,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
         if (!friendly) return;
         const max = t.maxHp;
         if ((asItsGuardReadsIt(t.hp) ?? max) < max) {
-          const _before = asItsGuardReadsIt(t.hp) ?? max;
+          const _before = t.hp;
           t.hp = Math.min(max, _before + Math.max(1, Math.ceil(max * MASS_HEALING_PCT)));
           _mhDone.add(t.id);
           emit(turnContext, {
@@ -527,7 +521,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   turnContext.whatTheSavesUpgradeFound.heroesCarriedOverToTheEarnedHpPool.forEach((r) => {
     // one-time note for saves migrated to the earned-HP pool (the save's upgrade found them: engine/saves/): his own
     // realm alone is told, as of every other change to his maximum HP (R-179)
-    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
+    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c) => c.id === r.charId);
     if (!ch) return;
     emit(turnContext, {
       type: 'system',
@@ -545,7 +539,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   turnContext.whatTheSavesUpgradeFound.heroesWhoseMaximumHpAGiftSetAsideCut.forEach((r) => {
     // R-431: a hero whose maximum fell with his realm's gift set aside (the save's upgrade found him): his own realm
     // alone is told, once, with the gift's name
-    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
+    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c) => c.id === r.charId);
     if (!ch) return;
     emit(turnContext, {
       type: 'system',

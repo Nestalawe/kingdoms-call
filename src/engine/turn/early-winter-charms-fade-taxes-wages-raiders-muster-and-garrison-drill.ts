@@ -177,7 +177,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       const back = hc._charmOriginalPlayer;
       if (hc.player !== back) {
         hc.player = back;
-        if (typeof setMovePool === 'function') setMovePool(turnContext, hc);
+        setMovePool(turnContext, hc);
       }
       delete hc._charmTempControl;
       delete hc._charmControlFrom;
@@ -770,10 +770,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         if (army._temporary) return;
         if (army._wildHuntUntilTurn != null) return; // Wild Hunt beasts draw no wage, so they cannot be disbanded for one
         if (army._isSkeletal && theWonderServesTheRealm(turnContext, p.id, 'deathless-legion')) return; // GRAND DESIGN — Undead (Deathless Legion): skeletal units never disband for unpaid wages
-        // _isSkeletal armies cost 1g upkeep (all types); base cost-0 armies (other summons)
-        // still free
+        // _isSkeletal armies cost 1g upkeep (all types); every other company its type's price, never nothing
         const cost = theWageOfACompany(army);
-        if (cost === 0) return; // other free armies never disband for non-payment
         // A hull that is carrying land troops at sea is protected — disbanding it would strand the men aboard (a
         // maintainer's decision of 23 September 2026). Judged live, so a hull made spare by a unit already gone
         // this pass can still go. The sparing is the economy's registry's ("turnEnd: a company is spared
