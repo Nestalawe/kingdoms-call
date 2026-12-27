@@ -2,7 +2,10 @@ import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-wor
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
-import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
+import {
+  theBaseChanceAPracticeAloneRaisesASkill,
+  THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN,
+} from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
@@ -474,7 +477,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           if (!(x?.action === THE_HERO_ORDERS.practice.key && x.target)) continue;
           const S = x.target;
           const lvl = theLevelOf(t, S);
-          if (lvl >= 5) continue;
+          if (lvl >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN) continue;
           // the best mentor standing here this phase — highest level above the trainee's
           let best: Character | null = null;
           for (const m of mine) {
@@ -513,7 +516,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             const x = to[p];
             if (!(x?.action === THE_HERO_ORDERS.practice.key && PARTNER_SK.has(x.target))) continue;
             const S = x.target;
-            if (theLevelOf(t, S) >= 5) continue;
+            if (theLevelOf(t, S) >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN) continue;
             mine.forEach((m) => {
               if (m.id === t.id) return;
               const ml = L_.get(m.id);
@@ -766,7 +769,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         const x = o[p];
         if (!isPr(x)) continue;
         const S = x.target;
-        if (lv(c, S) < 5) continue;
+        if (lv(c, S) < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN) continue;
         if ((S === 'tactical' || S === 'naval') && botDrillUseful(c, S)) continue;
         if (mine.some((t) => t.id !== c.id && here(t, c, p) && practises(t, p, S) && lv(t, S) < lv(c, S))) continue; // teaching
         dead.push([c, p]);
@@ -785,9 +788,11 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         const me = lv(c, S),
           him = lv(t, S);
         let sc = 0;
-        if (me < 5 && him > me) sc = theEconomy.theWorthOfJoiningAComradeWhoTeachesTheHeroInARefilledPhase;
+        if (me < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN && him > me)
+          sc = theEconomy.theWorthOfJoiningAComradeWhoTeachesTheHeroInARefilledPhase;
         else if (him < me) sc = theEconomy.theWorthOfTeachingAComradeBelowTheHeroInARefilledPhase;
-        else if (me < 5 && him === me) sc = theEconomy.theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase;
+        else if (me < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN && him === me)
+          sc = theEconomy.theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase;
         if (sc && (!best || sc > best.sc)) best = { S, sc, t };
       }
       if (best)
@@ -844,7 +849,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         if (!isPr(x) || isDrill(x)) return;
         const S = x.target;
         const tl = lv(t, S);
-        if (tl >= 5 || !hasALabel(S)) return;
+        if (tl >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN || !hasALabel(S)) return;
         if (mine.some((m) => m.id !== t.id && here(m, t, p) && practises(m, p, S) && lv(m, S) > tl)) return; // already taught
         let mentor: Character | null = null;
         for (const m of mine) {
@@ -866,7 +871,11 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         for (const m of mine) {
           if (peer || m.id === t.id || !here(m, t, p) || !free(m, p) || lv(m, S) !== tl) continue;
           const k = ord(m, p);
-          const own = isPr(k) ? (lv(m, k.target) < 5 ? theSoloChanceAt(lv(m, k.target)) : 0) : 0;
+          const own = isPr(k)
+            ? lv(m, k.target) < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN
+              ? theSoloChanceAt(lv(m, k.target))
+              : 0
+            : 0;
           if (theSoloChanceAt(tl) * 1.5 >= own) peer = m;
         }
         if (peer) {

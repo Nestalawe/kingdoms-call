@@ -32,7 +32,10 @@ import { theCreedAFallenHeroRisesIn } from '../rules-on-plain-values/the-fallen-
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
+import {
+  aCompanyDrawsNoWage,
+  THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN,
+} from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
 import { beastCommandRoom, druIdPenaltyMult, theMostOfATypeAProvinceRaisesInATurn } from '../world/tables.ts';
 import { countsAgainstBeastCommand } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
@@ -1461,7 +1464,12 @@ export function botSchoolLevelTheOrderCounts(
     pr = Number(practised) || 0;
   return Number(
     effSkillOf(
-      pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
+      pr && raw < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN
+        ? {
+            ...c,
+            skills: { ...c.skills, [school]: Math.min(THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN, raw + pr) },
+          }
+        : c,
       school,
       [...input.heroes()], // the aura of a hero of his own realm beside him
       c.player === input.seat ? input.realm()?.alignment : undefined, // his realm's alignment's rules (R-260)
@@ -1813,7 +1821,7 @@ export function botDrillOrder(input: TheInputAComputerRealmPlansFrom, c: Charact
   // every missing level is −20% on those units, which no amount of Tactical drill recovers.
   if (
     (asItsGuardReadsIt(c.armies) ?? []).length &&
-    (Number(asItsGuardReadsIt(c.skills)?.druid) || 0) < 5 &&
+    (Number(asItsGuardReadsIt(c.skills)?.druid) || 0) < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN &&
     botDruidShortfall(input, c, undefined) > 0
   )
     return { action: 'practice', target: 'druid', extra: '', desc: 'Practice Druid (lead the host cleanly)' };

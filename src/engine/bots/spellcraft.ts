@@ -1,5 +1,6 @@
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { TITLE_DEFS } from '../../content/kingdoms-call-data.ts';
 import type {
   AHerosDeedsAnImperialTitleCounts,
@@ -764,7 +765,7 @@ export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Ch
     // A worthwhile focus: someone can teach it (mx≥1) and someone below can still learn (mn<mx,
     // mn<5).
     const score = mx + (need[sk] ?? 0) + (BOT_SCHOOLS.includes(sk) ? 1 : 0); // 2026-09-28 (a maintainer: especially magic) — a school outranks a craft or weapon of the same level
-    if (mx >= 1 && mn < mx && mn < 5 && score > bestLvl) {
+    if (mx >= 1 && mn < mx && mn < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN && score > bestLvl) {
       bestLvl = score;
       bestSkill = sk;
     }
@@ -985,7 +986,7 @@ export function botTitleFocusSkill(c: Character, titles: readonly string[] | nul
       bl = 0;
     for (const k of list) {
       const v = Number(sk[k]) || 0;
-      if (v >= 1 && v < 5 && v > bl) {
+      if (v >= 1 && v < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN && v > bl) {
         bl = v;
         best = k;
       }
@@ -1120,7 +1121,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           _landUnits >= theFreePhases.theLandUnitsFromWhichACommanderAlwaysDrillsTheHost
             ? 'tactical'
             : _landUnits >= thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
-                (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) < 5
+                (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN
               ? 'tactical'
               : null;
         // Action-phase spells: the full ordered cast plan (offence, buffs, defence, resurrection,
@@ -1146,7 +1147,8 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           if (
             sk === 'sage' &&
             sg >= 1 &&
-            (sg >= 5 || kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
+            (sg >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN ||
+              kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
           )
             return { action: 'research', target: '', extra: '', desc: 'Research' };
           return sk
@@ -1376,7 +1378,8 @@ export function botPracticeFallback(
   if (
     sk === 'sage' &&
     sg >= 1 &&
-    (sg >= 5 || kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
+    (sg >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN ||
+      kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
   )
     return { action: 'research', target: '', extra: '', desc: 'Research' };
   return { action: 'practice', target: sk, extra: '', desc: 'Practice ' + theLabelOf(sk) };

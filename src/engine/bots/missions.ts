@@ -22,6 +22,7 @@ import type { AFeatureAsTheBotsKnowIt, AProvinceTheBotsNameByItsIdAndPlace } fro
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import { THE_HIGHEST_RUMOUR_BAND } from '../rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
 import { THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
@@ -195,6 +196,7 @@ import {
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import {
+  REST_HEAL_PCT,
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
@@ -1955,7 +1957,7 @@ export function botSlayerTrainSkill(c: Character) {
     ['white', theAlliesAndLairs.theLevelOfEachOtherBattleSchoolTheSlayersLadderEndsWith],
   ];
   for (const [k, to] of L) {
-    if ((Number(s[k]) || 0) < Math.min(5, to)) return k;
+    if ((Number(s[k]) || 0) < Math.min(THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN, to)) return k;
   }
   return null;
 }
@@ -2140,7 +2142,7 @@ export function botLairPlan(
   // rest first when hurt: up to the health bar, a share of his hit points a phase
   const mhp = c.maxHp,
     hp = asItsGuardReadsIt(c.hp) ?? mhp;
-  const per = Math.max(1, Math.ceil(mhp * 0.3));
+  const per = Math.max(1, Math.ceil(mhp * REST_HEAL_PCT));
   const restN = hp < mhp * BOT_LAIR_MIN_HP() ? Math.ceil((mhp * BOT_LAIR_MIN_HP() - hp) / per) : 0;
   const mv: ALairOrder[] = [];
   for (let i = 0; i < restN && pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
@@ -3096,7 +3098,14 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
           : BOT_SCHOOLS;
       const ms: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(m.skills) ?? {};
       if (!teach.length) continue;
-      if (!teach.some((S) => (Number(ms[S]) || 0) > (Number(sls[S]) || 0) && (Number(sls[S]) || 0) < 5)) continue;
+      if (
+        !teach.some(
+          (S) =>
+            (Number(ms[S]) || 0) > (Number(sls[S]) || 0) &&
+            (Number(sls[S]) || 0) < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN,
+        )
+      )
+        continue;
       const locs = botOrderLocs(input, m);
       const mo = input.door.theOrdersOf(m.id) ?? [];
       const r = res[m.id] ?? {};
@@ -3146,7 +3155,9 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
         const plan: ALesson[] = [];
         for (let q = path.length; q < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; q++) {
           if (locs[q] !== X || !(free[q] || helper[q])) continue;
-          const ok = (S: string) => (Number(ms[S]) || 0) > (Number(lv[S]) || 0) && (Number(lv[S]) || 0) < 5;
+          const ok = (S: string) =>
+            (Number(ms[S]) || 0) > (Number(lv[S]) || 0) &&
+            (Number(lv[S]) || 0) < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN;
           let S: string | null = null;
           const taught = r[q];
           if (taught) {
