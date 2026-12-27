@@ -124,10 +124,6 @@ export function theTurnsEachStackOfTerrorWasLaidOn(prov: AProvinceAsTerrorMarksI
   if (prov._terrorLaidOnTurns) return [...prov._terrorLaidOnTurns];
   return Array.from({ length: Math.min(TERROR_MAX_STACKS, prov._terrorStacks) }, () => prov._terrorTurn ?? 0);
 }
-/** The turn at whose start each stack of Terror on a province fades, the first to go first (R-530). */
-export function theTurnsAtWhoseStartEachStackOfTerrorFades(prov: AProvinceAsTerrorMarksIt): number[] {
-  return theTurnsEachStackOfTerrorWasLaidOn(prov).map(theTurnAtWhoseStartAStackOfTerrorFades);
-}
 /** At the start of a turn, the stacks of Terror on a province past their turns fade (R-530); the others stay as they
  *  are, and when the last goes every field of the Terror goes with it. How many faded. A province whose Terror is
  *  all still in its turns is left untouched: a running game's keeps the shape it was saved in. */

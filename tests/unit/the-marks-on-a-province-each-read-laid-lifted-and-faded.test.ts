@@ -24,7 +24,6 @@ import {
   liftEveryStackOfTerrorFromAProvince,
   provinceConsecrated,
   theStacksOfTerrorPastTheirLastTurnFade,
-  theTurnsAtWhoseStartEachStackOfTerrorFades,
 } from '../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 
 type Obj = Record<string, unknown>;
@@ -153,18 +152,17 @@ describe('Terror', () => {
   const theTerrorOn = (p: Obj) => ({
     stacks: p['_terrorStacks'],
     laidOn: p['_terrorLaidOnTurns'],
-    fades: theTurnsAtWhoseStartEachStackOfTerrorFades(p),
   });
   test('each stack keeps the turn it was laid on: a new stack does not refresh the older ones (R-530)', () => {
     const prov: Obj = { name: 'Wendmeadow', owner: 1 };
     layATerrorStackOnAProvince(prov, 4, 0, 0.1);
     layATerrorStackOnAProvince(prov, 6, 0, 0.1);
-    expect(theTerrorOn(prov)).toEqual({ stacks: 2, laidOn: [4, 6], fades: [7, 9] });
+    expect(theTerrorOn(prov)).toEqual({ stacks: 2, laidOn: [4, 6] });
   });
   test('at three stacks a new one replaces the oldest (R-530)', () => {
     const prov: Obj = { name: 'Wendmeadow', owner: 1 };
     for (const turn of [4, 5, 5, 6]) layATerrorStackOnAProvince(prov, turn, 0, 0.1);
-    expect(theTerrorOn(prov)).toEqual({ stacks: 3, laidOn: [5, 5, 6], fades: [8, 8, 9] });
+    expect(theTerrorOn(prov)).toEqual({ stacks: 3, laidOn: [5, 5, 6] });
   });
   test('at the start of a turn the stacks past their three turns fade, the others stay; the last to fade takes every field (R-530)', () => {
     const prov: Obj = { name: 'Wendmeadow', owner: 1 };
@@ -172,7 +170,7 @@ describe('Terror', () => {
     expect([theStacksOfTerrorPastTheirLastTurnFade(prov, 6), theTerrorOn(prov).laidOn]).toEqual([0, [4, 6]]);
     expect([theStacksOfTerrorPastTheirLastTurnFade(prov, 7), theTerrorOn(prov)]).toEqual([
       1,
-      { stacks: 1, laidOn: [6], fades: [9] },
+      { stacks: 1, laidOn: [6] },
     ]);
     expect(prov).toMatchObject({ _terrorisedBy: 0, _terrorPct: 0.1 });
     expect([theStacksOfTerrorPastTheirLastTurnFade(prov, 9), prov]).toEqual([1, { name: 'Wendmeadow', owner: 1 }]);
@@ -186,11 +184,10 @@ describe('Terror', () => {
       _terrorisedBy: 0,
       _terrorPct: 0.1,
     };
-    expect(theTurnsAtWhoseStartEachStackOfTerrorFades(prov)).toEqual([8, 8, 8]);
     expect([theStacksOfTerrorPastTheirLastTurnFade(prov, 7), prov['_terrorStacks']]).toEqual([0, 3]);
     // a stack laid on it now replaces one of the old ones, which keep their turn
     layATerrorStackOnAProvince(prov, 7, 0, 0.1);
-    expect(theTerrorOn(prov)).toEqual({ stacks: 3, laidOn: [5, 5, 7], fades: [8, 8, 10] });
+    expect(theTerrorOn(prov)).toEqual({ stacks: 3, laidOn: [5, 5, 7] });
     expect([theStacksOfTerrorPastTheirLastTurnFade(prov, 8), theTerrorOn(prov).laidOn]).toEqual([2, [7]]);
   });
   test("a lift takes the stacks' turns with every other field", () => {
