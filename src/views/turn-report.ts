@@ -654,7 +654,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // in the portal says so rather than pretending the figure is final.
       orderChance: (() => {
         const pl = player;
-        const has = (id: string) => (pl.discoveries ?? []).some((d) => d.id === id);
         const eff = (k: string) =>
           effSkillOf(
             c,
@@ -1219,10 +1218,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // start.
   // track each income modifier separately so the Tax Income box can itemise WHAT is lifting
   // (or cutting) the realm's revenue — mirroring the end-of-turn collection engine.
-  let _sdAgri = 0,
-    _sdMining = 0,
-    _sdAqueduct = 0,
-    _sdGrand = 0,
+  let _sdGrand = 0,
     _eqReduction = 0,
     _sdCreed = 0,
     _enslaveReduction = 0,
@@ -1316,31 +1312,31 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     castellanG = 0,
     _hostLeaderChar: Character | null = null;
   try {
-    if (!_titlesPublic) throw new Error('titles-hidden');
-    // nor while the title perks are switched off, as the turn gives no holder then
-    if (!theTitlePerksAreOn()) throw new Error('title-perks-off'); // Item: title perks (incl. their tax gold) take effect only once Titles are revealed at turn 5 — matching the gated end-of-turn collection.
-    const _std = view.titles.holders ?? {};
-    const _min = view.titles.minor ?? {};
-    const _holdsTitle = (key: string) => _std[key]?.playerIndex === playerIndex;
-    const _charHasMinor = (key: string) => {
-      const h = _min[key];
-      return !!(h && _pChars.some((c) => c.id === h.charId));
-    };
-    // (how much each gives: the collector's runner, "turnEnd: a realm's gold beyond its tax from a hero's
-    // minor title", handed the realm's heroes as one, since one hero holds a title; which title gives it: the minor
-    // titles' registry's, the collector's runner; whether one holds it: _charHasMinor)
-    const _titlesGold = new Map(
-      theGoldAHerosMinorTitlesAddBeyondTheTax({
-        heHoldsATitleThatGivesIt: (theGold) => heHoldsAMinorTitleThatGivesHisRealmTheGold(theGold, _charHasMinor),
-        theProvincesHisRealmHolds: () => view.books.provincesItHoldsByTheirRecord,
-      }),
-    );
-    cutpurseG = _titlesGold.get('the-cutpurses-gold') ?? 0;
-    championG = _titlesGold.get('the-champion-of-the-peoples-gold') ?? 0;
-    castellanG = _titlesGold.get('the-castellans-gold') ?? 0;
-    // wage forecast mirror (which title cuts the wages: the minor titles' registry's, the collector's runner)
-    _hostLeaderChar =
-      _pChars.find((c) => aHerosTitlesCutHisRealmsCompanyWages((theTitle) => _min[theTitle]?.charId === c.id)) ?? null;
+    // Title perks (their tax gold too) take effect only once the Titles are revealed at turn 5, matching the gated
+    // end-of-turn collection; nor while the title perks are switched off, as the turn gives no holder then.
+    if (_titlesPublic && theTitlePerksAreOn()) {
+      const _min = view.titles.minor ?? {};
+      const _charHasMinor = (key: string) => {
+        const h = _min[key];
+        return !!(h && _pChars.some((c) => c.id === h.charId));
+      };
+      // (how much each gives: the collector's runner, "turnEnd: a realm's gold beyond its tax from a hero's
+      // minor title", handed the realm's heroes as one, since one hero holds a title; which title gives it: the minor
+      // titles' registry's, the collector's runner; whether one holds it: _charHasMinor)
+      const _titlesGold = new Map(
+        theGoldAHerosMinorTitlesAddBeyondTheTax({
+          heHoldsATitleThatGivesIt: (theGold) => heHoldsAMinorTitleThatGivesHisRealmTheGold(theGold, _charHasMinor),
+          theProvincesHisRealmHolds: () => view.books.provincesItHoldsByTheirRecord,
+        }),
+      );
+      cutpurseG = _titlesGold.get('the-cutpurses-gold') ?? 0;
+      championG = _titlesGold.get('the-champion-of-the-peoples-gold') ?? 0;
+      castellanG = _titlesGold.get('the-castellans-gold') ?? 0;
+      // wage forecast mirror (which title cuts the wages: the minor titles' registry's, the collector's runner)
+      _hostLeaderChar =
+        _pChars.find((c) => aHerosTitlesCutHisRealmsCompanyWages((theTitle) => _min[theTitle]?.charId === c.id)) ??
+        null;
+    }
   } catch {}
   const titlePerkGold = cutpurseG + championG + castellanG;
   const baseTaxIncome = provTaxIncome; // province tax after persistent modifiers (before the flat bonuses)
@@ -1435,7 +1431,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // (Agriculture, Mining, Aqueducts, Taxation Records, Merchant Guilds interest, heritage / creed tax
   // and interest discoveries) is rolled into ONE total. Must satisfy
   // rawTaxBase + bonuses − reductions === taxIncome (asserted by the tax ledger test).
-  const sageDiscG = _sdAgri + _sdMining + _sdAqueduct + _sdCreed + _sdRecords + interestBonus;
+  const sageDiscG = _sdCreed + _sdRecords + interestBonus;
   const playerCharsForWages = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
   const allArmiesForWages = playerCharsForWages.flatMap((c) => asItsGuardReadsIt(c.armies) ?? []);
   const garrisonArmiesForWages = view.books.unitsGarrisonedInTheProvincesItHolds;
@@ -1468,7 +1464,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   const _onItsOwnGroundR = new Set<unknown>(garrisonArmiesForWages);
   let _shieldFracR = 0;
   const _upkAccR = new Map();
-  let _discUpkeepR = 0; // `upkeep` discoveries (mirrors the collector)
   const _theWageEachPaysR = new Map<AUnitAsTheReportReadsIt, number>(); // the Host-Leader's cut reads it (R-172)
   let armyWages = [...allArmiesForWages, ...garrisonArmiesForWages].reduce((s: number, a: AUnitAsTheReportReadsIt) => {
     if (aCompanyDrawsNoWage(a)) {
@@ -1489,11 +1484,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       w = theCut.theWage;
       _shieldFracR = theCut.theHalfGoldsCarried;
     } // the collector's runner
-    {
-      const _w0 = w;
-      w = discUpkeepWage(player, a, w, _upkAccR, _taxCapR);
-      _discUpkeepR += _w0 - w;
-    }
+    w = discUpkeepWage(player, a, w, _upkAccR, _taxCapR); // `upkeep` discoveries (mirrors the collector)
     _theWageEachPaysR.set(a, w);
     return s + w;
   }, 0);
@@ -1593,9 +1584,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       taxBonusCutG: _itemTaxR.cut,
       interestBonus,
       neutralTradeBonus,
-      sdAgri: _sdAgri,
-      sdMining: _sdMining,
-      sdAqueduct: _sdAqueduct,
+      // always 0 (no rule fills them): kept so that a report has the fields it had
+      sdAgri: 0,
+      sdMining: 0,
+      sdAqueduct: 0,
       sdGrand: _sdGrand,
       sdCreed: _sdCreed,
       sdRecords: _sdRecords,

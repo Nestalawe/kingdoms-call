@@ -401,7 +401,7 @@ export function theOrdersTheFormOffersAHero(
     // stands, the order leaves every hero's dropdown — the engine already refuses a second, and an
     // order that can only ever be refused should not be on the form.
     if (a === 'Grand Design' && gdAlreadyBuiltP(report)) return false;
-    if (itsMastery && !skillsUnseenP(c) && masteryLvlP(c, itsMastery.skill, align) < itsMastery.lvl) return false;
+    if (itsMastery && masteryLvlP(c, itsMastery.skill, align) < itsMastery.lvl) return false;
     // Research (Sage 1+) and Steal (Thief 1+) are gated as the engine gates them: Research on the
     // character's BASE Sage (the research order reads the raw level), Steal on the Thief the turn
     // counts, his items' too (the steal order reads `effStat`; R-130: Gloves of the Nightcrawler
@@ -426,15 +426,15 @@ export function theOrdersTheFormOffersAHero(
     // in the GM portal), because a stale or hand-crafted submission would otherwise walk straight
     // past this form-level gate. Equip Items is deliberately left: it addresses the hero's OWN gear,
     // and the form can only ever show it as "not yours to see", so there is nothing to order.
-    if (c?._hiddenSkills && (a === 'Send Item' || a === 'Give Item' || a === 'Use Item' || a === 'Release Hero'))
-      return false;
+    if (c?._hiddenSkills && (a === 'Send Item' || a === 'Use Item' || a === 'Release Hero')) return false;
     // an ENEMY hero whose command you have seized for the turn is held by an enchantment, not an
     // oath — they will not disband companies that are not theirs, perform your realm's alignment
     // rites, or spend their own mastery for you. The engine refuses these orders at resolution too
-    // (see the _charmTempControl guard in processOrder); this keeps them off the form. A WANDERING
+    // (see the _charmTempControl guard in processOrder); this keeps them off the form (his mastery orders the gate
+    // above already took: his card's levels are never seen). A WANDERING
     // hero charmed into permanent service has joined the realm: only the mastery gate above holds
     // him in the turn of the charm (R-181), and the turn refuses a mastery from him that turn too.
-    if (c?._charmEnemy && (itsMastery || itsRow || a === 'Disband Army')) return false;
+    if (c?._charmEnemy && (itsRow || a === 'Disband Army')) return false;
     return true;
   }).sort((a, b) => _actionRank(a) - _actionRank(b));
 }
@@ -530,7 +530,6 @@ export function theTreasuryLedgerOnTheseOrders(
   };
   const mk = () => ({ g: 0, n: 0, wage: 0 });
   const cats = { armies: mk(), mercs: mk(), heroes: mk(), intel: mk(), other: mk() };
-  const notes = new Set<string>();
   const heroesAvail = Object.values(rep.provinceOrderData ?? {}).flatMap((pd) => pd?.availableHeroes ?? []);
   const hired = new Set<string>(),
     mercsTaken = new Set<string>();
@@ -758,7 +757,6 @@ export function theTreasuryLedgerOnTheseOrders(
     heroW,
     newWages,
     cats,
-    notes: [...notes],
     projected: gold - spend + tax - armyW - heroW - newWages,
   };
 }

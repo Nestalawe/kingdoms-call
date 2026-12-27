@@ -13,14 +13,14 @@
 // before the first phase, as tests/lib/the-fields-resolve-turn-adds-to-the-turns-context.ts writes them; the stages
 // that make a field afresh each turn (the move pools, the merge's records) make it then. The helpers keep
 // resolveTurn's two-space indent.
-// TurnContext, below the function, is the context's type; LogLine, the type of a line of the log, is the
+// TurnContext, below the function, is the context's type; ALineAsEmitFilesIt, the type of a line of the log, is the
 // events file's.
 import type { Dispatch, PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type {
   AFactNotForOneRealmAlone,
+  ALineAsEmitFilesIt,
   EventButItsWords,
-  LogLine,
   TheFactForTheStatistics,
 } from './events-and-their-audiences.ts';
 import type { telOrdersFor, telRealmSnapshot } from './log-line-helpers.ts';
@@ -40,7 +40,7 @@ export function createTurnContext<TheState>(
   expectedTurnToRun: number,
   whatTheSavesUpgradeFound: WhatTheSavesUpgradeFound = nothingTheSavesUpgradeFound(),
 ): Omit<TurnContext, 'G'> & { G: TheState } {
-  const turnLog: LogLine[] = [];
+  const turnLog: ALineAsEmitFilesIt[] = [];
   return {
     G,
     freshPlayers,
@@ -244,7 +244,7 @@ export interface TurnContext {
   /** The turn being run (G.turn moves on during the turn). */
   expectedTurnToRun: number;
   /** The GM's log of the turn, which emit() fills. */
-  turnLog: LogLine[];
+  turnLog: ALineAsEmitFilesIt[];
   /** The hero whose order is resolving, and its phase (null between orders). */
   _logCtx: { charId: number | null; phase: number | null };
   /** The phase being resolved (null before and after the phases). */

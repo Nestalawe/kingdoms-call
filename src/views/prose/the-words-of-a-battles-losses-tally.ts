@@ -162,16 +162,15 @@ function theTypesCounted(types: readonly string[]): string {
   return [...counts].map(([type, n]) => (n > 1 ? `${String(n)}× ${type}` : type)).join(', ');
 }
 
-/** The losses tally of a battle, from the facts of its lines in their order (a line with no fact is read as nothing):
+/** The losses tally of a battle, from the facts of its lines in their order:
  *  "⚰ Losses — **<side>**: <n> of <units> units lost (<types>), <n> disbanded (<types>), <n> demoted, <n> promoted ·
  *  …", the attacker first; null when no side has a casualty list or a hull lost. */
-export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefined)[]): string | null {
+export function theWordsOfABattlesLossesTally(facts: readonly LineFact[]): string | null {
   const theUnitsOfEachSide: Record<TheRoleOfASide, AUnitOfAForceDrawnUp[]> = { attacker: [], defender: [] };
   // Each side's casualty list's header, in the order they come (the first of each side's): its label, and the name its
   // side is matched by.
   const theHeaders: { role: TheRoleOfASide; label: string; matchedBy: string }[] = [];
   for (const fact of facts) {
-    if (fact === undefined) continue;
     if (fact.kind === 'a force drawn up for battle') {
       if (fact.role === 'attacker' || fact.role === 'defender')
         theUnitsOfEachSide[fact.role].push(...fact.armies.filter((unit) => !unit.phantom));
@@ -243,7 +242,6 @@ export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefi
   };
   let theListItFollows: TheRoleOfASide | null = null;
   for (const fact of facts) {
-    if (fact === undefined) continue;
     if (fact.kind === "a side's whale cohort sinks an enemy ship") {
       const role = fact.theSideWhoseShipSinks;
       theSide(role).lost.push(theTypeOnItsSidesForce(theSunkHull(fact.targetUnitName, fact.targetUnitType), role));

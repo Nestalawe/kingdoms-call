@@ -1,5 +1,5 @@
 // ── THE WORDS OF EACH LINE OF THE TURN ────
-// The engine files each line of the turn with its finished words or with the fact they are written from (emit,
+// The engine files each line of the turn with the fact its words are written from, never with its words (emit,
 // src/engine/turn/events-and-their-audiences.ts). The views write every line's words here, after the turn and before
 // any realm's lines are picked (buildReports), one module per area (a battle's, personal combat's, the sea lift's in a
 // battle, a hero's death's, the wanderer's escape's, and twelve order families': Encounter and Defend, the order
@@ -20,6 +20,7 @@
 // Clairvoyance feeds pass over a line by its kind), and each stored line's whole audience, which the store never holds.
 // In this run a line's words are the same for every reader.
 import type {
+  ALineAsEmitFilesIt,
   LineAudience,
   LineFact,
   LogLine,
@@ -224,12 +225,12 @@ export function theWordsOf(fact: LineFact): string {
 }
 
 /** The GM's log of the turn with every line's words and its kind, as it is stored and as the realms' lines are read
- *  from it; the kind of each of its lines, in its order, beside it (null: a line with no fact; the spy and
- *  Clairvoyance feeds pass over a line by its kind); each line's whole audience, in its order, beside it too (null:
- *  a line emit didn't file, as an older turn's; the audience is kept in memory, never stored); and the words of
- *  each line of the engine's log, in its order (null: a battle's tally place left empty, which is no line); and the
- *  names each stored line records, in its order (R-251: null, a line with no fact, or none asked for), which the store
- *  never holds in the GM's log: each realm's lines carry them (playerEvents). */
+ *  from it; the kind of each of its lines, in its order, beside it (the spy and Clairvoyance feeds pass over a line by
+ *  its kind; the words pass writes no null: every line emit files has its fact); each line's whole audience, in its
+ *  order, beside it too (null: a line emit didn't file, as an older turn's; the audience is kept in memory, never
+ *  stored); and the words of each line of the engine's log, in its order (null: a battle's tally place left empty,
+ *  which is no line); and the names each stored line records, in its order (R-251: null, a line with no words, or
+ *  none asked for), which the store never holds in the GM's log: each realm's lines carry them (playerEvents). */
 export interface TheTurnsLinesInWords {
   gmLog: LogLine[];
   theKindOfEachStoredLine: (LineFact['kind'] | null)[];
@@ -261,17 +262,16 @@ const THE_TIER_OF_EACH_KIND: ReadonlyMap<string, TheTierOfAKindOfABattlesLine> =
   ...Object.entries(THE_TIER_OF_EACH_KIND_OF_A_RALLIED_GARRISON_OR_WRAITHS_TOUCH_LINE_A_BATTLE_TELLS),
 ]);
 
-/** A battle's lines' tiers ('k' key, 'd' detail), each its kind's (a kind no table lists, or a line with no fact: 'k'),
- *  and where its casualty lists begin: the first casualty list's header (-1: none). A line of the casualty lists is
- *  'd' once a header is before it, else 'k'; the fortune of the battle is 'd' when a side brings no strength. */
-export function theTiersOfABattlesLines(lines: readonly LogLine[]): {
+/** A battle's lines' tiers ('k' key, 'd' detail), each its kind's (a kind no table lists: 'k'), and where its casualty
+ *  lists begin: the first casualty list's header (-1: none). A line of the casualty lists is 'd' once a header is
+ *  before it, else 'k'; the fortune of the battle is 'd' when a side brings no strength. */
+export function theTiersOfABattlesLines(lines: readonly ALineAsEmitFilesIt[]): {
   tiers: ('k' | 'd')[];
   whereTheCasualtyListsBegin: number;
 } {
   let whereTheCasualtyListsBegin = -1;
   const tiers = lines.map((line, k): 'k' | 'd' => {
     const fact = line.fact;
-    if (fact === undefined) return 'k';
     const tier = THE_TIER_OF_EACH_KIND.get(fact.kind) ?? 'k';
     switch (tier) {
       case 'k':
@@ -292,41 +292,41 @@ export function theTiersOfABattlesLines(lines: readonly LogLine[]): {
 
 /** A line as the GM's log stores it: its words in place of its fact, its tier when it is a battle's, and its fact's
  *  kind last; its audience, like its fact, never stored. */
-function asStored(line: LogLine, text: string | null, tier?: string): LogLine {
+function asStored(line: ALineAsEmitFilesIt, text: string | null, tier?: string): LogLine {
   const stored: LogLine = { ...line, text };
   if (tier !== undefined) stored.bTier = tier;
   delete stored.audience;
   delete stored.fact;
-  if (line.fact !== undefined) stored.kind = line.fact.kind;
+  stored.kind = line.fact.kind;
   return stored;
 }
 
 /** Every line of the turn with its words, in order; a battle's lines with their tiers, and its losses tally where its
  *  casualty lists begin (else after its lines, or nowhere when there is none to tally). Given who is who in the world
- *  (R-251), each line with a fact records the names in its words, read from its fact (the tally's from the facts of
+ *  (R-251), each line records the names in its words, read from its fact (the tally's from the facts of
  *  its battle's lines). */
-export function theTurnsLinesInWords(turnLog: readonly LogLine[], who?: WhoIsWhoInTheWorld): TheTurnsLinesInWords {
+export function theTurnsLinesInWords(
+  turnLog: readonly ALineAsEmitFilesIt[],
+  who?: WhoIsWhoInTheWorld,
+): TheTurnsLinesInWords {
   const gmLog: LogLine[] = [];
   const theKindOfEachStoredLine: (LineFact['kind'] | null)[] = [];
   const theAudienceOfEachStoredLine: (LineAudience | null)[] = [];
   const theNamesOfEachStoredLine: (ANameALineRecords[] | null)[] = [];
-  const stored = (line: LogLine, text: string | null, tier?: string, namesFrom: unknown = line.fact) => {
+  const stored = (line: ALineAsEmitFilesIt, text: string | null, tier?: string, namesFrom: unknown = line.fact) => {
     gmLog.push(asStored(line, text, tier));
-    theKindOfEachStoredLine.push(line.fact?.kind ?? null);
+    theKindOfEachStoredLine.push(line.fact.kind);
     theAudienceOfEachStoredLine.push(line.audience ?? null);
     theNamesOfEachStoredLine.push(
-      who !== undefined && line.fact !== undefined && text !== null
-        ? theNamesALineRecords(namesFrom, text, who, line.provinceId)
-        : null,
+      who !== undefined && text !== null ? theNamesALineRecords(namesFrom, text, who, line.provinceId) : null,
     );
   };
   const wordsOfEachLine: (string | null)[] = turnLog.map(() => null);
-  const wordsOfLine = (line: LogLine): string | null => (line.fact === undefined ? line.text : theWordsOf(line.fact));
   // A battle's lines, as emitBattle files them one after the other, each with its index in the engine's log.
-  let battlesLines: { at: number; line: LogLine }[] = [];
-  const theBattlesLinesWritten = (tallysPlace: { at: number; line: LogLine } | null) => {
+  let battlesLines: { at: number; line: ALineAsEmitFilesIt }[] = [];
+  const theBattlesLinesWritten = (tallysPlace: { at: number; line: ALineAsEmitFilesIt } | null) => {
     if (!battlesLines.length && !tallysPlace) return;
-    const texts = battlesLines.map(({ line }) => wordsOfLine(line));
+    const texts = battlesLines.map(({ line }) => theWordsOf(line.fact));
     const { tiers, whereTheCasualtyListsBegin } = theTiersOfABattlesLines(battlesLines.map(({ line }) => line));
     const tally = tallysPlace ? theWordsOfABattlesLossesTally(battlesLines.map(({ line }) => line.fact)) : null;
     let tallyWritten = false;
@@ -357,20 +357,12 @@ export function theTurnsLinesInWords(turnLog: readonly LogLine[], who?: WhoIsWho
       battlesLines.push({ at, line });
       return;
     }
-    if (line.fact?.kind === "a battle's losses, tallied from its lines") {
+    if (line.fact.kind === "a battle's losses, tallied from its lines") {
       if (!ofTheSameBattle) theBattlesLinesWritten(null);
       theBattlesLinesWritten({ at, line });
       return;
     }
     theBattlesLinesWritten(null);
-    if (line.fact === undefined) {
-      gmLog.push(line);
-      theKindOfEachStoredLine.push(null);
-      theAudienceOfEachStoredLine.push(line.audience ?? null);
-      theNamesOfEachStoredLine.push(null);
-      wordsOfEachLine[at] = line.text;
-      return;
-    }
     const words = theWordsOf(line.fact);
     stored(line, words);
     wordsOfEachLine[at] = words;

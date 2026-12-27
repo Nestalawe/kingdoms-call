@@ -526,6 +526,12 @@ export interface LogLine {
   kind?: LineFact['kind'];
 }
 
+/** A line as emit files it in the turn's log (turnLog): it always records a fact (emit throws on an event handed as
+ *  words), and has no words until the views write them. The stored line (LogLine) has its words and no fact. */
+export interface ALineAsEmitFilesIt extends LogLine {
+  fact: LineFact;
+}
+
 /** The kinds filed on their own whose audience is their hero's realm alone: never a line of a fight's narrative. */
 type TheKindsFiledOnTheirOwnForOneRealmAlone = {
   [
@@ -623,8 +629,7 @@ export function emit(turnContext: TurnContext, event: TurnEvent): void {
   }
   if (audience.except !== undefined) line.notFor = audience.except;
   line.audience = audience;
-  line.fact = event.fact;
-  turnContext.turnLog.push(line);
+  turnContext.turnLog.push({ ...line, fact: event.fact });
   console.log(`[${event.type}] ${event.fact.kind}`);
 }
 
@@ -833,7 +838,7 @@ export function writeDeferredSkillLines(
   inPlace?: boolean,
 ): void {
   const { turnLog } = turnContext;
-  const blocks = new Map<string, { p: number; ph: TurnEvent['phase']; ents: LogLine[] }>();
+  const blocks = new Map<string, { p: number; ph: TurnEvent['phase']; ents: ALineAsEmitFilesIt[] }>();
   (list ?? []).forEach(([msg, place]) => {
     const { afterBattleIn: p, ...line } = place;
     emit(turnContext, { ...line, type: 'system', fact: msg });

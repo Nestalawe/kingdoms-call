@@ -17,7 +17,6 @@ import type {
   ADatabaseAnswer,
   AGame,
   AGameAsTheOverlordListsIt,
-  AGameWithItsRealms,
   AHallOfFameEntry,
   AnAccountsName,
   ADispatch,
@@ -1199,6 +1198,8 @@ export interface AChangeTheGameMastersTurnSent {
   readonly table: string;
   readonly val?: unknown;
 }
+/** A game, every column, with every column of its realms: the one game the fake holds while the GM page runs a turn. */
+export type AGameWithItsRealms = AGame & { readonly game_players: ARealm[] };
 /** What the GM page reads while it runs a turn, held by the fake: the one game every read of a game
  *  finds (`theGame`, read again at each call; none: no row), and the realms every read of a game's realms finds
  *  (`theRealms`). No account is signed in; every list of games, of turn logs and of statistics finds none. The

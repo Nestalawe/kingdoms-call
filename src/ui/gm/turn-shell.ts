@@ -34,8 +34,8 @@ interface WhatTheTurnIsRunWith {
   readonly game?: AGameAsTheShellRunsIt | null | undefined;
   readonly reason?: string | undefined;
 }
-/** Where the shell writes how the run is going: the game screen's message, or the watcher's stand-in for it, which
- *  takes the marked HTML as it is (the screen's element writes it by its words). */
+/** Where the shell writes how the run is going, and never reads it back: the game screen's message, or the watcher's
+ *  stand-in for it, which takes the marked HTML as it is (the screen's element writes it by its words). */
 interface TheMessageOfTheRun {
   innerHTML: KcSafeHtml | string;
 }
@@ -105,13 +105,8 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
   // In auto mode the detail panel may be showing another game (or not at all) — route status to the
   // watcher banner, and mirror it into the detail panel only when the GM is looking at this very
   // game.
-  const theWatchersMessage: TheMessageOfTheRun & { _v: KcSafeHtml | string } = {
-    _v: '',
-    get innerHTML() {
-      return this._v;
-    },
-    set innerHTML(v) {
-      this._v = v;
+  const theWatchersMessage: TheMessageOfTheRun = {
+    set innerHTML(v: KcSafeHtml | string) {
       if (v)
         setAutoTurnStatus(
           kcHtml`<strong>⚙️ Auto-turn watcher</strong> · ${theGame.name || ''} (${(opts.reason ?? '') || 'auto'})<br>${v}`,

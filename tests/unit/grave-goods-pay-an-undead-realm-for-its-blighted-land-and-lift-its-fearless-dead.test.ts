@@ -128,7 +128,7 @@ function theGraveGoodsLines(G: GameState): string[] {
   kcRng.seed(1);
   earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tc);
   return tc.turnLog.flatMap((line) =>
-    line.fact?.kind === 'a realm takes its grave goods' ? [theWordsOfAnEarlyWintersLine(line.fact)] : [],
+    line.fact.kind === 'a realm takes its grave goods' ? [theWordsOfAnEarlyWintersLine(line.fact)] : [],
   );
 }
 

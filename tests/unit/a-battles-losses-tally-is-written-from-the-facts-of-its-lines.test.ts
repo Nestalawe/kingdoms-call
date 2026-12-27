@@ -16,8 +16,7 @@
 //   Regenerating Hide not lost, and a company cut down with no escape, its line naming it by its name alone, credited
 //   to the side its record names (its type looked for by its name on that side's force); and a leaderless host's
 //   trapped company, its record naming the hero whose host it was, credited to that host;
-// - a battle with no casualty list and no breach has no tally; a line with no fact is read as nothing (the tally
-//   called directly: no battle files one).
+// - a battle with no casualty list and no breach has no tally.
 // Level 1 (unit): emitBattle and the words pass on a context made in the test, with the facts staged; nothing else of
 // the turn runs. Not lower: the tally is a value the code works out from records, which a syntax tree can't evaluate.
 // Whole games (the balance matrix and every realm's report, both sets) prove the same tallies in play.
@@ -579,19 +578,10 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
     ).toBe('⚰ Losses — **Aldric**: 1 of 1 unit lost (Galleon Fleet).');
   });
 
-  test('a battle with no casualty list and no breach has no tally; a line with no fact is read as nothing', () => {
+  test('a battle with no casualty list and no breach has no tally', () => {
     expect(
       theTallyOf([aForce('Aldric', 'attacker', [['Goblin Horde', 'Gob']]), dies(ofAldric('Gob', 'Goblin Horde'))]),
     ).toBeNull();
     expect(theWordsOfABattlesLossesTally([])).toBeNull();
-    expect(
-      theWordsOfABattlesLossesTally([
-        undefined,
-        aForce('Aldric', 'attacker', [['Goblin Horde', 'Gob']]),
-        theAttackersList('Aldric'),
-        undefined,
-        dies(ofAldric('Gob', 'Goblin Horde')),
-      ]),
-    ).toBe('⚰ Losses — **Aldric**: 1 of 1 unit lost (Goblin Horde).');
   });
 });

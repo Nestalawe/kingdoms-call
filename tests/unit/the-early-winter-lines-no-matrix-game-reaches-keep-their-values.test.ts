@@ -23,7 +23,7 @@ import { earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill } from '..
 import { kcRng } from '../../src/engine/rng.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
-import type { LogLine } from '../../src/engine/turn/events-and-their-audiences.ts';
+import type { ALineAsEmitFilesIt } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theTurnsLinesInWords } from '../../src/views/prose/the-words-of-each-line.ts';
 
 const TURN = 7;
@@ -83,7 +83,7 @@ const state = (s: Obj): Obj => ({ turn: TURN, players: [], characters: [], ...s 
 function winter(G: Obj, die = 0.99) {
   const turnContext = {
     G,
-    turnLog: [] as LogLine[],
+    turnLog: [] as ALineAsEmitFilesIt[],
     _logCtx: { charId: null, phase: null },
     _currentPhase: 4,
   };

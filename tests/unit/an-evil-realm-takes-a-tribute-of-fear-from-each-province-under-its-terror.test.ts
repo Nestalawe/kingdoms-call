@@ -138,7 +138,7 @@ describe('the paying realm is told which of its provinces lie under the Terror (
     earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tc);
     const theProvince = G.world.provinces.find((pv) => pv.owner === 1 && (pv._terrorStacks ?? 0) > 0);
     const theLines = tc.turnLog.flatMap((line) =>
-      line.fact?.kind === 'a realm pays a tribute of fear' && line.targets.includes(1)
+      line.fact.kind === 'a realm pays a tribute of fear' && line.targets.includes(1)
         ? [theWordsOfAnEarlyWintersLine(line.fact)]
         : [],
     );

@@ -202,7 +202,6 @@ export function renderOrderLedgerP(): void {
     ${parts.length ? kcHtml`<div style="display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.72rem;margin-top:1px">${parts}</div>` : ''}
     ${neg ? kcHtml`<div style="font-size:.7rem;color:#c00;margin-top:2px">⚠ These orders cost more than the treasury holds — tax only arrives at the end of the turn, so whatever is paid for last will fail for want of gold.</div>` : ''}
     <div style="font-size:.72rem;color:#4a3a1a;margin-top:2px" title="Estimate: treasury − orders + this turn's tax − army wages − hero wages − the wages of units and heroes these orders add. Failed orders cost nothing; disbanding or releasing lowers wages.">📅 End of turn ≈ <strong style="color:${pneg ? '#c00' : 'inherit'}">${L.projected}g</strong> <span style="color:var(--stone)">(+${L.tax} tax − ${L.armyW} army wages − ${L.heroW} hero wages${L.newWages ? ` − ${String(L.newWages)} new wages` : ''})</span></div>
-    ${L.notes.length ? kcHtml`<div style="font-size:.66rem;color:var(--stone)">${L.notes.join(' · ')}</div>` : ''}
   </div>`);
 }
 export let _ledgerT: ReturnType<typeof setTimeout> | null = null;
