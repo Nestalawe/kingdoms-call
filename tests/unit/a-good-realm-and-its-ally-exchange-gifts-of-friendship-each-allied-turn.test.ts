@@ -12,11 +12,10 @@
 // relations. Not higher: a whole turn adds nothing the rule reads.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings } from '../../src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts';
@@ -27,7 +26,6 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { buildTurnReport } from '../../src/views/turn-report.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 // The GM's log echoes each line on the console: quiet while the stages write lines.
 const consoleLog = console.log;
@@ -68,9 +66,9 @@ function aWorld(o: {
   return G;
 }
 const aTurnOn = (G: GameState): TurnContext => {
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], G.turn), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], G.turn);
   tc._currentPhase = null;
-  return tc as unknown as TurnContext;
+  return tc;
 };
 /** Realm `pi`'s gold Early Winter adds beyond what it adds with no alliance: the gold after it, with the world's
  *  alliances, less the gold after it on a copy where the pair stands at peace. */

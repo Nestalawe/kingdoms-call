@@ -13,7 +13,6 @@
 // The same hero without Invisibility is warned of, so it is the Invisibility that hides him.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -41,8 +40,6 @@ interface World {
  *  warnings' lines for realm 0, the five phases played as the turn plays them. */
 async function stage() {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
-  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const { generateIntrusionNotifications, flushIntrusionNotifications } =
     await import('../../src/engine/turn/intrusion-warnings.ts');
@@ -69,7 +66,7 @@ async function stage() {
   seen.name = 'Seren Testopen';
   vi.spyOn(console, 'log').mockImplementation(() => undefined); // emit echoes each line's kind
   const warnings = () => {
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     for (let ph = 0; ph < 5; ph++) {
       tc._currentPhase = ph;
       generateIntrusionNotifications(tc as never, ph);

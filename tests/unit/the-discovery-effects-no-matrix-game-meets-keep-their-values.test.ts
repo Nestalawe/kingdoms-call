@@ -58,9 +58,9 @@
 // bot researches these discoveries in the matrix.
 import '../lib/the-whole-engine.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { KC_SEASONS, SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';
+import { SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext, type ElvenEscape } from '../../src/engine/turn/context.ts';
 import { homeProvinceIdFor } from '../../src/engine/grand-design.ts';
@@ -160,7 +160,6 @@ import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type { AFighterInAPersonalCombat } from '../../src/engine/personal-combat/helpers.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // The GM's log echoes each line on the console: quiet while the battles write lines.
@@ -485,7 +484,7 @@ function aBattleAgainstAGarrison(
   where: 'its home' | 'away from home' | 'the attackers',
 ): { readonly words: readonly string[]; readonly realm1: string } {
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations['0-1'] = 'enemy';
@@ -549,7 +548,7 @@ function theDefendersLinesStrength(
   guard: 'of realm 1' | 'of no realm',
 ) {
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations['0-1'] = 'enemy';
@@ -672,7 +671,7 @@ describe("Veteran Training and Mithril Craft in a hero's fighter (pcCharCombatan
    *  holding the discoveries given: his fighter's Melee, Archery, their raw levels, and what Mithril turns aside. */
   function hisFighter(discoveries: readonly { readonly id: string }[], melee: number, archery: number) {
     const G = JSON.parse(THE_WORLD) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     const hero = G.characters.find((c) => c.alive && c.player === 1 && !c.isKing);
     const realm1 = G.players[1];
     if (!hero || !realm1) throw new Error('the world has no hero in realm 1');
@@ -725,7 +724,7 @@ describe('the Order of the Golden Shield: the king hardened twice as much (award
    *  realm holding the discoveries given: what he gained, and whether the line names the Order. */
   function hisHardening(discoveries: readonly { readonly id: string }[], who: 'the king' | 'another hero') {
     const G = JSON.parse(THE_WORLD) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     const hero = G.characters.find((c) => c.alive && c.player === 1 && (who === 'the king') === !!c.isKing);
     const realm1 = G.players[1];
     if (!hero || !realm1) throw new Error('the world has no such hero in realm 1');
@@ -1201,7 +1200,7 @@ const aUnit = (type: string, race: string | undefined, extra: { readonly _isSkel
  *  given. */
 function aTurnWith(alignment: string, held: readonly { readonly id: string }[]) {
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   const realm0 = G.players[0];
   if (!realm0) throw new Error('the world has no realm 0');
   const realm = Object.assign(realm0, { alignment, gold: 10, discoveries: held.map((d) => ({ ...d })) });

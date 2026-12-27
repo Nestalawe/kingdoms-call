@@ -16,7 +16,6 @@
 // The roll stood in is asked of the lurker, by the warnings and by the report.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -43,8 +42,6 @@ interface World {
 
 test('a lone lurker who wins the spotting roll is neither warned of nor sighted; a hero of a realm at peace is both', async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
-  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
   const { generateIntrusionNotifications, flushIntrusionNotifications } =
@@ -94,7 +91,7 @@ test('a lone lurker who wins the spotting roll is neither warned of nor sighted;
     return winsTheRoll.has(enemy.id) ? false : roll(...args);
   });
 
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   for (let ph = 0; ph < 5; ph++) {
     tc._currentPhase = ph;
     generateIntrusionNotifications(tc as never, ph);
@@ -138,8 +135,6 @@ test.for([
   ["the report's roll misses him: no one learns from a lurker no one is shown", false],
 ] as const)('%s', async ([, theReportsRollFindsHim]) => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
-  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
   const { updateProvinceMemory } = await import('../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts');
@@ -170,7 +165,7 @@ test.for([
     (...[, , , , turn]: Parameters<typeof spotting.spotEnemyInOwnedProvince>) =>
       (turn ?? G.turn) === G.turn + 1 ? theReportsRollFindsHim : !theReportsRollFindsHim,
   );
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   updateProvinceMemory(tc as never, 0);
   const taught = watchers.flatMap((w) => (w as { _spySpotted?: { ids: number[] } })._spySpotted?.ids ?? []);
   expect(taught).toEqual(theReportsRollFindsHim ? [lurker.id] : []);
@@ -182,14 +177,12 @@ test.for([
 // so he isn't.
 /** The warnings realm 0 is given, in words, after the phases are called as the turn calls them. */
 async function theWarningsRealm0IsGiven(G: World) {
-  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
-  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const { generateIntrusionNotifications, flushIntrusionNotifications } =
     await import('../../src/engine/turn/intrusion-warnings.ts');
   const { theWordsOf } = await import('../../src/views/prose/the-words-of-each-line.ts');
   vi.spyOn(console, 'log').mockImplementation(() => undefined); // emit echoes each line's kind
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   for (let ph = 0; ph < 5; ph++) {
     tc._currentPhase = ph;
     generateIntrusionNotifications(tc as never, ph);
@@ -298,8 +291,6 @@ test.for([
   ['a lurker the roll finds is recorded, and his realm is met', 'found', true],
 ] as const)('R-182: %s', async ([, how, recorded]) => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
-  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
   const { updateProvinceMemory } = await import('../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts');
@@ -358,7 +349,7 @@ test.for([
     (...[, , , , turn]: Parameters<typeof spotting.spotEnemyInOwnedProvince>) =>
       (turn ?? G.turn) === G.turn + 1 ? how === 'found' : how !== 'found',
   );
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   updateProvinceMemory(tc as never, 0);
   expect([Object.keys(realm0.seenCharIntel).includes(String(lurker.id)), realm0._encountered.includes(1)]).toEqual([
     recorded,

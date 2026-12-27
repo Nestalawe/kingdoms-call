@@ -9,8 +9,7 @@
 // handed the realm's alignment, the hero's vow and the fight's situation by the engine, which no static check can run.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { effStat } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import { pcCharCombatant } from '../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts';
 import { pcAct } from '../../src/engine/personal-combat/tactics-combat-items-and-actions.ts';
@@ -19,7 +18,6 @@ import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import type { Character } from '../../src/schemas/saved-game-state.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 // A world of two bot realms, made by the engine from a fixed seed, kept as JSON: each case stages a fresh copy. The
 // realms' alignments are pinned below (KD-691: the seed's world deals them again whenever the deal changes).
 kcRng.seed(1);
@@ -48,7 +46,7 @@ function aStagedHero(
     characters: Character[];
     players: { discoveries: unknown[]; alignment: string }[];
   } & Record<string, unknown>;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G as never, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G as never, [], 3);
   const hero = G.characters.find((c) => c.alive && c.player === 1 && !c.isKing);
   if (!hero) throw new Error('the world has no hero in realm 1');
   for (const p of G.players) {

@@ -10,9 +10,8 @@
 // read a whole world. Not higher: a whole turn adds nothing the rules read.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill } from '../../src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts';
@@ -24,7 +23,6 @@ import { theWordsOfAnEarlyWintersLine } from '../../src/views/prose/the-words-of
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 import {
   aBattleAgainstTheProvince,
   aBattleBetweenHeroes,
@@ -118,9 +116,9 @@ function aWorld(o: { creed: string; noBlight?: boolean }): GameState {
   return G;
 }
 const aTurnOn = (G: GameState): TurnContext => {
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], G.turn), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], G.turn);
   tc._currentPhase = null;
-  return tc as unknown as TurnContext;
+  return tc;
 };
 /** The Grave Goods lines Early Winter writes, in their words. */
 function theGraveGoodsLines(G: GameState): string[] {

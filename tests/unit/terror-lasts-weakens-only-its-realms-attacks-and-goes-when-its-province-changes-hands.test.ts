@@ -14,9 +14,8 @@
 // (`an-evil-heros-slaying-of-a-hero-in-a-challenge-lays-terror-where-he-falls`).
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts';
@@ -30,7 +29,6 @@ import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import type { Province as AProvinceOfTheSave } from '../../src/schemas/saved-game-state.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 // The GM's log echoes each line on the console: quiet while the battles write lines.
 const consoleLog = console.log;
@@ -99,7 +97,7 @@ const men = (n: number, who: string): ArmyInABattle[] =>
  *  or at war as asked; the field a free plain now held by realm 1, its king standing there. */
 function aWorld(o: { theEvilAndThePaganAllied?: boolean } = {}) {
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations = { '0-1': 'enemy', '1-2': 'enemy', '0-2': o.theEvilAndThePaganAllied ? 'allied' : 'enemy' };

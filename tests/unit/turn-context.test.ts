@@ -70,8 +70,7 @@ describe('createTurnContext', () => {
     const tc: Record<string, unknown> = engine.createTurnContext({ turn: 1 }, parsed(rows), 1);
     expect(types.isProxy(tc)).toBe(false);
     expect(Object.getPrototypeOf(Object.getPrototypeOf(tc))).toBeNull(); // Object.prototype
-    // the same four fields, then the list's statements, as the modules' twin of the vm's turnContext adds them
-    // (aFreshTurnsContextOnTheWorld: its Maps and Sets the engine's)
+    // the same four fields, then the list's statements, run here (their Maps and Sets the engine's)
     const listed: Record<string, unknown> = addTheFieldsResolveTurnAdds(
       { G: { turn: 1 }, freshPlayers: parsed(rows), expectedTurnToRun: 1, turnLog: [] },
       engine,
