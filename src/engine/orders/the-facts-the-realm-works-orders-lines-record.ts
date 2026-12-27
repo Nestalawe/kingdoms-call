@@ -47,7 +47,6 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'only a Neutral crown keeps brokers'; heroName: string }
   | { kind: "only the king commands the realm's brokers"; heroName: string }
   | { kind: 'the brokers find no such hero within reach'; heroName: string }
-  | { kind: 'a hero will not treat with the brokers across the alignment gulf'; heroName: string }
   | { kind: 'a king cannot afford a brokered hero'; heroName: string; wantedName: string; wage: number }
   | {
       kind: "a wandering hero accepts the realm's terms by courier";
@@ -318,7 +317,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'only a Neutral crown keeps brokers': "its event's",
   "only the king commands the realm's brokers": "its event's",
   'the brokers find no such hero within reach': "its event's",
-  'a hero will not treat with the brokers across the alignment gulf': "its event's",
   'a king cannot afford a brokered hero': "its event's",
   "a wandering hero accepts the realm's terms by courier": "its event's",
   'the brokers reach only provinces the realm has seen': "its event's",

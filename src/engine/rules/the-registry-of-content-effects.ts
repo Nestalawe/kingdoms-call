@@ -2465,7 +2465,7 @@ export interface TheStagesOfEachHookPoint {
      *  the spell asks it, before the ward's own roll). */
     readonly 'a Bless ward may turn it aside': () => boolean;
     /** Whether a discovery a realm holds waives the ban on hiring a hero across the gulf between Divine and Undead
-     *  (heroHireWage then asks the most: resolveHireHeroOrder, resolveBrokerOrder, the Charm, and
+     *  (heroHireWage then asks the most: resolveHireHeroOrder, the Charm, and
      *  playerView's wages for the report). */
     readonly "a realm's discoveries waive the hiring ban": (theEffect: TheEffectOfADiscovery) => boolean;
     /** The first check of who may give an alignment order that refuses the hero, in the order's own order of checks

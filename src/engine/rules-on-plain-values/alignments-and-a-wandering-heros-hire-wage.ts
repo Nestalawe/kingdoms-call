@@ -82,21 +82,28 @@ export function mayARealmRaiseAFallenHeroOfThisCreed(
 export function theAlignmentPartOfAHireWage(theHireWage: number, hero: HeroOfSkills): number {
   return Math.max(KC_A_HEROS_WAGE_IN_SERVICE.theLeastWage, theHireWage - heroSkillWage(hero));
 }
+/** What a realm of this alignment pays to hire a hero of this one, whatever the distance between them: the wage at no
+ *  distance, the gold the distance adds, and his skill premium when the hero is handed. heroHireWage asks it once the
+ *  gulf's ban is weighed; a Broker's hire asks it alone, for only a Neutral realm keeps brokers. */
+export function theHireWageAtAnyDistance(kingdomAlign: string, heroAlign: string, hero?: HeroOfSkills | null): number {
+  const { theWageOfAHeroAtNoDistance, theStepsForEachGoldMore, theStepsOfTheGulf } =
+    THE_LADDER_OF_THE_ALIGNMENTS.theNumbers;
+  const d = alignDistP(kingdomAlign, heroAlign);
+  return (
+    theWageOfAHeroAtNoDistance.value +
+    Math.floor(Math.min(d, theStepsOfTheGulf.value) / theStepsForEachGoldMore.value) +
+    (hero ? heroSkillWage(hero) : 0)
+  );
+}
 export function heroHireWage(
   kingdomAlign: string,
   heroAlign: string,
   waiveBan?: boolean,
   hero?: HeroOfSkills | null,
 ): number | null {
-  const { theWageOfAHeroAtNoDistance, theStepsForEachGoldMore, theStepsOfTheGulf } =
-    THE_LADDER_OF_THE_ALIGNMENTS.theNumbers;
-  const d = alignDistP(kingdomAlign, heroAlign);
-  if (d >= theStepsOfTheGulf.value && !waiveBan) return null; // Divine <-> Undead: will never serve
-  return (
-    theWageOfAHeroAtNoDistance.value +
-    Math.floor(Math.min(d, theStepsOfTheGulf.value) / theStepsForEachGoldMore.value) +
-    (hero ? heroSkillWage(hero) : 0)
-  );
+  const { theStepsOfTheGulf } = THE_LADDER_OF_THE_ALIGNMENTS.theNumbers;
+  if (alignDistP(kingdomAlign, heroAlign) >= theStepsOfTheGulf.value && !waiveBan) return null; // Divine <-> Undead: will never serve
+  return theHireWageAtAnyDistance(kingdomAlign, heroAlign, hero);
 }
 /** Whether a realm of this alignment stands at the holy end of the full gulf, the ladder's first rung (Divine):
  *  a hero of the far end refuses its hire in the words a Divine crown hears, not an Undead throne's. */

@@ -58,6 +58,11 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "P1-19av2, the hire wage and the gulf's ban: their gold and steps, from the ladder's numbers",
   ],
   [
+    'src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts',
+    'theHireWageAtAnyDistance',
+    "the hire wage at any distance (heroHireWage's sum): its gold and steps, from the ladder's numbers",
+  ],
+  [
     'src/engine/heroes/hero-death-and-leaderless-hosts.ts',
     'handleHeroDeath',
     "P1-19ax1, Divine grace: whether a fallen monarch's realm raises its fallen, from its row",
