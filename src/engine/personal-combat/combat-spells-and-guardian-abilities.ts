@@ -253,14 +253,13 @@ export function pcCastCombatSpell(
   });
   if (theSteps) applyTheStepsOfACombatSpell(turnContext, caster, target, spellName, theSteps, narrative, state);
   else narrate(narrative, { kind: 'the caster casts a spell', casterName: caster.name, spellName });
-  // small skill-up chance — pass narrative so the "X rises to level N" line appears at the end of
-  // the encounter report, not emitted ahead of it at the top of the phase.
+  // small skill-up chance (a rise is drawn at the phase's end and told in the hero's own section)
   if (caster.kind === 'character' && theCastersHeroOrGuardianAsGuarded) {
     // after the roll the level in play is re-read exactly as pcCharCombatant built it, and only when it actually rose:
     // writing the RAW trained level back would drop a mage casting on item bonuses (Illusory 0 + a +3 diadem) to
     // Illusory 1 for the rest of the fight, and lift a trained 6+ mage past the level-5 cap.
     const _lvB = theTrainedLevelTheSaveHolds(theCastersHeroOrGuardianAsGuarded, school);
-    pcCombatXP(turnContext, caster, school, narrative); // per successful cast, until the first success
+    pcCombatXP(turnContext, caster, school); // per successful cast, until the first success
     if (theTrainedLevelTheSaveHolds(theCastersHeroOrGuardianAsGuarded, school) > _lvB)
       caster.school[school] = Math.max(caster.school[school] || 0, effStat(turnContext, caster.ref, school));
   }

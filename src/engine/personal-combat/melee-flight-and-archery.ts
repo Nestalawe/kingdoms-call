@@ -87,14 +87,13 @@ export function pcCombatXP(
   turnContext: TurnContext,
   cbt: AFighterAsHisExperienceIsRolled | null | undefined,
   skill: string,
-  narrative: NarrativeLine[],
 ) {
   if (cbt?.kind !== 'character' || !cbt.ref || cbt._xpGained) return;
   const _had = !!(
     cbt.ref._sgPending &&
     (asItsGuardReadsIt(cbt.ref._sgPending.list) ?? []).some((e) => asItsGuardReadsIt(e)?.skill === skill)
   );
-  trySkillGain(turnContext, cbt.ref, skill, SKILLGAIN_STD, narrative);
+  trySkillGain(turnContext, cbt.ref, skill, SKILLGAIN_STD);
   const _p = cbt.ref._sgPending;
   if (!_had && _p && (asItsGuardReadsIt(_p.list) ?? []).some((e) => asItsGuardReadsIt(e)?.skill === skill))
     cbt._xpGained = true;
@@ -120,7 +119,7 @@ export function pcTryCounter(
     roll = kcRng() * 100;
   if (roll < hit) {
     hero._didMelee = true;
-    pcCombatXP(turnContext, hero, 'melee', narrative);
+    pcCombatXP(turnContext, hero, 'melee');
     const dmg = pcMeleeDamage(hero, foe);
     // announce the riposte BEFORE the blow is resolved: pcTakeHit writes any ward / armour / parry line as it computes
     // the damage, so an announcement after it would sit an armour line under the missed blow it answers. The order is
@@ -182,7 +181,7 @@ export function pcMeleeStrike(
   });
   if (roll <= hitI) {
     actor._didMelee = true;
-    pcCombatXP(turnContext, actor, 'melee', narrative);
+    pcCombatXP(turnContext, actor, 'melee');
     const dmg = pcMeleeDamage(actor, foe);
     const dealt = pcTakeHit(turnContext, foe, dmg, narrative, actor.name, 'blow');
     if (dealt)
@@ -304,7 +303,7 @@ export function pcFreeStrike(
   });
   if (roll <= hitI) {
     actor._didMelee = true;
-    pcCombatXP(turnContext, actor, 'melee', narrative);
+    pcCombatXP(turnContext, actor, 'melee');
     const dealt = pcTakeHit(turnContext, foe, pcMeleeDamage(actor, foe), narrative, actor.name, 'free strike');
     if (dealt)
       narrate(narrative, {
@@ -538,7 +537,7 @@ export function pcFireOne(
   });
   if (roll <= hit) {
     actor._didArchery = true;
-    pcCombatXP(turnContext, actor, 'archery', narrative);
+    pcCombatXP(turnContext, actor, 'archery');
     const d = pcArrowDamage(actor);
     const dealt = pcTakeHit(turnContext, foe, d, narrative, actor.name, 'arrow');
     if (dealt)

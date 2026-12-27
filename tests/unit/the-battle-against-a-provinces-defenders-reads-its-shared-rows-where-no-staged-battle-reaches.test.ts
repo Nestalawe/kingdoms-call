@@ -167,14 +167,7 @@ test("a hero beaten by a guard's primal beasts rolls for Druid at half the chanc
   const rolls: { id: unknown; skill: string; share: unknown }[] = [];
   const tryOne = experience.trySkillGain;
   vi.spyOn(experience, 'trySkillGain').mockImplementation((...args: Parameters<typeof tryOne>) => {
-    const [, char, skill, , , share] = args as unknown as [
-      unknown,
-      { id?: unknown } | null,
-      string,
-      number,
-      unknown,
-      unknown,
-    ];
+    const [, char, skill, , share] = args as unknown as [unknown, { id?: unknown } | null, string, number, unknown];
     rolls.push({ id: char?.id, skill, share });
     tryOne(...args);
   });

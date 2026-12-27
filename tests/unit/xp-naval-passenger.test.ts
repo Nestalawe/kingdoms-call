@@ -34,12 +34,12 @@ const NAVAL_ROLLS = [
   "resolveBlockadeOrder(turnContext,c,'naval',SKILLGAIN_STD)",
   "resolveRaidTheCoastOrder(turnContext,c,'naval',SKILLGAIN_STD)",
   "rollNavalVoyage(turnContext,c,'naval',base)",
-  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,c,'naval',SKILLGAIN_STD,narrative)",
-  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,c,prov.terrain==='sea'?'naval':'tactical',SKILLGAIN_COMMON,narrative)",
-  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,neutralGuardHero,'naval',SKILLGAIN_STD,narrative)",
-  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,neutralGuardHero,prov.terrain==='sea'?'naval':'tactical',SKILLGAIN_COMMON,narrative)",
-  "theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(turnContext,won?atk:def,'naval',SKILLGAIN_STD,narrative)",
-  "theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(turnContext,won?def:atk,prov.terrain==='sea'?'naval':'tactical',SKILLGAIN_COMMON,narrative)",
+  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,c,'naval',SKILLGAIN_STD)",
+  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,c,prov.terrain==='sea'?'naval':'tactical',SKILLGAIN_COMMON)",
+  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,neutralGuardHero,'naval',SKILLGAIN_STD)",
+  "theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(turnContext,neutralGuardHero,prov.terrain==='sea'?'naval':'tactical',SKILLGAIN_COMMON)",
+  "theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(turnContext,won?atk:def,'naval',SKILLGAIN_STD)",
+  "theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(turnContext,won?def:atk,prov.terrain==='sea'?'naval':'tactical',SKILLGAIN_COMMON)",
 ];
 // It asks every file of the GM page (537 of them) for its calls of trySkillGain: the limit of a read of every file.
 // callsTo makes a tree only of the files that write the name (32), so it takes about 4 s on a 4-core computer (half

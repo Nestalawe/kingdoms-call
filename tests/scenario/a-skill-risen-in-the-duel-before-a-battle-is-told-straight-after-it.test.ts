@@ -56,11 +56,11 @@ test('a Melee risen in the duel before a battle is told straight after the battl
   const tryOne = experience.trySkillGain;
   const theHerosRolls: string[] = [];
   vi.spyOn(experience, 'trySkillGain').mockImplementation(
-    (...[turnContext, char, skill, base, narr]: Parameters<typeof tryOne>) => {
+    (...[turnContext, char, skill, base]: Parameters<typeof tryOne>) => {
       const c = char as Character | null | undefined;
       if (skill !== 'melee' || c?.player !== 0) return;
       theHerosRolls.push(c.name);
-      tryOne(turnContext, char, skill, base, narr, Infinity);
+      tryOne(turnContext, char, skill, base, Infinity);
     },
   );
 

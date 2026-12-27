@@ -759,11 +759,10 @@ export function resolvePersonalCombat(
     }
   }
   // Skill gains: the victor who landed blows improves the matching skill; a thief who stole
-  // improves Thief. Pass the encounter narrative so these lines appear at the END of the
-  // encounter report (like battle-driven gains), not above it at the top of the phase in the player Chronicle.
+  // improves Thief. A rise is drawn at the phase's end and told in the hero's own section, never in the fight's lines.
   // Melee and archery experience is rolled per successful hit as it lands (pcCombatXP).
   if (state.stoleBy?.kind === 'character' && asItsGuardReadsIt(state.stoleBy.ref))
-    trySkillGain(turnContext, state.stoleBy.ref, 'thief', SKILLGAIN_STD, narrative);
+    trySkillGain(turnContext, state.stoleBy.ref, 'thief', SKILLGAIN_STD);
   // ── WOUNDS HARDEN TOO ── every hero who took at least 1 HP of damage in
   // the fight rolls for maximum HP at its end, as the winner always has. The winner is left to the
   // win award (awardWinHp: kill, lair cleared, a duel's field held), which rolls once with +1 for the
@@ -776,13 +775,13 @@ export function resolvePersonalCombat(
     // standard rate, on top of the rolls for each blow, arrow or spell that landed (trySkillGain's
     // own guards keep it to one rise of a skill a phase and a turn).
     if (_winSide?.kind === 'character' && asItsGuardReadsIt(_winSide.ref) && _winSide.hp > 0)
-      trySkillGain(turnContext, _winSide.ref, 'melee', SKILLGAIN_STD, narrative);
+      trySkillGain(turnContext, _winSide.ref, 'melee', SKILLGAIN_STD);
     // A hero who LOSES a fight and lives — beaten and spared, or
     // fled — learns a little: Melee at the small frequent-action rate.
     for (const X of [A, B]) {
       if (X.kind !== 'character' || !asItsGuardReadsIt(X.ref) || X.hp <= 0 || X === _winSide) continue;
       const _lost = (winner !== null && winner !== X) || state.fledBy === X || (_winSide && _winSide !== X);
-      if (_lost) trySkillGain(turnContext, X.ref, 'melee', SKILLGAIN_COMMON, narrative);
+      if (_lost) trySkillGain(turnContext, X.ref, 'melee', SKILLGAIN_COMMON);
     }
     for (const X of [A, B]) {
       const hisHero = asItsGuardReadsIt<AHeroAsTheFightReadsHim>(X.ref);

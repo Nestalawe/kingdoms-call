@@ -33,9 +33,9 @@ interface Roll {
 const recording = (fn: () => void): Roll[] => {
   const rolls: Roll[] = [];
   const tryOne = experience.trySkillGain;
-  const spy = vi.spyOn(experience, 'trySkillGain').mockImplementation((turnContext, char, skill, base, narr, mult) => {
+  const spy = vi.spyOn(experience, 'trySkillGain').mockImplementation((turnContext, char, skill, base, mult) => {
     rolls.push({ id: char?.id, skill, base, mult });
-    tryOne(turnContext, char, skill, base, narr, mult);
+    tryOne(turnContext, char, skill, base, mult);
   });
   try {
     fn();

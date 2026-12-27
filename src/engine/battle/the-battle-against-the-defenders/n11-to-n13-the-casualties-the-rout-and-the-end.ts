@@ -753,18 +753,17 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   ]);
   clearPhantomCopies(c, !won, realCharOf(turnContext, c)); // remove phantom fighting-copies; if c lost, all its phantasmal armies are dismissed
   if (!won && theAttackerAsTheGuardsReadHim) noteBattleLoss(turnContext, c.id, narrative); // AK [3.15] — a beaten general stops Defending
-  if (_rollTacticalGain) trySkillGain(turnContext, c, 'tactical', SKILLGAIN_STD, narrative); // Tactical: won a land battle
+  if (_rollTacticalGain) trySkillGain(turnContext, c, 'tactical', SKILLGAIN_STD); // Tactical: won a land battle
   // 2026-10-14 (the owner): a general who LOSES a battle but lives to tell of it learns
   // too — Tactical (Naval at sea) at the small frequent-action rate. A general slain in it learns nothing.
-  if (!won) trySkillGain(turnContext, c, prov.terrain === 'sea' ? 'naval' : 'tactical', SKILLGAIN_COMMON, narrative);
-  if (_rollNavalGain) trySkillGain(turnContext, c, 'naval', SKILLGAIN_STD, narrative); // Naval: won a sea battle
+  if (!won) trySkillGain(turnContext, c, prov.terrain === 'sea' ? 'naval' : 'tactical', SKILLGAIN_COMMON);
+  if (_rollNavalGain) trySkillGain(turnContext, c, 'naval', SKILLGAIN_STD); // Naval: won a sea battle
   if (_rollDruidGain)
     trySkillGain(
       turnContext,
       c,
       'druid',
       SKILLGAIN_STD,
-      narrative,
       won
         ? 1
         : KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theShareOfTheChanceTheBeatenSidesCommanderLearnsDruidAt,
@@ -774,24 +773,16 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   // Druid on the same winner-full / loser-half terms. `won` is the ATTACKER's result, so the
   // defender's win is `!won`. trySkillGain screens neutrals to battle context on its own.
   if (neutralGuardHero && asItsGuardReadsIt(neutralGuardHero.alive) !== false) {
-    if (!won && prov.terrain !== 'sea')
-      trySkillGain(turnContext, neutralGuardHero, 'tactical', SKILLGAIN_STD, narrative);
-    if (!won && prov.terrain === 'sea') trySkillGain(turnContext, neutralGuardHero, 'naval', SKILLGAIN_STD, narrative);
+    if (!won && prov.terrain !== 'sea') trySkillGain(turnContext, neutralGuardHero, 'tactical', SKILLGAIN_STD);
+    if (!won && prov.terrain === 'sea') trySkillGain(turnContext, neutralGuardHero, 'naval', SKILLGAIN_STD);
     if (won)
-      trySkillGain(
-        turnContext,
-        neutralGuardHero,
-        prov.terrain === 'sea' ? 'naval' : 'tactical',
-        SKILLGAIN_COMMON,
-        narrative,
-      ); // a beaten chieftain who lives
+      trySkillGain(turnContext, neutralGuardHero, prov.terrain === 'sea' ? 'naval' : 'tactical', SKILLGAIN_COMMON); // a beaten chieftain who lives
     if (_rollDruidGain)
       trySkillGain(
         turnContext,
         neutralGuardHero,
         'druid',
         SKILLGAIN_STD,
-        narrative,
         !won
           ? 1
           : KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theShareOfTheChanceTheBeatenSidesCommanderLearnsDruidAt,

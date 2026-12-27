@@ -781,23 +781,16 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   // needless defeats." atk/def are pooled copies, so resolve back to the real character by id.
   noteBattleLoss(turnContext, won ? def.id : atk.id, narrative);
   completeDefendWatches(turnContext, _fieldIds, narrative); // a watch that has fought is done, win or lose
-  if (_rollTacticalGainPvP) trySkillGain(turnContext, won ? atk : def, 'tactical', SKILLGAIN_STD, narrative); // Tactical: won a land battle
-  if (_rollNavalGainPvP) trySkillGain(turnContext, won ? atk : def, 'naval', SKILLGAIN_STD, narrative); // Naval: won a sea battle
-  trySkillGain(
-    turnContext,
-    won ? def : atk,
-    prov.terrain === 'sea' ? 'naval' : 'tactical',
-    SKILLGAIN_COMMON,
-    narrative,
-  ); // the beaten general who lives learns a little
+  if (_rollTacticalGainPvP) trySkillGain(turnContext, won ? atk : def, 'tactical', SKILLGAIN_STD); // Tactical: won a land battle
+  if (_rollNavalGainPvP) trySkillGain(turnContext, won ? atk : def, 'naval', SKILLGAIN_STD); // Naval: won a sea battle
+  trySkillGain(turnContext, won ? def : atk, prov.terrain === 'sea' ? 'naval' : 'tactical', SKILLGAIN_COMMON); // the beaten general who lives learns a little
   if (_rollDruidGainPvP) {
-    trySkillGain(turnContext, won ? atk : def, 'druid', SKILLGAIN_STD, narrative);
+    trySkillGain(turnContext, won ? atk : def, 'druid', SKILLGAIN_STD);
     trySkillGain(
       turnContext,
       won ? def : atk,
       'druid',
       SKILLGAIN_STD,
-      narrative,
       KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theShareOfTheChanceTheBeatenSidesCommanderLearnsDruidAt,
     );
   } // Druid: winner full, loser half
