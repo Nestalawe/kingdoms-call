@@ -223,8 +223,7 @@ describe('a hero’s fight at a lair', () => {
       }));
   /** The hero's fight at `feature`, the dice pinned at 0 (a dropped item: the roll 1, the first item): the lines. */
   const fought = (c: Character, feature: ALairFoughtAt) =>
-    pc.pinned(0, () => resolveEncounter(tc, c, feature, { name: 'Made-up Vale' }, ['ME'], null, () => 0, null))
-      .narrative;
+    pc.pinned(0, () => resolveEncounter(tc, c, feature, { name: 'Made-up Vale' }, ['ME'], () => 0)).narrative;
 
   test('a lair of no guardian is fought as a creature of 10 HP and no grade', () => {
     theFightEnds('a draw', 10, 10);

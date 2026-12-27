@@ -292,9 +292,7 @@ export function resolveEncounter(
   feature: ALairAsAHeroFightsAtIt,
   prov: { readonly name: string },
   tactics: string[] | null | undefined,
-  effStat: unknown,
   rng: (min: number, max: number) => number,
-  player: unknown,
 ) {
   const { G } = turnContext;
   const theFight = KC_A_LAIR_GUARDIANS_FIGHT;

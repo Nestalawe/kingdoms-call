@@ -157,7 +157,7 @@ describe("the search's fight and Hunting Rumours' odds count the same companions
     const S = aSearcher([3]);
     try {
       const { melee, out } = theFightersMelee(() =>
-        lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], null, () => 0, null),
+        lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], () => 0),
       );
       expect(melee).toEqual([5]);
       expect(out.narrative.filter((l) => typeof l !== 'string' && l.kind.includes('companion'))).toEqual([
@@ -185,7 +185,7 @@ describe("the search's fight and Hunting Rumours' odds count the same companions
       const [a, b] = [Math.min(ally, S.hero.player ?? 0), Math.max(ally, S.hero.player ?? 0)];
       G.relations = { ...wasRelations, [`${String(a)}-${String(b)}`]: 'allied' };
       const { melee, out } = theFightersMelee(() =>
-        lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], null, () => 0, null),
+        lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], () => 0),
       );
       expect(melee, 'he is a companion all the same').toEqual([5]);
       expect(out.narrative.filter((l) => typeof l !== 'string' && l.kind.includes('companion'))).toEqual([
@@ -215,7 +215,7 @@ describe("the search's fight and Hunting Rumours' odds count the same companions
     try {
       expect(theFightersMelee(() => lair.simulateLairOdds(tc, S.hero, aLair(), 2)).melee).toEqual([3, 3]);
       const { melee, out } = theFightersMelee(() =>
-        lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], null, () => 0, null),
+        lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], () => 0),
       );
       expect(melee).toEqual([3]);
       expect(out.narrative.some((l) => typeof l !== 'string' && l.kind.includes('companion'))).toBe(false);
