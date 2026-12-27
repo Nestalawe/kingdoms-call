@@ -583,17 +583,6 @@ nav.open > .toc-toggle::after {
   .toc-toggle {
     display: block;
   }
-  /* A table of long cells reads down on a phone, a row's cells one under the other. */
-  .tbl.tall tr,
-  .tbl.tall td {
-    display: block;
-  }
-  .tbl.tall tr:first-child {
-    display: none;
-  }
-  .tbl.tall td + td {
-    border-top: none;
-  }
   main {
     border-left: none;
     border-right: none;
@@ -623,6 +612,24 @@ a.skip {
 a.skip:focus {
   left: 8px;
   top: 8px;
+}
+/* On a phone a table of long cells reads down, a row's cells one under the other; a cell says its heading itself. */
+@media screen and (max-width: 860px) {
+  .tbl.tall tr,
+  .tbl.tall td {
+    display: block;
+  }
+  .tbl.tall tr:first-child {
+    display: none;
+  }
+  .tbl.tall td + td {
+    border-top: none;
+  }
+  .tbl.tall td[data-heading]::before {
+    content: attr(data-heading);
+    display: block;
+    font-weight: 600;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
