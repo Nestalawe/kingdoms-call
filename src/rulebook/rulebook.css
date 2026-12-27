@@ -545,6 +545,11 @@ nav.open > .toc-toggle::after {
   nav.index .toc-toggle {
     display: block;
   }
+  /* The index bar stays at the top of the page: a link stops below it. */
+  section,
+  main [id] {
+    scroll-margin-top: 60px;
+  }
 }
 @media (max-width: 860px) {
   body {
@@ -577,6 +582,17 @@ nav.open > .toc-toggle::after {
   }
   .toc-toggle {
     display: block;
+  }
+  /* A table of long cells reads down on a phone, a row's cells one under the other. */
+  .tbl.tall tr,
+  .tbl.tall td {
+    display: block;
+  }
+  .tbl.tall tr:first-child {
+    display: none;
+  }
+  .tbl.tall td + td {
+    border-top: none;
   }
   main {
     border-left: none;

@@ -239,7 +239,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 10,
         writtenAs: 'as a percentage',
         inItsCreedsSection: 'has +{N} on his chance to catch him each phase',
-        inTheIntrosTable: 'your heroes have +{N} to catch its heroes they hunt',
         inTheReportsSummary: "has +{N} on his chance to catch one of that realm's heroes",
         inTheJoinForm: 'your heroes have +{N} to catch its heroes they hunt',
       },
@@ -262,7 +261,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 1,
         writtenAs: 'as it is',
         inItsCreedsSection: 'he fights at his Melee +{N}, even trained past 5',
-        inTheIntrosTable: 'fight its heroes at Melee +{N}',
         inTheReportsSummary: 'he fights at his Melee +{N}, even trained past 5',
         inTheJoinForm: 'fight its heroes at Melee +{N}',
       },
@@ -270,7 +268,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 25,
         writtenAs: 'as a percentage',
         inItsCreedsSection: 'each of his melee blows does {N} more harm',
-        inTheIntrosTable: 'blows {N} harder',
         inTheReportsSummary: 'each of his melee blows does {N} more harm',
         inTheJoinForm: 'blows {N} harder',
       },
@@ -384,7 +381,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a multiplier',
         inItsCreedsSection:
           'Dominion of the Pits: attacking a Monster province no realm holds, or defending a Monster province you hold, your forces fight at {N}',
-        inTheIntrosTable: '{N} attacking an unclaimed Monster province or defending its own',
         inTheReportsSummary:
           'Dominion of the Pits: your forces fight at {N} attacking a Monster province no realm holds, or defending a Monster province of yours',
         inTheJoinForm: 'fights at {N} in Monster country',
@@ -553,7 +549,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as it is',
         inItsCreedsSection:
           'a host of yours on the Defend order answers an attack on a province of yours as far as {N} provinces away',
-        inTheIntrosTable: 'a host on Defend answers an attack on your land as far as {N} provinces away',
         inTheReportsSummary:
           'a host of yours on Defend answers an attack on one of your provinces as far as {N} provinces away',
         inTheJoinForm: 'a host on Defend answers an attack on your land as far as {N} provinces away',
@@ -727,7 +722,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 1,
         writtenAs: 'as it is',
         inItsCreedsSection: 'his companions carry him off the field with {N} HP',
-        inTheIntrosTable: 'his companions carry him off the field with {N} HP',
         inTheReportsSummary: 'his companions carry him off the field with {N} HP',
         inTheJoinForm: 'his companions carry him off the field with {N} HP',
       },
@@ -737,7 +731,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 0.5,
         writtenAs: 'as a fraction',
         inItsCreedsSection: "against a lair's guardians, he adds {N} the Melee of his best companion",
-        inTheIntrosTable: "against a lair's guardians he adds {N} his best companion's Melee",
         inTheReportsSummary: "against a lair's guardians, he adds {N} the Melee of his best companion",
         inTheJoinForm: "against a lair's guardians he adds {N} his best companion's Melee",
       },
@@ -747,7 +740,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 2,
         writtenAs: 'as a multiple',
         inItsCreedsSection: 'a Rest he takes with a companion beside him heals {N}',
-        inTheIntrosTable: 'a Rest with a companion heals {N}',
         inTheReportsSummary: 'a Rest he takes with a companion beside him heals {N}',
         inTheJoinForm: 'a Rest with a companion heals {N}',
       },
@@ -756,7 +748,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 1,
         writtenAs: 'as a word',
         inItsCreedsSection: 'he loses {N} of his magic items, chosen at random',
-        inTheIntrosTable: 'he loses {N} magic item',
         inTheReportsSummary: 'he loses {N} of his magic items, chosen at random',
       },
     },
@@ -777,7 +768,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 0.5,
         writtenAs: 'as a fraction',
         inItsCreedsSection: 'joins him for {N} its recruit price',
-        inTheIntrosTable: 'joins him for {N} its price',
         inTheReportsSummary: 'joins him for {N} its recruit price',
         inTheJoinForm: 'joins him for {N} its price',
       },
@@ -790,7 +780,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 3,
         writtenAs: 'as it is',
         inItsCreedsSection: 'each beaten company that survives and drops a step pays your realm {N}g',
-        inTheIntrosTable: 'or {N}g for each beaten company',
         inTheReportsSummary: 'Parole: each beaten company that drops a step pays your realm {N}g',
         inTheJoinForm: 'or {N}g for each beaten company',
       },
@@ -827,7 +816,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a multiplier',
         inItsCreedsSection:
           'The beasts are yours: attacking a Creature province no realm holds, your forces fight at {N}',
-        inTheIntrosTable: '{N} attacking an unclaimed Creature province',
         inTheReportsSummary:
           'The beasts are yours: your forces fight at {N} attacking a Creature province no realm holds',
         inTheJoinForm: 'fights at {N} attacking an unclaimed Creature province',
@@ -1037,7 +1025,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 2,
         writtenAs: 'as it is',
         inItsCreedsSection: '1g for each {N} levels of his Druid, rounded up',
-        inTheIntrosTable: '1g a turn for each {N} Druid levels',
         inTheReportsSummary: '1g for each {N} levels of his Druid, rounded up',
         inTheJoinForm: '1g a turn for each {N} Druid levels',
       },
@@ -1100,7 +1087,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 5,
         writtenAs: 'as it is',
         inItsCreedsSection: 'makes it sacred to your realm for {N}g',
-        inTheIntrosTable: 'take one sacred to a Pagan realm not your ally for {N}g',
         inTheReportsSummary: 'makes it sacred to your realm for {N}g',
         inTheJoinForm: 'takes one sacred to a Pagan realm not your ally for {N}g',
       },
@@ -1507,7 +1493,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a fraction',
         inItsCreedsSection: 'that realm gets {N} the price',
         inTheRulebooksOrdersTable: 'that realm gets {N}',
-        inTheIntrosTable: '({N} to that realm)',
         inTheReportsSummary: 'that realm gets {N} the price',
         inTheJoinForm: 'its holder gets {N}',
       },
@@ -1822,7 +1807,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 2,
         writtenAs: 'as it is',
         inItsCreedsSection: "when he fights a lair's guardians, his Melee and Archery count {N} levels higher",
-        inTheIntrosTable: "the Quest, Melee and Archery {N} levels higher when fighting a lair's guardians",
         inTheReportsSummary:
           "Vow of the Quest: fighting a lair's guardians, his Melee and Archery count {N} levels higher",
       },
@@ -1830,7 +1814,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 0.5,
         writtenAs: 'as a fraction',
         inItsCreedsSection: 'he keeps only {N} the gold he wins from a lair, rounded down',
-        inTheIntrosTable: 'but {N} the gold of a lair',
         inTheReportsSummary: 'he keeps only {N} the gold he wins from a lair',
       },
     },
@@ -1848,7 +1831,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a multiplier',
         inItsCreedsSection:
           "attacks a province his realm doesn't hold (one nobody holds, or another realm's), it fights at {N}",
-        inTheIntrosTable: "the Banner, his host {N} attacking land his realm doesn't hold",
         inTheReportsSummary:
           "Vow of the Banner: attacking land his realm doesn't hold, the host he leads fights at {N}",
       },
@@ -1866,8 +1848,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 2,
         writtenAs: 'as it is',
         inItsCreedsSection: 'or one hero calling another out), his Melee and Archery count {N} levels higher',
-        inTheIntrosTable:
-          'the Champion, Melee and Archery {N} levels higher when he fights another hero, except in the duel before a battle',
         inTheReportsSummary:
           'Vow of the Champion: when he fights another hero, except in the duel before a battle, his Melee and Archery count {N} levels higher',
       },
@@ -1887,7 +1867,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 0.5,
         writtenAs: 'as a fraction',
         inItsCreedsSection: 'each friendly hero who shares his province regains up to {N} his full hit points',
-        inTheIntrosTable: 'Mercy, friendly heroes beside him heal up to {N} their full hit points',
         inTheReportsSummary:
           'Vow of Mercy: at the end of each turn, each friendly hero who shares his province regains up to {N}',
       },
@@ -1906,7 +1885,6 @@ export const ALIGNMENT_ABILITIES = {
         value: 1,
         writtenAs: 'as it is',
         inItsCreedsSection: 'each school of magic he has a level in, and his Sage, counts {N} level higher',
-        inTheIntrosTable: 'the Lore, each magic school and Sage he has counts {N} level higher',
         inTheReportsSummary:
           'Vow of the Lore: each school of magic he has a level in, and his Sage, counts {N} level higher',
       },

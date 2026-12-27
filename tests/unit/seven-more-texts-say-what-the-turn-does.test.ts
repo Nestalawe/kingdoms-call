@@ -20,7 +20,6 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
-  KC_A_HEROS_WAGE_IN_SERVICE,
   KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS,
   KC_UNIT_CLASS,
   MASTERY_UNLOCKS,
@@ -49,7 +48,6 @@ const { JSDOM } = createRequire(import.meta.url)('jsdom') as TheJsdomPackageAsTh
 const words = (html: string) =>
   new JSDOM(`<!doctype html><body>${html}`).window.document.body.textContent.replace(/\s+/g, ' ');
 const THE_RULEBOOK = read('src/kingdoms-call-rules.html');
-const THE_INTRO = read('src/kingdoms-call-rules-intro.html');
 const THE_RACE_BLURBS = read('src/ui/player/briefing-and-submit.ts');
 /** A unit's roster row in the comprehensive rulebook, or the unit kinds' row (Flyers), as words. */
 const theRow = (name: string) => {
@@ -185,11 +183,5 @@ describe("a hired hero's wage after a skill rise", () => {
       `a hero hired at ${String(hired)}g with 16 skill levels still pays ${String(atSixteen)}g at 16 levels, not the table's ${String(theTables)}g, and ${String(atSeventeen)}g at 17`,
     );
     expect(text).toContain("a hired hero's keeps the alignment part of his hire price and adds the skill premium");
-  });
-  test('the introduction gives the sum the turn gives: the alignment part, plus the table less its first gold', () => {
-    const { theGoldTheSkillPremiumTakesOff } = KC_A_HEROS_WAGE_IN_SERVICE;
-    expect(words(THE_INTRO)).toContain(
-      `a hired hero pays the alignment part of his hire price plus the table's figure less ${IN_WORDS[theGoldTheSkillPremiumTakesOff] ?? ''} gold (hired at ${String(hired)}g with 16 levels, he pays ${String(theAlignmentPart)} + ${String(theTables)} − ${String(theGoldTheSkillPremiumTakesOff)} = ${String(atSixteen)}g)`,
-    );
   });
 });

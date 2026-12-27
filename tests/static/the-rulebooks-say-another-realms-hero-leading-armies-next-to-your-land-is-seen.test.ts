@@ -34,7 +34,7 @@ test("the full rulebook: a hero leading armies next to your land is seen, with h
 
 test('the introduction says the same in its fog of war', () => {
   expect(asText('kingdoms-call-rules-intro.html')).toContain(
-    "with any other realm's hero leading armies next to your land and the rough size of his host",
+    "any other realm's hero leading armies next to your land, with the rough size of his host",
   );
 });
 

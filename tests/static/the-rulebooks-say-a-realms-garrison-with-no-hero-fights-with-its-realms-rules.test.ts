@@ -42,8 +42,8 @@ test('the full rulebook: a garrison with no hero fights as its realm does, and w
   });
 });
 
-test("the introduction says a lone garrison rolls zeal and fights with its realm's rules", () => {
+test("the introduction says a lone garrison fights with its realm's rules", () => {
   expect(asText('kingdoms-call-rules-intro.html')).toContain(
-    'so does a garrison holding a province with no hero to lead it, which fights with every rule of your realm',
+    'A garrison holding a province with no hero to lead it still fights with every rule of your realm.',
   );
 });
