@@ -14,9 +14,8 @@ turn he was freed: at the start of the next turn. A freed king returns as a hero
 Everything else about the return stands: the nearest consecrated province his realm holds, spending it, half health,
 no companies or items, the longest dead first ([R-009](R-009-divine-return-needs-holy-ground.md),
 [R-296](R-296-divine-graces-return-still-spends-the-holy-ground-the-hero-rises-on.md) to
-[R-298](R-298-a-hero-divine-grace-returns-comes-back-without-his-companies-and-items-a-king-too.md)). The realm's
-report still tells when and where each fallen hero returns
-([R-493](R-493-the-realms-report-tells-when-each-fallen-divine-hero-returns-and-where-he-most-likely-rises.md)). A
+[R-298](R-298-a-hero-divine-grace-returns-comes-back-without-his-companies-and-items-a-king-too.md)). The report
+foresees no return ([R-537](R-537-the-report-foresees-no-divine-heros-return-and-tells-it-once-it-happens.md)): it tells the fall and the return together. A
 hero already dead when this timing took effect returns by it: at the next turn's start.
 
 The number is one row of Divine grace, `theTurnsUntilTheReturn` (1), for a hero and a king alike.
