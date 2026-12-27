@@ -102,9 +102,8 @@ type TheStateAsTheMarchReadsIt = Omit<GameState, 'world' | 'turnOrders'> & {
   world: Omit<GameState['world'], 'provinces'> & { provinces: AProvinceAsTheMarchReadsIt[] };
   turnOrders: Record<string, (AnOrderAsTheMarchMarksIt | null | undefined)[] | undefined>;
 };
-/** A unit as the Move order marks it in a battle on arrival: a unit in a battle, and whether it rallied from the
- *  province's garrison, set as it rallies and deleted once the battle is
- *  over, and the realm whose hulls a naval retreat left ashore (navalHeldIn reads it; deleted at the battle's end). */
+/** A unit as the Move order marks it in a battle on arrival: a unit in a battle, the mark an older save may
+ *  hold on a garrison's company (nothing reads it: it comes off at the battle's end), and the realm whose hulls a naval retreat left ashore (navalHeldIn reads it; deleted at the battle's end). */
 type AUnitAsTheMarchMarksIt = ArmyInABattle & {
   _fromGarrison?: boolean;
   _navalHold?: number | null;
@@ -1405,10 +1404,7 @@ export function resolveMoveOrder(
         });
         return;
       } // MARCH L7 slip
-      // The battle is fought: the garrison's troops carry their origin into it, and its end below wipes the mark.
-      _garrisonHere.forEach((a) => {
-        a._fromGarrison = true;
-      });
+      // The battle is fought: its end below wipes the garrison's mark an older save may hold.
       turnContext._companiesSentOverland = []; // what this battle's beaten fleet sends overland (navalSplitRetreat)
       const battle = combatVsChar(turnContext, combinedAtk, combinedDef, toProv);
       const theBattleAsItsGuardsReadIt = asItsGuardReadsIt(battle); // read unguarded below too

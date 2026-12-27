@@ -30,7 +30,7 @@ import { recordBattleGraves } from '../../graves.ts';
 import { whereACompanyThatLeavesNoGraveReturns } from '../../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import { theLinesOfThePursuitsOfTheBeaten } from '../battle-report-lines-and-force-markers.ts';
 import { humanXPMult } from '../../units/drill-and-spoils.ts';
-import { clearPhantomCopies, getNeighborsP } from '../../world/map-helpers.ts';
+import { clearPhantomCopies } from '../../world/map-helpers.ts';
 import { perkTier } from '../../titles/perks.ts';
 import { theFactorsASidesRealmsDiscoveriesPutOnItsOwnCompaniesFates } from '../../discoveries.ts';
 import { completeDefendWatches, noteBattleLoss } from '../../turn/mercenary-ids-and-battle-records.ts';
@@ -40,7 +40,6 @@ import {
   retreatOptions,
   seaTrapLine,
 } from '../../units/sea-lift-stranding-and-retreats.ts';
-import { getSeaCapability } from '../../units/movement-pools.ts';
 import { realCharOf } from '../best-commander.ts';
 import { SKILLGAIN_COMMON, SKILLGAIN_STD, trySkillGain } from '../../heroes/experience-skill-rises-and-earned-hp.ts';
 import { spreadTerror } from '../evil-terror.ts';
@@ -439,8 +438,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     atk.armies = atkArmies.filter((a) => !a._died && !a._disbanded);
     def.armies = defArmies.filter((a) => !a._died && !a._disbanded);
     // Losing defender retreat
-    getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing
-    getSeaCapability(asItsGuardReadsIt(def.armies) ?? [], def); // (the same) only ground the beaten force could legally enter
     const defFriendlyAdj = retreatOptions(turnContext, def, prov, asItsGuardReadsIt(def.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
@@ -633,8 +630,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     atk.armies = atkArmies.filter((a) => !a._died && !a._disbanded);
     def.armies = defArmies.filter((a) => !a._died && !a._disbanded);
     // Losing attacker retreat
-    getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing
-    getSeaCapability(asItsGuardReadsIt(atk.armies) ?? [], atk); // (the same) only ground the beaten force could legally enter
     const atkFriendlyAdj = retreatOptions(turnContext, atk, prov, asItsGuardReadsIt(atk.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.

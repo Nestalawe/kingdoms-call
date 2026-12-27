@@ -318,7 +318,7 @@ describe('the known list', () => {
     const theShips =
       'A save written before the ships a beaten host leaves ashore came off his column may hold their mark: the next turn takes it off';
     expect(THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON.map((k) => k.parked)).toEqual([
-      'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
+      'A save written before a battle stopped tagging the garrison may hold the tag: nothing reads it, and it comes off once the company has fought beside a hero of its realm',
       theShips,
       theShips,
       'A save written before a hero raised the turn he fell lost the note of who slew him may hold it: the next turn takes it off',

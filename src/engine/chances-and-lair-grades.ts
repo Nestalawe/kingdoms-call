@@ -322,8 +322,8 @@ export function LAIR_TIER_ROLL() {
 }
 export const MAGIC_L8_SCHOOLS = KC_MAGIC_SCHOOLS.slice();
 // ── CAST CHANCE ────
-// 30% + 10% per school level, + the Arcane Codex discovery, + 10% per school mastered to level 8, +
-// any alignment/Sage cast discoveries; hard cap 95%. A spell worked from an ITEM is a flat 95%
+// 30% + 10% per school level, + 10% per school mastered to level 8, + any cast discoveries (the Arcane
+// Codex, an alignment's, a Sage's); hard cap 95%. A spell worked from an ITEM is a flat 95%
 // (the item carries the craft, and counts as at least level 3), and the Wailing Phylactery makes its
 // bearer's FIRST Necromancy spell each turn a certainty. The action-phase caster reads this, and so
 // does the player's order form — so the odds a player is quoted are the odds that will be rolled.
@@ -359,7 +359,6 @@ export function castChanceFor(
       reason: 'item',
     };
   if (opts.necroAuto) return { level: lvl, chance: 100, reason: 'necroAuto' };
-  const arcane = 0; // sd27 Arcane Codex is an ordinary `cast` effect (kept as a field for old callers)
   const l8 = magicL8CastBonus(c);
   // the discoveries' registry's: "aHerosStanding: a realm's discoveries add to a caster's chance"
   const disc = whatARealmsDiscoveriesAddToACastersChance(player, { theSchool: school, whereHeCasts: 'action' });
@@ -370,11 +369,9 @@ export function castChanceFor(
       SPELL_CAST_BASE +
         Number(lvl) *
           KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST.theRiseEachSchoolLevelGives +
-        arcane +
         l8 +
         disc,
     ),
-    arcane,
     l8,
     disc,
   };

@@ -22,7 +22,6 @@ import {
 interface ASchoolsCastChanceTheReportGives {
   readonly level?: number | undefined;
   readonly chance?: number | undefined;
-  readonly arcane?: number | undefined;
   readonly mastery?: number | undefined;
   readonly discovery?: number | undefined;
 }
@@ -69,7 +68,6 @@ export function castChanceNote(
       );
   // Name what lifted it above the base, so the number is explainable.
   const bits = [`${(theSkillsNames[school] ?? '') || school} ${String(lvl)}`];
-  if (rec?.arcane) bits.push(`+${String(rec.arcane)}% Arcane Codex`);
   if (rec?.mastery) bits.push(`+${String(rec.mastery)}% school mastery`);
   if (rec?.discovery) bits.push(`+${String(rec.discovery)}% discoveries`);
   const capped = Number(chance) >= theRise.theMost ? ` — the ${String(theRise.theMost)}% cap` : '';

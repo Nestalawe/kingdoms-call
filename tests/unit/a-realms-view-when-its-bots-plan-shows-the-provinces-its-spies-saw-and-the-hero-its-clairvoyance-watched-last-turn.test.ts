@@ -118,6 +118,12 @@ function theTurnStarted() {
   // the turn's context this stage reads, made by hand
   const turnContext = {
     G,
+    movePoints: {},
+    seaMovePoints: {},
+    seaMoveActive: {},
+    seaCap: {},
+    moveMax: {},
+    seaMoveMax: {},
     _distCache: new Map(),
     whatTheSavesUpgradeFound: { lairsRenamed: 0, guardiansCut: 0 },
   } as unknown as TurnContext;

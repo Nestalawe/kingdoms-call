@@ -75,7 +75,6 @@ describe('the cast chance', () => {
     expect(castChanceFor(aHero({ white: 2 }), 'white', null)).toEqual({
       level: 2,
       chance: 50,
-      arcane: 0,
       l8: 0,
       disc: 0,
     });

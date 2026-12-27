@@ -11,7 +11,7 @@
 //   whatTheSavesUpgradeFound  what the save's upgrade found as the turn began (none, for a test's context)
 // It is whole at birth: every field of TurnContext holds its start value, the one resolveTurn gave it
 // before the first phase, as tests/lib/the-fields-resolve-turn-adds-to-the-turns-context.ts writes them; the stages
-// that make a field afresh each turn (the move pools, the merge's records) make it then. The helpers keep
+// that make a field afresh each turn (the war fronts, the merge's records) make it then. The helpers keep
 // resolveTurn's two-space indent.
 // TurnContext, below the function, is the context's type; ALineAsEmitFilesIt, the type of a line of the log, is the
 // events file's.
@@ -88,8 +88,8 @@ export function createTurnContext<TheState>(
     // so a general pooled in as a reinforcement counts too. ONE BATTLE PER PHASE reads it: a chase
     // already under way waits when its hunter has fought this phase — as the attacker OR the defender.
     fieldBattlePhase: {},
-    // the move pools, the seasons, the recruits, the sightings, the sight and the war fronts: made afresh by the
-    // stage before the bots plan (movePoolsPerTurnTrackers…, missingOrdersDefaultToDefend…), empty until then
+    // the move pools, the seasons, the recruits and the sightings: made here, once a turn; the stage before the bots plan
+    // (movePoolsPerTurnTrackers…) fills the pools
     movePoints: {},
     seaMovePoints: {},
     seaMoveActive: {},

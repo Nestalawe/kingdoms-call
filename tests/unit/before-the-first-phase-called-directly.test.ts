@@ -20,7 +20,7 @@
 // `warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages`,
 // `movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeTheBotsPlan` and
 // `missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart`, called directly after
-// the two stages before them, the context's values the four make afresh left stale first: the whole-turn cases
+// the two stages before them, the war fronts the fourth makes afresh left stale first: the whole-turn cases
 // through the four stages
 // alone (but those about the bots' own passes); then, with their helpers stood in by recorders (vi.spyOn on each one's
 // module: the calls from other files), what each is handed: each bot realm's earlier choice with leads and no pick

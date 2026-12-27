@@ -62,15 +62,13 @@ import type { ADiscoverysRow } from '../../content/discovery-effects-their-kinds
 //   2. war without warning (an Evil or Undead realm's declaration of war on a realm it has met stands from this very
 //      season), the titles held going into the turn (from the turn titles go public), the Safe Start's and the stale
 //      orders' lines, the realms the GM removed told as conceding, and the realms' messages delivered;
-//   3. every living realm hero's move pools, the seasons, the turn's trackers (recruits, presence, provinces entered,
-//      sightings, distances), last turn's deaths, espionage, watches, chases and attack routes cleared, then the
+//   3. every living realm hero's move pools, last turn's deaths, espionage, watches, chases and attack routes cleared, then the
 //      Dwarves' mithril, the lairs renamed and the guardians re-measured told (the save's upgrade does both, once
 //      each), and the Grand Cathedral's ward;
 //   4. once the bots have planned, every living realm hero's empty phase set to Defend, the orders recorded for the
 //      turn's statistics, and the hosts standing on a war front as the turn begins.
 // Each takes the turn's context (src/engine/turn/context.ts) and nothing else: they read the merge's collectors from
-// it, and the third and fourth make the values the phases read and join them to it (the move pools, SEASONS, the
-// trackers, the war fronts). Each line they write is a fact (the-facts-the-lines-before-the-first-phase-record.ts), its
+// it, and the third fills the context's move pools, and the fourth joins the war fronts to it. Each line they write is a fact (the-facts-the-lines-before-the-first-phase-record.ts), its
 // words written in the views. The bodies keep resolveTurn's indent.
 
 /** The realms, where the code tests the list for a gap in it. */
@@ -400,55 +398,16 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // Leading fleets/sea beasts: the SLOWEST sea unit's speed (the squadron sails at the pace of
   // its worst ship, exactly as a land column marches at the pace of its slowest army), each
   // unit first improved by the Naval bonus — the sea-going mirror of the March bonus.
-  turnContext.movePoints = {}; // land move point pool (REMAINING this turn)
-  turnContext.seaMovePoints = {}; // separate sea move point pool (REMAINING this turn)
-  turnContext.seaMoveActive = {}; // whether this character has sea move capability this turn
-  turnContext.seaCap = {};
-  turnContext.moveMax = {}; // land pool MAX for the turn — lets refreshMovePool preserve points already spent
-  turnContext.seaMoveMax = {}; // sea pool MAX for the turn
-  // Light-travel moves made while the character led NO armies (its generous 5-pool "takes passage"
-  // mode). Counted here so refreshMovePool can DISCOUNT them when the hero later picks up troops —
-  // free-passage moves must not be charged against a real army's small marching allowance.
-  const lightLandMoves: TurnContext['lightLandMoves'] = {}; // land moves made while travelling light (no armies)
-  const lightSeaMoves: TurnContext['lightSeaMoves'] = {}; // sea moves made while travelling light (no armies)
-  turnContext.lightLandMoves = lightLandMoves;
-  turnContext.lightSeaMoves = lightSeaMoves;
   G.characters
     .filter((c) => c.player !== null && c.alive)
     .forEach((c) => {
       setMovePool(turnContext, c);
     });
 
-  const SEASONS = KC_SEASONS.slice();
-  turnContext.SEASONS = SEASONS;
-  // Turn-wide recruit tracking: provId → armyType → count recruited this turn
-  // Limits: garrisons, humanoid fleets and Goblin Hordes = 2 per turn (twoATurn, module level); the
-  // founder's own home province = 2 of anything; elsewhere = 1 per type
-  const recruitedThisTurn: TurnContext['recruitedThisTurn'] = {};
-  turnContext.recruitedThisTurn = recruitedThisTurn;
-
   // A fresh turn: clear last turn's death flags so 'killedThisTurn' marks only deaths this turn.
   G.characters.forEach((c) => {
     delete c.killedThisTurn;
   });
-
-  // record which players had a character present in each province at the START of each phase. Used
-  // to decide who may see battle reports they didn't participate in (line-of-sight).
-  const presenceByPhase: TurnContext['presenceByPhase'] = [];
-  turnContext.presenceByPhase = presenceByPhase;
-  // and which heroes Invisibility hides at the start of each phase (R-155): a spy who stays doesn't read them.
-  turnContext.hiddenByInvisibilityByPhase = [];
-
-  // Provinces a player's characters ENTERED during the current phase, even if they did not stay. A
-  // commander who marches in, fights, and is thrown back still saw the place; the map should
-  // remember it. Reset at the top of every phase.
-  turnContext.enteredThisPhase = {};
-
-  // Intel collapse: intrusion sightings accumulate here across all phases, then a single
-  // consolidated "seen during <phases>" line per (target, hero, province) is emitted after the
-  // loop.
-  const _intrusionAcc: TurnContext['_intrusionAcc'] = new Map();
-  turnContext._intrusionAcc = _intrusionAcc;
 
   // Per-turn spy tracking. Reset the "provinces spied THIS turn" set on every player
   // at the start of resolution (used to gate non-controlled army DETAIL to spied provinces only).
@@ -487,9 +446,6 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   G.characters.forEach((c) => {
     delete c._attackedFrom;
   });
-
-  const _distCache: TurnContext['_distCache'] = new Map();
-  turnContext._distCache = _distCache;
 
   // ── MITHRIL SWEEP ── Before any battle this turn, ensure every Dwarven character serving a
   // Dwarven realm is suited in mithril — a self-healing catch-all covering heroes hired last turn,

@@ -43,8 +43,8 @@ import type { ABeatenGuardsSurvivingUnitsFate, TheDefendersOfAProvince } from '.
 /** A hero whose host is settled where he stands: a hero in a battle and the turn's mark a war front writes on him
  *  (resolveWarFronts sets it for the assault and deletes it after; the lines a host gained writes read it). */
 export type AHeroAsAHostGainedHasHim = HeroInABattle & { _warFront?: boolean };
-/** A unit of a province's standing garrison that rallies to a defender of its realm: the mark it holds while it
- *  stands in his line (set as it rallies, deleted once the battle is over). */
+/** A unit of a province's standing garrison that rallies to a defender of its realm: an older save may hold a mark on
+ *  it, which nothing reads; it comes off here, since the save's check lets it through on a garrison's company alone. */
 type AUnitRalliedFromTheGarrison = ArmyInABattle & { _fromGarrison?: boolean };
 /** The battle a host gained fights: the one between two heroes' hosts, or the one against a province's defenders. */
 type TheBattleAHostGainedFights = ReturnType<typeof combatVsChar> | ReturnType<typeof combatVsNPC>;
@@ -316,9 +316,6 @@ export function resolveUnitGainInProvince(
     // marches in (move handler) — it shares the line, the casualties and the retreat.
     const _garHere: AUnitRalliedFromTheGarrison[] =
       prov.owner != null && prov.owner === enemyChar.player ? [...(asItsGuardReadsIt(prov.garrisonArmies) ?? [])] : [];
-    _garHere.forEach((a) => {
-      a._fromGarrison = true;
-    });
     _garrisonUnfought = _garHere.length === 0 && garrison.length > 0; // a third party fought; the owner's garrison did not
     const _rbPooled = [
       ...(asItsGuardReadsIt(enemyChar.armies) ?? []),

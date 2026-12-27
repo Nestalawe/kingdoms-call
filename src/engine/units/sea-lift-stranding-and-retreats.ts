@@ -27,8 +27,8 @@ import type { Army, Character, Province } from '../../schemas/saved-game-state.t
 import type { TurnContext } from '../turn/context.ts';
 
 /** A unit as the sea lift, the stranding and a naval retreat read and mark it: a unit in a battle, the realm whose
- *  hulls a naval retreat left ashore (navalHeldIn reads it; the battle's caller clears it), and whether it rallied from
- *  a garrison (the retreat deletes the mark). */
+ *  hulls a naval retreat left ashore (navalHeldIn reads it; the battle's caller clears it), and the mark an older
+ *  save may hold on a garrison's company (the retreat deletes it). */
 type AUnitAsTheSeaLiftMarksIt = ArmyInABattle & {
   _navalHold?: number | null;
   _fromGarrison?: boolean;

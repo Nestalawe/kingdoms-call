@@ -10,9 +10,8 @@ snapshot), the bots' calls, the telemetry's first snapshot, the bots' rivals at 
 Search a name to find its file. In order:
 
 1. **As the save is read**, with its upgrades: `lastTurnsBattleAndDuelSwordsClearedFromTheMap(G)` clears the map's
-   crossed swords from last turn, `everyHerosMaximumHpInItsPartsAsTheTurnBegins` reads every hero's maximum HP in its
-   parts (what `syncAllMaxHp` compares with to name a change's cause, R-249), and
-   `everyRealmStampedBotOrHumanFromTheBotSlotRows` stamps each realm's bot flag from the slot rows.
+   crossed swords from last turn, and `everyHerosMaximumHpInItsPartsAsTheTurnBegins` reads every hero's maximum HP in its
+   parts (what `syncAllMaxHp` compares with to name a change's cause, R-249).
 2. **The set-up** (`engine/turn/set-up-…`): `turnStartRepairsAndAFreshSlateOfOrdersForEveryHero` (the save's repairs,
    every hero's orders cleared), then `mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans` (orders,
    declarations, research choices, Reckoning calls, messages, concessions, encounter plans and heirs' skills): it hands

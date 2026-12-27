@@ -437,6 +437,29 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
     },
   },
   {
+    name: "a garrison that holds beside a hero of its realm loses the mark an older save's battle left on its companies",
+    stage(b) {
+      const to = ring1(b, 0);
+      b.own(to, 1);
+      to.garrisonArmies = units(8, 'Men-at-Arms', 'Elite').map((u) => Object.assign(u, { _fromGarrison: true }));
+      hero(b, { player: 1, at: to, troops: 1 });
+      const mover = hero(b, { player: 0, at: b.X, troops: 1, quality: 'Green' });
+      return { mover, to, from: b.X, orders: plan(order('move', to.id)) };
+    },
+    check(o, { to }) {
+      const left = province(o, to).garrisonArmies;
+      return {
+        got: {
+          holder: holderOf(o, to),
+          fought: says(o, 'Battle for'),
+          someLeft: left.length > 0,
+          marked: left.filter((u) => '_fromGarrison' in u).length,
+        },
+        want: { holder: held(1), fought: true, someLeft: true, marked: 0 },
+      };
+    },
+  },
+  {
     name: 'an enemy hero holding the province is beaten: he falls back to his own province next door, and it is taken',
     stage(b) {
       // a Neutral realm's hero takes a beaten commander captive (Ransom), who then falls back nowhere
