@@ -38,7 +38,9 @@ export function isCharmedNow(
   G: Pick<GameStateAsTheseRead, 'turn'> | null | undefined,
   c: Pick<Character, '_charmTempControl' | '_charmedTurn'> | null | undefined,
 ) {
-  return !!(c && (Boolean(c._charmTempControl) || c._charmedTurn === (G ? G.turn : G)));
+  if (!c) return false;
+  // (with no state there is no turn: a hero with no charm turn isn't charmed)
+  return Boolean(c._charmTempControl) || (G?.turn !== undefined && c._charmedTurn === G.turn);
 }
 export function orderCharRef<Hero extends { readonly id: number }>(
   G: { readonly characters?: readonly (Hero | null | undefined)[] | null | undefined } | null | undefined,

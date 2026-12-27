@@ -169,10 +169,14 @@ describe('an order that names a hero, and a charm read with no state', () => {
     expect(orderCharRef(G, 5)).toBe(null);
     expect(orderCharRef(null, 2)).toBe(null);
   });
-  test('isCharmedNow: with no state, a hero with no charm turn is charmed when the state is undefined, as it was', () => {
-    expect(isCharmedNow(null, {})).toBe(false);
-    expect(isCharmedNow(undefined, {})).toBe(true);
-    expect(isCharmedNow(undefined, { _charmedTurn: 3 })).toBe(false);
+  test('isCharmedNow: with no state there is no turn to be charmed in, but a seized hero is charmed whatever the turn', () => {
+    for (const noState of [null, undefined]) {
+      expect(isCharmedNow(noState, {})).toBe(false);
+      expect(isCharmedNow(noState, { _charmedTurn: 3 })).toBe(false);
+      expect(isCharmedNow(noState, { _charmTempControl: true })).toBe(true);
+    }
+    expect(isCharmedNow({ turn: 3 }, {})).toBe(false);
+    expect(isCharmedNow({ turn: 3 }, { _charmedTurn: 2 })).toBe(false);
     expect(isCharmedNow({ turn: 3 }, { _charmedTurn: 3 })).toBe(true);
   });
 });
@@ -289,8 +293,17 @@ describe("the names' fallbacks", () => {
     expect(words({ name: '' }).startsWith('\u{1F340} The wanderer ')).toBe(true);
     expect(words({ name: 'Garreth' }).startsWith('\u{1F340} Garreth ')).toBe(true);
   });
-  test('_toRoman, past its tables too', () => {
-    expect([2, 14, 1999, 4000].map(_toRoman)).toEqual(['II', 'XIV', 'XCMXCIX', 'undefined']);
+  test('_toRoman: the thousands in M, up to the last its table holds, and none past it', () => {
+    expect([2, 14, 999, 1000, 1999, 2024, 3999].map(_toRoman)).toEqual([
+      'II',
+      'XIV',
+      'CMXCIX',
+      'M',
+      'MCMXCIX',
+      'MMXXIV',
+      'MMMCMXCIX',
+    ]);
+    expect(_toRoman(4000)).toBe('undefined');
   });
   test('nextHeroName: an alignment the table does not name draws from the Neutral pools', () => {
     const [lastFirst, ...otherFirsts] = [...HERO_NAME_PARTS.Neutral.firsts].reverse();
