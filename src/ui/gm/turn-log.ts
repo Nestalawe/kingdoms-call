@@ -1,3 +1,7 @@
+import {
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+  THE_PHASES_OF_A_SEASON,
+} from '../../engine/rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { kcHtml } from '../shared/kc-safe.ts';
 import type { KcSafeHtml } from '../shared/kc-safe.ts';
 import { KC_PHASE_COLORS, KC_PHASE_NAMES } from '../../content/kingdoms-call-data.ts';
@@ -167,7 +171,10 @@ export async function loadTurnLog(gameId: string, turn: number) {
       intelByPhase[ph] = here;
       here.push(e);
     } else if (_secCharId != null) {
-      thePhasesLines(theHerosSection(charGroups, inWords(_secCharId)).phases, ph >= 0 && ph <= 4 ? ph : 5).push(e);
+      thePhasesLines(
+        theHerosSection(charGroups, inWords(_secCharId)).phases,
+        ph >= 0 && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON ? ph : THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+      ).push(e);
     } // unphased → End of Turn, never Spring
     // else: realm-level (no-character) lines are not shown in the GM chronicle
   });
@@ -218,9 +225,9 @@ export async function loadTurnLog(gameId: string, turn: number) {
     html.push(kcHtml`<div style="margin-bottom:14px;border:1px solid #c8922a;border-radius:3px;overflow:hidden">
       <div style="font-family:'Cinzel',serif;font-size:.82rem;color:#fff;padding:5px 10px;background:#c8922a;display:flex;align-items:center;gap:6px">👁 Intelligence</div>
       <div style="padding:4px 6px">`);
-    [0, 1, 2, 3, 4, 99].forEach((ph) => {
+    [...THE_PHASES_OF_A_SEASON, 99].forEach((ph) => {
       if (!(intelByPhase[ph] ?? []).length) return;
-      if (ph < 5) html.push(phaseHeader(ph));
+      if (ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) html.push(phaseHeader(ph));
       (intelByPhase[ph] ?? []).forEach((e) => {
         html.push(renderEntry(e));
       });

@@ -194,7 +194,7 @@ export const THE_HERO_ORDERS = {
     tier: 0,
   },
   // Pursue is folded into Encounter: a saved name the turn still reads, as an Encounter (its tier is the one
-  // theTierAnOrderActsIn gives 'pursue', which no order's kind is: KD-406)
+  // theTierAnOrderActsIn gives 'pursue', which no order's kind is)
   pursue: { key: 'pursue', theNamesTheTurnReads: ['pursue', 'pursue character'], tier: 1, readsAs: 'encounter' },
   // the mastery orders: each row's key is its mastery row's (THE_MASTERY_ORDERS: its name, skill and level)
   sabotage: theRowOfAMasteryOrder(THE_MASTERY_ORDERS.sabotage, ['sabotage']),

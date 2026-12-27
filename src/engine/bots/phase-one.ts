@@ -770,13 +770,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       const out: { N: AProvinceOnTheMap; i: number }[] = [];
       let cur: AProvinceOnTheMap | null | undefined = botTheProvinceOnTheMap(input, g.location);
       (input.door.theOrdersOf(g.id) ?? []).forEach((x, i) => {
-        if (
-          !x ||
-          !BOT_P1.reloc.has(x.action) ||
-          x.action === THE_HERO_ORDERS.encounter.key ||
-          x.action === THE_HERO_ORDERS.pursue.key
-        )
-          return;
+        if (!x || !BOT_P1.reloc.has(x.action) || x.action === THE_HERO_ORDERS.encounter.key) return;
         const N = botOrderDest(input, cur, x);
         if (!N) return;
         if (/^(Attack|Assault|Lightning strike)/.test(x.desc || '')) out.push({ N, i });

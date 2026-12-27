@@ -27,6 +27,7 @@ import {
   theAlignmentARealmReadsAs,
   theAlignmentOrdersByTheNameTheFormWrites,
   theChanceAHeroPractisingAloneRaisesHisSkill,
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   theCompaniesBindTheBonesRaises,
   theDruidAMasteryReads,
   theHostLeadersCut,
@@ -585,7 +586,7 @@ export function theTreasuryLedgerOnTheseOrders(
   theHeroesAsTheirGuardReadsThem
     .filter((c): c is AHeroAsTheOrderFormReadsHim => Boolean(c && c.alive !== false))
     .forEach((c) => {
-      for (let ph = 0; ph < 5; ph++) {
+      for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++) {
         const act = theFieldOrNoWords(theOrderField(orders, 'action', c.id, ph)?.value);
         if (!act) continue;
         const tgt = inWords(theFieldOrNoWords(theOrderField(orders, 'target', c.id, ph)?.value));

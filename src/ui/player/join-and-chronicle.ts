@@ -3,6 +3,7 @@ import type { KcSafeHtml } from '../shared/kc-safe.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import {
   THE_KIND_A_FORCES_ROW_CARRIES,
+  THE_PHASES_OF_A_SEASON,
   aColourOfSixHexDigitsOrNone,
   asItsGuardReadsIt,
   theAlignmentsOnlyOneRealmAGameMayHold,
@@ -1182,7 +1183,7 @@ export function buildChronicle(
         <div style="padding:6px 8px">`);
 
       // Phased events (0-4) first
-      [0, 1, 2, 3, 4].forEach((ph) => {
+      THE_PHASES_OF_A_SEASON.forEach((ph) => {
         const entries = systemByPhase[ph] ?? [];
         if (!entries.length) return;
         html.push(phaseHeader(ph, PHASE_COLORS[ph]));
@@ -1252,7 +1253,7 @@ export function buildChronicle(
         });
       }
 
-      [0, 1, 2, 3, 4].forEach((ph) => {
+      THE_PHASES_OF_A_SEASON.forEach((ph) => {
         const entries = intelByPhase[ph] ?? [];
         if (!entries.length) return;
         html.push(phaseHeader(ph, '#c8922a'));

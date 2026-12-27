@@ -69,6 +69,7 @@ import {
 import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
+  aSeasonsPhasesWithNoOrderYet,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -290,7 +291,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     holders.forEach((c) => {
       const prov = theProvincesItsViewLists(input)[c.location];
       if (!itHolds(prov)) return; // must control the province to raise troops
-      const orders: AnOrderAsThePassesReadIt[] = [null, null, null, null, null];
+      const orders: AnOrderAsThePassesReadIt[] = aSeasonsPhasesWithNoOrderYet();
       let ph = 0;
       const hire = botHireOrder(input, c, L);
       if (hire) orders[ph++] = hire;
@@ -322,7 +323,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         const tp = THE_PHASES_OF_A_SEASON.filter((p) => botIsTeach(prev[p])); // 2026-09-28: teaching phases stay where the slayer school put them
         if (tp.length && orders.some((o) => o)) {
           const q = orders.filter((o) => o);
-          const merged: AnOrderAsThePassesReadIt[] = [null, null, null, null, null];
+          const merged: AnOrderAsThePassesReadIt[] = aSeasonsPhasesWithNoOrderYet();
           tp.forEach((p) => {
             merged[p] = prev[p];
           });

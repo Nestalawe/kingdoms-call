@@ -20,6 +20,7 @@
 // them at the turn's start, before the door: a later row). The bots' plan runs in each realm's seat; this reads only
 // what the plan wrote, so it needs no seat. A hero on the engine's auto plan keeps it outside the door, and so does
 // the duel stance the bots set on it in place (`botSetDuelStances`, with its `_botStance` mark).
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import type { TheOrdersAComputerRealmSubmits } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
@@ -39,9 +40,6 @@ type AValueReadByItsFields = Readonly<Partial<Record<string, unknown>>>;
 function aValueReadByItsFields(v: unknown): v is AValueReadByItsFields {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
-
-/** How many phases a turn has. */
-const THE_PHASES_OF_A_TURN = 5;
 
 /** A field as text: the field itself when it is text, else no words (a bot's order names each as text). */
 function asText(v: unknown): string {
@@ -118,7 +116,7 @@ export function aComputerRealmsPlannedTurnAsThePortalsPayload(
     if (!c?.alive || c.player !== realmIndex || isAHeroHeldCaptive(c)) continue; // a captive gives no orders (Ransom)
     const id = String(c.id);
     const phases = turnOrders[id] ?? [];
-    orders[id] = Array.from({ length: Math.max(THE_PHASES_OF_A_TURN, phases.length) }, (_, ph) =>
+    orders[id] = Array.from({ length: Math.max(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, phases.length) }, (_, ph) =>
       aPhaseOrderAsAComputerRealmSendsIt(phases[ph]),
     );
     const plan = aPlanAsAComputerRealmSendsIt(c.encounterPlan);

@@ -1,6 +1,8 @@
 import { kcArg, kcHtml } from '../shared/kc-safe.ts';
 import { KC_SEASONS, THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH } from '../../content/kingdoms-call-data.ts';
 import {
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+  THE_PHASES_OF_A_SEASON,
   skillFameLabelM,
   theAlignmentARealmReadsAs,
   theNamesTheFormWritesOfTheKingsOrders,
@@ -105,7 +107,7 @@ export interface TheReportAsThePreOrderCardsHoldIt extends TheReportAsTheTargetF
 export const ONCE_PER_TURN_ACTIONS = new Set([...Object.keys(L79_ORDERS), ...theNamesTheFormWritesOfTheKingsOrders()]);
 export function refreshOncePerTurnOptions(charId: unknown): void {
   const taken = new Set<unknown>();
-  for (let ph = 0; ph < 5; ph++) {
+  for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++) {
     const sel = document.getElementById(`po-action-${String(charId)}-${String(ph)}`);
     if (!(sel instanceof HTMLSelectElement)) continue;
     const allOptsHeld = sel.dataset['allOpts'];
@@ -272,7 +274,7 @@ export function _fillSyntheticOrderCard(fakeId: unknown, savedPhases: unknown, s
   const fake = (currentReport?.characters ?? []).find((c) => String(c.id) === String(fakeId));
   if (!fake) return;
   const first = (fake.hiredInPhase ?? -1) + 1;
-  for (let p = first; p < 5; p++) {
+  for (let p = first; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
     const o = theField(savedPhases ?? [], String(p));
     const action = o === null || o === undefined ? undefined : theField(o, 'action');
     if (!action) continue;
@@ -360,7 +362,7 @@ export function syncAllPreOrderCards(savedOrdersHeld: unknown, savedEncounterPla
       ),
     ];
     ids.forEach((cid) => {
-      for (let ph = 0; ph < 5; ph++) {
+      for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++) {
         const theCards: readonly (readonly [string, (charId: unknown, ph: number) => void])[] = [
           ['hired-hero-orders', syncHiredHeroCard],
           ['charm-orders', syncCharmCard],
@@ -435,7 +437,7 @@ export function _resurrectCastersByHero(): Record<string, AResurrectCaster[]> {
   const chars: readonly (AHeroAsThePreOrderCardsHoldHim | null | undefined)[] = currentReport?.characters ?? [];
   chars.forEach((c) => {
     if (!c || c.alive === false || !/^\d+$/.test(String(c.id))) return;
-    for (let ph = 0; ph < 5; ph++) {
+    for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++) {
       if (theFieldOrNoWords(theValueOfThePagesField(`po-action-${String(c.id)}-${String(ph)}`)) !== 'Cast Spell')
         continue;
       if (getOrderTarget(c.id, ph) !== 'Resurrect') continue;
@@ -456,7 +458,7 @@ interface AResurrectCardsOrders {
 }
 export function _readResurrectCardOrders(fakeId: unknown): AResurrectCardsOrders {
   return {
-    phases: [0, 1, 2, 3, 4].map((p) => ({
+    phases: THE_PHASES_OF_A_SEASON.map((p) => ({
       action: theActionOrNone(theFieldOrNoWords(theValueOfThePagesField(`po-action-${String(fakeId)}-${String(p)}`))),
       target: getOrderTarget(fakeId, p),
       extra: getOrderExtra(fakeId, p),
@@ -475,7 +477,7 @@ export function _fillResurrectCard(fakeId: unknown, saved: AResurrectCardsOrders
   const fake = (currentReport?.characters ?? []).find((c) => c.id === fakeId);
   if (!fake || !saved) return;
   const first = (fake.hiredInPhase ?? -1) + 1;
-  for (let p = first; p < 5; p++) {
+  for (let p = first; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
     const o = theField(saved.phases ?? [], String(p));
     const action = o === null || o === undefined ? undefined : theField(o, 'action');
     if (!action) continue;
@@ -975,7 +977,7 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
     // whose phase-0 row may be a "not yet hired" placeholder with no action select. Find their card
     // block by any of their phase selects, or by the data-fakeid marker on their injected card, so
     // the newly-hired hero's own order window still appears and can be given orders straight away.
-    for (let _p = 0; _p < 5 && !charBlock; _p++) {
+    for (let _p = 0; _p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && !charBlock; _p++) {
       const el = document.getElementById(`po-action-${String(charId)}-${String(_p)}`);
       if (el) charBlock = el.closest('.orders-char-block');
     }

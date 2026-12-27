@@ -1175,7 +1175,7 @@ function theHeroesInTheOrderTheTurnHasThemActInAPhase(
   return theOrderTheHeroesActInAPhase(heroes, theHeroesWhoMustActFirstInAPhase(intents)).map((h) => h.hero);
 }
 
-// Each character's item list through the phase `p`, by replaying its Give Item orders exactly as the GM engine resolves
+// Each character's item list through the phase `p`, by replaying its Send Item orders exactly as the GM engine resolves
 // them (splice from giver, push to recipient — so item INDICES stay aligned with what the engine will see at resolution
 // time). This lets a character who RECEIVES an item in an earlier phase pass it on in a later one. The heroes hand over
 // in the turn's order, so a comrade who acts before the giver stands where the phase leaves him: a comrade
@@ -1189,9 +1189,7 @@ function theItemsAPhasesOrdersHandOver(
   p: number,
   theRealmsCompanies: () => readonly ACompanyAsTheFormCarriesIt[],
 ): void {
-  const theSendOrders: readonly unknown[] = ['Send Item', 'Give Item'];
-  const sends = (x: AHeroAsTheFormsForecastsReadHim) =>
-    theSendOrders.includes(theOrderField(orders, 'action', x.id, p)?.value);
+  const sends = (x: AHeroAsTheFormsForecastsReadHim) => theOrderField(orders, 'action', x.id, p)?.value === 'Send Item';
   // (R-446: an Equip Items order puts on and takes off as the turn does, in the same walk)
   const equips = (x: AHeroAsTheFormsForecastsReadHim) =>
     theOrderField(orders, 'action', x.id, p)?.value === 'Equip Items';
@@ -1257,7 +1255,7 @@ function theItemsAHeroHandsOver(
   p: number,
   whereHeStandsAsTheGiverActs: (x: AHeroAsTheFormsForecastsReadHim) => WhereAHeroStands | null,
 ): void {
-  // a Give Item order can hand over MULTIPLE items (comma-separated indices, or
+  // a Send Item order can hand over MULTIPLE items (comma-separated indices, or
   // "all"). Splice high→low so earlier removals don't shift the indices still to be moved.
   const recipKey = String(theFieldOrNoWords(theOrderField(orders, 'extra', x.id, p)?.value)).trim();
   const arr = items.get(String(x.id)) ?? [];

@@ -31,7 +31,8 @@
 // hero's vow forbids him to lead companies: the order list and the recruit's Muster to; whether it forbids a skill of
 // his to rise: the Practice Skill field; the skeletal companies Bind the Bones raises: its field's forecast; Blight the
 // Land's checks: its field's forecast; the tax of blighted land and an Undead realm's Grave Goods: the map's popup and
-// Your Provinces; the words of what was thrown: the Dispatches' error lines).
+// Your Provinces; the words of what was thrown: the Dispatches' error lines; the orders a hero gives in a season: the order
+// form's cards, its ledger and the chronicles).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export {
@@ -43,6 +44,10 @@ export {
   whyAHeroMayNotGrowTheWild,
   THE_GROUNDS_THE_WILD_GROWS,
 } from '../engine/rules-on-plain-values/grow-the-wild-its-checks.ts';
+export {
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+  THE_PHASES_OF_A_SEASON,
+} from '../engine/rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 export { whyAHeroMayNotMakeATradePact } from '../engine/rules-on-plain-values/trade-pact-its-checks.ts';
 export { theCompaniesBindTheBonesRaises } from '../engine/rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';
