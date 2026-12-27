@@ -45,6 +45,22 @@ type ACompanyAsTheNewTurnClearsIt = Army & {
   _flakTargeted?: unknown;
   _disbanded?: unknown;
 };
+/** The marks of a battle still on a company are cleared as the new turn begins, so that it starts the turn whole: the
+ *  strength a spell or a battle took from it, Terror's, the tier-ups, Lightning Advance's ambush and Flak Screen's. A
+ *  mark is deleted where it holds a value (Terror's: where it is set at all); one held at 0 or false stays as it is.
+ *  The new turn's three sweeps call it: a hero's companies, a province's neutral defenders and its garrison. A battle's
+ *  own end wipes the same marks but the turn's (`_turnStrReduction`): wipeABattlesMarksFromItsUnits
+ *  (battle/a-battles-marks-on-its-units-wiped-at-its-end.ts). A new battle-only mark joins both. */
+function theMarksOfABattleStillOnACompanyAreCleared(a: ACompanyAsTheNewTurnClearsIt): void {
+  if (a._tempStrReduction) delete a._tempStrReduction;
+  if (a._terrorMult != null) delete a._terrorMult;
+  if (a._turnStrReduction) delete a._turnStrReduction;
+  if (a._archeryRed) delete a._archeryRed;
+  if (a._tacUp) delete a._tacUp;
+  if (a._drumUp) delete a._drumUp;
+  if (a._laNoTerrain) delete a._laNoTerrain;
+  if (a._flakTargeted) delete a._flakTargeted;
+}
 /** A hero as the new turn clears the turn's spell marks off him (the saved state's schema lacks them: each is
  *  deleted, never read). */
 type AHeroAsTheNewTurnClearsHim = Character & {
@@ -141,7 +157,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // 7a-bis. A Divine king awaiting return whose realm no longer holds ANY consecrated ground cannot
   // come back (only a king can consecrate, so none can be made while he lies dead): the grace is
   // lost now and 7b crowns an heir in this same pass.
-  (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined, pi) => {
+  G.players.forEach((p: Realm | null | undefined, pi) => {
     if (theReturnARealmsAlignmentGivesItsFallen(p?.alignment) === null) return; // Divine grace (its row)
     G.characters
       .filter((c) => c.isKing && c.player === pi && !c.alive && c._divineReturn)
@@ -160,7 +176,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
 
   // 7a-ter. Lichdom (R-343): an Undead king awaiting his rise whose realm holds no barrow now cannot rise: the
   // mark goes and 7b crowns an heir in this same pass.
-  (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined, pi) => {
+  G.players.forEach((p: Realm | null | undefined, pi) => {
     if (!doesAKingOfThisAlignmentRiseByLichdom(p?.alignment)) return;
     G.characters
       .filter((c) => c.isKing && c.player === pi && !c.alive && c._lichReturn)
@@ -238,7 +254,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       return;
     }
     p.heirPending = false;
-    const deadKing = G.characters.find((c) => c.isKing && c.player === pi && !c.alive);
+    const deadKing = G.characters.find((c) => c.isKing && c.player === pi); // (no king of the realm lives: the first check)
     if (deadKing) deadKing.isKing = false; // demote the fallen king so the realm has exactly one monarch
     const heirSkills: SkillLevels = { melee: 2, archery: 1, sage: 1 };
     // his alignment's skill a level more, as the king's (its row)
@@ -273,7 +289,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       spellsUsedThisTurn: [],
       locationName: heirProv.name,
       _isHeir: true,
-      _crownedTurn: G.turn || 0,
+      _crownedTurn: G.turn,
       _pendingSkillAllocation: 4, // player allocates 4 more skills, and may set name + temper, before ordering
     };
     // A computer realm sends no heir's choices, so only a player's order could take the mark off its new king, and the
@@ -312,7 +328,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // host (elemental included) was later folded into a province garrison, or a temp unit that
   // somehow reached the mercenary pool. The per-character sweep below only sees living characters'
   // armies, so these would linger forever.
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p: Province | null | undefined) => {
+  G.world.provinces.forEach((p: Province | null | undefined) => {
     if (
       p &&
       (asItsGuardReadsIt(p.garrisonArmies) ?? []).some(
@@ -402,14 +418,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // Units fully recover between turns — clear any lingering battle-scoped strength loss
     // (e.g. a Telekinetic Storm cast in an action phase that saw no ensuing battle).
     (asItsGuardReadsIt(c.armies) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt) => {
-      if (a._tempStrReduction) delete a._tempStrReduction;
-      if (a._terrorMult != null) delete a._terrorMult;
-      if (a._turnStrReduction) delete a._turnStrReduction;
-      if (a._archeryRed) delete a._archeryRed;
-      if (a._tacUp) delete a._tacUp;
-      if (a._drumUp) delete a._drumUp;
-      if (a._laNoTerrain) delete a._laNoTerrain;
-      if (a._flakTargeted) delete a._flakTargeted;
+      theMarksOfABattleStillOnACompanyAreCleared(a);
     });
   });
   G.world.provinces.forEach((p: AProvinceAsTheNewTurnClearsIt) => {
@@ -429,14 +438,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // defenders
     // (e.g. a Telekinetic Storm cast with no ensuing battle) so units fully recover between turns.
     (asItsGuardReadsIt(p.neutralDefenders) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt) => {
-      if (a._tempStrReduction) delete a._tempStrReduction;
-      if (a._terrorMult != null) delete a._terrorMult;
-      if (a._turnStrReduction) delete a._turnStrReduction;
-      if (a._archeryRed) delete a._archeryRed;
-      if (a._tacUp) delete a._tacUp;
-      if (a._drumUp) delete a._drumUp;
-      if (a._laNoTerrain) delete a._laNoTerrain;
-      if (a._flakTargeted) delete a._flakTargeted;
+      theMarksOfABattleStillOnACompanyAreCleared(a);
       // a company a battle disbanded, which this list still holds (a caller put it back after the battle, or the
       // company had turned to a hero's side): its mark must not reach the save, which would stop the next turn
       delete a._disbanded;
@@ -474,14 +476,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       p.garrisonArmies = p.garrisonArmies.filter((a: Army | null | undefined) => !a?._died);
     (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt | null | undefined) => {
       if (!a) return; // a gap in the list is left as it is
-      if (a._tempStrReduction) delete a._tempStrReduction;
-      if (a._terrorMult != null) delete a._terrorMult;
-      if (a._turnStrReduction) delete a._turnStrReduction;
-      if (a._archeryRed) delete a._archeryRed;
-      if (a._tacUp) delete a._tacUp;
-      if (a._drumUp) delete a._drumUp;
-      if (a._laNoTerrain) delete a._laNoTerrain;
-      if (a._flakTargeted) delete a._flakTargeted;
+      theMarksOfABattleStillOnACompanyAreCleared(a);
     });
   });
 
@@ -492,7 +487,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // real winners.
   (G._pendingRises ?? []).forEach((queued) => {
     const r = theRiseQueuedThere(queued);
-    const _ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
+    const _ch = G.characters.find((c) => c.id === r.charId);
     if (_ch?.alive) {
       _ch.armies = asItsGuardReadsIt(_ch.armies) ?? [];
       _ch.armies.push(r.unit);
@@ -501,7 +496,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   G._pendingRises = [];
 
   // GRAND DESIGN — Neutral (Grand Library): one guaranteed Sage discovery each turn, reported.
-  (asItsGuardReadsIt(G.players) ?? []).forEach((pl, pi) => {
+  G.players.forEach((pl, pi) => {
     if (!theWonderServesTheRealm(turnContext, pi, 'grand-library')) return;
     pl.discoveries = asItsGuardReadsIt(pl.discoveries) ?? [];
     const _known = new Set(pl.discoveries.map((d) => d.id));

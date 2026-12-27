@@ -128,11 +128,7 @@ export function doesDivineGraceAwaitThisGrave(
 }
 /** The turn at whose start Divine Grace returns the hero of a grave it awaits (R-528): counted from the turn he fell,
  *  or a freed soul from the turn he was freed; the next turn, for a hero as for the king it promised a return. */
-export function theTurnDivineGraceReturnsHim(
-  state: Pick<GameState, 'characters'>,
-  grave: Grave,
-  theReturn: TheReturnARealmsAlignmentGivesItsFallen,
-): number {
+export function theTurnDivineGraceReturnsHim(grave: Grave, theReturn: TheReturnARealmsAlignmentGivesItsFallen): number {
   return (
     theTurnAReturnIsCountedFrom(grave.killedOnTurn || 0, grave._soulFreedOnTurn) + theReturn.theTurnsUntilTheReturn
   );
@@ -177,7 +173,7 @@ export function theDivineReturnsARealmAwaits(state: GameState, pi: number): ADiv
       return [
         {
           id: grave.id,
-          theTurnHeReturns: Math.max(theTurnDivineGraceReturnsHim(state, grave, theReturn), (state.turn || 1) + 1),
+          theTurnHeReturns: Math.max(theTurnDivineGraceReturnsHim(grave, theReturn), (state.turn || 1) + 1),
           theProvinceHeWouldRiseOn: there,
           theHolyGroundGoesToTheEarlierFallen: there === null && itHoldsHolyGround,
         },
