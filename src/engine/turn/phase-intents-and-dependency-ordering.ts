@@ -232,8 +232,8 @@ export function isHostileInvasion(
   {
     const from = G.world.provinces[it.fromId];
     const bySea = d.terrain === 'sea' || (!!from && from.terrain === 'sea');
-    const pool = asItsGuardReadsIt(bySea ? seaMovePoints[it.id] : movePoints[it.id]);
-    if (pool !== undefined && pool !== null && pool <= 0) return false;
+    const pool = bySea ? seaMovePoints[it.id] : movePoints[it.id];
+    if (pool !== undefined && pool <= 0) return false;
   }
   // DIPLOMACY: an invasion is hostile only if the mover is at WAR with the province's owner.
   // Marching into an ally's land (free passage) or a neutral's (turned back at the border) is not
