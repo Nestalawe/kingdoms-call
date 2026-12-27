@@ -11,9 +11,6 @@ supabase/**
 # CI, deploy and this warning.
 .github/**
 
-# Third-party code served with the site (copied as it is from public/ since P1-09d; src/vendor/ before).
-public/vendor/**
-
 # Which database the site talks to.
 public/kc-config.js
 

@@ -100,7 +100,7 @@ export const entryOf = (page: ScriptPage): string => `${SCRIPT_PAGES[page]}/page
 
 /** The classic scripts the page keeps, as their code, each with where it is: the inline ones in its template (the
  *  boot-failure reporter), and those its template loads by a <script src> tag from public/, which is copied as it is
- *  (kc-config.js, kc-staging-footer.js; not supabase-js, which isn't the site's code). */
+ *  (kc-config.js, kc-staging-footer.js; supabase-js has no tag in a template: the build writes it). */
 export function pageClassicScripts(page: ScriptPage, src = SRC): { where: string; code: string }[] {
   const template = fs.readFileSync(path.join(src, page), 'utf8');
   const out: { where: string; code: string }[] = [];
@@ -109,7 +109,7 @@ export function pageClassicScripts(page: ScriptPage, src = SRC): { where: string
     if (/\btype="module"/.test(attributes)) continue;
     const named = /\bsrc="([^"]+)"/.exec(attributes)?.[1];
     if (named === undefined) out.push({ where: `${page} (inline)`, code: m[2] ?? '' });
-    else if (!named.startsWith('vendor/')) {
+    else {
       const file = path.join(src, '..', 'public', named);
       const kept = fs.existsSync(file) ? file : path.join(ROOT, 'public', named);
       out.push({ where: `public/${named}`, code: fs.readFileSync(kept, 'utf8') });

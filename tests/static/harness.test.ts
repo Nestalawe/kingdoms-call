@@ -541,7 +541,6 @@ describe('the lint rules', () => {
         for (const rule of KC_RULES) if (level(rules[rule]) !== 2) wrong.push(`${file}: ${rule}`);
       }
       expect(wrong).toEqual([]);
-      expect(await eslint.isPathIgnored(path.join(ROOT, 'public/vendor/supabase-js-2.117.3.min.js'))).toBe(true);
     },
   );
 

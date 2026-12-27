@@ -6,7 +6,7 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Which changed files count as dangerous: globs (`**` spans folders, `*` stays in one, a folder's name matches exactly),
 // case ignored, each file once, a renamed file by its old name too; the paths file's comments and blank lines skipped;
-// that the real list covers the database, `.github/`, the vendored code, the package files and the test harness, and
+// that the real list covers the database, `.github/`, the database config, the package files and the test harness, and
 // not the rest of `src/` or the tests themselves; and what the warning says (the files, a long list cut at 20, the
 // marker, and "no longer changes" once nothing dangerous is left).
 import fs from 'node:fs';
@@ -82,12 +82,11 @@ describe('which changed files count as dangerous', () => {
 });
 
 describe('the real paths file', () => {
-  test('covers supabase/, .github/, the vendored code, the database config and the package files, and not the rest of src/', () => {
+  test('covers supabase/, .github/, the database config and the package files, and not the rest of src/', () => {
     const globs = theRealPathsFilesGlobs();
-    // The site's source is src/ (site/ is built, and not in git); what is copied as it is, public/.
-    for (const g of ['supabase/**', '.github/**', 'public/vendor/**', 'public/kc-config.js'])
-      expect(globs.includes(g), g).toBe(true);
-    expect(isDangerous('public/vendor/supabase-js-2.117.3.min.js', globs)).toBe(true);
+    // The site's source is src/ (site/ is built, and not in git); what is copied as it is, public/. The site's
+    // third-party code comes from npm, so the package files cover it.
+    for (const g of ['supabase/**', '.github/**', 'public/kc-config.js']) expect(globs.includes(g), g).toBe(true);
     expect(isDangerous('package.json', globs)).toBe(true);
     expect(isDangerous('package-lock.json', globs)).toBe(true);
     for (const f of ['src/index.html', 'src/engine/run-turn.ts', 'public/kc-staging-footer.js', 'tests/lib/boot.ts'])
@@ -135,7 +134,7 @@ describe('the warning comment', () => {
     expect(body.startsWith(MARKER)).toBe(true);
     expect(body).toMatch(/talk it through with a maintainer before merging/);
     // The list holds more than the database, CI, the dependencies and the harness (the escaping helper, the database
-    // address, the vendored code), so the warning names the list, not what is on it.
+    // address), so the warning names the list, not what is on it.
     expect(body).toMatch(/This pull request changes a path on the dangerous-paths list, so talk it through/);
     expect(body).toMatch(/`supabase\/a\.sql`/);
     expect(body).toMatch(/`\.github\/x\.yml`/);

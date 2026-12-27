@@ -1494,11 +1494,8 @@ export function measure(): Counts {
     allowlistEntries: ALLOWLISTS.reduce((n, a) => n + allowlistLength(a.file, a.name), 0),
     javascriptFiles: all.filter((f) => /\.(js|mjs|cjs)$/.test(f) && !/^(src|public)\//.test(f)).length,
     // The site's own code: src/ is all TypeScript, so what is left is public/'s two classic scripts, copied as they are
-    // (kc-config.js, which staging overwrites, and the staging footer), counted so that no other joins them. The
-    // supabase-js copy in public/vendor/ isn't the site's code.
-    sourceJavascriptFiles: all.filter(
-      (f) => f.endsWith('.js') && /^(src|public)\//.test(f) && !/^(src|public)\/vendor\//.test(f),
-    ).length,
+    // (kc-config.js, which staging overwrites, and the staging footer), counted so that no other joins them.
+    sourceJavascriptFiles: all.filter((f) => f.endsWith('.js') && /^(src|public)\//.test(f)).length,
     quarantinedTests: all.filter((f) => f.startsWith('tests/quarantine/') && /\.test\.[jt]s$/.test(f)).length,
     vmLoaderTests: vmLoaderTests(all),
     unitNameChecksInEngine: unitNameChecksInEngine(codeFiles),
