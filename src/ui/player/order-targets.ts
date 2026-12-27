@@ -936,6 +936,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ['Powerful', 'Powerful lairs'],
         ['Legendary', 'Legendary lairs'],
         ['Ritual', 'Ritual sites'],
+        ['Barrow', 'Barrows'],
       ];
       const opts = TIERS.map(
         ([v, lbl]) =>

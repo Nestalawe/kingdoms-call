@@ -359,7 +359,7 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       kind: 'a hero finds no site of a class left to lay bare';
       heroName: string;
       provinceName: string;
-      /** The class the order names: 'Weak', 'Moderate', 'Powerful', 'Legendary' or 'Ritual'. */
+      /** The class the order names: 'Weak', 'Moderate', 'Powerful', 'Legendary', 'Ritual' or 'Barrow'. */
       lairClass: string;
     }
   | {

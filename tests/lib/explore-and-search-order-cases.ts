@@ -76,6 +76,7 @@ export interface Feature {
   tier?: string;
   monster: Guardian | null;
   ritualSite?: boolean;
+  barrow?: boolean;
   discovered: boolean;
   discoveredBy?: number[];
   cleared: boolean;
@@ -123,6 +124,15 @@ export const lair = (
 export const ritualSite = (name = 'Circle of Test Stones'): Feature => ({
   name,
   ritualSite: true,
+  monster: null,
+  discovered: false,
+  cleared: false,
+  treasure: 0,
+});
+/** A barrow no realm has found (R-333): a site with no guardian. */
+export const aBarrow = (name = 'Barrow of Testmere'): Feature => ({
+  name,
+  barrow: true,
   monster: null,
   discovered: false,
   cleared: false,
@@ -1071,6 +1081,30 @@ export const DISCOVER_RUIN_ORDER_CASES: ExploreAndSearchOrderCase[] = [
           told: says(o, 'reads the land for the ritual sites and lays bare 1 site across 1 province'),
         },
         want: { here: [false], there: [true], told: true },
+      };
+    },
+  },
+  {
+    name: 'Discover Lost Ruin: "Barrow" finds the barrows here and next door, and no lair or ritual site (R-535)',
+    stage(b) {
+      withFeatures(b.X, lair('Drowned Mill', 'Weak'), ritualSite(), aBarrow());
+      const there = ring1(b, 3);
+      withFeatures(there, aBarrow('Barrow of Reedmere'));
+      return {
+        hero: at(b, { skills: skilled({ explorer: 9 }) }),
+        here: b.X,
+        there,
+        orders: plan(order('discover_ruin', 'Barrow')),
+      };
+    },
+    check(o, { here, there }) {
+      return {
+        got: {
+          here: features(o, here).map(known),
+          there: features(o, must(there, 'there')).map(known),
+          told: says(o, 'reads the land for the barrows and lays bare 2 sites across 2 provinces'),
+        },
+        want: { here: [false, false, true], there: [true], told: true },
       };
     },
   },

@@ -1131,8 +1131,8 @@ export function resolveDiscoverLostRuinOrder(
   const { G } = turnContext;
   // Explorer L9: the order names a CLASS of lair — Weak, Moderate, Powerful or Legendary
   // — and lays bare EVERY lair of that class in this province and in each province bordering
-  // it. A ritual site counts as its own class ('Ritual'), a barrow as its own ('Barrow', never named). A rival's Hide Lairs glamour still
-  // holds against it; those lairs stay concealed.
+  // it. The ritual sites are a class of their own ('Ritual'), and so are the barrows ('Barrow', R-535). A rival's
+  // Hide Lairs glamour still holds against it; those lairs stay concealed.
   if (theTrainedLevelTheSaveHolds(c, 'explorer') < THE_MASTERY_ORDERS.discover_ruin.level) {
     emit(turnContext, {
       type: 'system',
@@ -1143,7 +1143,7 @@ export function resolveDiscoverLostRuinOrder(
     });
     return;
   }
-  const _drTiers = ['Weak', 'Moderate', 'Powerful', 'Legendary', 'Ritual'];
+  const _drTiers = ['Weak', 'Moderate', 'Powerful', 'Legendary', 'Ritual', 'Barrow'];
   const _drWant =
     _drTiers.find(
       (t) =>
@@ -1151,7 +1151,7 @@ export function resolveDiscoverLostRuinOrder(
         (target || '') // words (the order's target)
           .trim()
           .toLowerCase(),
-    ) ?? 'Weak'; // a class of the five, never ''
+    ) ?? 'Weak'; // a class of the six, never ''
   const _drClassOf = (f: ProvinceFeature | null | undefined) =>
     f?.ritualSite ? 'Ritual' : f?.barrow ? 'Barrow' : (f?.monster?.power ?? '') || 'Weak';
   theProvinceIsHanded(prov);
