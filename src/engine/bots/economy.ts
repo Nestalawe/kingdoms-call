@@ -428,7 +428,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     // (botTrainOrders walks him to one).
     {
       const locs = (ch: Character) => {
-        const o = input.door.theOrdersOf(ch.id) ?? [];
+        const o = thePlanOf(input, ch);
         const out: (number | null)[] = [];
         // its places on the map as its view lists them
         let cur: AProvinceTheBotsNameByItsIdAndPlace | null | undefined = botTheProvinceOnTheMap(input, ch.location);
@@ -460,7 +460,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         return l;
       };
       const filler = (m: Character, p: number) => {
-        const k = (input.door.theOrdersOf(m.id) ?? [])[p];
+        const k = thePlanOf(input, m)[p];
         if (!k) return true;
         if (k.action === THE_HERO_ORDERS.practice.key)
           return !/drill the host|drill the fleet|lead the host cleanly/.test(k.desc || '') && !botIsTeach(k);
@@ -523,7 +523,6 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
               const cur = mo[p];
               if (cur?.action === THE_HERO_ORDERS.practice.key && (cur.target === S || cur.target === theCraftOf(m)))
                 return;
-              if (theLevelOf(m, S) >= 5 && theLevelOf(t, S) >= theLevelOf(m, S)) return;
               mo[p] = {
                 action: 'practice',
                 target: S,
@@ -607,7 +606,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     const LOC = new Map<number, (number | null)[]>();
     mine.forEach((x) => LOC.set(x.id, botOrderLocs(input, x)));
     const lv = (ch: Character, S: string) => theLevelOf(ch, S);
-    const ord = (ch: Character, p: number) => (input.door.theOrdersOf(ch.id) ?? [])[p];
+    const ord = (ch: Character, p: number) => thePlanOf(input, ch)[p];
     const at = (ch: Character, p: number) => {
       const l = LOC.get(ch.id);
       return l ? l[p] : null;

@@ -56,8 +56,7 @@ form is added under its kind.
 - **A value read by nothing, kept alive by `void x;`** (lint's `no-meaningless-void-operator`) or held by a `const`
   nobody reads (lint's `no-unused-vars`): a pure one goes (a count, a product, a name destructured and never read); one
   a call gives keeps the call as a bare statement (`effStat(…);`, `armyTotalStr(…);`), its reads and writes as they
-  were. One whose read can throw (the cast plan's known dead, on a world of no players' list) is read in a
-  function called as a bare statement (`theKnownDeadOf(input);`): the same throw, nothing else. A flag a stand-in may leave out (`c.alive === false`) is read `asItsGuardReadsIt(c.alive) === false`.
+  were. A flag a stand-in may leave out (`c.alive === false`) is read `asItsGuardReadsIt(c.alive) === false`.
 - **A value the code has made sure, read for a field after a test that may skip the read** (`kb === ka || b.tier !==
   a.tier`, a lair's one item) goes through its check where the field is read (`madeSureByTheStocking(b).tier`), not
   where the element is read: a test before it that skips the read keeps its value, and only the read the plain code makes
@@ -229,8 +228,6 @@ form is added under its kind.
   `TheTitlesRecordAsTheChangesWriteIt`), one written with a callee's result its schema is narrower than (the game's
   end, its standings as `computeStandings` gives them: `TheStateAsTheVictoryWritesIt`), and a hero's field written
   `null` the schema's `optional()` doesn't name (a bot's second role where none ranks: `theSecondRoleWritten`).
-- **A constant flag set `false`** (`BOT_SLAYER_FIGHTERS_ONLY`, a choice kept off) is read through a reader typed
-  `boolean` (`theSlayersMustFight`): read as it is, lint's `no-unnecessary-condition` calls the test always false.
 - **The readers of a value of any kind** (`theField`, `thisOrElse`, `isAList`, `theListToSearch`, `theDateOf`) are in
   `src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts`, which every page may import. A field
   written on a game's state as parsed (`gs.botDiplomacy = v`) is `Reflect.set` after a check that throws, for a value

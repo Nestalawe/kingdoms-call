@@ -128,7 +128,6 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     // alignment diplomacy (so it stays his ally).
     const _loyalToClaimant =
       claimBy >= 0 &&
-      claimBy !== idx &&
       areAllied(turnContext, idx, claimBy) &&
       // its own creed, and the claimant's as its Diplomacy card shows it (R-241: none for a realm it never met)
       asItsGuardReadsIt(itsRecord.alignment) != null &&
@@ -225,7 +224,7 @@ export function theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared(
 ) {
   // the turn calls it with its context, not through the plan
   const { G, diploDeclarations, _botPlayerIdx } = turnContext;
-  const players: readonly (ARealmsRecord | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
+  const players: readonly (ARealmsRecord | null | undefined)[] = G.players;
   if (safeStartLocked(G, G.turn)) return; // SAFE START: no war is declared before Turn SAFE_START_TURN
   Object.keys(diploDeclarations).forEach((k) => {
     const from = Number(k);

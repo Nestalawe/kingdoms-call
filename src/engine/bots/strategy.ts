@@ -118,13 +118,15 @@ const theReach = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyReach;
 type AUnitAsTheWagesReadIt = Army & { readonly _temporary?: boolean | undefined };
 /** A tuning knob that holds one value today (BOT_LAIR_REASK_GAIN: 0 is off), so its test still reads it. */
 type ATuningKnob = number;
+/** One of the five skills a duel is fought with. */
+type ADuelSkill = 'melee' | 'archery' | 'elemental' | 'necromancy' | 'psychic';
 /** A duel's five skills and his level in each, sorted by level (botDrillOrder). */
 type TheDuelSkillsAndTheirLevels = [
-  readonly [string, number],
-  readonly [string, number],
-  readonly [string, number],
-  readonly [string, number],
-  readonly [string, number],
+  readonly [ADuelSkill, number],
+  readonly [ADuelSkill, number],
+  readonly [ADuelSkill, number],
+  readonly [ADuelSkill, number],
+  readonly [ADuelSkill, number],
 ];
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import type { CharacterId, ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
@@ -159,18 +161,6 @@ import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-c
 // second field army is raised under the next-best general, and so on. Bots hire every wandering
 // hero they can reach, drill their hosts with Tactical while campaigning, and never war one another
 // while a human king reigns.
-/** A realm as the bot flag reads it: its `_isBot`, or an older `isBot`. */
-interface ARealmAsTheBotFlagReadsIt {
-  readonly _isBot?: boolean | undefined;
-  readonly isBot?: boolean | undefined;
-}
-export function botIsBotPlayer(
-  G: { readonly players?: readonly (ARealmAsTheBotFlagReadsIt | null | undefined)[] | null | undefined },
-  j: number,
-) {
-  const p = (G.players ?? [])[j];
-  return !!(p && ((p._isBot ?? false) || p.isBot));
-}
 // Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
 // passage) as the realm's map shows it (R-043): land it has never seen is not passable.
 export function botPassable(
@@ -605,26 +595,18 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
     _defs.length && _defUnits < W.theUnitsEachDefenderLeadsAtFullStrength * _defs.length
       ? Math.floor(L.upkeepCap * W.theShareOfTheWageCeilingHeldBackForTheDefenders)
       : 0;
-  // 2026-09-26 (a maintainer's items 1 / 6 / 8): the same for the NAVY and the AIR — while the admiral has too few
-  // hulls, or the flying general too few flyers, a share of the ceiling is held back from every
-  // other muster (the land general musters first and was spending every coin before the fleet got a hull).
+  // 2026-09-26 (a maintainer's items 1 / 6 / 8): the NAVY and the AIR have wage caps of their own (below).
   {
     // its own living heroes
     const adm = input.heroes().find((c) => c._botRole === 'admiral');
     const sky = input.heroes().find((c) => c._botRole === 'skygeneral');
-    // (The reserves are 0: the wage caps below take their place.)
-    L.navReserve = 0;
-    L.airReserve = 0; // the separate wage caps below take its place
     // ── NAVY and AIR WAGE CAPS (2026-09-28, a maintainer): the admiral and the flying general each draw on a wage
     // ceiling of their OWN, carved out of the realm's ceiling while they serve — a share for the navy, a share for
     // the air (never less than one unit's wages). Their columns' army wages are billed to their own cap;
-    // the land hosts, garrisons and hero wages share what is left. Before this the reserves above only held
-    // gold back from OTHER musters, which did nothing once the realm's wages already filled the ceiling —
-    // the study found the admiral at port with no headroom two years in three.
+    // the land hosts, garrisons and hero wages share what is left.
     const _wage = (x: Character) =>
       (asItsGuardReadsIt(x.armies) ?? []).reduce(
-        (w, a: AUnitAsTheWagesReadIt | null | undefined) =>
-          w + (!a || aCompanyDrawsNoWage(a) ? 0 : theWageOfACompany(a)),
+        (w, a: AUnitAsTheWagesReadIt) => w + (aCompanyDrawsNoWage(a) ? 0 : theWageOfACompany(a)),
         0,
       );
     const full = L.upkeepCap;
@@ -1057,12 +1039,7 @@ export function botFieldRecruitTokensCore(
       done[fleetType] = 1;
     }
   }
-  const hold =
-    adm || sky
-      ? 0
-      : (c._botRole === 'defender' ? 0 : Number(L.defReserve) || 0) +
-        (Number(L.navReserve) || 0) +
-        (Number(L.airReserve) || 0); // the defenders' share (see botLedger); the navy / air pay from their own caps
+  const hold = adm || sky ? 0 : c._botRole === 'defender' ? 0 : Number(L.defReserve) || 0; // the defenders' share (see botLedger); the navy / air pay from their own caps
   const canAff = (thePrice: number, theWage: number = thePrice) =>
     botCanAfford(L, thePrice, theWage) && L.upkeep + theWage <= L.upkeepCap - hold;
   // the admiral fills his berths with the most effective LIFTABLE units the port raises, never more than the hulls carry
@@ -1212,10 +1189,6 @@ export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
 }
 // 2026-09-28 (a maintainer, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm
 // has no fighting slayer, a wandering fighter is worth more hops than any other wanderer (seek / broker choices).
-// BOT_SLAYER_FIGHTERS_ONLY (option 1, strict): true = only a fighter may hold the slayer role at all. Tested
-// 2026-09-28: 2.5× the clears per slayer, but 60% fewer slayers and −14% lairs cleared overall (the trainee
-// slayers grow into hunters and are the group-practice partners), so it ships OFF; the hiring preference stays on.
-export const BOT_SLAYER_FIGHTERS_ONLY = false;
 export function botIsFighter(h: Character | null | undefined) {
   return theSkillsAreAFightersSkills(h?.skills);
 }
@@ -1860,12 +1833,11 @@ export function botDrillOrder(input: TheInputAComputerRealmPlansFrom, c: Charact
       ['psychic', Number(s.psychic) || 0],
     ];
     const pick = duelSkills.sort((a, b) => b[1] - a[1])[0][0];
-    const labels: Readonly<Partial<Record<string, string>>> = SKILL_LABELS;
     return {
       action: 'practice',
       target: pick,
       extra: '',
-      desc: 'Practice ' + ((labels[pick] ?? '') || pick) + ' (fit for a duel)',
+      desc: 'Practice ' + SKILL_LABELS[pick] + ' (fit for a duel)',
     };
   }
   if (land >= thePractice.theLandUnitsFromWhichACommanderDrillsTactical)
