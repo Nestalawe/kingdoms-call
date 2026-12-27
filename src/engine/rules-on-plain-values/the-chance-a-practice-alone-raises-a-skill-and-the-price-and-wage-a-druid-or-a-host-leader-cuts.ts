@@ -26,9 +26,12 @@ export const THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL:
   25, 20, 15, 10, 5,
 ];
 
+/** Practice's cap: a practice raises a skill to this level at most (experience in the field raises it past it). */
+export const THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN = 5;
+
 /** Whether a skill at this level is past what practice can raise (level 5 or more): no roll is made. */
 export function aSkillAtThisLevelIsPractisedNoFurther(theLevelHeHolds: number): boolean {
-  return theLevelHeHolds >= 5;
+  return theLevelHeHolds >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN;
 }
 
 /** The base chance (0 to 1) a practice alone raises a skill from the level he holds at the phase's start (a level of

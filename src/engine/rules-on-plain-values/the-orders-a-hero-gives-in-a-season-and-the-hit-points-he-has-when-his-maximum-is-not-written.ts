@@ -1,7 +1,7 @@
-// ── The orders a hero gives in a season ────
-// A plain number the bots (and the engine's own code) write as a bare literal. (The hit points a hero had when no
-// maximum was written on him went with R-194: a hero always has his maximum; the file keeps its name.) One home, in a leaf
-// module (it imports nothing), so the engine and the bots can both import it.
+// ── The orders a hero gives in a season, and the share of his maximum a Rest heals ────
+// Plain numbers the engine and the bots both read. (The hit points a hero had when no maximum was written on him went
+// with R-194: a hero always has his maximum; the file keeps its name.) One home, in a leaf module (it imports nothing),
+// so the engine and the bots can both import it.
 
 /** A hero gives five orders a season, one a phase: the length of every order list, and the phases a plan fills. */
 export const THE_ORDERS_A_HERO_GIVES_IN_A_SEASON = 5;
@@ -16,3 +16,7 @@ export const THE_PHASES_OF_A_SEASON: readonly number[] = Array.from(
 export function aSeasonsPhasesWithNoOrderYet<AnOrder>(): (AnOrder | null)[] {
   return Array.from({ length: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON }, () => null);
 }
+
+/** The share of his maximum hit points a phase of Rest heals a hero, rounded up, before what his titles, items, realm
+ *  and ground add. */
+export const REST_HEAL_PCT = 0.3;

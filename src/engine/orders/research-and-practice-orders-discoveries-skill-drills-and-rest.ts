@@ -1,3 +1,4 @@
+import { REST_HEAL_PCT } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { doesAGiftOfHisRealmsRaceQuickenAHerosLearning } from '../rules/the-registry-of-the-race-gifts.ts';
 import { KC_THE_GOLD_A_SAGE_MASTERS_NEW_DISCOVERY_BRINGS, KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
@@ -664,7 +665,6 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
 // Rest: hit points back, 30% of his maximum (all of it with Medical Arts).
 export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
-  const REST_HEAL_PCT = 0.3;
   // sd28 Medical Arts: better healing on rest
   const hisRealm = c.player === null ? undefined : G.players[c.player]; // a wanderer's: none, as JavaScript reads it
   // Medical Arts: a single Rest fully restores HP (the discoveries' registry's: "orderOutcome: a

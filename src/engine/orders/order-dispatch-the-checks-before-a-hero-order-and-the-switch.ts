@@ -1,3 +1,4 @@
+import { THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
@@ -119,7 +120,10 @@ export function processOrder(
     const _S = aTargetInWords(o.target);
     const _sn = G._phaseSkillSnapshot?.[c.id] ?? asItsGuardReadsIt(c.skills) ?? {};
     const _myL = aLevelByAnyName(_sn, _S);
-    if (_myL >= 5 && !((_S === 'tactical' || _S === 'naval') && botDrillUseful(c, _S))) {
+    if (
+      _myL >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN &&
+      !((_S === 'tactical' || _S === 'naval') && botDrillUseful(c, _S))
+    ) {
       const _teaching = (asItsGuardReadsIt(G.characters) ?? []).some(
         (t: Character | null | undefined) =>
           t?.alive &&
