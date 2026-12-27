@@ -9,7 +9,7 @@
 // a whole turn can't stage: an Evil or Undead realm breaking an alliance with nothing before it (the war without
 // warning comes first in a turn), realms and foes with no name (or none on record), a realm offered peace with no
 // record of whom it has met, hosts in a contested province or of a realm not party to the new war, phantom companies, a
-// one-realm game, two allies seeking an alliance so few kings may not forge, a realm with no provinces, a foe's hero
+// one-realm game, a realm with no provinces, a foe's hero
 // with no companies, a game decided with no standings. Properties (fast-check):
 // each pair's relation after the declarations is the rule's (peace, alliance, war, a broken pact, or unchanged), and
 // each realm is left exactly the overtures it was sent and didn't answer; the game ends by elimination exactly when one
@@ -32,11 +32,11 @@
 // a contested province, of a realm not party to the war, or on a third realm's ground (warned only beside a living host
 // of the new foe); phantom companies counted; a nameless caller, claimant or winner; a claimant with a hero but no
 // land; a one-realm game; a concession's standings by realm index; every line's realm with an empty name or none on
-// record holding none; two allies seeking an alliance in a game of three, each told, still allied; a realm with no
+// record holding none; a realm with no
 // provinces but a king, still in the game; a foe's hero beside a host with no companies list; a game decided before
 // with no standings.
-// The small game's alliance limit, at each of its three readers: in a game of three, two Neutral realms'
-// Treats come to nothing, two allies' are refused an alliance and told so, and the report's card allows none; in a
+// The small game's alliance limit, at each of its two readers: in a game of three, two Neutral realms'
+// Treats come to nothing, and the report's card allows none; in a
 // game of four, each allows one.
 // Properties (fast-check): each pair's relation after the declarations is the rule's, each realm keeps exactly the
 // overtures it didn't answer and has met who courted it; the game ends by elimination exactly when one realm is left
@@ -51,7 +51,6 @@ import {
   ALL_CONCEDED,
   RUINS,
   allied,
-  blocked,
   broken,
   byConcession,
   NO_CROWN_LEFT,
@@ -534,16 +533,6 @@ describe('Diplomacy and victory: what a whole turn cannot stage', () => {
           return [0, 1, 2, 3];
         },
       ],
-      [
-        'two allies seeking an alliance so few kings may not forge',
-        3,
-        (b) => {
-          relate(b, { '0-1': 'allied' });
-          merge(b, { 0: { diplomacy: { 1: 'treat' } }, 1: { diplomacy: { 0: 'treat' } } });
-          settle(b, [diplomacy]);
-          return [0, 1];
-        },
-      ],
       ...(
         [
           ['a call before the throne may be claimed', 9, {}, [70, 15, 15], null],
@@ -610,14 +599,6 @@ describe('Diplomacy and victory: what a whole turn cannot stage', () => {
       }),
     );
     expect(got.filter(([, , none]) => !none)).toEqual([]);
-  });
-
-  test('two allies who both seek an alliance in a game so small no alliance may be forged: each is told, and they stay allied', () => {
-    const b = fresh();
-    relate(b, { '0-1': 'allied' });
-    merge(b, { 0: { diplomacy: { 1: 'treat' } }, 1: { diplomacy: { 0: 'treat' } } });
-    settle(b, [diplomacy]);
-    expect([said(outcome(b)).map(([to]) => to), relationOf(b, 0, 1)]).toEqual([[[1], [0], [0], [1]], 'allied']);
   });
 
   test("a host on a third realm's ground beside a hero of the new foe with no list of companies isn't warned", () => {
@@ -853,7 +834,7 @@ describe('Diplomacy and victory: properties', () => {
 });
 
 // ── The small game's alliance limit: one number of the diplomacy ladder's row in content, read by the
-// resolution's check of a declaration, by the resolution itself and by the report's Diplomacy card. In a game of three
+// resolution's check of a declaration and by the report's Diplomacy card. In a game of three
 // realms no alliance can be forged; in a game of four, one can.
 const { buildTurnReport } = await import('../../src/views/turn-report.ts');
 const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
@@ -873,24 +854,6 @@ describe("the small game's alliance limit: no alliance in a game of three realms
         [relationOf(b, 1, 2), said(outcome(b)).map(([, t]) => t)],
         `in a game of ${String(n)}: the pair's relation and every line said`,
       ).toEqual([relation, theAlliance]);
-    },
-  );
-
-  test.each([
-    [3, true],
-    [4, false],
-  ] as const)(
-    'in a game of %i, two allies who both send a Treat stay allied, told no alliance may be forged: %s',
-    (n, told) => {
-      const b = fresh(n);
-      relate(b, { '1-2': 'allied' });
-      merge(b, { 1: { diplomacy: { 2: 'treat' } }, 2: { diplomacy: { 1: 'treat' } } });
-      settle(b, [diplomacy]);
-      const lines = said(outcome(b)).map(([, t]) => t);
-      expect(
-        [relationOf(b, 1, 2), lines.includes(blocked(name(b, 1), name(b, 2)))],
-        `in a game of ${String(n)}: the allies' relation, and whether they are told no alliance may be forged`,
-      ).toEqual(['allied', told]);
     },
   );
 

@@ -153,11 +153,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         if (!da && !db) continue;
         const key = relKeyOf(a, b);
         const cur = theStateThePairsEntryHolds(G.relations, a, b);
-        // No ALLIANCES in small games (≤3 players): players still start Neutral and may make peace,
-        // but the Neutral→Allied step cannot be taken.
-        const noAlliances = G.players.length <= THE_DIPLOMACY_LADDER.theMostRealmsInAGameThatForgesNoAlliance;
-        let next = cur,
-          blockedAlliance = false;
+        let next = cur;
         // Breaking an ALLIANCE drops the pair back to Neutral, not to war, whatever the crown that breaks it
         // (R-305; a maintainer's decision of 24 September 2026).
         let _brokenPact = false;
@@ -168,16 +164,12 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           } else next = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
         } else if (da === THE_TREAT_DECLARATION && db === THE_TREAT_DECLARATION) {
           const aStepUp = THE_DIPLOMACY_LADDER.aMutualTreatMovesThePair;
-          const wouldBe =
+          next =
             cur === THE_STATES_TWO_REALMS_STAND_IN.atWar
               ? aStepUp.fromWar
               : cur === THE_STATES_TWO_REALMS_STAND_IN.neutral
                 ? aStepUp.fromNeutral
                 : aStepUp.fromAnAllianceOrAnyOther;
-          if (wouldBe === THE_STATES_TWO_REALMS_STAND_IN.allied && noAlliances) {
-            blockedAlliance = true;
-            next = cur;
-          } else next = wouldBe;
         }
         // ── OVERTURES RECEIVED ── A realm that is offered peace or an alliance is TOLD SO, whether
         // or not it answered in kind. The word used matches what the offer would actually achieve
@@ -216,33 +208,6 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         };
         if (da === THE_TREAT_DECLARATION) _tellOffered(b, a);
         if (db === THE_TREAT_DECLARATION) _tellOffered(a, b);
-        if (blockedAlliance) {
-          emit(turnContext, {
-            type: 'system',
-            fact: {
-              kind: 'two realms both seek an alliance so few kings may not forge',
-              realm: { realmName: (G.players[a]?.name ?? '') || null, seat: a },
-              otherRealm: { realmName: (G.players[b]?.name ?? '') || null, seat: b },
-            },
-            audience: { actor: null, realms: [a] },
-            hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-            phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-            system: true,
-          });
-          emit(turnContext, {
-            type: 'system',
-            fact: {
-              kind: 'two realms both seek an alliance so few kings may not forge',
-              realm: { realmName: (G.players[b]?.name ?? '') || null, seat: b },
-              otherRealm: { realmName: (G.players[a]?.name ?? '') || null, seat: a },
-            },
-            audience: { actor: null, realms: [b] },
-            hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-            phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-            system: true,
-          });
-          continue;
-        }
         // R-279: the realms of the pair that declared war this turn (an Evil or Undead crown breaking an alliance into
         // war among them, R-044)
         const theDeclarers = [

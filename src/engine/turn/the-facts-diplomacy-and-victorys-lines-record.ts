@@ -1,6 +1,6 @@
 // ── THE FACTS DIPLOMACY'S AND VICTORY'S LINES RECORD ──
 // The lines of the turn's diplomacy and of victory (turn/diplomacy-resolution-and-victory-the-reckoning-elimination-
-// concession-and-the-announcement.ts): an overture sent, unanswered or of an alliance so few kings may not forge; a
+// concession-and-the-announcement.ts): an overture sent or unanswered; a
 // Treat for an alliance the creeds forbid, refused (R-275); war,
 // an alliance, its breaking or peace between two realms; the war-front warnings to both sides of a new war; the
 // Reckoning called too early, by no king, short of the bar, or lodged; a claim collapsing; the bar falling as the world
@@ -37,12 +37,6 @@ export type TheFactOfADiplomacyOrVictoryLine =
       ofPeace: boolean;
       /** The realm told sent a Treat of its own ("You answered in kind"). */
       answeredInKind: boolean;
-    }
-  | {
-      kind: 'two realms both seek an alliance so few kings may not forge';
-      /** The realm told, and the other. */
-      realm: ARealmAsDiplomacyOrVictoryNamesIt;
-      otherRealm: ARealmAsDiplomacyOrVictoryNamesIt;
     }
   | {
       /** R-275: a Treat that would ally a Good realm with an Evil or Undead one, refused; told to its sender. */
@@ -181,7 +175,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_DIPLOMACY_OR_VICTORY_LINE: Readonly<
   Record<TheFactOfADiplomacyOrVictoryLine['kind'], Extract<TheAudienceOfAKindOfLine, "its event's">>
 > = {
   'a realm is sent an overture': "its event's",
-  'two realms both seek an alliance so few kings may not forge': "its event's",
   "a realm's Treat for an alliance the creeds forbid is refused": "its event's",
   "a realm's overture goes unanswered": "its event's",
   'war now stands between two realms': "its event's",
