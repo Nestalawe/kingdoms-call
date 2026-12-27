@@ -8,6 +8,7 @@ import { theItemAHeroLosesToHisFoe } from '../rules-on-plain-values/the-items-a-
 import { d100 } from '../dice-and-army-names.ts';
 import { perkTier } from '../titles/perks.ts';
 import { pushBattlecry } from '../battle/battle-report-lines-and-force-markers.ts';
+import { realCharOf } from '../battle/best-commander.ts';
 import {
   pcCharCombatant,
   theLineOfASwornHerosVowThatLiftsHisSkillsInAFight,
@@ -15,7 +16,6 @@ import {
 import { hisNameIsWords, resolvePersonalCombat } from './resolve-personal-combat.ts';
 import { narrateAll, narrate } from '../turn/events-and-their-audiences.ts';
 import { theItemsAsTheLineNamesThem } from './the-facts-a-personal-combats-lines-record.ts';
-import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -76,17 +76,10 @@ export function duelFleeItemDrop(
   stayerCbt: AFighterAsTheSpoilsReadHim | null | undefined,
   narrative: NarrativeLine[],
 ) {
-  const { G } = turnContext;
   if (!runnerCbt || !stayerCbt || runnerCbt.kind !== 'character' || stayerCbt.kind !== 'character') return null;
-  const _real = (x: AHeroAsTheSpoilsReadHim | null | undefined): AHeroAsTheSpoilsReadHim | null | undefined => {
-    if (!x || x.id == null) return x;
-    // the world's heroes, read as the guard reads them (a gap among them)
-    const theHeroes: readonly (Character | null | undefined)[] = asItsGuardReadsIt(G.characters) ?? [];
-    return theHeroes.find((r) => r && r.id === x.id) ?? x;
-  };
-  const runner = _real(runnerCbt.ref),
-    stayer = _real(stayerCbt.ref);
-  if (!runner || !stayer || runner === stayer) return null;
+  const runner: AHeroAsTheSpoilsReadHim = realCharOf(turnContext, runnerCbt.ref),
+    stayer: AHeroAsTheSpoilsReadHim = realCharOf(turnContext, stayerCbt.ref);
+  if (runner === stayer) return null;
   const pool = transferableItems(runner.items ?? []);
   if (!pool.length) return null;
   // every hero's name is words (the saved schema's); a hero of none would be a broken save, refused here

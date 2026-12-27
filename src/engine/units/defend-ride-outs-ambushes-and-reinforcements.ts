@@ -337,7 +337,6 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
     const sc = (seaCap[c.id] ?? '') || 'land';
     const reach = theProvincesAHostOnDefendRidesOutAcross(G.players[c.player]);
     const theWays = new Map<number, readonly Province[]>();
-    armyTotalStr(turnContext, c, here); // his own strength, worked out and read by nothing (below)
     const cands = [...threat.values()].filter((t): t is TheThreatToAProvince & { readonly prov: Province } => {
       const P = t.prov;
       if (!P || ![...t.players].every((pl) => doesAHostOnDefendRideOutToTheLandOf(turnContext, c.player, P.owner, pl)))
@@ -374,8 +373,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
 
     // a general on Defend rides out to meet ANY incursion in his watch, however heavy — a player
     // may want to force a battle purely to slow an opponent down. He answers the heaviest threat
-    // he can reach (R-512: a heavier one he can't ride to never holds him); his own strength is no gate (still worked
-    // out above, for the sort tie-break flavour where several threats are equal).
+    // he can reach (R-512: a heavier one he can't ride to never holds him); his own strength is no gate.
     cands.sort((a, b) => b.str - a.str);
     const target = cands[0];
     if (!target) return;
@@ -799,10 +797,9 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     }
     if (combinedDef.location !== theLeader.location || combinedDef.location !== quarry.location) {
       const np = G.world.provinces[combinedDef.location];
-      if (quarry.alive) {
-        quarry.location = combinedDef.location;
-        if (np) quarry.locationName = np.name;
-      } // a slain commander stays where they fell
+      // (a slain commander's host never falls back, so the quarry lives here)
+      quarry.location = combinedDef.location;
+      if (np) quarry.locationName = np.name;
       if (np) {
         np.characters = asItsGuardReadsIt(np.characters) ?? [];
         defReinf.forEach((d) => {
@@ -991,7 +988,8 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
     const filterPlan = (plan: Character['encounterPlan']) =>
       (plan?.tactics ?? ['ME']).filter(
         // split gives at least one piece: `?? ''` never holds
-        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()) || t.toUpperCase().startsWith('CA:'),
+        // (a named spell, `CA:<spell>`, by its code, CA)
+        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()),
       );
     ensureEncounterPlan(turnContext, c);
     ensureEncounterPlan(turnContext, quarry);
@@ -1037,11 +1035,9 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       });
     });
     c.hp = Math.max(1, enc.atkHp);
-    if (quarry.player !== null) quarry.hp = Math.max(1, enc.defHp);
+    quarry.hp = Math.max(1, enc.defHp); // (his foes are realms' heroes only: never a neutral)
     if (enc.atkKilled || enc.atkHp <= 0) {
       if (_escapesTheEnd(c)) {
-        const theDefendersHp = asItsGuardReadsIt(c.hp);
-        if (theDefendersHp != null && theDefendersHp <= 0) c.hp = 1;
         emit(turnContext, {
           type: 'combat',
           fact: _garrethEscapeLine(c),
@@ -1076,8 +1072,6 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
     }
     if (enc.defKilled || enc.defHp <= 0) {
       if (_escapesTheEnd(quarry)) {
-        const theQuarrysHp = asItsGuardReadsIt(quarry.hp);
-        if (theQuarrysHp != null && theQuarrysHp <= 0) quarry.hp = 1;
         emit(turnContext, {
           type: 'combat',
           fact: _garrethEscapeLine(quarry),
@@ -1118,8 +1112,10 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
     turnContext._combatSkillProv = null;
   });
 }
-// Since he was ordered there before anyone knew what the enemy would do, he is walked in during
-// this pre-pass and is standing in the line when the invader arrives.
+// ── REINFORCEMENTS HURRIED IN ────
+// A commander ordered to march his column into a province of his own realm, which an enemy marches on in the same
+// phase and would reach before him by initiative. Since he was ordered there before anyone knew what the enemy would
+// do, he is walked in during this pre-pass and is standing in the line when the invader arrives.
 //
 // NOTE: this covers defenders arriving in time. Full end-of-phase battle resolution (one battle
 // per province, after every order in the phase) is NOT implemented — see DEV_LOG "flagged /

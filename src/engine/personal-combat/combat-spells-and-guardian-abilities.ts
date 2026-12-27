@@ -414,9 +414,6 @@ function applyTheStepsOfACombatSpell(
             life: step.theRounds,
           };
         break;
-      case 'the images vanish':
-        if (state) state.mirror = null; // a step the spell gives only while an image fights
-        break;
       case 'a will that may throw it off':
         if (d100() <= step.theWill)
           narrate(narrative, {
@@ -444,7 +441,6 @@ function writeTheLineOfACombatSpell(
 ): void {
   switch (theLine.kind) {
     case 'the caster conjures a mirror image':
-    case 'the caster weaves a second mirror image':
       narrate(narrative, { kind: theLine.kind, casterName: caster.name });
       break;
     case 'the caster conjures a phantom of the target':
@@ -723,12 +719,6 @@ export function pcMonsterSpecial(
       cut: _cut,
       foeHp: Math.max(0, Math.round(foe.hp)),
     });
-  }
-  // ── Instant kill ──
-  const ik = /(\d+)% instant kill/i.exec(eff);
-  if (ik && kcRng() * 100 < parseInt(String(ik[1]))) {
-    foe.hp = 0;
-    narrate(narrative, { kind: 'the foe is struck down where they stand', foeName: foe.name });
   }
   // A real contest (see
   // pcCourageChance): nerve comes from martial mastery, temper and faith, and the creature's own

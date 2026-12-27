@@ -55,11 +55,6 @@ import type { TurnContext, TurnOrder } from '../turn/context.ts';
 /** A unit of a province's garrison as the chase's claim reads it: the realm whose hulls a naval retreat left ashore
  *  there (the sea lift's mark), or none. */
 type AGarrisonUnitAsTheClaimReadsIt = ArmyInABattle & { readonly _navalHold?: number | null };
-/** Whether a hero lives, read again after the battle since the test that narrowed it (a battle may slay him): the
- *  compiler keeps a test's narrowing across a call. */
-function whetherTheQuarryLivesNow(hero: Pick<Character, 'alive'>): boolean {
-  return hero.alive;
-}
 /** Whether a province's battle is unresolved, read again after the battle since the test that narrowed it (a battle
  *  may leave it so): the compiler keeps a test's narrowing across a call. */
 function whetherItsBattleIsUnresolvedNow(prov: Pick<Province, '_battleUnresolved'>): boolean | undefined {
@@ -578,10 +573,9 @@ function theChaseGoesOnAStep(
     } // a slain pursuer stays where they fell
     if (combinedDef.location !== quarry.location) {
       const np = G.world.provinces[combinedDef.location];
-      if (whetherTheQuarryLivesNow(quarry)) {
-        quarry.location = combinedDef.location;
-        if (np) quarry.locationName = np.name;
-      } // a slain quarry stays where they fell
+      // (a slain quarry's host never falls back, so he lives here)
+      quarry.location = combinedDef.location;
+      if (np) quarry.locationName = np.name;
       // The quarry's unified defenders rout with them rather than being left behind alone.
       if (np) {
         np.characters = asItsGuardReadsIt(np.characters) ?? [];
@@ -808,7 +802,8 @@ function theChaseGoesOnAStep(
     const filterPlan = (plan: Character['encounterPlan']) =>
       (plan?.tactics ?? ['ME']).filter(
         // split gives at least one piece: `?? ''` never holds
-        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()) || t.toUpperCase().startsWith('CA:'),
+        // (a named spell, `CA:<spell>`, by its code, CA)
+        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()),
       );
     ensureEncounterPlan(turnContext, quarry);
     const atkPlan = filterPlan(c.encounterPlan);
@@ -853,14 +848,12 @@ function theChaseGoesOnAStep(
         heroes: _duelChars,
       });
     });
-    // a hero beaten to 0 HP in the duel DIES outright, with no reprieve at 1 HP. atkKilled/defKilled cover the
-    // explicit-slaying path; the hp<=0 checks catch every other felling.
+    // The HP written back is held to at least 1; who fell is read from the duel itself: atkKilled/defKilled cover the
+    // explicit-slaying path, and the hp<=0 checks on its own figures catch every other felling.
     c.hp = Math.max(1, enc.atkHp);
     if (quarry.player !== null) quarry.hp = Math.max(1, enc.defHp);
     if (enc.atkKilled || enc.atkHp <= 0) {
       if (_escapesTheEnd(c)) {
-        const theChasersHp = asItsGuardReadsIt(c.hp);
-        if (theChasersHp != null && theChasersHp <= 0) c.hp = 1;
         emit(turnContext, {
           type: 'combat',
           fact: _garrethEscapeLine(c),

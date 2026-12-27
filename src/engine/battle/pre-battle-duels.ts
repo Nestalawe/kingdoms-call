@@ -6,6 +6,7 @@ import { pushBattlecry } from './battle-report-lines-and-force-markers.ts';
 import { duelStanceOf, ensureEncounterPlan } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { theDuelStanceAVowsBondHoldsAHeroTo } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { resolveDuel } from '../personal-combat/duels-and-character-encounters.ts';
+import { realCharOf } from './best-commander.ts';
 import { handleHeroDeath } from '../heroes/hero-death-and-leaderless-hosts.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -34,7 +35,7 @@ export function preBattleDuel(
   def: Character | null | undefined,
   narrative: NarrativeLine[],
 ) {
-  const { _botPlayerIdx, G } = turnContext;
+  const { _botPlayerIdx } = turnContext;
   const DUEL_MORALE_PENALTY = KC_A_PRE_BATTLE_DUELS_FIGURES.theStrengthOfADemoralisedCommandersHost;
   let atkMorale = 1,
     defMorale = 1;
@@ -104,9 +105,8 @@ export function preBattleDuel(
     const loser = duelResult.loser,
       winner = duelResult.winner;
     // Battles are often fought on pooled COPIES ({...char}) — resolve on the REAL characters.
-    const _real = (x: Character) => (x && x.id != null && (G.characters || []).find((r) => r && r.id === x.id)) || x;
-    const realLoser = _real(loser),
-      realWinner = _real(winner);
+    const realLoser = realCharOf(turnContext, loser),
+      realWinner = realCharOf(turnContext, winner);
     // SECRET: the unkillable wanderer is beaten but escapes the killing blow — he lives, so
     // his host is NOT left leaderless; being driven from the field still shakes his troops.
     if (_escapesTheEnd(realLoser)) {

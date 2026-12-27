@@ -11,12 +11,11 @@ const ch = (turnContext.G['characters'] as Character[]).find((c) => c.alive);
 if (!ch) throw new Error('the world has no living character');
 
 // A bare hero: no armour, no temper, a known maximum.
-const bareHero = (maxHp: number, vsGuardian: boolean) => {
+const bareHero = (maxHp: number) => {
   const h = call('pcCharCombatant', { ...ch, items: [], armies: [] }) as Combatant;
   h.arm = null;
   h['temper'] = 'None';
   h.hp = h.maxHp = maxHp;
-  h['_vsGuardian'] = vsGuardian;
   return h;
 };
 const hit = (t: Combatant, dmg: number, src = 'Foe', kind = 'blow') => {
@@ -26,16 +25,16 @@ const hit = (t: Combatant, dmg: number, src = 'Foe', kind = 'blow') => {
 };
 
 test("a guardian's blow takes at most half a 30 HP hero's health (15)", () => {
-  expect(hit(bareHero(30, true), 40, 'Cave Bear')).toBe(15);
+  expect(hit(bareHero(30), 40, 'Cave Bear')).toBe(15);
 });
 test('…rounded down for an odd maximum (31 HP → 15)', () => {
-  expect(hit(bareHero(31, true), 40, 'Cave Bear')).toBe(15);
+  expect(hit(bareHero(31), 40, 'Cave Bear')).toBe(15);
 });
 test('a blow under the cap is untouched', () => {
-  expect(hit(bareHero(30, true), 9, 'Cave Bear')).toBe(9);
+  expect(hit(bareHero(30), 9, 'Cave Bear')).toBe(9);
 });
 test('in a duel between heroes a blow takes at most half (15 of 30)', () => {
-  expect(hit(bareHero(30, false), 40, 'Rival Hero')).toBe(15);
+  expect(hit(bareHero(30), 40, 'Rival Hero')).toBe(15);
 });
 
 // A guardian with no cap of its own, struck by a hero.

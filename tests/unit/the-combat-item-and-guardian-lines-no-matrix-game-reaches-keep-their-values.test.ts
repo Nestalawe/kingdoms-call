@@ -80,7 +80,7 @@ function use(actor: AFighterInAPersonalCombat, foe: AFighterInAPersonalCombat, i
 }
 /** Whether `actor` (at `hp` of 20) would use an item of the effect given against `foe` now. */
 const wanted = (hp: number, effect: Staged, over: Staged = {}, foe = fighter()) =>
-  pcCombatItemWanted(at(hp, over), foe, made(effect), null);
+  pcCombatItemWanted(at(hp, over), foe, made(effect));
 // Values the code guards as if they may be missing, which no caller leaves out today; these cases pass none.
 const noFoe = null as unknown as AFighterInAPersonalCombat;
 
@@ -94,7 +94,7 @@ describe('the next tactic', () => {
 
 describe('whether a combat item is wanted now', () => {
   test('an item of no effect is never wanted; a fighter of no status still weighs one', () => {
-    expect(pcCombatItemWanted(at(5), fighter(), { name: 'A made-up charm' }, null)).toBe(false);
+    expect(pcCombatItemWanted(at(5), fighter(), { name: 'A made-up charm' })).toBe(false);
     expect(wanted(10, { use: 'hot' }, { status: undefined })).toBe(true);
     expect(wanted(10, { use: 'absorb' }, { status: undefined })).toBe(true);
   });

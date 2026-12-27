@@ -26,11 +26,11 @@
     "orderKindChecksInTheBots": 0,
     "relationChecksInEngine": 0,
     "battleNumbersInEngine": 36,
-    "personalCombatNumbersInEngine": 22,
+    "personalCombatNumbersInEngine": 21,
     "battleNumbersInTheBots": 0,
     "sightNumbersInEngine": 0,
     "alignmentChecksOutsideTheEngine": 0,
-    "eslintSuppressions": 207,
+    "eslintSuppressions": 199,
     "knownArchitectureViolations": 0,
     "unusedCode": 5
   }

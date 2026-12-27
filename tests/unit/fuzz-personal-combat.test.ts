@@ -51,7 +51,6 @@ function guardianFight(i: number, hc: Character & { encounterPlan: { tactics: st
   const feature = { name: 'Ruin', monster: m0, hoardItems: [] };
   const hero = call('pcCharCombatant', hc) as Combatant;
   hero.tactics = hc.encounterPlan.tactics.slice();
-  hero['_vsGuardian'] = true;
   const mon = call('pcBuildGuardian', feature, clone(m0), []) as Combatant;
   return call('resolvePersonalCombat', hero, mon, { maxRounds: 20, feature }) as FightResult;
 }

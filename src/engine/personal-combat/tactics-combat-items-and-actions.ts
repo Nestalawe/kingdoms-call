@@ -154,7 +154,6 @@ export function pcCombatItemWanted(
   actor: AFighterAsHisItemsMomentIsWeighed,
   foe: AFoeAsAnItemsMomentIsWeighed,
   it: ACombatItemAsItIsUsed,
-  state: unknown,
 ) {
   const e: ACombatItemsEffect = it.effect ?? {};
   const ratio = actor.hp / (actor.maxHp || KC_THE_MOST_HP_OF_A_FIGHTER_WHOSE_RECORD_HOLDS_NONE);
@@ -182,9 +181,7 @@ export function pcTryCombatItem(
   const itemsUsed = (actor._itemsUsed ??= new Set());
   let pick: ACombatItemAsItIsUsed | null | undefined = null;
   for (const use of _CI_PRIORITY) {
-    pick = list.find(
-      (it) => it?.effect?.use === use && !itemsUsed.has(it.name) && pcCombatItemWanted(actor, foe, it, state),
-    );
+    pick = list.find((it) => it?.effect?.use === use && !itemsUsed.has(it.name) && pcCombatItemWanted(actor, foe, it));
     if (pick) break;
   }
   if (!pick) return false;
@@ -208,8 +205,8 @@ export function pcUseCombatItem(
   const fs = foe.status;
   // The fighter as the lines' facts hold him: the prose writes "The <name>" for a guardian.
   const who: AFighterOfAPersonalCombat = { name: actor.name, isAGuardian: actor.kind === 'monster' };
-  const hurt = (d: number, label?: string) => {
-    const dealt = pcTakeHit(turnContext, foe, d, narrative, actor.name, (label ?? '') || nm);
+  const hurt = (d: number) => {
+    const dealt = pcTakeHit(turnContext, foe, d, narrative, actor.name, nm);
     if (dealt)
       narrate(narrative, {
         kind: 'a combat item strikes the foe',

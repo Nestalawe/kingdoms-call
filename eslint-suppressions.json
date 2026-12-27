@@ -39,13 +39,10 @@
       "count": 2
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 8
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 1
+      "count": 4
     },
     "@typescript-eslint/prefer-optional-chain": {
-      "count": 4
+      "count": 2
     }
   },
   "src/engine/battle/raid-the-coast-and-landing-parties.ts": {
@@ -150,11 +147,6 @@
       "count": 1
     },
     "prefer-const": {
-      "count": 1
-    }
-  },
-  "src/engine/personal-combat/tactics-combat-items-and-actions.ts": {
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },

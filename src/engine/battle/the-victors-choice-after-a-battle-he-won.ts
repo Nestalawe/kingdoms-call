@@ -60,7 +60,7 @@ export function theVictorsChoiceAfterABattleHeWon(
   const hisRealm = G.players[theVictor.player];
   if (!hisRealm) return;
   const theAlignment = theAlignmentOfTheRealmAHeroServes(G.players, theVictor);
-  const hisRealSelf = realCharOf(turnContext, theVictor) ?? theVictor;
+  const hisRealSelf = realCharOf(turnContext, theVictor);
   const hisFallen = hisSidesCompanies.filter(
     (a) => a._died && !a._phantom && !a._phantomOf && whereACompanyThatLeavesNoGraveReturns(a) === null,
   );

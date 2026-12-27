@@ -28,16 +28,11 @@ export const A_COMBAT_SPELL_THAT_HINDERS_TAKES_HOLD = {
   // MIRROR IMAGE. The phantom carries a share of the victim's health, not a full-strength copy (shattering a full copy
   // took as long as winning the real fight), and fades of its own accord after a few rounds. Its caster concentrates
   // while it holds and takes no action of his own (R-246, which undid an earlier rebuild that let him act freely): the
-  // resolver (resolvePersonalCombat) gives him no turn, and no flight, until the image ends. So the case of an image
-  // that fights is met by no caster's cast; were it met, both images would vanish.
+  // resolver (resolvePersonalCombat) gives him no turn, and no flight, until the image ends. So no cast meets an image
+  // that fights.
   'mirror-image': (facts): readonly AStepOfACombatSpell[] => {
     if (facts.theFightsMirrorImage === 'there is no fight')
       return [{ kind: 'a line', theLine: { kind: 'the caster conjures a mirror image' } }];
-    if (facts.theFightsMirrorImage === 'an image fights')
-      return [
-        { kind: 'a line', theLine: { kind: 'the caster weaves a second mirror image' } },
-        { kind: 'the images vanish' },
-      ];
     // The phantom fights by the OPPONENT's own plan from the very start (spells, archery and tactics, not just melee),
     // with its own Mirror Image casts stripped from it (an illusion casting illusions is meaningless and would only end
     // its own duel).

@@ -64,7 +64,6 @@ export interface AHealingOverTime {
 export interface AFightersStatus {
   stun: number;
   hitPenalty: number;
-  dodge: number;
   /** His own turns left with his melee halved (Spiritwrack's, counted as he acts: R-479). */
   meleeHalvedRounds: number;
   /** Rounds left that a scroll or bell binds his powers (counted at each round's start): a spell, power or shot he
@@ -257,7 +256,6 @@ export interface AFighterInAPersonalCombat {
   _didMelee?: boolean | undefined;
   _didArchery?: boolean | undefined;
   _xpGained?: boolean | undefined;
-  _vsGuardian?: boolean | undefined;
   _hpStart?: number | undefined;
   _hpLow?: number | undefined;
 }
