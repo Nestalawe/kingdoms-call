@@ -1,14 +1,12 @@
-// The unit abilities at the three stages of the rout after a battle, each a stage of fate: the beaten
+// The unit abilities at the two stages of the rout after a battle, each a stage of fate: the beaten
 // force holds (Shield Fort, with Deep Halls: shieldFortHolds, src/engine/units/movement.ts), the winner runs the beaten
 // down (Ride Them Down, Run Them Down, the Manticores' pursuit and Feeding Frenzy, in the battle code's order:
 // pursuitsOfTheBeaten, the same file, for the rout of both battles, src/engine/battle/the-battle-
 // between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts and src/engine/battle/the-battle-against-the-
-// defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts). The third stage, a force holds the sea lanes, has no
-// ability (R-147: the Corsair Fleet's Cut the Line and Keep the Sea Lanes are retired). Each is handed what
-// its stage hands it (the registry's stage types) and returns a value: whether the force holds, or its pursuit; it
-// changes nothing, and the battle code applies it and writes the lines. Its numbers come from the content's row. No effect here draws a die. The
-// runners (the-registry-of-content-effects.ts) run them in their stages' order, each looking for its row's unit in the
-// force.
+// defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts). Each is handed what its stage hands it (the registry's
+// stage types) and returns a value: whether the force holds, or its pursuit; it changes nothing, and the battle code
+// applies it and writes the lines. Its numbers come from the content's row. No effect here draws a die. The runners
+// (the-registry-of-content-effects.ts) run them in their stages' order, each looking for its row's unit in the force.
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type {

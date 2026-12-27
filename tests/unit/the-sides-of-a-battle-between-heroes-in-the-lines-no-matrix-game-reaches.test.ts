@@ -1,21 +1,16 @@
 // The sides of a battle between heroes, in the lines no matrix game reaches, are named by their commanders. By the
 // matrix's coverage of both sets (npm run proof:unreached), no game reaches a defender's Grand Stratagem or Feigned
-// Retreat, an attacker storming ashore in a Raid the Coast, the sanctuary wards of a province sapping either side, or a
-// winner's corsairs closing the sea lanes to the loser, in a battle between two heroes' hosts. This plays each, with
-// both commanders alive and with both slain before the battle (each side then fights on as "<name>'s leaderless host"),
-// and reads each line's words: the side each line names is the one it names in play. The corsairs' lines need a Corsair
-// company, which no realm raises (and since R-147 none holds the sea lanes: KD-517 parks the lines' removal), so
-// whether a force holds the sea lanes and where a beaten force can fall back to are stood in (vi.spyOn, the registry's
-// aForceHoldsTheSeaLanes and retreatOptions): the winner holds them, and the loser could fall back to a sea or a land
-// province. Also a line the matrix reaches but no test read: an
-// Evil defender's monsters' savage fury names the defender's side (every die at 0.99, so neither side is seized by
-// zeal, which takes its place). A defender's fanatical zeal comes from his own realm's fanaticism discoveries, never
-// the attacker's (Righteous Fervour, +30% defending, held by one realm or the other; both realms Neutral, 0%, and every
-// die at 0.25, so a side is seized at 30% and not at 0%).
-// Consecrated ground doesn't double a defender's chance of zeal: a Divine defender on his realm's consecrated ground
-// rolls his discoveries' share alone (Sacred Oaths' 15%, every die at 0.2: not seized; at 0.1, seized in the usual
-// words, with no altars); and each side's chance is its own realm's creed's (R-262: a Neutral side's discovery share
-// against an Undead side, which rolls none, every die at 0.1).
+// Retreat, an attacker storming ashore in a Raid the Coast, or the sanctuary wards of a province sapping either side,
+// in a battle between two heroes' hosts. This plays each, with both commanders alive and with both slain before the
+// battle (each side then fights on as "<name>'s leaderless host"), and reads each line's words: the side each line
+// names is the one it names in play. Also a line the matrix reaches but no test read: an Evil defender's monsters'
+// savage fury names the defender's side (every die at 0.99, so neither side is seized by zeal, which takes its place).
+// A defender's fanatical zeal comes from his own realm's fanaticism discoveries, never the attacker's (Righteous
+// Fervour, +30% defending, held by one realm or the other; both realms Neutral, 0%, and every die at 0.25, so a side is
+// seized at 30% and not at 0%). Consecrated ground doesn't double a defender's chance of zeal: a Divine defender on his
+// realm's consecrated ground rolls his discoveries' share alone (Sacred Oaths' 15%, every die at 0.2: not seized; at
+// 0.1, seized in the usual words, with no altars); and each side's chance is its own realm's creed's (R-262: a Neutral
+// side's discovery share against an Undead side, which rolls none, every die at 0.1).
 // R-262: a Good defender's whole chance of zeal is his realm's discoveries' share (Righteous Fervour's 30%), seized at
 // a die of 0.25 and not at 0.5; the attacker, at Good's 0%, never.
 // The pursuits' lines (no game reaches a Shield Fort leaving the Manticore Pride or the Shark Shoals nothing, nor the
@@ -34,7 +29,6 @@ import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts';
-import * as theRegistry from '../../src/engine/rules/the-registry-of-content-effects.ts';
 import * as retreats from '../../src/engine/units/sea-lift-stranding-and-retreats.ts';
 import * as movement from '../../src/engine/units/movement.ts';
 import * as fates from '../../src/engine/battle/fates.ts';
@@ -195,31 +189,6 @@ describe.each([false, true])('a battle between heroes, both commanders slain bef
         `  ✨ The sanctuary wards of ${shown.province} sap ${sidesOwn(shown.atk, slain, 'attackers')} (−25% strength).`,
         `  ✨ The sanctuary wards of ${shown.province} sap ${sidesOwn(shown.def, slain, 'attackers')} (−25% strength).`,
       ]),
-    );
-  });
-
-  test.each([
-    ['the attacker wins', 'atk', 'def'],
-    ['the defender wins', 'def', 'atk'],
-  ] as const)("%s: the winner's corsairs close the sea lanes to the loser", (_, winner, loser) => {
-    vi.spyOn(theRegistry, 'aForceHoldsTheSeaLanes').mockReturnValue(true);
-    const shown = aBattle(
-      winner === 'atk'
-        ? { atk: companies(8, 'Elite'), def: companies(1, 'Green') }
-        : { atk: companies(1, 'Green'), def: companies(8, 'Elite') },
-      slain,
-      (G, _atk, _def, field) => {
-        const sea = G.world.provinces.find((p) => p.terrain === 'sea');
-        const land = G.world.provinces.find((p) => p.terrain !== 'sea' && p.id !== field.id);
-        if (!sea || !land) throw new Error('the world has no sea, or one province of land only');
-        vi.spyOn(retreats, 'retreatOptions').mockReturnValue([sea, land] as unknown as ReturnType<
-          typeof retreats.retreatOptions
-        >);
-      },
-    );
-    const name = { atk: sideOf(shown.atk, slain), def: sideOf(shown.def, slain) };
-    expect(shown.words).toContain(
-      `⛵ ${name[winner]}'s corsairs close the sea lanes — ${name[loser]} cannot slip away by water.`,
     );
   });
 

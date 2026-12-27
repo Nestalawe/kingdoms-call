@@ -4,23 +4,21 @@
 // that repels the attacker (the line and the defenders' casualties name "the defenders of <province>" and "the garrison
 // of <province>", and so do the clause of whom the attacker's company faced, "facing the defenders of <province>'s
 // Company 0", and the defenders' force header, "The defenders of <province>" or "<realm>'s garrison at <province>"); an
-// attacker storming ashore in a Raid the Coast; his corsairs taking his beaten force back to the ships; his Control
-// Undead turning a defending unit.
+// attacker storming ashore in a Raid the Coast; his Control Undead turning a defending unit.
 // Also a line the matrix reaches but no other test reads: the attacker's company
 // cut down in the rout when the province's defenders repel him and he has nowhere to retreat (no retreat, stood in;
 // the beaten keep every company in the battle's fates, stood in, and from then on every die is 0.1, under the 15%).
 // Nor, in a battle between two heroes' hosts: the defender's realm holding its own ground the harder, or the beaten
 // attacker's Dwarven Guard holding a Shield Fort with no road out. This plays each, the attacker (or both commanders)
 // alive and slain before the battle (each side then fights on as "<name>'s leaderless host"), and reads each line's
-// words. What no bot order sets is stood in (vi.spyOn): a force that holds the sea lanes (no realm raises Corsairs, and
-// by R-147 none holds them: KD-517), where a beaten force can fall back to, a realm's defOwn discovery (the share the
-// discoveries' registry's runner gives, stood in), a Shield Fort and the losses a beaten force takes (so that it keeps
-// a company to hold the fort with); Control Undead's dice are fed in order from the moment the hero's spell is chosen
-// (pickBattleSpell, stood in, which calls the real one): the cast roll, then the unit drawn. Every other die is a
-// seeded stream's. Also two more no game reaches against a province's defenders: under the attacker's Lightning
-// Advance the defenders fight with no terrain bonus (their strength in the turn's record falls; the Men-at-Arms' ×1.1 on
-// the plain), and a guard slain before the battle (the duel's outcome stood in) leaves a sergeant of the garrison to take
-// up the banner.
+// words. What no bot order sets is stood in (vi.spyOn): where a beaten force can fall back to, a realm's defOwn
+// discovery (the share the discoveries' registry's runner gives, stood in), a Shield Fort and the losses a beaten force
+// takes (so that it keeps a company to hold the fort with); Control Undead's dice are fed in order from the moment the
+// hero's spell is chosen (pickBattleSpell, stood in, which calls the real one): the cast roll, then the unit drawn.
+// Every other die is a seeded stream's. Also two more no game reaches against a province's defenders: under the
+// attacker's Lightning Advance the defenders fight with no terrain bonus (their strength in the turn's record falls;
+// the Men-at-Arms' ×1.1 on the plain), and a guard slain before the battle (the duel's outcome stood in) leaves a
+// sergeant of the garrison to take up the banner.
 // Also a repelled attacker who marched out of the map's first province (its id 0) falls back to it, though the
 // other ground open to him (stood in) is richer.
 // Also the record the turn's statistics keep of a battle against a province's defenders, in the two
@@ -38,7 +36,6 @@ import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts';
 import { combatVsNPC } from '../../src/engine/battle/battles-against-province-defenders.ts';
-import * as theRegistry from '../../src/engine/rules/the-registry-of-content-effects.ts';
 import * as retreats from '../../src/engine/units/sea-lift-stranding-and-retreats.ts';
 import * as movement from '../../src/engine/units/movement.ts';
 import * as fates from '../../src/engine/battle/fates.ts';
@@ -240,11 +237,9 @@ describe.each([false, true])('a battle against a province with no guard, the att
     );
   });
 
-  test('its neutral defenders repel the attacker, and his corsairs take his beaten force back to the ships', () => {
-    vi.spyOn(theRegistry, 'aForceHoldsTheSeaLanes').mockReturnValue(true);
+  test('its neutral defenders repel the attacker, who has nowhere to retreat', () => {
     vi.spyOn(retreats, 'retreatOptions').mockReturnValue([]);
     const shown = aBattle({ atk: companies(1, 'Green'), defenders: companies(8, 'Elite') }, slain, () => undefined);
-    const atk = sideOf(shown.atk, slain);
     expect(shown.words).toEqual(
       expect.arrayContaining([
         expect.stringMatching(
@@ -253,7 +248,6 @@ describe.each([false, true])('a battle against a province with no guard, the att
           ),
         ),
         `🛡 **the defenders of ${shown.province}'s forces** (defender):`,
-        `⛵ ${atk}'s corsairs stand off the shore with boats ready — the beaten force pulls back to the ships in good order rather than being cut down.`,
       ]),
     );
     // the defenders' force header names them as "The defenders of <province>" (no game reaches it)

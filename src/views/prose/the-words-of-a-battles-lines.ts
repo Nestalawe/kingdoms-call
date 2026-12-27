@@ -1300,8 +1300,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🛡 ${theLabelOfASideOrTheDefenders(fact.loserName)}'s Dwarven Guard lock shields as they give ground — ${theLabelOfASideOrTheDefenders(fact.winnerName)}'s Warg Riders find no broken backs to run down.`;
     case "the winner's warg riders run down the broken companies":
       return `🐺 ${theLabelOfASideOrTheDefenders(fact.winnerName)}'s Warg Riders run down the broken companies before they can get clear (+${String(fact.runThemDownPct)}% losses to ${theLabelOfASideOrTheDefenders(fact.loserName)}).`;
-    case "the winner's corsairs close the sea lanes to the loser":
-      return `⛵ ${theLabelOfASide(fact.winnerName)}'s corsairs close the sea lanes — ${theLabelOfASide(fact.loserName)} cannot slip away by water.`;
     case "the loser's dwarven guard hold a shield fort with no road out":
       return `🛡 ${theNameOfTheAbility('shield-fort')} — with no road out, ${theLabelOfASide(fact.loserName)}'s Dwarven Guard lock shields where they stand. None are cut down in flight, and ${fact.provName} remains contested.`;
     case 'the defender has nowhere to retreat':
@@ -1492,8 +1490,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🛡 ${theLabelOfASide(fact.cName)}'s Dwarven Guard lock shields as they give ground — the defenders' Free Lances find no broken backs to ride down.`;
     case "the defenders' free lances ride down the attacker's broken companies":
       return `🐎 The defenders' Free Lances range across the open ground and ride down ${theLabelOfASide(fact.cName)}'s broken companies (+${String(fact.extraLossesPct)}% losses).`;
-    case "the attacker's corsairs take his beaten force back to the ships":
-      return `⛵ ${theLabelOfASide(fact.cName)}'s corsairs stand off the shore with boats ready — the beaten force pulls back to the ships in good order rather than being cut down.`;
     case "the attacker's shield-wall holds and the infantry stand their ground":
       return `${theLabelOfASide(fact.cName)}'s Shield-Wall holds — the whole host refuses to retreat and stands its ground, come what may.`;
     case 'the attacker has nowhere to retreat and takes further losses':

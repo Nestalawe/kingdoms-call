@@ -1,6 +1,6 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
 // fifth and last stage: the casualty bands and the carry-on (the battle proof's N11), the fates and the rout's
-// three stages (N12), and the end, the spells lifted, the skills learned and the statistics' record (N13).
+// two stages (N12), and the end, the spells lifted, the skills learned and the statistics' record (N13).
 // combatVsNPC calls it after the lines, fortune and result (n8-to-n10-…), and hands it what the set-up, the
 // attacker's phases and the lines returned, as they are; it returns what combatVsNPC returns. It reads and writes the battle's state (its type and table in n3-to-n4-…) through
 // it: N12 writes a winning garrison's dead, N13 reads both loss counts. It declares no let a stage after it reads, so
@@ -13,10 +13,7 @@ import {
   KC_THE_FACTOR_EACH_QUALITY_TIER_GIVES_A_UNITS_CHANCE_TO_GAIN_EXPERIENCE_IN_A_BATTLE,
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
-import {
-  aForceHoldsTheSeaLanes,
-  theLineByWhichAUnitLivesThroughItsDeathRoll,
-} from '../../rules/the-registry-of-content-effects.ts';
+import { theLineByWhichAUnitLivesThroughItsDeathRoll } from '../../rules/the-registry-of-content-effects.ts';
 import type { APursuitOfTheBeaten } from '../../rules/the-registry-of-content-effects.ts';
 import { theLinesOfThePursuitsOfTheBeaten } from '../battle-report-lines-and-force-markers.ts';
 import { theBeatenForceMayRetreatByTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
@@ -37,7 +34,7 @@ import { demoteGuardToWanderer } from '../../heroes/fame-and-consecration.ts';
 import { activeItems } from '../../items/equipment.ts';
 import { humanXPMult } from '../../units/drill-and-spoils.ts';
 import { dispFloor } from '../../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
-import { clearPhantomCopies, getNeighborsP } from '../../world/map-helpers.ts';
+import { clearPhantomCopies } from '../../world/map-helpers.ts';
 import { perkTier } from '../../titles/perks.ts';
 import { theFactorsASidesRealmsDiscoveriesPutOnItsOwnCompaniesFates } from '../../discoveries.ts';
 import { noteBattleLoss } from '../../turn/mercenary-ids-and-battle-records.ts';
@@ -72,12 +69,8 @@ export type WhatTheLinesTheFortuneAndTheResultOfTheBattleAgainstTheDefendersHand
   typeof theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstTheDefenders
 >;
 
-/** A province beside the beaten as the corsairs' look for water reads it (a gap among them is no water). (Here, not in
- *  combatVsNPC's file: only this stage reads it.) */
-type AProvinceAsTheCorsairsLookForWater = { readonly terrain: string } | null | undefined;
-
 /** The fifth and last stage of the battle against a province's defenders: the casualty bands and the carry-on, the
- *  fates and the rout's three stages, and the end. It returns what the battle returns. */
+ *  fates and the rout's two stages, and the end. It returns what the battle returns. */
 export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   turnContext: TurnContext,
   c: HeroInABattle,
@@ -173,11 +166,11 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   // ════
   // Neutral defenders never retreat and are wiped out entirely when they lose, so the abilities
   // built around routing and pursuit have nothing to bite on. Each gets a simple equivalent that
-  // keeps the same flavour: Free Lances still add to enemy losses, corsairs still control the
-  // line of withdrawal, wargs still finish a fight quickly, wyverns still unnerve the defence.
+  // keeps the same flavour: Free Lances still add to enemy losses, wargs still finish a fight quickly, wyverns still
+  // unnerve the defence.
   const _npcTerrain = prov.terrain;
-  // The rule registry's three stages of the rout, as in a battle between heroes, against neutral guards:
-  // "fate: the winner runs the beaten down", "a force holds the sea lanes" and "the beaten force holds"
+  // The rule registry's two stages of the rout, as in a battle between heroes, against neutral guards:
+  // "fate: the winner runs the beaten down" and "the beaten force holds"
   // (shieldFortHolds).
   // HUMAN — Ride Them Down. Neutral defenders take the same casualty rolls as a beaten
   // player, so this works exactly as it does in a player battle: the winner's Free Lances add to
@@ -210,8 +203,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         cName: atkSide,
         terrain: _npcTerrain,
       });
-  // The sea lanes (once the Corsair Fleet's Keep the Sea Lanes): no ability since R-147; KD-517 drops the branch.
-  const _npcCorsairs = aForceHoldsTheSeaLanes({ theForce: armies, theBattle: 'a hero against neutral guards' });
   // ORC — Run Them Down: still nothing to pursue (neutral guards do not flee the province), so
   // the wargs simply end it fast — half casualties for your own force on a win.
   const _npcOwnLosses = theFactorThePursuitsPutOnTheWinnersOwnDeathRolls(_npcPursuitsAtk);
@@ -618,7 +609,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     });
 
     // Retreat logic
-    const adjProvs = getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces);
     // a retreat is a real move — the force can only fall back onto ground it could legally enter.
     // A land force (no fleet capacity) must NOT retreat into an owned/allied sea province.
     // 2026-09-23c: judged on the SURVIVORS (this read the pre-casualty list) via retreatOptions.
@@ -630,8 +620,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     // the items' registry's "fate: the beaten force may retreat" (the Shield-Wall Rune refuses it)
     const infStay = !theBeatenForceMayRetreatByTheCommandersItems(activeItems(c));
     const _npcSeaTrap = friendlyAdj.length === 0 && !infStay ? seaTrapLine(atkSide, c, prov, _retLive) : null;
-    // The way back to the ships (once Keep the Sea Lanes): no ability since R-147; KD-517 drops the branch.
-    const _seaEscape = _npcCorsairs && adjProvs.some((p2: AProvinceAsTheCorsairsLookForWater) => p2?.terrain === 'sea');
     // DWARF — Shield Fort: trapped, the Guard hold contested with NO extra flight casualties;
     // with a path open they withdraw in good order (no pin).
     const _sfNPC = _npcSF && armies.some((a) => !a._died);
@@ -652,8 +640,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           provName: prov.name,
         });
         prov._battleUnresolved = true;
-      } else if (_seaEscape && !infStay) {
-        narrate(narrative, { kind: "the attacker's corsairs take his beaten force back to the ships", cName: atkSide });
       } else {
         // Routed in place — no retreat available (or the Shield-Wall Rune: the whole host stands, R-151). The trapped
         // are rolled first (the same dice, in the same order), then told with the count, then each fate.

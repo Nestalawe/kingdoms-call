@@ -126,7 +126,7 @@ export const THE_BATTLE_AGAINST_THE_DEFENDERS_STAGES_IN_THE_ORDER_THEY_RUN = [
       },
       {
         stage: 'N12',
-        inGameTerms: "the fates and the rout's three stages",
+        inGameTerms: "the fates and the rout's two stages",
         anchor: '// UNIT ABILITIES vs NEUTRAL GUARDS',
       },
       {

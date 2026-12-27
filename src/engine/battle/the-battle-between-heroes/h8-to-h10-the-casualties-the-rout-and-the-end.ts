@@ -1,6 +1,6 @@
 // The battle between two heroes' hosts (combatVsChar, src/engine/battle/battles-between-heroes.ts), its fifth and last
 // stage: the casualty bands and the carry-on (the battle proof's H8), the fates, the rout and the aftermath
-// (H9: the pursuits, the sea lanes, the Shield Fort, the stay-or-retreat check and each side's retreat), and the end
+// (H9: the pursuits, the Shield Fort, the stay-or-retreat check and each side's retreat), and the end
 // (H10: the spells lifted, the Phantasmal Armies cleared, the skills learned and the statistics' record). combatVsChar
 // calls it after Sanctuary, the
 // mastery orders, the lines, fortune and the result (h5-to-h7-…), and hands it what the set-up, H4 and H5 to H7
@@ -17,7 +17,6 @@ import {
   KC_THE_FACTOR_EACH_QUALITY_TIER_GIVES_A_UNITS_CHANCE_TO_GAIN_EXPERIENCE_IN_A_BATTLE,
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
-import { aForceHoldsTheSeaLanes } from '../../rules/the-registry-of-content-effects.ts';
 import { doesARealmsAlignmentLayTerrorAfterItsVictory } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
@@ -196,15 +195,14 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE.theMasteryTierOfTacticalThatSparesALosingHost
       ? KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE.theShareOfALosingUnitsChancesToDieOrDisbandItLeaves
       : 1;
-  // ── UNIT ABILITIES: casualty & retreat ── The rule registry's three stages of the rout: the pursuits
-  // each force would make of the beaten as the winner ("fate: the winner runs the beaten down"), whether it holds the
-  // sea lanes ("a force holds the sea lanes") and whether it holds when beaten ("the beaten force holds",
-  // shieldFortHolds). This adds each pursuit's fraction to each beaten unit's death roll and writes the lines.
-  // HUMAN — Ride Them Down: light horse are murder on a broken enemy, in open country (the War-Horn of the Plains carries
-  // them onto rough ground); ORC — Run Them Down (2026-10-09, the owner): a warg-heavy victor runs the beaten army
-  // down ON THE FIELD, on any ground, with no follow-up move or pursuit after the beaten commander; PRIMAL (2026-10-13,
-  // the beast abilities): the Manticores hunt a broken foe down on any ground, and at sea the sharks tear into beaten
-  // crews. A Shield Fort withdrawal is immune to each.
+  // ── UNIT ABILITIES: casualty & retreat ── The rule registry's two stages of the rout: the pursuits
+  // each force would make of the beaten as the winner ("fate: the winner runs the beaten down") and whether it holds
+  // when beaten ("the beaten force holds", shieldFortHolds). This adds each pursuit's fraction to each beaten unit's
+  // death roll and writes the lines. HUMAN — Ride Them Down: light horse are murder on a broken enemy, in open country
+  // (the War-Horn of the Plains carries them onto rough ground); ORC — Run Them Down (2026-10-09, the owner): a
+  // warg-heavy victor runs the beaten army down ON THE FIELD, on any ground, with no follow-up move or pursuit after
+  // the beaten commander; PRIMAL (2026-10-13, the beast abilities): the Manticores hunt a broken foe down on any
+  // ground, and at sea the sharks tear into beaten crews. A Shield Fort withdrawal is immune to each.
   const _pursuitsAtk = pursuitsOfTheBeaten(atkArmies, pvpTerrain, atk, 'between heroes');
   const _pursuitsDef = pursuitsOfTheBeaten(defArmies, pvpTerrain, def, 'between heroes');
   for (const [_ps, _side] of [
@@ -225,9 +223,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     for (const p of _ps)
       if (p.onTheGround === 'it finds no room')
         narrate(narrative, { kind: "a side's free lances find no room to ride", sideName: _side, terrain: pvpTerrain });
-  // The sea lanes (once the Corsair Fleet's Cut the Line): no ability since R-147; KD-517 drops the branch.
-  const _cutAtk = aForceHoldsTheSeaLanes({ theForce: atkArmies, theBattle: 'between heroes' });
-  const _cutDef = aForceHoldsTheSeaLanes({ theForce: defArmies, theBattle: 'between heroes' });
   // DWARF — Shield Fort: a Guard-heavy force never routs — it conducts a
   // FIGHTING WITHDRAWAL behind locked shields. Retreat path available: it withdraws in good order
   // (immune to Ride Them Down and to demotion-in-retreat). Trapped: it holds its ground contested
@@ -446,31 +441,19 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     // Losing defender retreat
     getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing
     getSeaCapability(asItsGuardReadsIt(def.armies) ?? [], def); // (the same) only ground the beaten force could legally enter
-    let defFriendlyAdj = retreatOptions(turnContext, def, prov, asItsGuardReadsIt(def.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
-    // The sea lanes closed to the beaten (once Cut the Line): no ability since R-147; KD-517 drops the branch.
-    if (_cutAtk && defFriendlyAdj.length > 0) {
-      const overland = defFriendlyAdj.filter((p2) => p2.terrain !== 'sea');
-      if (overland.length < defFriendlyAdj.length) {
-        narrate(narrative, {
-          kind: "the winner's corsairs close the sea lanes to the loser",
-          winnerName: atkSide,
-          loserName: defSide,
-        });
-        defFriendlyAdj = overland;
-      }
-    }
+    const defFriendlyAdj = retreatOptions(turnContext, def, prov, asItsGuardReadsIt(def.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
     // 2026-09-27 (the owner): the naval split. Evaluated once, ahead of the branch chain, so a
     // mixed column whose hulls can still sail is never filed as "nowhere to retreat". A host that
     // is still the stronger and means to fight on (_wantsToStay) keeps that choice, and a dead
-    // commander never retreats — both are checked first. The sea lanes' flag: no ability since R-147 (KD-517).
+    // commander never retreats — both are checked first.
     // (the winner's force and the winner, handed here once, are read by nothing)
     const _defStays = defFriendlyAdj.length > 0 && _wantsToStay(def.armies, def);
     const _navalDef =
       _defStays || asItsGuardReadsIt(def.alive) === false || def.killedThisTurn
         ? ''
-        : navalSplitRetreat(turnContext, def, prov, def.armies, narrative, defSide, _cutAtk);
+        : navalSplitRetreat(turnContext, def, prov, def.armies, narrative, defSide);
     if (_navalDef) {
       if (_navalDef === 'stay') {
         prov._battleUnresolved = true;
@@ -652,19 +635,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     // Losing attacker retreat
     getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing
     getSeaCapability(asItsGuardReadsIt(atk.armies) ?? [], atk); // (the same) only ground the beaten force could legally enter
-    let atkFriendlyAdj = retreatOptions(turnContext, atk, prov, asItsGuardReadsIt(atk.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
-    // The sea lanes closed to the beaten (once Cut the Line): no ability since R-147; KD-517 drops the branch.
-    if (_cutDef && atkFriendlyAdj.length > 0) {
-      const overland = atkFriendlyAdj.filter((p2) => p2.terrain !== 'sea');
-      if (overland.length < atkFriendlyAdj.length) {
-        narrate(narrative, {
-          kind: "the winner's corsairs close the sea lanes to the loser",
-          winnerName: defSide,
-          loserName: atkSide,
-        });
-        atkFriendlyAdj = overland;
-      }
-    }
+    const atkFriendlyAdj = retreatOptions(turnContext, atk, prov, asItsGuardReadsIt(atk.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
     // 2026-09-27 (the owner): the naval split — see the defender's block above for the reasoning.
@@ -673,7 +644,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     const _navalAtk =
       _atkStays || asItsGuardReadsIt(atk.alive) === false || atk.killedThisTurn
         ? ''
-        : navalSplitRetreat(turnContext, atk, prov, atk.armies, narrative, atkSide, _cutDef);
+        : navalSplitRetreat(turnContext, atk, prov, atk.armies, narrative, atkSide);
     if (_navalAtk) {
       if (_navalAtk === 'stay') {
         prov._battleUnresolved = true;

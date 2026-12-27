@@ -74,7 +74,6 @@ type SplitRetreat = (
   live: Unit[],
   narrative: unknown[],
   cName: ASideOfABattle,
-  noSea?: boolean,
 ) => string;
 const navalSplitRetreat = theSeaLift.navalSplitRetreat as unknown as SplitRetreat;
 /** The words the prose writes of a line's fact (the naval split's lines are facts). */
@@ -154,9 +153,9 @@ const liveUnits = (ch: Hero) => ({
   landGar: (landN.garrisonArmies ?? []).length,
   mercs: G.mercenaries.length,
 });
-const retreat = (ch: Hero, noSea?: boolean) => {
+const retreat = (ch: Hero) => {
   const told: unknown[] = [];
-  const r = navalSplitRetreat(tc, ch, site, ch.armies, told, { heroName: 'Admiral Test', leaderless: false }, noSea);
+  const r = navalSplitRetreat(tc, ch, site, ch.armies, told, { heroName: 'Admiral Test', leaderless: false });
   return { r, narr: told.map(theWordsOf) };
 };
 
@@ -289,17 +288,6 @@ describe('the staged cases', () => {
     expect(st.inArmy + st.mercs, 'no unit vanished').toBe(4);
   });
 
-  test('Cut the Line closes the water: the column goes overland and the ships are left behind', () => {
-    const ch = reset({
-      siteOwned: true,
-      friendlySea: true,
-      friendlyLand: true,
-      armies: [unit('Galleon Fleet'), unit('Shieldwall Levies')],
-    });
-    expect(retreat(ch, true).r).toBe('stay');
-    expect(ch.location).toBe(landN.id);
-  });
-
   test("a host whose only ships are illusions (a Phantasmal Army's) has no fleet: the ordinary retreat applies", () => {
     const ch = reset({
       siteOwned: true,
@@ -333,7 +321,7 @@ const BEGINS: Readonly<Record<string, (label: string) => string>> = {
 };
 const lances = (bound: boolean): Unit[] =>
   [1, 2, 3, 4].map(() => ({ ...unit('Gilded Lances'), ...(bound ? { _temporary: true } : {}) }));
-const SPLITS: readonly (readonly [string, Parameters<typeof reset>[0], boolean, readonly string[]])[] = [
+const SPLITS: readonly (readonly [string, Parameters<typeof reset>[0], readonly string[]])[] = [
   [
     'the fleet sails with all it carries',
     {
@@ -342,19 +330,16 @@ const SPLITS: readonly (readonly [string, Parameters<typeof reset>[0], boolean, 
       friendlyLand: true,
       armies: [unit('Galleon Fleet'), unit('Shieldwall Levies')],
     },
-    false,
     ['a beaten fleet puts to sea with what its hulls can carry'],
   ],
   [
     'bound units the fleet cannot carry dissolve',
     { siteOwned: true, friendlySea: true, friendlyLand: true, armies: [unit('Galleon Fleet'), ...lances(true)] },
-    false,
     ['a beaten fleet puts to sea with what its hulls can carry', 'bound units the fleet cannot carry dissolve'],
   ],
   [
     'units the fleet cannot carry fall back overland',
     { siteOwned: true, friendlySea: true, friendlyLand: true, armies: [unit('Galleon Fleet'), ...lances(false)] },
-    false,
     [
       'a beaten fleet puts to sea with what its hulls can carry',
       'units the fleet cannot carry fall back overland and join a garrison',
@@ -363,19 +348,16 @@ const SPLITS: readonly (readonly [string, Parameters<typeof reset>[0], boolean, 
   [
     'no room aboard and no friendly ground: bound units left on the shore dissolve',
     { siteOwned: true, friendlySea: true, friendlyLand: false, armies: [unit('Galleon Fleet'), ...lances(true)] },
-    false,
     ['a beaten fleet puts to sea with what its hulls can carry', 'bound units left behind on the shore dissolve'],
   ],
   [
     "no room aboard and no friendly ground: the rest hold the realm's own ground",
     { siteOwned: true, friendlySea: true, friendlyLand: false, armies: [unit('Galleon Fleet'), ...lances(false)] },
-    false,
     ['a beaten fleet puts to sea with what its hulls can carry', "units left behind on the realm's own ground hold it"],
   ],
   [
     'no room aboard on a coast the realm does not hold: the rest scatter',
     { siteOwned: false, friendlySea: true, friendlyLand: false, armies: [unit('Galleon Fleet'), ...lances(false)] },
-    false,
     [
       'a beaten fleet puts to sea with what its hulls can carry',
       'units left behind on ground the realm does not hold scatter as mercenaries',
@@ -389,21 +371,19 @@ const SPLITS: readonly (readonly [string, Parameters<typeof reset>[0], boolean, 
       friendlyLand: true,
       armies: [unit('Galleon Fleet'), unit('Shieldwall Levies')],
     },
-    false,
     [
       'a beaten force with ships retreats overland and leaves its ships behind',
       "units left behind on the realm's own ground hold it",
     ],
   ],
   [
-    'Cut the Line: the column marches inland and the bound ships dissolve',
+    'no friendly water: the column marches inland and the bound ships dissolve',
     {
       siteOwned: true,
-      friendlySea: true,
+      friendlySea: false,
       friendlyLand: true,
       armies: [{ ...unit('Galleon Fleet'), _temporary: true }, unit('Shieldwall Levies')],
     },
-    true,
     [
       'a beaten force with ships retreats overland and leaves its ships behind',
       'bound units left behind on the shore dissolve',
@@ -412,16 +392,15 @@ const SPLITS: readonly (readonly [string, Parameters<typeof reset>[0], boolean, 
   [
     'a fleet alone with no friendly water holds',
     { siteOwned: true, friendlySea: false, friendlyLand: true, armies: [unit('Galleon Fleet')] },
-    false,
     ['a beaten fleet with no friendly water holds the province'],
   ],
 ];
 
 describe.each(SIDES)('the beaten side each line names (%s)', (_, side, label) => {
-  test.each(SPLITS)('%s', (_name, staged, noSea, kinds) => {
+  test.each(SPLITS)('%s', (_name, staged, kinds) => {
     const ch = reset(staged);
     const told: { kind: string }[] = [];
-    navalSplitRetreat(tc, ch, site, ch.armies, told, side, noSea);
+    navalSplitRetreat(tc, ch, site, ch.armies, told, side);
     expect(told.map((f) => f.kind)).toEqual(kinds);
     for (const fact of told) {
       const begins = BEGINS[fact.kind]?.(label) ?? '(no kind)';
@@ -542,7 +521,7 @@ test('fuzz: 4,000 coastal retreats, no crash, no malformed line, every unit ends
     sp.characters = [ch.id];
     try {
       const told: unknown[] = [];
-      navalSplitRetreat(tc, ch, sp, ch.armies, told, { heroName: 'Fz', leaderless: false }, i % 7 === 0);
+      navalSplitRetreat(tc, ch, sp, ch.armies, told, { heroName: 'Fz', leaderless: false });
       const narr = told.map(theWordsOf);
       const after =
         ch.armies.length +

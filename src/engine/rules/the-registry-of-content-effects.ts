@@ -481,14 +481,6 @@ export interface APursuitOfTheBeaten {
   readonly onTheGround: HowTheGroundLetsAPursuitRun;
 }
 
-/** What the stage "a force holds the sea lanes" hands an effect (both battles' retreat): the force, with the holes the
- *  battle code leaves in a force, and the battle. Between heroes, a winner holding them closes the sea to the beaten;
- *  against neutral guards, an attacker holding them keeps its way back to the ships when beaten. */
-export interface AForceInItsBattle {
-  readonly theForce: readonly (AUnitOfAForce | null | undefined)[];
-  readonly theBattle: TheBattleARoutFollows;
-}
-
 /** What the stage "a province raises a unit" hands an effect (Early Winter, for each province with a realm, after the
  *  wages and before the garrison drill): the province's race, the race of the realm that holds it (none if no realm
  *  does), and whether an orc realm won a battle there this turn (the mark both battles leave on an orcish province). */
@@ -2393,8 +2385,6 @@ export interface TheStagesOfEachHookPoint {
     readonly 'a beaten unit fails its demotion roll': (
       facts: AUnitThatFailedItsDemotionRoll,
     ) => TheLineOfAUnitThatHoldsThroughItsDemotionRoll | null;
-    /** Whether a force holds the sea lanes (both battles' retreat, after the units' fates). */
-    readonly 'a force holds the sea lanes': (facts: AForceInItsBattle) => boolean;
     /** Whether an item the beaten commander carries lets his force retreat (the battle against neutral guards'
      *  retreat, after the units' fates; the items' registry: false refuses every retreat, and the force stands). */
     readonly 'the beaten force may retreat': () => boolean;
@@ -3378,7 +3368,6 @@ export const THE_ORDER_OF_EACH_STAGE = {
     'the winner runs the beaten down': ['ride-them-down', 'run-them-down', 'relentless-hunt', 'feeding-frenzy'],
     'a beaten unit fails its death roll': ['regenerating-hide'],
     'a beaten unit fails its demotion roll': ['knightly-example'],
-    'a force holds the sea lanes': [],
   },
   turnEnd: {
     'a province raises a unit': ['raiders-muster'],
@@ -3567,15 +3556,6 @@ const THE_WINNER_RUNS_THE_BEATEN_DOWN_EFFECTS = THE_ORDER_OF_FATE['the winner ru
   const effect = ENTRIES[slug].fate?.['the winner runs the beaten down'];
   return effect ? [effect] : [];
 }) satisfies readonly TheWinnerRunsTheBeatenDownEffect[];
-type AForceHoldsTheSeaLanesEffect = TheStagesOfEachHookPoint['fate']['a force holds the sea lanes'];
-/** The effects of "a force holds the sea lanes", in the stage's order (each looks for its unit in the force): none
- *  (R-147: the Corsair Fleet's two are retired), so the slug is typed as any ability's. */
-const A_FORCE_HOLDS_THE_SEA_LANES_EFFECTS = THE_ORDER_OF_FATE['a force holds the sea lanes'].flatMap(
-  (slug: UnitAbilitySlug) => {
-    const effect = ENTRIES[slug].fate?.['a force holds the sea lanes'];
-    return effect ? [effect] : [];
-  },
-) satisfies readonly AForceHoldsTheSeaLanesEffect[];
 type AProvinceRaisesAUnitEffect = TheStagesOfEachHookPoint['turnEnd']['a province raises a unit'];
 /** The effects of "a province raises a unit", in the stage's order. */
 const A_PROVINCE_RAISES_A_UNIT_EFFECTS = THE_ORDER_OF_EACH_STAGE.turnEnd['a province raises a unit'].flatMap((slug) => {
@@ -3888,12 +3868,6 @@ export function thePursuitsOfTheBeaten(facts: AWinningForceOnItsGround): readonl
     if (pursuit !== null) pursuits.push(pursuit);
   }
   return pursuits;
-}
-
-/** The runner of "fate: a force holds the sea lanes" (both battles' retreat): whether any ability, in the stage's order,
- *  holds them for the force in its battle. */
-export function aForceHoldsTheSeaLanes(facts: AForceInItsBattle): boolean {
-  return A_FORCE_HOLDS_THE_SEA_LANES_EFFECTS.some((effect) => effect(facts));
 }
 
 /** The runner of "turnEnd: a province raises a unit" (Early Winter): the unit each ability raises in the province, in
