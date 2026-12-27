@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="./rulebook/rulebook.css">
 </head>
 <body>
+<a class="skip" href="#overview">Skip to the rules</a>
 
 <header class="masthead">
   <div class="crest">✦ ⚔ ✦</div>
@@ -27,8 +28,8 @@
 
 
 <div class="shell">
-<nav class="toc" id="toc">
-  <button class="toc-toggle" id="tocToggle" aria-expanded="false">Contents</button>
+<nav class="toc" id="toc" aria-label="Contents">
+  <button class="toc-toggle" id="tocToggle" aria-controls="toc" aria-expanded="false">Contents</button>
   <div class="toc-head">The Codex</div>
   <ol>
     <li><a href="#overview">The Game at a Glance</a></li>
@@ -58,7 +59,7 @@
 </nav>
 
 <nav class="index" id="index" aria-labelledby="indexHead">
-  <button class="toc-toggle" id="indexToggle" aria-expanded="false">Index</button>
+  <button class="toc-toggle" id="indexToggle" aria-controls="index" aria-expanded="false">Index</button>
   <div class="toc-head" id="indexHead">Index</div>
   <ul>
     <li class="letter" data-letter="A"><a href="#alignments">Alignments</a></li>

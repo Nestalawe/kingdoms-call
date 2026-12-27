@@ -29,7 +29,11 @@ function markTheChapterBeingRead(): void {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('#toc a')];
   const chapters = [...document.querySelectorAll('main > section')];
   const mark = (): void => {
-    const here = chapters.findLast((c) => c.getBoundingClientRect().top <= 120) ?? chapters[0];
+    // at the very end of the page the last chapter is the one read, though a short one never reaches the top
+    const atTheEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
+    const here = atTheEnd
+      ? chapters.at(-1)
+      : (chapters.findLast((c) => c.getBoundingClientRect().top <= 120) ?? chapters[0]);
     for (const a of links) {
       const isHere = here !== undefined && a.hash === `#${here.id}`;
       a.classList.toggle('here', isHere);

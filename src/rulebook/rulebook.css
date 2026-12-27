@@ -565,6 +565,30 @@ nav.open > .toc-toggle::after {
     padding: 28px 18px 64px;
   }
 }
+/* With no script nothing can open a folded list, so both stay open. */
+@media (scripting: none) {
+  nav.toc ol,
+  nav.index ul {
+    display: block;
+  }
+  nav.toc .toc-toggle,
+  nav.index .toc-toggle {
+    display: none;
+  }
+}
+/* The first link of the page, for a keyboard: seen once it has the focus. */
+a.skip {
+  position: absolute;
+  left: -999px;
+  z-index: 2;
+  padding: 10px 16px;
+  color: var(--bg);
+  background: var(--gold);
+}
+a.skip:focus {
+  left: 8px;
+  top: 8px;
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

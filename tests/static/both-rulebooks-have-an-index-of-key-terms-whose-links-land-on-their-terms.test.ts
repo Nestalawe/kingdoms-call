@@ -1,7 +1,7 @@
 // Both rulebooks have an index of key terms (the maintainer's request of 28 December 2026): a list of its own beside
 // the chapters, headed "Index", in A to Z order with no term twice, each letter marked once. Each link goes to an
-// anchor that is in the book once, inside its chapters, and the words there name the term, so a term can't lead to a
-// passage about something else. No anchor of either book is used twice.
+// anchor that is in the book once, inside its chapters, and the words there (a whole chapter's: its heading) hold at
+// least one of the term's own words. No anchor of either book is used twice.
 //
 // Level 0 (static): both rulebooks as built (site/, or $KC_SITE's) read as HTML; nothing runs. Where the index sits on
 // the screen is tests/browser/the-rulebooks-index-sits-right-of-the-page-and-folds-on-a-narrow-screen.spec.ts.
@@ -53,7 +53,7 @@ describe.each(['kingdoms-call-rules.html', 'kingdoms-call-rules-intro.html'])('%
   test('each link lands in the chapters, on words that name its term', () => {
     const astray = links.flatMap((a) => {
       const to = document.querySelector(`main [id="${a.hash.slice(1)}"]`);
-      const words = to?.textContent.toLowerCase() ?? '';
+      const words = (to?.matches('section') ? to.querySelector('h2') : to)?.textContent.toLowerCase() ?? '';
       return to && stemsOf(a.textContent).some((s) => words.includes(s)) ? [] : [`${a.textContent} → ${a.hash}`];
     });
     expect(astray).toEqual([]);
