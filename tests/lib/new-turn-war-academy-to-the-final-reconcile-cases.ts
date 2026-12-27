@@ -247,7 +247,7 @@ export const noDrill = (p: Province) => `War Academy: the drills in ${p.name} pr
 /** The gardens' line (R-459: it names the discoveries that mended him). */
 export const knit = (c: Character, h: number, hp: number, mx: number, by = 'Physick Gardens') =>
   `🌿 ${by}: ${c.name}'s wounds knit. +${String(h)} HP (${String(hp)}/${String(mx)}).`;
-export const NOTHING_NEW =
+const NOTHING_NEW =
   '[Intelligence] Your informants surface nothing new — every enemy captain they could name is already within your sight.';
 export const reports = (c: Character, realmName: string, p: Province | string) =>
   `[Intelligence] Informant Network reports: ${c.name} of ${realmName} — unseen by your own eyes — was last in ${typeof p === 'string' ? p : p.name}.`;

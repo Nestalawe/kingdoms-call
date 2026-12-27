@@ -35,7 +35,6 @@ import { effStat } from './heroes/effective-skills-and-hidden-heroes.ts';
 import { emit } from './turn/events-and-their-audiences.ts';
 import { buildPhaseIntents } from './turn/phase-intents-and-dependency-ordering.ts';
 import {
-  everyRealmStampedBotOrHumanFromTheBotSlotRows,
   lastTurnsBattleAndDuelSwordsClearedFromTheMap,
   mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans,
   turnStartRepairsAndAFreshSlateOfOrdersForEveryHero,
@@ -173,7 +172,6 @@ export function resolveTurn(
     // Undead bot's war without warning at once). (The bot realms, by their slot rows: the context's
     // _botPlayerIdx.)
     const { _botPlayerIdx, _botEncounteredAtStart } = turnContext;
-    everyRealmStampedBotOrHumanFromTheBotSlotRows(turnContext);
     _botPlayerIdx.forEach((idx) => {
       _botEncounteredAtStart[idx] = [...(G.players[idx]?._encountered ?? [])];
     });

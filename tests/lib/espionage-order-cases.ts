@@ -1587,9 +1587,8 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
       return {
         got: {
           told: says(o, `${s.hero.name} lacks the Thief mastery (7) for a Grand Heist.`),
-          spent: char(o, s.hero)['_grandHeistTurn'],
         },
-        want: { told: true, spent: undefined },
+        want: { told: true },
       };
     },
   },
@@ -1656,9 +1655,8 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
             o,
             `${s.hero.name} casts an eye over ${there(s).name} and finds nothing worth the risk — a Grand Heist is staged in an enemy's home capital or in rich country (tax 7+; this province: 6).`,
           ),
-          spent: char(o, s.hero)['_grandHeistTurn'],
         },
-        want: { told: true, spent: undefined },
+        want: { told: true },
       };
     },
   },
@@ -1677,7 +1675,6 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
             o,
             `[Intelligence] ${s.hero.name} (${realmName(o, 0)}) staged a Grand Heist in ${there(s).name}: 25g lifted from the vaults — and ${NO_COURIER}.`,
           ),
-          spent: char(o, s.hero)['_grandHeistTurn'],
           ledger: ledger(o, s.hero),
           lessons: xpIn(o, s.hero, 'thief'),
         },
@@ -1685,7 +1682,6 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
           roll: true,
           pulledOff: true,
           told: [1],
-          spent: o.turn,
           ledger: [`cracked-the-vaults @${String(there(s).id)}`],
           lessons: [STD],
         },
@@ -1849,7 +1845,7 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
     },
   },
   {
-    name: 'Grand Heist: a thief who misses may slip away; the attempt is spent all the same',
+    name: 'Grand Heist: a thief who misses may slip away',
     dice: MISSES_BUT_SLIPS_AWAY,
     stage(b) {
       return heist(b, 7);
@@ -1862,10 +1858,9 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
             o,
             `${s.hero.name}'s Grand Heist in ${there(s).name} comes to nothing, but the thief slips away undetected.`,
           ),
-          spent: char(o, s.hero)['_grandHeistTurn'],
           lessons: xpIn(o, s.hero, 'thief'),
         },
-        want: { roll: true, slipped: true, spent: o.turn, lessons: [SMALL] },
+        want: { roll: true, slipped: true, lessons: [SMALL] },
       };
     },
   },

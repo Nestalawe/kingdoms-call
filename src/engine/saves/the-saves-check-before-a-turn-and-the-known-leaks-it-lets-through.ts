@@ -38,7 +38,7 @@ export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCh
   {
     place: new RegExp(A_GARRISON_COMPANYS + '_fromGarrison$'),
     parked:
-      'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
+      'A save written before a battle stopped tagging the garrison may hold the tag: nothing reads it, and it comes off once the company has fought beside a hero of its realm',
   },
   { place: new RegExp(A_GARRISON_COMPANYS + '_navalHold$'), parked: AN_OLDER_SAVES_SHIPS_LEFT_ASHORE },
   {

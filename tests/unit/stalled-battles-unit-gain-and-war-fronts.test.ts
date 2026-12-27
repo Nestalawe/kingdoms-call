@@ -1093,6 +1093,7 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
     const b = fresh();
     b.own(b.X, 1);
     const watch = units('Shieldwall Levies', 'Green', ['the Gate Watch']);
+    watch.forEach((a) => (a['_fromGarrison'] = true)); // as an older save may hold it
     b.X.garrisonArmies = [...watch];
     const d = hero(b, { player: 1, at: b.X, troops: 2 });
     const c = hero(b, { player: 0, at: b.X, troops: 2 });
@@ -1117,6 +1118,7 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
     const b = fresh();
     b.own(b.X, 1);
     const watch = units('Skeleton Warriors', 'Green', ['the Barrow Wardens', 'the Gate Watch']);
+    watch.forEach((a) => (a['_fromGarrison'] = true)); // as an older save may hold it
     b.X.garrisonArmies = [...watch];
     const d = hero(b, { player: 1, at: b.X, troops: 2 });
     const c = hero(b, { player: 0, at: b.X, troops: 2 });

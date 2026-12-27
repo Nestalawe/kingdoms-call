@@ -627,9 +627,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // Includes the flat 95% of a spell worked from an ITEM and whether a Wailing Phylactery still
       // has its free Necromancy casting in hand this turn, so the order form can quote either.
       castChance: (() => {
-        const out: Partial<
-          Record<string, { level: number; chance: number; arcane: number; mastery: number; discovery: number }>
-        > = {};
+        const out: Partial<Record<string, { level: number; chance: number; mastery: number; discovery: number }>> = {};
         MAGIC_L8_SCHOOLS.forEach((sc) => {
           const r = castChanceFor(c, sc, player, {
             chars: view.ownHeroes,
@@ -639,7 +637,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             out[sc] = {
               level: r.level,
               chance: r.chance,
-              arcane: Number(r.arcane) || 0,
               mastery: Number(r.l8) || 0,
               discovery: Number(r.disc) || 0,
             };

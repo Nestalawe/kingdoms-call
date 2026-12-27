@@ -363,7 +363,7 @@ export const CharacterSchema = z.object({
   // an Undead king who fell waits to rise at a barrow his realm holds (Lichdom: R-342, R-343)
   _lichReturn: z.boolean().optional(),
   _grandStratagemTurn: z.number().optional(),
-  _grandHeistTurn: z.number().optional(),
+  _grandHeistTurn: z.number().optional(), // an older save's: nothing writes or reads it
   // Fields the matrix's states don't hold, written by the code (each read by a type-checked file)
   // Raid the Coast: the turn a hero gave the order, and the landing a pooled host carries it for
   _raidCoastTurn: z.number().optional(),
@@ -558,7 +558,7 @@ export const RealmSchema = z.object({
   id: RealmIndexSchema,
   name: z.string(),
   kingName: z.string(),
-  _isBot: z.boolean(),
+  _isBot: z.boolean(), // whether a bot held the seat as the world was made: nothing reads it (the slot rows say who plays)
   color: z.string(),
   race: z.string(),
   alignment: z.string(),

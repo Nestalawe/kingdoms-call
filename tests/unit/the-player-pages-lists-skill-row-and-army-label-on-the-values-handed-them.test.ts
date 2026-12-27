@@ -236,9 +236,9 @@ describe('order-chances.ts: the cast note and the rounding', () => {
     expect(html(castChanceNote({ skills: {} }, 'Fireball'))).toContain('No Elemental Magic skill yet');
     expect(castChanceNote({ skills: {} }, 'No Such Spell')).toBe('');
     expect(html(castChanceNote(null, 'Fireball', { itemCast: true }))).toContain('worked from the item');
-    const rec = { level: 4, chance: 95, arcane: 10, mastery: 5, discovery: 3 };
+    const rec = { level: 4, chance: 95, mastery: 5, discovery: 3 };
     const note = html(castChanceNote({ castChance: { elemental: rec } }, 'Fireball'));
-    expect(note).toContain('Elemental Magic 4, +10% Arcane Codex, +5% school mastery, +3% discoveries — the 95% cap');
+    expect(note).toContain('Elemental Magic 4, +5% school mastery, +3% discoveries — the 95% cap');
     expect(html(castChanceNote({ skills: { elemental: 2 } }, 'Fireball'))).toContain(
       '<strong>50%</strong> (Elemental Magic 2)',
     );

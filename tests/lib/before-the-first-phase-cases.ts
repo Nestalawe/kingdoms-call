@@ -208,35 +208,23 @@ export const STAGES = [
   'movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeTheBotsPlan',
   'missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart',
 ] as const;
-/** What the stages before these leave in the context that the four make afresh: last turn's, as a stale context would
- *  hold them, so a stage that fails to make one anew shows. Each is made in the engine's realm, in this order. */
+/** What the stages before these leave in the context that the fourth makes afresh (the war fronts): last turn's, as a stale
+ *  context would hold them, so a stage that fails to make one anew shows. Each is made in the engine's realm. */
 export const leaveTheContextStale = (b: Board, tc: Raw) => {
-  const made = (json: string) => b.parsedInTheEnginesRealm(json);
-  tc['movePoints'] = made('{"1":9}');
-  tc['seaMovePoints'] = made('{"1":9}');
-  tc['seaMoveActive'] = made('{"1":true}');
-  tc['seaCap'] = made('{"1":"x"}');
-  tc['moveMax'] = made('{"1":9}');
-  tc['seaMoveMax'] = made('{"1":9}');
-  tc['lightLandMoves'] = made('{"1":1}');
-  tc['lightSeaMoves'] = made('{"1":1}');
-  tc['SEASONS'] = made('["Stale"]');
-  tc['recruitedThisTurn'] = made('{"1":{}}');
-  tc['presenceByPhase'] = made('[{}]');
-  tc['enteredThisPhase'] = made('{"1":[1]}');
-  tc['_intrusionAcc'] = b.aMapMadeInTheEnginesRealm('[[1,1]]');
-  tc['_distCache'] = b.aMapMadeInTheEnginesRealm('[[1,1]]');
   tc['_warFrontAtStart'] = b.aMapMadeInTheEnginesRealm('[[1,1]]');
   tc['_warFrontProvs'] = b.aSetMadeInTheEnginesRealm('[1]');
 };
 /** Readies the context for the four stages on `b`, staged as `s`, as resolveTurn has it when it reaches them: the
- *  set-up's two stages run (the context given the slot rows and the turn run), the bot realms set, the context's values
- *  the four make afresh left stale (`leaveTheContextStale`), the log's context clear and no phase. */
+ *  set-up's two stages run (the context given the slot rows and the turn run), the bot realms set, the pools empty, the war fronts
+ *  the fourth makes afresh left stale (`leaveTheContextStale`), the log's context clear and no phase. */
 export const prepare = (b: Board, s: Staged) => {
   const tc = b.tc as unknown as Raw;
   mergeCase(b, s);
   tc['freshPlayers'] = b.parsedInTheEnginesRealm(rows(b, s));
   tc['_botPlayerIdx'] = b.aSetMadeInTheEnginesRealm(JSON.stringify(s.bots ?? []));
+  // the board hands each hero it stages a pool; a turn reaches these stages with none
+  for (const pool of ['movePoints', 'seaMovePoints', 'seaMoveActive', 'seaCap', 'moveMax', 'seaMoveMax'])
+    tc[pool] = b.parsedInTheEnginesRealm('{}');
   leaveTheContextStale(b, tc);
   tc['_currentPhase'] = null;
   tc['_logCtx'] = { charId: null, phase: null };

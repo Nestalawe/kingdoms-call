@@ -1434,7 +1434,7 @@ const playerPortal = aTourOf({
         { id: 105, name: N('item', 16), tier: 3, effect: { stat: 'mithrilArmour' } },
       ],
       castChance: {
-        white: { level: 9, chance: 95, arcane: 5, mastery: 10, discovery: 5 },
+        white: { level: 9, chance: 95, mastery: 10, discovery: 5 },
         psychic: { level: 9, chance: 90 },
       },
       orderChance: odds,

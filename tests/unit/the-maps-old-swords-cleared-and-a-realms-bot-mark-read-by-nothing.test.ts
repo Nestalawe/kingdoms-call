@@ -1,21 +1,20 @@
-// The last two lines of set-up rules in resolveTurn, named, in the set-up's file
+// The set-up rule in resolveTurn that runs as the save is read, in the set-up's file
 // (src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts):
-// - lastTurnsBattleAndDuelSwordsClearedFromTheMap(G): as the save is read, every province loses the red crossed swords
-//   (a battle) and the purple ones (a duel) the save still holds from last turn, so the map and the reports show only
-//   this turn's fights;
-// - everyRealmStampedBotOrHumanFromTheBotSlotRows(turnContext): once the context is made, every realm is stamped a bot's
-//   or a human's from the slot rows (_isBot), whatever the save held, so the bots' passes tell them apart.
+// lastTurnsBattleAndDuelSwordsClearedFromTheMap(G): every province loses the red crossed swords (a battle) and the
+// purple ones (a duel) the save still holds from last turn, so the map and the reports show only this turn's fights.
+// Beside it, the mark a realm holds from its world's making, of a bot or a human (_isBot): the turn reads the slot rows
+// instead, so a save holding a wrong one, or none, plays the same turn.
 // First through a whole turn of the balance matrix's scripted-05 (lib/matrix-game.ts: realm 0 a player's, the other
 // three bots), on a turn seed of its own: a save holding last turn's swords, or the wrong bot flags, plays exactly the
-// turn the clean save plays, and the world after it has the slot rows' flags.
-// Then each function called directly: what it changes and what it leaves, a save or a realm list with gaps, and where
+// turn the clean save plays.
+// Then the function called directly: what it changes and what it leaves, a save or a realm list with gaps, and where
 // resolveTurn calls it (each stood in by vi.spyOn on the module that exports it, for the test's length: each is
 // called from src/engine/run-turn.ts, another file, where a stand-in on its module reaches). Beside them, the lines of resolveTurn's read
 // of the save no game reaches: what a failing read threw, in its words and as the cause; a save that parses
 // into no game in play, refused first; a save handed as an object, changed in place; each bot realm's rivals at the
 // start, a copy, none for a realm with none or no realm. Properties (fast-check): the swords cleared take off exactly
-// the two marks and nothing else; the stamp sets exactly the slot rows' seats and nothing else.
-// Level 1 (unit): resolveTurn and the two functions on the engine's modules; the whole
+// the two marks and nothing else.
+// Level 1 (unit): resolveTurn and the function on the engine's modules; the whole
 // turn reads only the save and the slot rows, so no lower level holds it, and no page is needed.
 import '../lib/the-whole-engine.ts';
 import { isDeepStrictEqual } from 'node:util';
@@ -31,7 +30,6 @@ import {
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const TURN_SEED = 0x5eed0002;
 const SWORDS = 'lastTurnsBattleAndDuelSwordsClearedFromTheMap';
-const STAMP = 'everyRealmStampedBotOrHumanFromTheBotSlotRows';
 
 /** scripted-05's world before its first turn, made by the engine on fresh modules seeded as the matrix seeds it (JSON). */
 const WORLD = await newWorldOnFreshEngineModules(GAME.seed);
@@ -43,7 +41,6 @@ const theSetUp =
   await import('../../src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts');
 const theContext = await import('../../src/engine/turn/context.ts');
 const thePerks = await import('../../src/engine/titles/perks.ts');
-const theLogLineHelpers = await import('../../src/engine/turn/log-line-helpers.ts');
 
 type Raw = Record<string, unknown>;
 interface Province extends Raw {
@@ -58,9 +55,6 @@ interface World {
   world: { provinces: (Province | null)[] };
   players: (Realm | null)[];
 }
-
-/** The seats the slot rows make bots': every realm but the scripted player's. */
-const BOT_FLAGS = Array.from({ length: GAME.realms }, (_, i) => i !== 0);
 
 /** A copy of the world, changed by `change`, as JSON. */
 function staged(change: (w: World) => void): string {
@@ -95,7 +89,12 @@ function play(state: string): Played {
 const CLEAN = play(WORLD);
 /** The same world, whatever order a realm's or a province's fields are in (a field deleted and set again goes last). */
 const sameWorld = (a: string, b: string) => isDeepStrictEqual(JSON.parse(a), JSON.parse(b));
-const flagsOf = (state: string) => (JSON.parse(state) as World).players.map((p) => p?._isBot);
+/** The world with no realm's bot mark. */
+const withNoBotMark = (state: string) => {
+  const w = JSON.parse(state) as World;
+  for (const p of w.players) if (p) delete p._isBot;
+  return JSON.stringify(w);
+};
 
 type AnyFunction = (...a: unknown[]) => unknown;
 /** Stands in the engine's function `was` by what `fn` makes of it, for `body`'s length, through `spyOn` (vi.spyOn on
@@ -116,14 +115,6 @@ const theSwordsCleared = [
   () => vi.spyOn(theSetUp, 'lastTurnsBattleAndDuelSwordsClearedFromTheMap'),
 ] as const;
 const theHeldItemsSnapshot = [thePerks.snapshotHeldItems, () => vi.spyOn(thePerks, 'snapshotHeldItems')] as const;
-const theBotsFlagStamped = [
-  theSetUp.everyRealmStampedBotOrHumanFromTheBotSlotRows,
-  () => vi.spyOn(theSetUp, 'everyRealmStampedBotOrHumanFromTheBotSlotRows'),
-] as const;
-const theTelemetrysSnapshot = [
-  theLogLineHelpers.telRealmSnapshot,
-  () => vi.spyOn(theLogLineHelpers, 'telRealmSnapshot'),
-] as const;
 const theRepairs = [
   theSetUp.turnStartRepairsAndAFreshSlateOfOrdersForEveryHero,
   () => vi.spyOn(theSetUp, 'turnStartRepairsAndAFreshSlateOfOrdersForEveryHero'),
@@ -177,16 +168,13 @@ describe('a whole turn: last turn’s swords', () => {
   });
 });
 
-describe('a whole turn: the bots’ flags', () => {
-  test('the clean turn leaves each realm the slot rows’ flag', () => {
-    expect(flagsOf(CLEAN.state)).toEqual(BOT_FLAGS);
-  });
+describe('a whole turn: a realm’s bot mark is read by nothing', () => {
   test.each([
     ['the player’s realm flagged a bot’s and a bot’s flagged a human’s', { 0: true, 2: false }],
     ['every realm flagged a bot’s', { 0: true, 1: true, 2: true, 3: true }],
     ['no realm flagged a bot’s', { 0: false, 1: false, 2: false, 3: false }],
     ['every flag missing', { 0: undefined, 1: undefined, 2: undefined, 3: undefined }],
-  ])('a save with %s plays the clean save’s turn, each realm ending with the slot rows’ flag', (_, flags) => {
+  ])('a save with %s plays the clean save’s turn', (_, flags) => {
     const wrong = staged((w) => {
       for (const [i, f] of Object.entries(flags)) {
         const p = w.players[Number(i)];
@@ -196,8 +184,7 @@ describe('a whole turn: the bots’ flags', () => {
       }
     });
     const got = play(wrong);
-    expect(flagsOf(got.state)).toEqual(BOT_FLAGS);
-    expect(sameWorld(got.state, CLEAN.state), 'the world after the turn').toBe(true);
+    expect(sameWorld(withNoBotMark(got.state), withNoBotMark(CLEAN.state)), 'the world after the turn').toBe(true);
     expect(got.reports === CLEAN.reports, 'every report').toBe(true);
   });
 });
@@ -360,64 +347,7 @@ describe('the swords cleared, called directly', () => {
   });
 });
 
-describe('the bots’ flag stamped, called directly', () => {
-  const stamp = (tc: unknown) =>
-    (theSetUp.everyRealmStampedBotOrHumanFromTheBotSlotRows as (tc: unknown) => unknown)(tc);
-
-  test('each realm is a bot’s exactly when the slot rows say so; a gap in the realms stays a gap', () => {
-    const G = {
-      players: [
-        { _isBot: true, name: 'A' },
-        null,
-        { name: 'C' },
-        { _isBot: false, isBot: true, name: 'D' },
-        { _isBot: true },
-      ],
-    };
-    expect(stamp({ G, _botPlayerIdx: new Set([1, 3, 9]) })).toBeUndefined();
-    expect(G.players).toEqual([
-      { _isBot: false, name: 'A' },
-      null,
-      { _isBot: false, name: 'C' },
-      { _isBot: true, isBot: true, name: 'D' },
-      { _isBot: false },
-    ]);
-  });
-  test('resolveTurn calls it once, with its context once the bots’ seats are on it, after the telemetry’s snapshot and before the set-up’s repairs', () => {
-    const order: string[] = [];
-    let handed: unknown[] = [];
-    let seats: unknown;
-    const note =
-      (name: string) =>
-      (was: (...a: unknown[]) => unknown) =>
-      (...a: unknown[]) => {
-        if (order.at(-1) !== name) order.push(name);
-        if (name === STAMP) {
-          handed = a;
-          seats = [...((a[0] as Raw)['_botPlayerIdx'] as Set<number>)];
-        }
-        return was(...a);
-      };
-    let context: unknown;
-    standIn(...theBotsFlagStamped, note(STAMP), () =>
-      standIn(...theTelemetrysSnapshot, note('telRealmSnapshot'), () =>
-        standIn(
-          ...theRepairs,
-          (was) =>
-            (...a) => {
-              order.push('repairs');
-              context = a[0];
-              return was(...a);
-            },
-          () => play(WORLD),
-        ),
-      ),
-    );
-    expect(order).toEqual(['telRealmSnapshot', STAMP, 'repairs']);
-    expect(handed.length).toBe(1);
-    expect(handed[0]).toBe(context);
-    expect(seats).toEqual([1, 2, 3]);
-  });
+describe('each bot realm’s rivals as the turn begins', () => {
   test('each bot realm’s rivals as the turn began are a copy of its own: none for a realm with none or no realm', () => {
     const state = staged((w) => {
       const [, one, two] = w.players;
@@ -448,19 +378,5 @@ describe('the bots’ flag stamped, called directly', () => {
     expect(atStart[1]).not.toBe(held);
     expect(atStart[2]).toEqual([]);
     expect(atStart[9]).toEqual([]);
-  });
-  test('property: every realm is stamped from the seats, and nothing else of it changes', () => {
-    const realm = fc.option(
-      fc.record({ _isBot: fc.boolean(), isBot: fc.boolean(), name: fc.string({ maxLength: 4 }) }, { requiredKeys: [] }),
-      { nil: null },
-    );
-    fc.assert(
-      fc.property(fc.array(realm, { maxLength: 8 }), fc.uniqueArray(fc.nat(10), { maxLength: 6 }), (players, bots) => {
-        const G = { players: structuredClone(players) };
-        stamp({ G, _botPlayerIdx: new Set(bots) });
-        expect(G.players).toEqual(players.map((p, i) => (p ? { ...p, _isBot: bots.includes(i) } : p)));
-      }),
-      { seed: SEED, numRuns: 200 },
-    );
   });
 });

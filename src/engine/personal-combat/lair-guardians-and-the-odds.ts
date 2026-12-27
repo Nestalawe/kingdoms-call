@@ -305,7 +305,6 @@ export function resolveEncounter(
   };
   const narrative: NarrativeLine[] = [];
   const startHp = c.hp || theFight.theHpAHeroOfNoneIsReadAsEnteringWith;
-  const traits = monsterTraits(m);
 
   // ── Opening description ──
   narrate(narrative, {

@@ -1070,7 +1070,6 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
     return;
   }
   // the attempt is spent, win or lose: the save keeps the turn, and processOrder's once-a-turn charge refuses a second
-  c._grandHeistTurn = G.turn;
   // Who could catch him, and how well watched are the vaults?
   const _ghWardens = (asItsGuardReadsIt(G.characters) ?? []).filter(
     (x: Character | null | undefined) => x && x.alive && x.player === vp && x.location === prov.id,

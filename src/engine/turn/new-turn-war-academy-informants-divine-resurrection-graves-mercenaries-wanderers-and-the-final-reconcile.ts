@@ -46,7 +46,7 @@ import {
   theRiseLichdomGives,
 } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
 import { hexDistP } from '../world/map-helpers.ts';
-import type { Character, GameState, Grave, Province, Realm } from '../../schemas/saved-game-state.ts';
+import type { Character, GameState, Grave, Province } from '../../schemas/saved-game-state.ts';
 
 /** The state as the new turn's end clears it: the turn's lists of the heroes raised and the orders held for the
  *  Resurrect, Charm, Hire and Synthesis orders (none in the saved state's schema: each deleted, never read here). */
@@ -102,9 +102,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     if (_waChance === null) return;
     const homeProv = G.world.provinces.find((pv) => pv.owner === pi && pv.tax >= 10);
     if (!homeProv) return;
-    const charsAtHome = (asItsGuardReadsIt(G.characters) ?? []).filter(
-      (c) => c.alive && c.player === pi && c.location === homeProv.id,
-    );
+    const charsAtHome = G.characters.filter((c) => c.alive && c.player === pi && c.location === homeProv.id);
     const allArmies = charsAtHome.flatMap((c) => asItsGuardReadsIt(c.armies) ?? []);
     const tiers = QUALITY_TIERS.slice();
     // Skeletal armies never gain experience/quality tiers — the dead don't learn.
@@ -148,7 +146,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // discoveries heal the wounded", whether it holds any, then for each wounded hero, the king's effects for the king).
   G.players.forEach((p, pi) => {
     if (!doARealmsDiscoveriesHealTheWounded(G.players[pi])) return;
-    (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
+    G.characters.forEach((c: Character | null | undefined) => {
       if (!c || !c.alive || c.player !== pi || asItsGuardReadsIt(c.hp) == null) return;
       const mx = c.maxHp;
       if (c.hp >= mx) return;
@@ -188,12 +186,12 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     G.world.provinces.forEach((pv, idx) => {
       if (pv.owner === pi) _seen.add(idx);
     });
-    (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+    G.characters.forEach((c) => {
       if (c.alive && c.player === pi) _seen.add(c.location);
     });
     // R-119: the informants pass over a hero whose Invisibility held this turn (the counter has moved on: the turn
     // played is the one before). A hero of the realm's own stands in a province it sees, so none is among them.
-    const enemyChars = (asItsGuardReadsIt(G.characters) ?? []).filter(
+    const enemyChars = G.characters.filter(
       (c) =>
         c.alive &&
         c.player !== null &&
@@ -341,8 +339,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // 7d-bis. Lichdom (R-342, R-343): an Undead king who fell rises at the barrow his realm holds nearest where he
   // fell (a tie: the first in the world's order), as Divine Grace returns a hero: at the row's share of his most health,
   // without companies or items, still king. Part one took the mark from a king whose realm holds no barrow.
-  // (a staged world may hold no roll of heroes)
-  (asItsGuardReadsIt(G.characters) ?? [])
+  G.characters
     .filter((k) => k.isKing && !k.alive && k._lichReturn && k.player != null)
     .forEach((king) => {
       const pi = king.player;
@@ -492,7 +489,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   }
 
   // Clear _justDefeated flag now that the turn is over
-  (asItsGuardReadsIt(G.characters) ?? [])
+  G.characters
     .filter((c) => c._justDefeated)
     .forEach((c) => {
       delete c._justDefeated;
@@ -500,7 +497,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // a neutral hero who is now wandering (no longer a home-guarding _isNeutralGuard) recovers to
   // full HP. A guard driven from home limps away bloodied from the battle; by the time they take up
   // the wanderer's life again they are hale, and hire as a fresh, fully-healed commander.
-  (asItsGuardReadsIt(G.characters) ?? [])
+  G.characters
     .filter((c) => c.player === null && c.alive && !c._isNeutralGuard)
     .forEach((c) => {
       c.hp = c.maxHp;
@@ -548,7 +545,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // graveyard, alive in the realm). Purge it and say so in the GM log.
   if (Array.isArray(G.heroGraveyard) && G.heroGraveyard.length) {
     const _ghosts = G.heroGraveyard.filter((g) => {
-      const ch = (asItsGuardReadsIt(G.characters) ?? []).find((x: Character | null | undefined) => x?.id === g.id);
+      const ch = G.characters.find((x: Character | null | undefined) => x?.id === g.id);
       return ch?.alive === true;
     });
     if (_ghosts.length) {
@@ -571,12 +568,9 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // living character in, is added to that realm's permanent knownDeadHeroIds — so a corpse you can
   // see on your map stays a legal Resurrect target after you march on. Monarch graves are excluded:
   // they are borne home and gated separately (_resurrectableMonarchId).
-  G.players.forEach((p: Realm | null | undefined, pi) => {
-    if (!p) return;
-    const seeProv = new Set(
-      G.world.provinces.filter((pv: Province | null | undefined) => pv?.owner === pi).map((pv) => pv.id),
-    );
-    (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
+  G.players.forEach((p, pi) => {
+    const seeProv = new Set(G.world.provinces.filter((pv) => pv.owner === pi).map((pv) => pv.id));
+    G.characters.forEach((c: Character | null | undefined) => {
       if (c?.alive && c.player === pi && asItsGuardReadsIt(c.location) != null) seeProv.add(c.location);
     });
     if (!Array.isArray(p.knownDeadHeroIds)) p.knownDeadHeroIds = [];
@@ -588,7 +582,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   });
   // (the dead each realm saw this turn, seenDeadHeroIds, stay on the save: the Hierophant and the report read them after
   // this; the next turn's start forgets them, R-430)
-  (asItsGuardReadsIt(G.characters) ?? [])
+  G.characters
     .filter((c) => c.player === null && c.alive && !c._isNeutralGuard)
     .forEach((c) => {
       if (kcRng() > 0.35) return;
@@ -645,7 +639,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   reconcileProvinceCharacters(turnContext);
   normaliseStrandedGuards(G); // a guard whose last unit fell this turn, or whose land changed hands, reports as a wanderer
   // every hero's items put in order, as the save and the reports read them (a read of them writes nothing: activeItems)
-  (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
+  G.characters.forEach((c: Character | null | undefined) => {
     normaliseEquipment(c);
   });
 }
