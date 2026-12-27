@@ -22,7 +22,7 @@ const { pcApplyFx, pcMonsterCombatant } =
   await import('../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts');
 const { pcArmourOf } = await import('../../src/engine/personal-combat/helpers.ts');
 const { ALL_MAGIC_ITEMS_P } = await import('../../src/content/kingdoms-call-data.ts');
-const { pcRoundStart } = await import('../../src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts');
+const { pcRoundEnd } = await import('../../src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts');
 const { kcRng } = await import('../../src/engine/rng.ts');
 
 /** An item in play, by its name. */
@@ -102,7 +102,7 @@ test('a blow on a fighter already at 0 HP raises no one: the chance waits for a 
   expect(aBlow(aWearer('Ring of the Unbroken Pulse', 0), 3, 0).hp).toBeLessThanOrEqual(0);
 });
 
-test("only a blow is shrugged off: a burn at the round's start that kills him draws no roll, and he falls", () => {
+test("only a blow is shrugged off: a burn at the round's end that kills him draws no roll, and he falls", () => {
   const wearer = aWearer('Ring of the Unbroken Pulse', 4);
   wearer.status.dot = [{ dmg: 8, rounds: 2, source: { kind: 'a spell that burns', spellName: 'Fireball' } }];
   const narrative: NarrativeLine[] = [];
@@ -112,7 +112,7 @@ test("only a blow is shrugged off: a burn at the round's start that kills him dr
     return 0;
   });
   try {
-    pcRoundStart(wearer, narrative);
+    pcRoundEnd(wearer, narrative);
   } finally {
     kcRng.use(real);
   }

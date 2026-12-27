@@ -2,7 +2,7 @@
 // Legendary 4), each perk stronger the higher the grade (the decided table, the perks' content rows'), and a good share of
 // them are wards against magic: a ward against one school makes that school's spells less likely to
 // take hold. Checked on the table (MONSTERS_P and the migration are module level) and in the engine
-// (pcMonsterCombatant, pcCastCombatSpell, pcRoundStart and resolvePersonalCombat).
+// (pcMonsterCombatant, pcCastCombatSpell, pcRoundEnd and resolvePersonalCombat).
 // Level 1 (unit): every function called directly on the engine's modules (tests/lib/personal-combat.ts), the dice
 // pinned.
 //
@@ -164,7 +164,7 @@ test("a Moderate guardian's lingering-harm ward (60) cuts a 10 burn to 4", () =>
   const t = g('Mummified Champion');
   t.status.dot = [{ dmg: 10, rounds: 3, source: { kind: 'a spell that burns', spellName: 'Fireball' } }];
   const hp = t.hp;
-  call('pcRoundStart', t, []);
+  call('pcRoundEnd', t, []);
   expect(hp - t.hp).toBe(4);
 });
 

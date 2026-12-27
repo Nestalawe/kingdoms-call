@@ -29,6 +29,7 @@ const {
   pcHitSkill,
   pcLandStun,
   pcMeleeDamage,
+  pcRoundEnd,
   pcRoundStart,
   pcStunTurned,
   pcStunWard,
@@ -282,7 +283,7 @@ describe('a hit taken', () => {
   });
 });
 
-describe('the start of a round', () => {
+describe('the start and the end of a round', () => {
   const round = (f: AFighterInAPersonalCombat, r: number | number[] = 0) => {
     const narrative: NarrativeLine[] = [];
     pc.pinned(r, () => {
@@ -296,10 +297,15 @@ describe('the start of a round', () => {
     expect(f._roundNo).toBe(1);
   });
   test('no list of lingering harms: none, and an empty list after; immune, nothing to slough', () => {
-    const f = fighter({ status: status({ dot: undefined }) });
-    expect([round(f), f.status.dot]).toEqual([[], []]);
+    /** The round's start and its end, on a fighter of no list. */
+    const aWholeRound = (f: AFighterInAPersonalCombat) => {
+      const narrative = round(f);
+      pcRoundEnd(f, narrative);
+      return [narrative, f.status.dot];
+    };
+    expect(aWholeRound(fighter({ status: status({ dot: undefined }) }))).toEqual([[], []]);
     const g = fighter({ arm: { names: ['Ashen Plate'], dotImmune: true }, status: status({ dot: undefined }) });
-    expect([round(g), g.status.dot]).toEqual([[], []]);
+    expect(aWholeRound(g)).toEqual([[], []]);
   });
   // R-479: Spiritwrack's binding, its halved melee and the shrug count the fighter's own actions, not the round's start
   // (the shrug's cases: tests/unit/spiritwrack-holds-a-spell-for-later.test.ts); a scroll's silence still counts here.
