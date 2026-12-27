@@ -491,6 +491,8 @@
   "a master thief's own pockets cannot be picked": [],
   "a master's Mass Healing mends a friend's wounds": ["told+actor"],
   "a mastery spell is worked but once a turn": [],
+  "a mercenary band disbands in a province of the realm": ["told+actor"],
+  "a mercenary band leaves a province of the realm": ["told+actor"],
   "a mercenary band makes for a capital of the League": ["actor"],
   "a mercenary band retires and disperses": ["the GM's alone"],
   "a mind's resistance to a Charm is rolled": [],

@@ -144,6 +144,18 @@ export type TheFactOfANewTurnsLine =
       /** Null where the line says "unknown". */
       provinceName: string | null;
     }
+  // R-539: told to the realm that holds the province the band stood in, in its Intelligence Reports
+  | {
+      kind: 'a mercenary band leaves a province of the realm';
+      bandName: string;
+      provinceName: string;
+      intoProvinceName: string;
+    }
+  | {
+      kind: 'a mercenary band disbands in a province of the realm';
+      bandName: string;
+      provinceName: string;
+    }
   | {
       kind: "the heroes' wandering tags are corrected";
       heroes: number;
@@ -187,6 +199,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_NEW_TURNS_LINE: Readonly<
   'the barrow dead stir': "its event's",
   'a mercenary band retires and disperses': "its event's",
   'a mercenary band makes for a capital of the League': "its event's",
+  'a mercenary band leaves a province of the realm': "its event's",
+  'a mercenary band disbands in a province of the realm': "its event's",
   "the heroes' wandering tags are corrected": "its event's",
   'retired Sage discoveries are removed from the realms': "its event's",
   "the save the turn loaded differs from this build's schema": "its event's",

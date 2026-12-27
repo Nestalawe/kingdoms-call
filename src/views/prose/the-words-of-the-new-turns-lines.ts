@@ -71,6 +71,10 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
       return `The mercenary band ${fact.bandName} makes for ${fact.capitalName}, a capital of the League, and stands in ${fact.provinceName}.`;
     case 'a mercenary band retires and disperses':
       return `The mercenary band ${fact.bandName} in ${fact.provinceName ?? 'unknown'} has retired and dispersed.`;
+    case 'a mercenary band leaves a province of the realm':
+      return `[Intelligence] The mercenary band ${fact.bandName} has left ${fact.provinceName} for ${fact.intoProvinceName}.`;
+    case 'a mercenary band disbands in a province of the realm':
+      return `[Intelligence] The mercenary band ${fact.bandName} has disbanded in ${fact.provinceName}.`;
     case "the heroes' wandering tags are corrected":
       return `[Integrity] ${String(fact.heroes)} hero${fact.heroes !== 1 ? 'es' : ''} in a realm's service still bore the “(wandering)” tag — the name has been corrected.`;
     case 'retired Sage discoveries are removed from the realms':

@@ -32,6 +32,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from './events-and-their-audiences.ts';
 import type { TurnContext } from './context.ts';
+import type { TheFactOfANewTurnsLine } from './the-facts-the-new-turns-lines-record.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
@@ -431,7 +432,19 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         ? [r.homeProvinceId]
         : [],
     );
+    // the realm that holds the province a band stood in reads in its Intelligence Reports where the band went (R-539)
+    const theHolderIsTold = (itStoodIn: Province | undefined, fact: TheFactOfANewTurnsLine) => {
+      if (itStoodIn?.owner == null) return;
+      emit(turnContext, {
+        type: 'system',
+        fact,
+        audience: { actor: itStoodIn.owner, realms: [itStoodIn.owner] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      });
+    };
     G.mercenaries = G.mercenaries.filter((merc) => {
+      const itStoodIn = provinces[merc.location];
       // 25% chance to retire, everywhere, a capital of the League too (R-390) (remove from game)
       if (kcRng() < 0.25) {
         emit(turnContext, {
@@ -445,6 +458,12 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
           hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         });
+        if (itStoodIn)
+          theHolderIsTold(itStoodIn, {
+            kind: 'a mercenary band disbands in a province of the realm',
+            bandName: merc.unitName || merc.type,
+            provinceName: itStoodIn.name,
+          });
         return false; // remove
       }
       // a land band steps toward the nearest capital of the League it can reach over land, and waits there (no die)
@@ -455,6 +474,13 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       const theCapital = toTheLeague && provinces[toTheLeague.theCapital];
       if (theWayOn && theCapital) {
         merc.location = theWayOn.id;
+        if (itStoodIn && itStoodIn.id !== theWayOn.id)
+          theHolderIsTold(itStoodIn, {
+            kind: 'a mercenary band leaves a province of the realm',
+            bandName: merc.unitName || merc.type,
+            provinceName: itStoodIn.name,
+            intoProvinceName: theWayOn.name,
+          });
         emit(turnContext, {
           type: 'system',
           fact: {
@@ -484,6 +510,12 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       if (!neighbors.length) return true; // stuck, don't move
       const dest = theOneThePickFell(neighbors[Math.floor(kcRng() * neighbors.length)]);
       merc.location = dest.id;
+      theHolderIsTold(p, {
+        kind: 'a mercenary band leaves a province of the realm',
+        bandName: merc.unitName || merc.type,
+        provinceName: p.name,
+        intoProvinceName: dest.name,
+      });
       return true; // keep
     });
   }
