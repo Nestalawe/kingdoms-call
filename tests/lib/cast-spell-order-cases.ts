@@ -37,6 +37,8 @@ export interface Staged {
   mark?: Character;
   /** Another hero the case needs (a second caster, a king who steps down). */
   other?: Character;
+  /** A third hero, where a case needs one. */
+  third?: Character;
   /** The province the spell is aimed at, or the case needs. */
   there?: Province;
   /** Other provinces the case needs (neighbours holding graves, where a column starts). */
@@ -1646,7 +1648,7 @@ export const PART_SEA_CASES: CastSpellOrderCase[] = [
     },
     check(o, s) {
       const sea = b0(s);
-      const said = `✨ ${s.hero.name} raises their hands and the waters of ${sea.name} draw back — the seabed lies bare as dry plains for the rest of the turn. Land armies may cross freely, but no fleet can enter or leave from the next phase onward.`;
+      const said = `✨ ${s.hero.name} raises their hands and the waters of ${sea.name} draw back — the seabed lies bare as dry plains for the rest of the turn. Land armies may cross freely. A fleet may land there only from an adjacent sea, and sail out only to one.`;
       return {
         got: {
           told: says(o, said),
@@ -1731,6 +1733,43 @@ export const PART_SEA_CASES: CastSpellOrderCase[] = [
     },
   },
   {
+    name: 'a parted sea is land to a fleet: it lands from an adjacent sea and sails out to one, and never steps in from land (R-536)',
+    wholeTurnOnly: true,
+    stage(b) {
+      const [parted, open] = [ring1(b, 0), ring1(b, 1)];
+      for (const p of [parted, open]) p.terrain = 'sea';
+      const s = priest(b, 1, 'Part Sea', parted.id);
+      const admiral = at(b, {}, { at: open });
+      const ashore = at(b, {});
+      for (const h of [admiral, ashore]) h.armies = companies(3, 'Galleon Fleet');
+      return {
+        ...s,
+        there: open,
+        other: admiral,
+        third: ashore,
+        orders: [
+          ...s.orders,
+          one(admiral, order('rest'), order('move', parted.id), order('move', open.id)),
+          one(ashore, order('rest'), order('move', parted.id)),
+        ],
+      };
+    },
+    check(o, s) {
+      const admiral = must(s.other, 'the admiral at sea');
+      const ashore = must(s.third, 'the admiral ashore');
+      return {
+        got: {
+          lands: anySays(o, `${admiral.name} makes a coastal landing in `),
+          sailsOut: anySays(o, `${admiral.name} moves across sea to ${b0(s).name}.`),
+          endsAt: char(o, admiral).location,
+          fromLand: anySays(o, `${ashore.name} cannot march overland while leading naval units`),
+          stays: char(o, ashore).location,
+        },
+        want: { lands: true, sailsOut: true, endsAt: b0(s).id, fromLand: true, stays: ashore.location },
+      };
+    },
+  },
+  {
     name: 'Part Sea: the owner of a parted province is told',
     stage(b) {
       const sea = ring1(b, 0);
@@ -1743,7 +1782,7 @@ export const PART_SEA_CASES: CastSpellOrderCase[] = [
         got: {
           owner: toldTo(
             o,
-            `🌊 ${s.hero.name} (${realmName(o, 0)}) has parted the sea at ${b0(s).name} — it lies as dry plains for the rest of the turn; land armies may cross it and no fleet may enter or leave from the next phase.`,
+            `🌊 ${s.hero.name} (${realmName(o, 0)}) has parted the sea at ${b0(s).name} — it lies as dry plains for the rest of the turn; land armies may cross it, and a fleet may land there only from an adjacent sea and sail out only to one.`,
           ),
         },
         want: { owner: [1] },

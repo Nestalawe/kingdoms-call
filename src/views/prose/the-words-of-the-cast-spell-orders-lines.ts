@@ -191,9 +191,9 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'Part Sea is cast beyond its reach':
       return `${fact.heroName}: Part Sea can only target a province you are in or next to.`;
     case 'the waters of a province draw back':
-      return `✨ ${fact.heroName} raises their hands and the waters of ${fact.provinceName} draw back — the seabed lies bare as dry plains for the rest of the turn. Land armies may cross freely, but no fleet can enter or leave from the next phase onward.`;
+      return `✨ ${fact.heroName} raises their hands and the waters of ${fact.provinceName} draw back — the seabed lies bare as dry plains for the rest of the turn. Land armies may cross freely. A fleet may land there only from an adjacent sea, and sail out only to one.`;
     case 'a realm learns the sea was parted at its province':
-      return `🌊 ${fact.heroName} (${fact.castersRealmName ?? 'a foreign realm'}) has parted the sea at ${fact.provinceName} — it lies as dry plains for the rest of the turn; land armies may cross it and no fleet may enter or leave from the next phase.`;
+      return `🌊 ${fact.heroName} (${fact.castersRealmName ?? 'a foreign realm'}) has parted the sea at ${fact.provinceName} — it lies as dry plains for the rest of the turn; land armies may cross it, and a fleet may land there only from an adjacent sea and sail out only to one.`;
     case 'Part Sea finds no sea to part':
       return `✨ ${fact.heroName} calls the waters back from ${fact.provinceName}, but the ground already lies dry — the spell finds no sea to part.`;
     case 'the Holy Symbol finds no dead to cleanse':
