@@ -55,8 +55,6 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   side, the ground and the force (`discFanaticApplies`, in the effect's file). The runner adds them; the battle rolls.
 - **A realm's discoveries let a beast follow without its Druid** (Dragon Taming, `flyingNoDruid`; `dragonTamed`):
   handed the unit's type. The player portal keeps its own copy; the parity test compares them.
-- **A realm's discoveries add to the whole army** (both battles): no entry holds it. War Drums, the one such discovery,
-  is an ordinary unit strength effect, so its runner returns 0 (KD-207).
 - `aHerosStanding`'s **a realm's discoveries add to a caster's chance** (`cast`): handed the school and where he casts,
   as the effect's `ctx` names it (`'battle'`, `'action'`, `'duel'`). Asked by `applyPreBattleMagic` and the hero's cast
   in `combatVsNPC`, and by `castChanceFor` (the Cast Spell order, and the report's odds) and
@@ -151,17 +149,17 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 - `turnEnd`'s **a realm's discoveries add to a province's tax** (`tax`; `discTaxAdd`, which Early Winter and the views
   ask): handed the province's tax, ground and folk, the realm's race, whether it is garrisoned, and its coast and
   whether it is the realm's home as questions, asked only by an effect that needs them, once the filters before hold.
-  It returns its `bonus` and its own `max`. The runner caps each effect at the realm's ceiling (5% of its base tax,
-  `taxBonusCap`, shared with the items' tax gold) and its `max`, and keeps what each has paid in the caller's account.
+  It returns its `bonus`. The runner caps each effect at the realm's ceiling (5% of its base tax,
+  `taxBonusCap`, shared with the items' tax gold), and keeps what each has paid in the caller's account.
 - **… add to the realm's tax** (Taxation Records, `taxPct`): its share of the income, rounded down, under the ceiling
-  (its share read with no fallback; 99g where no ceiling is handed and its row has no `max`). Two runners, as Flanking Tactics has: whether a realm
+  (its share read with no fallback). Two runners, as Flanking Tactics has: whether a realm
   holds it (Early Winter and the report ask first), and the gold of the first discovery in content with it
   (`taxRecordsGold`, which is asked with no realm).
 - **… earn interest** (`interest`): its share of the treasury, rounded down, under the ceiling; Early Winter and the
   report's forecast ask one runner.
 - **… cut a unit's wage** (`upkeep`; `discUpkeepWage`), **… cut a hero's wage** (`heroWage`, handed his alignment) and
   **… cap a hero's wage** (`heroWageCap`; both `discHeroWage`, the cuts first): each cut in turn, never below 1g, at
-  most the ceiling (or, given none, its row's `max`) a turn, the account kept as for the tax.
+  most the ceiling a turn, the account kept as for the tax.
 - **… heal the wounded** (`regen`, the new turn's gardens): handed whether he is the king. Two runners: whether the
   realm holds any, then the hit points for each wounded hero. **… keep the graves** (Embalmers, `graveDecay`): the rate;
   the runner keeps the lowest of it and the ground's own. **… promote the capital's armies** (War Academy,
@@ -194,7 +192,7 @@ discoveries the board listed, else none (R-043).
   `'explore'`) is listed beside its function. The count reads any `.kind` or `.type` compared with such words, whatever
   the object, so a new plain field compared with words is named otherwise (`action`).
 - `tests/static/each-discoverys-numbers-are-in-its-text.test.ts`: each number of each effect is in its discovery's
-  `desc` (360 of the 294 discoveries' 362; the 2 gaps listed with why).
+  `desc` (340 of the 294 discoveries' 341; the gap listed with why).
 - `tests/unit/the-discovery-effects-no-matrix-game-meets-keep-their-values.test.ts`: the effects the matrix's games
   meet 0 times or can't show (the own ground; Homeward Song; an aim against the undead, Veteran
   Training in a fight and on the card; each spy's, explorer's, scholar's and rester's effect on and off its

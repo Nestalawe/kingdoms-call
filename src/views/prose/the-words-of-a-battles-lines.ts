@@ -824,7 +824,6 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   orders: 'orders',
   'home-ground': 'home ground',
   fanaticism: 'fanaticism',
-  discoveries: 'discoveries',
   'the-vow-of-the-banner': 'Vow of the Banner',
   'a-just-war': 'a just war',
   'savage-fury': 'Savage Fury',
@@ -1251,8 +1250,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `⚠ ${fact.attackersHostIsAirborne && fact.defendersHostIsAirborne ? 'Both hosts are' : (fact.attackersHostIsAirborne ? theLabelOfASide(fact.atkName) : theLabelOfASide(fact.defName)) + "'s host is"} airborne over open water: land units carried by flyers fight at ×${String(fact.seaAirborneLandPenalty)}, and the flyers carrying them at ×${String(fact.seaAirborneFlyerPenalty)}.`;
     case 'land units fight at sea at a penalty':
       return `⚠ Land units fighting at sea: ×${String(fact.seaLandPenalty)} strength penalty.`;
-    case "a side's realm discoveries strengthen its army":
-      return `${theLabelOfASide(fact.sideName)}'s realm discoveries: +${((fact.discoveriesBonus - 1) * 100).toFixed(0)}% army str.`;
     case "the illusory ground of the province confuses a side's forces":
       return `  🌫 The ever-shifting illusory ground of ${fact.provName} throws ${theSidesOwn(fact.sideName, 'forces')} into confusion — every unit fights as though mired in the worst terrain for its kind (at least −15% strength).`;
     case "the sanctuary wards of the province sap a side's attackers":
@@ -1473,8 +1470,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `The monsters of the garrison of ${fact.provName} are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "the attacker's troops fight with fanatical zeal":
       return `Seized by religious fervour, ${theSidesOwn(fact.cName, 'troops')} fight with fanatical zeal! (+30% strength)`;
-    case "the attacker's realm discoveries strengthen his army":
-      return `Realm discoveries grant +${((fact.discoveriesArmyBonus - 1) * 100).toFixed(0)}% army strength.`;
     case "the attacker's free lances find no room to ride":
       return `🐎 ${theLabelOfASide(fact.cName)}'s Free Lances find no room to ride in ${fact.terrain} country.`;
     case "the attacker's warg riders halve his losses":

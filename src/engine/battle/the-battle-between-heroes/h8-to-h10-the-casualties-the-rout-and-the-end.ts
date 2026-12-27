@@ -118,7 +118,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     defWholeForce,
     pvpTerrain,
   } = theSetUp;
-  const { atkFlankPvp, defFlankPvp, atkDiscBonus, defDiscBonus, _pvpRow } = theArcheryFlakAndBreach;
+  const { atkFlankPvp, defFlankPvp, _pvpRow } = theArcheryFlakAndBreach;
   const {
     atkSanct,
     defSanct,
@@ -324,8 +324,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     if (!theFace) throw new TypeError("Cannot read properties of undefined (reading 'total')");
     const tot = theFace.total;
     return isAtk
-      ? tot * _atkFanDet * atkDiscBonus * atkMorale * atkSanct * atkOrd * atkHomeBonusP
-      : tot * _defFanDet * defBonus * defMorale * defDiscBonus * defSanct * defOrd;
+      ? tot * _atkFanDet * atkMorale * atkSanct * atkOrd * atkHomeBonusP
+      : tot * _defFanDet * defBonus * defMorale * defSanct * defOrd;
   };
   let _stayLo = 0,
     _stayWi = 0;

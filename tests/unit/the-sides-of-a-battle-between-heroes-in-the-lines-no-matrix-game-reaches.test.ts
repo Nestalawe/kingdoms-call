@@ -7,8 +7,7 @@
 // company, which no realm raises (and since R-147 none holds the sea lanes: KD-517 parks the lines' removal), so
 // whether a force holds the sea lanes and where a beaten force can fall back to are stood in (vi.spyOn, the registry's
 // aForceHoldsTheSeaLanes and retreatOptions): the winner holds them, and the loser could fall back to a sea or a land
-// province. The realm discoveries' line can't be played: what discoveries add to the whole army
-// (whatARealmsDiscoveriesAddToTheWholeArmy) is always 0 (Parked). Also a line the matrix reaches but no test read: an
+// province. Also a line the matrix reaches but no test read: an
 // Evil defender's monsters' savage fury names the defender's side (every die at 0.99, so neither side is seized by
 // zeal, which takes its place). A defender's fanatical zeal comes from his own realm's fanaticism discoveries, never
 // the attacker's (Righteous Fervour, +30% defending, held by one realm or the other; both realms Neutral, 0%, and every

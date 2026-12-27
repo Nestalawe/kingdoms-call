@@ -601,14 +601,6 @@ export function aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(
   );
 }
 
-/** The runner of "strength: a realm's discoveries add to the whole army" (both battles, beside the realm's other
- *  bonuses): what discoveries add to the whole army's strength. No entry holds the stage (sd02 War Drums is an
- *  ordinary `unitStr` effect, armStr's, under the ×1.30 ceiling), so it adds nothing: discoveryArmyBonus's body, moved
- *  as it was (KD-207). */
-export function whatARealmsDiscoveriesAddToTheWholeArmy(): number {
-  return 0;
-}
-
 /** The runner of "aHerosStanding: a realm's discoveries add to a caster's chance" (applyPreBattleMagic and the hero's
  *  cast in combatVsNPC; castChanceFor, which the Cast Spell order and the report ask, and pcCastCombatSpell):
  *  the percentage points the caster's realm's effects add, summed. */
@@ -1136,26 +1128,21 @@ export function whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(
 
 /** The runner of "turnEnd: a realm's discoveries add to a province's tax" (discTaxAdd, which Early Winter's collection
  *  and the views ask): the gold the realm's effects add to the province, each capped at `theCeiling` (5% of the realm's
- *  base tax) and its row's own `max` if it writes one (or, given no ceiling, at its `max` alone), what each has paid so
- *  far kept in `theAccount`. */
+ *  base tax), what each has paid so far kept in `theAccount`. */
 export function whatARealmsDiscoveriesAddToAProvincesTax(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   facts: AProvinceARealmsDiscoveriesMayTax,
   theAccount: WhatEachCappedEffectHasPaid,
-  theCeiling: number | null | undefined,
+  theCeiling: number,
 ): number {
   const theStage = "a realm's discoveries add to a province's tax";
   let add = 0;
   for (const [slug, e] of theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage])) {
     const pays = ENTRIES[slug].turnEnd?.[theStage]?.(e, facts) ?? null;
     if (pays === null) continue;
-    let b = pays.theGold;
-    const lim = theCeiling != null ? Math.min(theCeiling, pays.itsOwnCeiling ?? theCeiling) : pays.itsOwnCeiling;
-    if (lim != null) {
-      const u = Number(theAccount.get(e)) || 0;
-      b = Math.max(0, Math.min(b, lim - u));
-      theAccount.set(e, u + b);
-    }
+    const u = Number(theAccount.get(e)) || 0;
+    const b = Math.max(0, Math.min(pays, theCeiling - u));
+    theAccount.set(e, u + b);
     add += b;
   }
   return add;
@@ -1202,49 +1189,47 @@ export function theWageARealmsDiscoveriesLeaveAUnit(
   facts: AUnitWhoseWageARealmsDiscoveriesMayCut,
   theWage: number,
   theAccount: WhatEachCappedEffectHasPaid,
-  theCeiling: number | null | undefined,
+  theCeiling: number,
 ): number {
   const theStage = "a realm's discoveries cut a unit's wage";
-  const theCuts = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage]).map(
-    ([slug, e]) => [e, ENTRIES[slug].turnEnd?.[theStage]?.(e, facts) ?? null] as const,
-  );
+  const theCuts = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage]).map(([slug, e]) => {
+    const theGold = ENTRIES[slug].turnEnd?.[theStage]?.(e, facts) ?? null;
+    return [e, theGold === null ? null : { theGold }] as const;
+  });
   return aWageAfterEachCut(theCuts, theWage, theAccount, theCeiling);
 }
 
 /** One effect of a realm's discoveries that cuts a unit's wage, as its turn report names it: its
  *  discovery's id, the gold it cuts from a unit of each type it reaches (before the 1g floor), and the room it has
- *  left under its ceiling once `theAccount` holds what it has saved, or null where it has no ceiling. */
+ *  left under its ceiling once `theAccount` holds what it has saved. */
 export interface AnUpkeepDiscoverysCutAndItsRoom {
   readonly theDiscovery: string | null;
   readonly theGoldItCutsFromAUnitOfEachType: Partial<Record<string, number>>;
-  readonly theRoomLeftUnderItsCap: number | null;
+  readonly theRoomLeftUnderItsCap: number;
 }
 
 /** The runner of "turnEnd: a realm's discoveries cut a unit's wage", for the report: each effect the
  *  realm holds, in the stage's order, its cut on a unit of each of `theTypes` it reaches (asked as the hire list's
- *  wages ask, by the type alone), and its room left under the ceiling `aWageAfterEachCut` gives it (`theCeiling`, or
- *  its row's own `max`) after `theAccount`. */
+ *  wages ask, by the type alone), and its room left under the ceiling `aWageAfterEachCut` gives it (`theCeiling`)
+ *  after `theAccount`. */
 export function theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   theTypes: readonly string[],
   theAccount: WhatEachCappedEffectHasPaid,
-  theCeiling: number | null | undefined,
+  theCeiling: number,
 ): AnUpkeepDiscoverysCutAndItsRoom[] {
   const theStage = "a realm's discoveries cut a unit's wage";
   return theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage]).map(([slug, e]) => {
     const theGoldItCutsFromAUnitOfEachType: Partial<Record<string, number>> = {};
-    let itsOwnCeiling: number | undefined;
     for (const t of theTypes) {
       const theCut = ENTRIES[slug].turnEnd?.[theStage]?.(e, { theUnit: { type: t } }) ?? null;
       if (theCut === null) continue;
-      theGoldItCutsFromAUnitOfEachType[t] = theCut.theGold;
-      itsOwnCeiling = theCut.itsOwnCeiling;
+      theGoldItCutsFromAUnitOfEachType[t] = theCut;
     }
-    const lim = theCeiling ?? itsOwnCeiling;
     return {
       theDiscovery: theDiscoveryOfTheEffect(e),
       theGoldItCutsFromAUnitOfEachType,
-      theRoomLeftUnderItsCap: lim == null ? null : lim - (Number(theAccount.get(e)) || 0),
+      theRoomLeftUnderItsCap: theCeiling - (Number(theAccount.get(e)) || 0),
     };
   });
 }
@@ -1256,90 +1241,87 @@ export function theWageARealmsDiscoveriesCutsLeaveAHero(
   facts: AHeroWhoseWageARealmsDiscoveriesMayCut,
   theWage: number,
   theAccount: WhatEachCappedEffectHasPaid,
-  theCeiling: number | null | undefined,
+  theCeiling: number,
 ): number {
   const theStage = "a realm's discoveries cut a hero's wage";
-  const theCuts = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage]).map(
-    ([slug, e]) => [e, ENTRIES[slug].turnEnd?.[theStage]?.(e, facts) ?? null] as const,
-  );
+  const theCuts = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage]).map(([slug, e]) => {
+    const theGold = ENTRIES[slug].turnEnd?.[theStage]?.(e, facts) ?? null;
+    return [e, theGold === null ? null : { theGold }] as const;
+  });
   return aWageAfterEachCut(theCuts, theWage, theAccount, theCeiling);
 }
 
 /** The runner of "turnEnd: a realm's discoveries cap a hero's wage" (discHeroWage, after the cuts): the wage `theWage`
  *  the realm's ceilings leave, each in turn cutting a wage above it down to it (never below 1g), the cut capped at
- *  `theCeiling` (or, given none, its row's own `max`), what each has saved so far kept in `theAccount`. */
+ *  `theCeiling`, what each has saved so far kept in `theAccount`. */
 export function theWageARealmsDiscoveriesCeilingsLeaveAHero(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   theWage: number,
   theAccount: WhatEachCappedEffectHasPaid,
-  theCeiling: number | null | undefined,
+  theCeiling: number,
 ): number {
   const theStage = "a realm's discoveries cap a hero's wage";
-  const theCeilings = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage]).map(
-    ([slug, e]) => [e, ENTRIES[slug].turnEnd?.[theStage]?.(e) ?? null] as const,
-  );
+  const theCeilings = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage]).map(([slug, e]) => {
+    const theWagesCeiling = ENTRIES[slug].turnEnd?.[theStage]?.(e) ?? null;
+    return [e, theWagesCeiling === null ? null : { theWagesCeiling }] as const;
+  });
   return aWageUnderEachCeiling(theCeilings, theWage, theAccount, theCeiling);
 }
 
 /** One effect of a realm's discoveries that cuts a hero's wage, as its turn report names it: its
  *  discovery's id, the gold it cuts from a hero of each alignment it reaches (before the 1g floor), and its room left
- *  under its ceiling once `theAccount` holds what it has saved, or null where it has no ceiling. */
+ *  under its ceiling once `theAccount` holds what it has saved. */
 export interface AHeroWageDiscoverysCutAndItsRoom {
   readonly theDiscovery: string | null;
   readonly theGoldItCutsFromAHeroOfEachAlignment: Partial<Record<string, number>>;
-  readonly theRoomLeftUnderItsCap: number | null;
+  readonly theRoomLeftUnderItsCap: number;
 }
 
 /** One effect of a realm's discoveries that caps a hero's wage, as its turn report names it: its
- *  discovery's id, the wage it lets no hero be paid above, and its room left under its ceiling, or null. */
+ *  discovery's id, the wage it lets no hero be paid above, and its room left under its ceiling. */
 export interface AHeroWageDiscoverysCeilingAndItsRoom {
   readonly theDiscovery: string | null;
   readonly theWagesCeiling: number;
-  readonly theRoomLeftUnderItsCap: number | null;
+  readonly theRoomLeftUnderItsCap: number;
 }
 
 /** The runners of "turnEnd: a realm's discoveries cut a hero's wage" and "… cap a hero's wage", for the report:
  *  each effect the realm holds, in each stage's order, its cut on a hero of each of `theAlignments` (or its
- *  ceiling), and its room left under the ceiling the runners give it (`theCeiling`, or its row's own `max`) after
+ *  ceiling), and its room left under the ceiling the runners give it (`theCeiling`) after
  *  `theAccount`. */
 export function theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   theAlignments: readonly string[],
   theAccount: WhatEachCappedEffectHasPaid,
-  theCeiling: number | null | undefined,
+  theCeiling: number,
 ): {
   readonly theCuts: AHeroWageDiscoverysCutAndItsRoom[];
   readonly theCeilings: AHeroWageDiscoverysCeilingAndItsRoom[];
 } {
-  const theRoom = (e: TheEffectOfADiscovery, itsOwnCeiling: number | undefined) => {
-    const lim = theCeiling ?? itsOwnCeiling;
-    return lim == null ? null : lim - (Number(theAccount.get(e)) || 0);
-  };
+  const theRoom = (e: TheEffectOfADiscovery) => theCeiling - (Number(theAccount.get(e)) || 0);
   const theCutsStage = "a realm's discoveries cut a hero's wage";
   const theCuts = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theCutsStage]).map(([slug, e]) => {
     const theGoldItCutsFromAHeroOfEachAlignment: Partial<Record<string, number>> = {};
-    let itsOwnCeiling: number | undefined;
     for (const a of theAlignments) {
       const theCut = ENTRIES[slug].turnEnd?.[theCutsStage]?.(e, { theHerosAlignment: a }) ?? null;
       if (theCut === null) continue;
-      theGoldItCutsFromAHeroOfEachAlignment[a] = theCut.theGold;
-      itsOwnCeiling = theCut.itsOwnCeiling;
+      theGoldItCutsFromAHeroOfEachAlignment[a] = theCut;
     }
     return {
       theDiscovery: theDiscoveryOfTheEffect(e),
       theGoldItCutsFromAHeroOfEachAlignment,
-      theRoomLeftUnderItsCap: theRoom(e, itsOwnCeiling),
+      theRoomLeftUnderItsCap: theRoom(e),
     };
   });
   const theCeilingsStage = "a realm's discoveries cap a hero's wage";
   const theCeilings = theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theCeilingsStage]).flatMap(([slug, e]) => {
-    const theCap = ENTRIES[slug].turnEnd?.[theCeilingsStage]?.(e) ?? null;
-    if (theCap === null) return [];
+    const theWagesCeiling = ENTRIES[slug].turnEnd?.[theCeilingsStage]?.(e) ?? null;
+    if (theWagesCeiling === null) return [];
     return [
       {
         theDiscovery: theDiscoveryOfTheEffect(e),
-        theWagesCeiling: theCap.theWagesCeiling,
-        theRoomLeftUnderItsCap: theRoom(e, theCap.itsOwnCeiling),
+        theWagesCeiling,
+        theRoomLeftUnderItsCap: theRoom(e),
       },
     ];
   });

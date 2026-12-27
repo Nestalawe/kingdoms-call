@@ -1684,19 +1684,6 @@ export interface AProvinceARealmsDiscoveriesMayTax {
   readonly isItTheRealmsHome: () => boolean;
 }
 
-/** What one effect of a realm's discoveries adds to a province's tax, or cuts off a wage, and its row's own ceiling,
- *  if it writes one (the runner caps it, with the realm's, and keeps the account). */
-export interface WhatAnEffectPaysAndItsOwnCeiling {
-  readonly theGold: number;
-  readonly itsOwnCeiling: number | undefined;
-}
-
-/** The ceiling a discovery a realm holds puts on a hero's wage, and its row's own ceiling on what it saves. */
-export interface AWageCeilingAndItsOwnCeiling {
-  readonly theWagesCeiling: number;
-  readonly itsOwnCeiling: number | undefined;
-}
-
 /** What each capped effect of a realm's discoveries has paid (or saved) so far this collection: a Map, one per realm
  *  per collection, kept by the caller (discTaxAdd's, discUpkeepWage's and discHeroWage's `acc`). */
 export interface WhatEachCappedEffectHasPaid {
@@ -1707,8 +1694,8 @@ export interface WhatEachCappedEffectHasPaid {
 /** The provinces' income and the realm's ceiling, as Taxation Records reads them (taxRecordsGold). */
 export interface TheIncomeTaxationRecordsAddsTo {
   readonly theIncome: number | null | undefined;
-  /** The realm's ceiling (5% of its base tax), or none given (the row's own `max`, else 99g). */
-  readonly theCeiling: number | null | undefined;
+  /** The realm's ceiling (5% of its base tax). */
+  readonly theCeiling: number;
 }
 
 /** A province's tax so far, on a realm's consecrated ground, as Early Winter's collection and the report's forecast
@@ -2302,10 +2289,6 @@ export interface TheStagesOfEachHookPoint {
       theEffect: TheEffectOfADiscovery,
       facts: ABeastACommanderLeads,
     ) => boolean;
-    /** The share a discovery a realm holds adds to its whole army's strength (both battles). No entry holds it: War
-     *  Drums, the one such discovery, is an ordinary unit strength effect since 2026-09-21, so the runner adds
-     *  nothing (KD-207). */
-    readonly "a realm's discoveries add to the whole army": (theEffect: TheEffectOfADiscovery) => number;
     /** The weights a discovery gives the lines behind the front, as its row writes them, or none (Flanking Tactics:
      *  a side whose realm holds an effect of the stage has its lines weighted, and flankLineMults reads the weights
      *  of the content's effect of it, a list of four or its fallback). */
@@ -2576,13 +2559,13 @@ export interface TheStagesOfEachHookPoint {
     /** What a held item adds to its realm's tax (Early Winter, after the provinces' own tax; the items' registry: the
      *  runner sums them over the realm's heroes, and capItemTaxGold caps the sum). */
     readonly "a hero's items add to the realm's tax": (theItem: AHeldCopysOwnNumbers) => WhatAnItemAddsToTheRealmsTax;
-    /** The gold a discovery a realm holds adds to a province's tax, with its row's own ceiling, or nothing (its row
+    /** The gold a discovery a realm holds adds to a province's tax, or nothing (its row
      *  names other provinces); the runner caps each effect and keeps its account (discTaxAdd, which Early Winter's
      *  collection and the views ask). */
     readonly "a realm's discoveries add to a province's tax": (
       theEffect: TheEffectOfADiscovery,
       facts: AProvinceARealmsDiscoveriesMayTax,
-    ) => WhatAnEffectPaysAndItsOwnCeiling | null;
+    ) => number | null;
     /** The gold a discovery adds to its realm's tax from the provinces' income, under the ceiling; the runner gives the
      *  first discovery's of the content (taxRecordsGold, which Early Winter and the report ask of a realm that holds
      *  one: whether it does, the runner below). */
@@ -2682,23 +2665,21 @@ export interface TheStagesOfEachHookPoint {
       theEffect: TheEffectOfADiscovery,
       facts: ATreasuryARealmsDiscoveriesMayEarnInterestOn,
     ) => number;
-    /** The gold a discovery a realm holds cuts off a unit's wage, with its row's own ceiling, or nothing (it doesn't
+    /** The gold a discovery a realm holds cuts off a unit's wage, or nothing (it doesn't
      *  reach the unit); the runner cuts each in turn, never below 1g, and keeps its account (discUpkeepWage). */
     readonly "a realm's discoveries cut a unit's wage": (
       theEffect: TheEffectOfADiscovery,
       facts: AUnitWhoseWageARealmsDiscoveriesMayCut,
-    ) => WhatAnEffectPaysAndItsOwnCeiling | null;
-    /** The gold a discovery a realm holds cuts off a hero's wage, with its row's own ceiling, or nothing (it names
+    ) => number | null;
+    /** The gold a discovery a realm holds cuts off a hero's wage, or nothing (it names
      *  other alignments); the runner cuts each in turn, never below 1g, and keeps its account (discHeroWage). */
     readonly "a realm's discoveries cut a hero's wage": (
       theEffect: TheEffectOfADiscovery,
       facts: AHeroWhoseWageARealmsDiscoveriesMayCut,
-    ) => WhatAnEffectPaysAndItsOwnCeiling | null;
-    /** The wage a discovery a realm holds lets no hero be paid above, with its row's own ceiling, or nothing (it
+    ) => number | null;
+    /** The wage a discovery a realm holds lets no hero be paid above, or nothing (it
      *  writes none); the runner cuts a wage above it in turn, after the cuts, and keeps its account (discHeroWage). */
-    readonly "a realm's discoveries cap a hero's wage": (
-      theEffect: TheEffectOfADiscovery,
-    ) => AWageCeilingAndItsOwnCeiling | null;
+    readonly "a realm's discoveries cap a hero's wage": (theEffect: TheEffectOfADiscovery) => number | null;
     /** The hit points a discovery a realm holds heals a wounded hero of it at the turn's end, or nothing (it is the
      *  king's alone); the runner adds them (the new turn's gardens, which heal him to his maximum and write the
      *  line). */

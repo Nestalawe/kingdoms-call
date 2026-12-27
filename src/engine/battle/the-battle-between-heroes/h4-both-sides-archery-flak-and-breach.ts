@@ -27,10 +27,7 @@ import {
 } from '../strength.ts';
 import { recordBattleGraves } from '../../graves.ts';
 import { activeItems } from '../../items/equipment.ts';
-import {
-  doARealmsDiscoveriesWeightTheLinesBehindTheFront,
-  whatARealmsDiscoveriesAddToTheWholeArmy,
-} from '../../rules/the-registry-of-discovery-effects.ts';
+import { doARealmsDiscoveriesWeightTheLinesBehindTheFront } from '../../rules/the-registry-of-discovery-effects.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { SEA_LAND_PENALTY, applyMissileHit, isAirborneAtSea } from '../terrain-and-unit-strength.ts';
 import { druidShortfallLine, terrainNoteList } from '../battle-report-lines-and-force-markers.ts';
@@ -310,22 +307,6 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
     if (_dd) narrate(narrative, _dd);
   }
 
-  // Discovery bonus
-  const atkDiscBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
-  const defDiscBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
-  if (atkDiscBonus > 1)
-    narrate(narrative, {
-      kind: "a side's realm discoveries strengthen its army",
-      sideName: atkSide,
-      discoveriesBonus: atkDiscBonus,
-    });
-  if (defDiscBonus > 1)
-    narrate(narrative, {
-      kind: "a side's realm discoveries strengthen its army",
-      sideName: defSide,
-      discoveriesBonus: defDiscBonus,
-    });
-
   // (Illusory Terrain is applied per-unit above, folded into each side's strength.)
   if (_atkIllActiveP)
     narrate(narrative, {
@@ -339,5 +320,5 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
       provName: prov.name,
       sideName: defSide,
     });
-  return { atkFlankPvp, defFlankPvp, atkRows, defRows, atkDiscBonus, defDiscBonus, _pvpRow };
+  return { atkFlankPvp, defFlankPvp, atkRows, defRows, _pvpRow };
 }

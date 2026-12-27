@@ -241,7 +241,6 @@ export type AForceWideModifierInTheLadder =
   | 'orders'
   | 'home-ground'
   | 'fanaticism'
-  | 'discoveries'
   | 'the-vow-of-the-banner'
   | 'a-just-war'
   | 'savage-fury'
@@ -1003,11 +1002,6 @@ export type TheFactOfOneOfABattlesSentences =
       seaAirborneFlyerPenalty: number;
     }
   | { kind: 'land units fight at sea at a penalty'; seaLandPenalty: number }
-  | {
-      kind: "a side's realm discoveries strengthen its army";
-      sideName: ASideOfABattle;
-      discoveriesBonus: number;
-    }
   | { kind: "the illusory ground of the province confuses a side's forces"; provName: string; sideName: ASideOfABattle }
   | {
       kind: "the sanctuary wards of the province sap a side's attackers";
@@ -1316,7 +1310,6 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the attacker's host wins the beasts over"; cName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison wins the beasts over"; provName: string; theFactor: number }
   | { kind: "the attacker's troops fight with fanatical zeal"; cName: ASideOfABattle }
-  | { kind: "the attacker's realm discoveries strengthen his army"; discoveriesArmyBonus: number }
   | { kind: "the attacker's free lances find no room to ride"; cName: ASideOfABattle; terrain: string }
   | { kind: "the attacker's warg riders halve his losses"; cName: ASideOfABattle }
   | { kind: 'every defending unit was lost before the lines closed' }
@@ -1773,7 +1766,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the terrain's effect on each side": "the fight's",
   'hosts airborne over open water fight at a penalty': "the fight's",
   'land units fight at sea at a penalty': "the fight's",
-  "a side's realm discoveries strengthen its army": "the fight's",
   "the illusory ground of the province confuses a side's forces": "the fight's",
   "the sanctuary wards of the province sap a side's attackers": "the fight's",
   'the sanctuary wards of the province sap its garrison': "the fight's",
@@ -1882,7 +1874,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's host wins the beasts over": "the fight's",
   "a realm's garrison wins the beasts over": "the fight's",
   "the attacker's troops fight with fanatical zeal": "the fight's",
-  "the attacker's realm discoveries strengthen his army": "the fight's",
   "the attacker's free lances find no room to ride": "the fight's",
   "the attacker's warg riders halve his losses": "the fight's",
   'every defending unit was lost before the lines closed': "the fight's",
@@ -2030,7 +2021,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the terrain's effect on each side": 'd',
   'hosts airborne over open water fight at a penalty': 'd',
   'land units fight at sea at a penalty': 'd',
-  "a side's realm discoveries strengthen its army": 'k',
   "the illusory ground of the province confuses a side's forces": 'd',
   "the sanctuary wards of the province sap a side's attackers": 'd',
   'the sanctuary wards of the province sap its garrison': 'd',
@@ -2140,7 +2130,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's host wins the beasts over": 'k',
   "a realm's garrison wins the beasts over": 'k',
   "the attacker's troops fight with fanatical zeal": 'k',
-  "the attacker's realm discoveries strengthen his army": 'k',
   "the attacker's free lances find no room to ride": 'd',
   "the attacker's warg riders halve his losses": 'k',
   'every defending unit was lost before the lines closed': 'k',

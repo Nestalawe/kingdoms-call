@@ -93,7 +93,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     pvpIsLand,
   } = theSetUp;
   let { pvpFront } = theSetUp;
-  const { atkFlankPvp, defFlankPvp, atkRows, defRows, atkDiscBonus, defDiscBonus } = theArcheryFlakAndBreach;
+  const { atkFlankPvp, defFlankPvp, atkRows, defRows } = theArcheryFlakAndBreach;
   // WHITE L7 — Sanctuary: enemies of the warding caster fight at −25% in the warded province this
   // turn.
   const _sanctBy = theProvinceAsTheGuardsReadIt?._sanctuaryTurn === G.turn ? prov._sanctuaryBy : null;
@@ -208,7 +208,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   // lists are the single source of each side's force product — the ladder prints them as they are.
   const _pAtkFM: AForceWideModifierOfASide[] = [
     { reason: 'fanaticism', m: atkFanMult },
-    { reason: 'discoveries', m: atkDiscBonus },
     { reason: 'duel-morale', m: atkMorale },
     { reason: 'the-vow-of-the-banner', m: _vowFactor ?? 1 },
     { reason: 'a-just-war', m: _atkJustWar ?? 1 },
@@ -222,7 +221,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'fanaticism', m: defFanMult },
     { reason: 'defenders-position', m: defBonus },
     { reason: 'duel-morale', m: defMorale },
-    { reason: 'discoveries', m: defDiscBonus },
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrd },
     { reason: 'a-just-war', m: _defJustWar ?? 1 },
