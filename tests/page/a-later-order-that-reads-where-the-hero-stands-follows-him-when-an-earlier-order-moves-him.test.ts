@@ -7,6 +7,9 @@
 //   shows what picking the order again shows. The orders this changes are listed, so a field that stops reading his
 //   province, or a new order whose field does, turns the test red until the list says so.
 // - What is kept and what is cleared, order by order, by what the form then sends.
+// - The same while he stays where he is and an earlier order changes what is there: the garrison, his companies, his
+//   items, the comrades beside him. A company or an item still there is kept, though its place in the list has changed.
+// - A draft opened again reads the places its orders name on the orders of the whole form.
 //
 // (The later marches, which open on a direction, are the-order-forms-later-marches-set-out-from-where-the-orders-before-
 // them-leave-him.test.ts's.)
@@ -92,6 +95,7 @@ const orderData = (id: number, terrain = 'plains') => ({
     {
       id: id === 11 ? '111' : '110',
       name: `Wanderer ${String(id)}`,
+      locationId: id,
       race: 'Human',
       alignment: 'Neutral',
       skills: { melee: 2 },
@@ -123,18 +127,22 @@ const hero = (id: string, name: string, locationId: number, isKing: boolean) => 
   hp: 20,
   maxHp: 20,
   armies: [company(`${name}'s Spears`), company(`${name}'s Shields`)],
-  items: [{ id: 'i1', name: 'Plain Cloak' }],
+  items: [
+    { id: 'i1', name: 'Plain Cloak' },
+    { id: 'i2', name: 'Plain Ring' },
+  ],
   skills,
   effectiveSpeed: 2,
   effectiveSeaSpeed: 0,
   whatHeAddsToAPace: { toALandCompany: 0, toAShip: 0, toHisLandPool: 0, toHisSeaPool: 0 },
 });
-async function theForm(alignment = 'Good'): Promise<void> {
+const withMore = (his: ReturnType<typeof hero>, items: object[]) => ({ ...his, items: [...his.items, ...items] });
+async function theForm(alignment = 'Good', draft: object | null = null, moreItems: object[] = []): Promise<void> {
   const report = {
     turn: 9,
     _liveTurn: 9,
     playerIndex: 0,
-    characters: [hero('h1', 'Aldric', 10, true), hero('h2', 'Bryn', 11, false)],
+    characters: [withMore(hero('h1', 'Aldric', 10, true), moreItems), hero('h2', 'Bryn', 11, false)],
     kingdom: { gold: 500, alignment, theRitesAreOpen: true },
     ownedProvinces: provinces.filter((p) => p.owner === 0).map((p) => ({ id: p.id, name: p.name })),
     provinceOrderData: { 10: orderData(10, 'forest'), 11: orderData(11) },
@@ -145,10 +153,10 @@ async function theForm(alignment = 'Good'): Promise<void> {
     worldMeta: { cols: COLS, rows: ROWS, provinces },
   };
   P.eval(`currentGamePlayer={id:'gpx',orders:null}; diploChoices={}; currentReport=${JSON.stringify(report)};`);
-  (P['buildOrdersForm'] as (chars: unknown, a: boolean, b: null, turn: number) => void)(
+  (P['buildOrdersForm'] as (chars: unknown, a: boolean, b: object | null, turn: number) => void)(
     P.eval('currentReport.characters'),
     false,
-    null,
+    draft,
     9,
   );
   await settle(5);
@@ -173,9 +181,9 @@ async function pick(id: string, value: string): Promise<void> {
 const order = (ph: number, action: string) => pick(`po-action-h1-${String(ph)}`, action);
 const aim = (ph: number, target: string) => pick(`po-target-h1-${String(ph)}`, target);
 const wrap = () => theField('po-target-wrap-h1-1');
-/** Ticks the box of the second season's field that holds `value`, or the one whose label starts with it. */
-async function tick(value: string): Promise<void> {
-  const box = [...wrap().querySelectorAll<HTMLInputElement>('input[type=checkbox]')].find((b) => b.value === value);
+/** Ticks the box that holds `value` in the second season's field, or in another's. */
+async function tick(value: string, field: Element = wrap()): Promise<void> {
+  const box = [...field.querySelectorAll<HTMLInputElement>('input[type=checkbox]')].find((b) => b.value === value);
   if (!box) throw new Error(`no box ${value}`);
   box.checked = true;
   await changed(box);
@@ -376,4 +384,210 @@ test('an earlier order that leaves him where he stood changes nothing, and asks 
   await order(0, 'Explore');
   expect(sends()).toBe('g:1');
   expect(theNote()).toBe('');
+});
+
+// ── He stays where he is, and an earlier order changes what is there ──
+const theFirstSeasons = () => theField('po-target-wrap-h1-0');
+/** What the second season's order sends, its companies by the names their boxes show. */
+const ticked = () =>
+  [...wrap().querySelectorAll<HTMLInputElement>('input[type=checkbox]:checked')].map(
+    (b) => (b.closest('label')?.textContent ?? '').replace(/\s+/g, ' ').trim().split(' (')[0],
+  );
+
+test(
+  'every order: once an earlier order changes the garrison, his companies or his items, the later field shows what picking it again shows',
+  // about 45 orders, each given four times: 5 s on a laptop, and a runner has taken five times that at worst
+  timeLimitGivenAsANumber(60_000),
+  async () => {
+    await theForm();
+    const offered = [...theField('po-action-h1-1').options].map((o) => o.value).filter(Boolean);
+    const stale: string[] = [];
+    // (what a Pick Up of the whole garrison changes: the garrison and his companies; a Send Item of all: his items)
+    for (const earlier of ['Pick Up Army', 'Send Item'])
+      for (const action of offered) {
+        await order(0, earlier);
+        if (theField('po-action-h1-1').querySelector(`option[value="${action}"]`)?.hasAttribute('disabled')) continue;
+        await order(1, action);
+        await tick('all', theFirstSeasons());
+        const followed = shown();
+        await order(1, action);
+        if (followed !== shown()) stale.push(`${action}, after ${earlier}`);
+      }
+    expect(stale, 'the orders left showing what is no longer there').toEqual([]);
+    expect(errs, 'no page error').toEqual([]);
+  },
+);
+
+test('Pick Up Army: a company still in the garrison stays ticked, by its new place; one already taken goes, and the player is asked to check', async () => {
+  await theForm();
+  await order(0, 'Pick Up Army');
+  await order(1, 'Pick Up Army');
+  await tick('g:1');
+  expect(ticked()).toEqual(['Guard 10.1']);
+  await tick('g:0', theFirstSeasons());
+  expect([sends(), ticked(), theNote()]).toEqual(['g:0', ['Guard 10.1'], '']);
+  await tick('all', theFirstSeasons());
+  expect([sends(), ticked()]).toEqual(['', []]);
+  expect(theNote()).toContain('Update me');
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test('Pick Up Army: "All garrison armies" stays ticked, whatever the garrison has left, and asks nothing', async () => {
+  await theForm();
+  await order(0, 'Pick Up Army');
+  await order(1, 'Pick Up Army');
+  await tick('all');
+  await tick('g:0', theFirstSeasons());
+  expect([sends(), theNote()]).toEqual(['all', '']);
+  expect(wrap().textContent).toContain('All garrison armies (1)');
+});
+
+test.for(['Disband Army', 'Leave/Transfer Army'])(
+  '%s: a company disbanded earlier is no longer sent; the others are',
+  async (action) => {
+    await theForm();
+    await order(0, 'Disband Army');
+    await order(1, action);
+    await tick("Aldric's Spears");
+    await tick("Aldric's Shields");
+    await tick("Aldric's Spears", theFirstSeasons());
+    expect([sends(), ticked()]).toEqual(["Aldric's Shields", ["Aldric's Shields"]]);
+    expect(theNote()).toContain('Update me');
+  },
+);
+
+test('Send Item: an item given away earlier is no longer sent; another keeps its tick by its new place', async () => {
+  await theForm();
+  await order(0, 'Send Item');
+  await order(1, 'Send Item');
+  await tick('1');
+  await tick('0', theFirstSeasons());
+  expect([sends(), theNote()]).toEqual(['0', '']);
+  expect(wrap().textContent).not.toContain('Plain Cloak');
+  await tick('1', theFirstSeasons());
+  expect(sends()).toBe('');
+  expect(theNote()).toContain('Update me');
+});
+
+test('Leave/Transfer Army: a comrade who comes to him is offered; once he no longer comes, his companies go to no one', async () => {
+  await theForm();
+  await pick('po-action-h2-0', 'Move');
+  await pick('po-target-h2-0', 'prov:12');
+  await order(1, 'Leave/Transfer Army');
+  const offers = () => [...theField('po-extra-h1-1').options].map((o) => o.value);
+  expect(offers()).toEqual(['-1']);
+  await pick('po-target-h2-0', 'prov:10');
+  expect(offers()).toEqual(['-1', 'h2']);
+  await tick("Aldric's Spears");
+  await pick('po-extra-h1-1', 'h2');
+  await pick('po-action-h2-0', 'Rest');
+  expect([sends(), sends('extra')]).toEqual(['', '']);
+  expect(theNote()).toContain('Update me');
+});
+
+test('a draft opened again keeps the companies chosen by their places after an earlier Pick Up, and asks nothing', async () => {
+  await theForm('Good', {
+    h1: [
+      { action: 'Pick Up Army', target: 'g:0' },
+      { action: 'Pick Up Army', target: 'g:0' },
+    ],
+  });
+  await settle(400);
+  expect([sends(), ticked(), theNote()]).toEqual(['g:0', ['Guard 10.1'], '']);
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test('Perform Rite: the companies a Blood Offering marks keep their marks by their new places; one disbanded earlier loses its', async () => {
+  await theForm('Pagan');
+  await order(0, 'Move');
+  await aim(0, 'prov:11'); // (where his gods' stones stand)
+  await order(1, 'Disband Army');
+  await order(2, 'Perform Rite');
+  const theRite = theField('po-target-wrap-h1-2');
+  const mark = async (at: number, side: string) => {
+    const field = theRite.querySelectorAll<HTMLSelectElement>('.bo-sel')[at];
+    if (!field) throw new Error(`no company ${String(at)}`);
+    field.value = side;
+    await changed(field);
+  };
+  await mark(0, 'S');
+  await mark(1, 'E');
+  expect(theField('po-extra-h1-2').value).toBe('S:0|E:1');
+  await tick("Aldric's Spears");
+  expect([theField('po-target-h1-2').value, theField('po-extra-h1-2').value]).toEqual(['Blood Offering', 'S:|E:0']);
+  expect(theRite.textContent).toContain('Update me');
+});
+
+test('Use Item: an item given away earlier is not used, nor another in its place', async () => {
+  const charm = (id: string) => ({ id, name: `Charm ${id}`, tier: 1, effect: { stat: 'castSpell', spell: 'Bless' } });
+  await theForm('Good', null, [charm('c1'), charm('c2')]);
+  await order(0, 'Send Item');
+  await order(1, 'Use Item');
+  await aim(1, 'c1');
+  await tick('3', theFirstSeasons());
+  expect([sends(), theNote()]).toEqual(['c1', '']);
+  await tick('2', theFirstSeasons());
+  expect(sends()).toBe('');
+  await order(0, 'Send Item');
+  await order(1, 'Use Item');
+  await aim(1, 'c1');
+  await tick('2', theFirstSeasons());
+  expect(sends()).toBe('');
+  expect(theNote()).toContain('Update me');
+  // (nor once another earlier change has the field built again)
+  await pick('po-action-h2-0', 'Send Item');
+  await pick('po-extra-h2-0', 'h1');
+  await tick('all', theField('po-target-wrap-h2-0'));
+  await order(0, 'Rest');
+  expect(sends()).toBe('');
+  expect(theNote()).toContain('Update me');
+});
+
+test('Equip Items: an item given away earlier is no longer worn; the others are', async () => {
+  const worn = (id: string, slot: string) => ({
+    id,
+    name: `Worn ${id}`,
+    slot,
+    effect: { stat: 'none' },
+    equipped: true,
+  });
+  await theForm('Good', null, [worn('w1', 'weapon'), worn('w2', 'armour')]);
+  await order(0, 'Send Item');
+  await order(1, 'Equip Items');
+  expect(sends()).toBe('Worn w1,Worn w2');
+  await tick('2', theFirstSeasons());
+  expect(sends()).toBe('Worn w2');
+  expect(theNote()).toContain('Update me');
+});
+
+test('Pick Up Army: companies a comrade leaves in the same season are offered, whichever of the two orders is given first', async () => {
+  await theForm();
+  await pick('po-action-h2-0', 'Move');
+  await pick('po-target-h2-0', 'prov:10');
+  await order(1, 'Pick Up Army');
+  await pick('po-action-h2-1', 'Leave/Transfer Army');
+  await tick("Bryn's Spears", theField('po-target-wrap-h2-1'));
+  expect(wrap().textContent).toContain("Bryn's Spears");
+  await pick('po-action-h2-1', 'Rest');
+  expect(wrap().textContent).not.toContain("Bryn's Spears");
+});
+
+test("a draft opened again reads each order's places on the whole form's orders, a hired hero's too", async () => {
+  await theForm();
+  await order(0, 'Hire Hero');
+  await aim(0, '110');
+  await settle(150);
+  const his = doc.querySelector('#hired-hero-orders-h1-0')?.getAttribute('data-fakeid') ?? '';
+  await theForm('Good', {
+    h1: [{ action: 'Hire Hero', target: '110' }, { action: 'Rest' }, { action: 'Pick Up Army', target: 'g:0' }],
+    [his]: [{}, { action: 'Pick Up Army', target: 'g:0' }],
+  });
+  await settle(400);
+  expect(theField(`po-target-${his}-1`).value).toBe('g:0');
+  expect(theField('po-target-h1-2').value).toBe('g:0');
+  const late = theField('po-target-wrap-h1-2');
+  expect(late.textContent).toContain('All garrison armies (1)');
+  expect(late.querySelector<HTMLInputElement>('input[value="g:0"]')?.checked).toBe(true);
+  expect(late.textContent).toContain('Guard 10.1');
+  expect(late.textContent).not.toContain('Update me');
 });

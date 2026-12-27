@@ -60,6 +60,7 @@ import {
 import { buildTargetField, refreshExploreNotes } from './order-targets.ts';
 import {
   drawAnOrdersField,
+  isAnOrdersFieldOutOfDate,
   takeAwayTheCheckNoteOfTheFieldChanged,
 } from './an-orders-field-and-the-province-it-was-built-for.ts';
 import { renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
@@ -744,7 +745,17 @@ function theOrdersFormBuilt(
   } catch (e) {
     console.warn('pre-order card rebuild failed', e);
   }
-  scheduleTheFieldsRefresh(); // (the pre-order cards' orders, restored after the heroes')
+  // The cards' orders, restored after the heroes', change what later fields list (a hired hero takes up a garrison): each
+  // field they change is drawn again from its saved order, whose places in a list are those of the whole form's orders.
+  for (let ph = 0; ph < SEASONS.length; ph++)
+    (currentReport?.characters ?? []).forEach((c) => {
+      const saved = itOrAnEmptyRecord(theField(thisOrElse(theField(savedOrders, String(c.id)), []), String(ph)));
+      const action = theValueOfThePagesFieldOrNone(`po-action-${String(c.id)}-${String(ph)}`);
+      const wrap = document.getElementById(`po-target-wrap-${String(c.id)}-${String(ph)}`);
+      if (!wrap || !action || action !== theField(saved, 'action') || !isAnOrdersFieldOutOfDate(c, ph, action)) return;
+      drawAnOrdersField(wrap, c, ph, { ...theSavedOrderAsTheFieldReadsIt(saved), action });
+    });
+  scheduleTheFieldsRefresh(); // (and any the redrawn fields change in turn)
   setTimeout(scheduleOrderLedgerP, 300); // treasury ledger (item 6) once the form and its pre-order cards are in place
 
   // Populate the per-character pre-battle magic (Cast from School) control.

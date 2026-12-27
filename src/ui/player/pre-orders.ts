@@ -22,8 +22,9 @@ import { doSaveOrders, doSubmitOrders, restoreSubmitWrap } from './briefing-and-
 import { buildTargetField, refreshExploreNotes, theBloodOfferingsHint } from './order-targets.ts';
 import type { AHeroAsTheTargetFieldsReadHim, TheReportAsTheTargetFieldsReadIt } from './order-targets.ts';
 import {
-  anOrdersFieldBuiltAgainWhereHeNowStands,
+  anOrdersFieldBuiltAgain,
   drawAnOrdersField,
+  isAnOrdersFieldOutOfDate,
   wasAnOrdersFieldBuiltForAnotherProvince,
 } from './an-orders-field-and-the-province-it-was-built-for.ts';
 import { leadsArmiesP, provLinkHtml } from './map-symbols.ts';
@@ -267,27 +268,27 @@ function theMarchsFieldRebuilt(char: AHeroAsThePreOrderCardsHoldHim, ph: number,
   note.innerHTML =
     '⚠ <strong>Update me</strong> — an earlier order changed, so this order now sets out from a different province. Re-check its direction.';
 }
-// Every order on the form whose field reads where the hero stands, and was built for another province than the one he now
-// stands in as its phase begins, built again. Where he stands follows any earlier order of his, a comrade's (companies
+// Every order on the form whose field was built for another province than the one the hero now stands in as its phase
+// begins, or lists what is no longer there, built again. Both follow any earlier order of his, a comrade's (companies
 // handed to him change his pace) and the declarations of war (they open a border), so the form asks it whenever one
 // changes. Phase by phase, as a field built again changes only the phases after it.
 let theFieldsRefresh: ReturnType<typeof setTimeout> | undefined;
-/** refreshTheFieldsBuiltForAnotherProvince once the page has done with a change: one refresh, however many ask for it. */
+/** refreshTheFieldsOutOfDate once the page has done with a change: one refresh, however many ask for it. */
 export function scheduleTheFieldsRefresh(): void {
   clearTimeout(theFieldsRefresh);
-  theFieldsRefresh = setTimeout(refreshTheFieldsBuiltForAnotherProvince, 0);
+  theFieldsRefresh = setTimeout(refreshTheFieldsOutOfDate, 0);
 }
-export function refreshTheFieldsBuiltForAnotherProvince(): void {
+export function refreshTheFieldsOutOfDate(): void {
   const heroes = (currentReport?.characters ?? []).filter((c) => c.alive !== false);
   for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++)
     heroes.forEach((c) => {
       const action = theActionOrNone(theValueOfThePagesField(`po-action-${String(c.id)}-${String(ph)}`));
-      if (!action || !wasAnOrdersFieldBuiltForAnotherProvince(c.id, ph, action)) return;
+      if (!action || !isAnOrdersFieldOutOfDate(c, ph, action)) return;
       if (doesAnOrderMarch(action)) {
         theMarchsFieldRebuilt(c, ph, action);
         return;
       }
-      if (!anOrdersFieldBuiltAgainWhereHeNowStands(c, ph, action)) return;
+      if (!anOrdersFieldBuiltAgain(c, ph, action)) return;
       // the order card of a hero he no longer hires, raises or charms goes with the choice
       syncHiredHeroCard(c.id, ph);
       syncResurrectCard();
