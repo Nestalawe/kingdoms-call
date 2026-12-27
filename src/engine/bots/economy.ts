@@ -4,6 +4,7 @@ import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import {
   theBaseChanceAPracticeAloneRaisesASkill,
+  THE_FACTOR_A_PEER_BESIDE_HIM_MULTIPLIES_A_HEROS_PRACTICE_BY,
   THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN,
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import {
@@ -876,7 +877,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
               ? theSoloChanceAt(lv(m, k.target))
               : 0
             : 0;
-          if (theSoloChanceAt(tl) * 1.5 >= own) peer = m;
+          if (theSoloChanceAt(tl) * THE_FACTOR_A_PEER_BESIDE_HIM_MULTIPLIES_A_HEROS_PRACTICE_BY >= own) peer = m;
         }
         if (peer) {
           thePlanOf(input, peer)[p] = {
