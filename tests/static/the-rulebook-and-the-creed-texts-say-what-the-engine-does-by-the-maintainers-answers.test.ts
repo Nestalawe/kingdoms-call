@@ -672,6 +672,7 @@ test("R-437: beaten units turn mercenary two ways, a beaten guard's survivors un
       FULL.indexOf('They become mercenaries in two ways'),
     ),
   );
+  expect(FULL, 'the sentence the passage ends at').toContain('A garrison with no hero fights as its realm does.');
   expect(theParagraph, '…a Green one that would lose a tier disbands instead').toMatch(
     /A Green unit that would lose one disbands instead/,
   );
