@@ -21,7 +21,7 @@
 // and an allied front's, a host's margin and the slayer's ladder (bots/missions.ts, part 1), and a lair plan's
 // and the hunting gate's, a fleet's and an airborne column's strikes, a mastery challenge's and a duel stance's, a
 // leaderless host's and a slayer's lessons (bots/missions.ts, part 2), and a general's worth, the roles' posts
-// and the recruiting and the court's size (bots/strategy.ts, part 1), and a muster's worths, a hero's practice, the bots' reach and a lair's rating (bots/strategy.ts, part 2), and a fallen hero's raising, a companion's, a split's and a muster's, a hero's preparations, a column's reach and an unarmed hero's roles (bots/movement.ts), and a war's powers, bar and assaults (bots/war.ts) and the Spring pass's orders, urgencies, safe step and second front (bots/phase-one.ts), and an alignment's overlay of the tuning (bots/intel.ts), a muster's and a practice pairing's (bots/economy.ts), and the names added to a duel's and a rival's hero's skills' (bots/intel.ts, the plan), and a cast's aims, a duel's rating, a raid's and a hunt's worths, a court's cross-training, a guardian's rating, a free phase's choices and a spy's targets (bots/spellcraft.ts), each in its place: a
+// and the recruiting and the court's size (bots/strategy.ts, part 1), and a muster's worths, a hero's practice and the bots' reach (bots/strategy.ts, part 2), and a fallen hero's raising, a companion's, a split's and a muster's, a hero's preparations, a column's reach and an unarmed hero's roles (bots/movement.ts), and a war's powers, bar and assaults (bots/war.ts) and the Spring pass's orders, urgencies, safe step and second front (bots/phase-one.ts), and an alignment's overlay of the tuning (bots/intel.ts), a muster's and a practice pairing's (bots/economy.ts), and the names added to a duel's and a rival's hero's skills' (bots/intel.ts, the plan), and a cast's aims, a duel's rating, a raid's and a hunt's worths, a court's cross-training, a guardian's rumour band, a free phase's choices and a spy's targets (bots/spellcraft.ts), each in its place: a
 // change of one is a change of the bots' play (the balance matrix), never a refactor.
 //
 // Level 1 (unit): the weights module and its schema are imported, its numbers read and parsed; its types are the
@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(583);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(570);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -374,14 +374,6 @@ test("specialistsRoleWork's weights are the numbers bots/specialists.ts wrote in
     theThiefSkillFromWhichAThiefHasWork: 2,
     theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether: 2,
     theLevelOfMeleeOrArcheryFromWhichASlayerIsReady: 3,
-  });
-});
-
-test("specialistsUnarmedFighters's weights are the numbers botLairTarget and botLairOrders wrote inline before B-17u, each in its place", () => {
-  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsUnarmedFighters).toEqual({
-    theWorthOfEachRankOfAGuardianToALairTarget: 2,
-    whatEachStepAwayTakesOffALairTarget: 2,
-    theProvincesAwayAnUnarmedFighterLooksForALair: 4,
   });
 });
 
@@ -707,15 +699,6 @@ test("strategyReach's weights are the numbers bots/strategy.ts wrote inline befo
   });
 });
 
-test("strategyLairRating's weights are the numbers bots/strategy.ts wrote inline before B-17ao, each in its place", () => {
-  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyLairRating).toEqual({
-    whatEachLevelOfMeleeAddsToAHeroesLairRating: 6,
-    whatEachLevelOfTacticalAddsToAHeroesLairRating: 3,
-    whatEachLevelOfArcheryAddsToAHeroesLairRating: 2,
-    whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating: 4,
-  });
-});
-
 test("movementRaisingTheFallen's weights are the numbers bots/movement.ts wrote inline before B-17z, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementRaisingTheFallen).toEqual({
     theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen: 0.5,
@@ -952,15 +935,9 @@ test("spellcraftCrossTraining's weights are the numbers bots/spellcraft.ts wrote
   });
 });
 
-test("spellcraftGuardians's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+test("spellcraftGuardians's weight is the number bots/spellcraft.ts wrote inline before B-17y", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftGuardians).toEqual({
     theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: 101,
-    theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,
-    theRatingAGuardianOfModeratePowerAdds: 12,
-    theRatingAGuardianOfPowerfulPowerAdds: 28,
-    theRatingAGuardianOfLegendaryPowerAdds: 44,
-    theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: 10,
-    theMarginOfRatingAHeroNeedsOverAGuardian: 1.5,
   });
 });
 

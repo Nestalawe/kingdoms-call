@@ -62,7 +62,7 @@ const SEARCH = {
   _botIfRumour: 2,
   _botIfRumourLow: 1,
   _botIfRumourLowHp: 40,
-  _role2: 'slayer',
+  _aMarkTheFormDoesNotHold: 'slayer',
 };
 const MARCH = { action: 'Move', target: '7', extra: '', desc: 'March to the Barrow' };
 const THE_EMPTY_PHASE = { action: 'defend', target: '', extra: '', desc: 'Defend' };
@@ -110,7 +110,7 @@ describe("a computer realm's planned turn as the portal's payload", () => {
   test('field by field: the five phases (an empty one the Defend it becomes), the plan, the declarations, the Reckoning call and the turn', () => {
     const { b, k0, k1, short, dead } = staged();
     const payload = payloadOf(b.tc, 1);
-    const theSearchAsSent = without(SEARCH, ['_role2']);
+    const theSearchAsSent = without(SEARCH, ['_aMarkTheFormDoesNotHold']);
     expect(payload).toEqual({
       orders: {
         ...theIdleHeroesOf(b, 1, k1, short),
@@ -153,7 +153,7 @@ describe('the door, after the bots’ plan', () => {
     const theAutoPlanHeld = k0['encounterPlan'];
     const linesBefore = b.lines().length;
     door(b.tc);
-    const theSearchAsSent = without(SEARCH, ['_role2']);
+    const theSearchAsSent = without(SEARCH, ['_aMarkTheFormDoesNotHold']);
     expect(ordersOf(b, k1)).toEqual([MARCH, theSearchAsSent, THE_EMPTY_PHASE, MARCH, MARCH]);
     expect(JSON.stringify(k1['encounterPlan'])).toBe(JSON.stringify(A_THIEFS_PLAN));
     expect(k0['encounterPlan']).toBe(theAutoPlanHeld);

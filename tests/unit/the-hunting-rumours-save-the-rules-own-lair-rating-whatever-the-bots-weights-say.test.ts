@@ -5,10 +5,10 @@
 // and botLairPlan's check of the odds told). Were the rating the bots' own (botLairRating, their weights), a tuned
 // weights file, or the one a seat plays, would change a saved field of every realm's, a human's too. So the order
 // saves a rating worked out by the rule's own numbers, and the bots' read-back compares the hero's rating now by the
-// same rule. Here the weights in play rate each skill level at 1 (a seat's weights, as a
-// realm planning reads them): the rating saved is still the rule's; a rumour saved with the rule's rating still holds
-// for the same hero (or one 2 points stronger), and lapses once he has weakened by a point or grown by the bots' re-ask
-// rise (3), both in botRumourFor and in botLairPlan, where a hunter whose rumour holds searches the lair and one whose
+// same rule. No weight rates a hero against a lair. Here every weight in play is changed (a seat's weights, as a realm
+// planning reads them) but those of two kinds, a lair's and the bots' reach, which hold how long a rumour lasts and the
+// re-ask rise: the rating saved is still the rule's; a rumour saved with the rule's rating still holds for the same
+// hero (or one 2 points stronger), and lapses once he has weakened by a point or grown by the bots' re-ask rise (3), both in botRumourFor and in botLairPlan, where a hunter whose rumour holds searches the lair and one whose
 // rumour has lapsed asks again. And the rule's rating called directly, on a hero lacking his skills or his things.
 //
 // Level 1 (unit): the order and the two read-backs called directly, on the engine's modules (the order on the turn's
@@ -68,27 +68,25 @@ function theRulesRating(c: { maxHp: number; skills?: Record<string, number>; ite
   );
 }
 
-/** Runs `run` with realm 0 planning on a seat whose lair rating weights rate every skill level at 1 (the rule says 6,
- *  3, 2 and 4); every other weight the newest. */
-function withTheLairRatingWeightsChanged<T>(run: () => T): T {
+/** Runs `run` with realm 0 planning on a seat with one added to every weight but those of a lair and of the bots' reach,
+ *  which hold how long a rumour lasts and the rise after which he asks again. */
+function withTheWeightsChanged<T>(run: () => T): T {
   const theNewest = theSeats.THE_NEWEST_WEIGHTS_OF_THE_BOTS;
-  const theSeat = {
-    weights: {
-      ...theNewest.weights,
-      strategyLairRating: {
-        whatEachLevelOfMeleeAddsToAHeroesLairRating: 1,
-        whatEachLevelOfTacticalAddsToAHeroesLairRating: 1,
-        whatEachLevelOfArcheryAddsToAHeroesLairRating: 1,
-        whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating: 1,
-      },
-    },
-    overlays: theNewest.overlays,
-  };
-  return theSeats.whileTheseSeatsArePlayed(new Map([[0, theSeat]]), () => theSeats.whileThisRealmsSeatPlays(0, run));
+  const { lair: aLairs, strategyReach, ...theRest } = theNewest.weights;
+  const changed = Object.fromEntries(
+    Object.entries(theRest).map(([kind, names]) => [
+      kind,
+      Object.fromEntries(Object.entries(names).map(([name, n]) => [name, n + 1])),
+    ]),
+  );
+  const realm0sSeat = theSeats.theSeatsOfTheBotRealmsFromWhatTheLeagueHands({
+    0: { weights: { ...changed, lair: aLairs, strategyReach }, overlays: theNewest.overlays },
+  });
+  return theSeats.whileTheseSeatsArePlayed(realm0sSeat, () => theSeats.whileThisRealmsSeatPlays(0, run));
 }
 
 describe('the hunting rumours save the rule’s rating beside the odds told', () => {
-  test('with the bots’ lair rating weights changed, the rating saved is the rule’s', () => {
+  test('with the bots’ weights changed, the rating saved is the rule’s', () => {
     const b = board(engine, world, 0);
     const theLair: Feature = { ...lair('Drowned Mill', 'Weak'), discoveredBy: [0] };
     b.X['features'] = [theLair];
@@ -97,7 +95,7 @@ describe('the hunting rumours save the rule’s rating beside the odds told', ()
     const c: Character = hero(b, { player: 0, at: b.X, skills });
     b.tc._currentPhase = 0;
     b.tc._logCtx = { charId: c.id, phase: 0 };
-    withTheLairRatingWeightsChanged(() => {
+    withTheWeightsChanged(() => {
       resolveHuntingRumoursOrder(b.tc, c, '0', provOf(b.tc, c), must(b.G.players[0], 'realm 0'));
     });
     const theOddsSaved = theLair['_rumourOdds'] as
@@ -166,7 +164,7 @@ describe('the bots read the rating back by the same rule', () => {
   });
   const theRumourFor = (heard: ReturnType<typeof aHunter>, now: ReturnType<typeof aHunter>) => {
     const den = aDen(heard);
-    return withTheLairRatingWeightsChanged(
+    return withTheWeightsChanged(
       () =>
         (() => {
           const input = theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0);
@@ -193,7 +191,7 @@ describe('the bots read the rating back by the same rule', () => {
     const heard = aHunter({ _botLairKills: { Weak: 1 } });
     const thePlanOf = (now: ReturnType<typeof aHunter>) => {
       const den = aDen(heard);
-      const theOrders = withTheLairRatingWeightsChanged(() =>
+      const theOrders = withTheWeightsChanged(() =>
         botLairPlan(theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0), now, [], {
           budget: 10,
           upkeep: 0,
