@@ -277,8 +277,8 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
-  // strength of zeal. The books state that strength once among the creeds, in the Divine entry ("zeal = your
-  // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A
+  // strength of zeal. The full rulebook states that strength once among the creeds, in "What every
+  // creed shares", and the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A
   // Divine realm's own zeal is 0: the full rulebook says it once for all seven, in "What every creed shares"; its discoveries' share
   // (Sacred Oaths) is then the whole chance (R-262)
   'zeal-of-a-divine-realm': {
