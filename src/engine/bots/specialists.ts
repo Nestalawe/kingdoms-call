@@ -12,6 +12,7 @@ import {
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theWayOfAMageToTheDead } from './the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import { KC_A_PARLEY_A_THEFT_AND_A_SCOUTING_IN_PERSONAL_COMBAT } from '../../content/kingdoms-call-data.ts';
 import { THE_HIGHEST_RUMOUR_BAND } from '../rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
@@ -308,7 +309,7 @@ export function botSpecialistRoles(
     (x) =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
       x.terrain !== 'sea' &&
-      howFarItsRealmHasExplored(input, x.id) < 100,
+      howFarItsRealmHasExplored(input, x.id) < A_PROVINCES_FULL_MAP,
   ).length;
   const lairs = botTheLairsItsMapShows(input);
   const titles = botTargetTitles(input); // review II A6: a chased title buys a second specialist
@@ -662,7 +663,7 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     }
     if (theMap[X.id]?.terrain === 'sea') continue;
     const mapped = howFarItsRealmHasExplored(input, X.id);
-    if (mapped >= 100) continue;
+    if (mapped >= A_PROVINCES_FULL_MAP) continue;
     const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
     const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
@@ -670,7 +671,7 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
       ? theWork.theWorthOfWildGroundToAScout
       : 0;
     const sc =
-      (100 - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
+      (A_PROVINCES_FULL_MAP - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
       wild +
       (itsOwn ? theWork.theWorthOfOwnGroundToAScout : 0) -
       d * theWork.whatEachStepAwayTakesOffAScoutsTarget;
@@ -1204,7 +1205,7 @@ export function botRoleWork(
             (N): N is AProvinceTheBotsNameByItsIdAndPlace =>
               !!N &&
               theProvinceAsTheRealmSeesItNow(input, pi, N).terrain !== 'sea' &&
-              howFarItsRealmHasExplored(input, N.id) < 100 &&
+              howFarItsRealmHasExplored(input, N.id) < A_PROVINCES_FULL_MAP &&
               // its own land from its view; land no realm holds as its map shows it
               (botTheHolderAsItsMapShows(input, N) === null || whetherTheProvinceIsItsOwnAsItsViewShows(input, N)),
           )

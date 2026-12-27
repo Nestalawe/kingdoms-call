@@ -1,5 +1,6 @@
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { TITLE_DEFS } from '../../content/kingdoms-call-data.ts';
 import type {
@@ -1166,7 +1167,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           _here.terrain !== 'sea' &&
           // a province where a hero of its own stands is always seen, so a missing holder there means nobody's
           (input.view().sight.owned.has(_here.id) || _here.owner == null) &&
-          (Number(_here.explored) || 0) < 100
+          (Number(_here.explored) || 0) < A_PROVINCES_FULL_MAP
             ? { action: 'explore', target: '', extra: '', desc: 'Explore ' + (_here.name ?? '') }
             : null;
         const practiceTail = () => {
@@ -1254,7 +1255,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         // how far the realm has explored the ground, as its view shows its own record (R-043)
         const prov = input.view().provinces[c.location];
         const mapped = Number(prov?.explored) || 0;
-        if (prov && mapped < 100) {
+        if (prov && mapped < A_PROVINCES_FULL_MAP) {
           fill(input, c.id, { action: 'explore', target: '', extra: '', desc: 'Explore' });
           return;
         }
@@ -1366,7 +1367,7 @@ export function botPracticeFallback(
     P &&
     P.terrain !== 'sea' &&
     (P.owner === pi || P.owner == null) &&
-    (Number(P.explored) || 0) < 100
+    (Number(P.explored) || 0) < A_PROVINCES_FULL_MAP
   )
     return { action: 'explore', target: '', extra: '', desc: 'Explore ' + (P.name ?? '') };
   const sk =
