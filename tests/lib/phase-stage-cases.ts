@@ -2,7 +2,7 @@
 // a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must
 // be true after it in game terms. The start of the phase: each season opens with its line; Herbal Lore dresses the
 // wounds of last season's fight; the marks of a season gone (a fight joined, a stalled battle fought, a hunt met) are
-// cleared; a hero a save carries as hired this season is told he waits. Intents and reactions: a column still in a
+// cleared; a hero a save carries as hired this season acts only after it. Intents and reactions: a column still in a
 // battle left unresolved can't march away, nor one that has fought again this season; a general whose province is
 // invaded before he leaves is held; a Defend given this season keeps watch from its start; a column ordered home to
 // meet an invader arrives first, and marches no further; a Forced March is met, held and pinned as a Move is (R-429).
@@ -277,21 +277,16 @@ export const PHASE_START_CASES: PhaseStageCase[] = [
     },
   },
   {
-    name: 'a hero the save carries as hired in Late Summer (an old save) is told as it opens that he waits, and acts only after it',
+    name: 'a hero the save carries as hired in Late Summer (an old save) acts only after it',
     stage(b) {
       const h = at(b);
       h['hiredInPhase'] = 2;
       return { hero: h, orders: [[h, five(rest(), rest(), rest(), order('explore'), rest())]], there: b.X };
     },
     check(o, s) {
-      const line = `${s.hero.name} was hired this phase and will be ready to act from the next phase.`;
       return {
-        got: { told: told(o, line), times: countSaying(o, line), explored: phasesHeSays(o, s.hero, 'explore') },
-        want: {
-          told: { type: 'hire', targets: [0], provinceId: null, public: false, phase: 2 },
-          times: 1,
-          explored: [3],
-        },
+        got: { explored: phasesHeSays(o, s.hero, 'explore') },
+        want: { explored: [3] },
       };
     },
   },

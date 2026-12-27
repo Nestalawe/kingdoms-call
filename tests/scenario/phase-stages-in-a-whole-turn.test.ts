@@ -1,6 +1,6 @@
 // The four stages of a phase, in a whole turn (the stages of resolveTurn's phase loop): the
-// start of the phase (each season's line, Herbal Lore, a season's marks cleared, a hero hired that season told he
-// waits); intents and reactions (a column held in a battle left unresolved, or fought again; a general held by an
+// start of the phase (each season's line, Herbal Lore, a season's marks cleared, a hero hired that season
+// acting only after it); intents and reactions (a column held in a battle left unresolved, or fought again; a general held by an
 // invader at the gates; a Defend on watch from the season's start; a column ordered home arriving first); the orders in
 // two tiers (a host raised in a watch given battle at the Defend step, companies handed over before it, a chase, a
 // coward, a fallen hero, a war front at the end of Spring); the end of the phase (a watch ended by next season's march,
@@ -18,7 +18,7 @@
 // wounds of last turn's last season (at least 1 HP, never past the maximum; not for a realm without it, another realm's
 // hero, one at his maximum, one no weaker than as the season began, or one the save has no HP for); a stale mark from
 // the save (a stalled battle fought, a hunt met) that would hold a column or stop a hunt; a hero a save carries as
-// hired in a season told he waits. Intents and reactions: a column still in last season's unresolved battle held (a
+// hired in a season acting only after it. Intents and reactions: a column still in last season's unresolved battle held (a
 // Move or an Encounter, not a Rest, not a lone comrade), or fought again as the season opened; a general whose province
 // is invaded before he leaves held at home in silence; a Defend given this season riding out that season; a column
 // ordered home ahead of an invader arriving first and going no further, and told where the season leaves him when the

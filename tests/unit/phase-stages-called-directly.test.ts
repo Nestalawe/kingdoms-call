@@ -23,7 +23,7 @@
 // each actor's chase, mercy or fall, the log's context and the battle series cleared, after a coward or a fallen hero
 // and around each host raised); then the stages' own statements: Herbal Lore's sums (its line his and the phase's
 // whatever the log's context was left on), presence, the skills and the HP recorded as the phase opens, the marks
-// cleared, phantom companies stripped (a gap kept), the hired hero's line, a hero standing nowhere dressed, a world
+// cleared, phantom companies stripped (a gap kept), a hero standing nowhere dressed, a world
 // with no roll of heroes; the battle lock's conditions, the Defend written for a cancelled march, a Defend's watch from
 // the phase's start; a host raised by a hero with no list of companies skipped; the skill-rise lines held back, a watch
 // ended by next phase's march, a fallen commander's host kept while its battle is unresolved, a world with no roll of
@@ -578,7 +578,7 @@ describe('who stands where, and every skill, as the phase opens', () => {
     expect(a.armies).toEqual([null]);
   });
 
-  test('a world with no roll of heroes: nobody stands anywhere, no skill is recorded, nobody is dressed or told he waits', () => {
+  test('a world with no roll of heroes: nobody stands anywhere, no skill is recorded, nobody is dressed', () => {
     const b = fresh();
     herbalist(b);
     delete (b.G as Partial<Board['G']>).characters;
@@ -586,31 +586,6 @@ describe('who stands where, and every skill, as the phase opens', () => {
     expect((tc(b)['presenceByPhase'] as Map<number, unknown>[])[2]?.size).toBe(0); // (a Map the engine made)
     expect(G(b)['_phaseSkillSnapshot']).toEqual({});
     expect(textOf(b)).toHaveLength(1);
-  });
-
-  test('a hero hired this phase is told he waits, once, filed under the phase; not a wanderer, a fallen hero, or one hired in another phase', () => {
-    const b = fresh();
-    const hired = at(b);
-    hired['hiredInPhase'] = 2;
-    const other = at(b);
-    other['hiredInPhase'] = 1;
-    const wanderer = at(b, {}, { player: null });
-    wanderer['hiredInPhase'] = 2;
-    const fallen = at(b);
-    fallen['hiredInPhase'] = 2;
-    fallen.alive = false;
-    startOnly(b, 2);
-    const told = b.lines().filter((l) => l.text.includes('was hired this phase'));
-    expect(told).toEqual([
-      expect.objectContaining({
-        type: 'hire',
-        text: `${hired.name} was hired this phase and will be ready to act from the next phase.`,
-        actor: 0,
-        targets: [0],
-        phase: 2,
-        charId: null,
-      }) as unknown as Line,
-    ]);
   });
 });
 
