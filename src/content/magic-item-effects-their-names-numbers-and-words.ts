@@ -805,10 +805,10 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     numbers: {},
     theWorthOfItInTheTreasury: { worth: 0 },
   },
-  // A charm that casts a spell: worth so much, and so much a level of its spell (a spell that states no level counts as
-  // this one). Used (a Use Item order), it casts the spell its copy names (`effect.spell`, the copy's word) as a Cast
-  // Spell order (its power, "orderOutcome: an item's power used", the spells family's; the order's rules for
-  // a spell item's cast stay its own).
+  // A charm that casts a spell: worth so much, and so much a level of its spell (no spell states a level: each counts as
+  // this one, and none is read). Used (a Use Item order), it casts the spell its copy names (`effect.spell`, the copy's
+  // word) as a Cast Spell order (its power, "orderOutcome: an item's power used", the spells family's; the order's rules
+  // for a spell item's cast stay its own).
   'a-spell-charm': {
     name: 'Phial of the Dawn',
     carriedAs: { stat: 'castSpell' },

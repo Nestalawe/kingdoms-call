@@ -79,7 +79,7 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 - **A realm's discoveries carry a fallen unit home** (Homeward Song, `elvenEscape`; `recordBattleGraves`): the points
   added to a fallen Elven unit's chance of slipping away home. The runner adds them; the graves roll.
 - **A realm's discoveries drag a hero from the field** (Battlefield Surgery, `nearDeathSurvival`; `handleHeroDeath`):
-  the chance, as its row writes it (0.2 for a row with none: a fallback, KD-193). The runner gives the first
+  the chance, as its row writes it (read with no fallback). The runner gives the first
   effect's chance, or nothing if the realm holds none; the hero's death rolls.
 
 **The fighter and his rise** (`discoveries/a-realms-discoveries-in-its-heroes-fights-and-their-rise.ts`):
@@ -106,7 +106,7 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   asks. Each effect returns its share, and the runner adds them. The report's odds ask the spy's stage with no province
   (`THE_REPORTS_ODDS_NAME_NO_PROVINCE`): an effect for a ground or a coast doesn't count, one for a home does.
 - **A realm's discoveries keep a spy's success quiet** (Disguise Techniques, `spyDisguise`): the chance, as its row
-  writes it (0.5 for a row with none: a fallback, KD-193). The runner gives the first effect's; the order rolls.
+  writes it (read with no fallback). The runner gives the first effect's; the order rolls.
 - **A realm's discoveries add to exploring** (`explore`): the factor on the ground it lists. The runner multiplies them,
   for the Explore order and for `discExploreMult`, which the report ships: one rule.
 - **… lengthen the wild hunt** (`wildHunt`), **… add to a lair's gold** (`lairGold`, handed the hero's race too) and
@@ -118,8 +118,8 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   question, asked only there), and the ground. **… heal a resting hero in full** (Medical Arts, `restFull`): yes or no.
 - `visibility`'s first stages: **a realm's discoveries spot a hero lurking in its province** (`spotLurker`;
   `spotEnemyInOwnedProvince`, before the chance's bounds), handed the ground, and its home and coast as questions; and
-  **… map the provinces around an explorer** (Ancient Lore, `adjacentReveal`): the share, 10 for a row with none (a
-  fallback, KD-193).
+  **… map the provinces around an explorer** (Ancient Lore, `adjacentReveal`): the share, as its row writes it
+  (read with no fallback).
 
 **The recruits and the realm's works** (`discoveries/a-realms-discoveries-in-its-recruits-and-its-works.ts`):
 
@@ -154,7 +154,7 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   It returns its `bonus` and its own `max`. The runner caps each effect at the realm's ceiling (5% of its base tax,
   `taxBonusCap`, shared with the items' tax gold) and its `max`, and keeps what each has paid in the caller's account.
 - **… add to the realm's tax** (Taxation Records, `taxPct`): its share of the income, rounded down, under the ceiling
-  (5% and 99g for a row with none: fallbacks, KD-193). Two runners, as Flanking Tactics has: whether a realm
+  (its share read with no fallback; 99g where no ceiling is handed and its row has no `max`). Two runners, as Flanking Tactics has: whether a realm
   holds it (Early Winter and the report ask first), and the gold of the first discovery in content with it
   (`taxRecordsGold`, which is asked with no realm).
 - **… earn interest** (`interest`): its share of the treasury, rounded down, under the ceiling; Early Winter and the
@@ -165,9 +165,9 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 - **… heal the wounded** (`regen`, the new turn's gardens): handed whether he is the king. Two runners: whether the
   realm holds any, then the hit points for each wounded hero. **… keep the graves** (Embalmers, `graveDecay`): the rate;
   the runner keeps the lowest of it and the ground's own. **… promote the capital's armies** (War Academy,
-  `homePromotion`): its chance (0.5 for a row with none), asked once a realm; the new turn rolls each company.
+  `homePromotion`): its chance, asked once a realm; the new turn rolls each company.
 - `turnStart`'s first stage, **… dress a fighter's wounds** (Herbal Lore, `autoHeal`): the share of last season's
-  wounds (0.4 for a row with none), asked last of a wounded hero's checks as the phase begins.
+  wounds, asked last of a wounded hero's checks as the phase begins.
 - `aHerosStanding`'s **… add to maximum HP** (`maxHp`; `discMaxHpFor`): handed whether he is the king and his skills'
   levels. `visibility`'s **… name an unseen captain** (Informant Network, `informants`) and **… chart a province**
   (Arcane Observatory, `turnReveal`): yes or no; the new turn draws whom and where.

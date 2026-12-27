@@ -5,6 +5,7 @@
 // SAGE_DISCOVERIES_P) and the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's
 // effects of the kind and add or ask them. No effect draws a die: the resolver rolls.
 import type { DiscoveryEffectSlug } from '../../../content/discovery-effects-their-kinds-numbers-and-words.ts';
+import { theNumberItsRowWrites } from './a-realms-discoveries-at-the-turns-end-and-the-new-turn.ts';
 import { discUnitMatch } from '../../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
@@ -42,8 +43,7 @@ export const A_REALMS_DISCOVERIES_CARRY_A_FALLEN_UNIT_HOME = {
   'homeward-flight': (e, facts) => (discUnitMatch(e, facts.theUnit) ? (e.pct ?? 0) : null),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheFateStages["a realm's discoveries carry a fallen unit home"]>>;
 
-/** "fate: a realm's discoveries drag a hero from the field" (Battlefield Surgery, `nearDeathSurvival`): its `pct`, or
- *  0.2 for a row that writes none (discParam's fallback, which no row reads: KD-193). */
+/** "fate: a realm's discoveries drag a hero from the field" (Battlefield Surgery, `nearDeathSurvival`): its `pct`. */
 export const A_REALMS_DISCOVERIES_DRAG_A_HERO_FROM_THE_FIELD = {
-  'battlefield-surgery': (e) => e.pct ?? 0.2,
+  'battlefield-surgery': (e) => theNumberItsRowWrites(e.pct),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheFateStages["a realm's discoveries drag a hero from the field"]>>;

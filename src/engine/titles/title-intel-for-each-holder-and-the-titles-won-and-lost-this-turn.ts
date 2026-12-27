@@ -74,7 +74,7 @@ export function imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremaster
   // are neither named nor measured; one closing line per title says how many stay in the dark.
   const met = (pi: number, i: number) => i === pi || (G.players[pi]?._encountered ?? []).includes(i);
   const unmetLine = (pi: number, title: ATitleThatCountsTheRealmsNotMet) => {
-    const n = theRealmsAHolderHasNotMet({ players: asItsGuardReadsIt(G.players) ?? [] }, pi, met);
+    const n = theRealmsAHolderHasNotMet(G, pi, met);
     if (n > 0)
       emit(turnContext, {
         type: 'system',

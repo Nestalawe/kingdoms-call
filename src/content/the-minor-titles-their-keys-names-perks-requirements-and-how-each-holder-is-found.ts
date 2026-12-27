@@ -254,7 +254,7 @@ export const SKILL_EXTRA_MINORS: readonly (readonly [
   skills: readonly string[],
   delta: number,
   kind: string,
-  scope: string,
+  scope: 'combat' | 'battle' | 'move' | 'order',
 ])[] = [
   // key skills delta kind scope
   ['duelist', ['melee'], 1, 'title', 'combat'],

@@ -1294,12 +1294,11 @@ describe('The standings and the Reckoning on worlds no game holds', () => {
     expect(Object.keys(held)).toEqual(['colossus']);
   });
 
-  test('a hero’s bonuses: the minor titles handed, else the turn’s, else none; a realm’s discoveries only where the world lists realms', () => {
+  test('a hero’s bonuses: the minor titles handed, never the turn’s own; a realm’s discoveries only where the world lists realms', () => {
     const hero = { id: 1, player: 0 };
     const duel = { duelist: { charId: 1 } };
     expect(Object.keys(bonusesOf(hero, { _minorHolders: duel }, { swift: { charId: 1 } }) as Raw)).toEqual(['march']);
-    expect(Object.keys(bonusesOf(hero, { _minorHolders: duel }, null) as Raw)).toEqual(['melee']);
-    expect([bonusesOf(hero, null, null), bonusesOf(hero, {}, null)]).toEqual([{}, {}]);
+    expect([bonusesOf(hero, null, {}), bonusesOf(hero, {}, {})]).toEqual([{}, {}]);
   });
 
   test('the Reckoning’s reads of a world with no list of realms or of relations, and of a realm past the list', () => {

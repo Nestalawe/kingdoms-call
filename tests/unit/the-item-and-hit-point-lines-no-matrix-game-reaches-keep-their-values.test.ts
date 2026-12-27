@@ -14,12 +14,12 @@
 // - an item changing hands (applyItemMaxHp): it syncs his maximum on the realms its caller hands in.
 // Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules; a
 // static check can't run them, and no game reaches these lines. The dice are fixed with kcRng.use where a line draws
-// them. A case that stages a content table (a spell with a level, an empty tier) puts it back as it was.
+// them. A case that stages a content table (an empty tier) puts it back as it was.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
 import { SKILL_LABELS } from '../../src/engine/army-tables.ts';
-import { ALL_MAGIC_ITEMS_P, MONSTERS_P, SPELL_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
+import { ALL_MAGIC_ITEMS_P, MONSTERS_P } from '../../src/content/kingdoms-call-data.ts';
 import { _ITEM_ALT_BASE } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { ITEMS_BY_TIER } from '../../src/engine/items/tiers-and-hoards.ts';
 import { discMaxHpFor } from '../../src/engine/discoveries.ts';
@@ -150,7 +150,7 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
     expect(zero('dmg', { dmg: [3, 3], dot: [3] })).toBeNaN();
   });
 
-  test("an item's worth: no item, no effect, no bonus, a charm of no spell, of an unknown spell, of a levelled one", () => {
+  test("an item's worth: no item, no effect, no bonus, a charm of no spell, of an unknown spell", () => {
     expect(itemPowerScore(null)).toBe(0);
     expect(itemPowerScore({ name: 'A Bare Token' })).toBe(3);
     expect(itemPowerScore({ name: 'A Bare Token', effect: null })).toBe(3);
@@ -159,26 +159,7 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
     expect(itemPowerScore({ name: 'A Charm of Nothing', effect: { stat: 'castSpell', spell: 'No Such Spell' } })).toBe(
       5.4,
     );
-    // staged: spells with a level (no spell row sets one today), and one under the name a missing spell reads
-    const spells: Record<string, unknown> = SPELL_DEFS_P;
-    spells['A Test Spell of Level 3'] = { school: 'white', level: 3, lvl: 4 };
-    spells['A Test Spell of Lvl 4'] = { school: 'white', level: 0, lvl: 4 };
-    spells['A Test Spell of Minimum Level 1'] = { school: 'white', minLevel: 1 };
-    spells['undefined'] = { school: 'white', level: 3 };
-    try {
-      const charm = (spell?: string) =>
-        itemPowerScore({ name: 'A Test Charm', effect: { stat: 'castSpell', ...(spell ? { spell } : {}) } });
-      expect(charm('A Test Spell of Level 3')).toBe(6.6);
-      expect(charm('A Test Spell of Lvl 4')).toBe(7.8);
-      expect(charm('A Test Spell of Minimum Level 1')).toBe(4.2);
-      expect(charm()).toBe(6.6); // no spell reads the key "undefined", as JavaScript reads it
-      expect(charm('No Such Spell')).toBe(5.4);
-    } finally {
-      delete spells['A Test Spell of Level 3'];
-      delete spells['A Test Spell of Lvl 4'];
-      delete spells['A Test Spell of Minimum Level 1'];
-      delete spells['undefined'];
-    }
+    expect(itemPowerScore({ name: 'A Test Charm', effect: { stat: 'castSpell' } })).toBe(5.4);
   });
 
   test("an older save's items re-stamped: no state or lists, gaps, no name, a second name, no tier, old words", () => {

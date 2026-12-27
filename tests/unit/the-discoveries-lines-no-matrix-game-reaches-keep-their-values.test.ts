@@ -13,7 +13,7 @@
 // effects (and the table of the discoveries by id, which the cases plant rows in) in the discoveries' registry;
 // discUnitMult and dragonTamed ask the registry's runners. The cases call them where they are. The cases of a realm's
 // effects, a discovery's number, a sum and the tax filters ask the registry's finder (theEffectsOfAKindARealmHolds),
-// the fallbacks the effects keep (Taxation Records' 99g, War Academy's 50%, Herbal Lore's 40%), discTaxAdd (the tax
+// the fallback Taxation Records keeps (its 99g), the six kinds whose share has none, discTaxAdd (the tax
 // effect's filters) and discMaxHpFor (a row with no `hp`). _isHumanoidRace (the Plague's victims) reads content's
 // humanoid races: its case holds it to the inline test it replaced, on every race word and none (the matrix's Plagues
 // meet only some).
@@ -51,9 +51,12 @@ import {
 import { discFanaticApplies } from '../../src/engine/rules/discoveries/a-realms-discoveries-in-its-armys-strength.ts';
 import {
   doARealmsDiscoveriesWidenTheWarningsItHears,
+  theChanceARealmsDiscoveriesDragAHeroFromTheField,
+  theChanceARealmsDiscoveriesKeepASpysSuccessQuiet,
   theChanceARealmsDiscoveriesPromoteTheCapitalsArmies,
   theEffectsOfAKindARealmHolds,
   theShareARealmsDiscoveriesDressAFightersWoundsBy,
+  theShareARealmsDiscoveriesMapAroundAnExplorer,
 } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 
 type Obj = Record<string, unknown>;
@@ -106,18 +109,25 @@ describe("the discoveries' lines no matrix game reaches keep their values", () =
     expect(withPlantedRows({ bare: undefined }, (realm) => theEffectsOfAKindARealmHolds(realm, 'tax'))).toEqual([]);
   });
 
-  test("a number a discovery's row doesn't set: War Academy's 50%, Herbal Lore's 40%; none with no such row held", () => {
-    const got = withPlantedRows({ academy: { kind: 'homePromotion' }, herbs: { kind: 'autoHeal' } }, (realm) => [
-      theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(realm),
-      theShareARealmsDiscoveriesDressAFightersWoundsBy(realm),
-    ]);
-    expect(got).toEqual([0.5, 0.4]);
-    expect(
-      withPlantedRows({ bare: undefined }, (realm) => [
-        theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(realm),
-        theShareARealmsDiscoveriesDressAFightersWoundsBy(realm),
-      ]),
-    ).toEqual([null, null]);
+  test('the six kinds whose share is read with no fallback: every row of the content writes it; a row with none throws', () => {
+    const kinds = ['homePromotion', 'autoHeal', 'taxPct', 'spyDisguise', 'adjacentReveal', 'nearDeathSurvival'];
+    const effects = Object.values(DISC_BY_ID).flatMap((d) => [d.effect, d.effect2]);
+    for (const kind of kinds) {
+      const rows = effects.filter((e) => e?.kind === kind);
+      expect(rows.length, kind).toBeGreaterThan(0);
+      for (const e of rows) expect(e?.pct, kind).toBeGreaterThan(0);
+    }
+    const runners = [
+      ['homePromotion', theChanceARealmsDiscoveriesPromoteTheCapitalsArmies],
+      ['autoHeal', theShareARealmsDiscoveriesDressAFightersWoundsBy],
+      ['spyDisguise', theChanceARealmsDiscoveriesKeepASpysSuccessQuiet],
+      ['adjacentReveal', theShareARealmsDiscoveriesMapAroundAnExplorer],
+      ['nearDeathSurvival', theChanceARealmsDiscoveriesDragAHeroFromTheField],
+    ] as const;
+    for (const [kind, run] of runners) {
+      expect(() => withPlantedRows({ bare: { kind } }, run), kind).toThrow(TypeError);
+      expect(withPlantedRows({ bare: undefined }, run), kind).toBeNull();
+    }
   });
 
   test('Taxation Records with no ceiling given (its fixed 99g) and with no income', () => {

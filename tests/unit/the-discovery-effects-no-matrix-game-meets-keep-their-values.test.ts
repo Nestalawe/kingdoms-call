@@ -14,8 +14,8 @@
 //   matrix, which no game's outcome shows), in recordBattleGraves called with its die fed: the fallen unit flees home
 //   on a roll its song lifts it past, and leaves a grave without the song. And the lines' and the fates' effects on rows
 //   the content doesn't write: a beaten unit's death cut stacked past its floor (a quarter), a side asked with none
-//   given, a flight home or a surgery with no number (Battlefield Surgery's 20%: discParam's fallback, moved as it is),
-//   and Flanking Tactics' weights when no discovery has the kind.
+//   given, a flight home with no number, the first of two surgeries, and Flanking Tactics' weights when no discovery
+//   has the kind.
 // - A fighter's aim steadied against each kind of foe (Saints' Relics against the undead, a hero or a guardian:
 //   no game meets it; Bestiaries, Champions' Tourney, Duelling Code), in pcHitChance and pcArrowHitChance, the foe's
 //   kind asked only by an effect against the undead; Veteran Training's +1 in a hero's fighter (pcCharCombatant, his
@@ -400,12 +400,12 @@ describe("the lines' and the fates' effects on rows the content doesn't write", 
     expect(left).toEqual([0.6, 1, 1, 1]);
   });
 
-  test("a flight home with no number, beside one with: the other's points; a surgery with no number, before one with: 20%", () => {
+  test("a flight home with no number, beside one with: the other's points; of two surgeries, the first's chance", () => {
     const got = withPlantedRows(
       {
         hum: { kind: 'elvenEscape' },
         song: { kind: 'elvenEscape', pct: 10 },
-        knife: { kind: 'nearDeathSurvival' },
+        knife: { kind: 'nearDeathSurvival', pct: 0.2 },
         saw: { kind: 'nearDeathSurvival', pct: 0.3 },
       },
       (realm) => [
@@ -1022,14 +1022,13 @@ describe("a realm's discoveries that spot a hero lurking in its province (P1-19a
 });
 
 describe("the orders' and the sight's effects on rows the content doesn't write (P1-19ad)", () => {
-  test('no number: each kind adds nothing, multiplies by 1, or gives its fallback (Disguise 0.5, Ancient Lore 10)', () => {
+  test('no number: each kind adds nothing, or multiplies by 1', () => {
     const got = withPlantedRows(
       {
         spy: { kind: 'spy' },
         cut: { kind: 'counterSpy' },
         hero: { kind: 'spyChar' },
         catch: { kind: 'catchSpy' },
-        quiet: { kind: 'spyDisguise' },
         far: { kind: 'explore' },
         hunt: { kind: 'wildHunt' },
         gold: { kind: 'lairGold' },
@@ -1038,7 +1037,6 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
         drill: { kind: 'practice' },
         rest: { kind: 'rest' },
         watch: { kind: 'spotLurker' },
-        lore: { kind: 'adjacentReveal' },
       },
       (realm) => {
         const anywhere = whereHeSpies('plain', false, false);
@@ -1047,7 +1045,6 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
           whatARealmsDiscoveriesCutARivalSpysChanceBy(realm, anywhere),
           whatARealmsDiscoveriesAddToSpyingOnAHero(realm, anywhere),
           whatARealmsDiscoveriesAddToCatchingASpy(realm, anywhere),
-          theChanceARealmsDiscoveriesKeepASpysSuccessQuiet(realm),
           theFactorARealmsDiscoveriesMultiplyExploringBy(realm, { theGround: 'plain' }),
           theTurnsARealmsDiscoveriesLengthenTheWildHuntBy(realm),
           whatARealmsDiscoveriesAddToALairsGold(realm, { theGround: 'plain', theHerosRace: 'Human' }),
@@ -1064,11 +1061,10 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
             isItTheRealmsHome: () => true,
             isItCoastal: () => true,
           }),
-          theShareARealmsDiscoveriesMapAroundAnExplorer(realm),
         ];
       },
     );
-    expect(got).toEqual([0, 0, 0, 0, 0.5, 1, 0, 0, 0, 0, 0, 0, 0, 10]);
+    expect(got).toEqual([0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
   });
 });
 
@@ -1455,16 +1451,6 @@ describe("the turn's end and the new turn, in their runners (P1-19ag)", () => {
     ]).toEqual([6, 10, 6]);
   });
 
-  test('Taxation Records with no discovery of its kind in the table: the old fallbacks, 5% and 99g', () => {
-    const theRow = DISC_BY_ID['sd14'];
-    Reflect.set(DISC_BY_ID, 'sd14', { ...theRow, effect: undefined });
-    try {
-      expect([taxRecordsGold(1000, null), taxRecordsGold(5000, null), taxRecordsGold(1000, 10)]).toEqual([50, 99, 10]);
-    } finally {
-      Reflect.set(DISC_BY_ID, 'sd14', theRow);
-    }
-  });
-
   test('interest: 5% of the treasury, rounded down, under the ceiling', () => {
     const realm = holding(THE_TURNS_END.merchantGuilds);
     const interest = (theTreasury: number, theCeiling: number) =>
@@ -1553,7 +1539,7 @@ describe("the turn's end and the new turn, in their runners (P1-19ag)", () => {
 });
 
 describe("the turn's end and the new turn, on rows the content doesn't write (P1-19ag)", () => {
-  test("no number: each adds, cuts or heals nothing, keeps the ground's rate, or takes its fallback", () => {
+  test("no number: each adds, cuts or heals nothing, or keeps the ground's rate", () => {
     const got = withPlantedRows(
       {
         tax: { kind: 'tax' },
@@ -1564,8 +1550,6 @@ describe("the turn's end and the new turn, on rows the content doesn't write (P1
         maxHp: { kind: 'maxHp' },
         regen: { kind: 'regen' },
         graveDecay: { kind: 'graveDecay' },
-        homePromotion: { kind: 'homePromotion' },
-        autoHeal: { kind: 'autoHeal' },
       },
       (realm) => [
         taxOf(realm, aProvinceToTax().facts),
@@ -1576,11 +1560,9 @@ describe("the turn's end and the new turn, on rows the content doesn't write (P1
         whatARealmsDiscoveriesAddToAHerosMaximumHp(realm, { isHeTheKing: false, theLevelsOfHisSkills: {} }),
         theHpARealmsDiscoveriesHealAWoundedHeroBy(realm, { isHeTheKing: false }),
         theRateARealmsDiscoveriesLetTheGravesRotAt(realm, 0.1),
-        theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(realm),
-        theShareARealmsDiscoveriesDressAFightersWoundsBy(realm),
       ],
     );
-    expect(got).toEqual([0, 0, 5, 5, 5, 0, 0, 0.1, 0.5, 0.4]);
+    expect(got).toEqual([0, 0, 5, 5, 5, 0, 0, 0.1]);
   });
 
   test("a row's filters the content writes with no other: a tax row's ceiling of its own only, a hero's wage for no alignment", () => {
