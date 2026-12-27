@@ -46,7 +46,7 @@ const aFleetCarryingFoot = { armies: [{ type: 'Galleon Fleet' }, { type: 'Infant
 
 /** The answer as ids: the first step's and the depth (the steps after the first), or null. */
 function theRoute(
-  theColumn: { readonly armies: readonly { readonly type: string }[]; readonly _partSeaThisPhase?: boolean },
+  theColumn: { readonly armies: readonly { readonly type: string }[] },
   itsSeaCap: string,
   itLeadsShips: boolean,
   theMap: ReturnType<typeof aMap>,
@@ -79,8 +79,6 @@ test('a land column goes round a sea, the long way; one that may enter the sea c
     // A column whose flyers or ships carry it (its sea cap 'sea' or 'all') crosses.
     overTheSea: theRoute(aLandColumn, 'sea', false, ring, 1, 4),
     overTheSeaAll: theRoute(aLandColumn, 'all', false, ring, 2, 4),
-    // Part Sea's mark of this phase opens the sea to a land column.
-    partSea: theRoute({ ...aLandColumn, _partSeaThisPhase: true }, 'land', false, ring, 2, 4),
     // The sea itself is never a land column's goal.
     toTheSea: theRoute(aLandColumn, 'land', false, ring, 1, 3),
   }).toEqual({
@@ -88,7 +86,6 @@ test('a land column goes round a sea, the long way; one that may enter the sea c
     theSeaTheFirstStep: { first: 1, depth: 5 },
     overTheSea: { first: 2, depth: 2 },
     overTheSeaAll: { first: 3, depth: 1 },
-    partSea: { first: 3, depth: 1 },
     toTheSea: null,
   });
 });

@@ -47,8 +47,6 @@ interface AProvinceAsARetreatReadsIt {
 interface AProvinceAsItsHullsAreRead {
   readonly garrisonArmies?: readonly (AUnitAsTheSeaLiftMarksIt | null | undefined)[] | null | undefined;
 }
-/** A hero as a retreat reads and moves him: the Part Sea mark of this phase beside the saved hero. */
-type AHeroAsARetreatMovesHim = Character & { readonly _partSeaThisPhase?: unknown };
 /** A unit of the column the lift counts: no gap, and no spectral double (`a && !a._phantom`). */
 function aUnitTheLiftCounts(a: AUnitAsTheSeaLiftMarksIt | null | undefined): a is AUnitAsTheSeaLiftMarksIt {
   return !!a && !a._phantom;
@@ -306,7 +304,7 @@ export function bestRetreat(
 }
 export function retreatOptions(
   turnContext: TurnContext,
-  ch: AHeroAsARetreatMovesHim | null | undefined,
+  ch: Character | null | undefined,
   prov: Province | null | undefined,
   force: AColumnsUnits,
 ): Province[] {
@@ -314,11 +312,10 @@ export function retreatOptions(
   if (!ch || !prov) return [];
   const standing = (force ?? []).filter(aUnitStillStanding);
   const sc = getSeaCapability(standing, ch);
-  const probe = { _partSeaThisPhase: ch._partSeaThisPhase, armies: standing };
   const from = ch._attackedFrom === undefined ? undefined : G.world.provinces[ch._attackedFrom];
   return preferDryGround(
     getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).filter((p2: Province | null | undefined) => {
-      if (!p2 || p2.id === prov.id || !canEnterTerrain(probe, p2.terrain, sc)) return false;
+      if (!p2 || p2.id === prov.id || !canEnterTerrain({ armies: standing }, p2.terrain, sc)) return false;
       if (isFriendlyProvFor(turnContext, p2, ch.player)) return true;
       return (
         !!from &&
@@ -502,7 +499,7 @@ export function navalHoldLine(
 // The naval split itself (its rule above): `cName` is the beaten side as a record (ASideOfABattle).
 export function navalSplitRetreat(
   turnContext: TurnContext,
-  ch: AHeroAsARetreatMovesHim | null | undefined,
+  ch: Character | null | undefined,
   prov: Province | null | undefined,
   live: AColumnsUnits,
   narrative: NarrativeLine[],

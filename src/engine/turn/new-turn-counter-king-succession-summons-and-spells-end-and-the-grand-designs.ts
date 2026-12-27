@@ -64,7 +64,6 @@ function theMarksOfABattleStillOnACompanyAreCleared(a: ACompanyAsTheNewTurnClear
 /** A hero as the new turn clears the turn's spell marks off him (the saved state's schema lacks them: each is
  *  deleted, never read). */
 type AHeroAsTheNewTurnClearsHim = Character & {
-  _partSeaThisPhase?: unknown;
   _elementalSummonedThisTurn?: unknown;
   _curses?: unknown;
   _mirrorImages?: unknown;
@@ -392,7 +391,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       });
     }
     // Clear one-turn spell flags
-    delete c._partSeaThisPhase;
     delete c._elementalSummonedThisTurn;
     delete c._curses;
     delete c._mirrorImages;

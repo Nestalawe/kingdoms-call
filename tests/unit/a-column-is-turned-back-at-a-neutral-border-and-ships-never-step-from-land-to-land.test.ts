@@ -2,8 +2,8 @@
 // ask the same rules): a hero who leads companies is turned back at the border of a realm his own is merely
 // neutral with (a lone hero, an ally's land, an enemy's, unowned ground and his own realm's are open), and a column that
 // leads ships never steps from one land province to another (it may put to sea, and land from it). canEnterTerrain, the
-// ground a column may enter, sits with them: the sea only with ships enough (or Part Sea's mark, which
-// nothing sets), and land unless every company is a ship.
+// ground a column may enter, sits with them: the sea only with ships enough, and land unless every company is a
+// ship.
 //
 // By R-250, a hero who leads companies is also turned back from a province where the companies of a realm his own is
 // neutral with stand, whoever owns it (nobody, or a realm), unless it is his own realm's ground or an ally's; a lone
@@ -112,7 +112,7 @@ test('a column that leads ships may not step from land to land; it may put to se
 const army = (type: string, n: number) =>
   Array.from({ length: n }, (_, i) => ({ type, quality: 'Average', unitName: `${type} ${String(i + 1)}` }));
 
-test('a column enters the sea only with ships enough or Part Sea, and land unless every company is a ship', () => {
+test('a column enters the sea only with ships enough, and land unless every company is a ship', () => {
   const fleet = { armies: army('Galleon Fleet', 2) };
   const shipsAndFoot = { armies: [...army('Galleon Fleet', 2), ...army('Heavy Infantry', 2)] };
   expect(
@@ -120,7 +120,6 @@ test('a column enters the sea only with ships enough or Part Sea, and land unles
       theSeaWithShipsForAll: canEnterTerrain(shipsAndFoot, 'sea', 'all'),
       theSeaWithShipsForTheShips: canEnterTerrain(fleet, 'sea', 'sea'),
       theSeaWithNoShips: canEnterTerrain({ armies: army('Heavy Infantry', 2) }, 'sea', 'land'),
-      theSeaByPartSea: canEnterTerrain({ armies: army('Heavy Infantry', 2), _partSeaThisPhase: true }, 'sea', 'land'),
       aPlainByAFleetAlone: canEnterTerrain(fleet, 'plain', 'sea'),
       aPlainByShipsAndFoot: canEnterTerrain(shipsAndFoot, 'plain', 'sea'),
       aPlainByALoneHero: canEnterTerrain({ armies: [] }, 'plain', 'land'),
@@ -131,7 +130,6 @@ test('a column enters the sea only with ships enough or Part Sea, and land unles
     theSeaWithShipsForAll: true,
     theSeaWithShipsForTheShips: true,
     theSeaWithNoShips: false,
-    theSeaByPartSea: true,
     aPlainByAFleetAlone: false,
     aPlainByShipsAndFoot: true,
     aPlainByALoneHero: true,
