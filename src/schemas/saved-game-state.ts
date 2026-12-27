@@ -786,6 +786,7 @@ export const RealmSchema = z.object({
   _gravesOfItsKingsBeyondRecall: z.array(z.object({ id: CharacterIdSchema, location: ProvinceIdSchema })).optional(),
   conceded: z.boolean().optional(),
   concededTurn: z.number().optional(),
+  // the rivals its watch caught prying: written by older builds, read by nothing; kept so an older save still loads
   _spiedOnThisTurn: z
     .array(
       z.object({

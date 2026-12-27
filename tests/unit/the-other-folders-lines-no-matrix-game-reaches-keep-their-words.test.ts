@@ -179,9 +179,8 @@ describe("the other folders' lines no matrix game reaches keep their words", () 
         '[Intelligence] Home-capital intelligence on Esterhold: the crown draws ~5g in tax income each turn and commands 0 heroes beyond the king.',
         "[Intelligence] 🕵 Counter-intelligence: your watch in Wendmeadow caught Varn's agents prying this turn.",
       ]);
-      expect(players[0]?.['_spiedOnThisTurn']).toEqual([
-        { provId: 2, provName: 'Wendmeadow', byPlayer: 1, byName: 'Varn', turn: 4 },
-      ]);
+      // the warning is the line alone: the save keeps no record of the rivals caught
+      expect(players[0]).not.toHaveProperty('_spiedOnThisTurn');
       expect(players[1]?.['_spiedProvincesThisTurn']).toEqual([2]);
     });
     test('a gap in the roll of heroes is passed over; a spy of no realm marks no realm and is "unknown agents"', () => {
@@ -195,9 +194,10 @@ describe("the other folders' lines no matrix game reaches keep their words", () 
       expect(spyOnAHome(null, G)[1]).toBe(
         '[Intelligence] Home-capital intelligence on Esterhold: the crown draws ~0g in tax income each turn and commands 1 hero beyond the king.',
       );
-      expect(players[0]?.['_spiedOnThisTurn']).toEqual([
-        { provId: 2, provName: 'Wendmeadow', byPlayer: null, byName: 'unknown agents', turn: 4 },
-      ]);
+      expect(spyOnAHome(null, G)[2]).toBe(
+        "[Intelligence] 🕵 Counter-intelligence: your watch in Wendmeadow caught unknown agents's agents prying this turn.",
+      );
+      expect(players[0]).not.toHaveProperty('_spiedOnThisTurn');
       expect(players[0]?.['_spiedProvincesThisTurn']).toBeUndefined();
       expect(players[1]?.['_spiedProvincesThisTurn']).toBeUndefined();
     });
@@ -209,12 +209,12 @@ describe("the other folders' lines no matrix game reaches keep their words", () 
       expect(spyOnAHome(1, { turn: 4, players: unnamed, characters: [], world: { provinces: [] } })[2]).toBe(
         "[Intelligence] 🕵 Counter-intelligence: your watch in Wendmeadow caught an unknown power's agents prying this turn.",
       );
-      expect(unnamed[0]).toMatchObject({ _spiedOnThisTurn: [{ byPlayer: 1, byName: 'an unknown power' }] });
+      expect(unnamed[0]).not.toHaveProperty('_spiedOnThisTurn');
       const players = twoRealms();
       expect(spyOnAHome(5, { turn: 4, players, characters: [], world: { provinces: [] } })[2]).toBe(
         "[Intelligence] 🕵 Counter-intelligence: your watch in Wendmeadow caught an unknown power's agents prying this turn.",
       );
-      expect(players[0]).toMatchObject({ _spiedOnThisTurn: [{ byPlayer: 5, byName: 'an unknown power' }] });
+      expect(players[0]).not.toHaveProperty('_spiedOnThisTurn');
     });
     test("a spy of no realm who lifts a secret from a king's archives: the TypeError the old read threw", () => {
       const secret = Object.values(DISC_BY_ID).find((d) => !d.race && !d.alignment);
