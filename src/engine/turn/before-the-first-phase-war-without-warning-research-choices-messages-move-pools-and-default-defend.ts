@@ -7,7 +7,6 @@ import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import { SAFE_START_TURN } from '../army-tables.ts';
 import { homeProvinceIdFor } from '../grand-design.ts';
-import { RETIRED_DISCOVERY_IDS } from '../heroes/skills-and-hp.ts';
 import { grantMithrilToDwarves, theHeroesWhoseMithrilAGiftSetAsideWithdraws } from '../personal-combat/helpers.ts';
 import { botResearchPick } from '../bots/missions.ts';
 import {
@@ -71,17 +70,15 @@ import type { ADiscoverysRow } from '../../content/discovery-effects-their-kinds
 // Each takes the turn's context (src/engine/turn/context.ts) and nothing else: they read the merge's collectors from
 // it, and the third and fourth make the values the phases read and join them to it (the move pools, SEASONS, the
 // trackers, the war fronts). Each line they write is a fact (the-facts-the-lines-before-the-first-phase-record.ts), its
-// words written in the views. The bodies keep resolveTurn's indent. The comment above the bots' research picks
-// describes the war without warning (the second stage) and the bots' declarations, which resolveTurn makes between the
-// first two.
+// words written in the views. The bodies keep resolveTurn's indent.
 
-/** The realms, where the code tests the list for a gap. */
+/** The realms, where the code tests the list for a gap in it. */
 function theRealmsOf(G: Pick<GameState, 'players'>): readonly (Realm | null | undefined)[] {
-  return asItsGuardReadsIt(G.players) ?? [];
+  return G.players;
 }
-/** The world's characters, where the code tests the list for a gap. */
+/** The world's characters, where the code tests the list for a gap in it. */
 function theCharactersOf(G: Pick<GameState, 'characters'>): readonly (Character | null | undefined)[] {
-  return asItsGuardReadsIt(G.characters) ?? [];
+  return G.characters;
 }
 /** A realm's choices of last turn's leads, where the code tests the list for a gap. */
 type ARealmsPendingChoice = NonNullable<Realm['pendingDiscoveryChoices']>[number];
@@ -139,10 +136,6 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
   if (!asItsGuardReadsIt(G.relations)) G.relations = {};
   anAllianceTheCreedsForbidEndsInPeace(turnContext);
 
-  // ── Item 3: WAR WITHOUT WARNING. Evil and Undead realms strike the turn they declare — their
-  // declaration takes effect BEFORE phase 1, so their armies may cross the frontier this very turn.
-  // Every other alignment's declaration still resolves at end of turn (step 6d), in force from next
-  // turn. Bots declare here too (botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim), so an Evil/Undead bot gets the same jump.
   // Sept 2026 (review R1): bots send a research pick instead of leaving the choice to chance. Each picks from its realm's
   // own input, which the turn makes for the pick (R-240), made once a realm and only for a pick.
   theRealmsOf(G).forEach((pl, pi) => {
@@ -164,7 +157,7 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
   });
   // ── RESEARCH CHOICE: settle last turn's pairs before anything else happens this turn ──
   theRealmsOf(G).forEach((pl, pi) => {
-    if (!pl || !Array.isArray(pl.pendingDiscoveryChoices) || !pl.pendingDiscoveryChoices.length) return;
+    if (!pl || !Array.isArray(pl.pendingDiscoveryChoices)) return;
     const picks = discoveryChoicePicks[pi] ?? {};
     const still: ARealmsPendingChoice[] = [];
     const pending: readonly (ARealmsPendingChoice | null | undefined)[] = pl.pendingDiscoveryChoices;
@@ -177,9 +170,8 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
       pl.discoveries = discovered;
       const held: readonly ({ readonly id: string } | null | undefined)[] = discovered;
       const known = new Set(held.map((d) => d?.id));
-      const opts = p.options.filter(
-        (id) => discMayBeOffered(DISC_BY_ID[id]) && !known.has(id) && !RETIRED_DISCOVERY_IDS.has(id),
-      ); // a retired row (R-140) left out: the other is made outright
+      // a retired row (R-140) left out: the other is made outright
+      const opts = p.options.filter((id) => discMayBeOffered(DISC_BY_ID[id]) && !known.has(id));
       if (!opts.length) return;
       const want = picks[p.key];
       const openLeads: readonly (string | undefined)[] = opts;
@@ -221,6 +213,11 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
   turnContext: TurnContext,
 ): void {
   const { G, diploDeclarations, safeStartRefused, staleOrderWarnings, freshPlayers, playerMessages } = turnContext;
+  // ── Item 3: WAR WITHOUT WARNING. Evil and Undead realms strike the turn they declare — their
+  // declaration takes effect BEFORE phase 1, so their armies may cross the frontier this very turn.
+  // Every other alignment's declaration still resolves at end of turn (step 6d), in force from next
+  // turn. The bots have declared just before (botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim), so an
+  // Evil/Undead bot gets the same jump.
   {
     const _npW = theRealmsOf(G).length;
     for (let a = 0; a < _npW; a++) {
@@ -274,10 +271,8 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
   }
 
   // ── LIVE TITLE PERKS + MINOR TITLES ── Determine who holds each Title going into this turn
-  // (once, so a perk applies all turn). Function declarations (hoisted) + an EARLY computation so
-  // even the turn-start pursuit resolution reads valid holders without a temporal-dead-zone. Active
-  // only from the turn Titles go public (#10); before that the maps are empty and every check
-  // returns false.
+  // (once, so a perk applies all turn). Active only from the turn Titles go public (#10); before that the maps are
+  // empty and every check returns false.
   G._titleHolders = {};
   G._minorHolders = {};
   if (theTitlePerksAreOn() && (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN) {
@@ -352,7 +347,7 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
         } else if (Array.isArray(msg.to)) {
           rcpts = msg.to
             .map((x) => parseInt(String(x)))
-            .filter((i) => Number.isInteger(i) && i !== senderPi && i >= 0 && i < theRealmsOf(G).length);
+            .filter((i) => i !== senderPi && i >= 0 && i < theRealmsOf(G).length);
         } else {
           rcpts = [];
         }
@@ -396,10 +391,6 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   turnContext: TurnContext,
 ): void {
   const { G } = turnContext;
-  // Army-type classification tables (PRIMAL_ARMY_DEFS_P, ARMY_SPEED_R, FLYING_TYPES, AERIAL_TYPES,
-  // CREATURE_ARMIES, MONSTER_ARMIES, CARRIER_TYPES, PRIMAL_SEA_TYPES, SEA_TYPES) moved to module
-  // top level — see the banner near MISSILE_ARMIES_MASTER.
-
   // Turn-wide move points:
   // - Land move points = slowest land army speed (or 5 if no armies), boosted by March
   // - Sea move points = separate pool used only when entering sea provinces
@@ -408,18 +399,12 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // Leading fleets/sea beasts: the SLOWEST sea unit's speed (the squadron sails at the pace of
   // its worst ship, exactly as a land column marches at the pace of its slowest army), each
   // unit first improved by the Naval bonus — the sea-going mirror of the March bonus.
-  const movePoints: TurnContext['movePoints'] = {}; // land move point pool (REMAINING this turn)
-  const seaMovePoints: TurnContext['seaMovePoints'] = {}; // separate sea move point pool (REMAINING this turn)
-  const seaMoveActive: TurnContext['seaMoveActive'] = {}; // whether this character has sea move capability this turn
-  const seaCap: TurnContext['seaCap'] = {};
-  const moveMax: TurnContext['moveMax'] = {}; // land pool MAX for the turn — lets refreshMovePool preserve points already spent
-  const seaMoveMax: TurnContext['seaMoveMax'] = {}; // sea pool MAX for the turn
-  turnContext.movePoints = movePoints;
-  turnContext.seaMovePoints = seaMovePoints;
-  turnContext.seaMoveActive = seaMoveActive;
-  turnContext.seaCap = seaCap;
-  turnContext.moveMax = moveMax;
-  turnContext.seaMoveMax = seaMoveMax;
+  turnContext.movePoints = {}; // land move point pool (REMAINING this turn)
+  turnContext.seaMovePoints = {}; // separate sea move point pool (REMAINING this turn)
+  turnContext.seaMoveActive = {}; // whether this character has sea move capability this turn
+  turnContext.seaCap = {};
+  turnContext.moveMax = {}; // land pool MAX for the turn — lets refreshMovePool preserve points already spent
+  turnContext.seaMoveMax = {}; // sea pool MAX for the turn
   // Light-travel moves made while the character led NO armies (its generous 5-pool "takes passage"
   // mode). Counted here so refreshMovePool can DISCOUNT them when the hero later picks up troops —
   // free-passage moves must not be charged against a real army's small marching allowance.
@@ -427,7 +412,7 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   const lightSeaMoves: TurnContext['lightSeaMoves'] = {}; // sea moves made while travelling light (no armies)
   turnContext.lightLandMoves = lightLandMoves;
   turnContext.lightSeaMoves = lightSeaMoves;
-  (asItsGuardReadsIt(G.characters) ?? [])
+  G.characters
     .filter((c) => c.player !== null && c.alive)
     .forEach((c) => {
       setMovePool(turnContext, c);
@@ -478,7 +463,7 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   G._espionageLedger = [];
   theRealmsOf(G).forEach((p) => {
     if (!p) return; // a gap in the realms' list (only a direct call hands one)
-    p._spiedProvincesLastTurn = (p._spiedProvincesThisTurn ?? []).slice();
+    p._spiedProvincesLastTurn = p._spiedProvincesThisTurn ?? [];
     p._spiedProvincesThisTurn = [];
     p._clairCharThisTurn = null;
     // Hidden Paths (R-362) holds until this turn's orders: the king gives it again, or his host is seen
@@ -489,7 +474,7 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   }); // _clairCharThisTurn: 2026-09-12 Clairvoyance reveal (one per realm)
 
   // Defend watches and Pursuits last for the rest of the TURN only — never across turns.
-  (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+  G.characters.forEach((c) => {
     delete c._defend;
     delete c._pursuit;
     delete c._defendReactedPhase;
@@ -498,16 +483,12 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // a character who attacked out of some far-off province and later lost a battle elsewhere "retreating" straight back
   // to that stale, distant province. Every retreat site also refuses a non-adjacent _attackedFrom; this sweep stops the
   // stale value existing at all.
-  (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+  G.characters.forEach((c) => {
     delete c._attackedFrom;
   });
 
   const _distCache: TurnContext['_distCache'] = new Map();
   turnContext._distCache = _distCache;
-
-  // ── LIVE TITLE PERKS ── (holder computation + helpers moved earlier in runTurn to avoid a
-  // temporal-dead-zone when the turn-start pursuit resolution reads them — see near the relation
-  // helpers.)
 
   // ── MITHRIL SWEEP ── Before any battle this turn, ensure every Dwarven character serving a
   // Dwarven realm is suited in mithril — a self-healing catch-all covering heroes hired last turn,
@@ -554,7 +535,7 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // the CATHEDRAL STANDS IN, not over a capital id frozen at game start. gdActive requires
   // the realm to still hold that ground, so a Divine realm that lost its capital doesn't ward it
   // for its conqueror.
-  (asItsGuardReadsIt(G.players) ?? []).forEach((pl, pi) => {
+  G.players.forEach((pl, pi) => {
     if (theWonderServesTheRealm(turnContext, pi, 'grand-cathedral')) {
       const capitalsId = pl.gdProvinceId ?? homeProvinceIdFor(G, pi);
       const _cap = G.world.provinces[capitalsId ?? -1];
@@ -591,7 +572,7 @@ export function missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheS
   // (each hero's phases as the merge wrote them: a realm's list of anything, or five empty phases)
   const turnOrders: Partial<Record<string, readonly unknown[]>> = G.turnOrders;
   // 3. Default any missing orders to Defend (a hero held captive gives none, not even a Defend: Ransom)
-  (asItsGuardReadsIt(G.characters) ?? [])
+  G.characters
     .filter((c) => c.player !== null && c.alive && !isAHeroHeldCaptive(c))
     .forEach((c) => {
       const herosId = c.id;

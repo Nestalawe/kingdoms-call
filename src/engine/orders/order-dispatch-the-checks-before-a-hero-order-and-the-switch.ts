@@ -115,12 +115,7 @@ export function processOrder(
   // 2026-09-29 (the owner): a BOT's Practice on a skill that has reached 5 SINCE its orders were written (an earlier
   // phase's practice or experience in the field this turn) switches to its next skill below 5 — unless it is
   // teaching a comrade practising that skill beside it this phase, or drilling troops that can still improve.
-  if (
-    action === THE_HERO_ORDERS.practice.key &&
-    c.player != null &&
-    asItsGuardReadsIt(_botPlayerIdx)?.has(c.player) &&
-    o.target
-  ) {
+  if (action === THE_HERO_ORDERS.practice.key && c.player != null && asItsGuardReadsIt(_botPlayerIdx)?.has(c.player)) {
     const _S = aTargetInWords(o.target);
     const _sn = G._phaseSkillSnapshot?.[c.id] ?? asItsGuardReadsIt(c.skills) ?? {};
     const _myL = aLevelByAnyName(_sn, _S);
@@ -128,7 +123,6 @@ export function processOrder(
       const _teaching = (asItsGuardReadsIt(G.characters) ?? []).some(
         (t: Character | null | undefined) =>
           t?.alive &&
-          t.id !== c.id &&
           t.player === c.player &&
           t.location === c.location &&
           (() => {

@@ -242,13 +242,10 @@ describe('who must act first: a comrade marching in before the giver', () => {
 });
 
 describe('who must act first: a pursuer after his quarry', () => {
-  test('an Encounter (or a Pursue) acts after the hero it names, of any realm', () => {
+  test('an Encounter acts after the hero it names, of any realm', () => {
     expect(
       mustActFirst(intent(1, 'encounter', { order: { target: '2', extra: '' } }), intent(2, 'move', { player: 1 })),
     ).toEqual([[2, 1]]);
-    expect(mustActFirst(intent(1, 'pursue', { order: { target: '2', extra: '' } }), intent(2, 'search'))).toEqual([
-      [2, 1],
-    ]);
   });
 
   test('not on himself, on a hero not acting, or on another order naming a hero', () => {

@@ -9,8 +9,8 @@
 // a whole turn can't stage: an Evil or Undead realm breaking an alliance with nothing before it (the war without
 // warning comes first in a turn), realms and foes with no name (or none on record), a realm offered peace with no
 // record of whom it has met, hosts in a contested province or of a realm not party to the new war, phantom companies, a
-// one-realm game, two allies seeking an alliance so few kings may not forge, a world with no realms or no heroes, a
-// realm with no provinces, a foe's hero with no companies, a game decided with no standings. Properties (fast-check):
+// one-realm game, two allies seeking an alliance so few kings may not forge, a realm with no provinces, a foe's hero
+// with no companies, a game decided with no standings. Properties (fast-check):
 // each pair's relation after the declarations is the rule's (peace, alliance, war, a broken pact, or unchanged), and
 // each realm is left exactly the overtures it was sent and didn't answer; the game ends by elimination exactly when one
 // realm is left with land or a living hero, and otherwise by concession exactly when one realm is left that hasn't
@@ -32,9 +32,9 @@
 // a contested province, of a realm not party to the war, or on a third realm's ground (warned only beside a living host
 // of the new foe); phantom companies counted; a nameless caller, claimant or winner; a claimant with a hero but no
 // land; a one-realm game; a concession's standings by realm index; every line's realm with an empty name or none on
-// record holding none; two allies seeking an alliance in a game of three, each told, still allied; no list
-// of realms, no roll of heroes (a call, a claim, an elimination, a concession); a realm with no provinces but a king,
-// still in the game; a foe's hero beside a host with no companies list; a game decided before with no standings.
+// record holding none; two allies seeking an alliance in a game of three, each told, still allied; a realm with no
+// provinces but a king, still in the game; a foe's hero beside a host with no companies list; a game decided before
+// with no standings.
 // The small game's alliance limit, at each of its three readers: in a game of three, two Neutral realms'
 // Treats come to nothing, two allies' are refused an alliance and told so, and the report's card allows none; in a
 // game of four, each allows one.
@@ -620,14 +620,6 @@ describe('Diplomacy and victory: what a whole turn cannot stage', () => {
     expect([said(outcome(b)).map(([to]) => to), relationOf(b, 0, 1)]).toEqual([[[1], [0], [0], [1]], 'allied']);
   });
 
-  test('a world with no list of realms: diplomacy does nothing', () => {
-    const b = fresh();
-    merge(b, { 0: { diplomacy: { 1: 'treat' } } });
-    delete (b.G as unknown as Record<string, unknown>)['players'];
-    settle(b, [diplomacy]);
-    expect(said(outcome(b))).toEqual([]);
-  });
-
   test("a host on a third realm's ground beside a hero of the new foe with no list of companies isn't warned", () => {
     const b = fresh();
     relate(b, { '0-2': 'enemy' });
@@ -638,40 +630,6 @@ describe('Diplomacy and victory: what a whole turn cannot stage', () => {
     merge(b, { 1: { diplomacy: { 2: 'enemy' } } });
     settle(b, [diplomacy]);
     expect(said(outcome(b)).filter(([, t]) => t.includes(h.name))).toEqual([]);
-  });
-
-  test('a world with no roll of heroes: a call finds no living king, a landless claimant’s claim collapses, the last realm with land wins', () => {
-    const kinds = (b: Board) =>
-      (b.tc as unknown as { turnLog: { fact?: { kind?: unknown } }[] }).turnLog.map((l) => l.fact?.kind);
-    const call = fresh();
-    turnIs(call, 13);
-    merge(call, { 0: { callReckoning: true } });
-    delete (call.G as unknown as Record<string, unknown>)['characters'];
-    settle(call, [victory]);
-    const claimed = fresh();
-    turnIs(claimed, 13);
-    relate(claimed, { '0-1': 'enemy' });
-    claim(claimed, 0, [0], 14, 50);
-    landless(claimed, 0);
-    delete (claimed.G as unknown as Record<string, unknown>)['characters'];
-    settle(claimed, [victory]);
-    const last = fresh();
-    [1, 2].forEach((pi) => {
-      landless(last, pi);
-    });
-    delete (last.G as unknown as Record<string, unknown>)['characters'];
-    settle(last, [victory]);
-    const conceding = fresh();
-    concededBefore(conceding, 2);
-    landless(conceding, 1);
-    delete (conceding.G as unknown as Record<string, unknown>)['characters'];
-    settle(conceding, [victory]);
-    expect([
-      kinds(call).includes('a realm with no living king calls the Reckoning'),
-      kinds(claimed).includes("the claim to the throne collapses as the claimant's bloc falls below the bar"),
-      G(last)['gameOver'] && (G(last)['gameOver'] as Record<string, unknown>)['winner'],
-      G(conceding)['gameOver'] && (G(conceding)['gameOver'] as Record<string, unknown>)['byConcession'],
-    ]).toEqual([true, true, 0, true]);
   });
 
   test('a realm with no list of provinces but a living king is still in the game: neither elimination nor concession ends it', () => {

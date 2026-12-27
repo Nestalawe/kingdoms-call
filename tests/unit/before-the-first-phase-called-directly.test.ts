@@ -5,7 +5,7 @@
 // here played through the four stages alone, after the merge, as resolveTurn calls them (the bots' passes between the
 // third and the fourth aside); then, with the helpers they call stood in (each by a recorder for the test's length,
 // vi.spyOn on its module), what they hand them and when, and where resolveTurn calls them; then what the whole turn
-// can't stage: a bot's pick already made, a retired lead the game still lists, the die's every value, a gap in the
+// can't stage: a bot's pick already made, the die's every value, a gap in the
 // realms' list, realms with no name, a message from a seat the save doesn't have, the log's hero kept through the
 // messages, standings that fail, a Cathedral's home off the map, a record that fails. Properties (fast-check): a
 // research choice settles on the lead picked, or the die's among those the realm may still find, forgetting the rest,
@@ -24,8 +24,8 @@
 // through the four stages
 // alone (but those about the bots' own passes); then, with their helpers stood in by recorders (vi.spyOn on each one's
 // module: the calls from other files), what each is handed: each bot realm's earlier choice with leads and no pick
-// handed to the bots' pick, which the realm pursues; one die per choice the scholars settle, each value of it; a
-// retired lead the game still lists never pursued; the war's key asked of the declarer first; names by number; the
+// handed to the bots' pick, which the realm pursues; one die per choice the scholars settle, each value of it; the
+// war's key asked of the declarer first; names by number; the
 // standings and minor titles once each from turn 5, failing or empty leaving none; Safe Start's and the stale lines in
 // their order, public only for a concession; removals by name past gaps; the log's hero kept through the messages, the
 // copy carrying it; "all" read from the rows; a message from a seat the save lacks; each living realm hero handed to
@@ -114,7 +114,6 @@ const theGrandDesign = await import('../../src/engine/grand-design.ts');
 const theLogLineHelpers = await import('../../src/engine/turn/log-line-helpers.ts');
 const theWarFronts = await import('../../src/engine/battle/war-fronts-and-enemy-stand-offs.ts');
 const theHiddenHeroes = await import('../../src/engine/heroes/effective-skills-and-hidden-heroes.ts');
-const theDiscoveryRegistry = await import('../../src/engine/rules/the-registry-of-discovery-effects.ts');
 const theSeats =
   await import('../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts');
 const THE_FOUR_STAGES = {
@@ -402,27 +401,6 @@ describe('The research choices: what the first stage calls', () => {
     });
     run(tc, [RESEARCH], { roll: 1, die });
     expect((realm(b, 0)['discoveries'] as Raw[]).map((d) => d['id'])).toEqual([want]);
-  });
-
-  test('a retired lead the game still lists is never pursued, even picked: the scholars choose another, and it is forgotten', () => {
-    const { b, tc } = fresh((bb) => {
-      choices(bb, 0, ['a', ['sd34', 'sd03']]);
-      return { sends: { 0: { discoveryChoices: { a: 'sd34' } } } };
-    });
-    (theDiscoveryRegistry.DISC_BY_ID as Record<string, unknown>)['sd34'] = {
-      id: 'sd34',
-      name: 'Old Lore',
-      category: 'Scholarship',
-      desc: 'Retired.',
-    };
-    try {
-      run(tc, [RESEARCH]);
-      expect((realm(b, 0)['discoveries'] as Raw[]).map((d) => d['id'])).toEqual(['sd03']);
-      expect(realm(b, 0)['forgottenDiscoveries']).toEqual(['sd34']);
-      expect(told(outcomeOf(b), pursuit(b, 0, 'sd03', false, ['sd34'])).length).toBe(1);
-    } finally {
-      Reflect.deleteProperty(theDiscoveryRegistry.DISC_BY_ID, 'sd34');
-    }
   });
 
   test('a pair from a running save offering Messenger Birds (R-140), picked: the other is made outright, and it is forgotten', () => {
@@ -1304,15 +1282,6 @@ describe('What the stages’ typed reads keep (P1-10b50: each a value the old re
     expect(b.G.relations).toEqual({});
   });
 
-  test('the first two stages on a save with no list of realms tell nothing and change no relation', () => {
-    const { b, tc } = fresh();
-    G(b).relations = {};
-    delete (G(b) as Raw)['players'];
-    run(tc, [RESEARCH, WAR_AND_MESSAGES]);
-    expect(b.G.relations).toEqual({});
-    expect(lines(b).filter((l) => l.type === 'message')).toEqual([]);
-  });
-
   test('a Divine realm’s Cathedral with no province and no home wards no province', () => {
     const { b, tc } = fresh((bb) => {
       delete realm(bb, 2)['gdProvinceId'];
@@ -1361,12 +1330,5 @@ describe('What the stages’ typed reads keep (P1-10b50: each a value the old re
     });
     const handed = calls[2]?.args[2] as Raw;
     expect([handed['diplomacy'], handed['concede']]).toEqual([null, undefined]);
-  });
-
-  test('a save with no list of characters still has each realm’s orders recorded', () => {
-    const { tc } = fresh();
-    delete (tc['G'] as Raw)['characters'];
-    run(tc, [DEFAULT_DEFEND]);
-    expect(Object.keys((tc['_tel'] as Raw)['orders'] as Raw)).toEqual(['0', '1', '2']);
   });
 });

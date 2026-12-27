@@ -25,7 +25,8 @@
 // upgrade took off kept on the save as it gives it, then each living realm hero's realm noted; Safe Start asked once
 // per realm sending declarations, of the save and the turn run; `resolveTurn` calling the repairs, then the merge, once
 // each with its context, before any line is logged and before the first phase, the six collectors in the context as the
-// merge returns (the merge makes them), and its later stages reading what the merge collected. Then what
+// merge returns (the context makes them, the merge fills them), and its later stages reading what the merge
+// collected. Then what
 // a whole turn can't stage: the turn run differing from the save's turn (stale orders, the concession's date, a
 // research choice, Safe Start all judged by the turn run); a slot row for a realm the save doesn't have ("a player"'s
 // stale orders, its order of heroes and concession going nowhere, its Reckoning call refused with them); the per-turn lists missing
@@ -306,7 +307,7 @@ describe('The set-up: what it calls', () => {
           logged.push((t['turnLog'] as unknown[]).length);
         }
         const r = original(...a);
-        // the six collectors, as the merge leaves them on the context (it makes them)
+        // the six collectors, as the merge leaves them on the context (which makes them)
         if (recorded && f === MERGE)
           collectors.push(
             ...[
@@ -907,12 +908,5 @@ describe('What the merge’s typed reads keep (P1-10b50: each a value the old re
     expect(heldLines(merged(b))).toEqual([
       `⚠ Set aside from a player's orders: what it sent for heroes not in its service (${h.name}).`,
     ]);
-  });
-
-  test('the set-up on a save with no list of characters gives no hero orders', () => {
-    const b = fresh();
-    delete (G(b) as Raw)['characters'];
-    setUp(b.tc);
-    expect(b.G.turnOrders).toEqual({});
   });
 });

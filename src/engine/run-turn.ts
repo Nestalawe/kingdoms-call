@@ -182,11 +182,6 @@ export function resolveTurn(
 
     // (the orders were cleared in step 2a, before the save was upgraded)
 
-    // NOTE: the bot passes and the default-to-Defend pass run inside the resolution
-    // try-block, so the bot hunters' duel forecast can call the engine's personal-combat resolver,
-    // whose function declarations live in that block. A bot-pass failure therefore also restores the
-    // players' orders.
-
     ensureAllLairHoards(G); // stocks any lair from a pre-hoard save (no-op afterwards)
 
     // 4. Run all 5 phases
@@ -204,8 +199,7 @@ export function resolveTurn(
     warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages(turnContext);
 
     movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeTheBotsPlan(turnContext);
-    // ── BOT DECISIONS + default-to-Defend ── run here, after every helper const in this block is initialised
-    // (the hunters' duel forecast needs autoEncounterPlan / NPC_SPELL_BY_SCHOOL / resolvePersonalCombat).
+    // ── BOT DECISIONS + default-to-Defend ──
     // 2c. BOT DECISIONS — the bots plan their turn (concessions, movement, muster, economy, actions, Spring's
     // orders, the reckoning), using the start-of-turn world state, before the default-to-Defend pass fills the
     // rest. This is where their turn is decided; then each sends it through the player portal's door (below).
