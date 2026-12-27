@@ -191,7 +191,7 @@ export function resolveWildCallingOrder(
   }
   theProvinceIsHanded(prov); // the province he stands in (processOrder's: there is one)
   if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return; // R-250 (b): a neutral realm's host stands here
-  const _wcIsBeast = (u: Army | null | undefined) =>
+  const _wcIsBeast = (u: Army | null | undefined): u is Army =>
     !!u && !u._isSkeletal && (CREATURE_ARMIES.has(u.type) || MONSTER_ARMIES.has(u.type) || !!primalDefs[u.type]);
   const _wcWon: Army[] = [];
   const _wcHeard: WhereAWildCallingToreBeastsFrom[] = [];
@@ -208,7 +208,8 @@ export function resolveWildCallingOrder(
       _wcCalled++;
       if (_wcWon.filter(beastCommandCount).length >= _wcRoom) continue;
       if (d100() <= THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING) {
-        _wcWon.push(Object.assign({}, theOneTakenOut(arr, i), { _pacified: true }));
+        theOneTakenOut(arr, i);
+        _wcWon.push({ ...u });
         // named once however many of its beasts answer (the same garrison, or a hero of the same name)
         if (from && !_wcHeard.some((h) => theSamePlaceAsNamed(h, from))) _wcHeard.push(from);
       }

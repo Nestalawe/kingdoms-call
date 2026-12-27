@@ -169,7 +169,7 @@ export const ArmySchema = z.object({
   // (read by Wraith's Touch) a company of Wraiths raised by Raise Wraiths
   _isWraith: z.boolean().optional(),
   // Fields a human realm's orders and the orders no bot gives save
-  // a wild beast that answered a Wild Calling and fell in behind the caller (written, never read)
+  // a wild beast that answered a Wild Calling: written by older builds, read by nothing; kept so an older save still loads
   _pacified: z.boolean().optional(),
 });
 export type Army = z.infer<typeof ArmySchema>;

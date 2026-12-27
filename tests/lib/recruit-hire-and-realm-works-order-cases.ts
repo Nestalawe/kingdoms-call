@@ -2081,7 +2081,7 @@ export const WILD_CALLING_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: {
           led: [char(o, h).armies.length, char(o, w).armies.length],
-          pacified: char(o, h).armies.filter((a) => a['_pacified']).length,
+          marked: char(o, h).armies.filter((a) => '_pacified' in a).length,
           told:
             says(o, `🐾`) &&
             says(
@@ -2089,7 +2089,7 @@ export const WILD_CALLING_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
               `sounds a Wild Calling in ${here.name} — 1 of 30 wild creatures answer and fall in behind your banner (torn from ${w.name})!`,
             ),
         },
-        want: { led: [9, 29], pacified: 1, told: true },
+        want: { led: [9, 29], marked: 0, told: true },
       };
     },
   },

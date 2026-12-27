@@ -26,8 +26,8 @@
 // named by the schema, so a new mastery order can't slip past, and each one's once-a-turn stamp; and the rare orders'
 // fields, each staged on the matrix's own turn (which parses strictly as it is) as its writer writes it: Release Hero's
 // `_releasedBy` on the hero and his grave (`recordHeroGrave` called), a Moderate or Legendary lair cleared,
-// Clairvoyance's and a wandering hero's spied entry, the Grand Design, a win by elimination, every realm conceded, a
-// Wild Calling's beasts (a game without `botDiplomacy`, which the schema requires, is version 2's step's: `a-saved-
+// Clairvoyance's and a wandering hero's spied entry, the Grand Design, a win by elimination, every realm conceded
+// (a game without `botDiplomacy`, which the schema requires, is version 2's step's: `a-saved-
 // games-old-shapes-…`). Red on its base (27 of 35; the 7 mastery orders the
 // bots give and the matrix's turn itself pass). Level 1: three turns by direct import and values parsed, about 2 s; a
 // static test can't parse a save. TypeScript, in `unit/`
@@ -313,16 +313,6 @@ const fieldsTheRareOrdersSave: [string, string, (s: Obj) => void][] = [
         standings: standings(s),
         _announced: true,
       };
-    },
-  ],
-  [
-    "Wild Calling: a primal province's beasts answer and fall in behind the caller, each company marked",
-    'src/engine/orders/realm-works-orders-the-wild-and-grand-design.ts',
-    (s) => {
-      const hero = aHeroOfTheRealm(s);
-      const company = objectsIn(s, 'characters').flatMap((c) => objectsIn(c, 'armies'))[0];
-      if (!company) throw new Error('the save has no company');
-      hero['armies'] = [...objectsIn(hero, 'armies'), { ...copyOf(company), _pacified: true }];
     },
   ],
 ];
