@@ -1,3 +1,4 @@
+import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
 import { kcRng } from '../rng.ts';
@@ -684,7 +685,7 @@ export function resolveMoveOrder(
     const prevExp = (toProv.exploredBy[c.player] ?? 0) || 0;
     // 2026-09-21 (the owner): the FIRST time a character sets foot in a province their realm has not
     // fully mapped, they may learn Explorer (frequent-action rate). Remembered per character.
-    if (prevExp < 100) {
+    if (prevExp < A_PROVINCES_FULL_MAP) {
       c._xpFirstEntry ??= [];
       if (!c._xpFirstEntry.includes(toProv.id)) {
         c._xpFirstEntry.push(toProv.id);
@@ -726,7 +727,7 @@ export function resolveMoveOrder(
     // Check if any features are now discoverable
     const totalF = (asItsGuardReadsIt(toProv.features) ?? []).length;
     if (totalF > 0) {
-      const thresh = 100 / totalF;
+      const thresh = A_PROVINCES_FULL_MAP / totalF;
       const _spotted: ProvinceFeature[] = [];
       toProv.features.forEach((f, idx) => {
         if (

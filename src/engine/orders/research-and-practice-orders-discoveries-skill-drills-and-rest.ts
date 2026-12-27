@@ -1,3 +1,4 @@
+import { REST_HEAL_PCT } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { doesAGiftOfHisRealmsRaceQuickenAHerosLearning } from '../rules/the-registry-of-the-race-gifts.ts';
 import { KC_THE_GOLD_A_SAGE_MASTERS_NEW_DISCOVERY_BRINGS, KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
@@ -12,6 +13,7 @@ import { d100 } from '../dice-and-army-names.ts';
 import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import {
   aSkillAtThisLevelIsPractisedNoFurther,
+  THE_FACTOR_A_PEER_BESIDE_HIM_MULTIPLIES_A_HEROS_PRACTICE_BY,
   theBaseChanceAPracticeAloneRaisesASkill,
   theChanceAHeroPractisingAloneRaisesHisSkill,
   thePerseveranceOfAHeroWhoFailedPracticesThisTurn,
@@ -485,7 +487,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     } else if (peers.length > 0) {
       // Group practice among equals — the shared drilling adds a bonus equal to HALF each
       // character's normal chance of improving (i.e. total = 1.5× the solo chance).
-      successChance = soloChance * 1.5;
+      successChance = soloChance * THE_FACTOR_A_PEER_BESIDE_HIM_MULTIPLIES_A_HEROS_PRACTICE_BY;
       theChance = {
         kind: 'a hero practises alongside peers of his level',
         peerNames: peers.map((t) => t.name),
@@ -663,7 +665,6 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
 // Rest: hit points back, 30% of his maximum (all of it with Medical Arts).
 export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
-  const REST_HEAL_PCT = 0.3;
   // sd28 Medical Arts: better healing on rest
   const hisRealm = c.player === null ? undefined : G.players[c.player]; // a wanderer's: none, as JavaScript reads it
   // Medical Arts: a single Rest fully restores HP (the discoveries' registry's: "orderOutcome: a

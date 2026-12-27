@@ -1,3 +1,4 @@
+import { aSeasonsPhasesWithNoOrderYet } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import {
   mayADeclarationStandThoughARealmIsOut,
   whetherTheRealmHasConceded,
@@ -576,7 +577,7 @@ export function missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheS
     .filter((c) => c.player !== null && c.alive && !isAHeroHeldCaptive(c))
     .forEach((c) => {
       const herosId = c.id;
-      turnOrders[herosId] ??= [null, null, null, null, null];
+      turnOrders[herosId] ??= aSeasonsPhasesWithNoOrderYet();
       // a phase of the turn he was sent no order for (fewer than five sent) is a Defend too
       const hisOrders = turnOrders[herosId];
       turnOrders[herosId] = Array.from({ length: Math.max(KC_SEASONS.length, hisOrders.length) }, (_, ph) =>

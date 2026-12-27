@@ -1,3 +1,4 @@
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   KC_A_HEROS_WAGE_IN_SERVICE,
@@ -429,7 +430,7 @@ export function resolveReleaseHeroOrder(
   delete c._paysDoubleTo; // the double wage of a realm that slew him ends with his service to it (R-486)
   c.pay = theWageOfAHeroInService(KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, c); // wandering default; the real asking price is rebuilt at the hire desk (alignment + skill premium)
   const hisOrders = G.turnOrders[c.id];
-  if (hisOrders) for (let p2 = ph + 1; p2 < 5; p2++) hisOrders[p2] = null;
+  if (hisOrders) for (let p2 = ph + 1; p2 < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p2++) hisOrders[p2] = null;
   theProvinceIsHanded(prov);
   emit(turnContext, {
     type: 'hire',

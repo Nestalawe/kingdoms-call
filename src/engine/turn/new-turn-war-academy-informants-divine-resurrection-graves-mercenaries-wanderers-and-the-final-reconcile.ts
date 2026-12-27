@@ -1,3 +1,4 @@
+import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { kcRng } from '../rng.ts';
 import { doesAProvinceHoldABarrowARealmHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import {
@@ -230,7 +231,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   G.players.forEach((p, pi) => {
     // (the discoveries' registry's: "visibility: a realm's discoveries chart a province")
     if (!doARealmsDiscoveriesChartAProvince(G.players[pi])) return;
-    const _unseen = G.world.provinces.filter((pv) => ((pv.exploredBy?.[pi] ?? 0) || 0) < 100);
+    const _unseen = G.world.provinces.filter((pv) => ((pv.exploredBy?.[pi] ?? 0) || 0) < A_PROVINCES_FULL_MAP);
     if (_unseen.length === 0) {
       emit(turnContext, {
         type: 'explore',
@@ -243,8 +244,8 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     }
     const _pk = theOneThePickFell(_unseen[Math.floor(kcRng() * _unseen.length)]);
     _pk.exploredBy ??= {};
-    _pk.exploredBy[pi] = 100;
-    _pk.explored = 100;
+    _pk.exploredBy[pi] = A_PROVINCES_FULL_MAP;
+    _pk.explored = A_PROVINCES_FULL_MAP;
     if (!Array.isArray(_pk.visitedBy)) _pk.visitedBy = [];
     emit(turnContext, {
       type: 'explore',

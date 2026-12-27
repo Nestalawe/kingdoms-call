@@ -61,8 +61,7 @@ Its known defects, each keeping its id and its row in [the bots' known defects](
 the assessment of 5 December gathered it, in a sweep's file ([Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps)):
 - the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move
   reaches and the infiltration's reach differed, and are fixed by #950);
-  KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
-  their rule too, each a `refactor-only` row outside Run B;
+  KD-175 (two more copies of the hex step) agrees with its rule too, a `refactor-only` row outside Run B;
 - the copies that differ from their rule, each a fix with its balance report: the bots' sea lift (fixed by #949) and
   their marches' reach (fixed by #950) with Run B; the bots' income, wage bill and battle estimate (fixed by B-33) after it.
 

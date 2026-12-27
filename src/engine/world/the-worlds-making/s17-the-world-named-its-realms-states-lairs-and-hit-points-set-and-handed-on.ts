@@ -5,6 +5,7 @@
 // mithril, the lairs' grades, names and hoards, the barrows and the graves seeded, every hero's hit points, the
 // save's marks, and whether the game may only declare war (R-255: begun with three realms or fewer, computer realms
 // counted).
+import { aSeasonsPhasesWithNoOrderYet } from '../../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../saves/the-saved-games-version-this-build-writes.ts';
 import { renameLairsThematicP } from '../../names.ts';
 import { ITEMS_BY_TIER } from '../../items/tiers-and-hoards.ts';
@@ -81,7 +82,7 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   allChars
     .filter((c) => c.player !== null && c.alive)
     .forEach((c) => {
-      turnOrders[c.id] = [null, null, null, null, null];
+      turnOrders[c.id] = aSeasonsPhasesWithNoOrderYet<never>();
     });
 
   const theBandsTheWorldStartsWith: ABandAsTheSeedingMakesIt[] = [];

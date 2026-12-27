@@ -2,6 +2,10 @@
 // Each takes the names it reads as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts) and returns
 // false where the cast ends ("the cast ends here": no skill gain) and true at its end ("the spell is worked"). The
 // table in the-action-spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+import {
+  aSeasonsPhasesWithNoOrderYet,
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+} from '../../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { kcRng } from '../../rng.ts';
@@ -373,7 +377,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
       (x) => x.heroId === hero.id && x.casterId === c.id && x.player === c.player,
     );
     // his slots after the cast are the caster's alone: an enemy hero seized drops his own lord's orders (R-014)
-    const slots = (G.turnOrders[hero.id] ?? [null, null, null, null, null]).map((o, pz) => (pz > ph ? null : o));
+    const slots = (G.turnOrders[hero.id] ?? aSeasonsPhasesWithNoOrderYet()).map((o, pz) => (pz > ph ? null : o));
     let applied = 0;
     if (pend && Array.isArray(pend.orders)) {
       pend.orders.forEach((o, pi2) => {
@@ -383,7 +387,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
         }
       });
     }
-    for (let pz = 0; pz < 5; pz++) {
+    for (let pz = 0; pz < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; pz++) {
       if (pz > ph && !slots[pz]) slots[pz] = { action: 'defend', target: '', extra: '', desc: 'Defend' };
     }
     G.turnOrders[hero.id] = slots;

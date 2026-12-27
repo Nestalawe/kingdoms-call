@@ -1,3 +1,7 @@
+import {
+  aSeasonsPhasesWithNoOrderYet,
+  THE_PHASES_OF_A_SEASON,
+} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { COMBAT_ONLY_TACTICS, safeStartLocked } from '../army-tables.ts';
 import { KC_MAGIC_SCHOOLS, KC_SKILLS, SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { DUEL_STANCES_P } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -153,7 +157,7 @@ export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: 
   G.characters
     .filter((c) => c.player !== null && c.alive)
     .forEach((c) => {
-      G.turnOrders[c.id] = [null, null, null, null, null];
+      G.turnOrders[c.id] = aSeasonsPhasesWithNoOrderYet();
     });
 }
 
@@ -571,7 +575,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     G.characters
       .filter((c) => c.alive && c.player === pi)
       .forEach((c) => {
-        G.turnOrders[c.id] = [0, 1, 2, 3, 4].map(() => ({
+        G.turnOrders[c.id] = THE_PHASES_OF_A_SEASON.map(() => ({
           action: 'defend',
           target: '',
           extra: '',
