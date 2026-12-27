@@ -17,8 +17,8 @@
 // is Divine and the king, at war with the realm named, his treasury above the price). Every fight in Summer is a
 // defence of a consecrated province of a Divine realm against the realm it crusades against: the defender's host
 // fights at Holy defence's ×1.5 and at the crusade's ×1.5 (a Neutral realm is smitten by none), each with its line;
-// every hunt in Summer is a Divine hero's of a hero of the realm crusaded against, a catch that can't fail, and a fight
-// that opens in holy wrath.
+// every hunt in Summer is a Divine hero's of a hero of the realm crusaded against, his Spy 5 to the quarry's 0, so the
+// catch is certain (70% + 25% + the Hounds of God's 10%, held to 100%), and a fight that opens in holy wrath.
 // The staging throws if realm 1 isn't Divine, if either order is refused, or if any fight isn't fought in Summer, so a
 // change to the rules shows as "could not stage", never as luck.
 import { order, plan, type Turn } from '../../lib/scenario.ts';
@@ -188,7 +188,7 @@ const scenario: Scenario = {
           for (const h of [quarry, hunter]) {
             place(S, h, field);
             h.items = [];
-            h.skills = { melee: 1 };
+            h.skills = { melee: 1, spy: h === hunter ? 5 : 0 };
             h.armies = [];
           }
           return { hunter, quarry };

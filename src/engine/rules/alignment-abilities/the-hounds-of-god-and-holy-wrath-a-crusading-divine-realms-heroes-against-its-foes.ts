@@ -1,6 +1,6 @@
 // The Hounds of God and Holy wrath (the alignment abilities' family): while a Divine realm crusades against a
 // realm it is at war with, every hero serving it (R-299) is likelier to catch a hero of that realm he chases or Encounters
-// ("aHerosStanding: a realm's alignment gives its hero more chance to catch his quarry", R-540), and fights a hero of that realm
+// ("aHerosStanding: a realm's alignment gives its hero more chance to catch his quarry", R-542), and fights a hero of that realm
 // in holy wrath ("aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe", R-301, R-302). The
 // runners
 // (the-registry-of-alignment-abilities.ts) are handed the alignment of the realm the hero serves, and whether that realm

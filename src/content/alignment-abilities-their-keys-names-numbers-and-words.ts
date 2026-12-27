@@ -228,7 +228,7 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // the Hounds of God (R-299, R-540): a hero serving a Divine realm who chases or Encounters a hero of a realm it
+  // the Hounds of God (R-299, R-542): a hero serving a Divine realm who chases or Encounters a hero of a realm it
   // crusades against has these points more on his chance to catch him. "aHerosStanding: a realm's alignment gives its
   // hero more chance to catch his quarry"
   'hounds-of-god': {
@@ -236,7 +236,7 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Divine',
     theNumbers: {
       theChanceMoreToCatch: {
-        value: 25,
+        value: 10,
         writtenAs: 'as a percentage',
         inItsCreedsSection: 'has +{N} on his chance to catch him each phase',
         inTheIntrosTable: 'your heroes have +{N} to catch its heroes they hunt',
@@ -251,7 +251,7 @@ export const ALIGNMENT_ABILITIES = {
   'the-last-rites': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   // Holy wrath (R-299, R-301, R-302): in every fight between a hero serving a Divine realm and a hero of a realm it
   // crusades against (the duel before a battle too), he fights at his Melee plus levels, within 9, even trained past 5
-  // (R-433, an exception to R-261), and each
+  // (R-542, an exception to R-261), and each
   // of his melee blows does a share more harm, rounded up, before the cap at half the target's most HP (R-248); arrows
   // are unchanged. "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe"
   'holy-wrath': {
@@ -259,7 +259,7 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Divine',
     theNumbers: {
       theMeleeLevelsHigher: {
-        value: 2,
+        value: 1,
         writtenAs: 'as it is',
         inItsCreedsSection: 'he fights at his Melee +{N}, even trained past 5',
         inTheIntrosTable: 'fight its heroes at Melee +{N}',

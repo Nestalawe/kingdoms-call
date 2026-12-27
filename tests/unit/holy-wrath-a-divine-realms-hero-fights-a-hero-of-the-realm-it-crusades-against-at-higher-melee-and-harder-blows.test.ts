@@ -1,6 +1,6 @@
 // Holy wrath (R-299, R-301, R-302): while a Divine realm crusades against a realm it is at war with (R-286), a
 // hero serving the Divine realm, whatever his own creed, fights a hero of that realm at the Melee he would fight at
-// without it, plus 2 (never above 9, and never his trained level), a hero trained past 5 too (R-433, an exception to
+// without it, plus 1 (never above 9, and never his trained level), a hero trained past 5 too (R-542, an exception to
 // R-261, by which such a bonus adds as an item's does) and each of his melee blows does 25% more harm, rounded up, before
 // the cap at half the target's most health (R-248); his arrows are unchanged. It counts in every fight
 // between two heroes (R-301): an Encounter's and the duel before a battle alike, and the fight's opening line names
@@ -68,12 +68,12 @@ const takenUp = (a: AFighterInAPersonalCombat, b: AFighterInAPersonalCombat) => 
   return { a: [a.melee, a.meleeRaw, a.archery], b: [b.melee, b.meleeRaw, b.archery], lines };
 };
 
-test("a hero serving the crusading Divine realm fights the foe's hero at Melee +2, whatever his own creed (R-299)", () => {
+test("a hero serving the crusading Divine realm fights the foe's hero at Melee +1, whatever his own creed (R-299)", () => {
   stage();
   for (const hisCreed of ['Neutral', 'Evil', 'Divine']) {
     const r = takenUp(fighter(0, 4, hisCreed), fighter(1, 4));
     expect([r.a, r.b], hisCreed).toEqual([
-      [6, 6, 3],
+      [5, 5, 3],
       [4, 4, 3],
     ]);
     expect(r.lines, hisCreed).toEqual([
@@ -81,13 +81,13 @@ test("a hero serving the crusading Divine realm fights the foe's hero at Melee +
         kind: 'holy wrath fills a hero for the fight',
         heroName: 'Hero of realm 0',
         foeName: 'Hero of realm 1',
-        theMeleeLevelsMore: 2,
+        theMeleeLevelsMore: 1,
         theShareOfHarmMore: 25,
       },
     ]);
   }
   // the foe's side of the fight is weighed too: the same fighter on the other side
-  expect(takenUp(fighter(1, 2), fighter(0, 2)).b).toEqual([4, 4, 3]);
+  expect(takenUp(fighter(1, 2), fighter(0, 2)).b).toEqual([3, 3, 3]);
 });
 
 test('within 9 (R-261): at Melee 8 he counts 9, at 9 he counts 9, and the line says what it added', () => {
@@ -98,22 +98,22 @@ test('within 9 (R-261): at Melee 8 he counts 9, at 9 he counts 9, and the line s
   expect([at8.lines, at9.lines].map((l) => l.map((x) => x.theMeleeLevelsMore))).toEqual([[1], [0]]);
 });
 
-test('a hero trained past 5 fights 2 higher too (R-433, an exception to R-261): trained 7 fights at 9, and the line says +2', () => {
+test('a hero trained past 5 fights 1 higher too (R-542, an exception to R-261): trained 7 fights at 8, and the line says +1', () => {
   stage();
   // his trained 7 counts 5 for the sheet (`melee`), and the fight's hit chance and blows read 7 (`meleeRaw`)
   const trainedTo7 = fighter(0, 5);
   trainedTo7.meleeRaw = 7;
   const r = takenUp(trainedTo7, fighter(1, 1));
-  expect(r.a).toEqual([7, 9, 3]);
+  expect(r.a).toEqual([6, 8, 3]);
   expect(
     r.lines.map((l) => l.theMeleeLevelsMore),
     'the line says the levels the fight reads more',
-  ).toEqual([2]);
-  // at 8 in the fight, he fights at 9 (never above it), and the line says +1
-  const trainedTo8 = fighter(0, 5);
-  trainedTo8.meleeRaw = 8;
-  const at8 = takenUp(trainedTo8, fighter(1, 1));
-  expect([at8.a[1], at8.lines.map((l) => l.theMeleeLevelsMore)]).toEqual([9, [1]]);
+  ).toEqual([1]);
+  // at 9 in the fight, he fights at 9 (never above it), and the line says it added none
+  const trainedTo9 = fighter(0, 5);
+  trainedTo9.meleeRaw = 9;
+  const at9 = takenUp(trainedTo9, fighter(1, 1));
+  expect([at9.a[1], at9.lines.map((l) => l.theMeleeLevelsMore)]).toEqual([9, [0]]);
 });
 
 test('no crusade, a crusade with no war (R-286), or a realm of another creed: no wrath, no line', () => {
@@ -181,7 +181,7 @@ test("the runner: only the Divine realm's row fills its hero with wrath, and onl
         `${String(a)}, ${String(isTheFoesRealmOneHisRealmCrusadesAgainst)}`,
       ).toEqual(
         a === 'Divine' && isTheFoesRealmOneHisRealmCrusadesAgainst
-          ? { theMeleeLevelsMore: 2, theShareOfHarmMore: 25, theFactorOfHisBlows: 1.25 }
+          ? { theMeleeLevelsMore: 1, theShareOfHarmMore: 25, theFactorOfHisBlows: 1.25 }
           : null,
       );
 });

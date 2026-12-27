@@ -14,7 +14,7 @@ turn ends. He hides even when he finds no road out and stays where he fought.
 - **No order aimed at a hero finds him:** Encounter, a chase under way, an ambush laid from Defend, Challenge,
   Sniper's Mark, Spy, Steal, Assassinate and any hostile spell. Each is refused as it is when its mark is not there,
   and a spell refused this way costs no casting slot. The Hounds of God do not find him either
-  ([R-540](R-540-the-hounds-of-god-give-a-crusading-divine-realms-hero-25-points-more-to-catch-his-quarry.md)).
+  ([R-542](R-542-a-crusading-divine-realms-heroes-have-10-points-more-to-catch-their-quarry-and-fight-at-melee-plus-1-in-holy-wrath.md)).
 - **His host can still be attacked** by an army. He does not command it: another hero of his realm in the battle
   takes the command, whatever their skills; if there is none, a captain leads and the host fights with none of his
   skills, as a host whose commander fell does. He answers no duel before the battle and calls none, and no one is

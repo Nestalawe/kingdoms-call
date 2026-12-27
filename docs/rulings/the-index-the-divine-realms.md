@@ -28,7 +28,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-301](R-301-holy-wrath-counts-in-every-fight-between-two-heroes.md) | Holy wrath counts in every fight between two heroes | 2026-12-11 | Confirmed |
 | [R-302](R-302-holy-wraths-more-harm-is-each-melee-blows-rounded-up-before-the-half-cap.md) | Holy wrath's more harm is each melee blow's, rounded up, before the half cap | 2026-12-11 | Confirmed |
 | [R-303](R-303-every-company-killed-in-a-battle-on-holy-ground-leaves-no-grave-either-side.md) | Every company killed in a battle on holy ground leaves no grave, either side | 2026-12-11 | Confirmed |
-| [R-433](R-433-holy-wraths-melee-plus-2-is-always-2-higher-up-to-9.md) | Holy wrath's Melee +2 is always 2 higher, up to 9 | 2026-12-18 | Confirmed |
+| [R-433](R-433-holy-wraths-melee-plus-2-is-always-2-higher-up-to-9.md) | Holy wrath's Melee +2 is always 2 higher, up to 9 | 2026-12-18 | Superseded |
 | [R-434](R-434-a-quarry-the-hounds-of-god-catch-after-his-vanish-can-die-in-that-fight.md) | A quarry the Hounds of God catch after his Vanish can die in that fight | 2026-12-18 | Superseded |
 | [R-435](R-435-the-last-rites-stop-the-iron-throne-too.md) | The Last Rites stop the Iron Throne too | 2026-12-18 | Confirmed |
 | [R-490](R-490-a-divine-realm-cannot-raise-a-hero-of-the-undead-creed.md) | A Divine realm cannot raise a hero of the Undead creed | 2026-12-21 | Confirmed |
@@ -36,4 +36,5 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-493](R-493-the-realms-report-tells-when-each-fallen-divine-hero-returns-and-where-he-most-likely-rises.md) | The realm's report tells when each fallen Divine hero returns, and where he most likely rises | 2026-12-21 | Superseded |
 | [R-528](R-528-a-divine-hero-returns-at-the-start-of-the-next-turn-as-a-king-does-and-a-freed-soul-too.md) | A Divine hero returns at the start of the next turn, as a king does, and a freed soul too | 2026-12-26 | Confirmed |
 | [R-537](R-537-the-report-foresees-no-divine-heros-return-and-tells-it-once-it-happens.md) | The report foresees no Divine hero's return, and tells it once it happens | 2026-12-27 | Confirmed |
-| [R-540](R-540-the-hounds-of-god-give-a-crusading-divine-realms-hero-25-points-more-to-catch-his-quarry.md) | The Hounds of God give a crusading Divine realm's hero 25 points more to catch his quarry | 2026-12-27 | Confirmed |
+| [R-540](R-540-the-hounds-of-god-give-a-crusading-divine-realms-hero-25-points-more-to-catch-his-quarry.md) | The Hounds of God give a crusading Divine realm's hero 25 points more to catch his quarry | 2026-12-27 | Superseded |
+| [R-542](R-542-a-crusading-divine-realms-heroes-have-10-points-more-to-catch-their-quarry-and-fight-at-melee-plus-1-in-holy-wrath.md) | A crusading Divine realm's heroes have 10 points more to catch their quarry, and fight at Melee +1 in holy wrath | 2026-12-28 | Confirmed |

@@ -395,7 +395,7 @@ function theVowThatForbidsHisSpellsIn(
 /** Holy wrath (R-299, R-301, R-302), as a personal combat opens (resolvePersonalCombat): each of two heroes whose
  *  realm's alignment fills him with wrath against the other (a hero serving a Divine realm, against a hero of a realm it
  *  crusades against) fights at the Melee he would without it, the levels higher, within 9, a hero trained past 5 too
- *  (R-433, an exception to R-261; his trained level unchanged), and his melee blows do the share more harm (pcMeleeDamage). Every fight between two heroes, the duel before a battle too. The
+ *  (R-542, an exception to R-261; his trained level unchanged), and his melee blows do the share more harm (pcMeleeDamage). Every fight between two heroes, the duel before a battle too. The
  *  lines that name it, in the order the fighters are handed. */
 export function eachHeroTakesUpHisHolyWrath(
   turnContext: Pick<TurnContext, 'G'>,
@@ -414,7 +414,7 @@ export function eachHeroTakesUpHisHolyWrath(
     );
     if (theWrath === null) continue;
     // the Melee the fight reads (the higher of the sheet's and his trained level, as pcHitSkill reads it) rises by the
-    // levels, within 9, a hero trained past 5 too (R-433, an exception to R-261); the sheet's rises alike (a Challenge
+    // levels, within 9, a hero trained past 5 too (R-542, an exception to R-261); the sheet's rises alike (a Challenge
     // reads it); the line says how far the Melee the fight reads rose
     const theMeleeTheFightReadsBefore = Math.max(me.meleeRaw ?? 0, me.melee);
     me.melee = pcSkillCap(me.melee + theWrath.theMeleeLevelsMore);

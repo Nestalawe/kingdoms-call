@@ -676,7 +676,7 @@ test("R-432: the Sage's level-8 line says the point of tax is only for a provinc
 });
 
 // The report's line is the espionage order's case (lib/espionage-order-cases.ts, "Vanish: Thief 9 melts …").
-test("R-540: Vanish's mastery line and the order form's hint promise it holds against every hunter, the Hounds of God too", () => {
+test("R-542: Vanish's mastery line and the order form's hint promise it holds against every hunter, the Hounds of God too", () => {
   expect(MASTERY_UNLOCKS.thief[9], "Thief 9's line").toMatch(/no pursuit, Encounter or ambush\.$/);
   expect(MASTERY_UNLOCKS.thief[9], "Thief 9's line").not.toMatch(/Hounds of God/);
   expect(source('src/ui/player/l79-orders.ts'), "the Vanish order's hint").not.toMatch(/Hounds of God/);

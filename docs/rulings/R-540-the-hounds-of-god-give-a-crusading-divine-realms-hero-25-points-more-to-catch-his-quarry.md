@@ -1,9 +1,11 @@
 # R-540: The Hounds of God give a crusading Divine realm's hero 25 points more to catch his quarry
 
 - **Decided:** 2026-12-27, a maintainer
-- **Status:** Confirmed
+- **Status:** Superseded
 - **Source:** The batch of 28 December 2026, item 3: instead of finding their target every time, heroes of Divine realms have a 25% bonus to their chance to find it. Against whom, and does Vanish hide a quarry from them again? Answer: as recommended, only against heroes of a realm theirs crusades against, and yes.
-- **Enforced by:** [`the-hounds-of-god-a-divine-realms-hero-catches-a-hero-of-the-realm-it-crusades-against-25-points-more-often`](../../tests/unit/the-hounds-of-god-a-divine-realms-hero-catches-a-hero-of-the-realm-it-crusades-against-25-points-more-often.test.ts), [`war-orders-called-directly`](../../tests/unit/war-orders-called-directly.test.ts), [`war-orders-in-a-whole-turn`](../../tests/scenario/war-orders-in-a-whole-turn.test.ts), [`the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers`](../../tests/static/the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers.test.ts)
+- **Enforced by:** no test yet
+
+Superseded by [R-542](R-542-a-crusading-divine-realms-heroes-have-10-points-more-to-catch-their-quarry-and-fight-at-melee-plus-1-in-holy-wrath.md) on 2026-12-28: the Hounds of God add 10 points, not 25, and still find no quarry who Vanished.
 
 While a Divine realm crusades against a realm it is at war with, every hero serving it ([R-299](R-299-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md))
 who chases or Encounters a hero of that realm adds 25 percentage points to his chance to catch him: 95%, +5% per level
