@@ -71,17 +71,16 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   place and the strength it loses), and `fate`'s **a hull is sunk before the battle** (Breach and Swamp, first of
   `fate`, which both battles ask: handed the unit and the enemy's hulls afloat; the hull's place). The battle code
   marks the unit and writes the line. The rout (`src/engine/rules/unit-abilities/the-rout-after-a-battle.ts`),
-  three stages of `fate`, each handed the battle it follows (between heroes, a hero against neutral guards, or the
+  two stages of `fate`, each handed the battle it follows (between heroes, a hero against neutral guards, or the
   guards against a hero) where it matters, and each effect looking for its unit in the force: **the beaten force
   holds** (Shield Fort, and Deep Halls counting a Dwarf Garrison as Guard in a front line placed: `shieldFortHolds`
-  asks it, handed the force and its front line's unit types, or none for an estimate); **the winner runs the beaten
+  asks it, handed the force and its front line's unit types, or none for an estimate); and **the winner runs the beaten
   down** (Ride Them Down, Run Them Down, Relentless Hunt's pursuit, a second stage in its entry, and Feeding Frenzy, in
   the battle code's order: each a pursuit, the fraction it adds to each beaten unit's death roll, the factor on the
   winner's own (Run Them Down's half against neutral guards), how the ground lets it run, and which line the battle
   writes for it; handed the winning force, the ground and whether its commander carries the War-Horn of the Plains, asked
   only by an effect that needs it; `pursuitsOfTheBeaten`, `src/engine/units/movement.ts`, asks it for both battles,
-  which add the fractions in order unless a Shield Fort holds); and **a force holds the sea lanes** (both battles' retreat asks it; no ability acts there: R-147
-  retired the Corsair Fleet's two). The turn's end
+  which add the fractions in order unless a Shield Fort holds). The turn's end
   (`src/engine/rules/unit-abilities/a-province-raises-a-unit-at-the-turns-end.ts`), `turnEnd`'s first stage, **a
   province raises a unit** (Raiders' Muster): Early Winter asks it for each province a realm holds, after the wages,
   handed the province's race, the race of the realm that holds it and whether an orc realm won a battle there this turn

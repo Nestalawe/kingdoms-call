@@ -55,7 +55,7 @@ export function combatVsNPC(
     theAttackersPhases,
   );
   // The casualties, the rout and the end (the-battle-against-the-defenders/, its fifth and last stage): the
-  // casualty bands and the carry-on, the fates and the rout's three stages, the spells lifted, the skills learned and
+  // casualty bands and the carry-on, the fates and the rout's two stages, the spells lifted, the skills learned and
   // the statistics' record: what the battle returns.
   return theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     turnContext,

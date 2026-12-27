@@ -1093,11 +1093,6 @@ export type TheFactOfOneOfABattlesSentences =
       loserName: ASideOfABattle | TheDefendersOfAProvince;
     }
   | {
-      kind: "the winner's corsairs close the sea lanes to the loser";
-      winnerName: ASideOfABattle;
-      loserName: ASideOfABattle;
-    }
-  | {
       kind: "the loser's dwarven guard hold a shield fort with no road out";
       loserName: ASideOfABattle;
       provName: string;
@@ -1334,7 +1329,6 @@ export type TheFactOfOneOfABattlesSentences =
       cName: ASideOfABattle;
       extraLossesPct: number;
     }
-  | { kind: "the attacker's corsairs take his beaten force back to the ships"; cName: ASideOfABattle }
   | { kind: "the attacker's shield-wall holds and the infantry stand their ground"; cName: ASideOfABattle }
   | {
       kind: 'the attacker has nowhere to retreat and takes further losses';
@@ -1791,7 +1785,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the winner's free lances ride down the broken companies": "the fight's",
   "the loser's dwarven guard leave the warg riders no broken backs": "the fight's",
   "the winner's warg riders run down the broken companies": "the fight's",
-  "the winner's corsairs close the sea lanes to the loser": "the fight's",
   "the loser's dwarven guard hold a shield fort with no road out": "the fight's",
   'the defender has nowhere to retreat': "the fight's",
   "the loser's force is destroyed to the last": "the fight's",
@@ -1884,7 +1877,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the guard's host is destroyed and he is a masterless hero": "the fight's",
   "the attacker's dwarven guard leave the defenders' free lances no broken backs": "the fight's",
   "the defenders' free lances ride down the attacker's broken companies": "the fight's",
-  "the attacker's corsairs take his beaten force back to the ships": "the fight's",
   "the attacker's shield-wall holds and the infantry stand their ground": "the fight's",
   'the attacker has nowhere to retreat and takes further losses': "the fight's",
   "the attacker's forces retreat to a province": "the fight's",
@@ -2046,7 +2038,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the winner's free lances ride down the broken companies": 'k',
   "the loser's dwarven guard leave the warg riders no broken backs": 'k',
   "the winner's warg riders run down the broken companies": 'k',
-  "the winner's corsairs close the sea lanes to the loser": 'k',
   "the loser's dwarven guard hold a shield fort with no road out": 'k',
   'the defender has nowhere to retreat': 'k',
   "the loser's force is destroyed to the last": 'd',
@@ -2140,7 +2131,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the guard's host is destroyed and he is a masterless hero": 'k',
   "the attacker's dwarven guard leave the defenders' free lances no broken backs": 'k',
   "the defenders' free lances ride down the attacker's broken companies": 'k',
-  "the attacker's corsairs take his beaten force back to the ships": 'k',
   "the attacker's shield-wall holds and the infantry stand their ground": 'k',
   'the attacker has nowhere to retreat and takes further losses': 'k',
   "the attacker's forces retreat to a province": 'k',

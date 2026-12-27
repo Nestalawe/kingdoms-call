@@ -504,7 +504,6 @@ export function navalSplitRetreat(
   live: AColumnsUnits,
   narrative: NarrativeLine[],
   cName: ASideOfABattle,
-  noSea?: boolean,
 ): '' | 'stay' | 'left' {
   const { G } = turnContext;
   if (!ch || !prov || prov.terrain === 'sea' || asItsGuardReadsIt(ch.alive) === false || ch.killedThisTurn) return '';
@@ -517,18 +516,13 @@ export function navalSplitRetreat(
   const from = ch._attackedFrom === undefined ? undefined : G.world.provinces[ch._attackedFrom];
   // Friendly water: ours or an ally's, plus the unowned, undefended sea a landing came from (the
   // 2026-09-23c ruling — a beaten landing falls back to its ships).
-  const seaOk = noSea
-    ? []
-    : adj.filter(
-        (p2: Province & Pick<AProvinceAsARetreatReadsIt, '_flood'>) =>
-          p2.terrain === 'sea' &&
-          !p2._flood &&
-          (isFriendlyProvFor(turnContext, p2, ch.player) ||
-            (!!from &&
-              p2.id === from.id &&
-              p2.owner == null &&
-              !(asItsGuardReadsIt(p2.neutralDefenders) ?? []).length)),
-      );
+  const seaOk = adj.filter(
+    (p2: Province & Pick<AProvinceAsARetreatReadsIt, '_flood'>) =>
+      p2.terrain === 'sea' &&
+      !p2._flood &&
+      (isFriendlyProvFor(turnContext, p2, ch.player) ||
+        (!!from && p2.id === from.id && p2.owner == null && !(asItsGuardReadsIt(p2.neutralDefenders) ?? []).length)),
+  );
   const landFriendly = preferDryGround(
     adj.filter((p2) => p2.terrain !== 'sea' && isFriendlyProvFor(turnContext, p2, ch.player)),
   ); // item 10: parted sea only when no ordinary land
