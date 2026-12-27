@@ -802,7 +802,8 @@ function theChaseGoesOnAStep(
     const filterPlan = (plan: Character['encounterPlan']) =>
       (plan?.tactics ?? ['ME']).filter(
         // split gives at least one piece: `?? ''` never holds
-        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()) || t.toUpperCase().startsWith('CA:'),
+        // (a named spell, `CA:<spell>`, by its code, CA)
+        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()),
       );
     ensureEncounterPlan(turnContext, quarry);
     const atkPlan = filterPlan(c.encounterPlan);
@@ -847,8 +848,8 @@ function theChaseGoesOnAStep(
         heroes: _duelChars,
       });
     });
-    // a hero beaten to 0 HP in the duel DIES outright, with no reprieve at 1 HP. atkKilled/defKilled cover the
-    // explicit-slaying path; the hp<=0 checks catch every other felling.
+    // The HP written back is held to at least 1; who fell is read from the duel itself: atkKilled/defKilled cover the
+    // explicit-slaying path, and the hp<=0 checks on its own figures catch every other felling.
     c.hp = Math.max(1, enc.atkHp);
     if (quarry.player !== null) quarry.hp = Math.max(1, enc.defHp);
     if (enc.atkKilled || enc.atkHp <= 0) {

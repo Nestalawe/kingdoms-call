@@ -988,7 +988,8 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
     const filterPlan = (plan: Character['encounterPlan']) =>
       (plan?.tactics ?? ['ME']).filter(
         // split gives at least one piece: `?? ''` never holds
-        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()) || t.toUpperCase().startsWith('CA:'),
+        // (a named spell, `CA:<spell>`, by its code, CA)
+        (t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()),
       );
     ensureEncounterPlan(turnContext, c);
     ensureEncounterPlan(turnContext, quarry);
@@ -1034,7 +1035,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       });
     });
     c.hp = Math.max(1, enc.atkHp);
-    if (quarry.player !== null) quarry.hp = Math.max(1, enc.defHp);
+    quarry.hp = Math.max(1, enc.defHp); // (his foes are realms' heroes only: never a neutral)
     if (enc.atkKilled || enc.atkHp <= 0) {
       if (_escapesTheEnd(c)) {
         emit(turnContext, {
