@@ -38,3 +38,32 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
+
+## 448. May a fleet sail into or out of a parted sea?
+
+Found on 2026-12-27 (KD-937). *Unlocks:* the fix of KD-937.
+
+1. **Yes, and Part Sea's texts lose the sentence that bars it (as built).** Play stays as it is; the spell opens dry
+   ground and stops no fleet.
+2. **No, from the next phase on, as the texts say.** The Move order bars fleets; Part Sea can also shut a strait or
+   strand a fleet.
+
+*Assessment:* (1), since running games have played so, and (2) makes the spell stronger. *Example:* Maelis parts Calm
+Channel in Early Summer; Admiral Corin lands there with three galleons in Late Summer and sails on in Autumn. Under
+(2) both moves are refused.
+
+*Touches:* R-084, R-201, R-217
+
+## 449. What becomes of the forecast of a fallen Divine hero's return, which no new report can show?
+
+Found on 2026-12-27 (KD-914). *Unlocks:* the fix of KD-914.
+
+1. **It stays, unseen (as built).** The report's code keeps a part nobody meets.
+2. **It is removed.** Players notice nothing: the Chronicle tells the fall and the return in one report.
+3. **It moves before the fall:** each Divine hero's card shows where he would rise. A new feature.
+4. **The longer wait comes back.** Fallen Divine heroes miss more turns; this undoes R-528.
+
+*Assessment:* (2), since the return is always settled before the report is written. *Example:* Sir Aldo falls in turn
+12; the turn 13 report says that he fell, and that he is back at Ashvale.
+
+*Touches:* R-493, R-528
