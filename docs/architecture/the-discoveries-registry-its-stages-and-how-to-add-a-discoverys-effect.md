@@ -194,7 +194,7 @@ discoveries the board listed, else none (R-043).
   `'explore'`) is listed beside its function. The count reads any `.kind` or `.type` compared with such words, whatever
   the object, so a new plain field compared with words is named otherwise (`action`).
 - `tests/static/each-discoverys-numbers-are-in-its-text.test.ts`: each number of each effect is in its discovery's
-  `desc` (360 of the 294 discoveries' 363; the 3 gaps listed with why).
+  `desc` (360 of the 294 discoveries' 362; the 2 gaps listed with why).
 - `tests/unit/the-discovery-effects-no-matrix-game-meets-keep-their-values.test.ts`: the effects the matrix's games
   meet 0 times or can't show (the own ground; Homeward Song; an aim against the undead, Veteran
   Training in a fight and on the card; each spy's, explorer's, scholar's and rester's effect on and off its

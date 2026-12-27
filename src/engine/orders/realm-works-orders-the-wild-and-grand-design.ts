@@ -238,7 +238,7 @@ export function resolveWildCallingOrder(
         hero: o.id,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });
-      if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, o);
+      refreshMovePool(turnContext, o);
     }
   });
   if (_wcCalled === 0) {
@@ -295,7 +295,7 @@ export function resolveWildCallingOrder(
       province: prov.id,
     },
   );
-  if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, c);
+  refreshMovePool(turnContext, c);
   resolveUnitGainInProvince(turnContext, c, prov, ph);
   trySkillGain(turnContext, c, 'druid', SKILLGAIN_STD);
   return;

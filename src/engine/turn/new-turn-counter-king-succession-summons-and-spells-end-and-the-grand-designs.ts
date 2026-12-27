@@ -259,13 +259,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // his alignment's skill a level more, as the king's (its row)
     const heirsSkill = theSkillAKingOfTheAlignmentStartsWith(p.alignment);
     if (heirsSkill) heirSkills[heirsSkill.theSkill] = (heirSkills[heirsSkill.theSkill] ?? 0) + heirsSkill.theLevelsMore;
-    // (a test stands in an engine with no name-giver: tests/unit/new-turn-succession-and-summons-called-directly.test.ts)
-    const heirName =
-      typeof asItsGuardReadsIt(nextHeroName) === 'function'
-        ? nextHeroName(theAlignmentARealmReadsAs(p.alignment))
-        : deadKing
-          ? 'Heir of ' + deadKing.name
-          : 'The New Monarch';
+    const heirName = nextHeroName(theAlignmentARealmReadsAs(p.alignment));
     const heir: AnHeirAsTheSuccessionCrownsHim = {
       id: G.characters.length,
       name: heirName,

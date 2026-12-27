@@ -35,7 +35,6 @@ const THE_NUMBERS_IN_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'si
 const DEAD_PATHS = "KD-207: the row's own `max` is never read";
 /** The numbers a text doesn't state, by the discovery's id and the effect's field, each with why. */
 const KNOWN_GAPS: Readonly<Record<string, string>> = {
-  'sd12 interest.max': DEAD_PATHS,
   'sd38 heroWageCap.max': DEAD_PATHS,
   'az08 graveDecay.rate': 'a rate of 0 is written "never rot away"',
 };
@@ -86,9 +85,9 @@ const THE_NUMBERS = SAGE_DISCOVERIES_P.flatMap((d) =>
 );
 
 describe("each discovery's numbers are in its text", () => {
-  test("the numbers read: every effect of the 294 discoveries, 363 numbers (Holy Sites' went in B-09d: R-288; Sack and Burn's and Raiding Parties' in B-09f: R-306; Corpse-Carters' in B-09g: R-324)", () => {
+  test("the numbers read: every effect of the 294 discoveries, 362 numbers (Holy Sites' went in B-09d: R-288; Sack and Burn's and Raiding Parties' in B-09f: R-306; Corpse-Carters' in B-09g: R-324)", () => {
     expect(SAGE_DISCOVERIES_P.length).toBe(294);
-    expect(THE_NUMBERS.length).toBe(363);
+    expect(THE_NUMBERS.length).toBe(362);
   });
 
   test.for(THE_NUMBERS.filter((n) => !(n.key in KNOWN_GAPS)))('%s is in its text', (n) => {

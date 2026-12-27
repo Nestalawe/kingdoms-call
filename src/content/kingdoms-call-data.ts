@@ -12368,7 +12368,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Merchant Guilds',
     category: 'Economy',
     desc: "Your treasury earns 5% interest on the gold it holds at the end of each turn (at most 5% of your realm's base tax income).",
-    effect: { kind: 'interest', pct: 0.05, max: 3 },
+    effect: { kind: 'interest', pct: 0.05 },
   },
   {
     id: 'sd13',

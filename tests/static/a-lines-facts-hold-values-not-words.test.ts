@@ -265,8 +265,7 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // the way a hero slain outside a battle fell, one for each caller of reportHeroFall ('in the duel', "a thief's end",
   // …): a slug the prose reads
   how: ['a hero is slain outside a battle'],
-  // an heir's name, as the engine names him and the world then holds it (nextHeroName; its fallbacks, "Heir of …" and
-  // "The New Monarch", are the name the world would hold too): a name, not the line's words
+  // an heir's name, as the engine names him and the world then holds it (nextHeroName): a name, not the line's words
   heirName: ['an heir is crowned'],
   // a realm as the Hierophant's and the Spymaster's lines record it (theRealmIfHeHasMetIt, a helper the rule reads
   // through): a record, or the slug 'a realm the holder has not met' (ARealmTheHolderHasNotMet, R-046) the prose reads
