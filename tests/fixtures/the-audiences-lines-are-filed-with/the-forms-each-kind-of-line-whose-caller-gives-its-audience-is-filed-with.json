@@ -219,7 +219,6 @@
   "a defender rides out to his ally's province under attack": [],
   "a defender rides out to meet a column crossing into a province of his realm": ["told+actor+seen:there"],
   "a defender rides out to meet a host risen in his watch": [],
-  "a defender sets a watch over the country around another province": [],
   "a defender with no column lies in wait to ambush": ["told+actor"],
   "a defender's Defend order is fulfilled once the threat is met in battle": ["told+actor", "told+actor+seen:battle"],
   "a defender's allies fall back with him": ["told+actor+seen:battle"],
