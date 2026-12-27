@@ -7,7 +7,7 @@
 //   tax item and a commander's item are utility; and no combat item in play sits in a Weak lair;
 // - the worth by kind: a combat item's is its use's, armour's its ward's and its bonus's (the Mithril suit's an armour's),
 //   an item of riders alone its riders' (and their ward's), maximum HP's, a tax item's and a skill's item's rises with
-//   its bonus from nothing, a temper's is the same whatever it carries, a charm's rises with its spell's level; each
+//   its bonus from nothing, a temper's is the same whatever it carries, a charm's the same whatever its spell; each
 //   clamped at 12 and rounded to a tenth;
 // - a combat use, a ward and a rider weigh more as their own number rises, and a copy that carries none of a combat
 //   use's numbers weighs as one carrying its row's (the fight's fallback: one source);
@@ -15,11 +15,11 @@
 //   point of its bonus).
 // The matrix sees a worth or a role planted wrong (the tiers move, and a game stops); these name which.
 // Level 1 (unit): the items in play exist only after the engine's load-time pass, so the whole engine is imported first;
-// each check calls the treasury's functions on an item in play or a staged copy (a staged spell put back as it was).
+// each check calls the treasury's functions on an item in play or a staged copy.
 // Each holds on the row's base too (refactor-only); the fallbacks read the rows' theNumbersOfACopyThatCarriesNone.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
-import { ALL_MAGIC_ITEMS_P, SPELL_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
+import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../src/content/magic-item-effects-their-names-numbers-and-words.ts';
 import { _pcScore, _useScore, _wardScore, itemPowerScore, itemRole } from '../../src/engine/items/equipment.ts';
 import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
@@ -137,18 +137,17 @@ describe("an item's worth follows its effect, by its kind", () => {
     );
   });
 
-  test("a spell charm's rises with its spell's level (one of no level counts as level 2)", () => {
-    const spells: Record<string, unknown> = SPELL_DEFS_P;
-    spells['A Staged Spell of Level 1'] = { school: 'white', level: 1 };
-    spells['A Staged Spell of Level 3'] = { school: 'white', level: 3 };
-    try {
-      const charm = (spell: string) => itemPowerScore({ name: 'A Staged Charm', effect: { stat: 'castSpell', spell } });
-      expect(charm('A Staged Spell of Level 1')).toBeLessThan(charm('No Such Spell'));
-      expect(charm('No Such Spell')).toBeLessThan(charm('A Staged Spell of Level 3'));
-    } finally {
-      delete spells['A Staged Spell of Level 1'];
-      delete spells['A Staged Spell of Level 3'];
-    }
+  test("a spell charm's is the same whatever its spell: 5.4, as a spell of level 2", () => {
+    const w = ROWS['a-spell-charm'].theWorthOfItInTheTreasury;
+    const charms = ITEMS.filter((i) => i.effect.stat === 'castSpell');
+    expect(charms.length).toBeGreaterThan(0);
+    for (const it of charms)
+      expect(itemPowerScore(it), it.name).toBe(
+        asTheTreasuryRoundsIt(
+          w.worth + w.theLevelOfASpellThatStatesNone * w.aLevelOfItsSpellIsWorth + theRidersWorth(it),
+        ),
+      );
+    expect(itemPowerScore(theFirst('castSpell', { withRiders: false }))).toBe(5.4);
   });
 });
 

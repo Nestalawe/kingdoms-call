@@ -4,20 +4,11 @@
 // row's theWorthOfItInTheTreasury); the items' runners (the-registry-of-magic-item-effects.ts) find which effects an
 // item carries; itemRole, itemPowerScore, _useScore, _wardScore and _pcScore (src/engine/items/equipment.ts) keep the
 // skills' items, a key the registry holds no effect for, and the rounding.
-import { SPELL_DEFS_P } from '../../../content/kingdoms-call-data.ts';
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { AnEffectAsTheTreasuryWeighsIt, TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 type TheTreasury = TheStagesOfEachHookPoint['treasury'];
-
-/** A spell as an item's worth reads its level (no spell row sets one today, so every charm weighs as the row's level). */
-interface ASpellAsItsLevelIsRead {
-  readonly school: string;
-  readonly level?: number | undefined;
-  readonly lvl?: number | undefined;
-  readonly minLevel?: number | undefined;
-}
 
 /** It fights: a combat item, never in a Weak lair. */
 const itFights: TheTreasury["an item's role"] = () => 'combat';
@@ -49,24 +40,10 @@ export const AN_ITEMS_WORTH = {
   'an-item-of-riders-alone': () => ROWS['an-item-of-riders-alone'].theWorthOfItInTheTreasury.worth,
   'tax-bonus': (theEffect) => (Number(theEffect.bonus) || 0) * ROWS['tax-bonus'].theWorthOfItInTheTreasury.aGoldIsWorth,
   temper: () => ROWS.temper.theWorthOfItInTheTreasury.worth,
-  // A charm that casts a spell once a turn: worth what the spell is worth, so a Resurrect charm is not filed beside a +1
-  // trinket. The read of the spells is wrapped, as it was when they were declared further down one file (a const read
-  // before its declaration throws, `typeof` or not).
-  'a-spell-charm': (theEffect) => {
-    let _sl: number;
-    try {
-      // the spells read by any name (a missing one reads the key "undefined", as JavaScript reads it)
-      const spells: Readonly<Partial<Record<string, ASpellAsItsLevelIsRead>>> = SPELL_DEFS_P;
-      const sp = spells[String(theEffect.spell)];
-      _sl = Number(sp?.level) || Number(sp?.lvl) || Number(sp?.minLevel) || 0;
-    } catch {
-      _sl = 0;
-    }
-    return (
-      A_SPELL_CHARM.worth +
-      (_sl || A_SPELL_CHARM.theLevelOfASpellThatStatesNone) * A_SPELL_CHARM.aLevelOfItsSpellIsWorth
-    );
-  },
+  // A charm that casts a spell once a turn: worth more than a +1 trinket, and the same whatever its spell (no spell
+  // states a level, so each weighs as a spell of the level its row names for one that states none).
+  'a-spell-charm': () =>
+    A_SPELL_CHARM.worth + A_SPELL_CHARM.theLevelOfASpellThatStatesNone * A_SPELL_CHARM.aLevelOfItsSpellIsWorth,
 } satisfies Partial<Record<MagicItemEffectSlug, TheTreasury["an item's worth"]>>;
 
 /** The middle of a two-number range, or 0 for none (a missing element reads as JavaScript adds it: NaN). */
