@@ -254,7 +254,7 @@ export const CharacterSchema = z.object({
       monster: z.number(),
       holyCasts: z.number(),
       darkCasts: z.number(),
-      // counted by older builds; read by nothing (R-504), and written only as the 0 a new record starts at
+      // counted by older builds; no rule reads it (R-504): a new record starts it at 0, a fall cuts it with the rest
       featuresFound: z.number(),
       discoveries: z.number(),
       spyActions: z.number(),

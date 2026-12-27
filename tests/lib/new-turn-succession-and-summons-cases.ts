@@ -955,7 +955,7 @@ export const COMPANY_MARKS = [
   '_flakTargeted',
 ];
 /** The one-turn marks a province may carry that end with the turn. */
-export const PROVINCE_MARKS = ['_earthquakeTax', '_tempStrReduction'];
+export const PROVINCE_MARKS = ['_earthquakeTax'];
 /** A value for each mark, as the spells leave them. */
 export const markedWith = (keys: string[]): Raw =>
   Object.fromEntries(

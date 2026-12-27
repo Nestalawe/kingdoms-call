@@ -85,7 +85,6 @@ type AProvinceAsTheNewTurnClearsIt = Province & {
   _illusoryTerrain?: { _enteredByEnemy?: unknown } | undefined;
   _partSea?: { readonly orig: string } | undefined;
   _flood?: { readonly orig: string } | undefined;
-  _tempStrReduction?: unknown;
 };
 /** A skeleton's rise the Iron Throne queued this turn (blood-harvest-and-iron-throne.ts): the winner's id and the
  *  company that rises. */
@@ -433,7 +432,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       p.terrain = p._flood.orig;
       delete p._flood;
     } // Flood: recedes at turn's end
-    if (p._tempStrReduction) delete p._tempStrReduction;
     // ...and on its garrison's companies: a company can reach a garrison still carrying a battle's marks (put ashore
     // from a column at sea, a beaten force's hulls left on the shore), where the battle's end doesn't reach it.
     // A company a battle marked fallen (`_died`) whose copy was left in the garrison goes, as the battle's sides drop
