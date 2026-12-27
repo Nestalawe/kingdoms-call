@@ -1,6 +1,6 @@
 // The Hounds of God and Holy wrath (the alignment abilities' family): while a Divine realm crusades against a
-// realm it is at war with, every hero serving it (R-299) always catches a hero of that realm he chases or Encounters
-// ("aHerosStanding: a realm's alignment lets its hero always catch his quarry", R-300), and fights a hero of that realm
+// realm it is at war with, every hero serving it (R-299) is likelier to catch a hero of that realm he chases or Encounters
+// ("aHerosStanding: a realm's alignment gives its hero more chance to catch his quarry", R-540), and fights a hero of that realm
 // in holy wrath ("aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe", R-301, R-302). The
 // runners
 // (the-registry-of-alignment-abilities.ts) are handed the alignment of the realm the hero serves, and whether that realm
@@ -12,14 +12,17 @@ import {
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
-/** "aHerosStanding: a realm's alignment lets its hero always catch his quarry": the Hounds of God, against a quarry of
+/** "aHerosStanding: a realm's alignment gives its hero more chance to catch his quarry": the Hounds of God, against a quarry of
  *  a realm his realm crusades against. */
-export const A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY = {
-  'hounds-of-god': (facts) => facts.isTheQuarrysRealmOneHisRealmCrusadesAgainst,
+export const THE_CHANCE_MORE_A_REALMS_ALIGNMENT_GIVES_ITS_HERO_TO_CATCH_HIS_QUARRY = {
+  'hounds-of-god': (facts) =>
+    facts.isTheQuarrysRealmOneHisRealmCrusadesAgainst
+      ? ALIGNMENT_ABILITIES['hounds-of-god'].theNumbers.theChanceMoreToCatch.value
+      : 0,
 } satisfies Partial<
   Record<
     AlignmentAbilitySlug,
-    TheStagesOfEachHookPoint['aHerosStanding']["a realm's alignment lets its hero always catch his quarry"]
+    TheStagesOfEachHookPoint['aHerosStanding']["a realm's alignment gives its hero more chance to catch his quarry"]
   >
 >;
 

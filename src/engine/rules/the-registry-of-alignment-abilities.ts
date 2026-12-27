@@ -61,7 +61,7 @@ import {
 } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import {
   A_REALMS_ALIGNMENT_FILLS_ITS_HERO_WITH_HOLY_WRATH_AGAINST_HIS_FOE,
-  A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY,
+  THE_CHANCE_MORE_A_REALMS_ALIGNMENT_GIVES_ITS_HERO_TO_CATCH_HIS_QUARRY,
 } from './alignment-abilities/the-hounds-of-god-and-holy-wrath-a-crusading-divine-realms-heroes-against-its-foes.ts';
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
@@ -145,8 +145,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   'hounds-of-god': {
     aHerosStanding: {
-      "a realm's alignment lets its hero always catch his quarry":
-        A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY['hounds-of-god'],
+      "a realm's alignment gives its hero more chance to catch his quarry":
+        THE_CHANCE_MORE_A_REALMS_ALIGNMENT_GIVES_ITS_HERO_TO_CATCH_HIS_QUARRY['hounds-of-god'],
     },
   },
   'the-last-rites': {
@@ -712,7 +712,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment multiplies the chance a hero's skill rises": ['guilds'],
     "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
     "a realm's alignment shields its heroes from Charm": ['loyal-hearts'],
-    "a realm's alignment lets its hero always catch his quarry": ['hounds-of-god'],
+    "a realm's alignment gives its hero more chance to catch his quarry": ['hounds-of-god'],
     "a realm's alignment fills its hero with holy wrath against his foe": ['holy-wrath'],
   },
 } as const satisfies {
@@ -1177,19 +1177,18 @@ export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: strin
   ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.() ?? false);
 }
 
-/** The runner of "aHerosStanding: a realm's alignment lets its hero always catch his quarry" (pursuitCatchChance, and
- *  the chase's and the Encounter order's Vanish checks): whether an ability of the alignment of the realm the
- *  hero serves (R-299) lets him always catch this quarry (the Hounds of God, R-300). A realm of none reads as its
- *  constant. */
-export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
+/** The runner of "aHerosStanding: a realm's alignment gives its hero more chance to catch his quarry"
+ *  (pursuitCatchChance): the points the abilities of the alignment of the realm the hero serves (R-299) add to his
+ *  chance to catch this quarry (the Hounds of God, R-540), 0 for none. A realm of none reads as its constant. */
+export function theChanceMoreARealmsAlignmentGivesItsHeroToCatchHisQuarry(
   theAlignment: string | null | undefined,
   facts: AQuarryAsARealmsAlignmentWeighsHim,
-): boolean {
-  const theStage = "a realm's alignment lets its hero always catch his quarry";
+): number {
+  const theStage = "a realm's alignment gives its hero more chance to catch his quarry";
   return theAbilitiesOfTheStageAnAlignmentHolds(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
-  ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? false);
+  ).reduce((sum, slug) => sum + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
 }
 
 /** The runner of "fate: a realm's alignment lays the dead of its holy ground to rest" (each battle's set-up, read by

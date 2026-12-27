@@ -2885,13 +2885,12 @@ export interface TheStagesOfEachHookPoint {
      *  whether any does (workCharm, and the bots' choice of a Charm's mark: the alignment abilities'
      *  registry). */
     readonly "a realm's alignment shields its heroes from Charm": () => boolean;
-    /** Whether an ability of the alignment of the realm a hero serves (R-299) lets him always catch the quarry he
-     *  chases or Encounters: the catch can't fail, and the quarry's Vanish doesn't stop him (R-300); the runner asks
-     *  whether any does (pursuitCatchChance, the chase's and the Encounter order's Vanish checks: the alignment
-     *  abilities' registry, Hounds of God). */
-    readonly "a realm's alignment lets its hero always catch his quarry": (
+    /** The points an ability of the alignment of the realm a hero serves (R-299) adds to his chance to catch the
+     *  quarry he chases or Encounters (R-540); the runner adds them up (pursuitCatchChance: the alignment abilities'
+     *  registry, Hounds of God). */
+    readonly "a realm's alignment gives its hero more chance to catch his quarry": (
       facts: AQuarryAsARealmsAlignmentWeighsHim,
-    ) => boolean;
+    ) => number;
     /** The wrath an ability of the alignment of the realm a hero serves (R-299) fills him with against his foe in a
      *  personal combat, or null for none (R-301: every fight between two heroes); the runner hands the first
      *  (eachHeroTakesUpHisHolyWrath, as the fight opens: the alignment abilities' registry, Holy wrath). */

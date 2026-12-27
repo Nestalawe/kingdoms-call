@@ -13,7 +13,7 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
-import { doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theChanceMoreARealmsAlignmentGivesItsHeroToCatchHisQuarry } from '../rules/the-registry-of-alignment-abilities.ts';
 import {
   areEnemies,
   doesTheRealmCrusadeAgainst,
@@ -87,25 +87,24 @@ export const ENC_BREAK_RANKS_BASE = 60,
 // +5% per Spy level of the pursuer, −5% per Spy level of the quarry. Leading an army doesn't make a quarry easier to
 // corner (2026-09-24, the owner). The roll is only ever made once the two stand in the same province
 // (advancePursuit), so distance plays no part.
-// Clamped 5–100. A friendly quarry is always caught (a rendezvous, not a hunt), and so is one the Hounds of God hunt.
+// The Hounds of God add their points to a crusading hunter's chance (R-540).
+// Clamped 5–100. A friendly quarry is always caught (a rendezvous, not a hunt).
 export function pursuitCatchChance(turnContext: Pick<TurnContext, 'G'>, c: Character, quarry: Character): number {
   if (quarry.player != null && quarry.player === c.player) return 100;
-  if (theHoundsOfGodRunHimDown(turnContext, c, quarry)) return 100; // R-300: the roll is still drawn
   const spy = effStat(turnContext, c, 'spy'),
     qSpy = effStat(turnContext, quarry, 'spy');
-  const pct = 70 + 5 * spy - 5 * qSpy; // base 70% (2026-10-13), and no ×2 for a quarry leading an army (2026-09-24)
+  const pct = 70 + 5 * spy - 5 * qSpy + theChanceMoreTheHoundsOfGodGive(turnContext, c, quarry); // base 70% (2026-10-13), and no ×2 for a quarry leading an army (2026-09-24)
   return Math.max(5, Math.min(100, dispFloor(pct)));
 }
 
-/** The Hounds of God (R-299, R-300): whether `c`, by the alignment of the realm he serves, always catches
- *  `quarry`, a hero of a realm his realm crusades against (the catch can't fail, and the quarry's Vanish doesn't stop
- *  him; the alignment abilities' registry). */
-export function theHoundsOfGodRunHimDown(
+/** The Hounds of God (R-299, R-540): the points more `c`, by the alignment of the realm he serves, has to catch
+ *  `quarry`, a hero of a realm his realm crusades against; 0 for any other (the alignment abilities' registry). */
+function theChanceMoreTheHoundsOfGodGive(
   turnContext: Pick<TurnContext, 'G'>,
   c: Pick<Character, 'player'>,
   quarry: Pick<Character, 'player'>,
-): boolean {
-  return doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
+): number {
+  return theChanceMoreARealmsAlignmentGivesItsHeroToCatchHisQuarry(
     c.player == null ? null : turnContext.G.players[c.player]?.alignment,
     { isTheQuarrysRealmOneHisRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, c.player, quarry.player) },
   );
@@ -116,40 +115,6 @@ export function endPursuit(c: Pick<Character, '_pursuit'>): void {
 }
 
 export function advancePursuit(turnContext: TurnContext, c: Character, ph: number): void {
-  const { G } = turnContext;
-  const p = c._pursuit;
-  const quarry = p?.active
-    ? (asItsGuardReadsIt(G.characters) ?? []).find((x: Character | null | undefined) => x?.id === p.targetId)
-    : undefined;
-  // a quarry the Hounds of God run down after his Vanish has lost it in full for this chase's step and the fight that
-  // follows: he can be slain as any other quarry (R-434). His Vanish holds again once the step is done, for the rest of
-  // the turn (only that fight overrules it).
-  const theTurnHeVanished = quarry?._vanishTurn;
-  if (
-    quarry &&
-    theTurnHeVanished === G.turn &&
-    quarry.player !== c.player &&
-    theHoundsOfGodRunHimDown(turnContext, c, quarry)
-  ) {
-    delete quarry._vanishTurn;
-    try {
-      theChaseGoesOnAStep(turnContext, c, ph, true);
-    } finally {
-      quarry._vanishTurn = theTurnHeVanished;
-    }
-    return;
-  }
-  theChaseGoesOnAStep(turnContext, c, ph, false);
-}
-
-/** A step of the chase (advancePursuit): `theHoundsTookHisVanish` when the Hounds of God run down a quarry who
- *  Vanished this turn, whose Vanish advancePursuit has lifted for the step (R-434). */
-function theChaseGoesOnAStep(
-  turnContext: TurnContext,
-  c: Character,
-  ph: number,
-  theHoundsTookHisVanish: boolean,
-): void {
   const { G, fieldBattlePhase, seaMovePoints, movePoints } = turnContext;
   const p = c._pursuit;
   if (!p?.active) return;
@@ -202,12 +167,8 @@ function theChaseGoesOnAStep(
     return;
   }
   // THIEF L9 Vanish: a Vanished character cannot be run down NOR brought to an Encounter — the
-  // chase simply ends, wherever in it we are; but not before the Hounds of God (R-300).
-  if (
-    quarry._vanishTurn === G.turn &&
-    quarry.player !== c.player &&
-    !theHoundsOfGodRunHimDown(turnContext, c, quarry)
-  ) {
+  // chase simply ends, wherever in it we are, before the Hounds of God too (R-540).
+  if (quarry._vanishTurn === G.turn && quarry.player !== c.player) {
     emit(turnContext, {
       type: 'move',
       fact: { kind: "a chaser's quarry vanishes into the shadows", heroName: c.name, quarryName: quarry.name },
@@ -443,15 +404,14 @@ function theChaseGoesOnAStep(
     });
     return; // pursuit stays live into the next phase
   }
-  // the Hounds of God (R-300): the hunter is told why his quarry could not escape him
-  if (theHoundsOfGodRunHimDown(turnContext, c, quarry))
+  // the Hounds of God (R-540): the hunter is told whose chase it was
+  if (theChanceMoreTheHoundsOfGodGive(turnContext, c, quarry) > 0)
     emit(turnContext, {
       type: 'move',
       fact: {
         kind: 'the Hounds of God run a quarry down',
         heroName: c.name,
         quarryName: quarry.name,
-        hadHeVanished: theHoundsTookHisVanish,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

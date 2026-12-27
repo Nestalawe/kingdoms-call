@@ -27,8 +27,8 @@ export type TheFactOfAChasesLine =
       provinceName: string | null;
     }
   | { kind: "a chaser's quarry vanishes into the shadows"; heroName: string; quarryName: string }
-  // The Hounds of God catch a quarry of a realm the chaser's crusades against (R-300), though he Vanished
-  | { kind: 'the Hounds of God run a quarry down'; heroName: string; quarryName: string; hadHeVanished: boolean }
+  // The Hounds of God catch a quarry of a realm the chaser's crusades against (R-540)
+  | { kind: 'the Hounds of God run a quarry down'; heroName: string; quarryName: string }
   | {
       kind: 'a chaser with a battle on his hands holds the chase over';
       heroName: string;

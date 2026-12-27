@@ -363,7 +363,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights a crusade", realm: 'each realm it names but its actor' },
     ],
   },
-  // each catch the Hounds of God make sure of: a chaser of a Divine realm runs down a hero of a realm it crusades against
+  // each catch the Hounds of God help to: a chaser of a Divine realm runs down a hero of a realm it crusades against
   'hounds-of-god': {
     by: "a line's kind",
     lines: [{ kind: 'the Hounds of God run a quarry down', realm: 'its actor' }],
