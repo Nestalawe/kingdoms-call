@@ -166,7 +166,6 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
       ) {
         discoverFeat(f, c.player);
         c.merits = (c.merits || 0) + 1;
-        TM(c).featuresFound += 1; // TITLE MERIT: Loremaster
         newlyDiscovered.push(f);
       }
     });
@@ -182,7 +181,6 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
       const _lf = theOneThePickFell(_lensPool[Math.floor(kcRng() * _lensPool.length)]);
       discoverFeat(_lf, c.player);
       c.merits = (c.merits || 0) + 1;
-      TM(c).featuresFound += 1;
       newlyDiscovered.push(_lf);
       emit(turnContext, {
         type: 'explore',
@@ -542,10 +540,7 @@ export function resolveSearchLairOrder(
     });
     return;
   }
-  if (!featDiscovered(f, c.player)) {
-    discoverFeat(f, c.player);
-    TM(c).featuresFound += 1;
-  } // TITLE MERIT: Loremaster
+  if (!featDiscovered(f, c.player)) discoverFeat(f, c.player);
   const plan = c.encounterPlan ?? { tactics: ['ME'] };
   markProvinceCombat(prov, [c.player]); // purple swords: a personal combat, not a field battle
   const encounter = resolveEncounter(turnContext, c, f, prov, plan.tactics ?? ['ME'], rng);
@@ -1014,7 +1009,6 @@ export function resolveChartTheUnknownOrder(
     if (!featDiscovered(f, c.player)) {
       discoverFeat(f, c.player);
       c.merits = (c.merits || 0) + 1;
-      TM(c).featuresFound += 1;
     }
   });
   // Reveal the CHARTED province's neighbours at a glance (partial sighting).
@@ -1092,7 +1086,6 @@ export function resolveDiscoverLostRuinOrder(
       if (_drClassOf(f) !== _drWant) return;
       discoverFeat(f, c.player);
       c.merits = (c.merits || 0) + 1;
-      TM(c).featuresFound += 1;
       _drFound.push({ name: f.name || null, prov: pv }); // a site with no name: the prose says "a hidden lair"
     });
   });

@@ -32,7 +32,7 @@ import {
   aMarchsStepLandsFromTheSea,
   canEnterTerrain,
 } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
-import { TM, creditMapped, perkTier } from '../titles/perks.ts';
+import { creditMapped, perkTier } from '../titles/perks.ts';
 import { whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite } from '../rules/the-registry-of-discovery-effects.ts';
 import {
   emit,
@@ -736,7 +736,6 @@ export function resolveMoveOrder(
           toProv.explored >= thresh * (idx + 1)
         ) {
           discoverFeat(f, c.player);
-          TM(c).featuresFound += 1; // TITLE MERIT: Loremaster
           _spotted.push(f);
         }
       });
@@ -749,7 +748,6 @@ export function resolveMoveOrder(
         if (_hiddenPool.length > 0) {
           const _pf = theOneThePickFell(_hiddenPool[Math.floor(kcRng() * _hiddenPool.length)]);
           discoverFeat(_pf, c.player);
-          TM(c).featuresFound += 1;
           _spotted.push(_pf);
         }
       }

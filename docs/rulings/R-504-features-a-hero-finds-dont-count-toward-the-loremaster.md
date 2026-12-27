@@ -7,9 +7,8 @@
 
 The Loremaster goes to the hero with the highest Sage skill plus one point for each discovery he makes himself (the
 title's row in the content). The features a hero finds while exploring or on the march (ruins, shrines and the like)
-add nothing to it. The game already works this way: the explore and move orders add to a hero's `featuresFound`, but
-no title reads it. That counting is dead code, for B-30 to remove; the saved game keeps the field, so older saves still
-load.
+add nothing to it: no order counts them, and no title reads a count of them. The saved game keeps the field
+`featuresFound`, so older saves still load.
 
 Example: Sir Aldric, Sage 2, has made three discoveries and found six ancient ruins. His Loremaster merit is 5, not 11.
 
