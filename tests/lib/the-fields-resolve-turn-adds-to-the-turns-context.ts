@@ -31,7 +31,7 @@ const THE_FIELDS_RESOLVE_TURN_ADDS = `tc._logCtx={charId:null,phase:null}; tc._c
       tc._deferredSkillLogs=[]; tc._pcSimulating=false; tc._elvenEscapeQueue=[]; tc._companiesSentOverland=[];
       tc.clairWatch={}; tc.presenceByPhase=[]; tc.hiddenByInvisibilityByPhase=[]; tc._reports={stealthRolled:false,built:false};
       tc.enteredThisPhase={}; tc._distCache=new Map();
-      tc._tier0Open=false; tc._unitGainQueue=[]; tc._warFrontAtStart=new Map(); tc._warFrontProvs=new Set();
+      tc._tier0Open=false; tc._unitGainQueue=[]; tc.thePhaseEachStrandedDefenderWasLastToldIn=new Map(); tc._warFrontAtStart=new Map(); tc._warFrontProvs=new Set();
       tc.lightLandMoves={}; tc.lightSeaMoves={}; tc._maxHpPartsLastTold=new Map(); tc.diploDeclarations={}; tc.reckoningCalls=new Set();
       tc.ransomsToPay=new Map();
       tc.staleOrderWarnings=[]; tc.safeStartRefused=[]; tc.discoveryChoicePicks={}; tc.playerMessages={};

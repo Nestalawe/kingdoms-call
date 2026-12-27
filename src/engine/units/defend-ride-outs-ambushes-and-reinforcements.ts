@@ -262,6 +262,32 @@ function theProvincesOfHisWatch(
   return all;
 }
 
+/** Tells a general on Defend that the waters covering his ground hold him there, once a phase: the ride-out before the
+ *  marches and the one after every order each find him so. */
+function heIsToldOnceAPhaseHeIsStranded(
+  turnContext: TurnContext,
+  c: { readonly id: number; readonly name: string },
+  hisRealm: number,
+  here: Province,
+  ph: number,
+): void {
+  const { thePhaseEachStrandedDefenderWasLastToldIn: lastToldIn } = turnContext;
+  if (lastToldIn.get(c.id) === ph) return;
+  lastToldIn.set(c.id, ph);
+  emit(turnContext, {
+    type: 'move',
+    fact: {
+      kind: 'a defender on drowned ground is stranded and cannot ride out',
+      heroName: c.name,
+      provinceName: here.name,
+    },
+    audience: { actor: hisRealm, realms: [hisRealm] },
+    province: here.id,
+    hero: c.id,
+    phase: ph,
+  });
+}
+
 export function runDefendReactions(turnContext: TurnContext, ph: number, intents: ThePhasesIntents): void {
   const { G, movePoints, seaMovePoints, seaMoveActive, seaCap } = turnContext;
   // Runs at the DEFEND STEP — after the phase's non-moving orders, before any march — so an
@@ -298,18 +324,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
     // stays too, in silence, as a host on land with no points left does.
     if (here.terrain === 'sea' && seaMoveActive[c.id] && (seaMovePoints[c.id] ?? 0) <= 0) return;
     if (here.terrain === 'sea' && !seaMoveActive[c.id]) {
-      emit(turnContext, {
-        type: 'move',
-        fact: {
-          kind: 'a defender on drowned ground is stranded and cannot ride out',
-          heroName: c.name,
-          provinceName: here.name,
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        province: here.id,
-        hero: c.id,
-        phase: ph,
-      });
+      heIsToldOnceAPhaseHeIsStranded(turnContext, c, c.player, here, ph);
       return;
     }
 
@@ -629,18 +644,7 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     // spent stays in silence, as a host on land with no points left does).
     if (here.terrain === 'sea' && seaMoveActive[c.id] && (seaMovePoints[c.id] ?? 0) <= 0) return;
     if (here.terrain === 'sea' && !seaMoveActive[c.id]) {
-      emit(turnContext, {
-        type: 'move',
-        fact: {
-          kind: 'a defender on drowned ground is stranded and cannot ride out',
-          heroName: c.name,
-          provinceName: here.name,
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        province: here.id,
-        hero: c.id,
-        phase: ph,
-      });
+      heIsToldOnceAPhaseHeIsStranded(turnContext, c, c.player, here, ph);
       return;
     }
     const sc = (seaCap[c.id] ?? '') || 'land';

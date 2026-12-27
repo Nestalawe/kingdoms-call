@@ -27,7 +27,7 @@
 //   ritual site sacred to a Pagan realm whose king called the mist, at each of the three answers; an ally's rides out.
 // Staged: the ride-out to a host already standing in the watch (runDefendMaterializedReactions), the lone hero's ambush
 // (runDefendAmbush, the first die pinned), and what a general is told when his ride-out met no battle
-// (reconcileDefendRideOuts). A general on drowned ground with no fleet is told he is stranded; one whose fleet has no
+// (reconcileDefendRideOuts). A general on drowned ground with no fleet is told once a phase he is stranded; one whose fleet has no
 // sea moves left stays in silence, at both answers that read the water.
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs. The balance
 // matrix calls each of them, but never runs the ride-in to a raised host, the battle with a host standing in the watch,
@@ -1257,6 +1257,29 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
     expect(linesOf(b, d).map((l) => l.text)).toEqual([
       `${d.name} is stranded by the waters covering ${A.name} — without a fleet their troops cannot march out, and hold what ground remains.`,
     ]);
+  });
+
+  test('a general on drowned ground is told he is stranded once a phase, at whichever answer reads him first', () => {
+    const b = board();
+    const [A, B] = [must(b.ring1[0], 'A'), b.X];
+    b.own(B, 0);
+    A.terrain = 'sea';
+    const d = hero(b, { player: 0, at: A, troops: 2, watch: true, land: 1 });
+    const from = must(
+      b.ring1.find((p) => b.nbrs(B).includes(p) && p !== A),
+      'E',
+    );
+    move(b, hero(b, { player: 1, at: from, troops: 2 }), B);
+    const toldIn = (ph: number) =>
+      told(b).filter((f) => f.kind === 'a defender on drowned ground is stranded and cannot ride out' && f.phase === ph)
+        .length;
+    runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+    runDefendMaterializedReactions(b.tc, PH);
+    expect(toldIn(PH)).toBe(1);
+    // the phase after, still under water, he is told again, once
+    runDefendMaterializedReactions(b.tc, PH + 1);
+    expect(toldIn(PH + 1)).toBe(1);
+    expect(d.location).toBe(A.id);
   });
 
   // A general at sea who leads a fleet with no sea moves left this phase (his land points not spent) stays, as a host
