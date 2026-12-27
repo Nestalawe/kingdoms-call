@@ -10,7 +10,7 @@
 //
 // Red on each row's base by design (unitAbilityMult held 9; abilityFront 19 and abilityBack 6; battleFaceSide 11;
 // rollUnitFates 4; the eight volley functions of strength.ts 14 and applyMissileHit 3; battleGrid 1, battleRegrid 2
-// and abilityFlanksRough 3; applyFlakScreen 1 and applyBreachAndSwamp 1; by every name, rideThemDownBonus 2 (it has left since: KD-210),
+// and abilityFlanksRough 3; applyFlakScreen 1 and applyBreachAndSwamp 1; by every name, rideThemDownBonus 2 (it has left since),
 // shieldFortHolds 3, combatVsChar 10 and combatVsNPC 3; by every name,
 // earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill 2 and resolveMoveOrder 1), as the player portal's
 // static test is: the one exception to refactor-only's rule that new tests pass before and after. There is no
@@ -34,7 +34,7 @@
 // template, planted in `unitAbilityMult` (the ratchet's helper green on each). Red on its row's base by design
 // (`unitAbilityMult` held 9; `abilityFront` 19 and `abilityBack` 6; `battleFaceSide` 11; `rollUnitFates` 4; the eight
 // volley functions of `strength.ts` 14 and `applyMissileHit` 3; `battleGrid` 1, `battleRegrid` 2 and
-// `abilityFlanksRough` 3; `applyFlakScreen` 1 and `applyBreachAndSwamp` 1; by every name, `rideThemDownBonus` 2 (it has left since: KD-210),
+// `abilityFlanksRough` 3; `applyFlakScreen` 1 and `applyBreachAndSwamp` 1; by every name, `rideThemDownBonus` 2 (it has left since),
 // `shieldFortHolds` 3, `combatVsChar` 10 and `combatVsNPC` 3; Early Winter's 2 by every name and `resolveMoveOrder` 1),
 // the one exception to `refactor-only`'s rule. Level 0: syntax trees; nothing runs. TypeScript, in `static/`
 import fs from 'node:fs';
@@ -73,7 +73,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/units/movement.ts',
     'pursuitsOfTheBeaten',
-    'P1-19j, the rout (KD-210: rideThemDownBonus, which it took, has left)',
+    'P1-19j, the rout (rideThemDownBonus, which it took, has left)',
   ],
   ['src/engine/units/movement.ts', 'shieldFortHolds', 'P1-19j, the rout'],
   ['src/engine/battle/battles-between-heroes.ts', 'combatVsChar', 'P1-19j, the rout'],

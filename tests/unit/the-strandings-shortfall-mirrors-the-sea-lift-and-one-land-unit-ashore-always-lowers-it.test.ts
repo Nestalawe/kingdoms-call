@@ -1,4 +1,4 @@
-// The stranding's shortfall mirrors the sea lift (KD-186): seaLiftShortfall is above 0 exactly when the column can't
+// The stranding's shortfall mirrors the sea lift: seaLiftShortfall is above 0 exactly when the column can't
 // put to sea (getSeaCapability says 'land'), and while it is above 0 the column holds a land unit whose putting ashore
 // lowers it. pickStrandedUnits rests on both: it stops only when the shortfall is 0, and each turn of its loop finds
 // a unit to put ashore, so it needs no fallback pick, no stop for a column with no land unit left, and the shortfall

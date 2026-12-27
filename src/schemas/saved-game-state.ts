@@ -1136,6 +1136,5 @@ export const GameStateSchema = z.object({
   archivedAt: z.string().optional(),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
-/** A Title's key (`throne`, `vault`, …) and a minor title's (`duelist`, …), as the turn keeps their holders. */
-export type MajorTitleKey = keyof NonNullable<GameState['_titleHolders']>;
+/** A minor title's key (`duelist`, …), as the turn keeps its holder. */
 export type MinorTitleKey = keyof NonNullable<GameState['_minorHolders']>;
