@@ -1568,8 +1568,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `    · Battle lines (front of ${String(fact.frontWidth)}): ${String(fact.afterPreBattleDamage)} → ${fact.whoFacesWhomFollows ? String(fact.battleLinesStrength) : '**' + String(fact.battleLinesStrength) + '**'} (${battleGridStage({ units: fact.theUnitsPlaces })})`;
     case "the strength ladder's who faces whom":
       return `    · Who faces whom: ${String(fact.battleLinesStrength)} → **${String(fact.facingStrength)}** (${battleFacingStage({ face: { units: fact.theFacings } })})`;
-    case "the strength ladder's units behind the front":
-      return `    · Battle lines: ${String(fact.afterPreBattleDamage)} → **${String(fact.battleLinesStrength)}** (${pl(fact.unitsBehindTheFront, 'unit')} behind the ${String(fact.frontWidth)}-unit front at ${fact.theLinesMultipliersBehindTheFront.map((x) => '×' + String(x)).join(' / ')})`;
     case 'the ground allows a front of a width':
       return `📊 Battle lines — the ${theGroundAndItsVerb(fact.terrain)[0]} ${theGroundAndItsVerb(fact.terrain)[1]} a front of ${String(fact.frontWidth)}.`;
     case "a side's front line in the battle grid":
