@@ -5,8 +5,10 @@
 // of hexes, `cols` wide and `rows` high, each odd row's hexes half a hex east of the even rows'. A province's place in
 // the map's list is its row × `cols` + its column. The columns wrap round (west of the first is the last); past the top
 // and bottom rows lie the icy wastes, where no step goes. The engine's two lookups (`getNeighborsP` and
-// `neighborInDir`, src/engine/world/map-helpers.ts) call this file; src/shared/ hands the player portal the step in a
-// direction, and the views' `playerView` asks it in each direction.
+// `neighborInDir`, src/engine/world/map-helpers.ts) call this file, and so do the computer realms
+// (`botTheNeighbourOnTheMap`, src/engine/bots/intel.ts) and the wandering heroes' teaching (`_neutralAdjIds`,
+// src/engine/heroes/charms-and-neutrals.ts); src/shared/ hands the player portal the step in a direction, and the views'
+// `playerView` asks it in each direction.
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
 
 /** A place on the map: its row and column. */
@@ -38,11 +40,17 @@ function theSixStepsFromAHexOnItsRow(row: number): readonly (readonly [number, n
 }
 
 /** The place in the map's list (row × `cols` + column) of the hex `step` steps round from `prov` (0 to 5, in
- *  KC_HEX_DIRS' order), on a map `cols` wide and `rows` high: the columns wrap round; null past the top or bottom row. */
-function theHexStepsRoundFromAProvince(prov: APlaceOnTheMap, step: number, cols: number, rows: number): number | null {
+ *  KC_HEX_DIRS' order), on a map `cols` wide and `rows` high: the columns wrap round; null past the top or bottom row.
+ *  A step that isn't one of the six throws a TypeError. */
+export function theHexStepsRoundFromAProvince(
+  prov: APlaceOnTheMap,
+  step: number,
+  cols: number,
+  rows: number,
+): number | null {
   const { row, col } = prov;
   const theStep = theSixStepsFromAHexOnItsRow(row)[step];
-  if (!theStep) throw new TypeError('no step to a neighbour in that direction'); // never met: six directions, six steps
+  if (!theStep) throw new TypeError('no step to a neighbour in that direction');
   const [dr, dc] = theStep;
   const nr = row + dr;
   if (nr < 0 || nr >= rows) return null;

@@ -470,8 +470,6 @@ const TheWeightsOfAThiefsTargetsSchema = z.object({
   whatEachStepAwayTakesOffAThievesTarget: z.number(),
   /** A thief looks for a mark or a garrison to rob this many steps away at most. */
   theProvincesAwayAThiefLooksForAMarkToRob: z.number(),
-  /** A thief of this skill level or more, his realm at war, looks for a vault to break into. */
-  theThiefSkillFromWhichAThiefAtWarBreaksIntoAVault: z.number(),
   /** A thief looks for a vault to break into this many steps away at most. */
   theProvincesAwayAThiefLooksForAVaultToBreakInto: z.number(),
   /** A vault in a province whose garrison counts takes this off its worth as a target. */
@@ -494,14 +492,8 @@ const TheWeightsOfAThiefsTargetsSchema = z.object({
 const TheWeightsOfARolesWorkSchema = z.object({
   /** A slayer of this Melee level or more, with no lair to grow into, does a scout's work. */
   theMeleeFromWhichASlayerWithNoLairsToGrowIntoScouts: z.number(),
-  /** A scout of this Explorer level or more charts the ground beside him. */
-  theExplorerLevelFromWhichAScoutChartsGroundBesideHim: z.number(),
   /** A spy of this skill level or more has work of his own; below it he trains. */
   theSpySkillFromWhichASpyHasWork: z.number(),
-  /** A spy of this skill level or more may assassinate an enemy hero in his province. */
-  theSpySkillFromWhichASpyAssassinates: z.number(),
-  /** A spy of this skill level or more, his realm at war, may sabotage an enemy province. */
-  theSpySkillFromWhichASpyAtWarSabotages: z.number(),
   /** An enemy capital adds this to the tax of a province as its worth to sabotage. */
   theWorthOfARivalCapitalToSabotage: z.number(),
   /** A thief of this skill level or more has work of his own; below it he trains. */

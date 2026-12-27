@@ -206,9 +206,8 @@ Content holds no bot number.
   a live game sets none.
 - **A later version** is a weights file of its own beside this one, of the same kinds and names. A new kind gets its
   weights in every version's file.
-- **The named tables that are no weight:** the hex grid's offsets (`BOT_OFF_EVEN`, `BOT_OFF_ODD`: a rule's values), a
-  lair's grades (`BOT_LAIR_GRADE`: their order) and the unread first entries of `BOT_LAIR_STRONG_ITEMS` and
-  `BOT_LAIR_STRONG_SKILL` (placeholders).
+- **The named tables that are no weight:** a lair's grades (`BOT_LAIR_GRADE`: their order) and the unread
+  first entries of `BOT_LAIR_STRONG_ITEMS` and `BOT_LAIR_STRONG_SKILL` (placeholders).
 
 What the bots ask the rules, and what they weigh, kind by kind:
 [gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold), [a

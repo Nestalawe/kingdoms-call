@@ -12,6 +12,10 @@ import {
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theWayOfAMageToTheDead } from './the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
+import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
+import { KC_A_PARLEY_A_THEFT_AND_A_SCOUTING_IN_PERSONAL_COMBAT } from '../../content/kingdoms-call-data.ts';
+import { THE_HIGHEST_RUMOUR_BAND } from '../rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
 import { SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
 import { GRAND_HEIST_RICH_TAX } from '../items/tiers-and-hoards.ts';
 import {
@@ -305,7 +309,7 @@ export function botSpecialistRoles(
     (x) =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
       x.terrain !== 'sea' &&
-      howFarItsRealmHasExplored(input, x.id) < 100,
+      howFarItsRealmHasExplored(input, x.id) < A_PROVINCES_FULL_MAP,
   ).length;
   const lairs = botTheLairsItsMapShows(input);
   const titles = botTargetTitles(input); // review II A6: a chased title buys a second specialist
@@ -659,7 +663,7 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     }
     if (theMap[X.id]?.terrain === 'sea') continue;
     const mapped = howFarItsRealmHasExplored(input, X.id);
-    if (mapped >= 100) continue;
+    if (mapped >= A_PROVINCES_FULL_MAP) continue;
     const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
     const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
@@ -667,7 +671,7 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
       ? theWork.theWorthOfWildGroundToAScout
       : 0;
     const sc =
-      (100 - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
+      (A_PROVINCES_FULL_MAP - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
       wild +
       (itsOwn ? theWork.theWorthOfOwnGroundToAScout : 0) -
       d * theWork.whatEachStepAwayTakesOffAScoutsTarget;
@@ -1004,11 +1008,7 @@ export function botThiefOrders(
   // 2026-09-26 (idea 7): GRAND HEIST — a master Thief at war walks (cloaked) into the best enemy capital or Rich
   // province in reach and breaks into its vaults; the attempt is once a turn. A vault weighs its treasury only where
   // the Vaultkeeper's board tells his realm the treasury.
-  if (
-    (Number(theSkillsOf(c).thief) || 0) >= theTheft.theThiefSkillFromWhichAThiefAtWarBreaksIntoAVault &&
-    botAtWar(input) &&
-    P
-  ) {
+  if ((Number(theSkillsOf(c).thief) || 0) >= THE_MASTERY_ORDERS.grand_heist.level && botAtWar(input) && P) {
     let best: { readonly X: ProvinceAsSeen | Province; readonly d: number; readonly sc: number } | null = null;
     // the rivals' treasuries only as the Vaultkeeper's board tells them (R-043): a realm that doesn't hold it knows none
     const theVaultkeeper = (input.realm()?._encountered ?? []).length
@@ -1068,16 +1068,19 @@ export function botThiefOrders(
   // Moderate 15 / Powerful 30 / Legendary 45) when that reads high enough — his encounter plan is Steal-then-flee
   // (set in botSpecialistRoles), so a failed steal ends in flight rather than a fight.
   {
-    const th = Math.min(5, theSkillASpecialistCountsAt(input, c, 'thief'));
+    const theRule = KC_A_PARLEY_A_THEFT_AND_A_SCOUTING_IN_PERSONAL_COMBAT; // the chance the STEAL tactic gives
+    const th = Math.min(theRule.theLevelsOfThiefCounted, theSkillASpecialistCountsAt(input, c, 'thief'));
     if (th >= theTheft.theThiefSkillFromWhichAThiefRobsAGuardiansHoard) {
       const PEN: Readonly<Partial<Record<string, number>>> = { ...STEAL_TIER_PEN };
       const lair = botLairCandidates(input, c, theTheft.theProvincesAwayAThiefLooksForAHoardToRob)
         .filter(
           (k) =>
             k.f.monster &&
-            50 + 10 * th - (PEN[k.f.monster.power || 'Weak'] ?? 0) >=
+            theRule.theChanceOfATheftBeforeHisSkill +
+              theRule.theRiseEachLevelOfThiefGivesATheft * th -
+              (PEN[k.f.monster.power || 'Weak'] ?? 0) >=
               theTheft.theChanceFromWhichAThiefRobsAGuardiansHoard &&
-            !(k.rumour && k.rumour.band >= 101) &&
+            !(k.rumour && k.rumour.band >= THE_HIGHEST_RUMOUR_BAND) &&
             !k.f.pickedClean,
         )
         .sort((a, b) => b.grade - a.grade || a.d - b.d)[0]; // 2026-09-29: never a hoard this realm has already emptied
@@ -1187,7 +1190,7 @@ export function botRoleWork(
     }
     case 'scout': {
       if (
-        (Number(theSkillsOf(c).explorer) || 0) >= theRoles.theExplorerLevelFromWhichAScoutChartsGroundBesideHim &&
+        (Number(theSkillsOf(c).explorer) || 0) >= THE_MASTERY_ORDERS.chart_unknown.level &&
         pre.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1
       ) {
         const P = theProvincesItsViewLists(input)[c.location];
@@ -1202,7 +1205,7 @@ export function botRoleWork(
             (N): N is AProvinceTheBotsNameByItsIdAndPlace =>
               !!N &&
               theProvinceAsTheRealmSeesItNow(input, pi, N).terrain !== 'sea' &&
-              howFarItsRealmHasExplored(input, N.id) < 100 &&
+              howFarItsRealmHasExplored(input, N.id) < A_PROVINCES_FULL_MAP &&
               // its own land from its view; land no realm holds as its map shows it
               (botTheHolderAsItsMapShows(input, N) === null || whetherTheProvinceIsItsOwnAsItsViewShows(input, N)),
           )
@@ -1221,7 +1224,7 @@ export function botRoleWork(
     case 'spy': {
       const lvl = theSkillASpecialistCountsAt(input, c, 'spy');
       if (lvl < theRoles.theSpySkillFromWhichASpyHasWork) return null;
-      if (lvl >= theRoles.theSpySkillFromWhichASpyAssassinates) {
+      if (lvl >= THE_MASTERY_ORDERS.assassinate.level) {
         const P = theProvincesItsViewLists(input)[c.location];
         const mark = botVisibleCharsIn(input, pi, P)
           .filter(
@@ -1249,7 +1252,7 @@ export function botRoleWork(
           return out;
         }
       }
-      if (lvl >= theRoles.theSpySkillFromWhichASpyAtWarSabotages && botAtWar(input)) {
+      if (lvl >= THE_MASTERY_ORDERS.sabotage.level && botAtWar(input)) {
         let best: { readonly X: ProvinceAsSeen | Province; readonly v: number } | null = null;
         for (const X of theProvincesItsViewListsWithGaps(input)) {
           if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
@@ -1835,7 +1838,7 @@ export function botDefenderOrders(
   return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
 }
 /** A step of a path botPathDirs found, whose steps may hold a gap, as the neighbour's read takes it: a gap reads no
- *  way (`BOT_OFF_EVEN[undefined]`, as `-1` does), which the neighbour's read of it throws for. */
+ *  way (`-1`, none of the six), which the neighbour's read of it throws for. */
 function theWayOnThePath(d: number | undefined): number {
   return d ?? -1;
 }

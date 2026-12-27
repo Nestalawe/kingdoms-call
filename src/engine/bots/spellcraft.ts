@@ -1,5 +1,7 @@
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
+import { THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { TITLE_DEFS } from '../../content/kingdoms-call-data.ts';
 import type {
   AHerosDeedsAnImperialTitleCounts,
@@ -764,7 +766,7 @@ export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Ch
     // A worthwhile focus: someone can teach it (mx≥1) and someone below can still learn (mn<mx,
     // mn<5).
     const score = mx + (need[sk] ?? 0) + (BOT_SCHOOLS.includes(sk) ? 1 : 0); // 2026-09-28 (a maintainer: especially magic) — a school outranks a craft or weapon of the same level
-    if (mx >= 1 && mn < mx && mn < 5 && score > bestLvl) {
+    if (mx >= 1 && mn < mx && mn < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN && score > bestLvl) {
       bestLvl = score;
       bestSkill = sk;
     }
@@ -985,7 +987,7 @@ export function botTitleFocusSkill(c: Character, titles: readonly string[] | nul
       bl = 0;
     for (const k of list) {
       const v = Number(sk[k]) || 0;
-      if (v >= 1 && v < 5 && v > bl) {
+      if (v >= 1 && v < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN && v > bl) {
         bl = v;
         best = k;
       }
@@ -1120,7 +1122,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           _landUnits >= theFreePhases.theLandUnitsFromWhichACommanderAlwaysDrillsTheHost
             ? 'tactical'
             : _landUnits >= thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
-                (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) < 5
+                (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) < THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN
               ? 'tactical'
               : null;
         // Action-phase spells: the full ordered cast plan (offence, buffs, defence, resurrection,
@@ -1146,7 +1148,8 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           if (
             sk === 'sage' &&
             sg >= 1 &&
-            (sg >= 5 || kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
+            (sg >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN ||
+              kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
           )
             return { action: 'research', target: '', extra: '', desc: 'Research' };
           return sk
@@ -1164,7 +1167,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           _here.terrain !== 'sea' &&
           // a province where a hero of its own stands is always seen, so a missing holder there means nobody's
           (input.view().sight.owned.has(_here.id) || _here.owner == null) &&
-          (Number(_here.explored) || 0) < 100
+          (Number(_here.explored) || 0) < A_PROVINCES_FULL_MAP
             ? { action: 'explore', target: '', extra: '', desc: 'Explore ' + (_here.name ?? '') }
             : null;
         const practiceTail = () => {
@@ -1252,7 +1255,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         // how far the realm has explored the ground, as its view shows its own record (R-043)
         const prov = input.view().provinces[c.location];
         const mapped = Number(prov?.explored) || 0;
-        if (prov && mapped < 100) {
+        if (prov && mapped < A_PROVINCES_FULL_MAP) {
           fill(input, c.id, { action: 'explore', target: '', extra: '', desc: 'Explore' });
           return;
         }
@@ -1364,7 +1367,7 @@ export function botPracticeFallback(
     P &&
     P.terrain !== 'sea' &&
     (P.owner === pi || P.owner == null) &&
-    (Number(P.explored) || 0) < 100
+    (Number(P.explored) || 0) < A_PROVINCES_FULL_MAP
   )
     return { action: 'explore', target: '', extra: '', desc: 'Explore ' + (P.name ?? '') };
   const sk =
@@ -1376,7 +1379,8 @@ export function botPracticeFallback(
   if (
     sk === 'sage' &&
     sg >= 1 &&
-    (sg >= 5 || kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
+    (sg >= THE_LEVEL_PRACTICE_RAISES_A_SKILL_NO_HIGHER_THAN ||
+      kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
   )
     return { action: 'research', target: '', extra: '', desc: 'Research' };
   return { action: 'practice', target: sk, extra: '', desc: 'Practice ' + theLabelOf(sk) };

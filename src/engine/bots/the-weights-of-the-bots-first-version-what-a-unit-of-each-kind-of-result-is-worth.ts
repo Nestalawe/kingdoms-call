@@ -237,7 +237,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostGarrisonsThatAddToAThievesTarget: 4,
     whatEachStepAwayTakesOffAThievesTarget: 2,
     theProvincesAwayAThiefLooksForAMarkToRob: 4,
-    theThiefSkillFromWhichAThiefAtWarBreaksIntoAVault: 7,
     theProvincesAwayAThiefLooksForAVaultToBreakInto: 4,
     whatAGuardedVaultTakesOffAThievesTarget: 6,
     theGoldThatMakesAPointOfAVaultsWorthToAThief: 4,
@@ -250,10 +249,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What it weighs: the comment on `TheWeightsOfARolesWorkSchema`. */
   specialistsRoleWork: {
     theMeleeFromWhichASlayerWithNoLairsToGrowIntoScouts: 3,
-    theExplorerLevelFromWhichAScoutChartsGroundBesideHim: 7,
     theSpySkillFromWhichASpyHasWork: 2,
-    theSpySkillFromWhichASpyAssassinates: 9,
-    theSpySkillFromWhichASpyAtWarSabotages: 7,
     theWorthOfARivalCapitalToSabotage: 3,
     theThiefSkillFromWhichAThiefHasWork: 2,
     theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether: 2,

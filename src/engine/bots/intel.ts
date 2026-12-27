@@ -1,6 +1,7 @@
 import { theFavourOfTheOldGods } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theBlightedProvincesARealmHolds } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
+import { theHexStepsRoundFromAProvince } from '../rules-on-plain-values/the-hexes-next-to-a-province-on-a-map-that-wraps-east-to-west.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
@@ -326,12 +327,6 @@ interface WhatABotRealmKnows {
   readonly mem: NonNullable<ReturnType<TheInputAComputerRealmPlansFrom['view']>['me']['_provMemory']>;
   readonly graves: NonNullable<ReturnType<TheInputAComputerRealmPlansFrom['view']>['me']['_graveIntel']>;
 }
-/** The step to the neighbour in a direction (one of six): for none, the TypeError its read threw. */
-function theStepInTheDirection(offsets: readonly (readonly [number, number])[], i: number): readonly [number, number] {
-  const off = offsets[i];
-  if (off === undefined) throw new TypeError("Cannot read properties of undefined (reading '0')");
-  return off;
-}
 /** A unit an estimate counts, where the list holds a gap: for a gap, the TypeError the strength's read threw. */
 function theUnitCounted(a: AUnitAsTheEstimatesWeighIt | null | undefined): AUnitAsTheEstimatesWeighIt {
   if (a === null || a === undefined) throw new TypeError(`Cannot read properties of ${String(a)} (reading 'type')`);
@@ -468,36 +463,17 @@ export function botTuning(
   return T;
 }
 export const BOT_HEX_DIRS = KC_HEX_DIRS.slice(); // MUST match the engine's order (KC_HEX_DIRS, the hex step's)
-export const BOT_OFF_EVEN: readonly (readonly [number, number])[] = [
-  [-1, -1],
-  [-1, 0],
-  [0, -1],
-  [0, 1],
-  [1, -1],
-  [1, 0],
-]; // and its even/odd hex offsets
-export const BOT_OFF_ODD: readonly (readonly [number, number])[] = [
-  [-1, 0],
-  [-1, 1],
-  [0, -1],
-  [0, 1],
-  [1, 0],
-  [1, 1],
-];
 /** R-043: the province next to `prov` in direction `i` (BOT_HEX_DIRS' order) as the realm's view lists it,
  *  named by its id and place (botTheProvinceAsItsViewListsIt gives what the view shows of it); null past the top or
- *  bottom row. The map's shape is public. */
+ *  bottom row; a direction that isn't one of the six throws. The map's shape is public. */
 export function botTheNeighbourOnTheMap(
   input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'row' | 'col'>,
   i: number,
 ): AProvinceTheBotsNameByItsIdAndPlace | null | undefined {
   const { cols, rows } = theMapsColumnsAndRows(input);
-  const off = theStepInTheDirection(prov.row % 2 === 0 ? BOT_OFF_EVEN : BOT_OFF_ODD, i);
-  const nr = prov.row + off[0];
-  if (nr < 0 || nr >= rows) return null;
-  const nc = (((prov.col + off[1]) % cols) + cols) % cols;
-  return input.view().provinces[nr * cols + nc];
+  const at = theHexStepsRoundFromAProvince(prov, i, cols, rows);
+  return at === null ? null : input.view().provinces[at];
 }
 /** R-043: province `provId` named by its id and place as the realm's view lists it (botTheProvinceAsItsViewListsIt
  *  gives what the view shows of it); undefined for no province there. */

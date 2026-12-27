@@ -5,6 +5,9 @@
 // (src/views/turn-report.ts) the same key, so both live here, on plain values (src/engine/rules-on-plain-values/).
 // The odds themselves are measured (simulateLairOdds, personal-combat/lair-guardians-and-the-odds.ts): the kill rate is
 // banded into one of five narrative lines.
+/** The highest band, over every kill rate: a hero told it is all but sure to win. A band is remembered by its upper
+ *  bound. */
+export const THE_HIGHEST_RUMOUR_BAND = 101;
 export const RUMOUR_ODDS_BANDS = [
   // upper bound of the band (kill %), and the line read to the player
   {
@@ -31,7 +34,7 @@ export const RUMOUR_ODDS_BANDS = [
     text: (g: string) => `the talk is confident: you should bring the ${g} down, though it could still cost you dearly`,
   }, // Sept 2026: the 80–90 band split out so a 90%+ reading exists
   {
-    max: 101,
+    max: THE_HIGHEST_RUMOUR_BAND,
     text: (g: string) =>
       `the talk is certain: you are all but sure to defeat the ${g} — only ill fortune could turn it`,
   },
