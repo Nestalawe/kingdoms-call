@@ -129,7 +129,17 @@ export function pickBattleCommander(
   return { leader: best, others: cands.filter((x) => x !== best), changed: best !== deflt };
 }
 // Battles run on shallow copies; this returns the LIVE character behind one (or the object itself
-// if it is already the real thing, as in the resumed-battle and hunt paths).
+// if it is already the real thing, as in the resumed-battle and hunt paths). The one function for it: the flee
+// spoils (duelFleeItemDrop) and the pre-battle duel (preBattleDuel) ask it too. A hero handed in comes back a hero;
+// none comes back none.
+export function realCharOf<AHero extends AHeroAsHisLiveSelfIsFound>(
+  turnContext: TurnContext,
+  x: AHero,
+): AHero | Character;
+export function realCharOf<AHero extends AHeroAsHisLiveSelfIsFound>(
+  turnContext: TurnContext,
+  x: AHero | null | undefined,
+): AHero | Character | null | undefined;
 export function realCharOf<AHero extends AHeroAsHisLiveSelfIsFound>(
   turnContext: TurnContext,
   x: AHero | null | undefined,
