@@ -386,9 +386,9 @@ export function spellChecksInEngine(codeFiles: readonly (readonly [file: string,
 // The engine's checks of a discovery by its id or of a discovery's effect by its kind (the discoveries family): a
 // string naming a discovery of SAGE_DISCOVERIES_P by its id (`'sd40'`), anywhere but where a reader of
 // the discoveries takes no id (below), or naming an effect's kind (`'unitStr'`) as the kind a reader takes or compared
-// with an effect's `.kind` or `.type`, counted by syntax tree in the files of src/engine/ outside src/engine/rules/. The
-// readers: hasDisc, discParam, discEff, discSum, discEffectsOf, discSumOf, and the
-// bots' botHasDisc, each with the place of the id or kind it takes. The vocabulary is content's, so the two
+// with an effect's `.kind` or `.type`, counted by syntax tree in the files of src/engine/ outside src/engine/rules/. No
+// file of src/ has the readers named below any more (the registry took their place): their names stay, so that a call of
+// one that came back would count, each with the place of the id or kind it takes. The vocabulary is content's, so the two
 // retired ids (sd30 and sd34, which a save's mending names) aren't counted. The discoveries' registry takes them out
 // row by row (an effect is found by its kind, in src/engine/rules/), so the count only falls.
 // tests/static/the-resolvers-the-discovery-registry-has-taken-name-no-discovery.test.ts counts the functions the
@@ -401,7 +401,7 @@ export const DISCOVERY_EFFECT_KINDS: ReadonlySet<string> = new Set(
     ...('effect2' in d ? [d.effect2] : []),
   ]).flatMap((e) => (e.kind === undefined ? [] : [e.kind])),
 );
-/** The readers of the discoveries, each with the place of the id or the kind it takes. */
+/** The readers the discoveries had, each with the place of the id or the kind it takes (above: why they stay). */
 const A_DISCOVERYS_READERS: ReadonlyMap<string, number> = new Map([
   ['hasDisc', 2],
   ['botHasDisc', 2],
