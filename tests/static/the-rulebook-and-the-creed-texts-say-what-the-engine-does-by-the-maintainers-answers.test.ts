@@ -105,7 +105,7 @@ test('answer 88: the Neutral court asks 2g or 3g by alignment, plus the skill pr
     'Pagan',
   ]);
   expect(FULL).toContain(
-    `Cheapest court: every wandering hero asks ${least}g or ${most}g a turn for his alignment (${least}g for a Druidic, Neutral or Pagan hero, ${most}g for the rest), plus the skill premium every realm pays for a hero who has grown`,
+    `Cheapest court: every wandering hero asks ${least}g or ${most}g a turn for his alignment (${least}g for a Druidic, Neutral or Pagan hero, ${most}g for the rest), plus the usual skill premium.`,
   );
   expect(FULL).not.toContain('costs at most 3g/turn');
   const report = theCreedText(THE_REPORT, 'Neutral');
@@ -123,7 +123,7 @@ test("answer 89: the sea's share is the GM's, 35% by default, and a home borders
   const { belowBoth, fromTheLowerCut, fromTheHigherCut } = EACH_HOMES_RING_AND_THE_SEAS_FILL.theMostSeaAHomeBorders;
   expect([theLeast, theMost, theDefault, belowBoth]).toEqual([20, 80, 35, 2]);
   expect(FULL).toContain(
-    `The GM sets how much of it is sea when the game is made, from ${String(theLeast)}% to ${String(theMost)}% (${String(theDefault)}% unless the GM chooses otherwise)`,
+    `The GM sets how much of the map is sea, from ${String(theLeast)}% to ${String(theMost)}% (${String(theDefault)}% unless the GM chooses otherwise)`,
   );
   expect(FULL).not.toContain('Roughly 40% of it is sea');
   expect(FULL).toContain(
@@ -244,15 +244,17 @@ test('answer 95, the Naturalist and the Beastmaster: one perk, so a hero who hol
   );
 });
 
-test("answer 95, the book's line on a wanderer's opening wage: 2g to 4g by alignment, plus his skill premium", () => {
+test("answer 95, the book's line on a wanderer's opening wage: 2g to 4g by alignment, before his skill premium", () => {
   const wages = ALIGNMENTS_P.flatMap((theRealms) =>
     ALIGNMENTS_P.map((theHeros) => heroHireWage(theRealms, theHeros)),
   ).filter((wage): wage is number => wage !== null);
   const least = String(Math.min(...wages));
   const most = String(Math.max(...wages));
   expect([least, most]).toEqual(['2', '4']);
-  expect(FULL).toContain(
-    `a wandering hero's opening wage is instead the alignment-distance rate of ${least}–${most}g, plus the premium for any skill he has grown,`,
+  expect(FULL).toMatch(
+    new RegExp(
+      `Before any premium for skill, a wandering hero costs ${least}g/turn [^()]*\\(so ${least}g [^()]*, ${most}g at 4–5\\)`,
+    ),
   );
 });
 
@@ -309,7 +311,10 @@ test("a neutral guard hero stands in every unclaimed land province of a people; 
     ),
   ).toContain("p.owner === null && p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race);");
   expect(FULL).toContain(
-    'In a land province of a people (Human, Elven, Dwarven or Orcish) a guardian hero leads it, the local chieftain: when the world is made, one stands in every unclaimed land province of a people. A sea that has a guard, and a land province of Creatures or Monsters, has no chieftain: its defenders hold it with no commander, and they fight any host that enters all the same.',
+    'In a land province of a people (Human, Elven, Dwarven or Orcish) a guardian hero leads it, the local chieftain: when the world is made, one stands in every unclaimed land province of a people.',
+  );
+  expect(FULL).toContain(
+    'A sea that has a guard, and a land province of Creatures or Monsters, has no chieftain: its defenders hold it with no commander, and they fight any host that enters all the same.',
   );
   expect(FULL).not.toContain('one stands in every unclaimed land province and in every sea that has a guard');
   expect(FULL).not.toContain('sometimes led by a guardian hero');
@@ -351,7 +356,7 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   const between = THE_CAPITALS.theLeastHexesBetweenTwoCapitals - 1;
   expect(between).toBe(3);
   expect(FULL).toContain(
-    `the smallest grid on which the capitals can be set at least ${['', 'one', 'two', 'three'][between] ?? ''} neutral provinces apart, and, where the map allows, they are, so no two kings open on each other’s doorstep.`,
+    `the smallest grid on which the capitals can be set at least ${['', 'one', 'two', 'three'][between] ?? ''} neutral provinces apart, and, where the map allows, they are.`,
   );
   expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where the map allows one)');
   expect(FULL).toContain('Every home province holds a Weak lair, and, where the map allows, never a Legendary one');
@@ -372,7 +377,7 @@ test("holy ground's fall: an Evil or an Undead conqueror's one unit drawn by lot
   expect(source('src/engine/heroes/fame-and-consecration.ts')).not.toContain('CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT');
   expect(source('src/engine/realms/relations-and-captures.ts')).toContain('doesARealmOfThisAlignmentDesecrate(');
   const theWords =
-    'one unit of the conquering column may rise a quality tier on the spot: one drawn by lot under an Evil crown (Casting down the altars) or an Undead one (Desecrate), and none under any other creed (skeletal and Elite units never rise)';
+    'One unit of the conquering column, drawn by lot, rises a quality tier under an Evil crown (Casting down the altars) or an Undead one (Desecrate), and none under any other creed (skeletal and Elite units never rise)';
   expect(FULL).toContain(theWords);
   expect(FULL).not.toContain('every unit in the conquering column has a 50% chance to gain an experience level');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
@@ -573,7 +578,7 @@ test('a seized hero refuses a mastery spell too, not only a mastery order', () =
 test("the Broker's words follow the turn (R-190): a hero where the realm holds or has visited, word where it holds, has visited or has explored", () => {
   const price = String(ALIGNMENT_ABILITIES.broker.theNumbers.thePriceOfWordFromAProvince.value);
   expect(FULL).toContain(
-    `Broker (king, once a turn): hire a wandering hero who stands in a province the realm holds or has visited, without leaving the hall, or buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g.`,
+    `Broker (king, once a turn): do one of these without leaving the hall. Hire a wandering hero who stands in a province the realm holds or has visited. Buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g.`,
   );
   expect(FULL).not.toContain('any wandering hero the realm can see');
   expect(theCreedText(THE_REPORT, 'Neutral')).toContain(

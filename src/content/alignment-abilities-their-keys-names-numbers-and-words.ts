@@ -38,10 +38,13 @@ export type HowTheBooksWriteAnAlignmentAbilitysNumber =
 export interface ANumberOfAnAlignmentAbility {
   readonly value: number | (typeof KC_QUALITY_TIERS)[number];
   readonly writtenAs: HowTheBooksWriteAnAlignmentAbilitysNumber;
-  /** In its creed's section in the rulebook ("The Seven Alignments"): its heading or the ability's own entry. */
-  readonly inItsCreedsSection: string;
-  /** In the rulebook's paragraph on gold ("Your gold comes chiefly…"), where it states it. */
-  readonly inTheRulebooksParagraphOnGold?: string;
+  /** In its creed's section in the rulebook ("The Seven Alignments"): the ability's own entry. Every number is stated
+   *  there or in the chapter's opening (below). */
+  readonly inItsCreedsSection?: string;
+  /** At the top of that chapter ("What every creed shares"), where the book says once what holds for more than one creed. */
+  readonly inTheRulebooksOpeningOnTheAlignments?: string;
+  /** In the rulebook's table of income ("Income"), where it states it. */
+  readonly inTheRulebooksIncomeTable?: string;
   /** In its order's row of the rulebook's orders table ("Your alignment's signature action"), where it states it. */
   readonly inTheRulebooksOrdersTable?: string;
   /** In its creed's row of the intro's table "The seven alignments", where it states it. */
@@ -122,7 +125,7 @@ export const ALIGNMENT_ABILITIES = {
         value: 20,
         writtenAs: 'as a percentage',
         inItsCreedsSection: 'Markets: province tax income is +{N}',
-        inTheRulebooksParagraphOnGold: 'Neutral realms add +{N} from their Markets (rounded down)',
+        inTheRulebooksIncomeTable: 'Neutral: Markets +{N} on top of its tax, rounded down',
         inTheIntrosTable: 'Markets: +{N} tax',
         inTheReportsSummary: 'Markets: province tax income flows {N} richer',
         inTheJoinForm: 'Markets: +{N} tax from every province',
@@ -175,7 +178,7 @@ export const ALIGNMENT_ABILITIES = {
       theStrengthDefending: {
         value: 1.5,
         writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'defending a consecrated province of yours, fight at {N}',
+        inItsCreedsSection: 'defending a consecrated province of yours fight at {N}',
         inTheIntrosTable: 'fight {N} defending holy ground',
         inTheReportsSummary: 'defending a consecrated province of yours, fight at {N}',
         inTheJoinForm: 'fight {N} defending holy ground',
@@ -276,74 +279,102 @@ export const ALIGNMENT_ABILITIES = {
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal. The books state that strength once among the creeds, in the Divine entry ("zeal = your
   // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A
-  // Divine realm's own zeal is 0: the books write it in the creed's heading ("zeal 0%"); its discoveries' share
+  // Divine realm's own zeal is 0: the full rulebook says it once for all seven, in "What every creed shares"; its discoveries' share
   // (Sacred Oaths) is then the whole chance (R-262)
   'zeal-of-a-divine-realm': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Divine — zeal {N}' },
+      theChanceOfZeal: {
+        value: 0,
+        writtenAs: 'as a percentage',
+        inTheRulebooksOpeningOnTheAlignments: "Every creed's own chance of fanatical zeal is {N}",
+      },
       theStrengthOfZeal: {
         value: 1.3,
         writtenAs: 'as a multiplier to two decimals',
-        inItsCreedsSection: 'zeal = your force fights at {N} for that battle',
+        inTheRulebooksOpeningOnTheAlignments: 'your force fights at {N} for that battle',
       },
     },
   },
-  // a Good realm's zeal is 0: the books write it in the creed's heading ("zeal 0%"); its discoveries' share
+  // a Good realm's zeal is 0: the full rulebook says it once for all seven, in "What every creed shares"; its discoveries' share
   // (Righteous Fervour) is then the whole chance (R-262)
   'zeal-of-a-good-realm': {
     howItIsUsed: 'always on',
     alignment: 'Good',
     theNumbers: {
-      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Good — zeal {N}' },
+      theChanceOfZeal: {
+        value: 0,
+        writtenAs: 'as a percentage',
+        inTheRulebooksOpeningOnTheAlignments: "Every creed's own chance of fanatical zeal is {N}",
+      },
     },
   },
-  // a Druidic realm's zeal is 0 (R-351): the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // a Druidic realm's zeal is 0 (R-351): the full rulebook says it once for all seven, in "What every creed shares"; its discoveries'
   // share is then the whole chance (R-262)
   'zeal-of-a-druidic-realm': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
     theNumbers: {
-      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Druidic — zeal {N}' },
+      theChanceOfZeal: {
+        value: 0,
+        writtenAs: 'as a percentage',
+        inTheRulebooksOpeningOnTheAlignments: "Every creed's own chance of fanatical zeal is {N}",
+      },
     },
   },
-  // a Neutral realm's zeal is 0: the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // a Neutral realm's zeal is 0: the full rulebook says it once for all seven, in "What every creed shares"; its discoveries'
   // share (War Chants, for an Orcish Neutral realm attacking) is then the whole chance (R-262). A realm of no creed, and
   // a creed no row holds, read this row (the runner's default)
   'zeal-of-a-neutral-realm': {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
     theNumbers: {
-      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Neutral — zeal {N}' },
+      theChanceOfZeal: {
+        value: 0,
+        writtenAs: 'as a percentage',
+        inTheRulebooksOpeningOnTheAlignments: "Every creed's own chance of fanatical zeal is {N}",
+      },
     },
   },
-  // a Pagan realm's zeal is 0: the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // a Pagan realm's zeal is 0: the full rulebook says it once for all seven, in "What every creed shares"; its discoveries'
   // share (Blood Runes) is then the whole chance (R-262)
   'zeal-of-a-pagan-realm': {
     howItIsUsed: 'always on',
     alignment: 'Pagan',
     theNumbers: {
-      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Pagan — zeal {N}' },
+      theChanceOfZeal: {
+        value: 0,
+        writtenAs: 'as a percentage',
+        inTheRulebooksOpeningOnTheAlignments: "Every creed's own chance of fanatical zeal is {N}",
+      },
     },
   },
-  // an Evil realm's zeal is 0: the books write it in the creed's heading ("zeal 0%"); its discoveries' share is
+  // an Evil realm's zeal is 0: the full rulebook says it once for all seven, in "What every creed shares"; its discoveries' share is
   // then the whole chance (R-262)
   'zeal-of-an-evil-realm': {
     howItIsUsed: 'always on',
     alignment: 'Evil',
     theNumbers: {
-      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Evil — zeal {N}' },
+      theChanceOfZeal: {
+        value: 0,
+        writtenAs: 'as a percentage',
+        inTheRulebooksOpeningOnTheAlignments: "Every creed's own chance of fanatical zeal is {N}",
+      },
     },
   },
-  // the Undead's zeal is 0: the books write it in the creed's heading ("zeal 0%"), and its entry "No zeal roll". Its
+  // the Undead's zeal is 0: the full rulebook says it once for all seven, in "What every creed shares", and its entry "No zeal roll". Its
   // discoveries add none either (R-213: War Chants gives an Undead realm nothing)
   'zeal-of-an-undead-realm': {
     howItIsUsed: 'always on',
     alignment: 'Undead',
     itsDiscoveriesAddNoZeal: true,
     theNumbers: {
-      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Undead — zeal {N}' },
+      theChanceOfZeal: {
+        value: 0,
+        writtenAs: 'as a percentage',
+        inTheRulebooksOpeningOnTheAlignments: "Every creed's own chance of fanatical zeal is {N}",
+      },
     },
   },
   // an Evil realm's savage fury (R-313): a force of the realm with any Monster in it, a garrison with no hero
@@ -470,7 +501,7 @@ export const ALIGNMENT_ABILITIES = {
         value: 5,
         writtenAs: 'as it is',
         inItsCreedsSection: 'Grave Goods: each Early Winter, each blighted province you hold pays you an extra {N}g',
-        inTheRulebooksParagraphOnGold: 'Grave Goods, an extra {N}g from each blighted province it holds',
+        inTheRulebooksIncomeTable: 'Undead: Grave Goods An extra {N}g from each blighted province it holds',
         inTheIntrosTable: 'each blighted province pays you an extra {N}g a turn',
         inTheReportsSummary: 'Grave Goods: each Early Winter, each blighted province you hold pays you an extra {N}g',
         inTheJoinForm: 'each blighted province pays you an extra {N}g a turn',
@@ -566,7 +597,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'it counts {N} level higher, up to the usual limit of 5',
+        inItsCreedsSection: 'Tactical counts {N} level higher, up to the usual limit of 5',
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: 'it counts {N} level higher, up to the usual limit of 5',
         inTheJoinForm: 'trained Tactical counts {N} level higher',
@@ -574,7 +605,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
@@ -592,7 +623,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does",
+        inItsCreedsSection: 'White Magic counts {N} level higher',
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: "it counts {N} level higher, as an item's bonus does",
         inTheJoinForm: 'trained White Magic counts {N} level higher',
@@ -600,7 +631,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
@@ -618,7 +649,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does",
+        inItsCreedsSection: 'Necromancy counts {N} level higher in every reading of it',
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: "it counts {N} level higher, as an item's bonus does",
         inTheJoinForm: 'trained Necromancy counts {N} level higher',
@@ -626,7 +657,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
@@ -684,7 +715,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
   },
@@ -869,7 +900,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'it counts {N} level higher, up to 9, in every reading, its masteries too',
+        inItsCreedsSection: 'Druid counts {N} level higher, up to 9, in every reading, its masteries too',
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: 'it counts {N} level higher, up to 9, its masteries too',
         inTheJoinForm: 'trained Druid counts {N} level higher',
@@ -877,7 +908,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
@@ -895,7 +926,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inItsCreedsSection: 'Explorer counts {N} level higher, up to 5',
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
         inTheJoinForm: 'trained Explorer counts {N} level higher',
@@ -903,7 +934,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
@@ -921,7 +952,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inItsCreedsSection: 'Sage counts {N} level higher, up to 5',
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
         inTheJoinForm: 'trained Sage counts {N} level higher',
@@ -929,7 +960,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
@@ -948,7 +979,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inItsCreedsSection: 'Spy and Thief each count {N} level higher, up to 5',
         inTheIntrosTable: 'once trained, count {N} level higher',
         inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
         inTheJoinForm: 'trained Spy and Thief count {N} level higher',
@@ -956,7 +987,7 @@ export const ALIGNMENT_ABILITIES = {
       theLeastTrainedLevel: {
         value: 1,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'for each hero of yours who has trained either to level {N} or more',
+        inTheRulebooksOpeningOnTheAlignments: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained either to level {N} or more',
       },
       theFactorOfARise: {
@@ -1295,7 +1326,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsMore: {
         value: 1,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too). Your heroes lead Creature',
+        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too)',
       },
     },
   },
@@ -1473,7 +1504,7 @@ export const ALIGNMENT_ABILITIES = {
       thePriceOfAPointOfTaxOfUnclaimedLand: {
         value: 2,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'for {N}g for each point of its tax',
+        inItsCreedsSection: '{N}g for each point of its tax',
         inTheRulebooksOrdersTable: '{N}g a point of its tax',
         inTheIntrosTable: '{N}g a point of tax',
         inTheReportsSummary: 'for {N}g for each point of its tax',
@@ -1553,7 +1584,7 @@ export const ALIGNMENT_ABILITIES = {
       theWildHuntsBeasts: {
         value: 2,
         writtenAs: 'as a word',
-        inItsCreedsSection: 'the Wild Hunt binds {N} of',
+        inItsCreedsSection: 'The Wild Hunt binds {N} of',
         inTheReportsSummary: 'the Wild Hunt binds {N} of',
         inTheJoinForm: 'the Wild Hunt binds {N} of',
       },
@@ -1806,14 +1837,14 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 2,
         writtenAs: 'as it is',
-        inItsCreedsSection: "when he fights a lair's guardians, his Melee and Archery count {N} levels higher",
+        inItsCreedsSection: "When he fights a lair's guardians, his Melee and Archery count {N} levels higher",
         inTheReportsSummary:
           "Vow of the Quest: fighting a lair's guardians, his Melee and Archery count {N} levels higher",
       },
       theShareOfALairsGoldHeKeeps: {
         value: 0.5,
         writtenAs: 'as a fraction',
-        inItsCreedsSection: 'he keeps only {N} the gold he wins from a lair, rounded down',
+        inItsCreedsSection: 'He keeps only {N} the gold he wins from a lair, rounded down',
         inTheReportsSummary: 'he keeps only {N} the gold he wins from a lair',
       },
     },
@@ -1884,7 +1915,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsHigher: {
         value: 1,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'each school of magic he has a level in, and his Sage, counts {N} level higher',
+        inItsCreedsSection: 'Each school of magic he has a level in, and his Sage, counts {N} level higher',
         inTheReportsSummary:
           'Vow of the Lore: each school of magic he has a level in, and his Sage, counts {N} level higher',
       },
@@ -2105,8 +2136,8 @@ export type APartOfTheViewOnlySomeCreedsReadsSlug = keyof typeof THE_PARTS_OF_TH
 export interface ANumberOfTheLadder {
   readonly value: number;
   readonly writtenAs: HowTheBooksWriteAnAlignmentAbilitysNumber;
-  /** In the rulebook's paragraph on the alignments ("Alignment sets your battle fervour…"), where it states it. */
-  readonly inTheRulebooksParagraphOnTheAlignments?: string;
+  /** In the opening of the rulebook's chapter on the alignments ("What every creed shares"), where it states it. */
+  readonly inTheRulebooksOpeningOnTheAlignments?: string;
   /** In the rulebook's paragraph on hiring a wandering hero ("When you hire a wandering hero…"), where it states it. */
   readonly inTheRulebooksParagraphOnHiring?: string;
   /** In the rulebook's entry on the Cowardly temper ("Cowardly — Opening Shot & Beg for Mercy"), where it states it. */
@@ -2205,18 +2236,18 @@ export const THE_LADDER_OF_THE_ALIGNMENTS: TheLadderOfTheAlignments = {
     theWageOfAHeroAtNoDistance: {
       value: 2,
       writtenAs: 'as it is',
-      inTheRulebooksParagraphOnTheAlignments: 'a wandering hero costs {N}g/turn',
+      inTheRulebooksOpeningOnTheAlignments: 'a wandering hero costs {N}g/turn',
       inTheRulebooksParagraphOnHiring: '{N}g for a close match',
     },
     theStepsForEachGoldMore: {
       value: 2,
       writtenAs: 'as a word',
-      inTheRulebooksParagraphOnTheAlignments: '+1g for every {N} steps between your alignment and theirs',
+      inTheRulebooksOpeningOnTheAlignments: '+1g for every {N} steps between your alignment and theirs',
     },
     theStepsOfTheGulf: {
       value: 6,
       writtenAs: 'as a word',
-      inTheRulebooksParagraphOnTheAlignments: 'across the full gulf of {N} steps',
+      inTheRulebooksOpeningOnTheAlignments: 'across the full gulf of {N} steps',
     },
     theStepsAKingsHeroesAreDealtWithin: { value: 1, writtenAs: 'as it is' },
   },

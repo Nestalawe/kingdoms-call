@@ -15,8 +15,8 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   used is a union: `'always on'` (it acts at its stages whenever they are reached), or an order (`"a king's order"` or
   `"a hero's order"`), whose row adds the key the turn dispatches it by, its name and the other names the turn reads.
   Each number is `{ value, writtenAs, inItsCreedsSection, … }`: how the books write it (as it is, as a word, as the turn
-  it lasts until, as a percentage) and the words around it in each place that states it (the rulebook's creed section
-  and its paragraph on gold, the intro's table, the report's summary, the join form). An effect reads its numbers from
+  it lasts until, as a percentage) and the words around it in each place that states it (the rulebook's creed section,
+  that chapter's opening, the income table, the intro's table, the report's summary, the join form). An effect reads its numbers from
   its row, and keeps the code's sum (`income / (100 / 20)`, as `income / 5`, not `income * 0.2`).
 - **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
   discovery's name). The sixteen alignment orders (`ALIGNMENT_ORDER_KEYS` names them) are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and

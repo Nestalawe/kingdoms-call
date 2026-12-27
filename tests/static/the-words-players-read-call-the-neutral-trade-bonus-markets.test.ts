@@ -1,5 +1,5 @@
 // The words players read call the Neutral trade bonus Markets: the +20% of its provinces' tax a Neutral
-// realm collects is named Markets in the rulebook's creed section and its paragraph on gold, the intro's table, the join
+// realm collects is named Markets in the rulebook's creed section and its table of income, the intro's table, the join
 // box, the report's creed summary and its income line, and Early Winter's line of the taxes collected. No text a player
 // reads calls it "trade bonus" or "Neutral trade": both rulebooks, the player portal's page, its scripts
 // (src/ui/), the words the reports' lines are written in (src/views/) and the alignment abilities' rows (whose words the
@@ -51,13 +51,13 @@ test("the Neutral row's words name Markets wherever the books and the portal pri
   const theWords = ALIGNMENT_ABILITIES['neutral-trade'].theNumbers.theShareOfTheProvincesIncome;
   expect({
     inItsCreedsSection: theWords.inItsCreedsSection.includes('Markets'),
-    inTheRulebooksParagraphOnGold: theWords.inTheRulebooksParagraphOnGold.includes('Markets'),
+    inTheRulebooksIncomeTable: theWords.inTheRulebooksIncomeTable.includes('Markets'),
     inTheIntrosTable: theWords.inTheIntrosTable.includes('Markets'),
     inTheReportsSummary: theWords.inTheReportsSummary.includes('Markets'),
     inTheJoinForm: theWords.inTheJoinForm.includes('Markets'),
   }).toEqual({
     inItsCreedsSection: true,
-    inTheRulebooksParagraphOnGold: true,
+    inTheRulebooksIncomeTable: true,
     inTheIntrosTable: true,
     inTheReportsSummary: true,
     inTheJoinForm: true,
@@ -66,12 +66,15 @@ test("the Neutral row's words name Markets wherever the books and the portal pri
 
 test("the books, the join box, the report's summary and income line, and Early Winter's line name Markets", () => {
   const rules = stripTags(read('src/kingdoms-call-rules.html'));
-  const theNeutralCreed = rules.slice(rules.indexOf('⚖ Neutral — zeal'), rules.indexOf('🔥 Pagan — zeal'));
+  const theNeutralCreed = rules.slice(
+    rules.indexOf('⚖ Neutral Gold does your fighting'),
+    rules.indexOf('🔥 Pagan Find and wake'),
+  );
   const intro = stripTags(read('src/kingdoms-call-rules-intro.html'));
   const theIntrosNeutralRow = intro.slice(intro.indexOf('⚖ Neutral'), intro.indexOf('🔥 Pagan'));
   expect({
     theCreedSection: theNeutralCreed.includes('Markets: province tax income is +20%'),
-    theParagraphOnGold: rules.includes('(for Neutral realms) Markets'),
+    theIncomeTable: rules.includes('Neutral: Markets'),
     theIntrosTable: theIntrosNeutralRow.includes('Markets'),
     theJoinBox: theCreedText('src/ui/player/briefing-and-submit.ts', 'Neutral').includes('Markets'),
     theReportsSummary: theCreedText('src/ui/player/report.ts', 'Neutral').includes('Markets'),
@@ -79,7 +82,7 @@ test("the books, the join box, the report's summary and income line, and Early W
     earlyWintersLine: read('src/views/prose/the-words-of-early-winters-lines.ts').includes('g Markets)'),
   }).toEqual({
     theCreedSection: true,
-    theParagraphOnGold: true,
+    theIncomeTable: true,
     theIntrosTable: true,
     theJoinBox: true,
     theReportsSummary: true,

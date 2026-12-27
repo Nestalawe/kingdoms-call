@@ -8,7 +8,7 @@
 Wording only: no figure changes. Blighted land pays 1g tax to whoever holds it
 ([R-339](R-339-blighted-land-pays-one-tax-whatever-would-add-to-it.md)), and an Undead realm's Grave Goods pays it 5g
 more for each blighted province it holds, each Early Winter. Wherever players read of Grave Goods, the words say the
-5g is extra and give the total: the full rulebook (the Undead creed's entry and the paragraph on gold), the short
+5g is extra and give the total: the full rulebook (the Undead creed's entry and the table of income), the short
 rulebook's table of the alignments, the report's summary of the Undead creed and the join form. The map's popup and
 the Your Provinces list already say "6g in all"
 ([R-518](R-518-a-blighted-provinces-popup-and-its-line-in-your-provinces-say-what-it-pays.md)).

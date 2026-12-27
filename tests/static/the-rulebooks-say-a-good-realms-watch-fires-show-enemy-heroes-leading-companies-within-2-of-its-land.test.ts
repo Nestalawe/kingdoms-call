@@ -27,10 +27,10 @@ test("the full rulebook: Good's Watch-fires, and the fog of war points to it", (
   expect({
     theReach: R.includes('Watch-fires: your watch-fires burn as far as 2 provinces from your land.'),
     whoIsSeen: R.includes(
-      'you see every hero of a realm at war with you who leads companies, on the map and in your report, with the rough size of his host and his best skill as his fame tells it',
+      'you see every hero of a realm at war with you who leads companies. Your map and report show the rough size of his host and his best skill as his fame tells it',
     ),
     whoIsNot: R.includes(
-      "A hero travelling alone, a hero of a realm you are not at war with, a Druidic king's host on Hidden Paths in forest or jungle, a host in the mist of a Pagan realm (Call the Mist), and a province you have never seen are not lit this way.",
+      "Not lit this way: a lone hero, a hero not at war with you, a Druidic king's host on Hidden Paths in forest or jungle, a host in a Pagan realm's mist (Call the Mist), and a province you have never seen.",
     ),
     theFogOfWar: R.includes(
       "A Good realm's watch-fires: a Good realm also sees, as far as two provinces from its land",

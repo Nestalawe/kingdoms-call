@@ -4,7 +4,8 @@
 // dispatch and the bots read; its creed the row's alignment, the king's mark its "a king's order"), the rulebook's
 // orders table ("Your alignment's signature action") gives its name in its creed's row, with the "king" mark if and
 // only if the king alone gives it; the rulebook's creed section ("The Seven Alignments") has an entry of that name,
-// marked "(king" if and only if the king alone gives it, stating each of its numbers in the words its row gives; and
+// marked "(king" if and only if the king alone gives it, stating each of its numbers in the words its row gives (an
+// entry is an item of its section's lists, with the lists inside it, or a row of its table of vows); and
 // the intro's table "The seven alignments" gives its name as its creed's signature action (a creed of two, Good, gives
 // each on its own line of the cell), with the numbers its row says the intro states. Neither table names a signature
 // order with no row. The player page's two texts of its creed (the turn report's summary, ALIGNMENT_SUMMARIES; the join
@@ -13,12 +14,12 @@
 // name (R-189). So a number, a name, a creed or the king's mark changed in content, and not in the books or the page's
 // texts (or there, and not in content), turns this red. Each alignment ability's numbers (the rows always on, in the
 // same file) are held the same way: each stated in the words its row gives in its creed's section of the rulebook, the
-// rulebook's paragraph on gold, its creed's row of the rulebook's orders table, its creed's row of the intro's table,
+// opening of that chapter (what holds for more than one creed, said once), the rulebook's table of income, its creed's row of the rulebook's orders table, its creed's row of the intro's table,
 // and the page's two texts of its creed, where its row says the place states it. The alignments' ladder
 // (THE_LADDER_OF_THE_ALIGNMENTS, a table beside the rows) is held so too: its rungs are the seven alignments in the
 // order both books list them, and the content's own list of them (KC_ALIGNMENTS) in its order, so an alignment added to
 // one alone turns this red (the hire wage's spectrum, ALIGNMENTS_P, is the rungs: B-31's sweep); and its numbers (the
-// wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and on hiring, and
+// wage, the steps, the gulf, each rung's mercy) are in the rulebook's opening on the alignments, its paragraph on hiring, and
 // its entry on the Cowardly, in the words the table gives. An order's numbers are held in its row of the rulebook's
 // orders table too, where its row says the table states them. A multiplier the books write to two decimals (zeal's
 // ×1.30) is written so from its row's number, so a changed strength reads as the books would write it (×1.35, never
@@ -61,9 +62,10 @@ function withoutItsTags(html: string): string {
   return text;
 }
 
-/** The words a reader sees: the markup dropped, the page's entities written out, the spaces made one. */
+/** The words a reader sees: the markup dropped (a table's cells kept apart), the page's entities written out, the spaces
+ *  made one. */
 const asAReaderSeesIt = (html: string): string =>
-  withoutItsTags(html)
+  withoutItsTags(html.replace(/<\/td>/g, ' </td>'))
     .replace(/&mdash;/g, '—')
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
@@ -127,21 +129,29 @@ const theIntrosTable = (b: TheBooks) => theRowsOf(thePartOf(b.intro, '<h3>The se
 /** The entries of a creed's section in the rulebook, as a reader sees each. */
 function theEntriesOfItsCreedsSection(b: TheBooks, creed: string): string[] {
   const section = thePartOf(b.rulebook, '<section id="alignments">', '</section>');
-  const heading = new RegExp(`<h3>[^<]* ${creed} <span`);
-  const at = section.search(heading);
+  const at = section.search(new RegExp(`<h3>[^<]* ${creed}</h3>`));
   if (at < 0) return [];
   const next = section.indexOf('<h3>', at + 4);
   const its = section.slice(at, next < 0 ? undefined : next);
-  return [...its.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((li) => asAReaderSeesIt(li[1] ?? ''));
+  // an entry is an item of the section's own lists, the lists inside it read with it, or a row of a table
+  const entries: string[] = [];
+  let depth = 0;
+  let from = 0;
+  for (const tag of its.matchAll(/<(\/?)(?:li|tr)>/g)) {
+    if (tag[1] === '') {
+      if (depth === 0) from = tag.index;
+      depth += 1;
+    } else {
+      depth -= 1;
+      if (depth === 0) entries.push(asAReaderSeesIt(its.slice(from, tag.index)));
+    }
+  }
+  return entries;
 }
 
-/** The heading of a creed's section in the rulebook, as a reader sees it ("💀 Undead — zeal 0%"), or nothing. */
-function theHeadingOfItsCreedsSection(b: TheBooks, creed: string): string {
-  const section = thePartOf(b.rulebook, '<section id="alignments">', '</section>');
-  const at = section.search(new RegExp(`<h3>[^<]* ${creed} <span`));
-  const end = section.indexOf('</h3>', at);
-  return at < 0 || end < 0 ? '' : asAReaderSeesIt(section.slice(at, end));
-}
+/** The top of the rulebook's chapter on the alignments, before its first creed, as a reader sees it. */
+const theOpeningOnTheAlignments = (b: TheBooks): string =>
+  asAReaderSeesIt(thePartOf(b.rulebook, '<section id="alignments">', '<h3>✨ Divine</h3>'));
 
 /** Whether the king alone gives the order (the books mark it "king"). */
 const theKingAlone = (row: AnAlignmentAbilityGivenAsAnOrder): boolean => row.howItIsUsed === "a king's order";
@@ -172,6 +182,10 @@ function whatARowBreaks(row: AnAlignmentAbilityGivenAsAnOrder, b: TheBooks): str
   else {
     if (entry.startsWith(`${row.name} (king`) !== theKingAlone(row)) broken.push("its creed's section's king mark");
     for (const [what, n] of Object.entries(row.theNumbers)) {
+      if (n.inItsCreedsSection === undefined) {
+        broken.push(`its creed's section's ${what}: no words for it`);
+        continue;
+      }
       const words = n.inItsCreedsSection.replace('{N}', written(n));
       if (!entry.includes(words)) broken.push(`its creed's section's ${what}: "${words}"`);
     }
@@ -358,7 +372,7 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
     `the intro's table's thePrice: "for 3 gold"`,
   ]);
   expect(whatARowBreaks(aPrice(rite, 'theWildHuntsBeasts', 3), BOOKS)).toEqual([
-    `its creed's section's theWildHuntsBeasts: "the Wild Hunt binds three of"`,
+    `its creed's section's theWildHuntsBeasts: "The Wild Hunt binds three of"`,
   ]);
   expect(() => whatARowBreaks(aPrice(rite, 'theWildHuntsTurnsMore', 3), BOOKS)).toThrow(/no words for 3/);
   expect(whatARowBreaks({ ...consecrate, howItIsUsed: "a king's order" }, BOOKS)).toEqual([
@@ -511,9 +525,8 @@ const ABILITIES: readonly (readonly [slug: string, row: AnAlignmentAbility])[] =
   ALIGNMENT_ABILITIES,
 ).filter(([, row]) => row.howItIsUsed === 'always on');
 
-/** The rulebook's paragraph on gold, as a reader sees it. */
-const theParagraphOnGold = (b: TheBooks): string =>
-  asAReaderSeesIt(thePartOf(b.rulebook, '<p>Your gold comes chiefly', '</p>'));
+/** The rulebook's table of income, as a reader sees it. */
+const theIncomeTable = (b: TheBooks): string => asAReaderSeesIt(thePartOf(b.rulebook, '<h3>Income</h3>', '</table>'));
 /** A creed's row of the rulebook's orders table, as a reader sees it. */
 const theOrdersTableRowOf = (b: TheBooks, creed: string): string =>
   theOrdersTable(b)
@@ -534,13 +547,16 @@ function whatAnAbilitysRowBreaks(row: AnAlignmentAbility, b: TheBooks, texts: Th
   const descriptions = texts.theJoinFormsStrings.filter((s) => s.includes(`**${row.alignment}:**`));
   const summary = texts.theReportsSummaries[row.alignment];
   for (const [what, n] of Object.entries(row.theNumbers)) {
+    if (n.inItsCreedsSection === undefined && n.inTheRulebooksOpeningOnTheAlignments === undefined)
+      broken.push(`the rulebook's chapter on the alignments' ${what}: no words for it`);
     const places = [
+      ["its creed's section", n.inItsCreedsSection, theEntriesOfItsCreedsSection(b, row.alignment).join(' ')],
       [
-        "its creed's section",
-        n.inItsCreedsSection,
-        [theHeadingOfItsCreedsSection(b, row.alignment), ...theEntriesOfItsCreedsSection(b, row.alignment)].join(' '),
+        "the rulebook's opening on the alignments",
+        n.inTheRulebooksOpeningOnTheAlignments,
+        theOpeningOnTheAlignments(b),
       ],
-      ["the rulebook's paragraph on gold", n.inTheRulebooksParagraphOnGold, theParagraphOnGold(b)],
+      ["the rulebook's table of income", n.inTheRulebooksIncomeTable, theIncomeTable(b)],
       ["the rulebook's orders table", n.inTheRulebooksOrdersTable, theOrdersTableRowOf(b, row.alignment)],
       ["the intro's table", n.inTheIntrosTable, theIntrosRowOf(b, row.alignment)],
       ["the report's summary", n.inTheReportsSummary, asAReaderSeesThePagesText(summary ?? '')],
@@ -700,7 +716,7 @@ test("the abilities' numbers are the ones the books state today", () => {
 });
 
 // Planted: an ability's number changed in its row alone, or in one place alone (the rulebook's creed section, its
-// paragraph on gold, the intro, the report's summary, the join form); each is found, in the place it was planted.
+// table of income, the intro, the report's summary, the join form); each is found, in the place it was planted.
 test("planted, an ability's number in its row alone, or in each place that states it alone, is found", () => {
   const trade = ALIGNMENT_ABILITIES['neutral-trade'];
   const n = trade.theNumbers.theShareOfTheProvincesIncome;
@@ -712,7 +728,7 @@ test("planted, an ability's number in its row alone, or in each place that state
     ),
   ).toEqual([
     `its creed's section's theShareOfTheProvincesIncome: "Markets: province tax income is +25%"`,
-    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add +25% from their Markets (rounded down)"`,
+    `the rulebook's table of income's theShareOfTheProvincesIncome: "Neutral: Markets +25% on top of its tax, rounded down"`,
     `the intro's table's theShareOfTheProvincesIncome: "Markets: +25% tax"`,
     `the report's summary's theShareOfTheProvincesIncome: "Markets: province tax income flows 25% richer"`,
     `the join form's description's theShareOfTheProvincesIncome: "Markets: +25% tax from every province"`,
@@ -728,11 +744,11 @@ test("planted, an ability's number in its row alone, or in each place that state
   expect(
     whatAnAbilitysRowBreaks(
       trade,
-      aBookWith('<strong>+20% from their Markets</strong>', '+25% from their Markets'),
+      aBookWith('<strong>+20%</strong> on top of its tax', '+25% on top of its tax'),
       TEXTS,
     ),
   ).toEqual([
-    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add +20% from their Markets (rounded down)"`,
+    `the rulebook's table of income's theShareOfTheProvincesIncome: "Neutral: Markets +20% on top of its tax, rounded down"`,
   ]);
   expect(whatAnAbilitysRowBreaks(trade, aBookWith('Markets: +20% tax.', 'Markets: +25% tax.', true), TEXTS)).toEqual([
     `the intro's table's theShareOfTheProvincesIncome: "Markets: +20% tax"`,
@@ -765,12 +781,12 @@ test("planted, zeal's strength at 1.35 in its row alone is found, and in its row
   const at135 = { ...zeal, theNumbers: { ...zeal.theNumbers, theStrengthOfZeal: { ...n, value: 1.35 } } };
   expect(written(n), 'its strength as the books write it').toBe('×1.30');
   expect(whatAnAbilitysRowBreaks(at135, BOOKS, TEXTS)).toEqual([
-    `its creed's section's theStrengthOfZeal: "zeal = your force fights at ×1.35 for that battle"`,
+    `the rulebook's opening on the alignments's theStrengthOfZeal: "your force fights at ×1.35 for that battle"`,
   ]);
-  expect(RULEBOOK.split('fights at ×1.30 for that battle')).toHaveLength(2);
+  expect(RULEBOOK.split('fights at <strong>×1.30</strong> for that battle')).toHaveLength(2);
   const theBooksAt135 = {
     ...BOOKS,
-    rulebook: RULEBOOK.replace('fights at ×1.30 for that battle', 'fights at ×1.35 for that battle'),
+    rulebook: RULEBOOK.replace('fights at <strong>×1.30</strong> for that battle', 'fights at ×1.35 for that battle'),
   };
   expect(whatAnAbilitysRowBreaks(at135, theBooksAt135, TEXTS)).toEqual([]);
 });
@@ -840,7 +856,7 @@ const theLaddersNumbers = (
 function whatTheLadderBreaks(ladder: TheLadderOfTheAlignments, b: TheBooks): string[] {
   const broken: string[] = [];
   const paragraphs = [
-    ['the paragraph on the alignments', '<p>Alignment sets your battle fervour', '</p>'],
+    ['the opening on the alignments', '<section id="alignments">', '<h3>✨ Divine</h3>'],
     ['the paragraph on hiring', '<p>When you <strong>hire a wandering hero</strong>', '</p>'],
     ["the Cowardly's entry", '<li><strong>Cowardly — Opening Shot &amp; Beg for Mercy.</strong>', '</li>'],
   ] as const;
@@ -849,7 +865,7 @@ function whatTheLadderBreaks(ladder: TheLadderOfTheAlignments, b: TheBooks): str
   );
   for (const [what, n, creed] of theLaddersNumbers(ladder)) {
     const places = [
-      [paragraphs[0][0], n.inTheRulebooksParagraphOnTheAlignments, onTheAlignments],
+      [paragraphs[0][0], n.inTheRulebooksOpeningOnTheAlignments, onTheAlignments],
       [paragraphs[1][0], n.inTheRulebooksParagraphOnHiring, onHiring],
       [paragraphs[2][0], n.inTheRulebooksEntryOnTheCowardly, onTheCowardly],
       ["its creed's section", n.inItsCreedsSection, creed ? theEntriesOfItsCreedsSection(b, creed).join(' ') : ''],
@@ -912,9 +928,9 @@ test('planted, a number of the ladder in the table alone, or in the rulebook alo
       BOOKS,
     ),
   ).toEqual([
-    `the paragraph on the alignments's theWageOfAHeroAtNoDistance: "a wandering hero costs 3g/turn"`,
+    `the opening on the alignments's theWageOfAHeroAtNoDistance: "a wandering hero costs 3g/turn"`,
     `the paragraph on hiring's theWageOfAHeroAtNoDistance: "3g for a close match"`,
-    `the paragraph on the alignments's theStepsOfTheGulf: "across the full gulf of five steps"`,
+    `the opening on the alignments's theStepsOfTheGulf: "across the full gulf of five steps"`,
     `the Cowardly's entry's Evil's mercy: "25% by Evil or Undead"`,
     `its creed's section's Evil's mercy: "A felled Cowardly enemy begging your mercy is spared only 25% of the time"`,
   ]);
@@ -926,7 +942,7 @@ test('planted, a number of the ladder in the table alone, or in the rulebook alo
     [`its creed's section's Good's mercy: "A felled Cowardly enemy who begs your mercy is spared 75% of the time"`],
   );
   expect(whatTheLadderBreaks(ladder, aBookWith('+1g for every two steps', '+1g for every three steps'))).toEqual([
-    `the paragraph on the alignments's theStepsForEachGoldMore: "+1g for every two steps between your alignment and theirs"`,
+    `the opening on the alignments's theStepsForEachGoldMore: "+1g for every two steps between your alignment and theirs"`,
   ]);
   expect(
     whatTheLadderBreaks(ladder, aBookWith('life: spared <strong>75%</strong>', 'life: spared <strong>70%</strong>')),
@@ -1004,9 +1020,9 @@ function whatTheWorkedOutWagesBreak(
   theOrderForm: string,
 ): string[] {
   const broken: string[] = [];
-  const onTheAlignments = asAReaderSeesIt(thePartOf(b.rulebook, '<p>Alignment sets your battle fervour', '</p>'));
+  const onTheAlignments = theOpeningOnTheAlignments(b);
   const bySteps = theWagesByTheirSteps(ladder);
-  if (!onTheAlignments.includes(bySteps)) broken.push(`the paragraph on the alignments: "${bySteps}"`);
+  if (!onTheAlignments.includes(bySteps)) broken.push(`the opening on the alignments: "${bySteps}"`);
   for (const creed of THE_CREEDS_WITH_A_HIRING_ENTRY) {
     const says = whatACreedsHiringSays(ladder, creed);
     const hiring = theEntriesOfItsCreedsSection(b, creed).filter((entry) => entry.startsWith('Hiring:'));
@@ -1048,7 +1064,7 @@ test('planted, the wage or the steps for each gold more in the ladder alone, the
     theNumbers: { ...theNumbers, theWageOfAHeroAtNoDistance: { ...theNumbers.theWageOfAHeroAtNoDistance, value: 3 } },
   };
   expect(whatTheWorkedOutWagesBreak(withTheWageAt3, BOOKS, TEXTS, THE_ORDER_FORMS_TARGETS)).toEqual([
-    'the paragraph on the alignments: "(so 3g at 0\u20131 steps, 4g at 2\u20133, 5g at 4\u20135)"',
+    'the opening on the alignments: "(so 3g at 0\u20131 steps, 4g at 2\u20133, 5g at 4\u20135)"',
     `Divine's Hiring entry: "cost up to 5g/turn"`,
     `Good's Hiring entry: "3\u20134g/turn"`,
     `Druidic's Hiring entry: "3\u20134g/turn"`,
@@ -1062,7 +1078,7 @@ test('planted, the wage or the steps for each gold more in the ladder alone, the
     theNumbers: { ...theNumbers, theStepsForEachGoldMore: { ...theNumbers.theStepsForEachGoldMore, value: 3 } },
   };
   expect(whatTheWorkedOutWagesBreak(withThreeStepsAGold, BOOKS, TEXTS, THE_ORDER_FORMS_TARGETS)).toEqual([
-    'the paragraph on the alignments: "(so 2g at 0\u20132 steps, 3g at 3\u20135)"',
+    'the opening on the alignments: "(so 2g at 0\u20132 steps, 3g at 3\u20135)"',
     `Divine's Hiring entry: "cost up to 3g/turn"`,
     `Evil's Hiring entry: "cost up to 3g/turn"`,
     `Undead's Hiring entry: "cost up to 3g/turn"`,

@@ -207,8 +207,8 @@ describe('the two crowns', () => {
     const j = rules.indexOf('<h3', i + h.length);
     return norm(rules.slice(i, j < 0 ? undefined : j));
   };
-  const dru = section('Druidic <span');
-  const evil = section('Evil <span');
+  const dru = section('<h3>🌿 Druidic</h3>');
+  const evil = section('<h3>😈 Evil</h3>');
 
   test('the rulebook has the Druidic and Evil alignment sections', () => {
     expect(dru.length).toBeGreaterThan(0);
@@ -290,9 +290,10 @@ describe('the two crowns', () => {
         `the kinds-of-unit Sea-beasts row names the ${u} (every swimming beast that is no hull)`,
       ).toMatch(new RegExp((u.split(' ').pop() ?? '').replace(/s$/, '').toLowerCase() + 's?', 'i'));
     expect(
-      (norm(rules).match(/whale and shark waters/g) ?? []).length,
-      'the rulebook\'s sea-tax texts say "whale and shark waters" where they said "whale waters"',
-    ).toBeGreaterThanOrEqual(2);
+      norm(rules),
+      'the rulebook\'s one table of the sea\'s tax says "whale and shark waters", with their tax',
+    ).toMatch(/Sea: whale and shark waters\s*2–3/);
+    expect(norm(rules), 'and no text says "whale waters"').not.toMatch(/whale waters/);
   });
 
   // The four new Creatures (2026-10-13, Creatures and Monsters IV): the Creature lists name them, the Druidic realm
