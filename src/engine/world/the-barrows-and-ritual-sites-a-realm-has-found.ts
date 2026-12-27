@@ -8,7 +8,7 @@
 import { theShareOfAProvinceExploredAtWhichAFeatureShows } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 
 /** A feature as its finding is read. */
-export interface AFeatureAsItsFindingIsRead {
+interface AFeatureAsItsFindingIsRead {
   readonly barrow?: boolean | null | undefined;
   readonly ritualSite?: boolean | null | undefined;
   readonly discovered?: boolean | null | undefined;
@@ -16,7 +16,7 @@ export interface AFeatureAsItsFindingIsRead {
   readonly _legacyAll?: boolean | null | undefined;
 }
 /** A province as the finding of its features is read. */
-export interface AProvinceAsItsFeaturesFindingIsRead {
+interface AProvinceAsItsFeaturesFindingIsRead {
   readonly owner?: number | null | undefined;
   readonly features?: readonly (AFeatureAsItsFindingIsRead | null | undefined)[] | null | undefined;
   readonly exploredBy?: Readonly<Partial<Record<string, number>>> | null | undefined;

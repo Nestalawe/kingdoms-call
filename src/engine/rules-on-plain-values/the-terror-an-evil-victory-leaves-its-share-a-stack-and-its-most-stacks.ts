@@ -12,7 +12,7 @@ import { dispFloor } from './a-number-shown-to-a-player-rounded-down.ts';
 export const TERROR_PCT_PER_STACK = 0.1,
   TERROR_MAX_STACKS = 3;
 /** The turns a stack of Terror works in, the turn it is laid in the first (its row's: R-530). */
-export const THE_TURNS_A_STACK_OF_TERROR_LASTS = ALIGNMENT_ABILITIES.terror.theNumbers.theTurnsAStackLasts.value;
+const THE_TURNS_A_STACK_OF_TERROR_LASTS = ALIGNMENT_ABILITIES.terror.theNumbers.theTurnsAStackLasts.value;
 
 /** The turn at whose start a stack of Terror laid on a turn is gone: laid on turn N it works on N, N+1 and N+2, and is
  *  gone at the start of N+3 (R-530). */

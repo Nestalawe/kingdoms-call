@@ -179,8 +179,9 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // `theSituation` names it ('any': the report, and every reader that names none). In a battle, the rules are handed the
 // trained levels of his companions (R-268: theCompanionsOfAHero, among `chars`, his realm's allies read from
 // `theRelations`, a save's relations; none: his own realm's heroes alone), which Fellowship of the Table counts
-// (R-267). They are handed the barrows his realm holds (R-335: theBarrowsARealmHolds, from the world or the realm's
-// view; 0 where a reader hands none).
+// (R-267). They are handed the barrows his realm holds and has found (R-335, R-532: from the world,
+// theBarrowsARealmHoldsAndHasFound; from the realm's view, which shows only those it has found, theBarrowsARealmHolds;
+// 0 where a reader hands none).
 export function skillBonusBreakdown(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
