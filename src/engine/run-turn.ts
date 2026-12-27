@@ -1,3 +1,4 @@
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from './rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import {
   theCaptivesWhoseCaptorOrRealmFellAreFreed,
   theRansomsArePaidAtTheTurnsStart,
@@ -215,7 +216,7 @@ export function resolveTurn(
     // Ransom (R-407): the ransoms sent are paid, before the first phase; a hero paid for stands at home, with no
     // orders this turn
     theRansomsArePaidAtTheTurnsStart(turnContext);
-    for (let ph = 0; ph < 5; ph++) {
+    for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++) {
       turnContext._currentPhase = ph; // reliable phase for skill-rises earned outside processOrder
       const _phaseStartLoc: Partial<Record<number, number | null>> = {};
       G.characters.forEach((c: Character | null | undefined) => {

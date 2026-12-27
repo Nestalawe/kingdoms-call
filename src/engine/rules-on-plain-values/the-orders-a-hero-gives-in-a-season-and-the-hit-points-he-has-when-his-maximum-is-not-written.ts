@@ -11,3 +11,8 @@ export const THE_PHASES_OF_A_SEASON: readonly number[] = Array.from(
   { length: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON },
   (_, phase) => phase,
 );
+
+/** A hero's list of orders before any is given: a phase of the season each, all empty (a new list each time). */
+export function aSeasonsPhasesWithNoOrderYet<AnOrder>(): (AnOrder | null)[] {
+  return Array.from({ length: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON }, () => null);
+}

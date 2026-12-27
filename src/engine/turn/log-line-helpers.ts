@@ -5,6 +5,7 @@
 // events-and-their-audiences.ts, beside emit, the one door into the GM's log. At the end, the telemetry's two
 // snapshots of a realm, its situation and its orders (telRealmSnapshot, telOrdersFor: here, not in the views, so the
 // engine imports no view), which read no turn context.
+import { THE_PHASES_OF_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { emit, recordForTheStatistics } from './events-and-their-audiences.ts';
 import { THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -370,7 +371,7 @@ export function telOrdersFor(
     byChar[c.id] = {
       name: c.name,
       king: !!c.isKing,
-      ph: [0, 1, 2, 3, 4].map((i): APhaseAsTheOrdersRecordHoldsIt => {
+      ph: THE_PHASES_OF_A_SEASON.map((i): APhaseAsTheOrdersRecordHoldsIt => {
         const o = slots[i];
         if (!o) return { a: THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS };
         const r: APhaseAsTheOrdersRecordHoldsIt = {

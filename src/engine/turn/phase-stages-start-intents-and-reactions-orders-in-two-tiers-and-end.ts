@@ -1,3 +1,4 @@
+import { aSeasonsPhasesWithNoOrderYet } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { theShareARealmsDiscoveriesDressAFightersWoundsBy } from '../rules/the-registry-of-discovery-effects.ts';
 import { noteSilentHeroes } from './log-line-helpers.ts';
@@ -234,7 +235,7 @@ export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, 
   intents.forEach((it) => {
     if (!it.cancelled) return;
     const pinnedsId = it.id; // (a plain name as the key: the compiler sees his orders made sure below)
-    turnOrders[pinnedsId] ??= [null, null, null, null, null];
+    turnOrders[pinnedsId] ??= aSeasonsPhasesWithNoOrderYet();
     const _pinDesc = it.cancelReason === 'battleLocked' ? 'Locked in ongoing battle' : 'Defend (held in place)';
     turnOrders[pinnedsId][ph] = { action: 'defend', target: '', extra: '', desc: _pinDesc, _pinned: true };
     it.action = THE_HERO_ORDERS.defend.key;
@@ -266,7 +267,7 @@ export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, 
   intents.forEach((it) => {
     if (!it.cancelled || it.cancelReason !== 'reinforced') return;
     const reinforcersId = it.id; // (a plain name as the key: the compiler sees his orders made sure below)
-    turnOrders[reinforcersId] ??= [null, null, null, null, null];
+    turnOrders[reinforcersId] ??= aSeasonsPhasesWithNoOrderYet();
     turnOrders[reinforcersId][ph] = {
       action: 'defend',
       target: '',

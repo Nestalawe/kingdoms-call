@@ -1,6 +1,7 @@
 // Broker: a Neutral king's order to hire a wandering hero from afar, or to buy word from a province the realm has
 // seen. Who may give it (the creed, then the king) is the alignment abilities' registry's, at "orderValidity: who may
 // give an alignment order"; the rest is the order's own. It draws no die of its own.
+import { aSeasonsPhasesWithNoOrderYet } from '../../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { doesAGiftOfHisRealmsRaceSuitAHeroInMithril } from '../../rules/the-registry-of-the-race-gifts.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -136,7 +137,7 @@ export function resolveBrokerOrder(
     player.heroes.push(bh.id);
     bh.hiredInPhase = ph;
     const brokeredsId = bh.id; // (a plain name as the key: the compiler sees his orders made sure below)
-    G.turnOrders[brokeredsId] ??= [null, null, null, null, null];
+    G.turnOrders[brokeredsId] ??= aSeasonsPhasesWithNoOrderYet();
     for (let p2 = 0; p2 <= ph; p2++)
       G.turnOrders[brokeredsId][p2] = G.turnOrders[brokeredsId][p2] ?? {
         action: 'defend',

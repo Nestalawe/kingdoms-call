@@ -2,6 +2,10 @@
 // Each takes the names it reads as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts) and returns
 // false where the cast ends ("the cast ends here": no skill gain) and true at its end ("the spell is worked"). The
 // table in the-action-spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+import {
+  aSeasonsPhasesWithNoOrderYet,
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+} from '../../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { shuffleP } from '../../battle/fortune.ts';
 import { aHitAfterTheHalfCap } from '../../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -297,7 +301,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
       _pendAll.find((x) => x.heroId === deadHero.id && x.casterId === c.id && x.player === c.player) ??
       _pendAll.find((x) => x.heroId === deadHero.id && x.player === c.player);
     if (pend && Array.isArray(pend.orders)) {
-      const slots = G.turnOrders[deadHero.id] ?? [null, null, null, null, null];
+      const slots = G.turnOrders[deadHero.id] ?? aSeasonsPhasesWithNoOrderYet();
       let applied = 0;
       pend.orders.forEach((o, pi2) => {
         if (pi2 > ph && o?.action && o.action !== 'Defend' && o.action !== THE_HERO_ORDERS.defend.key) {
@@ -323,8 +327,8 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
     // Step 3 of order ingestion only defaults LIVING characters to Defend, and this hero
     // was a corpse when it ran. Fill the rest of the turn in now so they behave like anyone
     // else.
-    const fin = G.turnOrders[deadHero.id] ?? [null, null, null, null, null];
-    for (let pz = 0; pz < 5; pz++) {
+    const fin = G.turnOrders[deadHero.id] ?? aSeasonsPhasesWithNoOrderYet();
+    for (let pz = 0; pz < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; pz++) {
       if (pz > ph && !fin[pz]) fin[pz] = { action: 'defend', target: '', extra: '', desc: 'Defend' };
     }
     G.turnOrders[deadHero.id] = fin;

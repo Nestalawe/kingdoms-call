@@ -1,3 +1,7 @@
+import {
+  aSeasonsPhasesWithNoOrderYet,
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { doesAGiftOfHisRealmsRaceSuitAHeroInMithril } from '../rules/the-registry-of-the-race-gifts.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
@@ -143,7 +147,7 @@ export function landHirePreOrders(
       _ph.find((x) => x.heroId === h.id && x.player === c.player);
     let _applied = 0;
     if (_pend && Array.isArray(_pend.orders)) {
-      const slots = G.turnOrders[h.id] ?? [null, null, null, null, null];
+      const slots = G.turnOrders[h.id] ?? aSeasonsPhasesWithNoOrderYet();
       _pend.orders.forEach((o, pi2) => {
         if (pi2 > ph && o?.action && o.action !== 'Defend' && o.action !== THE_HERO_ORDERS.defend.key) {
           slots[pi2] = o;
@@ -156,8 +160,8 @@ export function landHirePreOrders(
     // hero belonged to nobody when it ran, so his post-hire phases were left empty and he
     // simply did nothing (no watch) for the rest of the turn. Fill them in like everyone else
     // — the same closing step Resurrect and Charm already do.
-    const fin = G.turnOrders[h.id] ?? [null, null, null, null, null];
-    for (let pz = 0; pz < 5; pz++) {
+    const fin = G.turnOrders[h.id] ?? aSeasonsPhasesWithNoOrderYet();
+    for (let pz = 0; pz < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; pz++) {
       if (pz > ph && !fin[pz]) fin[pz] = { action: 'defend', target: '', extra: '', desc: 'Defend' };
     }
     G.turnOrders[h.id] = fin;
@@ -725,7 +729,7 @@ export function resolveHireHeroOrder(
   // hire phase so the turn report knows which phases they can act in
   h.hiredInPhase = ph;
   const hiredsId = h.id; // (a plain name as the key: the compiler sees his orders made sure below)
-  G.turnOrders[hiredsId] ??= [null, null, null, null, null];
+  G.turnOrders[hiredsId] ??= aSeasonsPhasesWithNoOrderYet();
   // Default unfilled phases (before hire) to a "not yet hired" placeholder
   for (let p2 = 0; p2 <= ph; p2++)
     G.turnOrders[hiredsId][p2] = G.turnOrders[hiredsId][p2] ?? {
