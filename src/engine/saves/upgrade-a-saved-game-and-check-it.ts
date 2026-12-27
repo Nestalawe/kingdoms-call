@@ -138,28 +138,24 @@ interface AGuardianAsTheCutReadsIt {
   hp?: number | null | undefined;
   _hpFull?: number | null | undefined;
 }
-/** A save as the guardians' cut reads it: a gap among the provinces or the features is passed over. */
+/** A save as the guardians' cut reads it: a gap among the features is passed over (the provinces hold none). */
 interface ASaveAsTheGuardiansCutReadsIt {
   readonly world?:
     | {
         readonly provinces?:
-          | readonly (
-              | {
-                  readonly features?:
-                    | readonly (
-                        | {
-                            readonly ritualSite?: boolean | undefined;
-                            readonly monster?: AGuardianAsTheCutReadsIt | null | undefined;
-                          }
-                        | null
-                        | undefined
-                      )[]
+          | readonly {
+              readonly features?:
+                | readonly (
+                    | {
+                        readonly ritualSite?: boolean | undefined;
+                        readonly monster?: AGuardianAsTheCutReadsIt | null | undefined;
+                      }
                     | null
-                    | undefined;
-                }
-              | null
-              | undefined
-            )[]
+                    | undefined
+                  )[]
+                | null
+                | undefined;
+            }[]
           | null
           | undefined;
       }
@@ -177,7 +173,7 @@ function everyGuardianOfAnOldWorldFiveHpFrailer(save: ASaveAsTheGuardiansCutRead
   if (save._guardianHpV2) return 0;
   let cut = 0;
   (save.world?.provinces ?? []).forEach((p) => {
-    (p?.features ?? []).forEach((f) => {
+    (p.features ?? []).forEach((f) => {
       if (!f || f.ritualSite || !f.monster) return;
       if (f.monster.hp != null) {
         f.monster.hp = Math.max(5, f.monster.hp - 5);
@@ -195,33 +191,30 @@ interface AGuardiansPerkAsItsWordsReadIt {
   readonly fx?: unknown;
   desc?: string | undefined;
 }
-/** A save as the brute strength's words read it: a gap among the provinces, features or perks is passed over. */
+/** A save as the brute strength's words read it: a gap among the features or perks is passed over (the provinces hold
+ *  none). */
 interface ASaveAsTheBruteStrengthsWordsReadIt {
   readonly world?:
     | {
         readonly provinces?:
-          | readonly (
-              | {
-                  readonly features?:
-                    | readonly (
-                        | {
-                            readonly monster?:
-                              | {
-                                  readonly passives?:
-                                    readonly (AGuardiansPerkAsItsWordsReadIt | null | undefined)[] | null | undefined;
-                                }
-                              | null
-                              | undefined;
-                          }
-                        | null
-                        | undefined
-                      )[]
+          | readonly {
+              readonly features?:
+                | readonly (
+                    | {
+                        readonly monster?:
+                          | {
+                              readonly passives?:
+                                readonly (AGuardiansPerkAsItsWordsReadIt | null | undefined)[] | null | undefined;
+                            }
+                          | null
+                          | undefined;
+                      }
                     | null
-                    | undefined;
-                }
-              | null
-              | undefined
-            )[]
+                    | undefined
+                  )[]
+                | null
+                | undefined;
+            }[]
           | null
           | undefined;
       }
@@ -238,7 +231,7 @@ const BRUTE_STRENGTH = GUARDIAN_PERKS_THE_REGISTRY_HOLDS['brute-strength'];
 function everyGuardiansBruteStrengthInTheWordsOfItsKind(save: ASaveAsTheBruteStrengthsWordsReadIt): void {
   const { rider } = BRUTE_STRENGTH.carriedAs;
   (save.world?.provinces ?? []).forEach((p) => {
-    (p?.features ?? []).forEach((f) => {
+    (p.features ?? []).forEach((f) => {
       (f?.monster?.passives ?? []).forEach((perk) => {
         if (!perk) return;
         const fx: unknown = perk.fx;
@@ -403,24 +396,20 @@ function everyFeatureAnOlderSaveDiscoveredKnownToEveryRealm(save: {
   readonly world?:
     | {
         readonly provinces?:
-          | readonly (
-              | {
-                  readonly features?:
-                    | readonly (
-                        | {
-                            readonly discovered?: boolean | undefined;
-                            discoveredBy?: number[] | undefined;
-                            _legacyAll?: boolean | undefined;
-                          }
-                        | null
-                        | undefined
-                      )[]
+          | readonly {
+              readonly features?:
+                | readonly (
+                    | {
+                        readonly discovered?: boolean | undefined;
+                        discoveredBy?: number[] | undefined;
+                        _legacyAll?: boolean | undefined;
+                      }
                     | null
-                    | undefined;
-                }
-              | null
-              | undefined
-            )[]
+                    | undefined
+                  )[]
+                | null
+                | undefined;
+            }[]
           | null
           | undefined;
       }
@@ -428,7 +417,7 @@ function everyFeatureAnOlderSaveDiscoveredKnownToEveryRealm(save: {
     | undefined;
 }): void {
   (save.world?.provinces ?? []).forEach((p) => {
-    (p?.features ?? []).forEach((f) => {
+    (p.features ?? []).forEach((f) => {
       if (f && !Array.isArray(f.discoveredBy) && f.discovered) {
         f._legacyAll = true;
         f.discoveredBy = [];
