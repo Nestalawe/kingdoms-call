@@ -145,7 +145,7 @@ import * as thePagesSide from '../../src/ui/player/the-orders-the-form-holds-han
 import * as titles from '../../src/ui/player/titles.ts';
 import { KC_RIVAL_RACE } from '../../src/content/kingdoms-call-data.ts';
 import { unitBaseStrength } from '../../src/engine/rules-on-plain-values/unit-types-and-base-strength.ts';
-import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import { timeLimitForTheWork, timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 
 // ── The copies, imported from their page files (src/ui/player/) ────
 //
@@ -998,18 +998,23 @@ describe('the march: where the order form says a hero will stand, and what march
       expect(of('lastMoveDirOf').filter((x) => on(x)[1] % 2 === parity).length).toBeGreaterThan(0);
   });
 
-  test('the share of a province the Explore forecast counts a march as mapping is what the turn maps: a Travelworn Drape, March 6, 5 and 0 leading companies, March 6 on the companies he leads as he marches in (R-169), Explorer 7, a sea sailed into and the coast Naval 6 charts beside it, and none elsewhere or with no ships (R-128)', () => {
-    // The turn adds the share his worn items add (a Travelworn Drape is a Traveller's Cloak by another name: its 20%),
-    // 2% for each company led at March 6 or more (its mastery; on the companies he leads as he marches in, a company
-    // disbanded in an earlier phase not among them: R-169), 5% a level of his Explorer as it counts (to 5), and sailing into a sea at Naval 6
-    // with ships 5% of each land province beside it (not one further off, not a sea, not with flyers alone). The
-    // forecast reads the share his card gives and charts the coast too, on the ships he leads as he sails
-    // (R-169: Orcish Longships he recruited a season before).
-    const list = marchesIn();
-    expect(list.map((x) => x.kind)).toEqual([...THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT]);
-    expect(differences(list)).toEqual([]);
-    expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 30, 10, 10, 5, 0, 0, 0, 5]);
-  });
+  test(
+    'the share of a province the Explore forecast counts a march as mapping is what the turn maps: a Travelworn Drape, March 6, 5 and 0 leading companies, March 6 on the companies he leads as he marches in (R-169), Explorer 7, a sea sailed into and the coast Naval 6 charts beside it, and none elsewhere or with no ships (R-128)',
+    timeLimitGivenAsANumber(30_000),
+    () => {
+      // The limit: 14 staged turns, 0.3 to 0.8 s as a rule, took 6.0 s on a runner that stalled; five times that.
+      // The turn adds the share his worn items add (a Travelworn Drape is a Traveller's Cloak by another name: its 20%),
+      // 2% for each company led at March 6 or more (its mastery; on the companies he leads as he marches in, a company
+      // disbanded in an earlier phase not among them: R-169), 5% a level of his Explorer as it counts (to 5), and sailing into a sea at Naval 6
+      // with ships 5% of each land province beside it (not one further off, not a sea, not with flyers alone). The
+      // forecast reads the share his card gives and charts the coast too, on the ships he leads as he sails
+      // (R-169: Orcish Longships he recruited a season before).
+      const list = marchesIn();
+      expect(list.map((x) => x.kind)).toEqual([...THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT]);
+      expect(differences(list)).toEqual([]);
+      expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 30, 10, 10, 5, 0, 0, 0, 5]);
+    },
+  );
 
   test("the Explore note counts the realm's other heroes marching in the seasons before it, each by his own Explorer, and none marching in its own season (R-446)", () => {
     // Two heroes march into the province next door in the first season, at Explorer 0 and 3 (10% and 25%), and the
@@ -1019,14 +1024,19 @@ describe('the march: where the order form says a hero will stand, and what march
     expect(list.map((x) => x.engine)).toEqual([35]);
   });
 
-  test("the Move note on a column leading ships with foot aboard toward a far province takes the turn's first step: a voyage where it is at sea, refused where no route reaches it (R-446)", () => {
-    // From a province on the sea, Men-at-Arms aboard Orcish Longships, ordered to a coast two seas off: the turn puts
-    // them out to sea; ordered to a province inland two steps off, it leaves them where they stand.
-    expect(theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn(copies)).toEqual([
-      { kind: 'a far province, leading ships', note: 'refused', turn: 'refused' },
-      { kind: 'a far coast, ships with foot aboard', note: 'a voyage', turn: 'a voyage' },
-    ]);
-  });
+  test(
+    "the Move note on a column leading ships with foot aboard toward a far province takes the turn's first step: a voyage where it is at sea, refused where no route reaches it (R-446)",
+    timeLimitGivenAsANumber(15_000),
+    () => {
+      // The limit: two staged turns, 0.1 to 0.4 s as a rule, took 2.8 s on a runner that stalled; five times that.
+      // From a province on the sea, Men-at-Arms aboard Orcish Longships, ordered to a coast two seas off: the turn puts
+      // them out to sea; ordered to a province inland two steps off, it leaves them where they stand.
+      expect(theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn(copies)).toEqual([
+        { kind: 'a far province, leading ships', note: 'refused', turn: 'refused' },
+        { kind: 'a far coast, ships with foot aboard', note: 'a voyage', turn: 'a voyage' },
+      ]);
+    },
+  );
 
   test("the Explore note counts an earlier Explore on ground the report's order data doesn't hold, by the ground its map shows (R-446)", () => {
     // An Explorer 0 hero marches twice to a plain beyond his realm's land (no order data: two marches from it; his
