@@ -19,8 +19,8 @@
 //                      (tests/unit/the-manticores-and-the-sharks-run-a-beaten-host-down-in-the-rout)
 //   Manticore Pride    Relentless Hunt (unchanged) · the pursuit of a broken foe (the same)
 // Grids placed and faced from rows made by the test (tests/lib/hand-made-battle-lines.ts), each side's strengths the
-// table below; each unit's facing and place in words through the prose (theWordsOfWhyAUnitFacesAsItDoes and
-// theWordsOfWhyAUnitStandsWhereItDoes), and the fate lines through theWordsOf.
+// table below; each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes), its
+// place by the reason the grid gives it, and the fate lines through theWordsOf.
 // The volley's shot (applyMissileHit) and the fates (rollUnitFates) are called on units made by the test, each with a
 // race (the types ask; neither reads it). Each scene also asks how many of a type it faced or placed, not only that
 // every one it found was so.
@@ -40,10 +40,7 @@ import { missileCapReached, unitAbilityMult } from '../../src/engine/battle/stre
 import { applyMissileHit } from '../../src/engine/battle/terrain-and-unit-strength.ts';
 import { rollUnitFates } from '../../src/engine/battle/fates.ts';
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
-import {
-  theWordsOfWhyAUnitFacesAsItDoes,
-  theWordsOfWhyAUnitStandsWhereItDoes,
-} from '../../src/views/prose/the-words-of-a-battles-lines.ts';
+import { theWordsOfWhyAUnitFacesAsItDoes } from '../../src/views/prose/the-words-of-a-battles-lines.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import {
   aRow,
@@ -105,8 +102,9 @@ const placed = (g: AFacedGrid, type: string) => g.units.filter((u) => u.row.a.ty
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
 /** Why each faced unit of a type faces as it does, in words, joined. */
 const whyOf = (g: AFacedGrid, type: string) => faced(g, type).map(why).join(' | ');
-/** Why a placed unit stands where it does, in words. */
-const whereWhy = (u: AFacedGrid['units'][number]) => theWordsOfWhyAUnitStandsWhereItDoes(u.why);
+/** The ability that gives a placed unit its place, by its slug; none where the line gives it. */
+const theAbilityOfItsPlace = (u: AFacedGrid['units'][number]) =>
+  u.why.kind === 'its ability gives it its place' ? u.why.ability.slug : null;
 /** A unit of a type as a force lists it, at a quality. */
 const aUnit = (type: string, quality = 'Average'): ArmyInABattle => ({ type, quality, race: '', unitName: type });
 /** Within 1e-6. */
@@ -415,7 +413,9 @@ describe('Colossal Bulk: a Titan Warbeasts company in the second line fights at 
     const t = placed(r.me, 'Titan Warbeasts');
     expect(t).toHaveLength(2);
     expect(t.some((u) => u.place === 'front')).toBe(true);
-    expect(t.some((u) => u.place === 'second' && near(u.mult, 1) && whereWhy(u).includes('Colossal Bulk'))).toBe(true);
+    expect(t.some((u) => u.place === 'second' && near(u.mult, 1) && theAbilityOfItsPlace(u) === 'colossal-bulk')).toBe(
+      true,
+    );
   });
 
   test('a second Giant behind the first fights at ×0.5, as foot in the second line does', () => {

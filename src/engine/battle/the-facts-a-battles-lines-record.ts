@@ -78,7 +78,8 @@ export function aUnitAsTheGridNamesIt(row: AUnitAsTheGridNamesIt): AUnitAsTheGri
   return { a: { type: row.a.type } };
 }
 
-/** Why a unit stands where it does in its side's grid, and fights at that place's multiplier (battleRegrid). */
+/** Why a unit stands where it does in its side's grid, and fights at that place's multiplier (battleRegrid). No line
+ *  tells it, so it has no words: the tests read its kind. */
 export type WhyAUnitStandsWhereItDoes =
   | {
       readonly kind: 'its ability gives it its place';
@@ -87,7 +88,7 @@ export type WhyAUnitStandsWhereItDoes =
     }
   | { readonly kind: 'a ranged unit in the front line' }
   | { readonly kind: 'a unit in the front line' }
-  | { readonly kind: 'a ranged unit shooting over its fighter'; readonly theFighter: AUnitAsTheGridNamesIt }
+  | { readonly kind: 'a ranged unit shooting over its fighter' }
   | { readonly kind: 'a unit in the second line' }
   | { readonly kind: 'a unit in the reserve' }
   | { readonly kind: 'a unit in the deep reserve' }

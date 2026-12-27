@@ -369,10 +369,7 @@ export function battleRegrid(g: BattleGridCells): BattleGrid {
     if (!x) return;
     const f = g.front[c];
     if (x.role === 'arc' && f && f.role !== 'arc') {
-      put(x, 'second', c, 1, {
-        kind: 'a ranged unit shooting over its fighter',
-        theFighter: aUnitAsTheGridNamesIt(f.r),
-      });
+      put(x, 'second', c, 1, { kind: 'a ranged unit shooting over its fighter' });
       return;
     }
     const own = itsOwnPlace(x, 'second');
