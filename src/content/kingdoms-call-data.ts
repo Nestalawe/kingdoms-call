@@ -14588,7 +14588,7 @@ export const SPELL_DEFS_P = {
     target: 'province',
     encounter: false,
     phase: true,
-    desc: 'Action: any sea OR land province you are in or adjacent to. A sea province (including a land province flooded to sea earlier this turn) becomes plains for the rest of this turn; fleets cannot enter or leave it from the next phase onward. Cast on still-dry land it finds no sea to part. Cancels Flood.',
+    desc: 'Action: any sea OR land province you are in or adjacent to. A sea province (including a land province flooded to sea earlier this turn) becomes plains for the rest of this turn: land armies may cross it, and a fleet may land there only from an adjacent sea, and sail out only to one. Cast on still-dry land it finds no sea to part. Cancels Flood.',
     fn: 'white_part_sea',
   },
   'Bless Province': {
