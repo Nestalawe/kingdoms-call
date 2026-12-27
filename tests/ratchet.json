@@ -30,7 +30,7 @@
     "battleNumbersInTheBots": 0,
     "sightNumbersInEngine": 0,
     "alignmentChecksOutsideTheEngine": 0,
-    "eslintSuppressions": 199,
+    "eslintSuppressions": 193,
     "knownArchitectureViolations": 0,
     "unusedCode": 5
   }
