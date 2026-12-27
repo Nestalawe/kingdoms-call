@@ -22,6 +22,8 @@ import type { AFeatureAsTheBotsKnowIt, AProvinceTheBotsNameByItsIdAndPlace } fro
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
+import { THE_HIGHEST_RUMOUR_BAND } from '../rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
 import { THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import {
   KC_MAGIC_SCHOOLS,
@@ -1907,7 +1909,7 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
         grade: grades[grade] ?? 0,
         price: (costs[grade] ?? 0) || 1,
         d,
-        rumour: f.monster ? botRumourFor(input, pi, c, f) : { band: 101 },
+        rumour: f.monster ? botRumourFor(input, pi, c, f) : { band: THE_HIGHEST_RUMOUR_BAND },
       });
     });
   });
@@ -2626,22 +2628,22 @@ export function botMasteryPre(
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const choices: TheMasterysChoices = ctx ?? {};
   if (choices.fightAhead) {
-    if ((Number(sk.tactical) || 0) >= 9)
+    if ((Number(sk.tactical) || 0) >= THE_MASTERY_ORDERS.grand_stratagem.level)
       return { action: 'grand_stratagem', target: '', extra: '', desc: 'Grand Stratagem' };
-    if ((Number(sk.march) || 0) >= 9)
+    if ((Number(sk.march) || 0) >= THE_MASTERY_ORDERS.lightning_advance.level)
       return { action: 'lightning_advance', target: '', extra: '', desc: 'Lightning Advance' };
     if (
       choices.fromSea &&
-      (Number(sk.naval) || 0) >= 9 &&
+      (Number(sk.naval) || 0) >= THE_MASTERY_ORDERS.raid_coast.level &&
       theUnitsWithGapsOf(c).some((a) => a && BOT_SEA_ALL.has(a.type))
     )
       return { action: 'raid_coast', target: '', extra: '', desc: 'Raid the Coast' };
   }
-  if (choices.holding && (Number(sk.tactical) || 0) >= 7 && choices.threat)
+  if (choices.holding && (Number(sk.tactical) || 0) >= THE_MASTERY_ORDERS.feigned_retreat.level && choices.threat)
     return { action: 'feigned_retreat', target: '', extra: '', desc: 'Feigned Retreat' };
   if (
     c._botRole === 'admiral' &&
-    (Number(sk.naval) || 0) >= 7 &&
+    (Number(sk.naval) || 0) >= THE_MASTERY_ORDERS.blockade.level &&
     botAtWar(input) &&
     theUnitsWithGapsOf(c).some((a) => a && BOT_SEA_ALL.has(a.type))
   ) {
@@ -2673,7 +2675,7 @@ export function botMasteryPre(
         desc: 'Blockade ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, sea.id) ?? ''),
       };
   }
-  if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWar(input)) {
+  if (choices.duelSim && (Number(sk.melee) || 0) >= THE_MASTERY_ORDERS.challenge.level && botAtWar(input)) {
     // the foes it sees come from its view; their realm, crown and whether they lead companies the view agrees
     // on: not moved in this row; the foe's skills and items as the realm assumes them
     const foe = botVisibleCharsIn(input, pi, P)

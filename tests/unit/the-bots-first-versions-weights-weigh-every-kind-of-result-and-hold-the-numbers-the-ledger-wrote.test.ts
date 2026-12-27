@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(570);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(566);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -351,7 +351,6 @@ test("specialistsTheft's weights are the numbers bots/specialists.ts wrote inlin
     theMostGarrisonsThatAddToAThievesTarget: 4,
     whatEachStepAwayTakesOffAThievesTarget: 2,
     theProvincesAwayAThiefLooksForAMarkToRob: 4,
-    theThiefSkillFromWhichAThiefAtWarBreaksIntoAVault: 7,
     theProvincesAwayAThiefLooksForAVaultToBreakInto: 4,
     whatAGuardedVaultTakesOffAThievesTarget: 6,
     theGoldThatMakesAPointOfAVaultsWorthToAThief: 4,
@@ -366,10 +365,7 @@ test("specialistsTheft's weights are the numbers bots/specialists.ts wrote inlin
 test("specialistsRoleWork's weights are the numbers bots/specialists.ts wrote inline before B-17u, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsRoleWork).toEqual({
     theMeleeFromWhichASlayerWithNoLairsToGrowIntoScouts: 3,
-    theExplorerLevelFromWhichAScoutChartsGroundBesideHim: 7,
     theSpySkillFromWhichASpyHasWork: 2,
-    theSpySkillFromWhichASpyAssassinates: 9,
-    theSpySkillFromWhichASpyAtWarSabotages: 7,
     theWorthOfARivalCapitalToSabotage: 3,
     theThiefSkillFromWhichAThiefHasWork: 2,
     theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether: 2,

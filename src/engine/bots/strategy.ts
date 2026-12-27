@@ -11,6 +11,7 @@ import {
   THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
 } from '../../content/kingdoms-call-data.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { theFactorOpenRanksGiveAHumanoidCompany } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
@@ -1856,21 +1857,23 @@ export function botRoleTrainSkill(c: Character) {
     (Number(s['naval']) || 0) < thePractice.theLevelOfNavalBelowWhichAnAdmiralPractisesNaval
   )
     return 'naval';
-  // 2026-09-26 (idea 8): the holder of a craft keeps at it to MASTERY 7 in his filler phases — Sabotage,
-  // Grand Heist, Chart the Unknown, Research Breakthrough and the rest are level-7 orders nobody reached.
-  const crafts: Readonly<Partial<Record<string, string>>> = {
-    scholar: 'sage',
-    scout: 'explorer',
-    spy: 'spy',
-    thief: 'thief',
+  // 2026-09-26 (idea 8): the holder of a craft keeps at it in his filler phases up to the level its first mastery order
+  // asks: Research Breakthrough, Chart the Unknown, Sabotage and Grand Heist were orders nobody reached.
+  const theFirstMasteryOrderOfEachCraft: Readonly<
+    Partial<Record<string, { readonly skill: string; readonly level: number }>>
+  > = {
+    scholar: THE_MASTERY_ORDERS.research_breakthrough,
+    scout: THE_MASTERY_ORDERS.chart_unknown,
+    spy: THE_MASTERY_ORDERS.sabotage,
+    thief: THE_MASTERY_ORDERS.grand_heist,
   };
-  const k = crafts[String(c._botRole)];
+  const theOrder = theFirstMasteryOrderOfEachCraft[String(c._botRole)];
   if (
-    k &&
-    (Number(s[k]) || 0) >= thePractice.theLevelOfACraftFromWhichItsHolderPractisesItOnTowardsMastery &&
-    (Number(s[k]) || 0) < 7
+    theOrder &&
+    (Number(s[theOrder.skill]) || 0) >= thePractice.theLevelOfACraftFromWhichItsHolderPractisesItOnTowardsMastery &&
+    (Number(s[theOrder.skill]) || 0) < theOrder.level
   )
-    return k;
+    return theOrder.skill;
   return null;
 }
 // CONTACT: until another crown has been met, Defend watches are pointless. The realm has met one when a relation, as
