@@ -33,7 +33,7 @@ test("the full rulebook: Good's Watch-fires, and the fog of war points to it", (
       "Not lit this way: a lone hero, a hero not at war with you, a Druidic king's host on Hidden Paths in forest or jungle, a host in a Pagan realm's mist (Call the Mist), and a province you have never seen.",
     ),
     theFogOfWar: R.includes(
-      "A Good realm's watch-fires: a Good realm also sees, as far as two provinces from its land",
+      'Good: its watch-fires show enemy heroes leading units as far as two provinces from its land',
     ),
   }).toEqual({ theReach: true, whoIsSeen: true, whoIsNot: true, theFogOfWar: true });
 });
