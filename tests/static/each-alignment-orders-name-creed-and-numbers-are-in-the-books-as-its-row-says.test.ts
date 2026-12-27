@@ -122,7 +122,7 @@ interface TheBooks {
 
 /** The rulebook's orders table's rows. */
 const theOrdersTable = (b: TheBooks) =>
-  theRowsOf(thePartOf(b.rulebook, "<h4>Your alignment's signature action</h4>", '</table>'));
+  theRowsOf(thePartOf(b.rulebook, "<h3>Your alignment's signature action</h3>", '</table>'));
 /** The parts of an intro's signature-action cell: one an order, each on its own line (`<br>`). */
 const thePartsOf = (cell: string): string[] => cell.split('<br>');
 /** The intro's table of the alignments' rows. */

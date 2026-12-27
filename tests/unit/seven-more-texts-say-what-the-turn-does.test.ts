@@ -160,9 +160,11 @@ describe('the Grand Heist trains Thief', () => {
     expect(resolver).toContain("trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON)");
   });
   test("the rulebook's Thief experience names the greater raid (the Grand Heist, a perk it never names), won or failed", () => {
-    const thief = words(THE_RULEBOOK.split('\n').find((l) => l.includes('<li><strong>Thief</strong> —')) ?? '');
-    expect(thief).toContain("Thief — a Steal or a master thief's greater raid,");
-    expect(thief).toContain('a Steal or a greater raid that fails (small)');
+    const thief = words(THE_RULEBOOK.split('\n').find((l) => l.includes('<td><strong>Thief</strong></td>')) ?? '');
+    // the row's columns: the skill, what gives a full chance, what gives a small one
+    expect(thief).toMatch(
+      /^\s*Thiefa Steal or a master thief's greater raid; .*a Steal or a greater raid that fails\s*$/,
+    );
   });
 });
 
