@@ -83,7 +83,7 @@ function rows(spec: ASpec): BattleRow[] {
   return spec.flatMap(([type, n, skeletal]) =>
     Array.from({ length: n }, () => {
       const row = aRow(type, BASE[type] ?? 8);
-      if (skeletal && row.a) row.a._isSkeletal = true;
+      if (skeletal) row.a._isSkeletal = true;
       return row;
     }),
   );
@@ -98,9 +98,9 @@ function fight(mine: ASpec, theirs: ASpec, W: number, terrain: string) {
 }
 
 /** A grid's faced units of a type. */
-const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a?.type === type);
+const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a.type === type);
 /** A grid's placed units of a type. */
-const placed = (g: AFacedGrid, type: string) => g.units.filter((u) => u.row.a?.type === type);
+const placed = (g: AFacedGrid, type: string) => g.units.filter((u) => u.row.a.type === type);
 /** Why a faced unit faces as it does, in words. */
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
 /** Why each faced unit of a type faces as it does, in words, joined. */
@@ -379,7 +379,7 @@ describe('Through the Glades: in forest and jungle the Unicorn Herd takes the on
       3,
       'forest',
     );
-    expect(r.me.flanks.map((x) => x.r.a?.type)).toEqual(['Unicorn Herd']);
+    expect(r.me.flanks.map((x) => x.r.a.type)).toEqual(['Unicorn Herd']);
   });
 
   test('Free Lances find no flank in the forest', () => {

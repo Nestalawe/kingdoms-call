@@ -60,7 +60,7 @@ const fight = (mine: ASpec, theirs: ASpec, W: number, terrain: string, tacMe = 0
   fightOnTheHandMadeTable(withTheirStrengths(mine), withTheirStrengths(theirs), W, terrain, tacMe);
 
 /** A grid's faced units of a type. */
-const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a?.type === type);
+const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a.type === type);
 /** Why a faced unit faces as it does, in words. */
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
 /** Why each faced unit of a type faces as it does, in words, joined. */
@@ -165,7 +165,7 @@ describe('Marksmen: Shadow Archers shooting archers ×1.25, and the best target 
       'forest',
     );
     const [sa] = faced(r.me, 'Shadow Archers');
-    expect(sa?.vs?.a?.type).toBe('Orc Berserkers');
+    expect(sa?.vs?.a.type).toBe('Orc Berserkers');
     expect(near(sa?.m ?? Number.NaN, 1.25)).toBe(true);
   });
 
@@ -180,7 +180,7 @@ describe('Marksmen: Shadow Archers shooting archers ×1.25, and the best target 
       'forest',
     );
     const [eb] = faced(r.me, 'Elven Bowmen');
-    const c = r.me.second.findIndex((x) => x?.r.a?.type === 'Elven Bowmen');
+    const c = r.me.second.findIndex((x) => x?.r.a.type === 'Elven Bowmen');
     const opposite = r.them.front[c]?.r;
     expect(eb).toBeDefined();
     expect(opposite).toBeDefined();
@@ -204,7 +204,7 @@ describe("Through the Trees: Stag Riders take the one flank slot rough ground al
 
   test('in forest one Stag unit takes the flank and the Wargs stand in the line', () => {
     expect(r.me.flanks).toHaveLength(1);
-    expect(r.me.flanks[0]?.r.a?.type).toBe('Stag Riders');
+    expect(r.me.flanks[0]?.r.a.type).toBe('Stag Riders');
     expect(r.them.flanks).toHaveLength(0);
   });
 
@@ -260,7 +260,7 @@ describe('Stoop on the Horses: on open ground Eagle Riders hold a flank slot no 
       'plain',
     );
     expect(r.me.flanks).toHaveLength(1);
-    expect(r.me.flanks[0]?.r.a?.type).toBe('Eagle Riders');
+    expect(r.me.flanks[0]?.r.a.type).toBe('Eagle Riders');
     expect(r.me.fly).toHaveLength(0);
   });
 
@@ -298,7 +298,7 @@ describe('Stoop on the Horses: on open ground Eagle Riders hold a flank slot no 
       'plain',
     );
     expect(r.me.flanks).toHaveLength(1);
-    expect(r.me.flanks[0]?.r.a?.type).toBe('Stag Riders');
+    expect(r.me.flanks[0]?.r.a.type).toBe('Stag Riders');
     expect(r.me.fly).toHaveLength(1);
   });
 

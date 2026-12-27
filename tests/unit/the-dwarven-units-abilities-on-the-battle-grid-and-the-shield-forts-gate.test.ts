@@ -64,7 +64,7 @@ const fight = (mine: ASpec, theirs: ASpec, W: number, terrain: string) =>
   fightOnTheHandMadeTable(withTheirStrengths(mine), withTheirStrengths(theirs), W, terrain);
 
 /** A grid's faced units of a type. */
-const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a?.type === type);
+const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a.type === type);
 /** Why a faced unit faces as it does, in words. */
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
 /** Why each faced unit of a type faces as it does, in words, joined. */
@@ -248,7 +248,7 @@ describe('Crag Charge (Rams take the one flank in the mountains) and Battering H
       'mountain',
     );
     expect(r.me.flanks).toHaveLength(1);
-    expect(r.me.flanks[0]?.r.a?.type).toBe('Ironhoof Rams');
+    expect(r.me.flanks[0]?.r.a.type).toBe('Ironhoof Rams');
     expect(r.them.flanks).toHaveLength(0);
   });
 

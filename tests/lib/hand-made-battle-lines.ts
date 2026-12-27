@@ -33,8 +33,7 @@ export const BASE_STRENGTH: Readonly<Record<string, number | undefined>> = {
   'Dwarven Guard': 12,
 };
 
-/** The four winged riders: their rows carry `fly` (the grid reads it only on a row with no
- *  unit). */
+/** The four winged riders: their rows carry `fly` (battleFacedClauses reads it). */
 const WINGED_RIDERS: readonly string[] = ['Eagle Riders', 'Noble Griffons', 'Gnomish Gyrocopters', 'Wyvern Riders'];
 
 /** A unit of `type` at Average, as a side's row: its final strength `base`, from BASE_STRENGTH unless given. */

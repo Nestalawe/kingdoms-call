@@ -49,9 +49,9 @@ const movesLine = (d: Pick<ABattlesDeployment, 'scout' | 'moves'>, atk: string, 
   return line === null ? null : theWordsOf(line);
 };
 /** The front's units by the last word of their type, '·' for an empty place. */
-const front = (g: BattleGrid) => g.front.map((x) => (x ? (x.r.a?.type.split(' ').pop() ?? '?') : '·')).join(' ');
+const front = (g: BattleGrid) => g.front.map((x) => (x ? (x.r.a.type.split(' ').pop() ?? '?') : '·')).join(' ');
 /** The second line's units, as `front` gives the front's. */
-const second = (g: BattleGrid) => g.second.map((x) => (x ? (x.r.a?.type.split(' ').pop() ?? '?') : '·')).join(' ');
+const second = (g: BattleGrid) => g.second.map((x) => (x ? (x.r.a.type.split(' ').pop() ?? '?') : '·')).join(' ');
 /** Both sides' lines and faced totals. */
 const layout = (d: ABattlesDeployment) =>
   [d.gA, d.gD].map((g) => `${front(g)} / ${second(g)} / ${String(total(g))}`).join(' v ');
@@ -125,9 +125,9 @@ describe('lining up second: the archer moves to shoot the infantry, not the hors
     expect(d.lineup).toBeGreaterThanOrEqual(1);
     expect(total(d.gA)).toBeCloseTo(29.2, 6);
     expect(total(d.gD)).toBeCloseTo(15.5, 6);
-    const bow = d.gA.units.find((u) => u.row.a?.type === 'Yeoman Longbows');
+    const bow = d.gA.units.find((u) => u.row.a.type === 'Yeoman Longbows');
     expect(bow?.place, 'the Longbow stands in the second line').toBe('second');
-    expect(bow && d.gD.front[bow.col]?.r.a?.type, '…in the column of the enemy Levy').toBe('Shieldwall Levies');
+    expect(bow && d.gD.front[bow.col]?.r.a.type, '…in the column of the enemy Levy').toBe('Shieldwall Levies');
     expect(bow?.row._faced?.kind, 'the stamps are those of the final layout').toBe('shoots');
   });
 

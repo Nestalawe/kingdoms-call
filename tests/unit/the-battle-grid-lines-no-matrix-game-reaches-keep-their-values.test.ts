@@ -3,13 +3,11 @@
 // - a ground the tables don't hold (the front's width, the width line's words): the matrix's provinces hold only the
 //   six grounds the tables name;
 // - Flanking Tactics' lines, the data file's row's four;
-// - a row with no unit on it (the grid's place, the grid print's short code), or one whose type no table names;
+// - a unit whose type no table names, or is '' (the grid print's short code);
 // - the grid print's side label when there is none;
-// - a cell or a grid with a part missing (typeOfX, abilityHas), a facing table that is missing, and a shot at a unit
-//   with no type (abilityBack);
-// - battleFacedClauses on a grid with no units, or with holes and rows without a unit, and (the enemy's side handed as
-//   a
-//   record) an enemy company when no enemy side is handed: named alone;
+// - a cell or a grid with a part missing (typeOfX, abilityHas), and a facing table that is missing;
+// - battleFacedClauses on a grid with no units, or with holes, and (the enemy's side handed as a record) an enemy
+//   company when no enemy side is handed: named alone;
 // - battleScout on exploration figures that are missing or not numbers;
 // - battleLineTotal told a ground that is ''.
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played. The grid's
@@ -27,7 +25,6 @@ import {
   battleGrid,
   battleGridLines,
   battleLineTotal,
-  battleRole,
   battleScout,
   battleWidthChoices,
   battleWidthLine,
@@ -71,30 +68,11 @@ describe("Flanking Tactics' lines", () => {
   });
 });
 
-describe('a row with no unit on it, or a type no table names', () => {
-  test("battleRole falls back on the row's own flag", () => {
-    expect(battleRole({ fly: true, base: 3 }, 'plain')).toBe('fly');
-    expect(battleRole({ fly: false, base: 3 }, 'plain')).toBe('foot');
-    expect(battleRole({ a: null, fly: true }, 'plain')).toBe('fly');
-    expect(battleRole(null, 'plain')).toBe('foot');
-    expect(battleRole(undefined, 'sea')).toBe('foot');
-  });
-  test("shortUnit reads the row's name, then 'unit'; a type no table names gives its first five letters", () => {
-    expect(shortUnit({ name: 'Wild Hunt' })).toBe('WildH');
-    expect(shortUnit({ a: { ...army(''), type: '' }, name: 'Grey Company' })).toBe('GreyC');
-    expect(shortUnit({ name: '' })).toBe('unit');
-    expect(shortUnit({})).toBe('unit');
-    expect(shortUnit(null)).toBe('unit');
+describe('a type no table names', () => {
+  test("shortUnit gives a type no table names by its first five letters, and a type that is '' as 'unit'", () => {
+    expect(shortUnit({ a: army('') })).toBe('unit');
     expect(shortUnit({ a: army('Bog-Wraith Host') })).toBe('BogWr');
-    expect(shortUnit({ a: army('Gilded Lances'), name: 'Wild Hunt' })).toBe('Gild');
-  });
-  test('a grid of rows with no unit places them by their flag, and prints them by name', () => {
-    const g = battleGrid([{ base: 5, name: 'Wild Hunt', fly: true }, { base: 3 }, null], 6, 'plain', {});
-    expect(g.fly.map((x) => x.s)).toEqual([5]);
-    expect(g.front.filter(Boolean).map((x) => x?.s)).toEqual([3]);
-    expect(battleGridLines({ heroName: 'Aldric', leaderless: false }, g, false).map(theWordsOf)).toEqual([
-      '📊 Aldric   1st │ ·     ·     unit  ·     ·     ·     │ air: WildH',
-    ]);
+    expect(shortUnit({ a: army('Gilded Lances') })).toBe('Gild');
   });
 });
 
@@ -144,17 +122,15 @@ describe('a cell or a grid with a part missing, and a facing table that is missi
     expect(backMult('fly')).toBe(1);
     expect(backMult('cav')).toBe(0.75);
   });
-  test('a shot at a unit with no type takes no Armour-Piercing', () => {
+  test('a shot at Stone Giants takes Armour-Piercing', () => {
     const bows = cell('Ironwood Crossbows', 'arc');
-    expect(abilityBack(bows, { r: {}, role: 'foot', s: 4 })).toEqual({ m: 1.25, abilities: [] });
-    expect(abilityBack(bows, { r: { a: null }, role: 'cav', s: 4 })).toEqual({ m: 0.75, abilities: [] });
     const pierced = abilityBack(bows, cell('Stone Giants', 'foot'));
     expect(pierced.m).toBe(1.25 * 1.25);
     expect(pierced.abilities.map(theWordsOfAnAbilityInTheLadder)).toEqual(['Armour-Piercing']);
   });
 });
 
-describe('battleFacedClauses on a grid with no units, holes, or rows without a unit', () => {
+describe('battleFacedClauses on a grid with no units, or with holes', () => {
   test('no grid, or no list of units, gives an empty map', () => {
     /** The enemy side, as the battle hands it (a side's record). */
     const gorbash = { heroName: 'Gorbash', leaderless: false };
@@ -162,10 +138,9 @@ describe('battleFacedClauses on a grid with no units, holes, or rows without a u
     expect(battleFacedClauses({}, gorbash).size).toBe(0);
     expect(battleFacedClauses({ units: null }, gorbash).size).toBe(0);
   });
-  test('a hole, a row with no unit and a facing with no enemy unit are read as they always were', () => {
-    const a1 = army('Men-at-Arms'),
-      a2 = army('Yeoman Longbows'),
-      a3 = army('Free Lances');
+  test('a hole and a facing with no enemy unit are read as they always were', () => {
+    const aBow = army('Yeoman Longbows'),
+      aLance = army('Free Lances');
     /** A unit's facing with nothing to it but its name. */
     const plainly = (type: string) => ({ theUnit: { a: { type } }, meets: null, itsOwnAbilities: [], marks: [] });
     const clauses = battleFacedClauses(
@@ -173,32 +148,23 @@ describe('battleFacedClauses on a grid with no units, holes, or rows without a u
         units: [
           null,
           undefined,
-          { row: { base: 3 }, place: 'front', col: 0, mult: 1, why: { kind: 'a unit in the front line' } },
           {
-            row: { a: a1, _faced: { m: 1, kind: 'faces', vs: { base: 2 }, why: plainly('Men-at-Arms') } },
-            place: 'front',
-            col: 1,
-            mult: 1,
-            why: { kind: 'a unit in the front line' },
-          },
-          {
-            row: { a: a2, _faced: { m: 1, kind: 'even', vs: null, why: plainly('Yeoman Longbows') } },
+            row: { a: aBow, _faced: { m: 1, kind: 'even', vs: null, why: plainly('Yeoman Longbows') } },
             place: 'second',
             col: 1,
             mult: 1,
             why: { kind: 'a unit in the second line' },
           },
-          { row: { a: a3 }, place: 'flank', col: 0, mult: 1, why: { kind: 'a rider on the flank' } },
+          { row: { a: aLance }, place: 'flank', col: 0, mult: 1, why: { kind: 'a rider on the flank' } },
         ],
       },
       null,
     );
     expect([...clauses.values()].map(theClauseOfWhomAUnitFaced)).toEqual([
-      'with nobody opposite',
       'in the second line',
       'with nobody opposite',
     ]);
-    expect([...clauses.keys()]).toEqual([a1, a2, a3]);
+    expect([...clauses.keys()]).toEqual([aBow, aLance]);
   });
   test('an enemy company faced when no enemy side is handed is named alone', () => {
     const mine = army('Men-at-Arms'),

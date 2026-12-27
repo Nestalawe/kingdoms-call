@@ -58,7 +58,7 @@ const fight = (mine: ASpec, theirs: ASpec, W: number, terrain: string) =>
   fightOnTheHandMadeTable(withTheirStrengths(mine), withTheirStrengths(theirs), W, terrain);
 
 /** A grid's faced units of a type. */
-const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a?.type === type);
+const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a.type === type);
 /** Why a faced unit faces as it does, in words. */
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
 /** Why a placed unit stands where it does, in words. */
@@ -145,7 +145,7 @@ describe('Frenzy: Berserkers facing foot ×1.15; Driven Before Them: +10% per Go
     );
 
     test('the Berserkers, strongest, hold the centre with a Horde on each side', () => {
-      expect(r.me.front[1]?.r.a?.type).toBe('Orc Berserkers');
+      expect(r.me.front[1]?.r.a.type).toBe('Orc Berserkers');
     });
 
     test('Driven Before Them: two Hordes beside them, +20%, on top of Frenzy', () => {
@@ -237,7 +237,7 @@ describe("Terror From Above: with Wyverns on the other side, the enemy's stronge
     );
     const t = r.them.face.units.filter((u) => why(u).includes('Terror From Above'));
     expect(t).toHaveLength(1);
-    expect(t[0]?.row.a?.type).toBe('Men-at-Arms');
+    expect(t[0]?.row.a.type).toBe('Men-at-Arms');
     expect(near(t[0]?.m ?? Number.NaN, 0.85)).toBe(true);
   });
 

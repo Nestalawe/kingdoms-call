@@ -1,7 +1,7 @@
 // The battle grid (R-089, battle lines I: rows and columns): where each unit
 // stands and at what multiplier, on rows made by the test (tests/lib/hand-made-battle-lines.ts).
 //   • battleRole: the four winged riders and the flying beasts fight from the air, cavalry are cavalry (but foot at
-//     sea), ranged units are ranged, everything else is foot, and a row with no unit falls back on its `fly` flag;
+//     sea), ranged units are ranged, and everything else is foot;
 //   • battleGrid: ranged units behind a fighter shoot over it at ×1, in an empty front place at ×0.75; the second line
 //     otherwise ×0.5, the reserve ×0.25 then ×0.125 (Flanking Tactics' lines when `flank`); Tactical + 1 cavalry ride
 //     the flanks on plains and desert only (Tactical counted to 5); winged riders are capped at the enemy's units in
@@ -47,7 +47,7 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 /** The grid print of a side, in words (a side as the lines take it: a record). */
 const lines = (heroName: string, g: BattleGrid, defender: boolean) =>
   battleGridLines(aSide(heroName), g, defender).map(theWordsOf);
-const typeOf = (u: BattleGrid['units'][number]) => u.row.a?.type;
+const typeOf = (u: BattleGrid['units'][number]) => u.row.a.type;
 
 describe("battleRole: a unit's part in the line", () => {
   test('ranged, cavalry (foot at sea), the winged riders and the flying beasts, the walking beasts and the rest', () => {
@@ -64,11 +64,6 @@ describe("battleRole: a unit's part in the line", () => {
     expect(battleRole(aRow('Human Garrison'), 'plain'), 'garrisons are foot').toBe('foot');
     expect(battleRole(aRow('Galleon Fleet'), 'sea'), 'fleets are foot').toBe('foot');
     expect(battleRole(aRow('Light Infantry'), 'plain'), 'an unknown type is foot').toBe('foot');
-  });
-
-  test('a row with no unit uses its fly flag', () => {
-    expect(battleRole({ fly: true, base: 5 }, 'plain')).toBe('fly');
-    expect(battleRole({ fly: false, base: 5 }, 'plain')).toBe('foot');
   });
 });
 
@@ -203,8 +198,8 @@ describe("winged riders: capped at the enemy's units in line and in the air, nev
     );
     expect(g.front.filter(Boolean)).toHaveLength(6);
     // The six in the front are the Levies, and both Eagles are on the open flank (Stoop on the Horses) or in the air.
-    expect(g.front.map((x) => x?.r.a?.type)).toEqual(Array.from({ length: 6 }, () => 'Shieldwall Levies'));
-    expect([...g.flanks, ...g.fly].map((x) => x.r.a?.type)).toEqual(['Eagle Riders', 'Eagle Riders']);
+    expect(g.front.map((x) => x?.r.a.type)).toEqual(Array.from({ length: 6 }, () => 'Shieldwall Levies'));
+    expect([...g.flanks, ...g.fly].map((x) => x.r.a.type)).toEqual(['Eagle Riders', 'Eagle Riders']);
   });
 });
 
@@ -237,7 +232,7 @@ describe("the stamps, an unknown type, and the bots' entry point", () => {
     for (const u of g.units) {
       expect([u.place, u.mult]).toEqual(['front', 1]);
       expect(u.row._g?.place).toBe('front');
-      expect(u.row.a && '_g' in u.row.a, 'the army carries no _g').toBe(false);
+      expect('_g' in u.row.a, 'the army carries no _g').toBe(false);
     }
   });
 

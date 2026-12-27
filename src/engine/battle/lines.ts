@@ -68,13 +68,13 @@ export interface AUnitAnEstimateWeighs {
   _isSkeletal?: boolean | undefined;
   unitName?: undefined;
 }
-/** A unit's row as the grid takes it: the unit (none on some of the bots' estimates, which say `fly` instead; a unit
- *  of no name on others), its final strength (`base`), and the marks the grid stamps on the row, never on the army. */
+/** A unit's row as the grid takes it: the unit (a unit of no name on some of the bots' estimates), its final strength
+ *  (`base`), whether it is a winged rider (`fly`, as its builder marks it: battleFacedClauses reads it), and the marks
+ *  the grid stamps on the row, never on the army. */
 export interface BattleRow {
-  a?: ArmyInABattle | AUnitAnEstimateWeighs | null | undefined;
+  a: ArmyInABattle | AUnitAnEstimateWeighs;
   base?: number | null | undefined;
   fly?: boolean | null | undefined;
-  name?: string | null | undefined;
   _g?: GridPlace;
   _faced?: GridFacing;
 }
@@ -196,11 +196,9 @@ export function flankLineMults(): TheLinesMultipliers {
 }
 // A row's place comes from its unit's type: 'fly' for the winged riders and the flying beasts (no place
 // in the line), 'cav', 'arc' (ranged), and 'foot' for everything else — infantry, the walking and
-// swimming beasts, fleets, elementals, and any type the tables have never heard of. A row with no unit on it (the
-// bots' estimates) falls back on its own `fly` flag.
-export function battleRole(row: BattleRow | null | undefined, terrain: string | null): BattleRole {
-  const t = row?.a?.type;
-  if (t == null) return row?.fly ? 'fly' : 'foot';
+// swimming beasts, fleets, elementals, and any type the tables have never heard of.
+export function battleRole(row: BattleRow, terrain: string | null): BattleRole {
+  const t = row.a.type;
   if (GRID_FLY_TYPES.has(t)) return 'fly';
   if (terrain !== 'sea' && GRID_CAV_TYPES.has(t)) return 'cav'; // no horse charges at sea
   if (unitTypeOf(t) === 'ranged') return 'arc';
@@ -264,7 +262,7 @@ export function battleGrid(
       fly.splice(fly.indexOf(e), 1);
     });
   }
-  const seaFirst = (x: GridCell) => (terrain === 'sea' && x.r.a && GRID_SEA_TYPES.has(x.r.a.type) ? 1 : 0); // at sea the hulls hold the front
+  const seaFirst = (x: GridCell) => (terrain === 'sea' && GRID_SEA_TYPES.has(x.r.a.type) ? 1 : 0); // at sea the hulls hold the front
   const fighters = R.filter((x) => x.role === 'foot')
     .concat(cav)
     .sort((a, b) => seaFirst(b) - seaFirst(a) || byS(a, b));
@@ -525,7 +523,7 @@ export function abilityFront(
     {
       theUnit: { unitType: typeOfX(x), role: x.role },
       theUnitItMeets: { unitType: et, role: e.role },
-      theUnitItMeetsIsAMonsterOrSkeletal: GRID_MONSTER_TYPES.has(et) || !!e.r.a?._isSkeletal,
+      theUnitItMeetsIsAMonsterOrSkeletal: GRID_MONSTER_TYPES.has(et) || !!e.r.a._isSkeletal,
       ground: terrain,
       where,
       theUnitsSideAttacks: meIsAtk,
@@ -837,9 +835,9 @@ export function battleFacedClauses(
   const m = new Map<ArmyInABattle, WhomAUnitFaced>();
   if (!g || !Array.isArray(g.units)) return m;
   g.units.forEach((u) => {
-    const r = u?.row,
-      f = r?._faced;
-    if (!u || !r?.a) return; // u is there whenever its row is
+    if (!u) return;
+    const r = u.row,
+      f = r._faced;
     const theUnitFaced = f?.vs?.a;
     const vs: AUnitAsALineNamesIt | null = theUnitFaced
       ? {

@@ -61,7 +61,7 @@ const fight = (mine: ASpec, theirs: ASpec, W: number, terrain: string) =>
   fightOnTheHandMadeTable(withTheirStrengths(mine), withTheirStrengths(theirs), W, terrain);
 
 /** A grid's faced units of a type. */
-const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a?.type === type);
+const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.a.type === type);
 /** Why a faced unit faces as it does, in words. */
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
 /** Why each faced unit of a type faces as it does, in words, joined. */
@@ -188,7 +188,7 @@ describe('Halberds and Sergeants', () => {
       3,
       'plain',
     );
-    expect(r.me.front.findIndex((x) => x?.r.a?.type === 'Men-at-Arms')).toBe(1);
+    expect(r.me.front.findIndex((x) => x?.r.a.type === 'Men-at-Arms')).toBe(1);
     const lev = faced(r.me, 'Shieldwall Levies');
     expect(lev).toHaveLength(2);
     for (const u of lev) {
@@ -328,7 +328,7 @@ describe('Dive on the Bowmen', () => {
     );
     const dived = r.them.face.units.filter((u) => why(u).includes('Griffon'));
     expect(dived).toHaveLength(1);
-    expect(dived[0]?.row.a?.type).toBe('Elven Bowmen');
+    expect(dived[0]?.row.a.type).toBe('Elven Bowmen');
     expect(near(dived[0]?.m ?? Number.NaN, 0.75 * 1.25)).toBe(true);
   });
 

@@ -67,7 +67,7 @@ describe('the front: matchups by role (forest, so the cavalry stand in the line)
     expect(levies).toHaveLength(3);
     for (const u of levies) {
       expect(u.kind, 'each Levy is stamped as facing a Free Lance').toBe('faces');
-      expect(u.vs?.a?.type).toBe('Free Lances');
+      expect(u.vs?.a.type).toBe('Free Lances');
     }
     r.me.front.forEach((x, c) => {
       if (!x) return;
@@ -102,7 +102,7 @@ describe('the second line: shooting the unit opposite', () => {
     expect(bows).toHaveLength(2);
     for (const u of bows) {
       expect(u.kind, 'each Longbow is stamped as shooting the Levy opposite').toBe('shoots');
-      expect(u.vs?.a?.type).toBe('Shieldwall Levies');
+      expect(u.vs?.a.type).toBe('Shieldwall Levies');
     }
   });
 
@@ -313,6 +313,6 @@ describe('no front to face; the sea', () => {
     expect(r.me.face.total).toBeCloseTo(27.6, 6);
     expect(r.them.face.total).toBeCloseTo(15.2, 6);
     expect(r.me.units).toHaveLength(3);
-    for (const u of r.me.units) expect(u.row.a && '_faced' in u.row.a, 'the army carries no _faced').toBe(false);
+    for (const u of r.me.units) expect('_faced' in u.row.a, 'the army carries no _faced').toBe(false);
   });
 });

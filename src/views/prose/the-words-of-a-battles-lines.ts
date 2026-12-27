@@ -596,8 +596,8 @@ export const UNIT_SHORT: Readonly<Record<string, string | undefined>> = {
   'Water Elemental': 'WatEl',
   'Darkness Elemental': 'DrkEl',
 } satisfies Record<UnitType, string>;
-export function shortUnit(row: AUnitAsTheGridNamesIt | null | undefined) {
-  const t = (row?.a ? row.a.type : '') || (row?.name ?? '') || 'unit'; // a type or a name that is '' reads the next
+export function shortUnit(row: AUnitAsTheGridNamesIt) {
+  const t = row.a.type || 'unit'; // a type that is '' reads 'unit'
   return UNIT_SHORT[t] ?? t.replace(/[^A-Za-z]/g, '').slice(0, 5);
 }
 // The ground as the width line names it, and its verb.
