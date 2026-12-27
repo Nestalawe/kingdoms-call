@@ -187,8 +187,7 @@ export function pcTryCombatItem(
   if (!pick) return false;
   itemsUsed.add(pick.name);
   pcUseCombatItem(turnContext, actor, foe, pick, narrative, state);
-  if (actor.kind === 'character' && actor.ref)
-    trySkillGain(turnContext, actor.ref, 'sage', SKILLGAIN_COMMON, narrative); // using a magic item may teach Sage (small chance)
+  if (actor.kind === 'character' && actor.ref) trySkillGain(turnContext, actor.ref, 'sage', SKILLGAIN_COMMON); // using a magic item may teach Sage (small chance)
   return true;
 }
 export function pcUseCombatItem(

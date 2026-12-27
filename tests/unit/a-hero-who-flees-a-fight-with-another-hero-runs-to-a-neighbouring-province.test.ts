@@ -67,8 +67,6 @@ const resolveCharVsChar = theDuels.resolveCharVsChar as unknown as (
   def: Character,
   atkPlan: string[],
   defPlan: string[],
-  prov: unknown,
-  effStat: unknown,
   rng: (lo: number, hi: number) => number,
   G: unknown,
 ) => { fledId?: number | null };
@@ -268,7 +266,7 @@ describe('each fight between two heroes outside an army battle moves the runner 
         narrative: [],
       }));
       try {
-        return resolveCharVsChar(b.tc, atk, def, ['ME'], ['ME'], b.X, null, (lo) => lo, b.G).fledId;
+        return resolveCharVsChar(b.tc, atk, def, ['ME'], ['ME'], (lo) => lo, b.G).fledId;
       } finally {
         theFight.mockRestore();
       }

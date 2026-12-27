@@ -140,9 +140,7 @@ describe("a lair guardian's fight", () => {
     ...over,
   });
   const encounter = (c: Character, feature: ReturnType<typeof aLair>) =>
-    pc.pinned(0, () =>
-      resolveEncounter(tc, c, feature as never, { name: 'Made-up Vale' }, ['ME'], null, () => 0, null),
-    );
+    pc.pinned(0, () => resolveEncounter(tc, c, feature as never, { name: 'Made-up Vale' }, ['ME'], () => 0));
   test("a lair's fight runs 20 rounds, and so does each of the rumour's; the rumour stages 300", () => {
     const lair = aLair(aGuardian());
     expect(withTheFightStoodIn(() => encounter(aHero({ melee: 3 }), lair)).fights.map((f) => f.rounds)).toEqual([20]);

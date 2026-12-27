@@ -337,7 +337,7 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
               });
             break;
         }
-        // NOTE: the magic-school skill-up is handled ONCE by trySkillGain(c, school, …, narrative)
+        // NOTE: the magic-school skill-up is handled ONCE by trySkillGain(c, school, …)
         // above.
       } else {
         narrate(narrative, { kind: "the attacker's spell before the battle fizzles" });

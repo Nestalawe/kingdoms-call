@@ -56,7 +56,6 @@ import { battleFortune } from '../fortune.ts';
 import {
   doARealmsDiscoveriesWeightTheLinesBehindTheFront,
   whatARealmsDiscoveriesAddToASidesFanaticism,
-  whatARealmsDiscoveriesAddToTheWholeArmy,
 } from '../../rules/the-registry-of-discovery-effects.ts';
 import { doesTheWinnersRaceFlagTheProvinceItWonABattleIn } from '../../rules/the-registry-of-the-race-gifts.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
@@ -465,17 +464,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       provName: prov.name,
       theFactor: s.theFactor,
     });
-  const discArmyBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
-  if (discArmyBonus > 1)
-    narrate(narrative, {
-      kind: "the attacker's realm discoveries strengthen his army",
-      discoveriesArmyBonus: discArmyBonus,
-    });
-
-  // Apply discovery bonuses to final attack str
-  const finalAtkMod = discArmyBonus;
-  // …and a realm's garrison its own realm's (R-164), as between heroes
-  const defDiscBonus = theRealmOfTheGarrison ? 1 + whatARealmsDiscoveriesAddToTheWholeArmy() : 1;
   // GOOD — the Vow of the Banner: the host its living commander leads fights the harder attacking a province
   // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
   const theVowOfTheCommander = !c.alive ? null : theVowAHeroHolds(c);
@@ -550,7 +538,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'orders', m: atkOrdN },
     { reason: 'home-ground', m: atkHomeBonus },
     { reason: 'fanaticism', m: fanMult },
-    { reason: 'discoveries', m: finalAtkMod },
     { reason: 'the-vow-of-the-banner', m: _vowFactorNPC ?? 1 },
     { reason: 'a-just-war', m: _atkJustWarNPC ?? 1 },
     { reason: theLadderReasonOfASmiting(_atkSmiteNPC), m: _atkSmiteNPC?.theFactor ?? 1 },
@@ -561,7 +548,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'fanaticism', m: defFanMult },
     { reason: 'defenders-position', m: defBonus },
     { reason: 'morale', m: _npcDefMorale },
-    { reason: 'discoveries', m: defDiscBonus },
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrdN },
     { reason: theLadderReasonOfASmiting(_defSmiteNPC), m: _defSmiteNPC?.theFactor ?? 1 },

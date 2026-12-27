@@ -4,16 +4,17 @@
 // share them. The discoveries' registry asks these with its effects (Early Winter's wages and the report's
 // forecast); the treasury ledger asks them with the cuts, the ceilings and the room the report gives (R-134).
 
-/** What one cut takes off a wage, and its own ceiling on what it saves (the caller's ceiling, given one, first). */
+/** What one cut takes off a wage, and its own ceiling on what it saves (the room the report gives it: the ledger's
+ *  cuts; the turn's have none, and are capped at the caller's ceiling). */
 export interface ACutOfAWageAndItsOwnCeiling {
   readonly theGold: number;
-  readonly itsOwnCeiling: number | undefined;
+  readonly itsOwnCeiling?: number | undefined;
 }
 
-/** The wage a ceiling lets no hero be paid above, and its own ceiling on what it saves. */
+/** The wage a ceiling lets no hero be paid above, and its own ceiling on what it saves (as a cut's). */
 export interface ACeilingOnAWageAndItsOwnCeiling {
   readonly theWagesCeiling: number;
-  readonly itsOwnCeiling: number | undefined;
+  readonly itsOwnCeiling?: number | undefined;
 }
 
 /** What each capped cut or ceiling has saved so far this collection, by its key: a Map, kept by the caller. */

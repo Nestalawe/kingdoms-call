@@ -82,8 +82,6 @@ type TheProvinceAsTheSearchReadsIt = Omit<Province, 'features'> & { features: AL
 interface AnItemItsEffectGuarded {
   readonly effect?: { readonly stat?: string | undefined } | null | undefined;
 }
-/** A function's parameters after the turn's context. */
-type AfterTheTurnsContext<Fn> = Fn extends (turnContext: never, ...rest: infer Rest) => unknown ? Rest : never;
 // Explore: the province he stands in mapped further, and the lairs and ritual sites that come to light as it fills.
 export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
@@ -549,16 +547,7 @@ export function resolveSearchLairOrder(
   } // TITLE MERIT: Loremaster
   const plan = c.encounterPlan ?? { tactics: ['ME'] };
   markProvinceCombat(prov, [c.player]); // purple swords: a personal combat, not a field battle
-  const encounter = resolveEncounter(
-    turnContext,
-    c,
-    f,
-    prov,
-    plan.tactics ?? ['ME'],
-    (...a: AfterTheTurnsContext<typeof effStat>) => effStat(turnContext, ...a),
-    rng,
-    player,
-  );
+  const encounter = resolveEncounter(turnContext, c, f, prov, plan.tactics ?? ['ME'], rng);
   try {
     recordForTheStatistics(turnContext, {
       kind: 'a lair fought, for the statistics',

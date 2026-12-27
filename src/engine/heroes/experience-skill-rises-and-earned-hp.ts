@@ -155,14 +155,12 @@ export function flushDeferredSkillLogsFor(turnContext: TurnContext, charId: numb
   writeDeferredSkillLines(turnContext, mine, true);
 }
 
-// Its return type written for its typed callers: every path returns nothing. `narr` (the fight's lines
-// its callers hand it) is read by nothing.
+// Its return type written for its typed callers: every path returns nothing.
 export function trySkillGain(
   turnContext: TurnContext,
   char: AHeroAsHisRisesAreRolled | null | undefined,
   skill: string,
   base?: number | null,
-  narr?: unknown,
   mult?: number,
 ): void {
   const { G } = turnContext;

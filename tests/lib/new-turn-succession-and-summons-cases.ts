@@ -934,7 +934,6 @@ export const SUMMONS_CASES: NewTurnCase[] = [
 /** The one-turn marks a hero may carry that end with the turn (the charm's three aside: a whole turn's Early Winter
  *  sends a charmed hero home first). */
 export const HERO_MARKS = [
-  '_partSeaThisPhase',
   '_elementalSummonedThisTurn',
   '_curses',
   '_mirrorImages',

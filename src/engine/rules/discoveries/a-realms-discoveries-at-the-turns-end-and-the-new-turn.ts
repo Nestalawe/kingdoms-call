@@ -23,9 +23,9 @@ export function theNumberItsRowWrites(theNumber: number | undefined): number {
   return theNumber;
 }
 
-/** "turnEnd: a realm's discoveries add to a province's tax" (`tax`): its `bonus` and its own `max`, on a province whose
- *  tax, ground, folk, coast, garrison and home are as its row names (each filter in turn, a question asked only once
- *  the filters before it hold). */
+/** "turnEnd: a realm's discoveries add to a province's tax" (`tax`): its `bonus`, on a province whose tax, ground,
+ *  folk, coast, garrison and home are as its row names (each filter in turn, a question asked only once the filters
+ *  before it hold). */
 export const A_REALMS_DISCOVERIES_ADD_TO_A_PROVINCES_TAX = {
   'province-tax': (e, facts) => {
     const t = facts.theTax;
@@ -38,17 +38,17 @@ export const A_REALMS_DISCOVERIES_ADD_TO_A_PROVINCES_TAX = {
     if (e.coastal && !facts.isItCoastal()) return null;
     if (e.garrisoned && !facts.isItGarrisoned) return null;
     if (e.home && !facts.isItTheRealmsHome()) return null;
-    return { theGold: e.bonus ?? 0, itsOwnCeiling: e.max };
+    return e.bonus ?? 0;
   },
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries add to a province's tax"]>>;
 
 /** "turnEnd: a realm's discoveries add to the realm's tax" (Taxation Records): its `pct` of the income,
- *  as whole percentage points, rounded down, never above the ceiling (or, given none, its own `max`, else 99g). */
+ *  as whole percentage points, rounded down, never above the ceiling. */
 export const A_REALMS_DISCOVERIES_ADD_TO_THE_REALMS_TAX = {
   'taxation-records': (e, facts) => {
     const pc = Math.round(theNumberItsRowWrites(e.pct) * 100);
     const raw = Math.floor(((Number(facts.theIncome) || 0) * pc) / 100);
-    return Math.min(facts.theCeiling ?? e.max ?? 99, raw);
+    return Math.min(facts.theCeiling, raw);
   },
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries add to the realm's tax"]>>;
 
@@ -58,26 +58,23 @@ export const A_REALMS_DISCOVERIES_EARN_INTEREST = {
   interest: (e, facts) => Math.min(facts.theCeiling, Math.floor(facts.theTreasury * (e.pct ?? 0))),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries earn interest"]>>;
 
-/** "turnEnd: a realm's discoveries cut a unit's wage" (`upkeep`): its `delta` (a cut is less than 0) and its own `max`,
- *  for a unit of the types, class, race or quality it names. */
+/** "turnEnd: a realm's discoveries cut a unit's wage" (`upkeep`): its `delta` (a cut is less than 0), for a unit of the
+ *  types, class, race or quality it names. */
 export const A_REALMS_DISCOVERIES_CUT_A_UNITS_WAGE = {
-  'a-units-wage-cut': (e, facts) =>
-    discUnitMatch(e, facts.theUnit) ? { theGold: -(e.delta ?? 0), itsOwnCeiling: e.max } : null,
+  'a-units-wage-cut': (e, facts) => (discUnitMatch(e, facts.theUnit) ? -(e.delta ?? 0) : null),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries cut a unit's wage"]>>;
 
-/** "turnEnd: a realm's discoveries cut a hero's wage" (`heroWage`): its `amount` and its own `max`, for a hero of the
+/** "turnEnd: a realm's discoveries cut a hero's wage" (`heroWage`): its `amount`, for a hero of the
  *  alignments it names, or any. */
 export const A_REALMS_DISCOVERIES_CUT_A_HEROS_WAGE = {
   'a-heros-wage-cut': (e, facts) =>
-    e.heroAlign && !e.heroAlign.includes(facts.theHerosAlignment)
-      ? null
-      : { theGold: e.amount ?? 0, itsOwnCeiling: e.max },
+    e.heroAlign && !e.heroAlign.includes(facts.theHerosAlignment) ? null : (e.amount ?? 0),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries cut a hero's wage"]>>;
 
-/** "turnEnd: a realm's discoveries cap a hero's wage" (`heroWageCap`): its `cap` and its own `max`, or nothing if its
+/** "turnEnd: a realm's discoveries cap a hero's wage" (`heroWageCap`): its `cap`, or nothing if its
  *  row writes no cap. */
 export const A_REALMS_DISCOVERIES_CAP_A_HEROS_WAGE = {
-  'a-heros-wage-ceiling': (e) => (e.cap == null ? null : { theWagesCeiling: e.cap, itsOwnCeiling: e.max }),
+  'a-heros-wage-ceiling': (e) => e.cap ?? null,
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries cap a hero's wage"]>>;
 
 /** "turnEnd: a realm's discoveries heal the wounded" (`regen`): its `hp`, for the king only if its row says so. */

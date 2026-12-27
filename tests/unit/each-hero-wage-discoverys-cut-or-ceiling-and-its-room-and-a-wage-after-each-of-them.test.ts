@@ -4,7 +4,7 @@
 // for the treasury ledger; and the plain rules both the turn and the ledger take a wage through (`aWageAfterEachCut`,
 // `aWageUnderEachCeiling`, `aHerosWageAfterTheCutsAndTheCeilings`). Each effect the realm holds, in each stage's order:
 // its discovery's id, its gold on a hero of each alignment it reaches (or its ceiling), and its room left: the ceiling
-// handed (else its row's own `max`) less what the account says it has saved, as Early Winter's (discHeroWage) leaves it.
+// handed less what the account says it has saved, as Early Winter's (discHeroWage) leaves it.
 //
 // Level 1 (unit): the rules' values on staged realms, and the room against the turn's own wages on the same account.
 // Not lower: a static test can't run them. The parity test's ledger cases compare the ledger with the turn, but a fault
@@ -19,8 +19,8 @@ import {
   aWageUnderEachCeiling,
 } from '../../src/engine/rules-on-plain-values/a-wage-after-each-cut-and-ceiling-a-realms-discoveries-make.ts';
 
-/** Granaries (every hero, -1g), Loyal Retainers (Good and Divine heroes, -1g), Inspiring Leadership (no hero above 3g,
- *  its own max 2g). */
+/** Granaries (every hero, -1g), Loyal Retainers (Good and Divine heroes, -1g), Inspiring Leadership (no hero above
+ *  3g). */
 const realm = { discoveries: [{ id: 'sd17' }, { id: 'ag03' }, { id: 'sd38' }] };
 const ALIGNMENTS = ['Divine', 'Good', 'Neutral', 'Undead'];
 
@@ -43,7 +43,7 @@ describe("each hero-wage discovery's cut or ceiling and its room left under its 
     });
   });
 
-  test("its room once the turn's wages have drawn on the account; with no ceiling handed, its row's own max", () => {
+  test("its room once the turn's wages have drawn on the account", () => {
     const account = new Map();
     // a Good hero of 7g: Granaries 1g, Loyal Retainers 1g, then Inspiring Leadership takes him from 5g to 3g
     expect(discHeroWage(realm, { alignment: 'Good' }, 7, account, 4)).toBe(3);
@@ -51,8 +51,6 @@ describe("each hero-wage discovery's cut or ceiling and its room left under its 
     expect(discHeroWage(realm, { alignment: 'Neutral' }, 3, account, 4)).toBe(2);
     const after = theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(realm, ALIGNMENTS, account, 4);
     expect([...after.theCuts, ...after.theCeilings].map((c) => c.theRoomLeftUnderItsCap)).toEqual([2, 3, 2]);
-    const own = theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(realm, ALIGNMENTS, new Map(), null);
-    expect([...own.theCuts, ...own.theCeilings].map((c) => c.theRoomLeftUnderItsCap)).toEqual([1, 1, 2]);
     expect(theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(undefined, ALIGNMENTS, new Map(), 4)).toEqual({
       theCuts: [],
       theCeilings: [],

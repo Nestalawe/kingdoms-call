@@ -39,7 +39,7 @@
 //   1–2: computeMovePoolMax and garrisonMoveRate), Signal Fires' unify points; and each kind on a row with no number.
 // - The turn's end and the new turn, in their runners on a staged realm and in the functions that ask them: a
 //   province's tax by each filter (its coast and home asked only by an effect that needs them, once each filter before
-//   holds), each effect under the realm's ceiling and its row's own, its account kept across provinces; Taxation
+//   holds), each effect under the realm's ceiling, its account kept across provinces; Taxation
 //   Records; interest; a unit's and a hero's wage cut in turn, never below 1g, and the heroes' ceiling; a hero's maximum
 //   HP for the king, the heroes or a skill; the gardens; the Embalmers' rate; War Academy's and Herbal Lore's chance and
 //   share; Informant Network and Arcane Observatory; and each kind on a row with no number.
@@ -1371,7 +1371,7 @@ function aProvinceToTax(over: Partial<{ theTax: number; theGround: string; theFo
   };
   return { facts, asked };
 }
-const taxOf = (realm: object, facts: ReturnType<typeof aProvinceToTax>['facts'], ceiling: number | null = 99) =>
+const taxOf = (realm: object, facts: ReturnType<typeof aProvinceToTax>['facts'], ceiling = 99) =>
   whatARealmsDiscoveriesAddToAProvincesTax(realm, facts, new Map(), ceiling);
 
 describe("the turn's end and the new turn, in their runners (P1-19ag)", () => {
@@ -1413,21 +1413,13 @@ describe("the turn's end and the new turn, in their runners (P1-19ag)", () => {
     expect(none.asked).toEqual({ coast: 0, home: 0 });
   });
 
-  test("a province's tax: each effect under the realm's ceiling and its row's own, its account kept across provinces", () => {
+  test("a province's tax: each effect under the realm's ceiling, its account kept across provinces", () => {
     const realm = holding(THE_TURNS_END.advancedAgriculture, THE_TURNS_END.frontierCharters);
     const account = new Map();
-    const pay = (ceiling: number | null | undefined) =>
+    const pay = (ceiling: number) =>
       whatARealmsDiscoveriesAddToAProvincesTax(realm, aProvinceToTax().facts, account, ceiling);
     // two effects, each 1g: a ceiling of 2 lets each pay twice, then nothing
     expect([pay(2), pay(2), pay(2)]).toEqual([2, 2, 0]);
-    const own = withPlantedRows({ capped: { kind: 'tax', bonus: 3, max: 2 } }, (planted) => {
-      const acc = new Map();
-      const one = (ceiling: number | null) =>
-        whatARealmsDiscoveriesAddToAProvincesTax(planted, aProvinceToTax().facts, acc, ceiling);
-      return [one(null), one(null), one(5)];
-    });
-    // its own max of 2 with no ceiling, then nothing left; given a ceiling, the lower of the two, the account kept
-    expect(own).toEqual([2, 0, 0]);
   });
 
   test('discTaxAdd hands the province as it is: its tax, folk, garrison, coast and home', () => {
@@ -1458,33 +1450,33 @@ describe("the turn's end and the new turn, in their runners (P1-19ag)", () => {
     expect(whatARealmsDiscoveriesEarnInInterest(holding(), { theTreasury: 100, theCeiling: 10 })).toBe(0);
   });
 
-  test("a unit's wage: each cut that reaches it in turn, never below 1g, each at most its own max a turn", () => {
+  test("a unit's wage: each cut that reaches it in turn, never below 1g, each at most the ceiling a turn", () => {
     const realm = holding(THE_TURNS_END.quartermasters, THE_TURNS_END.supplyDepots);
     const infantry = { type: 'Shieldwall Levies', quality: 'Average', race: 'Human' };
     const cavalry = { type: 'Free Lances', quality: 'Average', race: 'Human' };
     const acc = new Map();
     expect([
-      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: infantry }, 5, acc, null),
-      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: infantry }, 5, acc, null),
-      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: cavalry }, 5, new Map(), null),
-      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: infantry }, 2, new Map(), null),
+      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: infantry }, 5, acc, 1),
+      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: infantry }, 5, acc, 1),
+      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: cavalry }, 5, new Map(), 1),
+      theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: infantry }, 2, new Map(), 1),
       theWageARealmsDiscoveriesLeaveAUnit(realm, { theUnit: infantry }, 5, new Map(), 0),
       discUpkeepWage(realm, infantry, 5, new Map(), 3),
     ]).toEqual([3, 5, 4, 1, 5, 3]);
   });
 
-  test("a hero's wage: the cuts for his alignment in turn, then the heroes' ceiling, each at most its own max", () => {
+  test("a hero's wage: the cuts for his alignment in turn, then the heroes' ceiling, each at most the realm's", () => {
     const T = THE_TURNS_END;
     const realm = holding(T.granaries, T.loyalRetainers, T.mercenaryContracts, T.inspiringLeadership);
-    const wage = (alignment: string, raw: number, ceiling: number | null) =>
+    const wage = (alignment: string, raw: number, ceiling: number) =>
       discHeroWage(realm, { alignment }, raw, new Map(), ceiling);
     expect([
       wage('Good', 6, 10),
       wage('Neutral', 6, 10),
       wage('Evil', 8, 10),
-      wage('Evil', 8, null),
+      wage('Evil', 8, 1),
       wage('Evil', 1, 10),
-    ]).toEqual([3, 3, 3, 5, 1]);
+    ]).toEqual([3, 3, 3, 6, 1]);
     expect([
       theWageARealmsDiscoveriesCutsLeaveAHero(realm, { theHerosAlignment: 'Divine' }, 6, new Map(), 10),
       theWageARealmsDiscoveriesCeilingsLeaveAHero(realm, 6, new Map(), 10),
@@ -1564,15 +1556,11 @@ describe("the turn's end and the new turn, on rows the content doesn't write (P1
     expect(got).toEqual([0, 0, 5, 5, 5, 0, 0, 0.1]);
   });
 
-  test("a row's filters the content writes with no other: a tax row's ceiling of its own only, a hero's wage for no alignment", () => {
-    const got = withPlantedRows(
-      { own: { kind: 'tax', bonus: 2, max: 1 }, nobody: { kind: 'heroWage', amount: 2, heroAlign: [] } },
-      (realm) => [
-        taxOf(realm, aProvinceToTax().facts, 5),
-        theWageARealmsDiscoveriesCutsLeaveAHero(realm, { theHerosAlignment: 'Good' }, 5, new Map(), 10),
-      ],
-    );
-    expect(got).toEqual([1, 5]);
+  test("a row's filters the content writes with no other: a hero's wage for no alignment", () => {
+    const got = withPlantedRows({ nobody: { kind: 'heroWage', amount: 2, heroAlign: [] } }, (realm) => [
+      theWageARealmsDiscoveriesCutsLeaveAHero(realm, { theHerosAlignment: 'Good' }, 5, new Map(), 10),
+    ]);
+    expect(got).toEqual([5]);
   });
 });
 

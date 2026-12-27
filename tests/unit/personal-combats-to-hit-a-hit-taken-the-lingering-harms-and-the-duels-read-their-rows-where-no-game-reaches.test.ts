@@ -155,7 +155,7 @@ describe('the duels and a hero’s encounters', () => {
     }
   }
   const encounter = (atk: Character, def: Character, die = 3) =>
-    resolveCharVsChar(tc, atk, def, null, null, null, null, () => die, tc.G);
+    resolveCharVsChar(tc, atk, def, null, null, () => die, tc.G);
 
   test('a duel and an encounter run at most 20 rounds', () => {
     const [a, b] = twoHeroes();

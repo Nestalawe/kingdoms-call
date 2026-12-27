@@ -118,7 +118,7 @@ export function discEligible(
 // sd14 Taxation Records: +pct% of province income (integer maths, rounded down), capped. (The discoveries' registry's:
 // "turnEnd: a realm's discoveries add to the realm's tax", the first discovery of the content with
 // the effect; whether a realm holds one is its other runner, which the callers ask first.)
-export function taxRecordsGold(income: number | null | undefined, capG: number | null | undefined) {
+export function taxRecordsGold(income: number | null | undefined, capG: number) {
   return theGoldADiscoveryAddsToTheRealmsTax({ theIncome: income, theCeiling: capG });
 }
 // ── TAX-BONUS CEILING (a maintainer's decision of 24 September 2026) ────────────────────────
@@ -169,20 +169,19 @@ export function discProvCoastal(
   return getNeighborsP(pv, gs.world.cols, gs.world.rows, gs.world.provinces).some((n) => n.terrain === 'sea');
 }
 // Per-province `tax` discovery gold. `acc` (a Map, one per realm per collection) tracks what each
-// capped effect (`max`) has already paid this turn, so a capped discovery never pays more than its
-// ceiling however large the realm grows. Shared by the collector and the report forecast.
-// Every province-tax discovery is capped: at `capG` (5% of the realm's base tax income) and, if its row still carries a
-// fixed `max`, at that too. Its filters: minTax / maxTax (the province's own tax), terrains, race (the province's
-// folk), ownRace / foreign (folk of / not of the king's race), coastal, garrisoned, home (the realm's founding capital).
-// (The discoveries' registry's: "turnEnd: a realm's discoveries add to a province's tax", its coast
-// and home asked only by an effect that needs them.)
+// effect has already paid this turn, so a discovery never pays more than the realm's ceiling. Shared by
+// the collector and the report forecast.
+// Every province-tax discovery is capped at `capG` (5% of the realm's base tax income). Its filters: minTax / maxTax
+// (the province's own tax), terrains, race (the province's folk), ownRace / foreign (folk of / not of the king's race),
+// coastal, garrisoned, home (the realm's founding capital). (The discoveries' registry's: "turnEnd: a realm's
+// discoveries add to a province's tax", its coast and home asked only by an effect that needs them.)
 export function discTaxAdd(
   pl: ARealmAsTheDiscoveriesReadIt | null | undefined,
   pv: AProvinceAsTheTaxDiscoveriesReadIt,
   gs: TheStateAsTheTaxDiscoveriesReadIt | null | undefined,
   pi: number | null | undefined,
   acc: WhatEachCappedEffectHasPaid,
-  capG: number | null | undefined,
+  capG: number,
 ) {
   return whatARealmsDiscoveriesAddToAProvincesTax(
     pl,
@@ -201,8 +200,7 @@ export function discTaxAdd(
 }
 // `upkeep` discoveries: the wage of one army after every matching cut (minimum 1g per unit). The
 // per-turn ceiling on what a single upkeep discovery may save is the SAME 5%-of-base-income cap
-// the tax discoveries use (a maintainer's decision of 26 September 2026): `capG` replaces whatever fixed `max` the
-// row carries, so Goblin Warrens' flat 1g becomes 5% of the realm's base tax income and grows with the realm.
+// the tax discoveries use (a maintainer's decision of 26 September 2026): `capG`, which grows with the realm.
 // `acc` tracks what each capped effect has already saved this turn.
 // It hands back the wage `w` it is given when there is no realm, no unit or a skeleton.
 export function discUpkeepWage(
@@ -210,7 +208,7 @@ export function discUpkeepWage(
   a: AUnitAsTheDiscoveriesReadIt | null | undefined,
   w: number,
   acc: WhatEachCappedEffectHasPaid,
-  capG: number | null | undefined,
+  capG: number,
 ): number {
   if (!pl || !a || a._isSkeletal) return w;
   // (the discoveries' registry's: "turnEnd: a realm's discoveries cut a unit's wage", each in turn)
@@ -223,7 +221,7 @@ export function discHeroWage(
   h: Pick<Character, 'alignment'>,
   raw: number,
   acc: WhatEachCappedEffectHasPaid,
-  capG: number | null | undefined,
+  capG: number,
 ) {
   // (the discoveries' registry's: "turnEnd: a realm's discoveries cut a hero's wage", then "… cap a
   // hero's wage", each in turn)
@@ -374,8 +372,7 @@ export function applyPendingSynthPlan(
 
 // ── THE TURN'S DISCOVERY HELPERS ── and _isHumanoidRace (the Plague's victims). Each
 // takes the turn's context first (src/engine/turn/context.ts), but _isHumanoidRace, which reads none
-// (discFanaticApplies, and discoveryArmyBonus's body, are the discoveries' registry's, and so is discDuelVs's
-// rule).
+// (discFanaticApplies is the discoveries' registry's, and so is discDuelVs's rule).
 // ── DISCOVERY EFFECT HELPERS ────
 // (Every discovery's effect is found by its kind, through the discoveries' registry.)
 export function gdActive(turnContext: Pick<TurnContext, 'G'>, playerIdx: number, align: string | null | undefined) {

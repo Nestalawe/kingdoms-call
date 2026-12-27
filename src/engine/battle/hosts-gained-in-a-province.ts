@@ -428,7 +428,7 @@ export function resolveUnitGainInProvince(
         if (!d || !Array.isArray(d.armies)) return;
         const _n = d.armies.length;
         d.armies = d.armies.filter((a) => !_leftElsewhereUG.includes(a));
-        if (d.armies.length !== _n && typeof refreshMovePool === 'function') refreshMovePool(turnContext, d);
+        if (d.armies.length !== _n) refreshMovePool(turnContext, d);
       });
     }
     // A garrison company the raiser's Control Undead turned stands in his host now: the garrison, rebuilt from
@@ -493,7 +493,7 @@ export function resolveUnitGainInProvince(
       });
       enemyChar.armies = (asItsGuardReadsIt(enemyChar.armies) ?? []).concat(_join);
       prov.garrisonArmies = [];
-      if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, enemyChar);
+      refreshMovePool(turnContext, enemyChar);
       emit(turnContext, {
         type: 'combat',
         fact: {

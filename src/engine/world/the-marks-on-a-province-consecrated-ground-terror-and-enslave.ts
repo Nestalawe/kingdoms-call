@@ -119,14 +119,10 @@ type AProvinceAsTerrorMarksIt = Pick<
 /** The turn each stack of Terror on a province was laid on, the oldest first (R-530): the save's list; or, for a
  *  running game's Terror saved before each stack kept its turn, the turn the last was laid on for every stack (so all
  *  fade together, three turns after it), a count above the most read as the most. None where no Terror lingers. */
-export function theTurnsEachStackOfTerrorWasLaidOn(prov: AProvinceAsTerrorMarksIt): number[] {
+function theTurnsEachStackOfTerrorWasLaidOn(prov: AProvinceAsTerrorMarksIt): number[] {
   if (!prov._terrorStacks || prov._terrorTurn === undefined) return [];
   if (prov._terrorLaidOnTurns) return [...prov._terrorLaidOnTurns];
   return Array.from({ length: Math.min(TERROR_MAX_STACKS, prov._terrorStacks) }, () => prov._terrorTurn ?? 0);
-}
-/** The turn at whose start each stack of Terror on a province fades, the first to go first (R-530). */
-export function theTurnsAtWhoseStartEachStackOfTerrorFades(prov: AProvinceAsTerrorMarksIt): number[] {
-  return theTurnsEachStackOfTerrorWasLaidOn(prov).map(theTurnAtWhoseStartAStackOfTerrorFades);
 }
 /** At the start of a turn, the stacks of Terror on a province past their turns fade (R-530); the others stay as they
  *  are, and when the last goes every field of the Terror goes with it. How many faded. A province whose Terror is

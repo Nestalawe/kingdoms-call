@@ -12318,7 +12318,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Quartermasters',
     category: 'Military',
     desc: "Your infantry cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'infantry', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'infantry' },
   },
   {
     id: 'sd46',
@@ -12368,7 +12368,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Merchant Guilds',
     category: 'Economy',
     desc: "Your treasury earns 5% interest on the gold it holds at the end of each turn (at most 5% of your realm's base tax income).",
-    effect: { kind: 'interest', pct: 0.05, max: 3 },
+    effect: { kind: 'interest', pct: 0.05 },
   },
   {
     id: 'sd13',
@@ -12405,7 +12405,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Granaries',
     category: 'Economy',
     desc: "The wage of every hero you employ is 1g lower (minimum 1g), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'heroWage', amount: 1, max: 1 },
+    effect: { kind: 'heroWage', amount: 1 },
   },
   {
     id: 'sd18',
@@ -12447,7 +12447,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Supply Depots',
     category: 'Economy',
     desc: "Every army and fleet you keep costs 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, max: 1 },
+    effect: { kind: 'upkeep', delta: -1 },
   },
   {
     id: 'sd56',
@@ -12469,7 +12469,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Dockyards',
     category: 'Economy',
     desc: "Your fleets cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'fleet', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'fleet' },
   },
   // ── Espionage ──
   {
@@ -12694,7 +12694,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Inspiring Leadership',
     category: 'Heroic',
     desc: "No hero in your service is paid more than 3g a turn (saving at most 5% of your realm's base tax income a turn in all).",
-    effect: { kind: 'heroWageCap', cap: 3, max: 2 },
+    effect: { kind: 'heroWageCap', cap: 3 },
   },
   {
     id: 'sd72',
@@ -12760,7 +12760,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Wild Accord',
     category: 'Special',
     desc: "Your Creature and Monster armies cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'primal', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'primal' },
   },
   // ── Human Heritage ──
   {
@@ -12860,7 +12860,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Human Heritage',
     race: 'Human',
     desc: "Galleon Fleets of your realm, and its old Corsair Fleets, cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, types: ['Galleon Fleet', 'Corsair Fleet'], max: 1 },
+    effect: { kind: 'upkeep', delta: -1, types: ['Galleon Fleet', 'Corsair Fleet'] },
   },
   {
     id: 'rh13',
@@ -12900,7 +12900,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Human Heritage',
     race: 'Human',
     desc: "Free Lances of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, types: ['Free Lances'], max: 1 },
+    effect: { kind: 'upkeep', delta: -1, types: ['Free Lances'] },
   },
   {
     id: 'rh18',
@@ -13026,7 +13026,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Elven Heritage',
     race: 'Elven',
     desc: "Whale Cohort of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, types: ['Whale Cohort'], max: 1 },
+    effect: { kind: 'upkeep', delta: -1, types: ['Whale Cohort'] },
   },
   {
     id: 're13',
@@ -13091,7 +13091,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Elven Heritage',
     race: 'Elven',
     desc: "Elven Bowmen of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, types: ['Elven Bowmen'], max: 1 },
+    effect: { kind: 'upkeep', delta: -1, types: ['Elven Bowmen'] },
   },
   // ── Dwarven Heritage ──
   {
@@ -13227,7 +13227,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Dwarven Heritage',
     race: 'Dwarven',
     desc: "Dwarf Ironclads of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, types: ['Dwarf Ironclads'], max: 1 },
+    effect: { kind: 'upkeep', delta: -1, types: ['Dwarf Ironclads'] },
   },
   {
     id: 'rd17',
@@ -13366,7 +13366,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Orcish Heritage',
     race: 'Orcish',
     desc: "Goblin Horde of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, types: ['Goblin Horde'], max: 1 },
+    effect: { kind: 'upkeep', delta: -1, types: ['Goblin Horde'] },
   },
   {
     id: 'ro14',
@@ -13563,7 +13563,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Divine Creed',
     alignment: 'Divine',
     desc: "Your cavalry cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'cavalry', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'cavalry' },
   },
   {
     id: 'ad19',
@@ -13604,7 +13604,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Good Creed',
     alignment: 'Good',
     desc: "The wage of every Good or Divine-aligned hero you employ is 1g lower (minimum 1g), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'heroWage', amount: 1, heroAlign: ['Good', 'Divine'], max: 1 },
+    effect: { kind: 'heroWage', amount: 1, heroAlign: ['Good', 'Divine'] },
   },
   {
     id: 'ag04',
@@ -13694,7 +13694,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Good Creed',
     alignment: 'Good',
     desc: "Your missile units (bows, crossbows, guns, goblin hordes) cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'missile', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'missile' },
   },
   {
     id: 'ag16',
@@ -13854,7 +13854,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Druidic Creed',
     alignment: 'Druidic',
     desc: "Your Creature armies cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'creature', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'creature' },
   },
   {
     id: 'au15',
@@ -13929,7 +13929,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Neutral Creed',
     alignment: 'Neutral',
     desc: "The wage of every Neutral-aligned hero you employ is 1g lower (minimum 1g), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'heroWage', amount: 1, heroAlign: ['Neutral'], max: 1 },
+    effect: { kind: 'heroWage', amount: 1, heroAlign: ['Neutral'] },
   },
   {
     id: 'an04',
@@ -14010,7 +14010,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Neutral Creed',
     alignment: 'Neutral',
     desc: "Your flying units cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'flyer', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'flyer' },
   },
   {
     id: 'an14',
@@ -14176,7 +14176,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Pagan Creed',
     alignment: 'Pagan',
     desc: "Cave Trolls and Stone Giants of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, types: ['Cave Trolls', 'Stone Giants'], max: 1 },
+    effect: { kind: 'upkeep', delta: -1, types: ['Cave Trolls', 'Stone Giants'] },
   },
   {
     id: 'ap14',
@@ -14352,7 +14352,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Evil Creed',
     alignment: 'Evil',
     desc: "Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'humanoid', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'humanoid' },
   },
   {
     id: 'ae15',
@@ -14502,7 +14502,7 @@ export const SAGE_DISCOVERIES_P = [
     category: 'Undead Creed',
     alignment: 'Undead',
     desc: "Your Monster armies cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
-    effect: { kind: 'upkeep', delta: -1, cls: 'monster', max: 1 },
+    effect: { kind: 'upkeep', delta: -1, cls: 'monster' },
   },
   {
     id: 'az13',

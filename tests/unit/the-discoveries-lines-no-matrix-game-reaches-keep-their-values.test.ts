@@ -3,8 +3,8 @@
 // identical); these are proved here, each on the value the file with its ts-nocheck line gave:
 // - a value the code guards, missing: no realm, no state, world or province, a realm with no list of discoveries or of
 //   provinces, a gap in a list, a pair awaiting a choice with no options, an id no row holds, no hero, no unit, a unit
-//   with no type, race or quality, no ground, no force, no list of held plans, no tax ceiling given (the tax, upkeep and
-//   hero wage discoveries then capped by their rows' own `max`), no income, no base tax, no item bonus, no recruit price;
+//   with no type, race or quality, no ground, no force, no list of held plans, no income, no base tax, no item bonus,
+//   no recruit price;
 // - a row whose effect lacks the number its hook reads (`pct`, `bonus`, `delta`, `amount`, `mult`, a summed field), or
 //   that has no effect: the content writes none, so each is planted in the table for its case and taken out after;
 // - a unit's type asked of a unit and a unit asked as a type (discUnitIs and discUnitMatch, whose types say which
@@ -13,7 +13,7 @@
 // effects (and the table of the discoveries by id, which the cases plant rows in) in the discoveries' registry;
 // discUnitMult and dragonTamed ask the registry's runners. The cases call them where they are. The cases of a realm's
 // effects, a discovery's number, a sum and the tax filters ask the registry's finder (theEffectsOfAKindARealmHolds),
-// the fallback Taxation Records keeps (its 99g), the six kinds whose share has none, discTaxAdd (the tax
+// the six kinds whose share has none, discTaxAdd (the tax
 // effect's filters) and discMaxHpFor (a row with no `hp`). _isHumanoidRace (the Plague's victims) reads content's
 // humanoid races: its case holds it to the inline test it replaced, on every race word and none (the matrix's Plagues
 // meet only some).
@@ -130,9 +130,7 @@ describe("the discoveries' lines no matrix game reaches keep their values", () =
     }
   });
 
-  test('Taxation Records with no ceiling given (its fixed 99g) and with no income', () => {
-    expect(taxRecordsGold(1000, null)).toBe(50);
-    expect(taxRecordsGold(5000, undefined)).toBe(99);
+  test('Taxation Records with no income', () => {
     expect(taxRecordsGold(undefined, 10)).toBe(0);
     expect(taxRecordsGold(Number.NaN, 10)).toBe(0);
   });
@@ -176,54 +174,50 @@ describe("the discoveries' lines no matrix game reaches keep their values", () =
     expect(discProvCoastal({ world: { cols: 1, rows: 1, provinces: [] } }, null)).toBe(false);
   });
 
-  test("the tax discoveries' gold: no ceiling given (a row's own max, or none), a fixed max beside the ceiling, no bonus", () => {
+  test("the tax discoveries' gold: each up to the ceiling, the account kept, and no bonus", () => {
     const province = { id: 0, row: 0, col: 0, tax: 2, terrain: 'plains', race: 'Human' };
     const paid = withPlantedRows(
-      { capped: { kind: 'tax', bonus: 3, max: 2 }, uncapped: { kind: 'tax', bonus: 4 }, noBonus: { kind: 'tax' } },
+      { three: { kind: 'tax', bonus: 3 }, four: { kind: 'tax', bonus: 4 }, noBonus: { kind: 'tax' } },
       (realm) => {
         const acc = new Map<unknown, number>();
-        const first = discTaxAdd(realm, province as never, undefined, 0, acc, null);
-        const second = discTaxAdd(realm, province as never, undefined, 0, acc, undefined);
-        // with a ceiling, the lower of it and a row's own max
-        const capped = discTaxAdd(realm, province as never, undefined, 0, new Map<unknown, number>(), 10);
-        return [first, second, capped];
+        const first = discTaxAdd(realm, province as never, undefined, 0, acc, 2);
+        const second = discTaxAdd(realm, province as never, undefined, 0, acc, 2);
+        const underAWideCeiling = discTaxAdd(realm, province as never, undefined, 0, new Map<unknown, number>(), 10);
+        return [first, second, underAWideCeiling];
       },
     );
-    expect(paid).toEqual([6, 4, 6]);
+    expect(paid).toEqual([4, 0, 7]);
   });
 
-  test("the upkeep discoveries: no ceiling given (the row's own max), no delta, no realm, no unit, a skeleton", () => {
+  test('the upkeep discoveries: up to the ceiling, no delta, no realm, no unit, a skeleton', () => {
     const unit = { type: 'Free Lances', quality: 'Average', race: 'Human' };
-    const wages = withPlantedRows(
-      { cut: { kind: 'upkeep', delta: -2, max: 1 }, noDelta: { kind: 'upkeep' } },
-      (realm) => {
-        const acc = new Map<unknown, number>();
-        return [
-          discUpkeepWage(realm, unit, 5, acc, null),
-          discUpkeepWage(realm, unit, 5, acc, undefined),
-          discUpkeepWage(realm, unit, 5, new Map<unknown, number>(), 4),
-          discUpkeepWage(undefined, unit, 5, acc, null),
-          discUpkeepWage(realm, null, 5, acc, null),
-          discUpkeepWage(realm, { ...unit, _isSkeletal: true }, 5, acc, null),
-        ];
-      },
-    );
+    const wages = withPlantedRows({ cut: { kind: 'upkeep', delta: -2 }, noDelta: { kind: 'upkeep' } }, (realm) => {
+      const acc = new Map<unknown, number>();
+      return [
+        discUpkeepWage(realm, unit, 5, acc, 1),
+        discUpkeepWage(realm, unit, 5, acc, 1),
+        discUpkeepWage(realm, unit, 5, new Map<unknown, number>(), 4),
+        discUpkeepWage(undefined, unit, 5, acc, 4),
+        discUpkeepWage(realm, null, 5, acc, 4),
+        discUpkeepWage(realm, { ...unit, _isSkeletal: true }, 5, acc, 4),
+      ];
+    });
     expect(wages).toEqual([4, 5, 3, 5, 5, 5]);
   });
 
-  test("the hero wage discoveries: no ceiling given (the rows' own max), no amount", () => {
+  test('the hero wage discoveries: up to the ceiling, no amount', () => {
     const hero = { alignment: 'Good' };
     const wages = withPlantedRows(
       {
-        cut: { kind: 'heroWage', amount: 3, max: 1 },
+        cut: { kind: 'heroWage', amount: 3 },
         noAmount: { kind: 'heroWage' },
-        ceiling: { kind: 'heroWageCap', cap: 2, max: 1 },
+        ceiling: { kind: 'heroWageCap', cap: 2 },
       },
       (realm) => {
         const acc = new Map<unknown, number>();
         return [
-          discHeroWage(realm, hero, 6, acc, null),
-          discHeroWage(realm, hero, 6, acc, undefined),
+          discHeroWage(realm, hero, 6, acc, 1),
+          discHeroWage(realm, hero, 6, acc, 1),
           discHeroWage(realm, hero, 6, new Map<unknown, number>(), 10),
         ];
       },

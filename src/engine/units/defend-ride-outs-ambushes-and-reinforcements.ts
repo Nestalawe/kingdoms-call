@@ -1013,17 +1013,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       heroes: _duelChars,
     });
     markProvinceCombat(prov, [c.player, quarry.player]); // purple swords: a personal combat, not a field battle
-    const enc = resolveCharVsChar(
-      turnContext,
-      c,
-      quarry,
-      atkPlan,
-      defPlan,
-      prov,
-      (...a: [hero: Parameters<typeof effStat>[1], stat: string]) => effStat(turnContext, ...a),
-      rng,
-      G,
-    );
+    const enc = resolveCharVsChar(turnContext, c, quarry, atkPlan, defPlan, rng, G);
     enc.narrative.forEach((line) => {
       emitNarrLine(turnContext, line, {
         type: 'combat',

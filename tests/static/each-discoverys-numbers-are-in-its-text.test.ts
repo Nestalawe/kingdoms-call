@@ -1,17 +1,16 @@
 // Each discovery's numbers are in its text (a discovery's numbers stay in its row of SAGE_DISCOVERIES_P, which the
 // registry's effects read, so the text a player reads, its `desc`, is checked against them). For every effect of every
 // discovery (`effect` and `effect2`), each number of the fields that hold its size (`pct`, `bonus`, `delta`, `amount`,
-// `cap`, `factor`, `mult`, `hp`, `extra`, `gold`, `turns`, `max`, `rate`) is stated in the desc, whole (no digit or
+// `cap`, `factor`, `mult`, `hp`, `extra`, `gold`, `turns`, `rate`) is stated in the desc, whole (no digit or
 // decimal point just before it, nor a digit or a decimal part just after: a unit may follow, `1g`, `75%`; a word, no
 // letter either side), in one of the forms a text writes it (the scoping's rule): the number as it is (`0.05`, `3`, a
 // `pct` of 75 as `75%`, 0.2 as `0.20`), as a percentage (0.05 as `5%`), a whole number to ten in words (2 as "two"),
 // and a multiplier (`mult`, `factor`) also as `×1.2`, as the share it adds or takes off (1.2 as `20%`, 0.8 as `20%`),
 // or as "half", "double" or "twice". So a number changed in content, and not in its text, turns this red, and so does a
-// text changed alone. A form is a number, not its meaning: a number the text states for another reason passes too (an
-// upkeep row's unread `max` of 1 is found in its `1g`). The known gaps are listed by name, each with why (a Parked
-// entry where the code is at fault), and checked to be still gaps, so the exception leaves with the fix. The kinds' own
-// numbers (the registry's ceilings) are in no text: the rulebook keeps the discoveries secret by design. Level 0
-// (static): the content's discoveries are a file; nothing of the engine runs.
+// text changed alone. A form is a number, not its meaning: a number the text states for another reason passes too. The
+// known gaps are listed by name, each with why, and checked to be still gaps, so the exception leaves with the fix. The
+// kinds' own numbers (the registry's ceilings) are in no text: the rulebook keeps the discoveries secret by design.
+// Level 0 (static): the content's discoveries are a file; nothing of the engine runs.
 import { describe, expect, test } from 'vitest';
 import { SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';
 
@@ -28,15 +27,11 @@ const THE_SIZES = [
   'extra',
   'gold',
   'turns',
-  'max',
   'rate',
 ] as const;
 const THE_NUMBERS_IN_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const DEAD_PATHS = "KD-207: the row's own `max` is never read";
 /** The numbers a text doesn't state, by the discovery's id and the effect's field, each with why. */
 const KNOWN_GAPS: Readonly<Record<string, string>> = {
-  'sd12 interest.max': DEAD_PATHS,
-  'sd38 heroWageCap.max': DEAD_PATHS,
   'az08 graveDecay.rate': 'a rate of 0 is written "never rot away"',
 };
 
@@ -86,9 +81,9 @@ const THE_NUMBERS = SAGE_DISCOVERIES_P.flatMap((d) =>
 );
 
 describe("each discovery's numbers are in its text", () => {
-  test("the numbers read: every effect of the 294 discoveries, 363 numbers (Holy Sites' went in B-09d: R-288; Sack and Burn's and Raiding Parties' in B-09f: R-306; Corpse-Carters' in B-09g: R-324)", () => {
+  test("the numbers read: every effect of the 294 discoveries, 341 numbers (Holy Sites' went in B-09d: R-288; Sack and Burn's and Raiding Parties' in B-09f: R-306; Corpse-Carters' in B-09g: R-324)", () => {
     expect(SAGE_DISCOVERIES_P.length).toBe(294);
-    expect(THE_NUMBERS.length).toBe(363);
+    expect(THE_NUMBERS.length).toBe(341);
   });
 
   test.for(THE_NUMBERS.filter((n) => !(n.key in KNOWN_GAPS)))('%s is in its text', (n) => {

@@ -95,7 +95,7 @@ interface TheStateAsTheGuardiansHealingReadsIt {
 // NPC-defender and PvP strike rolls so all three quote and roll the same odds.
 export const MASS_HEALING_PCT = 0.5; // WHITE L6 Mass Healing heals this share of max HP per character
 export function primalStrikeItemBonus(c: ACommanderAsThePrimalStrikeReadsHim) {
-  if (!c || typeof activeItems !== 'function') return 0;
+  if (!c) return 0;
   // the items' registry's "strength: a commander's items add to a strike's chance" (the totems)
   return whatTheCommandersItemsAddToAStrikesChance(activeItems(c));
 }
@@ -360,7 +360,7 @@ export function castChanceFor(
     };
   if (opts.necroAuto) return { level: lvl, chance: 100, reason: 'necroAuto' };
   const arcane = 0; // sd27 Arcane Codex is an ordinary `cast` effect (kept as a field for old callers)
-  const l8 = typeof magicL8CastBonus === 'function' ? magicL8CastBonus(c) : 0;
+  const l8 = magicL8CastBonus(c);
   // the discoveries' registry's: "aHerosStanding: a realm's discoveries add to a caster's chance"
   const disc = whatARealmsDiscoveriesAddToACastersChance(player, { theSchool: school, whereHeCasts: 'action' });
   return {

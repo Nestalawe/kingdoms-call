@@ -64,7 +64,6 @@ function theMarksOfABattleStillOnACompanyAreCleared(a: ACompanyAsTheNewTurnClear
 /** A hero as the new turn clears the turn's spell marks off him (the saved state's schema lacks them: each is
  *  deleted, never read). */
 type AHeroAsTheNewTurnClearsHim = Character & {
-  _partSeaThisPhase?: unknown;
   _elementalSummonedThisTurn?: unknown;
   _curses?: unknown;
   _mirrorImages?: unknown;
@@ -260,13 +259,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // his alignment's skill a level more, as the king's (its row)
     const heirsSkill = theSkillAKingOfTheAlignmentStartsWith(p.alignment);
     if (heirsSkill) heirSkills[heirsSkill.theSkill] = (heirSkills[heirsSkill.theSkill] ?? 0) + heirsSkill.theLevelsMore;
-    // (a test stands in an engine with no name-giver: tests/unit/new-turn-succession-and-summons-called-directly.test.ts)
-    const heirName =
-      typeof asItsGuardReadsIt(nextHeroName) === 'function'
-        ? nextHeroName(theAlignmentARealmReadsAs(p.alignment))
-        : deadKing
-          ? 'Heir of ' + deadKing.name
-          : 'The New Monarch';
+    const heirName = nextHeroName(theAlignmentARealmReadsAs(p.alignment));
     const heir: AnHeirAsTheSuccessionCrownsHim = {
       id: G.characters.length,
       name: heirName,
@@ -392,7 +385,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       });
     }
     // Clear one-turn spell flags
-    delete c._partSeaThisPhase;
     delete c._elementalSummonedThisTurn;
     delete c._curses;
     delete c._mirrorImages;

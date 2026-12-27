@@ -14,24 +14,24 @@
 // Level 1: one function, called with the context resolveTurn hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns`, called directly: the whole-turn cases
-// through the stage alone (but the three only a whole turn stages); then, with the helpers it calls stood in by
-// recorders (vi.spyOn on each one's module: the calls from other files), what each is handed and when: the holy ground
-// of a fallen Divine king carrying the mark (only he), the heir's name asked of the realm's creed (or Neutral), each
-// realm's Grand Library and its blocked and eligible discoveries (not past a lost Wonder); with no name-giver, "Heir
-// of" the fallen king or "The New Monarch". Then what a whole turn can't stage: a save with no turn or turn 0; a fallen
-// hero's summons (told) and his companies' marks; the Charm's marks; every mark at once; a reduction of nothing kept, a
-// Terror of nothing cleared; a hero hired in any phase; the heir's Temper drawn first, then an aptitude for each skill
-// in order; a computer realm's heir crowned with no mark and his points unspent, beside a player's marked heir
-// (R-208); the heir listed in his province once; a realm that never had a king; the first fallen king demoted;
-// provinces the map doesn't have or with no tax; a landless Divine realm whose king awaits his return; the dice of
-// fading illusions and lairs, province by province, the first and last of the map; provinces, realms and the save
-// missing a field; a rise owed to a hero with no companies list; one Library die for each realm it serves; a Divine
-// realm with no provinces or no graveyard; an heir's province with no list of heroes; a gap in a garrison or among the
-// mercenaries. Properties (fast-check): every company summoned for the turn or bound past its last turn leaves, every
-// other stays, one line of each kind a hero; a realm with land and no king, none awaiting his return, crowns exactly
-// one heir in its richest province, one with none ends its dynasty, one with a king crowns nobody; the Library gives
-// one discovery the realm may learn and doesn't know, never one forgotten or awaiting a choice, or says there is none;
+// `newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns`, called directly: the whole-turn cases through
+// the stage alone (but the three only a whole turn stages); then, with the helpers it calls stood in by recorders
+// (vi.spyOn on each one's module: the calls from other files), what each is handed and when: the holy ground of a
+// fallen Divine king carrying the mark (only he), the heir's name asked of the realm's creed (or Neutral), each realm's
+// Grand Library and its blocked and eligible discoveries (not past a lost Wonder). Then what a whole turn can't stage:
+// a save with no turn or turn 0; a fallen hero's summons (told) and his companies' marks; the Charm's marks; every mark
+// at once; a reduction of nothing kept, a Terror of nothing cleared; a hero hired in any phase; the heir's Temper drawn
+// first, then an aptitude for each skill in order; a computer realm's heir crowned with no mark and his points unspent,
+// beside a player's marked heir (R-208); the heir listed in his province once; a realm that never had a king; the first
+// fallen king demoted; provinces the map doesn't have or with no tax; a landless Divine realm whose king awaits his
+// return; the dice of fading illusions and lairs, province by province, the first and last of the map; provinces,
+// realms and the save missing a field; a rise owed to a hero with no companies list; one Library die for each realm it
+// serves; a Divine realm with no provinces or no graveyard; an heir's province with no list of heroes; a gap in a
+// garrison or among the mercenaries. Properties (fast-check): every company summoned for the turn or bound past its
+// last turn leaves, every other stays, one line of each kind a hero; a realm with land and no king, none awaiting his
+// return, crowns exactly one heir in its richest province, one with none ends its dynasty, one with a king crowns
+// nobody; the Library gives one discovery the realm may learn and doesn't know, never one forgotten or awaiting a
+// choice, or says there is none;
 // the turn moves on by exactly one. Planted faults: in the PR that made the stage
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
@@ -285,24 +285,6 @@ describe('The new turn: what it calls', () => {
     expect(heirsOf(b, 2).map((h) => [h.name, h['alignment'], h['race']])).toEqual([
       ['Heir Neutral', 'Neutral', 'Human'],
     ]);
-  });
-
-  test('with no name-giver, an heir is named for the king he follows, or "The New Monarch" when there was none', () => {
-    const b = fresh();
-    const k = kingFalls(b, 0);
-    const k1 = kingOf(b, 1);
-    b.G.characters = b.G.characters.filter((c) => c !== k1);
-    // no name-giver: the stage reads its module's export as nothing (a stand-in on the export's getter, for the call)
-    const noNameGiver = vi
-      .spyOn(theNames as unknown as { nextHeroName: typeof theNames.nextHeroName | undefined }, 'nextHeroName', 'get')
-      .mockReturnValue(undefined);
-    try {
-      after(b);
-    } finally {
-      noNameGiver.mockRestore();
-    }
-    expect(heirsOf(b, 0).map((h) => h.name)).toEqual(['Heir of ' + k.name]);
-    expect(heirsOf(b, 1).map((h) => h.name)).toEqual(['The New Monarch']);
   });
 
   test('a realm whose Wonder stands lets the Library look past what it knows; one whose Wonder is lost asks nothing more', () => {

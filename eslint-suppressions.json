@@ -139,7 +139,7 @@
   },
   "src/engine/personal-combat/lair-guardians-and-the-odds.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     }
   },
   "src/engine/personal-combat/resolve-personal-combat.ts": {

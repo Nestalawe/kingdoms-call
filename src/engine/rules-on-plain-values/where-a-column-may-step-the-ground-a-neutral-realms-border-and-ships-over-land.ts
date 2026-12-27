@@ -10,19 +10,13 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 // first step of a shortest route, beside this file) ask the ground and ships over land. They live here,
 // with the world's values handed in, so the order form's march forecast can ask the same rules.
 
-/** A column as the terrain tests read it: its units (a gap passed over where the step's test guards one), and the Part
- *  Sea mark of this phase (Parked: nothing sets it). */
+/** A column as the terrain tests read it: its units (a gap passed over where the step's test guards one). */
 export interface AColumnAsTheTerrainTestsReadIt {
-  readonly _partSeaThisPhase?: unknown;
   readonly armies?: readonly UnitOfAType[] | null | undefined;
 }
 
 export function canEnterTerrain(c: AColumnAsTheTerrainTestsReadIt, terrain: string, seaCap: string): boolean {
-  if (terrain === 'sea') {
-    if (seaCap === 'all' || seaCap === 'sea') return true;
-    if (c._partSeaThisPhase) return true; // Part Sea spell active this phase
-    return false;
-  }
+  if (terrain === 'sea') return seaCap === 'all' || seaCap === 'sea';
   // Land province: sea-only armies can't move land→land unless adjacent to same sea
   // For simplicity we allow land movement unless they have ONLY sea armies (no land/flying)
   const armies = c.armies ?? [];

@@ -2,12 +2,12 @@
 // registry's runner `theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom`, which a realm's turn report names
 // (`theUpkeepDiscoveriesCutsAndTheirRoom`) for the treasury ledger. Each effect the realm holds, in the stage's order:
 // its discovery's id (an effect its row writes second too), its gold on each type it reaches and none on a type it
-// doesn't, and its room left: the ceiling handed (else its row's own `max`; null with neither) less what the account
-// says it has saved, as Early Winter's cuts (discUpkeepWage) leave the account.
+// doesn't, and its room left: the ceiling handed less what the account says it has saved, as Early
+// Winter's cuts (discUpkeepWage) leave the account.
 //
 // Level 1 (unit): the runner's values on staged realms, against the turn's own cuts on the same account. Not lower: a
-// static test can't run the runner. The rows the content doesn't write (an upkeep effect written second, one with no
-// `max`) are planted in the table of the discoveries by id for their case, and taken out after.
+// static test can't run the runner. The row the content doesn't write (an upkeep effect written second) is planted
+// in the table of the discoveries by id for its case, and taken out after.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
@@ -16,8 +16,7 @@ import {
 } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 import { discUpkeepWage } from '../../src/engine/discoveries.ts';
 
-/** Quartermasters (infantry, -1g, its own max 1g) and Supply Depots (every unit, -1g, its own max 1g); a garrison
- *  isn't infantry. */
+/** Quartermasters (infantry, -1g) and Supply Depots (every unit, -1g); a garrison isn't infantry. */
 const realm = { discoveries: [{ id: 'sd45' }, { id: 'sd55' }] };
 const TYPES = ['Shieldwall Levies', 'Free Lances', 'Human Garrison'];
 
@@ -65,24 +64,6 @@ describe("each upkeep discovery's cut and its room left under its cap", () => {
     expect(
       theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom(realm, TYPES, account, 3).map((c) => c.theRoomLeftUnderItsCap),
     ).toEqual([0, 1]);
-  });
-
-  test("with no ceiling handed, its row's own max; with neither, null", () => {
-    expect(
-      theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom(realm, TYPES, new Map(), null).map(
-        (c) => c.theRoomLeftUnderItsCap,
-      ),
-    ).toEqual([1, 1]);
-    const cuts = withPlantedRows({ open: { effect: { kind: 'upkeep', delta: -2 } } }, (planted) =>
-      theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom(planted, TYPES, new Map(), undefined),
-    );
-    expect(cuts).toEqual([
-      {
-        theDiscovery: 'test-open',
-        theGoldItCutsFromAUnitOfEachType: { 'Shieldwall Levies': 2, 'Free Lances': 2, 'Human Garrison': 2 },
-        theRoomLeftUnderItsCap: null,
-      },
-    ]);
   });
 
   test("an upkeep effect its row writes second is named by its row's id; a realm with none, an empty list", () => {

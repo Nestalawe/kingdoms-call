@@ -40,7 +40,6 @@ export interface TheEffectOfADiscovery {
   readonly king?: boolean;
   readonly led?: string;
   readonly lines?: readonly number[];
-  readonly max?: number;
   readonly maxTax?: number;
   readonly minTax?: number;
 
@@ -202,7 +201,7 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   // what the chance that columns converging on one battle unite gains
   'converging-columns': { kind: 'unify' },
   // the gold a province pays more, on the provinces its row names; each effect capped at the realm's ceiling (5% of its
-  // base tax: discoveries.ts' TAX_BONUS_CAP_PCT, shared with the items' tax gold) and its row's own `max`
+  // base tax: discoveries.ts' TAX_BONUS_CAP_PCT, shared with the items' tax gold)
   'province-tax': { kind: 'tax' },
   // Taxation Records (sd14): a share more of the provinces' income, under the same ceiling
   'taxation-records': { kind: 'taxPct' },

@@ -267,8 +267,8 @@ export interface WandererAsSeen {
   hireWage: number | null;
 }
 
-/** A feature of a province (a lair, a ruin, a ritual site) the realm knows: it has discovered it, explored the
- *  province far enough to see it (the feature's share of 100%), or it is a ritual site or a barrow in the realm's own land. */
+/** A feature of a province (a lair, a ruin, a ritual site) the realm knows: it has discovered it, or explored
+ *  the province far enough to see it (the feature's share of 100%). Holding the province shows nothing (R-532). */
 export interface FeatureAsKnown {
   /** Its place among the province's features (the order forms and the lair rumours name it by this). */
   index: number;

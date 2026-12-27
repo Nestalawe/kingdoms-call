@@ -341,7 +341,7 @@ describe('the start of a round', () => {
 describe('experience, the riposte, the strikes and the advance', () => {
   test('experience: no fighter, a hero of none, a pending rise of no list or with a gap: no gain', () => {
     const xp = (cbt: unknown) => {
-      pcCombatXP(tc, cbt as Parameters<typeof pcCombatXP>[1], 'melee', []);
+      pcCombatXP(tc, cbt as Parameters<typeof pcCombatXP>[1], 'melee');
       return cbt;
     };
     expect(xp(null)).toBe(null);
