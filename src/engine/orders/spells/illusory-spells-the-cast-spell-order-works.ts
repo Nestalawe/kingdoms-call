@@ -88,16 +88,6 @@ export function workPhantasmalArmies({
   const aCompanion =
     targetChar !== undefined && theCompanionsOfAHeroAsTheTurnStands(turnContext, c).some((x) => x.id === targetChar.id);
   const t = targetChar && (targetChar.player === c.player || aCompanion) ? targetChar : c;
-  if (t.id !== c.id && t.location !== c.location) {
-    emit(turnContext, {
-      type: 'system',
-      fact: { kind: 'Phantasmal Armies is cast on a hero beyond its reach', heroName: c.name },
-      audience: { actor: c.player, realms: [c.player] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-    });
-    return false;
-  }
   const _realForce = (asItsGuardReadsIt<readonly (ArmyInABattle | null | undefined)[]>(t.armies) ?? []).filter(
     (a): a is ArmyInABattle => !!a && !a._phantom,
   );

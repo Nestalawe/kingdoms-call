@@ -29,7 +29,7 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../turn/events-and-their-audiences.ts';
-import { effStat, isHiddenByInvisibilityFrom, recalcHeroPay } from '../../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, recalcHeroPay } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { setMovePool } from '../../units/movement-pools.ts';
 import { awardKillXP } from '../../heroes/experience-skill-rises-and-earned-hp.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -119,7 +119,7 @@ export function charmBacklash(
   const filterPlan = (plan: AHeroAsTheCastMarksHim['encounterPlan']) =>
     (plan?.tactics ?? ['ME']).filter(
       // split gives at least one piece: `?? ''` never holds
-      (x) => COMBAT_ONLY.has((x.split(':')[0] ?? '').toUpperCase()) || x.toUpperCase().startsWith('CA:'),
+      (x) => COMBAT_ONLY.has((x.split(':')[0] ?? '').toUpperCase()),
     );
   const atkPlan = filterPlan(t.encounterPlan);
   if (!atkPlan.length) atkPlan.push('ME');
@@ -363,19 +363,6 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
       province: prov.id,
     });
   };
-  // Charm cannot reach the dead. (targetChar is already alive-filtered at resolution, so a
-  // hero who fell earlier this turn never arrives here — this makes the rule explicit and
-  // guards any future path that might resolve a target without the alive check.)
-  if (asItsGuardReadsIt(t.alive) === false) {
-    emit(turnContext, {
-      type: 'system',
-      fact: { kind: 'a Charm finds no living mind to sway', heroName: c.name, targetName: t.name },
-      audience: { actor: c.player, realms: [c.player] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-    });
-    return false;
-  }
   // Charm sways only a LONE hero — one leading no armies (wandering OR enemy alike). A hero
   // at the head of a column is beyond a single enchanter's reach.
   if ((asItsGuardReadsIt(t.armies) ?? []).length > 0) {
@@ -459,7 +446,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     delete t._defend;
     delete t._pursuit;
     delete t._defendReactedPhase;
-    if (typeof setMovePool === 'function') setMovePool(turnContext, t);
+    setMovePool(turnContext, t);
     t._charmImmuneTurn = G.turn + 1; // closed to any further Charm for the whole of next turn
     t._charmResist = Math.min(95, (Number(t._charmResist) || 0) + 30); // +30% resistance to every later Charm, cumulative (capped 95%)
     emit(turnContext, {
@@ -510,7 +497,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     delete t._defend;
     delete t._pursuit;
     delete t._defendReactedPhase; // drop any watch/chase set under their old lord
-    if (typeof setMovePool === 'function') setMovePool(turnContext, t);
+    setMovePool(turnContext, t);
     const applied = _applyCharmOrders(t);
     emit(turnContext, {
       type: 'hire',
@@ -555,15 +542,11 @@ export function workOratory({ turnContext, G, c, prov, targetChar }: TheNamesAnA
   const aCompanion =
     targetChar !== undefined && theCompanionsOfAHeroAsTheTurnStands(turnContext, c).some((x) => x.id === targetChar.id);
   if (targetChar && targetChar.player !== c.player && !aCompanion) {
-    // R-119: the refusal names the hero it was aimed at as R-119 has an order name him
-    const theRefusalNamesHim = !isHiddenByInvisibilityFrom(turnContext, targetChar, c.player);
+    // R-119: the refusal names the hero it was aimed at: a mark whose Invisibility holds is refused before the roll
+    // (resolveCastSpellOrder), so the mark met here is never hidden from the caster's realm
     emit(turnContext, {
       type: 'system',
-      fact: {
-        kind: "Oratory cannot stir another realm's troops",
-        heroName: c.name,
-        targetName: theRefusalNamesHim ? targetChar.name : null,
-      },
+      fact: { kind: "Oratory cannot stir another realm's troops", heroName: c.name, targetName: targetChar.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

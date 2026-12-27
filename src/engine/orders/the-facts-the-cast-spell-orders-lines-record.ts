@@ -222,7 +222,6 @@ export type TheFactOfTheCastSpellOrdersLine =
       /** The magic items he carries, copied as the line is told. */
       items: AnItemAsTheLineNamesIt[];
     } & ACaster)
-  | ({ kind: 'a Charm finds no living mind to sway'; targetName: string } & ACaster)
   | ({ kind: 'a Charm cannot grip a hero leading troops'; targetName: string } & ACaster)
   | ({ kind: 'a Charm finds a hero just dismissed unmoved'; targetName: string } & ACaster)
   | ({
@@ -242,8 +241,8 @@ export type TheFactOfTheCastSpellOrdersLine =
   | { kind: 'a realm learns its hero is ensorcelled by an enemy Charm'; targetName: string }
   | ({
       kind: "Oratory cannot stir another realm's troops";
-      /** The hero it was aimed at, as R-119 has an order name him (null: none named). */
-      targetName: string | null;
+      /** The hero it was aimed at. */
+      targetName: string;
     } & ACaster)
   | ({
       kind: 'Oratory lifts the troops a hero leads';
@@ -306,7 +305,6 @@ export type TheFactOfTheCastSpellOrdersLine =
   // ── Illusory ──
   | ({ kind: 'Illusory Terrain is cast beyond its reach' } & ACaster)
   | ({ kind: 'Illusory Terrain cloaks a province'; provinceName: string } & ACaster)
-  | ({ kind: 'Phantasmal Armies is cast on a hero beyond its reach' } & ACaster)
   | ({
       kind: 'Phantasmal Armies finds no humanoid armies to duplicate';
       /** The caster himself ("you have"), else the hero named. */
@@ -589,7 +587,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'a Charm breaks against a mind swayed before': "its event's",
   'a hero throws off an enchantment': "its event's",
   "an enchanter reads a charmed hero's mind": "its event's",
-  'a Charm finds no living mind to sway': "its event's",
   'a Charm cannot grip a hero leading troops': "its event's",
   'a Charm finds a hero just dismissed unmoved': "its event's",
   "a Charm cannot sway a soul across the alignments' gulf": "its event's",
@@ -616,7 +613,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   "a hero's formations are scattered by a Telekinetic Storm": "its event's",
   'Illusory Terrain is cast beyond its reach': "its event's",
   'Illusory Terrain cloaks a province': "its event's",
-  'Phantasmal Armies is cast on a hero beyond its reach': "its event's",
   'Phantasmal Armies finds no humanoid armies to duplicate': "its event's",
   'Phantasmal Armies conjures duplicates of humanoid armies': "its event's",
   "a realm learns an ally's Phantasmal Armies doubles its hero's armies": "its event's",

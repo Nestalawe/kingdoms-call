@@ -231,8 +231,6 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       const sk = fact.skills.map(([k, level]) => `${theSkillsName(k)} ${String(level)}`);
       return `🔍 ${fact.heroName} reads ${fact.targetName}'s mind as the Charm takes hold — Skills: ${sk.length ? sk.join(', ') : 'none'}. Magic items: ${fact.items.length ? itemNameList(fact.items, true) : 'none'}.`;
     }
-    case 'a Charm finds no living mind to sway':
-      return `${fact.heroName}'s Charm reaches for ${fact.targetName}, but there is no living mind left to sway.`;
     case 'a Charm cannot grip a hero leading troops':
       return `${fact.heroName}'s Charm cannot grip ${fact.targetName} — a hero leading troops is beyond its reach.`;
     case 'a Charm finds a hero just dismissed unmoved':
@@ -246,7 +244,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a realm learns its hero is ensorcelled by an enemy Charm':
       return `⚠ ${fact.targetName} is ensorcelled by an enemy Charm and slips your command until the season turns.`;
     case "Oratory cannot stir another realm's troops":
-      return `${fact.heroName}'s Oratory can only stir the troops of their own realm or an ally's — ${fact.targetName ?? 'the one it was aimed at'} serves another crown.`;
+      return `${fact.heroName}'s Oratory can only stir the troops of their own realm or an ally's — ${fact.targetName} serves another crown.`;
     case 'Oratory lifts the troops a hero leads':
       return `✨ ${fact.heroName}'s stirring Oratory lifts ${fact.onTheCasterHimself ? 'their own' : fact.targetName + "'s"} troops — every army travelling with ${fact.onTheCasterHimself ? fact.heroName : fact.targetName} fights ${fact.qualityLevels > 1 ? 'two quality levels' : 'one quality level'} higher this turn.`;
     case "a realm learns an ally's Oratory lifts its hero's troops":
@@ -288,8 +286,6 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       return `✨ ${fact.heroName} cloaks ${fact.provinceName} in shifting illusion — to enemy eyes the ground blurs and rearranges into ever-changing, confusing terrain. Any enemy who gives battle here is disoriented, each of their units fighting as though caught in the worst possible ground for its kind (at least −15% strength).`;
     case "a realm learns an ally's Phantasmal Armies doubles its hero's armies":
       return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} conjures spectral doubles of ${String(fact.duplicates)} of ${fact.targetName}'s humanoid ${fact.duplicates === 1 ? 'army' : 'armies'} — they march and fight with the real host for the rest of the turn, melting away if their true selves fall or the force is beaten.`;
-    case 'Phantasmal Armies is cast on a hero beyond its reach':
-      return `${fact.heroName}: Phantasmal Armies must target yourself or an allied hero in your province.`;
     case 'Phantasmal Armies finds no humanoid armies to duplicate':
       return `${fact.heroName}: ${fact.onTheCasterHimself ? 'you have' : fact.targetName + ' has'} no humanoid armies for Phantasmal Armies to duplicate.`;
     case 'Phantasmal Armies conjures duplicates of humanoid armies':
