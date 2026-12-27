@@ -1450,6 +1450,11 @@ export const THE_MARCHES_THE_FORECAST_GETS_RIGHT = [
   'a far coast, ships with foot aboard',
   'a far sea, with too little lift',
   'past his pace, then a far province',
+  // (R-128: his pace follows the companies he leads, from phase to phase, as the turn's does)
+  'a season after leaving his companies in the garrison, three steps on his own pace',
+  'a season after raising ships, foot put to sea',
+  'a season after raising foot, past their pace',
+  'a Night Attack, then a step on from where it takes him',
 ] as const;
 /** The kinds of staged march the turn refuses: the hero stays where he is, and a Search Lair the form sends
  *  after it names the province he stands in. */
@@ -1467,6 +1472,7 @@ export const THE_MARCHES_STOPPED_BY_HIS_PACE = [
   'past his pace',
   'past his pace at sea',
   'past his pace, then a far province',
+  'a season after raising foot, past their pace',
 ] as const;
 /** The kinds of staged march to a far province the turn takes one step toward: the hero stands in a
  *  province next door both to where he set out and to the one his orders name. */
@@ -1487,7 +1493,16 @@ export const THE_MARCHES_A_SEARCH_LAIR_FOLLOWS = [
 export type AKindOfMarch = (typeof THE_MARCHES_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it. */
 interface AnOrder {
-  readonly action: 'Move' | 'Forced March' | 'Disband Army' | 'Recruit Armies' | 'Equip Items' | 'Explore' | 'Rest';
+  readonly action:
+    | 'Move'
+    | 'Forced March'
+    | 'Night Attack'
+    | 'Leave/Transfer Army'
+    | 'Disband Army'
+    | 'Recruit Armies'
+    | 'Equip Items'
+    | 'Explore'
+    | 'Rest';
   readonly target: string;
 }
 /** What a staged march changes of realm 0 toward realm 1, whose province is next door: its creed, the two
@@ -1770,6 +1785,37 @@ export function marchingWorld(): {
     ],
     // (two steps on his pace of 2, then a far province: the step toward it is past his pace)
     ['past his pace, then a far province', [first, second, start].map((p) => move(`prov:${id(p)}`)), start, men()],
+    // (Men-at-Arms hold him to a pace of 2; alone he rides 5)
+    [
+      'a season after leaving his companies in the garrison, three steps on his own pace',
+      [{ action: 'Leave/Transfer Army', target: 'all' }, ...[first, second, third].map((p) => move(`prov:${id(p)}`))],
+      third,
+      men(),
+    ],
+    // (Men-at-Arms alone have no pace at sea; the ships give them one, and berths)
+    [
+      'a season after raising ships, foot put to sea',
+      [{ action: 'Recruit Armies', target: 'Orcish Longships|1' }, move(`prov:${id(sea)}`)],
+      sea,
+      men(),
+    ],
+    // (alone he rides 5; the Men-at-Arms he raises march 2)
+    [
+      'a season after raising foot, past their pace',
+      [
+        { action: 'Recruit Armies', target: 'Men-at-Arms|1' },
+        ...[first, second, third].map((p) => move(`prov:${id(p)}`)),
+      ],
+      third,
+      [],
+    ],
+    [
+      'a Night Attack, then a step on from where it takes him',
+      [{ action: 'Night Attack', target: `prov:${id(first)}` }, move(`prov:${id(second)}`)],
+      second,
+      men(),
+      { alignment: 'Evil' },
+    ],
   ];
   // (where each sets out: the start, but for a fleet at sea)
   const atSea: readonly AKindOfMarch[] = [
@@ -1785,6 +1831,7 @@ export function marchingWorld(): {
     'past his pace': second,
     'past his pace at sea': open,
     'past his pace, then a far province': second,
+    'a season after raising foot, past their pace': second,
     'a far province': theStepToward(second),
     'a far Forced March': theStepToward(second),
     "a far province round a neutral realm's province": round.safe,
@@ -1807,6 +1854,8 @@ export function marchingWorld(): {
       location: setsOutFrom(kind)['id'],
       skills: { march: orders.some((o) => o.action === 'Forced March') ? 7 : 0 },
       armies,
+      // (only a king strikes by night)
+      isKing: orders.some((o) => o.action === 'Night Attack'),
     })['id'],
     orders,
     from: setsOutFrom(kind)['id'],
@@ -1922,9 +1971,9 @@ export function marchingWorld(): {
       ],
     },
   ];
-  // (the start raises Orcish Longships, for the hero who recruits them)
+  // (the start raises Orcish Longships and Men-at-Arms, for the heroes who recruit them)
   const theTypesItRaises: unknown[] = Array.isArray(start['armyTypes']) ? start['armyTypes'] : [];
-  start['armyTypes'] = [...theTypesItRaises, 'Orcish Longships'];
+  start['armyTypes'] = [...new Set([...theTypesItRaises, 'Orcish Longships', 'Men-at-Arms'])];
   return { world: quietly(() => savedAndReported(g)), marches, marchesIn: everyMarchIn, marchesInOfTheRealm };
 }
 /** Where the turn leaves the hero `heroId` after `orders`, one a phase (processOrder, as the phase loop calls it), on a

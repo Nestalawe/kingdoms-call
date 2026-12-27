@@ -32,6 +32,7 @@ import {
   theValueOfThePagesField,
 } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
 import {
+  doesAnOrderMarch,
   inWords,
   theFieldOrNoWords,
 } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
@@ -182,7 +183,7 @@ export function onActionChange(charId: unknown, ph: number, charIdx: number): vo
   refreshOncePerTurnOptions(charId); // 2026-09-24: once-per-turn orders leave later phases' dropdowns
   refreshLaterCastSpells(charId, ph); // 2026-10-13: a Practice or Cast here changes later casts' limits
   setTimeout(refreshExploreNotes, 0); // earlier/later Explore projections depend on every order
-  setTimeout(refreshAllMoveModeNotes, 0); // …and so does every Move order's land/naval/flying notice
+  setTimeout(refreshMovesThatSetOutFromElsewhere, 0); // …and so do every march's options and its notices
 
   // Sync the hired-hero future-order card. syncHiredHeroCard injects it when this is a Hire Hero
   // order with a hero selected, and tears it down (and unregisters the placeholder) the moment the
@@ -245,20 +246,38 @@ export function onMoveEdited(charId: unknown, ph: number): void {
     // built from predictedLocation, so it goes stale exactly as a Move does. Rebuild with the
     // order's OWN action, not a hardcoded 'Move', or a Forced March would be handed the plain move
     // field.
-    if (laterAction !== 'Move' && laterAction !== 'Forced March') continue; // scoped to move orders
-    const wrap = document.getElementById(`po-target-wrap-${String(charId)}-${String(later)}`);
-    if (!wrap) continue;
-    const savedT = getOrderTarget(charId, later);
-    wrap.innerHTML = String(buildTargetField(char, later, { action: laterAction, target: savedT }));
-    if (savedT) {
-      const note = document.getElementById(`po-move-note-${String(charId)}-${String(later)}`);
-      if (note) {
-        note.style.display = 'block';
-        note.innerHTML =
-          '⚠ <strong>Update me</strong> — an earlier move changed, so this order now sets out from a different province. Re-check its direction.';
-      }
-    }
+    if (!doesAnOrderMarch(laterAction)) continue; // scoped to the orders that march him
+    theMarchsFieldRebuilt(char, later, laterAction);
   }
+}
+// The field of the march `action` of the hero `char` in the phase `ph`, built again for the province he now sets out from,
+// with the target it held, and the note that asks the player to check it.
+function theMarchsFieldRebuilt(char: AHeroAsThePreOrderCardsHoldHim, ph: number, action: unknown): void {
+  const wrap = document.getElementById(`po-target-wrap-${String(char.id)}-${String(ph)}`);
+  if (!wrap) return;
+  const savedT = getOrderTarget(char.id, ph);
+  wrap.innerHTML = String(buildTargetField(char, ph, { action: theActionOrNone(action), target: savedT }));
+  const note = savedT ? document.getElementById(`po-move-note-${String(char.id)}-${String(ph)}`) : null;
+  if (!note) return;
+  note.style.display = 'block';
+  note.innerHTML =
+    '⚠ <strong>Update me</strong> — an earlier order changed, so this order now sets out from a different province. Re-check its direction.';
+}
+// Every march on the form whose hero now sets out from another province than the one its field was built from, built
+// again. Where he stands as a phase begins follows any earlier order of his, a comrade's (companies handed to him change
+// his pace) and the declarations of war (they open a border), so the form asks it whenever one changes. Phase by phase, as
+// a field built again changes only the phases after it.
+export function refreshMovesThatSetOutFromElsewhere(): void {
+  const heroes = (currentReport?.characters ?? []).filter((c) => c.alive !== false);
+  for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++)
+    heroes.forEach((c) => {
+      const field = document.getElementById(`po-target-${String(c.id)}-${String(ph)}`);
+      const builtFrom = field?.getAttribute('data-sets-out-from');
+      if (builtFrom == null || builtFrom === String(predictedLocation(c.id, ph)?.id ?? '')) return;
+      const action = theValueOfThePagesField(`po-action-${String(c.id)}-${String(ph)}`);
+      if (doesAnOrderMarch(action)) theMarchsFieldRebuilt(c, ph, action);
+    });
+  refreshAllMoveModeNotes();
 }
 
 // ── PRE-ORDER CARD REBUILD ────

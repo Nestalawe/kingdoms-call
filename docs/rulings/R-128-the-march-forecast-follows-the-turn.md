@@ -30,4 +30,10 @@ reads the items a hero wears at each march (an Equip Items order earlier in the 
 he sails, and the realm's other heroes marching in in earlier seasons; a column of ships with foot aboard ordered
 to a far coast puts to sea, as the turn sends it.
 
+**Note:** 28 December 2026, in the batch of that date (item 4): a hero's pace follows the companies he leads from phase
+to phase, as the turn's does; a Night Attack is followed as a Move is; every later march's options are built again
+whenever an order or a declaration changes where he sets out from; and where the turn is expected to refuse a march, the
+form says why, and where he stays. Example: Sir Aldric leaves his spearmen in Wendmeadow in the first season; his later
+Moves follow his own pace of 5, not the spearmen's 2.
+
 In the maintainer's words: "(1)"

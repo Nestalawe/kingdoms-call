@@ -71,7 +71,13 @@ import {
 } from './items-and-heroes.ts';
 import { spellSecondaryHtml } from './titles.ts';
 import { SPELLS_BY_SCHOOL, SPELL_REQ_LEVEL, SPELL_TO_SCHOOL, castChanceNote, unitEmoji } from './order-chances.ts';
-import { lastMoveDirOf, refreshAllMoveModeNotes, theMoveModeNoteToward } from './move-analysis.ts';
+import {
+  lastMoveDirOf,
+  refreshAllMoveModeNotes,
+  theMoveModeNoteToward,
+  theNoteOfAMarchExpectedToBeTurnedBack,
+  theProvinceAMarchsFieldNames,
+} from './move-analysis.ts';
 import { capitalise, armyLabel } from './skills-and-projections.ts';
 import { heroFameTextP, realmOptStyleP } from './map-symbols.ts';
 import {
@@ -748,6 +754,20 @@ export function theMoveFieldsDirectionsFromWhereAHeroStandsInAPhase(
     .filter((o): o is KcSafeHtml => Boolean(o));
   return { wProvs, curProv_, blockedNorth, blockedSouth, dirOpts };
 }
+// The value of the option a field of `options` opens on: the one marked selected, else the first ('' for none).
+function theOptionAFieldOpensOn(options: readonly (KcSafeHtml | string)[]): string {
+  const markup = String(kcHtml`${options}`);
+  const opens = /<option value="([^"]+)" selected>/.exec(markup) ?? /<option value="([^"]+)"/.exec(markup);
+  return opens?.[1] ?? '';
+}
+// The place under a march's field for the line that says why the turn is expected to refuse it, filled for the province
+// the field opens on (refreshMoveModeNote fills it again as the orders change).
+function theRefusedMarchsNote(charId: unknown, ph: number, opensOn: string): KcSafeHtml {
+  return kcHtml`<div id="po-march-refused-${charId}-${ph}">${theNoteOfAMarchExpectedToBeTurnedBack(charId, ph, theProvinceAMarchsFieldNames(opensOn))}</div>`;
+}
+// The place under a march's field for the "update me" line, shown once the province it sets out from has changed.
+const theUpdateMeNote = (charId: unknown, ph: number): KcSafeHtml =>
+  kcHtml`<div id="po-move-note-${charId}-${ph}" style="display:none;font-size:.72rem;color:#8a4a00;background:#fff3e0;border:1px solid #e0b070;border-radius:2px;padding:3px 6px;margin-top:3px"></div>`;
 // The spells the Cast Spell field offers the hero `c` in the phase `ph` on the report `report` (buildTargetField's, for
 // a hero whose skills the report shows): each spell's row (its spell, whether its school's limit is reached, its
 // label), with the schools he practises, the casts each school allows and those the earlier phases spend, which the
@@ -880,8 +900,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           })
           .filter(Boolean);
         return opts.length
-          ? kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>${hintHtml}`
-          : kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No adjacent province to march into" disabled>${hintHtml}`;
+          ? kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curId}">${opts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(opts))}${theUpdateMeNote(c.id, ph)}${hintHtml}`
+          : kcHtml`<input id="po-target-${c.id}-${ph}" data-sets-out-from="${curId}" type="text" value="" placeholder="No adjacent province to march into" disabled>${hintHtml}`;
       }
       if (cfg.provKind === 'sea_adjacent') {
         const curLoc = predictedLocation(c.id, ph);
@@ -1015,22 +1035,16 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // is a land march, a voyage or a flight, and warns when the column is being sent to sea with
       // too little lift. Built here for whichever option opens selected, and recomputed by
       // refreshMoveModeNote whenever the player changes it.
-      const _allOpts = String(kcHtml`${dirOpts}${stayOpt}`); // the options' markup, read for the one that opens selected
-      const _initSel = (() => {
-        // (a group that matched always holds words)
-        const m = /<option value="([^"]+)" selected>/.exec(_allOpts);
-        if (m) return m[1] ?? '';
-        const f = /<option value="([^"]+)"/.exec(_allOpts);
-        return f ? (f[1] ?? '') : '';
-      })();
+      const _initSel = theOptionAFieldOpensOn([...dirOpts, stayOpt]);
       const _initDest = (() => {
         if (!_initSel.startsWith('prov:')) return null;
         const id = parseInt(_initSel.slice(5));
         return isNaN(id) ? null : (wProvs.find((p) => p.id === id) ?? null);
       })();
-      return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
+      return kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curProv_?.id ?? ''}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
+        ${theRefusedMarchsNote(c.id, ph, _initSel)}
         <div id="po-move-mode-${c.id}-${ph}">${theMoveModeNoteToward(c, _initDest, ph)}</div>
-        <div id="po-move-note-${c.id}-${ph}" style="display:none;font-size:.72rem;color:#8a4a00;background:#fff3e0;border:1px solid #e0b070;border-radius:2px;padding:3px 6px;margin-top:3px"></div>`;
+        ${theUpdateMeNote(c.id, ph)}`;
     }
 
     // ── EVIL: NIGHT ATTACK (R-314) ── the king's host marches by night into a neighbouring province, as a Move
@@ -1040,7 +1054,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of an ${theOrder.alignment} realm strikes by night" disabled>`;
       if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING leads a ${theOrder.name}" disabled>`;
-      return kcHtml`<select id="po-target-${c.id}-${ph}">${dirOpts}</select>
+      return kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curProv_?.id ?? ''}">${dirOpts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(dirOpts))}${theUpdateMeNote(c.id, ph)}
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
     }
 

@@ -103,10 +103,7 @@ const RETIRED = [
 /** The portal's three hex tables, each as the file and the function that would hold a table of the six steps from a
  *  hex: they step by the folder's function. */
 const THE_THREE_HEX_TABLES: readonly (readonly [string, string])[] = [
-  [
-    'ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts',
-    'whereAHeroStandsAfterTheOrdersBefore',
-  ],
+  ['ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts', 'theWalkOfAHerosOrders'],
   // (the Move field's directions are a function of their own, which buildTargetField calls)
   ['ui/player/order-targets.ts', 'theMoveFieldsDirectionsFromWhereAHeroStandsInAPhase'],
   ['ui/player/move-analysis.ts', 'lastMoveDirOf'],

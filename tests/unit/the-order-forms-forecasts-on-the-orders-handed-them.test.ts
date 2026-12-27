@@ -27,6 +27,7 @@ import {
   whatAHeroLeadsAsAPhaseBegins,
   whereAHeroStandsAfterTheOrdersBefore,
   whereTheCompaniesAHerosRecruitRaisesMusterOnTheseOrders,
+  whyAMarchIsExpectedToBeTurnedBack,
   poSeaAnalysis,
 } from '../../src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import { theOrdersTheFormHolds } from '../../src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts';
@@ -116,6 +117,76 @@ describe('where a hero will stand, on the orders handed in', () => {
     });
     expect(where(report, twoMoves, 1, 2)).toBe(2);
     expect(where(aReport(), twoMoves, 1, 2)).toBe(3);
+  });
+  // His pace follows the companies he leads (theMovePoolsOfAColumn), where the report says what he adds to it.
+  const addsNothing = { toALandCompany: 0, toAShip: 0, toHisLandPool: 0, toHisSeaPool: 0 };
+  const paced = (more: Record<string, unknown> = { whatHeAddsToAPace: addsNothing }) => {
+    const report = aReport();
+    const foot = (type: string) => ({ type, quality: 'Average', unitName: type, moveRate: 1, moveKind: 'land' });
+    const [aldo, ...others] = report.characters;
+    return {
+      ...report,
+      characters: [{ ...aldo, effectiveSpeed: 1, armies: [foot('Spearmen')], ...more }, ...others],
+    };
+  };
+  const twoSteps = [2, 3].map((id) => ({ action: 'Move', target: `prov:${String(id)}` }));
+  test('a hero who leaves his slow companies rides at his own pace; a report that does not say what he adds keeps his', () => {
+    const orders = ordersOf({ 1: [{ action: 'Leave/Transfer Army', target: 'all' }, ...twoSteps] });
+    expect(where(paced(), orders, 1, 3)).toBe(3);
+    expect(where(paced({}), orders, 1, 3)).toBe(2);
+    // (the pace the report gives is not that of the companies it shows: it stands)
+    expect(where(paced({ whatHeAddsToAPace: addsNothing, effectiveSeaSpeed: 1 }), orders, 1, 3)).toBe(2);
+    // a company whose pace the report doesn't give leaves his pace as it stood
+    const raised = ordersOf({ 1: [{ action: 'Recruit Armies', target: 'Archers' }, ...twoSteps] });
+    expect(where(paced(), raised, 1, 3)).toBe(2);
+  });
+  test('why the turn is expected to turn a march back, and where he then stays: each check of it', () => {
+    const why = (report: unknown, orders: unknown, ph: number, toId: number): unknown =>
+      whyAMarchIsExpectedToBeTurnedBack(
+        ...([report, orders, 1, ph, toId] as unknown as Parameters<typeof whyAMarchIsExpectedToBeTurnedBack>),
+      );
+    const none = ordersOf({});
+    expect(why(aReport(), none, 0, 2)).toBeNull();
+    expect(why(aReport(), none, 0, 1)).toBeNull();
+    expect(why(null, none, 0, 2)).toBeNull();
+    const oneStep = ordersOf({ 1: [{ action: 'Move', target: 'prov:2' }] });
+    expect(why(paced(), oneStep, 1, 3)).toEqual({
+      why: 'his pace is spent',
+      staysIn: 'Province 2',
+      pace: { on: 'land', most: 1 },
+    });
+    expect(why(aReport({ neutralAt2: true }), none, 0, 2)).toMatchObject({
+      why: "a neutral realm's border",
+      staysIn: 'Province 1',
+    });
+    const withASeaAt2 = (armies: string[]) => {
+      const report = aReport();
+      return {
+        ...report,
+        worldMeta: {
+          ...report.worldMeta,
+          provinces: report.worldMeta.provinces.map((p) => (p.id === 2 ? { ...p, terrain: 'sea' } : p)),
+        },
+        characters: report.characters.map((c) => ({
+          ...c,
+          effectiveSeaSpeed: 3,
+          armies: armies.map((type) => ({ type, quality: 'Average', unitName: type })),
+        })),
+      };
+    };
+    expect(why(withASeaAt2(['Spearmen']), none, 0, 2)).toMatchObject({ why: 'too little lift to put to sea' });
+    expect(why(withASeaAt2(['Galleon Fleet']), none, 0, 0)).toMatchObject({ why: 'ships cannot cross land' });
+    // (a fleet alone may enter no land but from the sea next door)
+    const inland = withASeaAt2(['Galleon Fleet']);
+    inland.worldMeta.provinces.forEach((p) => {
+      if (p.id === 2) p.terrain = 'plains';
+    });
+    expect(why(inland, none, 0, 3)).toEqual({ why: 'no route reaches it', staysIn: 'Province 1' });
+  });
+  test('a Night Attack marches him next door as a Move does, and no further', () => {
+    const strikes = (target: string) => ordersOf({ 1: [{ action: 'Night Attack', target }] });
+    expect(where(aReport(), strikes('prov:2'), 1, 1)).toBe(2);
+    expect(where(aReport(), strikes('prov:3'), 1, 1)).toBe(1);
   });
   test("a neutral realm's border turns his column back, unless his Evil realm declares war on the form", () => {
     const march = { 1: [{ action: 'Move', target: 'prov:2' }] };

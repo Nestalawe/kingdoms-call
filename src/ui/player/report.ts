@@ -1,3 +1,4 @@
+import { refreshMovesThatSetOutFromElsewhere } from './pre-orders.ts';
 import { kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -1476,6 +1477,7 @@ export function setDiploChoice(idx: number | string, val: unknown) {
   if (val == null || val === 'null') Reflect.deleteProperty(theDiplomaticChoicesHeld(), idx);
   else theDiplomaticChoicesHeld()[idx] = val;
   if (currentReport) renderDiplomacy(currentReport);
+  refreshMovesThatSetOutFromElsewhere(); // a war declared this turn may open a border
 }
 
 // ── COLLAPSIBLE SECTIONS ────

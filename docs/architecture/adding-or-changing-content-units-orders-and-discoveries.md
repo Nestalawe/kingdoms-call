@@ -40,8 +40,11 @@ rule there, once. Rules are restated:
   - the march's forecasts, `predictedLocation` and `lastMoveDirOf`: their hex step, and the Move field's, is the
     engine's; a Move's or a Forced March's target is read by the engine's `whatAMarchsOrderNames` (R-128); a march the
     turn refuses at a border, by the sea or with ships over land is asked of the engine's rules on the Move note's
-    column; past his pace, the report's pools are spent a step by the engine's `theMovePoolAStepSpends`; one step
-    toward a far province follows the engine's route and its safe-ground preference on the report's map;
+    column; his pace follows the companies he leads from phase to phase (the engine's `theMovePoolsOfAColumn`, on each
+    company's pace unled and the report's `whatHeAddsToAPace`), spent a step by `theMovePoolAStepSpends`; one step
+    toward a far province follows the engine's route and its safe-ground preference on the report's map. A march's
+    field holds the province it was built from (`data-sets-out-from`), and `refreshMovesThatSetOutFromElsewhere`
+    builds it again once another order or a declaration moves him;
   - what a hero will hold, `predictedItems`, `projectedLedArmies` and `projectedGarrison` (with `predictedLocation`,
     the page's calls, in `src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts`, into
     `src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts`; the three read one
