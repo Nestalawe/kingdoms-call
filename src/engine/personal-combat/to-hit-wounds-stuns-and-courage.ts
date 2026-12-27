@@ -125,7 +125,8 @@ type AFighterAsHisRoundStarts = Omit<AFighterInAPersonalCombat, 'status'> & {
 // then +5%/level beyond it (L5 80, L6 85, L7 90, L8 95, L9 100), and every temper bonus, penalty,
 // aura and ward is applied to THAT real figure. Only the FINAL result is clamped, to a hard 80% —
 // so a Melee 6 hero meeting a −15% guardian hits at 75%, not 65%, while a Melee 5 hero meeting
-// the same guardian hits at 65%. No melee or arrow ever exceeds 80%, temper bonuses included.
+// the same guardian hits at 65%. No melee or arrow ever exceeds 80%, temper bonuses included,
+// nor falls below 25%, whatever lowers it (R-538).
 // Their figures are content's row (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT).
 export const PC_MELEE_HIT_BASE = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theChanceWithNoSkill,
   PC_MELEE_HIT_PER_LVL = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theRiseEachLevelGivesToTheLevelNamed,
@@ -166,7 +167,7 @@ export function pcHitChance(
   // penalty" and "… his bonus"
   chance -= whatTheAuraOnAStrikerTakesOffHisChanceToHit(attacker.status); // a guardian's passive aura (Dread / Petrifying…) — never decays
   chance += whatAStrikersBonusAddsToHisChanceToHit(attacker.status); // Elixir of Focus and kin
-  chance -= Number(defender.status.toHitReduce) || 0; // Invisibility: flat \u221225 to hit (floored at 40 below)
+  chance -= Number(defender.status.toHitReduce) || 0; // Invisibility and kin: a flat cut (the floor below holds: R-538)
   chance -= whatAFightersWardsTakeOffAChanceToHitHim(defender.arm); // Quicksilver Mail: −10% to be hit
   if (attacker.player != null)
     // the discoveries' registry's: "personalCombat: a realm's discoveries steady a fighter's aim"

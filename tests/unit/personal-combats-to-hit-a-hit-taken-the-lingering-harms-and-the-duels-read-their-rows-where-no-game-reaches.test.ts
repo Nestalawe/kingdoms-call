@@ -69,8 +69,8 @@ describe('a blow and its chance to hit', () => {
   test('30% and 10% a level to Melee 5, then 5% a level above it', () => {
     expect([0, 1, 5, 6, 7].map((lvl) => pcSkillHitPct(lvl))).toEqual([30, 40, 80, 85, 90]);
   });
-  test('the chance after every modifier is at least 5%', () => {
-    expect(pcHitChance(tc, fighter({ status: status({ hitPenalty: 200 }) }), fighter())).toBe(5);
+  test('the chance after every modifier is at least 25% (R-538)', () => {
+    expect(pcHitChance(tc, fighter({ status: status({ hitPenalty: 200 }) }), fighter())).toBe(25);
   });
   test('a halved blow is divided by 2, rounded down: a Legendary guardian of Melee 2 deals 4 + 2 = 6, halved 3', () => {
     const blow = (s: Staged) =>

@@ -3,11 +3,11 @@
 //   calls for it today. Its own comment's examples (a Melee 1 novice of Brave temper breaks on 40%, a Melee 9 master
 //   with White 2 on 10%), the creature's stature, and, as a property, a chance from 10% to 70% whoever faces whom.
 // - Properties (fast-check) of the chances every fight rolls, for any heroes and guardians and any penalties,
-//   bonuses and wards on them: a melee blow lands from 5% to 80%, and never above 80% less the defender's guard
-//   (pcHitChance); an arrow from 5% to 80% (pcArrowHitChance); a flight from 5% to 95% (pcFleeChance); a change of
+//   bonuses and wards on them: a melee blow lands from 25% to 80%, and never above 80% less the defender's guard
+//   (pcHitChance); an arrow from 25% to 80% (pcArrowHitChance); a flight from 5% to 95% (pcFleeChance); a change of
 //   range from 10% to 90% (pcMoveCheck). Each is a whole number. Each bound is written here as the rulebook states it,
 //   never read from the engine; and at the bounds, a master of Melee 9 and Archery 9 lands at 80%, a novice under
-//   every penalty at 5%.
+//   every penalty at 25% (R-538).
 // Level 1 (unit): each function is called on the engine's modules (tests/lib/personal-combat.ts) on combatants built by them.
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
@@ -23,7 +23,7 @@ const { TEMPERS_P, temperOf } = await import('../../src/engine/world/tables.ts')
 const TEMPERS = TEMPERS_P;
 /** The bounds of a blow's and an arrow's chance, as the rulebook states them: written here as numbers, not read from
  *  the engine, so a bound the engine moves turns these red. */
-const HIT_MIN = 5;
+const HIT_MIN = 25;
 const HIT_MAX = 80;
 const guardOf = (temper: unknown) =>
   Math.max(0, (temperOf as (t: unknown) => { defence?: number })(temper).defence ?? 0);
@@ -116,7 +116,7 @@ describe('the chances every fight rolls', () => {
   const pair = fc.tuple(fighterArb, statusArb, fighterArb, statusArb);
   const noStatus = { hitPenalty: 0, hitPenaltyFixed: 0, auraPenalty: 0, hitBonus: 0, toHitReduce: 0 };
 
-  test('at the bounds: a master of Melee 9 and Archery 9 lands at 80%, a novice under every penalty at 5%', () => {
+  test('at the bounds: a master of Melee 9 and Archery 9 lands at 80%, a novice under every penalty at 25%', () => {
     const master = fighter({ hero: { skills: { melee: 9, archery: 9 }, temper: 'Brave' } }, noStatus);
     const novice = fighter({ hero: { skills: { melee: 0, archery: 0 }, temper: 'Brave' } }, { hitPenalty: 60 });
     const guardian = fighter({ guardian: 0 }, noStatus);
@@ -132,7 +132,7 @@ describe('the chances every fight rolls', () => {
   });
 
   test(
-    'a melee blow lands from 5% to 80%, and never above 80% less the defender’s guard',
+    'a melee blow lands from 25% to 80%, and never above 80% less the defender’s guard',
     timeLimitForPropertyRuns(RUNS, 50),
     () => {
       fc.assert(
@@ -148,7 +148,7 @@ describe('the chances every fight rolls', () => {
     },
   );
 
-  test('an arrow lands from 5% to 80%', timeLimitForPropertyRuns(RUNS, 50), () => {
+  test('an arrow lands from 25% to 80%', timeLimitForPropertyRuns(RUNS, 50), () => {
     fc.assert(
       fc.property(pair, ([a, sa, d, sd]) => {
         const c = call('pcArrowHitChance', fighter(a, sa), fighter(d, sd)) as number;

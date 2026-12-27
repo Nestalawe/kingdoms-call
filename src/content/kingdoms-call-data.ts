@@ -15681,7 +15681,7 @@ export const KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT = {
   theLevelTheFullRiseStopsAt: 5,
   theRiseEachLevelAboveItGives: 5,
   theMost: 80,
-  theLeast: 5,
+  theLeast: 25, // whatever lowers it (R-538)
 } as const;
 // A blow's damage (pcMeleeDamage): a hero (or a guardian of a grade GUARDIAN_MELEE_BASE doesn't hold) rolls from the
 // least to the most here, and adds his Melee divided by this, rounded up (a guardian adds his whole Melee); a striker
