@@ -1,9 +1,8 @@
-// The Hounds of God (R-299, R-300): while a Divine realm crusades against a realm it is at war with (R-286), a
-// hero serving the Divine realm, whatever his own creed, always catches a hero of that realm he chases or Encounters:
-// the catch roll can't fail (its chance is 100), whatever either one's Spy. With no crusade, or a crusade's record but
-// no war, or a realm of another creed holding such a record, the chance is the usual 70% +5% per level of the hunter's
-// Spy −5% per level of the quarry's. The quarry's Vanish (the whole turn's cases, tests/lib/war-order-cases.ts) is the
-// only other rule it overrules.
+// The Hounds of God (R-299, R-540): while a Divine realm crusades against a realm it is at war with (R-286), a
+// hero serving the Divine realm, whatever his own creed, catches a hero of that realm he chases or Encounters 25 points
+// more often: 95% +5% per level of the hunter's Spy −5% per level of the quarry's, within the usual 5% to 100%. With no
+// crusade, or a crusade's record but no war, or a realm of another creed holding such a record, the chance is the usual
+// 70% and its Spy. The quarry's Vanish hides him from them as from anyone (tests/lib/war-order-cases.ts).
 //
 // Level 1 (unit): `pursuitCatchChance` and the registry's runner are plain functions of the world and its facts; the
 // chase that reads them is played in the war orders' cases (unit and scenario).
@@ -18,7 +17,7 @@ import {
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
-import { doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
+import { theChanceMoreARealmsAlignmentGivesItsHeroToCatchHisQuarry } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
 
 // the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -54,14 +53,14 @@ const stage = ({ creed = 'Divine', crusade = true, atWar = true } = {}) => {
 };
 const chance = (h: number, q: number, hisOwnCreed?: string) => pursuitCatchChance(tc, ch(0, h, hisOwnCreed), ch(1, q));
 
-test("a hero serving a Divine realm on crusade against the quarry's realm never misses the catch, whatever the Spy", () => {
+test("a hero serving a Divine realm on crusade catches a hero of the quarry's realm 25 points more often, within 5% to 100%", () => {
   stage();
-  expect([chance(0, 0), chance(0, 9), chance(5, 0)]).toEqual([100, 100, 100]);
+  expect([chance(0, 0), chance(0, 3), chance(2, 5), chance(0, 5), chance(5, 0)]).toEqual([95, 80, 80, 70, 100]);
 });
 
-test('whatever his own creed (R-299): a Neutral or an Evil hero serving the Divine realm catches him too', () => {
+test('whatever his own creed (R-299): a Neutral or an Evil hero serving the Divine realm gains it too', () => {
   stage();
-  expect([chance(0, 3, 'Neutral'), chance(0, 3, 'Evil'), chance(0, 3, 'Divine')]).toEqual([100, 100, 100]);
+  expect([chance(0, 3, 'Neutral'), chance(0, 3, 'Evil'), chance(0, 3, 'Divine')]).toEqual([80, 80, 80]);
 });
 
 test('no crusade, a crusade with no war (R-286), or a realm of another creed: the usual 70%, ±5% a level of Spy', () => {
@@ -73,11 +72,11 @@ test('no crusade, a crusade with no war (R-286), or a realm of another creed: th
   expect(chance(2, 0), 'a Good realm with a crusade on its record').toBe(80);
 });
 
-test("the runner: only the Divine realm's row lets its hero always catch, and only a quarry of a realm it crusades against", () => {
+test("the runner: only the Divine realm's row gives its hero more, and only against a quarry of a realm it crusades against", () => {
   for (const a of [...KC_ALIGNMENTS, null, undefined] as const)
     for (const isTheQuarrysRealmOneHisRealmCrusadesAgainst of [true, false])
       expect(
-        doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(a, { isTheQuarrysRealmOneHisRealmCrusadesAgainst }),
+        theChanceMoreARealmsAlignmentGivesItsHeroToCatchHisQuarry(a, { isTheQuarrysRealmOneHisRealmCrusadesAgainst }),
         `${String(a)}, ${String(isTheQuarrysRealmOneHisRealmCrusadesAgainst)}`,
-      ).toBe(a === 'Divine' && isTheQuarrysRealmOneHisRealmCrusadesAgainst);
+      ).toBe(a === 'Divine' && isTheQuarrysRealmOneHisRealmCrusadesAgainst ? 25 : 0);
 });

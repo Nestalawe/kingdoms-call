@@ -4,7 +4,7 @@
 // src/content/kingdoms-call-data.ts, each named for its rule). Each case is worked out by hand from the rule, and the
 // figures are written here as literals, so a row's figure changed fails a case:
 // - a blow's chance to hit is 30% and 10% a level of the striker's Melee to level 5, then 5% a level: 85% at Melee 6,
-//   held to at least 5% (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT);
+//   held to at least 25% (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT);
 // - a halved blow is the blow divided by 2, rounded down (KC_A_BLOWS_DAMAGE_IN_PERSONAL_COMBAT);
 // - a Druid's beast ward divides a blow by 2, rounded; a Parry turns a melee blow at a die below 0.5 by 1 to half the
 //   parrier's Melee; Elemental Armour takes off 1 to 3 (KC_A_HIT_TAKEN_IN_PERSONAL_COMBAT);
@@ -69,8 +69,8 @@ describe('a blow and its chance to hit', () => {
   test('30% and 10% a level to Melee 5, then 5% a level above it', () => {
     expect([0, 1, 5, 6, 7].map((lvl) => pcSkillHitPct(lvl))).toEqual([30, 40, 80, 85, 90]);
   });
-  test('the chance after every modifier is at least 5%', () => {
-    expect(pcHitChance(tc, fighter({ status: status({ hitPenalty: 200 }) }), fighter())).toBe(5);
+  test('the chance after every modifier is at least 25% (R-538)', () => {
+    expect(pcHitChance(tc, fighter({ status: status({ hitPenalty: 200 }) }), fighter())).toBe(25);
   });
   test('a halved blow is divided by 2, rounded down: a Legendary guardian of Melee 2 deals 4 + 2 = 6, halved 3', () => {
     const blow = (s: Staged) =>

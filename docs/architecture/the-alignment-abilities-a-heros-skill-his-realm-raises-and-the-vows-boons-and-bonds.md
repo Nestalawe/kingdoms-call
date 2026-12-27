@@ -92,12 +92,10 @@ order-outcome stage "a realm's alignment multiplies a rest's whole heal" (`resol
 While a Divine realm crusades against a realm it is at war with (`doesTheRealmCrusadeAgainst`), every hero serving it
 ([R-299](../rulings/R-299-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md)) gains
 its rows, in `alignment-abilities/the-hounds-of-god-and-holy-wrath-a-crusading-divine-realms-heroes-against-its-foes.ts`.
-The Hounds of God are `aHerosStanding`'s "a realm's alignment lets its hero always catch his quarry", handed whether
-the hunter's realm crusades against the quarry's: `theHoundsOfGodRunHimDown` (`heroes/pursuits-and-the-catch-roll.ts`)
-asks it for `pursuitCatchChance` (100; the die is still drawn) and both Vanish checks, the chase's and the Encounter
-order's ([R-300](../rulings/R-300-the-hounds-of-god-overrule-only-the-catch-roll-and-the-quarrys-vanish.md)); the
-catch writes "the Hounds of God run a quarry down". `advancePursuit` lifts the Vanish of a quarry they run down for
-that step and its fight, so he can die in it ([R-434](../rulings/R-434-a-quarry-the-hounds-of-god-catch-after-his-vanish-can-die-in-that-fight.md)). Holy wrath is the stage "a realm's alignment fills its hero with
+The Hounds of God are `aHerosStanding`'s "a realm's alignment gives its hero more chance to catch his quarry", handed
+whether the hunter's realm crusades against the quarry's: `pursuitCatchChance` (`heroes/pursuits-and-the-catch-roll.ts`)
+adds its row's points ([R-540](../rulings/R-540-the-hounds-of-god-give-a-crusading-divine-realms-hero-25-points-more-to-catch-his-quarry.md)), and
+the catch writes "the Hounds of God run a quarry down". Holy wrath is the stage "a realm's alignment fills its hero with
 holy wrath against his foe", asked as every fight between two heroes opens (`eachHeroTakesUpHisHolyWrath`, from
 `resolvePersonalCombat`, [R-301](../rulings/R-301-holy-wrath-counts-in-every-fight-between-two-heroes.md)): the fighter's
 Melee rises within 9 and `pcMeleeDamage` multiplies his blow, rounded up, before the half cap

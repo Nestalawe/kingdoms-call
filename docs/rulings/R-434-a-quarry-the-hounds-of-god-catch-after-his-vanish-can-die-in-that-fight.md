@@ -1,9 +1,11 @@
 # R-434: A quarry the Hounds of God catch after his Vanish can die in that fight
 
 - **Decided:** 2026-12-18, a maintainer
-- **Status:** Confirmed
+- **Status:** Superseded
 - **Source:** Question 250: can a quarry the Hounds of God catch after his Vanish die in that fight? Answer: option 2, he can.
-- **Enforced by:** [`war-orders-called-directly`](../../tests/unit/war-orders-called-directly.test.ts), [`war-orders-in-a-whole-turn`](../../tests/scenario/war-orders-in-a-whole-turn.test.ts), [`espionage-orders-called-directly`](../../tests/unit/espionage-orders-called-directly.test.ts), [`espionage-orders-in-a-whole-turn`](../../tests/scenario/espionage-orders-in-a-whole-turn.test.ts), [`the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers`](../../tests/static/the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers.test.ts)
+- **Enforced by:** no test yet
+
+Superseded by [R-540](R-540-the-hounds-of-god-give-a-crusading-divine-realms-hero-25-points-more-to-catch-his-quarry.md) on 2026-12-27: the Hounds of God add 25 points to the chance to catch a quarry, and his Vanish hides him from them.
 
 A hero who Vanished and is caught by the Hounds of God
 ([R-300](R-300-the-hounds-of-god-overrule-only-the-catch-roll-and-the-quarrys-vanish.md)) has lost his Vanish for that catch: in

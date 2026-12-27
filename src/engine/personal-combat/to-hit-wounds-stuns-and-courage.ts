@@ -113,8 +113,8 @@ type AFighterAsHisRoundStarts = Omit<AFighterInAPersonalCombat, 'status'> & {
 
 // ── PERSONAL COMBAT: TO-HIT, WOUNDS, STUNS AND COURAGE ────
 // The melee to-hit and damage, how a ward or a guardian's passive is named, the one door every stun lands through,
-// the courage test against terror, the fading self-sustain of a long fight, a hit taken (pcTakeHit) and the start of
-// each round (pcRoundStart). pcHitChance and pcTakeHit take the turn's context first (src/engine/turn/context.ts); the rest read no turn
+// the courage test against terror, the fading self-sustain of a long fight, a hit taken (pcTakeHit), and the start
+// and the end of each round (pcRoundStart, pcRoundEnd). pcHitChance and pcTakeHit take the turn's context first (src/engine/turn/context.ts); the rest read no turn
 // state.
 // --- Small helpers ---------------------------------------------------------- MELEE
 // to-hit is base 30% + 10% per point of the striker's OWN Melee to level 5 (less beyond it: below),
@@ -125,7 +125,8 @@ type AFighterAsHisRoundStarts = Omit<AFighterInAPersonalCombat, 'status'> & {
 // then +5%/level beyond it (L5 80, L6 85, L7 90, L8 95, L9 100), and every temper bonus, penalty,
 // aura and ward is applied to THAT real figure. Only the FINAL result is clamped, to a hard 80% —
 // so a Melee 6 hero meeting a −15% guardian hits at 75%, not 65%, while a Melee 5 hero meeting
-// the same guardian hits at 65%. No melee or arrow ever exceeds 80%, temper bonuses included.
+// the same guardian hits at 65%. No melee or arrow ever exceeds 80%, temper bonuses included,
+// nor falls below 25%, whatever lowers it (R-538).
 // Their figures are content's row (KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT).
 export const PC_MELEE_HIT_BASE = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theChanceWithNoSkill,
   PC_MELEE_HIT_PER_LVL = KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT.theRiseEachLevelGivesToTheLevelNamed,
@@ -166,7 +167,7 @@ export function pcHitChance(
   // penalty" and "… his bonus"
   chance -= whatTheAuraOnAStrikerTakesOffHisChanceToHit(attacker.status); // a guardian's passive aura (Dread / Petrifying…) — never decays
   chance += whatAStrikersBonusAddsToHisChanceToHit(attacker.status); // Elixir of Focus and kin
-  chance -= Number(defender.status.toHitReduce) || 0; // Invisibility: flat \u221225 to hit (floored at 40 below)
+  chance -= Number(defender.status.toHitReduce) || 0; // Invisibility and kin: a flat cut (the floor below holds: R-538)
   chance -= whatAFightersWardsTakeOffAChanceToHitHim(defender.arm); // Quicksilver Mail: −10% to be hit
   if (attacker.player != null)
     // the discoveries' registry's: "personalCombat: a realm's discoveries steady a fighter's aim"
@@ -721,6 +722,7 @@ export function pcTakeHit(
   return d;
 }
 export function pcRoundStart(cbt: AFighterAsHisRoundStarts, narrative: NarrativeLine[]) {
+  cbt.status._harmsLaidThisRound = []; // what was laid last round bites at this round's end (pcRoundEnd)
   // ── ARMOUR ── Ashen Plate: lingering harm never takes hold; Troll-Hide: regenerate; Steadfast
   // Harness: aim penalties fade twice as fast and half of all stuns are shrugged off.
   cbt._roundNo = (Number(cbt._roundNo) || 0) + 1;
@@ -785,28 +787,6 @@ export function pcRoundStart(cbt: AFighterAsHisRoundStarts, narrative: Narrative
       }
     }
   }
-  // Damage-over-time
-  // a guardian's lingering-harm ward (dotWard) takes its share off every tick (the guardian perks' registry)
-  const _harmWard = theLingeringHarmWardAGuardiansPerksGiveHim(cbt.arm);
-  const _dw = _harmWard.theShareItTurns;
-  (cbt.status.dot ?? []).forEach((d) => {
-    if (d.rounds > 0) {
-      // each round's tick is a hit, held to half his most HP (R-248)
-      const _t = aHitHeldToHalfHisMostHp(cbt, _dw > 0 ? Math.round(d.dmg * (1 - _dw / 100)) : d.dmg, narrative);
-      cbt.hp -= _t;
-      d.rounds--;
-      narrate(narrative, {
-        kind: 'a lingering harm afflicts a fighter',
-        harmSource: d.source,
-        cbtName: cbt.name,
-        harmDealt: _t,
-        dotWard: _dw,
-        cbtsWard: aFightersWardAsTheLineTellsIt(cbt, _harmWard.theWardTheLineNames),
-        cbtHp: Math.max(0, Math.round(cbt.hp)),
-      });
-    }
-  });
-  cbt.status.dot = (cbt.status.dot ?? []).filter((d) => d.rounds > 0);
   // Heal-over-time (Potion of Regeneration and kin)
   if (cbt.status.hot && cbt.status.hot.rounds > 0) {
     const h = Math.min(
@@ -836,4 +816,31 @@ export function pcRoundStart(cbt: AFighterAsHisRoundStarts, narrative: Narrative
   // riders hung on this combatant LAST round take hold now — after the fades and decrements
   // above, so each arrives with its full duration intact.
   pcPromotePending(cbt);
+}
+/** The end of a round for a fighter still in the fight: each lingering harm laid on him in an earlier round bites
+ *  (R-541: a burn, a bleed or a poison first bites at the end of the round after the one it lands in, so he always acts
+ *  once before it does). */
+export function pcRoundEnd(cbt: AFighterAsHisRoundStarts, narrative: NarrativeLine[]) {
+  // a guardian's lingering-harm ward (dotWard) takes its share off every tick (the guardian perks' registry)
+  const _harmWard = theLingeringHarmWardAGuardiansPerksGiveHim(cbt.arm);
+  const _dw = _harmWard.theShareItTurns;
+  const laidThisRound = cbt.status._harmsLaidThisRound ?? [];
+  (cbt.status.dot ?? []).forEach((d) => {
+    if (d.rounds > 0 && !laidThisRound.includes(d)) {
+      // each round's tick is a hit, held to half his most HP (R-248)
+      const _t = aHitHeldToHalfHisMostHp(cbt, _dw > 0 ? Math.round(d.dmg * (1 - _dw / 100)) : d.dmg, narrative);
+      cbt.hp -= _t;
+      d.rounds--;
+      narrate(narrative, {
+        kind: 'a lingering harm afflicts a fighter',
+        harmSource: d.source,
+        cbtName: cbt.name,
+        harmDealt: _t,
+        dotWard: _dw,
+        cbtsWard: aFightersWardAsTheLineTellsIt(cbt, _harmWard.theWardTheLineNames),
+        cbtHp: Math.max(0, Math.round(cbt.hp)),
+      });
+    }
+  });
+  cbt.status.dot = (cbt.status.dot ?? []).filter((d) => d.rounds > 0);
 }

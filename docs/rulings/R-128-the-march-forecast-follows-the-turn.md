@@ -3,7 +3,7 @@
 - **Decided:** 2026-11-05, a maintainer
 - **Status:** Confirmed
 - **Source:** Question 44: the march forecast kept a hero marching where the turn stops him: which is right? Answer: option 1, the forecast follows the turn. Built from PR #463 on.
-- **Enforced by:** [`the-player-portals-copies-agree-with-the-engine`](../../tests/unit/the-player-portals-copies-agree-with-the-engine.test.ts)
+- **Enforced by:** [`the-player-portals-copies-agree-with-the-engine`](../../tests/unit/the-player-portals-copies-agree-with-the-engine.test.ts), [`the-order-forms-forecasts-agree-with-the-turn`](../../tests/unit/the-order-forms-forecasts-agree-with-the-turn.test.ts), [`the-order-forms-later-marches-set-out-from-where-the-orders-before-them-leave-him`](../../tests/page/the-order-forms-later-marches-set-out-from-where-the-orders-before-them-leave-him.test.ts)
 
 The order form works out where each hero will stand in every later phase, and what his marches will map, from the
 orders it holds. It follows the turn, not the order as written:
@@ -29,5 +29,11 @@ taken): the forecast keeps him marching and only warns, and the turn counts only
 reads the items a hero wears at each march (an Equip Items order earlier in the turn counts), the ships he leads as
 he sails, and the realm's other heroes marching in in earlier seasons; a column of ships with foot aboard ordered
 to a far coast puts to sea, as the turn sends it.
+
+**Note:** 28 December 2026, in the batch of that date (item 4): a hero's pace follows the companies he leads from phase
+to phase, as the turn's does; a Night Attack is followed as a Move is; every later march's options are built again
+whenever an order or a declaration changes where he sets out from; and where the turn is expected to refuse a march, the
+form says why, and where he stays. Example: Sir Aldric leaves his spearmen in Wendmeadow in the first season; his later
+Moves follow his own pace of 5, not the spearmen's 2.
 
 In the maintainer's words: "(1)"

@@ -667,7 +667,8 @@ export function pcMonsterSpecial(
     narrate(narrative, { kind: "the guardian's melee surges", actorName: actor.name, actorMelee: actor.melee });
   }
   // ── Lingering harm ──
-  const dm = /takes (\d+) dmg at start of each round for (\d+) rounds/i.exec(eff);
+  // (a game's guardian made before R-541 holds the older words, "at start of each round": the same harm)
+  const dm = /takes (\d+) dmg at (?:start|end) of each round for (\d+) rounds/i.exec(eff);
   if (dm) {
     const _e = pcPushDot(foe, parseInt(String(dm[1])), parseInt(String(dm[2])), {
       kind: "a guardian's special",

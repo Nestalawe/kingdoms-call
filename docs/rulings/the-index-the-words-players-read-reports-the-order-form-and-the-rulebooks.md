@@ -61,3 +61,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-515](R-515-a-heros-name-in-the-orders-lights-the-province-he-stands-in.md) | A hero's name in the Orders lights the province he stands in | 2026-12-26 | Confirmed |
 | [R-516](R-516-an-enemy-heros-name-and-his-realms-are-in-his-realms-colour.md) | An enemy hero's name and his realm's name are in his realm's colour | 2026-12-26 | Confirmed |
 | [R-525](R-525-blight-the-land-and-consecrate-may-be-ordered-on-land-not-yet-held-and-the-order-form-says-so.md) | Blight the Land and Consecrate may be ordered on land not yet held, and the order form says so | 2026-12-26 | Confirmed |
+| [R-539](R-539-a-realm-is-told-where-a-mercenary-band-that-leaves-its-land-has-gone.md) | A realm is told where a mercenary band that leaves its land has gone | 2026-12-27 | Confirmed |

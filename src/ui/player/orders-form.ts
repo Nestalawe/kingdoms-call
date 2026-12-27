@@ -35,6 +35,7 @@ import {
 } from './move-analysis.ts';
 import {
   refreshAllOncePerTurn,
+  scheduleTheMovesRefresh,
   syncAllPreOrderCards,
   syncAllResurrectCards,
   syncResurrectCard,
@@ -218,7 +219,9 @@ export function scheduleOrderLedgerP(): void {
 document.addEventListener(
   'change',
   (ev) => {
-    if (ev.target instanceof Element && ev.target.closest('#orders-column')) scheduleOrderLedgerP();
+    if (!(ev.target instanceof Element && ev.target.closest('#orders-column'))) return;
+    scheduleOrderLedgerP();
+    scheduleTheMovesRefresh(); // any order may change where a later march sets out from
   },
   true,
 );
@@ -736,6 +739,7 @@ function theOrdersFormBuilt(
   } catch (e) {
     console.warn('pre-order card rebuild failed', e);
   }
+  scheduleTheMovesRefresh(); // (the pre-order cards' orders, restored after the marches)
   setTimeout(scheduleOrderLedgerP, 300); // treasury ledger (item 6) once the form and its pre-order cards are in place
 
   // Populate the per-character pre-battle magic (Cast from School) control.

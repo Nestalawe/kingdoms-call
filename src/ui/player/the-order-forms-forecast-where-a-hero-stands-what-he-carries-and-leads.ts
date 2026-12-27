@@ -23,7 +23,9 @@ import {
   theHexNextToAProvinceInADirection,
   theItemsASendItemOrderHandsOver,
   theMasteryTierATrainedLevelGives,
+  theMovePointsAPoolHasLeftOnceItsMaximumChanges,
   theMovePoolAStepSpends,
+  theMovePoolsOfAColumn,
   theOrderTheHeroesActInAPhase,
   theRisenDeadFollowAHandOverTo,
   theMostBeastsALeaderLeads,
@@ -60,6 +62,12 @@ export interface ACompanyAsTheFormCarriesIt {
   readonly temporary?: boolean | undefined;
   readonly wildHunt?: boolean | undefined;
   readonly wildHuntUntil?: unknown;
+  /** its pace and how it moves, as the report gives them: a led company's under its leader, an unled one's own */
+  readonly moveRate?: number | null | undefined;
+  readonly moveKind?: string | undefined;
+  /** its pace with no leader (the realm's roads counted), which it keeps whoever leads it; none where the report gives
+   *  none */
+  readonly itsPaceUnled?: number | null | undefined;
   readonly _merc?: boolean | undefined;
   readonly _projected?: boolean | undefined;
 }
@@ -98,6 +106,14 @@ export type AnItemAHeroCarries =
       })
   | null
   | undefined;
+/** What a hero adds to the pace of a column he leads: his March to each land company that doesn't fly, his Naval to each
+ *  ship, and his minor titles' move points to his land and his sea pool. */
+export interface WhatAHeroAddsToAPace {
+  readonly toALandCompany: number;
+  readonly toAShip: number;
+  readonly toHisLandPool: number;
+  readonly toHisSeaPool: number;
+}
 /** A hero as the forecasts read him from the report (a pre-order card's id is words: 'hired_77_via_1_ph0'). */
 export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormReadsThem {
   readonly id: number | string;
@@ -108,6 +124,8 @@ export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormRe
   readonly hiredInPhase?: number | null | undefined;
   readonly effectiveSpeed?: unknown;
   readonly effectiveSeaSpeed?: unknown;
+  /** What he adds to the pace of a column he leads (none in a report from before it, or on a pre-order card). */
+  readonly whatHeAddsToAPace?: WhatAHeroAddsToAPace | null | undefined;
   readonly locationId?: number | null | undefined;
   readonly locationName?: string | undefined;
   readonly armies?: readonly ACompanyAsTheFormCarriesIt[] | null | undefined;
@@ -154,6 +172,11 @@ export interface AWildHuntSourceTheReportLists {
 export interface AProvincesOrderData {
   readonly wildHuntSources?: readonly AWildHuntSourceTheReportLists[] | null | undefined;
   readonly garrisonArmies?: readonly ACompanyAsTheFormCarriesIt[] | null | undefined;
+  /** The companies it raises, each with its pace unled. */
+  readonly armyTypes?:
+    | readonly ({ readonly type?: unknown; readonly moveRate?: number | null | undefined } | null | undefined)[]
+    | null
+    | undefined;
 }
 /** A mercenary band the report shows roaming a province (mercIntel). */
 export interface AMercenaryBandTheReportShows {
@@ -162,6 +185,7 @@ export interface AMercenaryBandTheReportShows {
   readonly quality?: string | undefined;
   readonly unitName?: string | undefined;
   readonly race?: string | null | undefined;
+  readonly moveRate?: number | null | undefined;
 }
 /** The report as the forecasts read it: every part optional, as an older report (or none, read as `{}`) may lack it. */
 export interface TheReportAsTheFormsForecastsReadIt {
@@ -330,6 +354,7 @@ export const GARRISON_UNIT_TYPES_P = new Set(KC_UNIT_CLASS.garrison);
 export function _projRecruitUnits(
   report: TheReportAsTheFormsForecastsReadIt | null | undefined,
   tokens: readonly unknown[] | null | undefined,
+  provId?: unknown,
 ): ACompanyAsTheFormCarriesIt[] {
   const out: ACompanyAsTheFormCarriesIt[] = [];
   const mercs = report?.mercIntel ?? [];
@@ -344,6 +369,7 @@ export function _projRecruitUnits(
         quality: (m.quality ?? '') || 'Average',
         unitName: m.unitName,
         race: (m.race ?? '') || null,
+        itsPaceUnled: m.moveRate,
         _merc: true,
       });
   });
@@ -356,7 +382,8 @@ export function _projRecruitUnits(
     // one recruit token = ONE unit (the `|n` suffix is not a quantity here).
     const bar = v.indexOf('|');
     const type = bar >= 0 ? v.slice(0, bar) : v;
-    out.push({ type, quality: 'Average' });
+    const raised = (report?.provinceOrderData?.[String(provId)]?.armyTypes ?? []).find((at) => at?.type === type);
+    out.push({ type, quality: 'Average', itsPaceUnled: raised?.moveRate });
   });
   return out;
 }
@@ -366,6 +393,7 @@ export function _projRecruitUnits(
 // (skeletal, temporary, wildHunt: the names the rules read) carried with them through the replay.
 const asTheReportShowsIt = (a: ACompanyAsTheFormCarriesIt) => a;
 // A company as the forecasts carry it: its type, quality, name and race, and the marks the turn's rules read.
+// `itsPaceUnled` its pace with no leader: the one it carries, or an unled company's own.
 function theCompanyAsTheFormCarriesIt(a: ACompanyAsTheFormCarriesIt, withRace = true): ACompanyAsTheFormCarriesIt {
   const company: {
     type: string;
@@ -380,7 +408,19 @@ function theCompanyAsTheFormCarriesIt(a: ACompanyAsTheFormCarriesIt, withRace = 
     temporary: a.temporary,
     wildHunt: a.wildHunt,
     wildHuntUntil: a.wildHuntUntil,
+    itsPaceUnled: a.itsPaceUnled ?? a.moveRate,
   };
+}
+// The pace with no leader of the company `a` the hero `leader` leads as the turn begins: the report's under him, without
+// what he adds to it. None where the report doesn't say what he adds.
+function thePaceUnledOfACompanyHeLeads(
+  leader: AHeroAsTheFormsForecastsReadHim,
+  a: ACompanyAsTheFormCarriesIt,
+): number | undefined {
+  const adds = leader.whatHeAddsToAPace;
+  if (!adds || a.moveRate == null) return undefined;
+  if (a.moveKind === 'sea') return a.moveRate - adds.toAShip - adds.toHisSeaPool;
+  return a.moveRate - adds.toHisLandPool - (a.moveKind === 'air' ? 0 : adds.toALandCompany);
 }
 // The room the beast command of the hero `card` leaves, leading `column`: his Druid as the report counts it (a hero
 // hired, charmed or raised this turn shows none: a forecast limit).
@@ -429,7 +469,7 @@ function whereTheCompaniesARecruitRaisesMuster(
     toTheColumn: ACompanyAsTheFormCarriesIt[];
     toTheGarrison: ACompanyAsTheFormCarriesIt[];
   } = { dest, toTheColumn: [], toTheGarrison: [] };
-  _projRecruitUnits(report, ticks).forEach((u) => {
+  _projRecruitUnits(report, ticks, loc?.id).forEach((u) => {
     const facts = {
       theOrderNamesTheGarrison,
       inAProvinceOfHisRealm,
@@ -543,7 +583,8 @@ function aHandOverTheTurnRefusesOnOpenWater(
 // turn's order, by the engine's own rules (src/shared/), on the column the Move note counts (projectedMoveHost: the
 // companies he will lead as the march sets out, this phase's hand-overs among them):
 //   0. his pace: the turn checks his move pools first. They are the paces the report gives (his land and sea
-//      pace: the turn's pools as the turn begins), and each step spends one point of the pool the turn's rule names
+//      pace: the turn's pools as the turn begins), changed as the turn changes them once his orders or a comrade's
+//      change the companies he leads (hisPoolsFollowHisColumn), and each step spends one point of the pool the turn's rule names
 //      (theMovePoolAStepSpends: the sea pool to put to sea or land from it, the land pool from land to land); a step
 //      whose pool is spent is refused;
 //   1. a neutral realm's border: a province of a realm his own is neither allied with nor at war with, and he leads
@@ -554,13 +595,70 @@ function aHandOverTheTurnRefusesOnOpenWater(
 //   3. ships over land: a column leading any fleet or sea-beast steps from land only to the sea.
 // Forecast limits, left to the turn: an owner the report can't show (a province he hasn't
 // seen: no border is forecast), a terrain an Illusory Terrain hides, a war a rival declares, a blockade, a flood, and
-// his pools as the turn changes them: companies he takes up, hands over or loses, a skill he
-// rises in, a lone leg not charged to companies he takes up after it, a battle's win point; a hero who joins this
+// his pools as a skill he rises in, an item he puts on, companies he loses in a battle or its win point
+// change them, and a column holding a company whose pace the report doesn't give (one a spell or a rite raises); a hero who joins this
 // turn (hired, charmed or raised: the report shows no pace of his) marches at no pace.
-function hisMovePoolsAsTheReportGivesThem(char: AHeroAsTheFormsForecastsReadHim): { land: number; sea: number } | null {
+interface AHerosMovePools {
+  /** The points each pool has left. */
+  readonly left: { land: number; sea: number };
+  /** Each pool's most, for the column he leads. */
+  most: { readonly land: number; readonly sea: number };
+}
+function hisMovePoolsAsTheReportGivesThem(char: AHeroAsTheFormsForecastsReadHim): AHerosMovePools | null {
   if (Number(char.hiredInPhase) >= 0) return null;
   const pace = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : Infinity);
-  return { land: pace(char.effectiveSpeed), sea: pace(char.effectiveSeaSpeed) };
+  const most = { land: pace(char.effectiveSpeed), sea: pace(char.effectiveSeaSpeed) };
+  return { left: { ...most }, most };
+}
+// The pace on land and at sea of the hero `char` leading `column`: the turn's own rule (theMovePoolsOfAColumn), on each
+// company's pace unled (its realm's roads counted) and what the report says he adds. None where the report doesn't give
+// one of them.
+function hisPaceLeading(
+  char: AHeroAsTheFormsForecastsReadHim,
+  column: readonly ACompanyAsTheFormCarriesIt[],
+): { land: number; sea: number } | null {
+  const adds = char.whatHeAddsToAPace;
+  if (!adds) return null;
+  // (a column marches at its slowest company's pace: of two companies of a type, the slower one's)
+  const theSpeedOfEachType: Partial<Record<string, number>> = {};
+  for (const a of column) {
+    if (a.itsPaceUnled == null) return null;
+    theSpeedOfEachType[a.type] = Math.min(theSpeedOfEachType[a.type] ?? Infinity, a.itsPaceUnled);
+  }
+  const { land, sea } = theMovePoolsOfAColumn({
+    companies: column,
+    theSpeedOfEachType,
+    whatHisMarchAddsOnLand: adds.toALandCompany,
+    whatHisNavalAddsToAShipOfTheSpeed: () => adds.toAShip,
+    whatHisRealmsDiscoveriesAddTo: null, // (counted in each company's pace unled)
+    theMovePointsHisTitlesAddOnLand: adds.toHisLandPool,
+    theMovePointsHisTitlesAddAtSea: adds.toHisSeaPool,
+  });
+  return { land, sea };
+}
+// Whether the pace worked out from the companies the report shows him leading is the pace it gives: only then do his
+// pools follow his column (a report from before what he adds was in it keeps the pace it gives all turn).
+function thePaceTheReportGivesIsHisColumns(
+  report: TheReportAsTheFormsForecastsReadIt,
+  char: AHeroAsTheFormsForecastsReadHim,
+) {
+  const his = hisPaceLeading(char, whatAHeroLeadsAsAPhaseBegins(report, {}, char.id, 0));
+  return his !== null && his.land === char.effectiveSpeed && his.sea === char.effectiveSeaSpeed;
+}
+// The pools `pools` of the hero `char`, once he leads the column he marches with in the phase `ph`: the turn's own rule for
+// a pool whose most changes (theMovePointsAPoolHasLeftOnceItsMaximumChanges).
+function hisPoolsFollowHisColumn(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  char: AHeroAsTheFormsForecastsReadHim,
+  ph: number,
+  pools: AHerosMovePools,
+): void {
+  const now = hisPaceLeading(char, theColumnAHeroMarchesWithInAPhase(report, orders, char.id, ph).armies);
+  if (!now) return;
+  for (const pool of ['land', 'sea'] as const)
+    pools.left[pool] = theMovePointsAPoolHasLeftOnceItsMaximumChanges(pools.most[pool], pools.left[pool], now[pool]);
+  pools.most = now;
 }
 function theRelationAMarchMeetsAtTheBorderOf(
   report: TheReportAsTheFormsForecastsReadIt,
@@ -614,28 +712,38 @@ function aStepIsTurnedBackAtABorder(
     )
   );
 }
-function aMarchTheTurnRefuses(
+/** Why the turn is expected to turn a march back, by the check of it that does (theStepAMarchTakes). */
+export type WhyAMarchIsTurnedBack =
+  | 'no route reaches it'
+  | 'his pace is spent'
+  | "a neutral realm's border"
+  | 'too little lift to put to sea'
+  | 'ships cannot cross land';
+function whyTheTurnRefusesAMarch(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
   char: AHeroAsTheFormsForecastsReadHim,
   ph: number,
   from: AProvinceOfTheReportsMap,
   to: AProvinceOfTheReportsMap,
-): boolean {
-  if (aStepIsTurnedBackAtABorder(report, orders, char, ph, to)) return true;
+): WhyAMarchIsTurnedBack | null {
+  if (aStepIsTurnedBackAtABorder(report, orders, char, ph, to)) return "a neutral realm's border";
   const column = theColumnAHeroMarchesWithInAPhase(report, orders, char.id, ph).armies;
   const lift = poSeaAnalysis(column, Number(char.skills?.['naval']) || 0).cap;
-  if (to.terrain === 'sea') return !canEnterTerrain({ armies: column }, 'sea', lift);
-  if (from.terrain === 'sea') return false; // a landing: the turn asks only his sea points
+  if (to.terrain === 'sea')
+    return canEnterTerrain({ armies: column }, 'sea', lift) ? null : 'too little lift to put to sea';
+  if (from.terrain === 'sea') return null; // a landing: the turn asks only his sea points
   // (the turn's own check of the ground after it, that a column of ships alone may not stand on land, can't refuse a
   // march this one lets through: such a column leads ships)
   const theColumnAsItsGuardReadsIt: readonly (ACompanyAsTheFormCarriesIt | null | undefined)[] = column;
   const leadsShips = theColumnAsItsGuardReadsIt.some((a) => a && PO_SEA_TYPES.has(a.type));
-  return aColumnLeadingShipsMayNotStepFromLandToLand(leadsShips, from.terrain, to.terrain);
+  return aColumnLeadingShipsMayNotStepFromLandToLand(leadsShips, from.terrain, to.terrain)
+    ? 'ships cannot cross land'
+    : null;
 }
 // ── ONE STEP TOWARD A FAR PROVINCE (R-128) ────
 // The turn marches a column ordered to a province not next door one step toward it, and the step is then a march like
-// any other (his pace, a border, the sea, ships over land: aMarchTheTurnRefuses). The step is the turn's own (src/shared/):
+// any other (his pace, a border, the sea, ships over land: whyTheTurnRefusesAMarch). The step is the turn's own (src/shared/):
 // the first step of a shortest route the column may take (the ground its lift lets it enter; ships never from land to
 // land; the last step may land from the sea on the target, ships alone too, as next door: R-174), but of a route as
 // short over safe passage (his realm's own ground, an ally's, or ground no realm holds where no armed neutral guard
@@ -734,6 +842,46 @@ function whatTheForecastOfThePhasesBeforeReads(
   });
   return JSON.stringify(parts);
 }
+// The step the march of the phase `ph` toward the province `toId` takes from `from`, as the turn takes it: a province next
+// door, or one step toward a far one; or why the turn is expected to turn it back.
+function theStepAMarchTakes(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  char: AHeroAsTheFormsForecastsReadHim,
+  ph: number,
+  from: AProvinceOfTheReportsMap,
+  toId: number,
+  pools: AHerosMovePools | null,
+): { to: AProvinceOfTheReportsMap; spends: 'land' | 'sea' } | { why: WhyAMarchIsTurnedBack; spends?: 'land' | 'sea' } {
+  const provinces = report.worldMeta?.provinces ?? [];
+  const to = aProvinceIsNextDoor(report, from, toId)
+    ? provinces.find((p) => p.id === toId)
+    : theStepTowardAFarProvinceTheTurnTakes(report, orders, char, ph, from, toId);
+  if (!to) return { why: 'no route reaches it' };
+  const spends = theMovePoolAStepSpends(from.terrain, to.terrain);
+  if (pools && pools.left[spends] <= 0) return { why: 'his pace is spent', spends };
+  const why = whyTheTurnRefusesAMarch(report, orders, char, ph, from, to);
+  return why ? { why } : { to, spends };
+}
+/** Whether the province `toId` is next door to `from` on the report's map. */
+function aProvinceIsNextDoor(
+  report: TheReportAsTheFormsForecastsReadIt,
+  from: AProvinceOfTheReportsMap,
+  toId: number,
+): boolean {
+  const worldMeta = report.worldMeta;
+  return (
+    !!worldMeta &&
+    KC_HEX_DIRS.some((d) => theHexNextToAProvinceInADirection(from, d, worldMeta.cols, worldMeta.rows) === toId)
+  );
+}
+/** The orders that march a hero as a Move does: a Forced March is one that may slip past a battle, a Night Attack
+ *  (R-314) one by night, into a province next door alone. */
+const THE_ORDERS_THAT_MARCH: ReadonlySet<unknown> = new Set(['Move', 'Forced March', 'Night Attack']);
+/** Whether an order's name, as the form holds it, marches the hero (THE_ORDERS_THAT_MARCH). */
+export function doesAnOrderMarch(action: unknown): boolean {
+  return THE_ORDERS_THAT_MARCH.has(action);
+}
 export function whereAHeroStandsAfterTheOrdersBefore(
   report: TheReportAsTheFormsForecastsReadIt | null | undefined,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -751,71 +899,105 @@ export function whereAHeroStandsAfterTheOrdersBefore(
   if (kept !== undefined) {
     return kept ? { ...kept } : kept;
   }
-  const answer = ((): WhereAHeroStands | null => {
-    const char = (report.characters ?? []).find((c) => c.id === charId);
-    if (!char) return null;
-    let locId = char.locationId;
-    const worldMeta = report.worldMeta;
-    if (!worldMeta) return { id: locId, name: char.locationName };
-    const pools = hisMovePoolsAsTheReportGivesThem(char);
-    for (let ph = 0; ph < upToPhaseExclusive; ph++) {
-      const action = theOrderField(orders, 'action', charId, ph)?.value;
-      // A FORCED MARCH is a Move in the turn (one that may slip past a battle), so later phases' forms follow it as they
-      // follow a Move. Both read their target as the turn does (R-128: the engine's whatAMarchsOrderNames, through
-      // src/shared/): `dir:<compass>` a step that way, `prov:<id>` or the province's bare number (as the Forced March's
-      // field writes it) a province.
-      // The RITE OF THE LEY (R-380, R-381): the hero steps to the province it names, however far, unless
-      // a march's border turns his column back; he marches no further this turn. (The rest, the sites the ley reaches,
-      // is the form's choice: it offers only those; a rite the turn refuses at the site is the turn's to tell.)
-      const theTarget = theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', charId, ph)?.value));
-      if (action === 'Perform Rite' && doesTheOrderNameTheRiteOfTheLey(theTarget)) {
-        const theEnd = worldMeta.provinces.find((p) => p.id === theProvinceALeyOrderNames(theTarget));
-        if (theEnd && theEnd.id !== locId && !aStepIsTurnedBackAtABorder(report, orders, char, ph, theEnd)) {
-          locId = theEnd.id;
-          if (pools) {
-            pools.land = 0;
-            pools.sea = 0;
-          }
-        }
-        continue;
-      }
-      if (action !== 'Move' && action !== 'Forced March') continue;
-      const named = whatAMarchsOrderNames(
-        theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', charId, ph)?.value)),
-      );
-      const curProv = worldMeta.provinces.find((p) => p.id === locId);
-      let toId: number | null = null;
-      if (named.by === 'province') {
-        if (worldMeta.provinces.some((p) => p.id === named.provinceId)) toId = named.provinceId;
-      } else if (curProv) {
-        const nid = theHexNextToAProvinceInADirection(curProv, named.direction, worldMeta.cols, worldMeta.rows);
-        if (nid !== null && worldMeta.provinces.some((p) => p.id === nid)) toId = nid;
-      }
-      if (toId === null || toId === locId) continue;
-      if (!curProv) {
-        locId = toId;
-        continue;
-      }
-      // a province next door, or one step toward a far one: the step the turn may refuse
-      const nextDoor = KC_HEX_DIRS.some(
-        (d) => theHexNextToAProvinceInADirection(curProv, d, worldMeta.cols, worldMeta.rows) === toId,
-      );
-      const toProv = nextDoor
-        ? worldMeta.provinces.find((p) => p.id === toId)
-        : theStepTowardAFarProvinceTheTurnTakes(report, orders, char, ph, curProv, toId);
-      if (!toProv) continue; // no route reaches it
-      const spends = pools ? theMovePoolAStepSpends(curProv.terrain, toProv.terrain) : null;
-      // (`spends` is set only where he has pools)
-      if (spends && pools && pools[spends] <= 0) continue; // past his pace
-      if (aMarchTheTurnRefuses(report, orders, char, ph, curProv, toProv)) continue;
-      if (spends && pools) pools[spends] -= 1;
-      locId = toProv.id;
-    }
-    const prov = worldMeta.provinces.find((p) => p.id === locId);
-    return prov ? { id: locId, name: (prov.name ?? '') || 'Unknown' } : { id: locId, name: 'Unknown' };
-  })();
+  const char = (report.characters ?? []).find((c) => c.id === charId);
+  const answer = char ? theWalkOfAHerosOrders(report, orders, char, upToPhaseExclusive).stands : null;
   theForecastsAnswers.set(key, answer ? { ...answer } : answer);
   return answer;
+}
+// Where the hero `char` stands once the orders of the phases before `upToPhaseExclusive` are carried out, and the move
+// points he has left (right only where `hisPoolsAreAsked`, or he marches).
+function theWalkOfAHerosOrders(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  char: AHeroAsTheFormsForecastsReadHim,
+  upToPhaseExclusive: number,
+  hisPoolsAreAsked = false,
+): { stands: WhereAHeroStands; pools: AHerosMovePools | null } {
+  const charId = char.id;
+  let locId = char.locationId;
+  const worldMeta = report.worldMeta;
+  const pools = hisMovePoolsAsTheReportGivesThem(char);
+  if (!worldMeta) return { stands: { id: locId, name: char.locationName }, pools };
+  // (his pace is worked out again only for a march to spend it)
+  const marches = () =>
+    Array.from({ length: upToPhaseExclusive }, (_, ph) => theOrderField(orders, 'action', charId, ph)?.value).some(
+      doesAnOrderMarch,
+    );
+  const hisPaceFollows =
+    pools !== null && (hisPoolsAreAsked || marches()) && thePaceTheReportGivesIsHisColumns(report, char);
+  for (let ph = 0; ph < upToPhaseExclusive; ph++) {
+    if (pools && hisPaceFollows) hisPoolsFollowHisColumn(report, orders, char, ph, pools);
+    const action = theOrderField(orders, 'action', charId, ph)?.value;
+    // A FORCED MARCH and a NIGHT ATTACK are Moves in the turn (doesAnOrderMarch), so later phases' forms follow them as
+    // they follow a Move. All read their target as the turn does (R-128: the engine's whatAMarchsOrderNames, through
+    // src/shared/): `dir:<compass>` a step that way, `prov:<id>` or the province's bare number (as the Forced March's
+    // field writes it) a province.
+    // The RITE OF THE LEY (R-380, R-381): the hero steps to the province it names, however far, unless
+    // a march's border turns his column back; he marches no further this turn. (The rest, the sites the ley reaches,
+    // is the form's choice: it offers only those; a rite the turn refuses at the site is the turn's to tell.)
+    const theTarget = theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', charId, ph)?.value));
+    if (action === 'Perform Rite' && doesTheOrderNameTheRiteOfTheLey(theTarget)) {
+      const theEnd = worldMeta.provinces.find((p) => p.id === theProvinceALeyOrderNames(theTarget));
+      if (theEnd && theEnd.id !== locId && !aStepIsTurnedBackAtABorder(report, orders, char, ph, theEnd)) {
+        locId = theEnd.id;
+        if (pools) {
+          pools.left.land = 0;
+          pools.left.sea = 0;
+        }
+      }
+      continue;
+    }
+    if (!doesAnOrderMarch(action)) continue;
+    const named = whatAMarchsOrderNames(
+      theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', charId, ph)?.value)),
+    );
+    const curProv = worldMeta.provinces.find((p) => p.id === locId);
+    let toId: number | null = null;
+    if (named.by === 'province') {
+      if (worldMeta.provinces.some((p) => p.id === named.provinceId)) toId = named.provinceId;
+    } else if (curProv) {
+      const nid = theHexNextToAProvinceInADirection(curProv, named.direction, worldMeta.cols, worldMeta.rows);
+      if (nid !== null && worldMeta.provinces.some((p) => p.id === nid)) toId = nid;
+    }
+    if (toId === null || toId === locId) continue;
+    if (!curProv) {
+      locId = toId;
+      continue;
+    }
+    if (action === 'Night Attack' && !aProvinceIsNextDoor(report, curProv, toId)) continue;
+    const step = theStepAMarchTakes(report, orders, char, ph, curProv, toId, pools);
+    if (!('to' in step)) continue; // turned back: he stays
+    if (pools) pools.left[step.spends] -= 1;
+    locId = step.to.id;
+  }
+  const prov = worldMeta.provinces.find((p) => p.id === locId);
+  return { stands: { id: locId, name: (prov?.name ?? '') || 'Unknown' }, pools };
+}
+/** Why the turn is expected to turn back the march of the hero `charId` in the phase `ph` toward the province `toId`, on
+ *  the orders of the phases before; with where he then stays, and for a pace spent, which of his paces and its most. None
+ *  where it is expected to march, or the report can't say. */
+export function whyAMarchIsExpectedToBeTurnedBack(
+  theReport: TheReportAsTheFormsForecastsReadIt | null | undefined,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  charId: unknown,
+  ph: number,
+  toId: number,
+): { why: WhyAMarchIsTurnedBack; staysIn: string; pace?: { on: 'land' | 'sea'; most: number } } | null {
+  const report = theReport ?? {};
+  const char = (report.characters ?? []).find((x) => String(x.id) === String(charId));
+  if (!char) return null;
+  const { stands, pools } = theWalkOfAHerosOrders(report, orders, char, ph, true);
+  const from = (report.worldMeta?.provinces ?? []).find((p) => p.id === stands.id);
+  if (!from || from.id === toId) return null;
+  if (pools && thePaceTheReportGivesIsHisColumns(report, char))
+    hisPoolsFollowHisColumn(report, orders, char, ph, pools);
+  const step = theStepAMarchTakes(report, orders, char, ph, from, toId, pools);
+  if (!('why' in step)) return null;
+  return {
+    why: step.why,
+    staysIn: (from.name ?? '') || 'his province',
+    ...(step.spends && pools ? { pace: { on: step.spends, most: pools.most[step.spends] } } : {}),
+  };
 }
 
 // ══ MOVE ANALYSIS ════════════════════════════════════════════════════════════════════════════
@@ -1071,7 +1253,10 @@ function theFormsReplayOfThePhasesBefore(
   characters.forEach((x) => {
     armies.set(
       x,
-      (x.armies ?? []).map((a) => theCompanyAsTheFormCarriesIt(a)),
+      (x.armies ?? []).map((a) => ({
+        ...theCompanyAsTheFormCarriesIt(a),
+        itsPaceUnled: thePaceUnledOfACompanyHeLeads(x, a),
+      })),
     );
   });
   // the garrison of each province an order has touched, by the province's id as predictedLocation gives it

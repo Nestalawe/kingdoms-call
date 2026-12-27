@@ -212,7 +212,11 @@ export {
   theHeroesWhoMustActFirstInAPhase,
   theOrderTheHeroesActInAPhase,
 } from '../engine/rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
-export { theMovePoolAStepSpends } from '../engine/rules-on-plain-values/the-move-pools-a-column-marches-and-sails-by-and-the-pool-a-step-spends.ts';
+export {
+  theMovePointsAPoolHasLeftOnceItsMaximumChanges,
+  theMovePoolAStepSpends,
+  theMovePoolsOfAColumn,
+} from '../engine/rules-on-plain-values/the-move-pools-a-column-marches-and-sails-by-and-the-pool-a-step-spends.ts';
 export { theHexNextToAProvinceInADirection } from '../engine/rules-on-plain-values/the-hexes-next-to-a-province-on-a-map-that-wraps-east-to-west.ts';
 export { theShareOfAProvinceAnExploreOrderMaps } from '../engine/rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 export {

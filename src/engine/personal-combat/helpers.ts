@@ -73,6 +73,9 @@ export interface AFightersStatus {
    *  instead (R-478). */
   wrackRounds: number;
   dot: ALingeringHarm[];
+  /** The lingering harms laid on him since the round began (pcPushDot): they first bite at the next round's end
+   *  (R-541), so this round's end passes over them. Emptied as each round starts. */
+  _harmsLaidThisRound?: ALingeringHarm[] | undefined;
   mirrorImages: number;
   freeAttacksForFoe: number;
   fleeBonus: number;
@@ -267,6 +270,7 @@ interface AFighterAsHisStatusIsGuarded {
   readonly status?:
     | {
         dot?: (ALingeringHarm | null | undefined)[] | null | undefined;
+        _harmsLaidThisRound?: ALingeringHarm[] | undefined;
         _pending?: (() => void)[] | null | undefined;
       }
     | null
@@ -388,13 +392,26 @@ export function pcPushDot(
   // stacks a fresh three-round bleed on every hit and the target bleeds for the whole fight after
   // all — the exact thing the three-round cap exists to stop. Different afflictions still run side
   // by side.
-  const prev = cbt.status.dot.find((d) => d && theSameSourceOfALingeringHarm(d.source, theSource));
+  const laidThisRound = (cbt.status._harmsLaidThisRound ??= []);
+  const his = cbt.status.dot.filter((d) => d != null && theSameSourceOfALingeringHarm(d.source, theSource));
+  const prev = his.find((d) => d != null && laidThisRound.includes(d));
   if (prev) {
     prev.dmg = Math.max(prev.dmg, e.dmg);
     prev.rounds = Math.max(prev.rounds, e.rounds);
     return prev;
   }
+  // One laid in an earlier round still bites at this round's end (R-541): it keeps that bite alone, and the harm laid
+  // now takes over the rounds it had left after it, at the harder of the two.
+  const [older] = his;
+  if (older) {
+    if (older.rounds > 1) {
+      e.dmg = Math.max(older.dmg, e.dmg);
+      e.rounds = Math.max(older.rounds - 1, e.rounds);
+    }
+    older.rounds = 1;
+  }
   cbt.status.dot.push(e);
+  laidThisRound.push(e);
   return e;
 }
 /** Whether two lingering harms come from the same source: both from none, or of one kind and one name. */
@@ -422,9 +439,8 @@ export function theSameSourceOfALingeringHarm(
 // Deliberately NOT deferred:
 // · Effects that are ONLY a duration (Spiritwrack, Psychic Blast, Holy Symbol, Control Undead, a stun
 // scroll, Flash Powder). There is no "initial effect" for the rider to follow, so they bite at once.
-// · Damage-over-time. It already ticks in pcRoundStart, so a bleed applied mid-round first bites at
-// the start of the next round — it is the round after by construction, and deferring it again would
-// cost it a round.
+// · Damage-over-time. It bites as a round ends (pcRoundEnd), and never at the end of the round it is laid in (R-541):
+// it is the round after by construction, and deferring it again would cost it a round.
 export function pcDeferEffect(
   cbt: AFighterAsHisStatusIsGuarded | null | undefined,
   fn: (() => void) | null | undefined,

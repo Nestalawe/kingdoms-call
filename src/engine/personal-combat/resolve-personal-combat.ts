@@ -21,6 +21,7 @@ import {
   aHitHeldToHalfHisMostHp,
   pcHitChance,
   pcMeleeDamage,
+  pcRoundEnd,
   pcRoundStart,
   pcTakeHit,
 } from './to-hit-wounds-stuns-and-courage.ts';
@@ -351,6 +352,15 @@ export function resolvePersonalCombat(
       }
     });
   };
+  /** The round ends with both still fighting: the harms that linger on each bite (R-541). */
+  const _theRoundEnds = () => {
+    const now = theFightAsItIsNow(state);
+    if (A.hp <= 0 || B.hp <= 0 || now.fledBy || now.parley || now.stoleBy) return;
+    const mark = _stepMark();
+    pcRoundEnd(A, narrative);
+    pcRoundEnd(B, narrative);
+    _stepCheck(mark);
+  };
   A._fatalMark = null;
   B._fatalMark = null;
   for (let round = 0; round < maxRounds; round++) {
@@ -418,6 +428,7 @@ export function resolvePersonalCombat(
         if (!theFightAsItIsNow(state).mirror && caster === second && caster.hp > 0 && victim.hp > 0)
           pcAct(turnContext, caster, victim, narrative, state);
         _stepCheck(_sm);
+        _theRoundEnds();
         continue; // the victim has already acted, against the phantom
       }
     }
@@ -542,6 +553,7 @@ export function resolvePersonalCombat(
       if (theFightAsItIsNow(state).fledBy) break;
     }
     _stepCheck(_sm);
+    _theRoundEnds();
   }
   // Write back HP to underlying characters.
   [A, B].forEach((cbt) => {

@@ -1,6 +1,6 @@
 // R-248: no single hit, anywhere, takes more than half a fighter's most HP, and the fight says so. The rule on plain
 // values (aHitAfterTheHalfCap), and the hits of a personal fight that ask it: a blow taken (pcTakeHit), a round's
-// lingering harm (pcRoundStart), a shield that lashes back (pcMeleeStrike). When the cap holds a hit back the fight
+// lingering harm (pcRoundEnd), a shield that lashes back (pcMeleeStrike). When the cap holds a hit back the fight
 // writes one line, in words with no figures, so a rival never learns the target's most HP; a tighter cap the target
 // carries (a Legendary guardian's 20%) applies first, and then no such line. The orders' hits outside a fight
 // (Challenge, Rampage, Sniper's Mark, Divine Judgment) are pinned in their orders' own unit files.
@@ -16,7 +16,7 @@ import type { TurnContext } from '../../src/engine/turn/context.ts';
 
 const pc = await personalCombatEngine();
 const tc = pc.turnContext as unknown as TurnContext;
-const { pcRoundStart, pcTakeHit } = await import('../../src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts');
+const { pcRoundEnd, pcTakeHit } = await import('../../src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts');
 const { pcMeleeStrike } = await import('../../src/engine/personal-combat/melee-flight-and-archery.ts');
 const { pcMonsterCombatant, pcNewStatus } =
   await import('../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts');
@@ -84,7 +84,7 @@ describe('the hits of a personal fight outside a blow taken', () => {
     });
     const narrative: NarrativeLine[] = [];
     pc.pinned(0.99, () => {
-      pcRoundStart(f, narrative);
+      pcRoundEnd(f, narrative);
     });
     expect({ hp: f.hp, lines: heldBack(narrative) }).toEqual({ hp: 10, lines: 1 });
   });

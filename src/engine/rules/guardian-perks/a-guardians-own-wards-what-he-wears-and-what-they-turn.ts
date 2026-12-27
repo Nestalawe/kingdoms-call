@@ -3,7 +3,7 @@
 // wards he wears (pcArmourMerge: the best of his perks' wards of the kind; a school's ward for its school alone), and
 // what each does in the fight: the stun ward's chance to turn a stun as it lands (pcStunWard, beside his items'
 // refusal), a stun he is under cleared as a round starts when his wards turn every stun, every lingering harm sloughed
-// off by a whole ward (pcRoundStart, beside his items'), each tick's share turned (pcRoundStart), and the points a ward
+// off by a whole ward (pcRoundStart, beside his items'), each tick's share turned (pcRoundEnd), and the points a ward
 // against a spell's school takes off its cast (pcCastCombatSpell: never below 5, and none against the school he is weak
 // to). Each reads the perk's ward as its row writes it, and gives the ward the line names, so the lines' finders are
 // handed no kind of perk. The guardian perks' runners (the-registry-of-guardian-perks.ts) find and apply them.

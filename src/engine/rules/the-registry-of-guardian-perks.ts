@@ -190,7 +190,7 @@ export function theStunWardAGuardiansPerksGiveHim(
   return THE_REGISTRY_OF_GUARDIAN_PERKS[theKind].personalCombat["a guardian's perks: a stun takes hold"](theWards);
 }
 
-/** The runner of "personalCombat: a guardian's perks: a lingering harm bites" (pcRoundStart, each tick): the share of
+/** The runner of "personalCombat: a guardian's perks: a lingering harm bites" (pcRoundEnd, each tick): the share of
  *  each tick his perks turn (none worn: 0), and the ward the line names. */
 export function theLingeringHarmWardAGuardiansPerksGiveHim(
   theWards: TheWardsAsTheirEffectsReadThem | null | undefined,

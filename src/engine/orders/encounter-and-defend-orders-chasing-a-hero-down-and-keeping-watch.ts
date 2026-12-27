@@ -6,7 +6,7 @@ import {
   isHiddenByInvisibilityFrom,
   isHiddenChar,
 } from '../heroes/effective-skills-and-hidden-heroes.ts';
-import { advancePursuit, theHoundsOfGodRunHimDown } from '../heroes/pursuits-and-the-catch-roll.ts';
+import { advancePursuit } from '../heroes/pursuits-and-the-catch-roll.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
 import {
@@ -120,13 +120,9 @@ export function resolveEncounterCharacterOrder(
   if (c._encounteredThisPhase === quarry.id || quarry._encounteredThisPhase === c.id) {
     return;
   }
-  // THIEF L9 Vanish: no Encounter can be forced on someone who has melted into the shadows; but the Hounds of God
-  // (R-300) find him all the same.
-  if (
-    quarry._vanishTurn === G.turn &&
-    quarry.player !== c.player &&
-    !theHoundsOfGodRunHimDown(turnContext, c, quarry)
-  ) {
+  // THIEF L9 Vanish: no Encounter can be forced on someone who has melted into the shadows, by the Hounds of God
+  // either (R-540).
+  if (quarry._vanishTurn === G.turn && quarry.player !== c.player) {
     emit(turnContext, {
       type: 'move',
       fact: { kind: 'a hunter finds no trail of a quarry who has vanished', heroName: c.name, quarryName: quarry.name },

@@ -228,11 +228,23 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // the Hounds of God (R-299, R-300): a hero serving a Divine realm who chases or Encounters a hero of a realm it
-  // crusades against always catches him: the catch roll can't fail, and the quarry's Vanish doesn't stop him
-  // (Invisibility, a quarry who left no track, his ranks and the king's rule still do). "aHerosStanding: a realm's
-  // alignment lets its hero always catch his quarry"
-  'hounds-of-god': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
+  // the Hounds of God (R-299, R-540): a hero serving a Divine realm who chases or Encounters a hero of a realm it
+  // crusades against has these points more on his chance to catch him. "aHerosStanding: a realm's alignment gives its
+  // hero more chance to catch his quarry"
+  'hounds-of-god': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theChanceMoreToCatch: {
+        value: 25,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'has +{N} on his chance to catch him each phase',
+        inTheIntrosTable: 'your heroes have +{N} to catch its heroes they hunt',
+        inTheReportsSummary: "has +{N} on his chance to catch one of that realm's heroes",
+        inTheJoinForm: 'your heroes have +{N} to catch its heroes they hunt',
+      },
+    },
+  },
   // the Last Rites (R-303): every company killed in a battle in a province that was a Divine realm's consecrated
   // ground as the battle began leaves no grave, on either side; graves already there stay. "fate: a realm's alignment
   // lays the dead of its holy ground to rest"

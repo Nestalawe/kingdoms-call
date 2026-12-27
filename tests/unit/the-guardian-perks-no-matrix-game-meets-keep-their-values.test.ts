@@ -13,7 +13,7 @@
 //   ward against its school"; met acting in 5 or 6 games of 60, and no test saw its floor or its weakness rule): its
 //   points come off the cast's chance, never below 5, and the line names the perk; a guardian weak to the spell's
 //   school is never warded against it.
-// - A guardian's stun and lingering-harm wards as a round starts (pcRoundStart, through "a guardian's perks: a round
+// - A guardian's stun and lingering-harm wards as a round starts and ends (pcRoundStart and pcRoundEnd, through "a guardian's perks: a round
 //   starts" and "… a lingering harm bites"; no game clears a stun there, or sloughs off a harm by a perk's whole ward):
 //   wards that turn every stun clear a stun he is under, a lesser stun ward doesn't; a whole lingering-harm ward sloughs
 //   off every lingering harm, a lesser one turns its share of each tick; each line names his perk. And the runners of
@@ -198,6 +198,7 @@ describe("a guardian's stun and lingering-harm wards as a round starts", () => {
   const theRoundsWords = (t: Combatant): string[] => {
     const narrative: NarrativeLine[] = [];
     call('pcRoundStart', t, narrative);
+    call('pcRoundEnd', t, narrative);
     return wordsOf(narrative);
   };
 

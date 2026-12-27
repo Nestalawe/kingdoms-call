@@ -18,6 +18,7 @@ import {
   projectedMoveHost,
   theFirstStepTowardAFarProvince,
   theValueOfAField,
+  whyHisMarchIsExpectedToBeTurnedBack,
 } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
 
 /** A hero as the Move notice reads him: his name, the companies he leads and his Naval level. */
@@ -268,9 +269,43 @@ export function theMoveModeNoteToward(
   const step = far && dest ? theFirstStepTowardAFarProvince(ch.id, ph, dest.id) : undefined;
   return poMoveModeNote(ch, dest, projectedMoveHost(ch.id, ph), from, far, step);
 }
+// The province the target `tgt` of an order that marches a hero names (`prov:<id>`, or the bare number a Forced March's
+// field writes); none for a compass step or no target.
+export function theProvinceAMarchsFieldNames(tgt: string): number | null {
+  const named = /^(?:prov:)?(\d+)$/.exec(tgt.trim());
+  return named ? Number(named[1]) : null;
+}
+// The line under a march's field where the turn is expected to turn it back: why, and where he then stays, as the later
+// phases' fields set out from there. Nothing where it is expected to march.
+export function theNoteOfAMarchExpectedToBeTurnedBack(
+  charId: unknown,
+  ph: number,
+  toId: number | null,
+): KcSafeHtml | '' {
+  const answer = toId === null ? null : whyHisMarchIsExpectedToBeTurnedBack(charId, ph, toId);
+  if (!answer) return '';
+  const { pace, staysIn } = answer;
+  const byWhat = pace?.on === 'sea' ? 'at sea' : 'over land';
+  const why = {
+    'no route reaches it': 'no route his column can take reaches it.',
+    'his pace is spent': pace?.most
+      ? `by then he has no moves left ${byWhat} this turn (his column's pace is ${String(pace.most)}).`
+      : `his column can't move ${byWhat}.`,
+    "a neutral realm's border":
+      'a realm yours is neither allied nor at war with holds it, or has a host there, and turns back a hero who leads companies.',
+    'too little lift to put to sea': "his ships and flyers can't carry his column over the sea.",
+    'ships cannot cross land': 'a column with ships in it cannot march from land to land.',
+  }[answer.why];
+  return kcHtml`<div style="font-size:.72rem;color:#7a1010;background:#fdeaea;border:1px solid #c06060;border-radius:2px;padding:3px 6px;margin-top:3px">⛔ <strong>The turn is expected to refuse this march:</strong> ${why} He stays in <strong>${staysIn}</strong>, so his later orders set out from there.</div>`;
+}
 // Recompute the notice under one Move order (the dropdown's onchange; later phases are rebuilt
 // wholesale by onMoveEdited, which regenerates the note with them).
 export function refreshMoveModeNote(charId: unknown, ph: number) {
+  const refused = document.getElementById(`po-march-refused-${String(charId)}-${String(ph)}`);
+  if (refused) {
+    const toId = theProvinceAMarchsFieldNames(theTargetOfTheOrderInWords(charId, ph));
+    refused.innerHTML = String(theNoteOfAMarchExpectedToBeTurnedBack(charId, ph, toId));
+  }
   const host = document.getElementById(`po-move-mode-${String(charId)}-${String(ph)}`);
   if (!host) return;
   const note = theMoveModeNoteOf(charId, ph);
@@ -287,7 +322,7 @@ export function refreshAllMoveModeNotes() {
   chars.forEach((c) => {
     if (!c || c.alive === false) return;
     for (let p = 0; p <= 4; p++) {
-      if (document.getElementById(`po-move-mode-${String(c.id)}-${String(p)}`)) refreshMoveModeNote(c.id, p);
+      refreshMoveModeNote(c.id, p);
     }
   });
 }

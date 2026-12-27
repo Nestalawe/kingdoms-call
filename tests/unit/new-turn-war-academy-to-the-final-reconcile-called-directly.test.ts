@@ -767,6 +767,52 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect(texts(b)).toEqual([retires('One', p)]);
   });
 
+  /** The lines of the turn's end that tell a realm of a band in land it holds, each with who reads it. */
+  const theBandLines = (b: Board) =>
+    b
+      .lines()
+      .filter((l) => l.text.startsWith('[Intelligence] The mercenary band'))
+      .map((l) => [l.text, l.targets]);
+  const inLandOfRealm0 = (name: string) => {
+    const b = fresh();
+    const p = ring1(b, 3);
+    holdsOnly(b, 0, [p, 5]);
+    band(b, p, name);
+    return { b, p };
+  };
+
+  test('a band that leaves a province a realm holds is told to that realm alone, with the province it moved into (R-539)', () => {
+    const { b, p } = inLandOfRealm0('The Grey Lances');
+    rolled(b, [0.3, 0]);
+    const into = must(landAround(b, p)[0], 'the first');
+    expect(theBandLines(b)).toEqual([
+      [`[Intelligence] The mercenary band The Grey Lances has left ${p.name} for ${into.name}.`, [0]],
+    ]);
+  });
+
+  test('a band that retires in a province a realm holds is told to that realm alone (R-539)', () => {
+    const { b, p } = inLandOfRealm0('The Grey Lances');
+    rolled(b, [0.1]);
+    expect(theBandLines(b)).toEqual([
+      [`[Intelligence] The mercenary band The Grey Lances has disbanded in ${p.name}.`, [0]],
+    ]);
+  });
+
+  test('a band drawn to a capital of the League is told as it leaves held land, and not while it waits there (R-539)', () => {
+    const { b, p } = inLandOfRealm0('The Grey Lances');
+    creed(b, 1, 'Neutral');
+    const seat = must(b.G.world.provinces[Number(realm(b, 1)['homeProvinceId'])], 'the seat');
+    seat.owner = 1;
+    band(b, seat, 'Waiting Blades');
+    rolled(b, [0.3, 0.3]);
+    const now = must((b.G.mercenaries ?? [])[0], 'the band').location;
+    const into = must(b.G.world.provinces[now], 'into');
+    expect(into.id).not.toBe(p.id);
+    expect(theBandLines(b)).toEqual([
+      [`[Intelligence] The mercenary band The Grey Lances has left ${p.name} for ${into.name}.`, [0]],
+    ]);
+  });
+
   test('a band standing nowhere on the map stays where it is, and one retiring there was in “unknown”', () => {
     const b = fresh();
     band(b, ring1(b, 3), 'Lost', { location: 999 });

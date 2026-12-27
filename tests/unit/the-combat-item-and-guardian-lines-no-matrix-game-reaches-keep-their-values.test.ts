@@ -485,9 +485,11 @@ describe('a plea granted after a harm that is no blow (plan P1-12d28)', () => {
       pc.call('pcCharCombatant', { ...clone(pc.base), id, name, temper }) as AFighterInAPersonalCombat;
     const spared = aHero(9101, 'Made-up Fennick', 'Cowardly'),
       foe = aHero(9102, 'Made-up Ostrander', 'Brave');
-    // felled at the round's start by a lingering burn, before any blow: his plea is told at the end, and granted (a die
+    // felled at the round's end by a lingering burn, before any blow: his plea is told at the end, and granted (a die
     // of 1 on the d100, under any alignment's mercy)
     spared.hp = 2;
+    // both dazed: neither strikes nor runs before the burn bites at the round's end
+    spared.status.stun = foe.status.stun = 3;
     spared.status.dot = [
       { dmg: 5, rounds: 2, source: { kind: 'a combat item', itemName: "Vial of Alchemist's Fire" } },
     ];
@@ -524,6 +526,8 @@ describe("a plea's odds and its refusal, by the foe's own alignment (plan P1-19a
     const spared = aHero(9103, 'Made-up Tamsin', 'Cowardly', 'Neutral'),
       foe = aHero(9104, 'Made-up Corvane', 'Brave', alignment);
     spared.hp = 2;
+    // both dazed: neither strikes nor runs before the burn bites at the round's end
+    spared.status.stun = foe.status.stun = 3;
     spared.status.dot = [
       { dmg: 5, rounds: 2, source: { kind: 'a combat item', itemName: "Vial of Alchemist's Fire" } },
     ];

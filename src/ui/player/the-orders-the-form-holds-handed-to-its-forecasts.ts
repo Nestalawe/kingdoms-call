@@ -11,6 +11,7 @@ import {
   whatAHeroCarriesAsAPhaseBegins,
   whatAHeroLeadsAsAPhaseBegins,
   whereAHeroStandsAfterTheOrdersBefore,
+  whyAMarchIsExpectedToBeTurnedBack,
 } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
   theMagicLevelsAHerosPractisesBeforeAPhaseMayRaise,
@@ -112,6 +113,14 @@ export function theFirstStepTowardAFarProvince(
   toId: number,
 ): ReturnType<typeof theFirstStepOfAMarchTowardAFarProvince> {
   return theFirstStepOfAMarchTowardAFarProvince(currentReport, theOrdersTheFormHolds(currentReport), charId, ph, toId);
+}
+// why the turn is expected to turn back his march of the phase toward a province, if it is
+export function whyHisMarchIsExpectedToBeTurnedBack(
+  charId: unknown,
+  ph: number,
+  toId: number,
+): ReturnType<typeof whyAMarchIsExpectedToBeTurnedBack> {
+  return whyAMarchIsExpectedToBeTurnedBack(currentReport, theOrdersTheFormHolds(currentReport), charId, ph, toId);
 }
 export function projectedMoveHost(charId: unknown, ph: number): ReturnType<typeof theColumnAHeroMarchesWithInAPhase> {
   return theColumnAHeroMarchesWithInAPhase(currentReport, theOrdersTheFormHolds(currentReport), charId, ph);

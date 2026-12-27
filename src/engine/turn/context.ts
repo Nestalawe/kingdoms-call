@@ -145,6 +145,7 @@ export function createTurnContext<TheState>(
     // are still resolving; hosts raised meanwhile where a Defend general would answer wait in the queue.
     _tier0Open: false,
     _unitGainQueue: [],
+    thePhaseEachStrandedDefenderWasLastToldIn: new Map(),
     _warFrontAtStart: new Map(),
     _warFrontProvs: new Set(),
     lightLandMoves: {},
@@ -308,6 +309,9 @@ export interface TurnContext {
   _reports: { stealthRolled: boolean; built: boolean };
   /** The provinces each realm's heroes entered this phase, by realm. */
   enteredThisPhase: Record<number, Set<number>>;
+  /** The phase a general on Defend on drowned ground was last told he is stranded in, by his id: two answers of his
+   *  watch read the water in a phase, and he is told once. */
+  thePhaseEachStrandedDefenderWasLastToldIn: Map<number, number>;
   /** Distances between provinces, by `<from>:<to>`. */
   _distCache: Map<string, number>;
   /** The phase's Defend step is open: hosts raised meanwhile wait in _unitGainQueue. */

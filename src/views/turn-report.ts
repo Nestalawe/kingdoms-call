@@ -776,6 +776,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       merits: c.merits,
       effectiveSpeed: effSpd,
       effectiveSeaSpeed: effSeaSpd,
+      // what he adds to the pace of a column he leads, as the pools above take it: the order form's march forecast works
+      // his pace out again from it, once his orders change the companies he leads
+      whatHeAddsToAPace: {
+        toALandCompany: Number(marchSpeedBonus(marchLvl)),
+        toAShip: Number(navalSpeedBonus(0, navalLvl)),
+        toHisLandPool: theMovePointsAHerosTitlesAddToHisPool('land', heHoldsTheTitle),
+        toHisSeaPool: theMovePointsAHerosTitlesAddToHisPool('sea', heHoldsTheTitle),
+      },
       effectiveAirSpeed: _effAirSpd,
       hiredInPhase: c.hiredInPhase ?? -1, // -1 = was hired before this turn
       encounterPlan: c.encounterPlan ?? { tactics: ['ME'], notes: '' },
@@ -2651,6 +2659,8 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
                 skeletal: !!a._isSkeletal,
                 wildHunt: a._wildHuntUntilTurn != null,
                 wildHuntUntil: a._wildHuntUntilTurn ?? null,
+                // (its own pace, unled: the order form's march forecast reads it once a hero picks it up)
+                ...a.movement,
               }))
             : [],
       };

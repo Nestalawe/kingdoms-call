@@ -1,9 +1,11 @@
 # R-300: The Hounds of God overrule only the catch roll and the quarry's Vanish
 
 - **Decided:** 2026-12-11, a maintainer
-- **Status:** Confirmed
+- **Status:** Superseded
 - **Source:** Question 245 (B-09e's plan, 11 December 2026): what does the Hounds of God's "always catches" overrule: the catch roll and the quarry's Vanish only, also an armed quarry's ranks, or everything, Invisibility included? Answer: option 1.
-- **Enforced by:** [`the-hounds-of-god-a-divine-realms-hero-always-catches-a-hero-of-the-realm-it-crusades-against`](../../tests/unit/the-hounds-of-god-a-divine-realms-hero-always-catches-a-hero-of-the-realm-it-crusades-against.test.ts), [`war-orders-called-directly`](../../tests/unit/war-orders-called-directly.test.ts), [`war-orders-in-a-whole-turn`](../../tests/scenario/war-orders-in-a-whole-turn.test.ts)
+- **Enforced by:** no test yet
+
+Superseded by [R-540](R-540-the-hounds-of-god-give-a-crusading-divine-realms-hero-25-points-more-to-catch-his-quarry.md) on 2026-12-27: the Hounds of God add 25 points to the chance to catch a quarry, and his Vanish hides him from them.
 
 While a Divine realm crusades against a realm it is at war with, a hero serving it who chases or Encounters a hero of
 that realm always catches him: the catch roll can't fail, and the quarry's Vanish doesn't stop the chase. Everything
