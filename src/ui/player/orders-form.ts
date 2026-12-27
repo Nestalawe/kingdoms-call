@@ -35,7 +35,7 @@ import {
 } from './move-analysis.ts';
 import {
   refreshAllOncePerTurn,
-  scheduleTheMovesRefresh,
+  scheduleTheFieldsRefresh,
   syncAllPreOrderCards,
   syncAllResurrectCards,
   syncResurrectCard,
@@ -58,6 +58,10 @@ import {
   theCutADruidShortfallMakesInPercent,
 } from './skills-and-projections.ts';
 import { buildTargetField, refreshExploreNotes } from './order-targets.ts';
+import {
+  drawAnOrdersField,
+  takeAwayTheCheckNoteOfTheFieldChanged,
+} from './an-orders-field-and-the-province-it-was-built-for.ts';
 import { renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
 import {
   aHerosHeaderBar,
@@ -221,7 +225,8 @@ document.addEventListener(
   (ev) => {
     if (!(ev.target instanceof Element && ev.target.closest('#orders-column'))) return;
     scheduleOrderLedgerP();
-    scheduleTheMovesRefresh(); // any order may change where a later march sets out from
+    takeAwayTheCheckNoteOfTheFieldChanged(ev.target);
+    scheduleTheFieldsRefresh(); // any order may change where a later one is given
   },
   true,
 );
@@ -700,7 +705,7 @@ function theOrdersFormBuilt(
         );
         if (!action) return; // "— Choose —": nothing to rebuild
         try {
-          wrap.innerHTML = String(buildTargetField(c, ph, { ...theSavedOrderAsTheFieldReadsIt(saved), action }));
+          drawAnOrdersField(wrap, c, ph, { ...theSavedOrderAsTheFieldReadsIt(saved), action });
         } catch (e) {
           console.warn('target field rebuild failed', c.id, ph, e);
         }
@@ -739,7 +744,7 @@ function theOrdersFormBuilt(
   } catch (e) {
     console.warn('pre-order card rebuild failed', e);
   }
-  scheduleTheMovesRefresh(); // (the pre-order cards' orders, restored after the marches)
+  scheduleTheFieldsRefresh(); // (the pre-order cards' orders, restored after the heroes')
   setTimeout(scheduleOrderLedgerP, 300); // treasury ledger (item 6) once the form and its pre-order cards are in place
 
   // Populate the per-character pre-battle magic (Cast from School) control.
@@ -1122,12 +1127,10 @@ export function onSpellChange(charId: unknown, ph: number, selectedSpell: unknow
     theValueOfThePagesFieldOrNone(`po-action-${String(charId)}-${String(ph)}`),
     'Cast Spell',
   );
-  wrap.innerHTML = String(
-    buildTargetField(char, ph, {
-      action: liveAction === 'Use Item' ? 'Use Item' : 'Cast Spell',
-      target: selectedSpell,
-    }),
-  );
+  drawAnOrdersField(wrap, char, ph, {
+    action: liveAction === 'Use Item' ? 'Use Item' : 'Cast Spell',
+    target: selectedSpell,
+  });
   if (liveAction === 'Cast Spell') refreshLaterCastSpells(charId, ph); // a spell from another school frees or spends a later slot
 }
 

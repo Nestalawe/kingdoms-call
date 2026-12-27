@@ -21,6 +21,11 @@ import {
 import { doSaveOrders, doSubmitOrders, restoreSubmitWrap } from './briefing-and-submit.ts';
 import { buildTargetField, refreshExploreNotes, theBloodOfferingsHint } from './order-targets.ts';
 import type { AHeroAsTheTargetFieldsReadHim, TheReportAsTheTargetFieldsReadIt } from './order-targets.ts';
+import {
+  anOrdersFieldBuiltAgainWhereHeNowStands,
+  drawAnOrdersField,
+  wasAnOrdersFieldBuiltForAnotherProvince,
+} from './an-orders-field-and-the-province-it-was-built-for.ts';
 import { leadsArmiesP, provLinkHtml } from './map-symbols.ts';
 import { aHerosNameThatLightsHisProvince } from './a-heros-header-bar-in-the-orders-and-the-chronicle.ts';
 import {
@@ -178,12 +183,11 @@ export function onActionChange(charId: unknown, ph: number, charIdx: number): vo
   const wrap = document.getElementById(`po-target-wrap-${String(charId)}-${String(ph)}`);
   if (!wrap) return;
   const char = theHeroOrTheOneAtHisPlace(charId, charIdx);
-  const saved = { action: theActionOrNone(action) };
-  wrap.innerHTML = String(buildTargetField(char, ph, saved));
+  drawAnOrdersField(wrap, char, ph, { action: theActionOrNone(action) });
   refreshOncePerTurnOptions(charId); // 2026-09-24: once-per-turn orders leave later phases' dropdowns
   refreshLaterCastSpells(charId, ph); // 2026-10-13: a Practice or Cast here changes later casts' limits
   setTimeout(refreshExploreNotes, 0); // earlier/later Explore projections depend on every order
-  scheduleTheMovesRefresh(); // …and so do every march's options and its notices
+  scheduleTheFieldsRefresh(); // …and so does every later field that reads where he stands
 
   // Sync the hired-hero future-order card. syncHiredHeroCard injects it when this is a Hire Hero
   // order with a hero selected, and tears it down (and unregisters the placeholder) the moment the
@@ -232,7 +236,7 @@ export function onMoveEdited(charId: unknown, ph: number): void {
   const char = (currentReport?.characters ?? []).find((c) => String(c.id) === String(charId));
   if (!char) return;
   setTimeout(refreshExploreNotes, 0); // a changed path moves where later Explore orders land
-  scheduleTheMovesRefresh(); // …and changes which province each later move sets out for
+  scheduleTheFieldsRefresh(); // …and changes which province each later order is given in
   refreshMoveModeNote(charId, ph); // land / naval / flying notice for the newly chosen destination
   // The player just addressed THIS move — clear its own flag.
   const ownNote = document.getElementById(`po-move-note-${String(charId)}-${String(ph)}`);
@@ -246,7 +250,7 @@ export function onMoveEdited(charId: unknown, ph: number): void {
     // built from predictedLocation, so it goes stale exactly as a Move does. Rebuild with the
     // order's OWN action, not a hardcoded 'Move', or a Forced March would be handed the plain move
     // field.
-    if (!doesAnOrderMarch(laterAction)) continue; // scoped to the orders that march him
+    if (!doesAnOrderMarch(laterAction)) continue; // (the other orders: the refresh scheduled above)
     theMarchsFieldRebuilt(char, later, laterAction);
   }
 }
@@ -256,32 +260,38 @@ function theMarchsFieldRebuilt(char: AHeroAsThePreOrderCardsHoldHim, ph: number,
   const wrap = document.getElementById(`po-target-wrap-${String(char.id)}-${String(ph)}`);
   if (!wrap) return;
   const savedT = getOrderTarget(char.id, ph);
-  wrap.innerHTML = String(buildTargetField(char, ph, { action: theActionOrNone(action), target: savedT }));
+  drawAnOrdersField(wrap, char, ph, { action: theActionOrNone(action), target: savedT });
   const note = savedT ? document.getElementById(`po-move-note-${String(char.id)}-${String(ph)}`) : null;
   if (!note) return;
   note.style.display = 'block';
   note.innerHTML =
     '⚠ <strong>Update me</strong> — an earlier order changed, so this order now sets out from a different province. Re-check its direction.';
 }
-// Every march on the form whose hero now sets out from another province than the one its field was built from, built
-// again. Where he stands as a phase begins follows any earlier order of his, a comrade's (companies handed to him change
-// his pace) and the declarations of war (they open a border), so the form asks it whenever one changes. Phase by phase, as
-// a field built again changes only the phases after it.
-let theMovesRefresh: ReturnType<typeof setTimeout> | undefined;
-/** refreshMovesThatSetOutFromElsewhere once the page has done with a change: one refresh, however many ask for it. */
-export function scheduleTheMovesRefresh(): void {
-  clearTimeout(theMovesRefresh);
-  theMovesRefresh = setTimeout(refreshMovesThatSetOutFromElsewhere, 0);
+// Every order on the form whose field reads where the hero stands, and was built for another province than the one he now
+// stands in as its phase begins, built again. Where he stands follows any earlier order of his, a comrade's (companies
+// handed to him change his pace) and the declarations of war (they open a border), so the form asks it whenever one
+// changes. Phase by phase, as a field built again changes only the phases after it.
+let theFieldsRefresh: ReturnType<typeof setTimeout> | undefined;
+/** refreshTheFieldsBuiltForAnotherProvince once the page has done with a change: one refresh, however many ask for it. */
+export function scheduleTheFieldsRefresh(): void {
+  clearTimeout(theFieldsRefresh);
+  theFieldsRefresh = setTimeout(refreshTheFieldsBuiltForAnotherProvince, 0);
 }
-export function refreshMovesThatSetOutFromElsewhere(): void {
+export function refreshTheFieldsBuiltForAnotherProvince(): void {
   const heroes = (currentReport?.characters ?? []).filter((c) => c.alive !== false);
   for (let ph = 0; ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; ph++)
     heroes.forEach((c) => {
-      const field = document.getElementById(`po-target-${String(c.id)}-${String(ph)}`);
-      const builtFrom = field?.getAttribute('data-sets-out-from');
-      if (builtFrom == null || builtFrom === String(predictedLocation(c.id, ph)?.id ?? '')) return;
-      const action = theValueOfThePagesField(`po-action-${String(c.id)}-${String(ph)}`);
-      if (doesAnOrderMarch(action)) theMarchsFieldRebuilt(c, ph, action);
+      const action = theActionOrNone(theValueOfThePagesField(`po-action-${String(c.id)}-${String(ph)}`));
+      if (!action || !wasAnOrdersFieldBuiltForAnotherProvince(c.id, ph, action)) return;
+      if (doesAnOrderMarch(action)) {
+        theMarchsFieldRebuilt(c, ph, action);
+        return;
+      }
+      if (!anOrdersFieldBuiltAgainWhereHeNowStands(c, ph, action)) return;
+      // the order card of a hero he no longer hires, raises or charms goes with the choice
+      syncHiredHeroCard(c.id, ph);
+      syncResurrectCard();
+      syncCharmCard(c.id, ph);
     });
   refreshAllMoveModeNotes();
 }
@@ -314,13 +324,11 @@ export function _fillSyntheticOrderCard(fakeId: unknown, savedPhases: unknown, s
     const wrap = document.getElementById(`po-target-wrap-${String(fakeId)}-${String(p)}`);
     if (wrap) {
       try {
-        wrap.innerHTML = String(
-          buildTargetField(fake, p, {
-            action,
-            target: theFieldOrNoWords(theField(o, 'target')),
-            extra: theFieldOrNoWords(theField(o, 'extra')),
-          }),
-        );
+        drawAnOrdersField(wrap, fake, p, {
+          action,
+          target: theFieldOrNoWords(theField(o, 'target')),
+          extra: theFieldOrNoWords(theField(o, 'extra')),
+        });
       } catch {
         // a field that fails to build is left as the card drew it
       }
@@ -517,13 +525,11 @@ export function _fillResurrectCard(fakeId: unknown, saved: AResurrectCardsOrders
     const wrap = document.getElementById(`po-target-wrap-${String(fakeId)}-${String(p)}`);
     if (wrap) {
       try {
-        wrap.innerHTML = String(
-          buildTargetField(fake, p, {
-            action,
-            target: theFieldOrNoWords(theField(o, 'target')),
-            extra: theFieldOrNoWords(theField(o, 'extra')),
-          }),
-        );
+        drawAnOrdersField(wrap, fake, p, {
+          action,
+          target: theFieldOrNoWords(theField(o, 'target')),
+          extra: theFieldOrNoWords(theField(o, 'extra')),
+        });
       } catch {
         // a field that fails to build is left as the card drew it
       }
@@ -1314,7 +1320,7 @@ export function rebuildTargetWrap(charId: unknown, ph: number): void {
     extra: getOrderExtra(charId, ph),
   };
   try {
-    wrap.innerHTML = String(buildTargetField(c, ph, saved));
+    drawAnOrdersField(wrap, c, ph, saved);
   } catch (e) {
     console.warn('target rebuild failed', e);
   }
@@ -1330,7 +1336,8 @@ export function refreshLaterCastSpells(charId: unknown, fromPh: number): void {
     if (theFieldOrNoWords(theValueOfThePagesField(`po-action-${String(charId)}-${String(later)}`)) !== 'Cast Spell')
       continue;
     const wrap = document.getElementById(`po-target-wrap-${String(charId)}-${String(later)}`);
-    if (!wrap) continue;
+    // (cast from another province now: the refresh of the fields builds it, and asks the player to check it)
+    if (!wrap || wasAnOrdersFieldBuiltForAnotherProvince(charId, later, 'Cast Spell')) continue;
     const before = getOrderTarget(charId, later);
     // only a spell the table knows goes back into the rebuilt markup; the spell's own target is put
     // back afterwards as the field's value, never as markup
@@ -1339,7 +1346,7 @@ export function refreshLaterCastSpells(charId: unknown, fromPh: number): void {
     const spell = at >= 0 ? known[at] : '';
     const savedExtra = getOrderExtra(charId, later);
     try {
-      wrap.innerHTML = String(buildTargetField(c, later, { action: 'Cast Spell', target: spell, extra: '' }));
+      drawAnOrdersField(wrap, c, later, { action: 'Cast Spell', target: spell, extra: '' });
     } catch (e) {
       console.warn('cast refresh failed', e);
     }

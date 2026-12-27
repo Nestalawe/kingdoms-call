@@ -1,0 +1,379 @@
+// A later season's order on the orders form that reads where the hero stands (the garrison he picks up, the companies
+// raised there, the lairs, the heroes beside him, the ground he blesses) shows the province he will stand in, whichever
+// earlier order changes: its field is built again, a choice that still stands there is kept, one that named something
+// of the old province is cleared, and the player is asked to check it.
+//
+// - Every order the form offers, in every creed: once the first season's Move is taken back, the second season's field
+//   shows what picking the order again shows. The orders this changes are listed, so a field that stops reading his
+//   province, or a new order whose field does, turns the test red until the list says so.
+// - What is kept and what is cleared, order by order, by what the form then sends.
+//
+// (The later marches, which open on a direction, are the-order-forms-later-marches-set-out-from-where-the-orders-before-
+// them-leave-him.test.ts's.)
+//
+// Level 4 (page): the fields are built again by the booted portal's own listeners, which only the page runs: the portal
+// booted in jsdom (tests/lib/boot.ts) on the fake database.
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
+import { makeAFakeDb } from '../lib/fake-db.ts';
+import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
+
+const errs: string[] = [];
+let P: PageWindow;
+let doc: Document;
+const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+beforeAll(async () => {
+  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
+    supabase: { createClient: () => ({}) },
+    db: makeAFakeDb([DB_VERSION]).db,
+    setup(w) {
+      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
+      w.console.error = (...a: unknown[]) => {
+        const t = a.map(String).join(' ');
+        if (/Could not load|stub|fetch/i.test(t)) return;
+        errs.push('console.error: ' + t);
+      };
+      w.console.warn = (...a: unknown[]) => errs.push('console.warn: ' + a.map(String).join(' '));
+      w.console.log = () => undefined;
+    },
+  }).window;
+  await settle(400);
+  doc = P['document'] as Document;
+});
+afterAll(() => {
+  P.close();
+});
+
+// ── The world: three rows of eight provinces, each named by its number. Aldric's realm holds all but Hex 12 (Fernwick's,
+// at war with it). Aldric stands in Hex 10 and can step to Hex 11 or Hex 9; his comrade Bryn stands in Hex 11.
+const [COLS, ROWS] = [8, 3];
+const SEA = 3;
+const provinces = Array.from({ length: COLS * ROWS }, (_, id) => ({
+  id,
+  row: Math.floor(id / COLS),
+  col: id % COLS,
+  name: `Hex ${String(id)}`,
+  terrain: id === SEA ? 'sea' : 'plains',
+  tier: id === 12 ? 'foreign' : 'owned',
+  owner: id === 12 ? 1 : 0,
+  ownerName: id === 12 ? 'Fernwick' : '',
+  tax: 3,
+  explored: 50,
+  features: [],
+  neighbors: [id - 1, id + 1, id - COLS, id + COLS].filter((n) => n >= 0 && n < COLS * ROWS),
+}));
+const company = (unitName: string, type = 'Men-at-Arms') => ({
+  type,
+  unitName,
+  quality: 'Average',
+  race: 'Human',
+  moveRate: 2,
+  moveKind: 'land',
+});
+const guards = (id: number, n: number) =>
+  Array.from({ length: n }, (_, i) => company(`Guard ${String(id)}.${String(i)}`));
+const raised = (type: string) => ({ type, maxPerTurn: 2, cost: 3, upkeep: 1, quality: 'Average', moveRate: 2 });
+/** What the report knows of Hex 10 and Hex 11: each its own garrison, companies, lairs and wandering hero. */
+const orderData = (id: number, terrain = 'plains') => ({
+  id,
+  name: `Hex ${String(id)}`,
+  owner: 0,
+  canRecruit: true,
+  terrain,
+  race: 'Human',
+  tax: 3,
+  armyTypes: [raised('Archers'), ...(id === 11 ? [raised('Knights')] : [])],
+  garrisonArmies: guards(id, id === 11 ? 3 : 2),
+  features: [
+    { idx: 0, name: `Cave ${String(id)}`, monster: 'Wolf', monsterCat: 'Beast', monsterPower: 'Weak' },
+    ...(id === 11 ? [{ idx: 1, name: 'The Stones', ritualSite: true, sacredTo: 0 }] : []),
+  ],
+  availableHeroes: [
+    {
+      id: id === 11 ? '111' : '110',
+      name: `Wanderer ${String(id)}`,
+      race: 'Human',
+      alignment: 'Neutral',
+      skills: { melee: 2 },
+    },
+  ],
+});
+const seen = (id: string, locationId: number) => ({
+  id,
+  name: id,
+  player: 1,
+  locationId,
+  locationName: `Hex ${String(locationId)}`,
+  alive: true,
+  isKing: false,
+  armies: 0,
+});
+const skills = Object.fromEntries(
+  // prettier-ignore
+  ['march', 'melee', 'archery', 'tactical', 'naval', 'sage', 'spy', 'thief', 'druid', 'explorer', 'white', 'psychic',
+    'illusory', 'elemental', 'necromancy'].map((k) => [k, 9]),
+);
+const hero = (id: string, name: string, locationId: number, isKing: boolean) => ({
+  id,
+  name,
+  player: 0,
+  isKing,
+  locationId,
+  locationName: `Hex ${String(locationId)}`,
+  hp: 20,
+  maxHp: 20,
+  armies: [company(`${name}'s Spears`), company(`${name}'s Shields`)],
+  items: [{ id: 'i1', name: 'Plain Cloak' }],
+  skills,
+  effectiveSpeed: 2,
+  effectiveSeaSpeed: 0,
+  whatHeAddsToAPace: { toALandCompany: 0, toAShip: 0, toHisLandPool: 0, toHisSeaPool: 0 },
+});
+async function theForm(alignment = 'Good'): Promise<void> {
+  const report = {
+    turn: 9,
+    _liveTurn: 9,
+    playerIndex: 0,
+    characters: [hero('h1', 'Aldric', 10, true), hero('h2', 'Bryn', 11, false)],
+    kingdom: { gold: 500, alignment, theRitesAreOpen: true },
+    ownedProvinces: provinces.filter((p) => p.owner === 0).map((p) => ({ id: p.id, name: p.name })),
+    provinceOrderData: { 10: orderData(10, 'forest'), 11: orderData(11) },
+    mercIntel: [{ id: 'm11', locationId: 11, type: 'Knights', quality: 'Veteran', cost: 5 }],
+    visibleChars: [seen('Foe Ten', 10), seen('Foe Eleven', 11)],
+    knownDeadHeroes: [],
+    diplomacy: { known: [{ index: 1, name: 'Fernwick', relation: 'enemy', alignment: 'Undead' }] },
+    worldMeta: { cols: COLS, rows: ROWS, provinces },
+  };
+  P.eval(`currentGamePlayer={id:'gpx',orders:null}; diploChoices={}; currentReport=${JSON.stringify(report)};`);
+  (P['buildOrdersForm'] as (chars: unknown, a: boolean, b: null, turn: number) => void)(
+    P.eval('currentReport.characters'),
+    false,
+    null,
+    9,
+  );
+  await settle(5);
+}
+
+// ── The player's own clicks ──
+const theField = (id: string): HTMLSelectElement => {
+  const el = doc.querySelector<HTMLSelectElement>(`#${id}`);
+  if (!el) throw new Error(`the form shows no field ${id} (${errs.slice(0, 3).join(' | ')})`);
+  return el;
+};
+const changed = async (el: Element) => {
+  el.dispatchEvent(new (P['Event'] as typeof Event)('change', { bubbles: true }));
+  await settle(5);
+};
+async function pick(id: string, value: string): Promise<void> {
+  const el = theField(id);
+  if (![...el.options].some((o) => o.value === value)) throw new Error(`${id} offers no ${value}`);
+  el.value = value;
+  await changed(el);
+}
+const order = (ph: number, action: string) => pick(`po-action-h1-${String(ph)}`, action);
+const aim = (ph: number, target: string) => pick(`po-target-h1-${String(ph)}`, target);
+const wrap = () => theField('po-target-wrap-h1-1');
+/** Ticks the box of the second season's field that holds `value`, or the one whose label starts with it. */
+async function tick(value: string): Promise<void> {
+  const box = [...wrap().querySelectorAll<HTMLInputElement>('input[type=checkbox]')].find((b) => b.value === value);
+  if (!box) throw new Error(`no box ${value}`);
+  box.checked = true;
+  await changed(box);
+}
+/** He marches to Hex 11 in the first season and is given `action` in the second. */
+async function inHex11(action: string): Promise<void> {
+  await order(0, 'Move');
+  await aim(0, 'prov:11');
+  await order(1, action);
+}
+/** The first season's Move taken back: he stands in Hex 10. */
+const backInHex10 = () => order(0, 'Rest');
+const sends = (part: 'target' | 'extra' = 'target') => theField(`po-${part}-h1-1`).value;
+const theNote = () => wrap().querySelector('.po-check-note')?.textContent ?? '';
+/** What the field shows a player: its words, what stands in its empty boxes, and what each option and box holds. */
+const shown = () => {
+  const copy = wrap().cloneNode(true) as HTMLElement;
+  // (the lines that speak of the choice kept: a march keeps its direction, which picking the order again doesn't)
+  for (const note of copy.querySelectorAll('.po-check-note, [id^="po-move-note"], [id^="po-march-refused"]'))
+    note.remove();
+  return [
+    copy.textContent.replace(/\s+/g, ' ').trim(),
+    ...[...copy.querySelectorAll('input')].map((i) => (i.type === 'hidden' ? '' : i.placeholder || i.value)),
+    ...[...copy.querySelectorAll('option')].map((o) => o.value),
+  ].join('|');
+};
+
+/** The orders whose field differs between Hex 10 and Hex 11, by the creed that alone is offered them ('every' for all). */
+// prettier-ignore
+const THE_ORDERS_THAT_READ_WHERE_HE_STANDS: Readonly<Record<string, readonly string[]>> = {
+  every: ['Assassinate', 'Blockade', 'Cast Spell', 'Challenge', 'Chart the Unknown', 'Defend', 'Explore',
+    'Forced March', 'Hire Hero', 'Hunting Rumours', 'Leave/Transfer Army', 'Move', 'Pick Up Army', 'Rain of Arrows',
+    'Rampage', 'Recruit Armies', 'Search Lair', 'Send Item', "Sniper's Mark", 'Spy', 'Steal'],
+  Neutral: ['Trade Pact'],
+  Evil: ['Night Attack'],
+  Divine: ['Consecrate'],
+  Undead: ['Bind the Bones', 'Blight the Land'],
+  Pagan: ['Perform Rite'],
+  Druidic: ['Grow the Wild'],
+};
+
+test(
+  'every order, in every creed: an earlier Move taken back, the later field shows what picking the order again shows',
+  // about 60 orders, each given five times: 8 s on a laptop, and a runner has taken five times that at worst
+  timeLimitGivenAsANumber(60_000),
+  async () => {
+    const offeredIn = async (creed: string) => {
+      await theForm(creed);
+      return [...theField('po-action-h1-1').options].map((o) => o.value).filter(Boolean);
+    };
+    const inGood = await offeredIn('Good');
+    const stale: string[] = [];
+    const reads: Record<string, string[]> = {};
+    for (const creed of ['Good', 'Neutral', 'Evil', 'Divine', 'Undead', 'Pagan', 'Druidic']) {
+      const offered = await offeredIn(creed);
+      for (const action of creed === 'Good' ? inGood : offered.filter((a) => !inGood.includes(a))) {
+        await inHex11(action);
+        const at11 = shown();
+        await backInHex10();
+        const followed = shown();
+        await order(1, '');
+        await order(1, action);
+        const at10 = shown();
+        if (at11 === at10) continue;
+        (reads[creed === 'Good' ? 'every' : creed] ??= []).push(action);
+        if (followed !== at10) stale.push(action);
+      }
+    }
+    expect(stale, 'the orders left showing Hex 11').toEqual([]);
+    for (const list of Object.values(reads)) list.sort((a, b) => a.localeCompare(b));
+    expect(reads).toEqual(THE_ORDERS_THAT_READ_WHERE_HE_STANDS);
+    expect(errs, 'no page error').toEqual([]);
+  },
+);
+
+test("Pick Up Army: the third company of Hex 11's garrison is not sent for Hex 10's, and the player is asked to check", async () => {
+  await theForm();
+  await inHex11('Pick Up Army');
+  await tick('g:1');
+  expect(sends()).toBe('g:1');
+  await backInHex10();
+  expect(wrap().textContent).toContain('Guard 10.1');
+  expect(wrap().textContent).not.toContain('Guard 11');
+  expect(sends()).toBe('');
+  expect(theNote()).toContain('Update me');
+  // another change of the march keeps the request, though nothing is ticked any more; an answer in the field ends it
+  await order(0, 'Move');
+  await aim(0, 'prov:11');
+  expect(theNote()).toContain('Update me');
+  await tick('g:2');
+  expect(theNote()).toBe('');
+  expect(sends()).toBe('g:2');
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test('Pick Up Army: "All garrison armies" means the same in another garrison, so it stays ticked', async () => {
+  await theForm();
+  await inHex11('Pick Up Army');
+  await tick('all');
+  // (its own handler writes "all": the page's inline handlers run on the box's change)
+  expect(sends()).toBe('all');
+  await backInHex10();
+  expect(sends()).toBe('all');
+  expect(wrap().textContent).toContain('All garrison armies (2)');
+  expect(theNote()).toContain('Update me');
+});
+
+test('Recruit Armies: companies raised in both provinces stay ticked; those raised only in the old one, and its mercenaries, go', async () => {
+  await theForm();
+  await inHex11('Recruit Armies');
+  for (const box of ['Archers|1', 'Knights|1', 'merc:m11']) await tick(box);
+  expect(sends().split(',').sort()).toEqual(['Archers|1', 'Knights|1', 'merc:m11']);
+  await backInHex10();
+  expect(sends()).toBe('Archers|1');
+  expect(theNote()).toContain('Update me');
+});
+
+test('Leave/Transfer Army: his companies stay ticked for a garrison; for a comrade no longer beside him, nothing is sent to anyone else', async () => {
+  await theForm();
+  await inHex11('Leave/Transfer Army');
+  await tick("Aldric's Shields");
+  await backInHex10();
+  expect([sends(), sends('extra')]).toEqual(["Aldric's Shields", '-1']);
+  expect(wrap().textContent).toContain('Garrison in Hex 10');
+  await inHex11('Leave/Transfer Army');
+  await tick("Aldric's Shields");
+  await pick('po-extra-h1-1', 'h2');
+  await backInHex10();
+  expect([sends(), sends('extra')]).toEqual(['', '']);
+  expect(theNote()).toContain('Update me');
+});
+
+test.for([
+  ['Search Lair', '0', ''],
+  ['Assassinate', 'Foe Eleven', ''],
+  ['Steal', 'Foe Eleven', ''],
+  ['Spy', 'char:Foe Eleven', ''],
+  ['Hire Hero', '111', ''],
+  ['Chart the Unknown', '11', '11'], // (Hex 11 is next door to Hex 10: still in his reach)
+  ['Chart the Unknown', '12', ''],
+] as const)('%s aimed at %s from Hex 11 sends "%s" once he stands in Hex 10', async ([action, target, then]) => {
+  await theForm();
+  await inHex11(action);
+  await aim(1, target);
+  await backInHex10();
+  expect(sends()).toBe(then);
+  expect(theNote()).toContain('Update me');
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test('Spy: once the hero he spied on is not beside him, the field speaks of a Spy on the province, as when picked again', async () => {
+  await theForm();
+  await inHex11('Spy');
+  await aim(1, 'char:Foe Eleven');
+  await backInHex10();
+  const followed = shown();
+  await order(1, '');
+  await order(1, 'Spy');
+  expect(followed).toBe(shown());
+});
+
+test('Hire Hero: the order card of a hero he no longer reaches goes with the choice', async () => {
+  await theForm();
+  await inHex11('Hire Hero');
+  await aim(1, '111');
+  await settle(150);
+  expect(doc.querySelector('#hired-hero-orders-h1-1')).not.toBeNull();
+  await backInHex10();
+  await settle(150);
+  expect(doc.querySelector('#hired-hero-orders-h1-1')).toBeNull();
+});
+
+test('Cast Spell: an earlier Move aimed elsewhere moves the ground a Bless reaches; a province still in reach is kept', async () => {
+  await theForm();
+  const ground = () => [...theField('po-extra-h1-1').options].map((o) => o.value).filter(Boolean);
+  await inHex11('Cast Spell');
+  await aim(1, 'Bless Province');
+  expect(ground()).toContain('12');
+  await pick('po-extra-h1-1', '10');
+  await aim(0, 'prov:9');
+  expect(sends()).toBe('Bless Province');
+  expect(ground()).toContain('8');
+  expect(ground()).not.toContain('12');
+  expect(sends('extra')).toBe('10');
+  expect(theNote()).toContain('Update me');
+  await aim(0, 'prov:11');
+  await pick('po-extra-h1-1', '12');
+  await backInHex10();
+  expect([sends(), sends('extra')]).toEqual(['Bless Province', '']);
+  expect(theNote()).toContain('Update me');
+});
+
+test('an earlier order that leaves him where he stood changes nothing, and asks nothing', async () => {
+  await theForm();
+  await order(1, 'Pick Up Army');
+  await tick('g:1');
+  await order(0, 'Rest');
+  await order(0, 'Explore');
+  expect(sends()).toBe('g:1');
+  expect(theNote()).toBe('');
+});

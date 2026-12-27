@@ -42,9 +42,9 @@ rule there, once. Rules are restated:
     turn refuses at a border, by the sea or with ships over land is asked of the engine's rules on the Move note's
     column; his pace follows the companies he leads from phase to phase (the engine's `theMovePoolsOfAColumn`, on each
     company's pace unled and the report's `whatHeAddsToAPace`), spent a step by `theMovePoolAStepSpends`; one step
-    toward a far province follows the engine's route and its safe-ground preference on the report's map. A march's
-    field holds the province it was built from (`data-sets-out-from`), and `refreshMovesThatSetOutFromElsewhere`
-    builds it again once another order or a declaration moves him;
+    toward a far province follows the engine's route and its safe-ground preference on the report's map. A field
+    that reads where he stands is built again once he is moved (`refreshTheFieldsBuiltForAnotherProvince`; its
+    list of orders: `an-orders-field-and-the-province-it-was-built-for.ts`);
   - what a hero will hold, `predictedItems`, `projectedLedArmies` and `projectedGarrison` (with `predictedLocation`,
     the page's calls, in `src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts`, into
     `src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts`; the three read one

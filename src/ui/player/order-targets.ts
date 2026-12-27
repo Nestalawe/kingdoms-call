@@ -900,8 +900,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           })
           .filter(Boolean);
         return opts.length
-          ? kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curId}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${opts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(opts))}${theUpdateMeNote(c.id, ph)}${hintHtml}`
-          : kcHtml`<input id="po-target-${c.id}-${ph}" data-sets-out-from="${curId}" type="text" value="" placeholder="No adjacent province to march into" disabled>${hintHtml}`;
+          ? kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${opts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(opts))}${theUpdateMeNote(c.id, ph)}${hintHtml}`
+          : kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No adjacent province to march into" disabled>${hintHtml}`;
       }
       if (cfg.provKind === 'sea_adjacent') {
         const curLoc = predictedLocation(c.id, ph);
@@ -1041,7 +1041,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         const id = parseInt(_initSel.slice(5));
         return isNaN(id) ? null : (wProvs.find((p) => p.id === id) ?? null);
       })();
-      return kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curProv_?.id ?? ''}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
+      return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
         ${theRefusedMarchsNote(c.id, ph, _initSel)}
         <div id="po-move-mode-${c.id}-${ph}">${theMoveModeNoteToward(c, _initDest, ph)}</div>
         ${theUpdateMeNote(c.id, ph)}`;
@@ -1054,7 +1054,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of an ${theOrder.alignment} realm strikes by night" disabled>`;
       if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING leads a ${theOrder.name}" disabled>`;
-      return kcHtml`<select id="po-target-${c.id}-${ph}" data-sets-out-from="${curProv_?.id ?? ''}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(dirOpts))}${theUpdateMeNote(c.id, ph)}
+      return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(dirOpts))}${theUpdateMeNote(c.id, ph)}
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
     }
 
