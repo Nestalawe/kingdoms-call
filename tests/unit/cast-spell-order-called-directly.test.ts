@@ -514,7 +514,7 @@ describe("Cast Spell, called directly: the spells' marks before the turn's end",
     sea.terrain = 'sea';
     const h = at(b, { white: 1 });
     rolls([1], () => casts(b, h, 'Part Sea', sea.id, 2));
-    expect([sea.terrain, sea['_partSea']]).toEqual(['plain', { orig: 'sea', turn: b.G.turn, blockFleetsFromPhase: 3 }]);
+    expect([sea.terrain, sea['_partSea']]).toEqual(['plain', { orig: 'sea', turn: b.G.turn }]);
   });
 
   test("Part Sea: a battle on the parted seabed reads the plain's row, so Men-at-Arms fight at ×1.1 there, not ×1.0", () => {
@@ -566,7 +566,7 @@ describe("Cast Spell, called directly: the spells' marks before the turn's end",
     expect([wood.terrain, wood['_flood'], wood['_partSea']]).toEqual([
       'plain',
       undefined,
-      { orig: 'forest', turn: b.G.turn, blockFleetsFromPhase: 2 },
+      { orig: 'forest', turn: b.G.turn },
     ]);
     // the retreat's choice: the dry wood alone is a way out; beside ordinary land it is parted ground, taken only as a
     // last resort (as built; question 182)

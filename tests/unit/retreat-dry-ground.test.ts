@@ -22,7 +22,7 @@ interface Province {
   garrisonArmies?: unknown[];
   neutralDefenders?: unknown[];
   _flood?: { orig: string; turn: number };
-  _partSea?: { orig: string; turn: number; blockFleetsFromPhase: number };
+  _partSea?: { orig: string; turn: number };
   _battleUnresolved?: unknown;
 }
 interface Hero {
@@ -130,7 +130,7 @@ const unflood = (p: Province) => {
   }
 };
 const part = (p: Province) => {
-  p._partSea = { orig: 'sea', turn: G.turn, blockFleetsFromPhase: 0 };
+  p._partSea = { orig: 'sea', turn: G.turn };
   p.terrain = 'plains';
 };
 
