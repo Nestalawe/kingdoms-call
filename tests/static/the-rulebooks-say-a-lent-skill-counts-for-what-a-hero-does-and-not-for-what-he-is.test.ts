@@ -26,7 +26,7 @@ test("the full rulebook: what he does counts the lent level, what he is keeps hi
   const R = asText('kingdoms-call-rules.html');
   expect({
     itsEntry: R.includes(
-      "the hero adds the king's trained level in that skill to his own, up to 9, and the king counts that skill as 0. What each of them does with the skill counts the lent level: fighting, research, the spells he may cast and how many, a spy's watch, the order heroes act in. Items and other bonuses still add to each. The hero's passive mastery perks count it too: those of the level he reaches are his for the turn, but never a mastery order, which needs his own trained level. What each of them is keeps his own trained level: his wage, his fame (Watch-fires too), his titles, his maximum HP from your discoveries, the mastery orders he may give, his Practice",
+      "the hero adds the king's trained level in that skill to his own, up to 9, and the king counts that skill as 0. What each of them does with the skill counts the lent level: fighting, research, the spells he may cast and how many, a spy's watch, the order heroes act in. Items and other bonuses still add to each. The hero's passive mastery perks count it too: those of the level he reaches are his for the turn, but never a mastery order, which needs his own trained level. What each of them is keeps his own trained level: his wage, his fame (the best skill other realms hear of him, Watch-fires too), his titles, his maximum HP from your discoveries, the mastery orders he may give, his Practice",
     ),
     itsExample: R.includes(
       "Sir Bran's wage, fame and Practice still count Melee 4, and he gives no mastery order his own Melee 4 does not open",

@@ -14,7 +14,8 @@
 // name (R-189). So a number, a name, a creed or the king's mark changed in content, and not in the books or the page's
 // texts (or there, and not in content), turns this red. Each alignment ability's numbers (the rows always on, in the
 // same file) are held the same way: each stated in the words its row gives in its creed's section of the rulebook, the
-// opening of that chapter (what holds for more than one creed, said once), the rulebook's table of income, its creed's row of the rulebook's orders table, its creed's row of the intro's table,
+// opening of that chapter (what holds for more than one creed, said once; whose creed lifts a skill, how far, and whose
+// realm never rolls for zeal are held there too, each worked out from the rows), the rulebook's table of income, its creed's row of the rulebook's orders table, its creed's row of the intro's table,
 // and the page's two texts of its creed, where its row says the place states it. The alignments' ladder
 // (THE_LADDER_OF_THE_ALIGNMENTS, a table beside the rows) is held so too: its rungs are the seven alignments in the
 // order both books list them, and the content's own list of them (KC_ALIGNMENTS) in its order, so an alignment added to
@@ -577,6 +578,78 @@ function whatAnAbilitysRowBreaks(row: AnAlignmentAbility, b: TheBooks, texts: Th
 
 test.for(ABILITIES)("%s: its numbers are in both books and the page's texts as its row says", ([, row]) => {
   expect(whatAnAbilitysRowBreaks(row, BOOKS, TEXTS)).toEqual([]);
+});
+
+/** Each creed's own skills, as its rows say (its alignment skill; Neutral's Guilds too): the rows whose least trained
+ *  level the opening of the rulebook's chapter states for every creed at once. */
+const THE_ROWS_OF_THE_CREEDS_SKILLS = ABILITIES.flatMap(([, row]) =>
+  row.theNumbers['theLeastTrainedLevel']?.inTheRulebooksOpeningOnTheAlignments === undefined ? [] : [row],
+);
+const inAList = (names: readonly string[]): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}`;
+
+/** What the opening says once for many rows, as the rows say it: which creeds lift a skill, which lifts more than one,
+ *  how far the skill counts, and whose realm never rolls for zeal. */
+function whatTheOpeningMustSayOfTheRows(): string[] {
+  const theSkillsOf = new Map<string, string[]>();
+  const theLevels = new Set<string>();
+  for (const row of THE_ROWS_OF_THE_CREEDS_SKILLS) {
+    if (row.howItIsUsed !== 'always on') continue;
+    const its = row.theSkillsItRaises ?? (row.theSkillItRaises === undefined ? [] : [row.theSkillItRaises]);
+    const named = its.map((skill) => `${skill.charAt(0).toUpperCase()}${skill.slice(1)}`);
+    theSkillsOf.set(row.alignment, [...new Set([...(theSkillsOf.get(row.alignment) ?? []), ...named])]);
+    const levels = row.theNumbers['theLevelsHigher'];
+    if (levels) theLevels.add(written(levels));
+  }
+  const withNone = KC_ALIGNMENTS.filter((creed) => !theSkillsOf.has(creed));
+  const withMore = [...theSkillsOf].filter(([, skills]) => skills.length > 1);
+  const whoNeverRoll = ABILITIES.flatMap(([, row]) =>
+    row.howItIsUsed === 'always on' && row.itsDiscoveriesAddNoZeal === true ? [row.alignment] : [],
+  );
+  return [
+    `Each creed but ${inAList(withNone)} lifts a skill, named in its section`,
+    ...withMore.map(([creed, skills]) => `${creed} lifts ${WORDS[skills.length] ?? ''} (${inAList(skills)})`),
+    `the skill counts ${[...theLevels].join(' or ')} level higher, as an item's bonus does`,
+    `an ${inAList(whoNeverRoll)} realm never rolls for it`,
+  ];
+}
+const whatTheOpeningLeavesOut = (b: TheBooks): string[] =>
+  whatTheOpeningMustSayOfTheRows().filter((words) => !theOpeningOnTheAlignments(b).includes(words));
+
+test('the opening says once, as the rows say, whose creed lifts a skill, how far it counts, and who never rolls for zeal', () => {
+  expect(whatTheOpeningMustSayOfTheRows()).toEqual([
+    'Each creed but Evil lifts a skill, named in its section',
+    'Neutral lifts three (Sage, Spy and Thief)',
+    "the skill counts one level higher, as an item's bonus does",
+    'an Undead realm never rolls for it',
+  ]);
+  expect(whatTheOpeningLeavesOut(BOOKS)).toEqual([]);
+});
+
+// Planted: each of the opening's statements made wrong in the book alone, and the Trade Pact's price with a figure
+// before it; each is found.
+test.for([
+  ['Each creed but Evil lifts a skill', 'Each creed lifts a skill'],
+  ['Neutral lifts three (Sage, Spy and Thief)', 'Neutral lifts two (Spy and Thief)'],
+  ["level higher, as an item's bonus does.</li>", 'level higher.</li>'],
+  ['an Undead realm never rolls for it', 'an Undead realm rolls for it too'],
+] as const)('planted, the opening with "%s" as "%s" is found', ([from, to]) => {
+  const start = RULEBOOK.indexOf('<section id="alignments">');
+  const theChapter = RULEBOOK.slice(start);
+  expect(theChapter).toContain(from);
+  const planted = { ...BOOKS, rulebook: RULEBOOK.slice(0, start) + theChapter.replace(from, to) };
+  expect(whatTheOpeningLeavesOut(planted)).toHaveLength(1);
+});
+
+test('planted, the Trade Pact at 12g for each point of tax, not 2g, is found', () => {
+  const planted = RULEBOOK.replace(
+    '2g for each point of its tax if no realm',
+    '12g for each point of its tax if no realm',
+  );
+  expect(planted).not.toBe(RULEBOOK);
+  expect(whatARowBreaks(THE_ALIGNMENT_ORDERS['trade-pact'], { ...BOOKS, rulebook: planted })).toEqual([
+    `its creed's section's thePriceOfAPointOfTaxOfUnclaimedLand: "paid at once: 2g for each point of its tax"`,
+  ]);
 });
 
 test("the abilities' numbers are the ones the books state today", () => {

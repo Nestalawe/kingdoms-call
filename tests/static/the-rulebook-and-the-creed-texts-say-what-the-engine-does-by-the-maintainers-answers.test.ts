@@ -123,7 +123,7 @@ test("answer 89: the sea's share is the GM's, 35% by default, and a home borders
   const { belowBoth, fromTheLowerCut, fromTheHigherCut } = EACH_HOMES_RING_AND_THE_SEAS_FILL.theMostSeaAHomeBorders;
   expect([theLeast, theMost, theDefault, belowBoth]).toEqual([20, 80, 35, 2]);
   expect(FULL).toContain(
-    `The GM sets how much of the map is sea, from ${String(theLeast)}% to ${String(theMost)}% (${String(theDefault)}% unless the GM chooses otherwise)`,
+    `The GM sets how much of the map is sea when the game is made, from ${String(theLeast)}% to ${String(theMost)}% (${String(theDefault)}% unless the GM chooses otherwise)`,
   );
   expect(FULL).not.toContain('Roughly 40% of it is sea');
   expect(FULL).toContain(

@@ -309,7 +309,7 @@
         <li>Skill rises are reported.</li>
       </ul>
     </li>
-    <li><strong>War fronts, in phase 1 only.</strong> An army that began the turn beside an enemy army, or on enemy land, and still stands there, gives battle (<a href="#warfront">War fronts</a>).</li>
+    <li><strong>War fronts, in phase 1 only.</strong> An army that began the turn on the land of a realm at war with yours, or sharing a province with its army, gives battle if still there at the end of the phase, after all orders (<a href="#warfront">War fronts</a>).</li>
   </ol>
 
   <h4>Who goes first within a step</h4>
@@ -362,7 +362,7 @@
   <p>Provinces are plains, forest, jungle, mountain, desert or sea.</p>
   <ul>
     <li><strong>Terrain shapes battles.</strong> Cavalry flounder in forest, ranged troops falter at sea, and mountains squeeze a battle line so that numbers count for less (<a href="#armies">Armies</a>, <a href="#battle">Battles</a>).</li>
-    <li><strong>Sea</strong> is open water. Only fleets, land troops they carry, flyers and armies crossing by <em>Part Sea</em> may enter it (<a href="#movement">Movement</a>).</li>
+    <li><strong>Sea</strong> is open water. Only these may enter it: fleets, with the land troops they carry; flyers, with the foot that humanoid flyers lift; sea-beasts; a hero with no units; and armies crossing by <em>Part Sea</em> (<a href="#movement">Movement</a>).</li>
     <li><strong>A fleet can hold a sea province</strong>, so you can capture and own it like any other. Unclaimed sea belongs to no realm.</li>
     <li><strong>The deep is not empty.</strong> Seas pay tax, can be guarded by sea-beasts and their guardians, and hide lairs and treasure. Sea battles your admiral wins count toward <a href="#victory">The Sea Lord</a>.</li>
   </ul>
@@ -374,9 +374,9 @@
     <tr><td>Poor land</td><td class="num">2–3</td><td>1–2 defenders</td></tr>
     <tr><td>Prosperous land</td><td class="num">4–6</td><td>2–3 defenders</td></tr>
     <tr><td>Rich land</td><td class="num">7–10</td><td>3–4 defenders</td></tr>
-    <tr><td>Sea: open water</td><td class="num">1</td><td>—</td></tr>
-    <tr><td>Sea: whale and shark waters</td><td class="num">2–3</td><td>—</td></tr>
-    <tr><td>Sea: the sea-monsters' waters</td><td class="num">4–6</td><td>The sea-monsters</td></tr>
+    <tr><td>Sea: open water</td><td class="num">1</td><td>None</td></tr>
+    <tr><td>Sea: whale and shark waters</td><td class="num">2–3</td><td>1–2 defenders</td></tr>
+    <tr><td>Sea: the sea-monsters' waters</td><td class="num">4–6</td><td>2–3 defenders</td></tr>
   </table></div>
   <ul>
     <li><strong>The floor:</strong> no land province is worth less than 2, but one laid waste by the deepest Elemental mastery pays 0 from then on. Blighted land pays 1 (<a href="#undead">Undead</a>).</li>
@@ -386,7 +386,7 @@
   </ul>
 
   <h3 id="neutral-guards">Neutral guards</h3>
-  <p>Unclaimed provinces are held by a small <strong>neutral guard</strong>, the strongest mix of the units that province offers. The table above gives its size.</p>
+  <p>Unclaimed provinces, open water aside, are held by a small <strong>neutral guard</strong>, the strongest mix of the units that province offers. The table above gives its size.</p>
   <ul>
     <li><strong>Chieftains.</strong> In a land province of a people (Human, Elven, Dwarven or Orcish) a guardian hero leads it, the local chieftain: when the world is made, one stands in every unclaimed land province of a people.</li>
     <li><strong>No chieftain.</strong> A sea that has a guard, and a land province of Creatures or Monsters, has no chieftain: its defenders hold it with no commander, and they fight any host that enters all the same.</li>
@@ -412,7 +412,7 @@
   </table></div>
   <ul>
     <li><strong>Room between kings.</strong> Each is the smallest grid on which the capitals can be set at least three neutral provinces apart, and, where the map allows, they are.</li>
-    <li><strong>Sea.</strong> The GM sets how much of the map is sea, from 20% to 80% (35% unless the GM chooses otherwise). It lies in coherent coasts and inland seas.</li>
+    <li><strong>Sea.</strong> The GM sets how much of the map is sea when the game is made, from 20% to 80% (35% unless the GM chooses otherwise). It lies in coherent coasts and inland seas.</li>
     <li><strong>Land</strong> is shared as evenly as the map allows between the four humanoid races, with 23.5% of the land provinces, rounded, wild Creature and Monster country.</li>
   </ul>
 
@@ -459,13 +459,14 @@
     <tr><td><strong>Good</strong>, and each realm allied with it: gifts of friendship</td><td>Gold that rises each turn the alliance lasts.</td></tr>
     <tr><td><strong>Evil</strong>: the Tribute of Fear</td><td>1g from each province its Terror grips that it does not hold, paid by the province's holder.</td></tr>
     <tr><td><strong>Undead</strong>: Grave Goods</td><td>An extra 5g from each blighted province it holds, beside its 1 tax (6g in all).</td></tr>
-    <tr><td><strong>Pagan</strong> and <strong>Druidic</strong></td><td>Woken ritual sites; healers' fees.</td></tr>
+    <tr><td><strong>Pagan</strong>: <a href="#creed-rite-of-awakening">woken ritual sites</a></td><td>3g a turn from each one sacred to its gods.</td></tr>
+    <tr><td><strong>Druidic</strong>: <a href="#creed-healers-fees">healers' fees</a></td><td>1g for each 2 levels of Druid of each hero in a province of a people, rounded up.</td></tr>
   </table></div>
   <ul>
     <li><strong>Each creed's income</strong> is set out in full in <a href="#alignments">The Seven Alignments</a>.</li>
     <li><strong>Same-turn tax.</strong> A province conquered during a turn pays you at the end of that same turn, so conquest can fund itself.</li>
-    <li><strong>The ceiling on bonus tax.</strong> No single source pays more than <strong>5% of your realm's base tax</strong> (the bare province tax, before any bonus or penalty), rounded down, and never less than 1g.</li>
-    <li><strong>A single source</strong> is one discovery, the clerks' exact ledger, or all the tax-paying magic items your court carries taken together.</li>
+    <li><strong>The ceiling on bonus tax.</strong> Three sources have one, each on its own: any one discovery, the clerks' exact ledger, and all the tax-paying magic items your court carries taken together.</li>
+    <li><strong>How high it is:</strong> each pays at most <strong>5% of your realm's base tax</strong> (the bare province tax, before any bonus or penalty), rounded down, and never less than 1g.</li>
   </ul>
 
   <h3>Expenditure</h3>
@@ -574,9 +575,10 @@
   <ul>
     <li><strong>Hiring.</strong> Before any premium for skill, a wandering hero costs <strong>2g/turn +1g for every two steps</strong> between your alignment and theirs (so 2g at 0–1 steps, 3g at 2–3, 4g at 4–5). See <a href="#wages-of-heroes">Hero wages</a>.</li>
     <li><strong>The two ends never mix:</strong> across the full gulf of six steps, Divine and Undead will never serve each other.</li>
-    <li><strong>Zeal.</strong> Every creed's own chance of <strong>fanatical zeal</strong> is <strong>0%</strong>: only your realm's discoveries can stir it, at the chance they add. When it stirs, your force fights at <strong>×1.30</strong> for that battle.</li>
-    <li><strong>Who rolls for zeal:</strong> each force, before each battle. A garrison holding your province with no hero to lead it rolls too. An Undead realm's never roll. See <a href="#zeal">The strength clash</a>.</li>
-    <li><strong>Your creed's skill.</strong> Each creed but Evil lifts a skill, for each hero of yours who has trained it to level one or more. It counts a level higher, as an item's bonus does.</li>
+    <li><strong>Zeal.</strong> Every creed's own chance of <strong>fanatical zeal</strong> is <strong>0%</strong>: only your realm's discoveries can stir it, at the chance they add, and an Undead realm never rolls for it. When it stirs, your force fights at <strong>×1.30</strong> for that battle.</li>
+    <li><strong>When it rolls:</strong> before each battle, for each force. A garrison holding your province with no hero to lead it rolls too. See <a href="#zeal">The strength clash</a>.</li>
+    <li><strong>Your creed's skill.</strong> Each creed but Evil lifts a skill, named in its section; Neutral lifts three (Sage, Spy and Thief). It does so for each hero of yours who has trained it to level one or more.</li>
+    <li><strong>How far it lifts it:</strong> the skill counts one level higher, as an item's bonus does.</li>
     <li><strong>What still reads the level he trained:</strong> his masteries, and the level a spell requires. Only Druidic heroes' Druid lifts their masteries too.</li>
     <li><strong>Strengths multiply</strong> with each other and with the battle's other factors, unless an ability says otherwise.</li>
     <li><strong>"Your forces"</strong> are your armies and your garrisons, attacking or defending. A garrison with no hero to lead it counts too, unless an ability says otherwise.</li>
@@ -696,7 +698,7 @@
         <li><strong>What never counts:</strong> skeletons, and a company kept from losing a step by a Shield Fort or by the Gilded Lances' Knightly Example. A province's own defenders don't drop a step, so against them only Tend the Wounded acts.</li>
       </ul>
     </li>
-    <li id="creed-a-just-war"><strong>A just war</strong>: your hosts fight at <strong>×1.25</strong> against a realm that declared war on you or your ally, while that war lasts, attacking or defending. Your ally's hosts don't gain it.
+    <li id="creed-a-just-war"><strong>A just war</strong>: your hosts fight at <strong>×1.25</strong> against a realm that declared war on you or your ally, while that war lasts, attacking or defending. Your ally's hosts don't gain it, and nor does a garrison with no hero to lead it.
       <ul>
         <li>If both realms declared in the same turn, both count as declaring it. A war older than this rule has no declarer, so it gives none.</li>
       </ul>
@@ -709,7 +711,8 @@
         <li><strong>Until the turn ends</strong>, the hero adds the king's trained level in that skill to his own, up to <strong>9</strong>, and the king counts that skill as 0.</li>
         <li><strong>What each of them does</strong> with the skill counts the lent level: fighting, research, the spells he may cast and how many, a spy's watch, the order heroes act in. Items and other bonuses still add to each.</li>
         <li><strong>The hero's passive mastery perks</strong> count it too: those of the level he reaches are his for the turn, but never a mastery order, which needs his own trained level.</li>
-        <li><strong>What each of them is</strong> keeps his own trained level: his wage, his fame (Watch-fires too), his titles, his maximum HP from your discoveries, the mastery orders he may give, his Practice, and the levels a Psychic Blast can strike.</li>
+        <li><strong>What each of them is</strong> keeps his own trained level: his wage, his fame (the best skill other realms hear of him, Watch-fires too), his titles, his maximum HP from your discoveries, the mastery orders he may give, his Practice.</li>
+        <li><strong>The levels a Psychic Blast can strike</strong> are his own trained ones too.</li>
         <li><strong>The king</strong> keeps his own masteries.</li>
         <li><strong>Refused</strong>, with the reason, if it names the king himself, a fallen hero, another realm's hero, or a skill the king has not trained.</li>
       </ul>
@@ -757,7 +760,8 @@
     </li>
     <li id="creed-defend-your-allys-land"><strong>Defend your ally's land</strong>: when a realm at war with you both attacks an ally's province, a host of yours on Defend answers it as it answers one on yours, as far as <strong>2</strong> provinces away.
       <ul>
-        <li><strong>Hosts already there</strong> fight too: a host of yours standing in an ally's province, or an ally's in yours, joins the line of the owner's commander, or defends alone if the owner has no host there.</li>
+        <li><strong>Hosts already there</strong> fight too: a host of yours standing in an ally's province, or an ally's in yours, joins the line of the owner's commander.</li>
+        <li><strong>If the owner has no host there</strong>, that host leads the defence, and the garrison and any other allied host join its line.</li>
         <li><strong>The strength:</strong> a host of yours leading the defence of an ally's province, or an ally's host leading the defence of yours, fights at <strong>×1.25</strong> in its defence. Where your own commander leads in your own province, Shield of the Realm's ×1.5 counts instead.</li>
         <li><strong>The limits:</strong> your ally's hosts on Defend never ride out to your land, unless its creed is Good too. Two allies neither of which is Good don't fight in each other's defence.</li>
       </ul>
