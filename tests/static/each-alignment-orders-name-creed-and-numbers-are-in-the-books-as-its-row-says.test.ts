@@ -931,7 +931,7 @@ function whatTheLadderBreaks(ladder: TheLadderOfTheAlignments, b: TheBooks): str
   const paragraphs = [
     ['the opening on the alignments', '<section id="alignments">', '<h3>✨ Divine</h3>'],
     ['the paragraph on hiring', '<p>When you <strong>hire a wandering hero</strong>', '</p>'],
-    ["the Cowardly's entry", '<li><strong>Cowardly — Opening Shot &amp; Beg for Mercy.</strong>', '</li>'],
+    ["the Cowardly's entry", '<h4>Cowardly — Opening Shot &amp; Beg for Mercy</h4>', '</ul>'],
   ] as const;
   const [onTheAlignments, onHiring, onTheCowardly] = paragraphs.map(([, from, to]) =>
     asAReaderSeesIt(thePartOf(b.rulebook, from, to)),

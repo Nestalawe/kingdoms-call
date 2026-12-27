@@ -167,7 +167,7 @@ describe('the rulebooks after the review: each sentence says what the game does'
     // the engine's step, as it reads it from the carry-on's content row
     expect(CARRYON_DEATH_STEP, "the engine's carry-on step").toBe(0.35);
     expect(RW, 'the losing side’s step no longer says ×1.35 a round').not.toContain('×1.35 for every carry-on round');
-    expect(RW, 'the losing side’s step says +35% a round').toContain('+35% for every carry-on round');
+    expect(RW, 'the step says +35% a round, for both sides').toContain('for both sides (+35% per carried-over round');
   });
 
   test(

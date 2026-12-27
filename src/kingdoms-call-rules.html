@@ -2319,7 +2319,133 @@
 <!-- 15 ──────────────────────────────────────────────── -->
 <section id="battle">
   <h2>How a Battle Is Fought</h2>
-  <p>When forces meet, the battle resolves in a fixed sequence. You don't roll anything — you set your forces and orders, and the engine fights it out — but knowing the shape of it helps you plan.</p>
+  <p class="lead">When enemy forces meet, the battle runs through ten fixed steps. You roll nothing: your army, its commander and your orders decide it, so know what each step rewards.</p>
+
+  <h3 id="battle-steps">The battle, step by step</h3>
+  <ol>
+    <li><strong>The duel.</strong> The two commanders may first meet in <a href="#personal">single combat</a>.</li>
+    <li><strong>The lines form.</strong> Each unit's strength is fixed, with <a href="#strength-multipliers">all its multipliers</a>. Nothing later is multiplied by them: magic and arrows take their damage off this finished strength.</li>
+    <li><strong>The battle lines.</strong> The ground sets how many units fit in the <a href="#battle-lines">front</a>, and each unit takes its place.</li>
+    <li><strong>Who faces whom.</strong> Each front unit fights the enemy opposite, and <a href="#who-faces-whom">the matchup counts</a>.</li>
+    <li><strong>The line-up.</strong> The side that knows the ground better <a href="#line-up">lines up second</a>. The commanders then take turns to shift their lines, one swap per level of Tactical.</li>
+    <li><strong>Battle magic.</strong> <a href="#spells">Battle spells</a> weaken enemy units, shield yours, turn the undead and so on.</li>
+    <li id="archery-battle-volley"><strong>Archery.</strong> Ranged units loose <a href="#archery-skill">a volley</a> before the lines close. Then each side's <strong>Whale Cohorts</strong> may roll an enemy hull over (Breach and Swamp): a sunk hull takes no part in the battle.</li>
+    <li><strong>The strength clash.</strong> Each side's strength is added up.</li>
+    <li><strong>Fortune.</strong> <a href="#fortune-of-battle">Luck</a> swings the totals, and the higher one wins.</li>
+    <li><strong>Margin and consequences.</strong> <a href="#margin-of-victory">How clear the win was</a> sets the losses. The beaten army falls back if it can.</li>
+  </ol>
+  <p><strong>If your commander dies in the duel</strong>, his Druid and Archery go with him. Units that need his Druid fight short of it, and your volley gets nothing from his Archery. This, and Breach and Swamp, hold against a province's guards too.</p>
+
+  <h3 id="battle-lines">The battle lines</h3>
+  <div class="wrap"><table class="tbl">
+    <caption>The front the ground allows — rolled for each battle, the same for both sides</caption>
+    <tr><th>Ground</th><th>Units in the front</th></tr>
+    <tr><td>Plains or desert</td><td class="num">6–8</td></tr>
+    <tr><td>Forest or jungle</td><td class="num">4–6</td></tr>
+    <tr><td>Mountains</td><td class="num">2–4</td></tr>
+    <tr><td>Sea</td><td class="num">8–10</td></tr>
+  </table></div>
+  <ul>
+    <li><strong>Knowing the ground.</strong> The side with the higher exploration of the province may take the roll, or one wider or one narrower. A province's own guard or garrison knows it fully. A tie goes to the defender.</li>
+    <li><strong>Cavalry</strong> ride the <strong>flanks</strong> on plains and desert: one unit more than the commander's Tactical level. They take no front place. At sea there are no flanks.</li>
+    <li><strong>Infantry</strong>, and any cavalry left over, fill the front, strongest first. At sea, ships and sea-beasts hold it.</li>
+    <li><strong>Ranged</strong> units stand behind a fighter and shoot over it, or fill an empty front place.</li>
+    <li><strong>Flyers</strong> (winged riders and flying beasts) fight from the air and take no place.</li>
+  </ul>
+  <div class="wrap"><table class="tbl">
+    <caption>A unit's strength by its place</caption>
+    <tr><th>Place</th><th>Strength</th></tr>
+    <tr><td>Front or flank</td><td>full</td></tr>
+    <tr><td>Ranged, shooting over a fighter in its own column</td><td>full</td></tr>
+    <tr><td>Ranged, filling a front place</td><td class="num">×0.75</td></tr>
+    <tr><td>Anything else in the second line</td><td class="num">×0.5</td></tr>
+    <tr><td>The reserve</td><td class="num">×0.25</td></tr>
+    <tr><td>Beyond the reserve</td><td class="num">×0.125</td></tr>
+    <tr><td>Flyers, up to the number of enemy front units, flank riders and flyers together (never fewer than two)</td><td>full</td></tr>
+    <tr><td>Flyers beyond that number</td><td>half</td></tr>
+  </table></div>
+  <p>The Flanking Tactics discovery lifts the ×0.5, ×0.25 and ×0.125. On tight ground, numbers count for much less.</p>
+
+  <h3 id="who-faces-whom">Who faces whom</h3>
+  <div class="wrap"><table class="tbl">
+    <caption>Matchup multipliers</caption>
+    <tr><th>Your unit</th><th>Against</th><th>Strength</th></tr>
+    <tr><td>Cavalry in the front</td><td>a ranged unit in the front</td><td class="num">×1.25</td></tr>
+    <tr><td>Cavalry in the front</td><td>infantry</td><td class="num">×0.85</td></tr>
+    <tr><td>Infantry in the front</td><td>cavalry</td><td class="num">×1.15</td></tr>
+    <tr><td>Infantry in the front</td><td>a ranged unit in the front</td><td class="num">×1.25</td></tr>
+    <tr><td>Ranged, shooting over its fighter</td><td>infantry opposite</td><td class="num">×1.25</td></tr>
+    <tr><td>Ranged, shooting over its fighter</td><td>cavalry opposite</td><td class="num">×0.75</td></tr>
+    <tr><td>A front unit with nobody opposite</td><td>wraps round the end of the enemy line</td><td class="num">×1.2</td></tr>
+    <tr><td>The end unit it wraps round</td><td>struck from the side, unless a spare flank rider of its own guards it</td><td class="num">×0.9</td></tr>
+    <tr><td>A flank rider riding free</td><td>nobody to duel, no end to guard</td><td class="num">×1.3</td></tr>
+    <tr><td>Second-line ranged units whose flank is turned</td><td>see below</td><td class="num">×0.75</td></tr>
+  </table></div>
+  <ul>
+    <li><strong>Flank riders</strong> pair off in duels. One left over guards an end of your line that is under threat. With no end to guard, it rides free.</li>
+    <li><strong>Turning the flank.</strong> On open ground a free rider turns the enemy's flank, unless infantry anchor both ends of the enemy line.</li>
+  </ul>
+
+  <h4 id="line-up">Shifting the line</h4>
+  <ul>
+    <li>The commanders take turns, the side that knows the ground less going first, with <strong>one swap per level of Tactical</strong> each.</li>
+    <li>A swap exchanges two units within the front, or two within the second line. Or a unit trades places with one of its own kind in the line behind or ahead.</li>
+    <li>The front keeps its shape and its kinds of unit, and no one makes a swap that doesn't help.</li>
+    <li>The two fronts always meet: the narrower stands wholly opposite the wider.</li>
+  </ul>
+
+  <h3 id="strength-multipliers">What multiplies strength</h3>
+  <p>Start from the unit's base strength × its <a href="#quality">quality</a>, the biggest lever of all: a Veteran is worth one and a half fresh recruits, an Elite two and a half. Then everything that applies multiplies together: ×1.25 and ×1.5 make ×1.875.</p>
+  <div class="wrap"><table class="tbl">
+    <caption>The main multipliers</caption>
+    <tr><th>What</th><th>Strength</th><th>Who gets it</th></tr>
+    <tr><td><a href="#quality">Quality</a></td><td class="num">×1 to ×5</td><td>every unit, Green to Elite; a fresh recruit is Average, ×2</td></tr>
+    <tr><td><a href="#races">Racial kinship</a></td><td class="num">×1.2, or ×1.44</td><td>units of the king's race, and units of their commander's race: both together make ×1.44. A Neutral realm's <a href="#open-ranks">Open ranks</a> replace this and the next row</td></tr>
+    <tr><td><a href="#animosity-between-races">Racial animosity</a></td><td class="num">×0.8</td><td>units led by a commander of a rival race (Human and Orc, Elf and Dwarf)</td></tr>
+    <tr><td><a href="#tactical-skill">Tactical</a></td><td class="num">+20% a level, to ×2.0</td><td>land and air units, in land battles only</td></tr>
+    <tr><td><a href="#archery-skill">Archery</a></td><td class="num">+5% a level</td><td>ranged units, besides the volley</td></tr>
+    <tr><td><a href="#naval-skill">Naval</a></td><td class="num">+20% a level, to ×2.0</td><td>fleets and sea-beasts, on land and at sea</td></tr>
+    <tr><td>Fanatical zeal</td><td class="num">×1.30</td><td>the whole side, when it fires (below)</td></tr>
+    <tr><td>Own ground</td><td class="num">×1.25</td><td>the defender</td></tr>
+    <tr><td>Home capital</td><td class="num">×1.5 in all</td><td>the realm that founded it, defending it</td></tr>
+    <tr><td>Winning back a capital</td><td class="num">×1.5</td><td>a king attacking to retake his own captured capital</td></tr>
+  </table></div>
+  <ul>
+    <li><strong>Your creed's edges.</strong> Each is set out under its creed: <a href="#divine">Divine</a>, <a href="#good">Good</a>, <a href="#druidic">Druidic</a>, <a href="#neutral">Neutral</a>, <a href="#evil">Evil</a>, <a href="#undead">Undead</a>. Smite the Unholy, Shield of the Realm, Home of the Wild, Condottieri and Savage fury are some.</li>
+    <li><strong>Also counted:</strong> <a href="#army-roster">terrain and unit abilities</a>, <a href="#druid-requirement">Druid leadership and mastery</a>, items, temper, Terror, discoveries, and the morale a duel gives.</li>
+    <li><strong>Home capital.</strong> Its founder defends it at ×1.5 in all, and an attacker's siegecraft cuts the whole of it. An invader holding someone else's capital gets only the defender's ×1.25.</li>
+  </ul>
+  <h4 id="zeal">Fanatical zeal</h4>
+  <ul>
+    <li>Before a battle each side rolls for <strong>zeal</strong>. If it fires, the whole side fights at <strong>×1.30</strong>.</li>
+    <li>No creed adds a chance of its own: you roll only what your discoveries add.</li>
+    <li>An Undead realm never rolls. Its skeletal units are always fanatical (<a href="#undead">the dead fear nothing</a>).</li>
+  </ul>
+
+  <h3 id="fortune-of-battle">The fortune of battle</h3>
+  <p>After every multiplier, fortune deals the clash one swing. Luck is proportional to strength, so only the <strong>ratio</strong> of the two forces matters.</p>
+  <div class="wrap"><table class="tbl">
+    <caption>How often the stronger side wins</caption>
+    <tr><th>Its strength</th><th>1.2×</th><th>1.5×</th><th>2×</th><th>3×</th><th>4× or more</th></tr>
+    <tr><td>It wins</td><td>barely more than half</td><td>about two in three</td><td>about 80%</td><td>about 90%</td><td>always</td></tr>
+  </table></div>
+  <h4>Reading the Battle stats</h4>
+  <p>Your report builds each side's strength in the battle's own order, so you can check it by hand:</p>
+  <ol>
+    <li><strong>Units:</strong> base × quality, then kinship, terrain, Druid mastery and Terror.</li>
+    <li><strong>Command:</strong> Tactical, Archery and Naval, each on the units it reaches.</li>
+    <li><strong>Whole force:</strong> zeal, discoveries, morale and the defender's position.</li>
+    <li><strong>Pre-battle volleys &amp; spells:</strong> the damage taken off.</li>
+    <li><strong>Battle lines:</strong> both grids, each unit's place and its multiplier; who scouted, the front chosen and how often each line shifted.</li>
+    <li><strong>Who faces whom:</strong> each matchup's multiplier.</li>
+  </ol>
+  <p>Then it shows both strengths untouched by luck, and what luck did to the edge.</p>
+  <details class="calc ex"><summary>Example: luck beats the stronger side</summary>
+    <p>The report says the attacker "holds a 2.4× edge (85% to win)", that luck "ran firmly with the defender (a 1-in-8 roll) and trimmed the edge to 1.3× — not enough." The attacker loses.</p>
+  </details>
+
+  <h3 id="margin-of-victory">The margin of victory</h3>
+  <p>The margin is the winner's lead as a share of both sides' strength, after luck. It sets what the battle costs each side.</p>
   <div class="wrap"><table class="tbl">
     <caption>Result margin — |winner − loser| ÷ total strength — and what it does to each side</caption>
     <tr><th>Band</th><th>Margin</th><th>Winner unit death</th><th>Loser unit death</th><th>Winner quality gain</th><th>Loser quality gain</th><th>Loser quality loss</th></tr>
@@ -2330,96 +2456,223 @@
     <tr><td>Crushing</td><td class="num">55–75%</td><td class="num">1%</td><td class="num">50%</td><td class="num">8%</td><td class="num">1%</td><td class="num">45%</td></tr>
     <tr><td>Annihilating</td><td class="num">&gt;75%</td><td class="num">1%</td><td class="num">60%</td><td class="num">5%</td><td class="num">1%</td><td class="num">55%</td></tr>
   </table></div>
-  <p>Death chances are per unit, scaled by unit quality and by how long a battle has dragged on (+35% per carried-over round, to ×2.5). Evil Terror follows any win, whatever its margin.</p>
+  <p>Death chances are per unit, scaled by the unit's quality and by how long the battle has dragged on, for both sides (+35% per carried-over round, to ×2.5).</p>
+  <p>An Evil realm's win also lays <a href="#evil">Terror</a>, whatever the margin. The commanders gain or lose merit toward <a href="#titles">a Title</a>.</p>
 
-  <h3 id="beaten-units">What happens to a unit on the losing side</h3>
-  <p>Each unit in a beaten force is judged on its own, in this order:</p>
+  <h3 id="beaten-units">What happens to a beaten unit</h3>
+  <p>Each unit on the losing side is judged on its own, in this order:</p>
   <ol>
-    <li><strong>Destruction.</strong> One roll against the band's <em>loser unit death</em> figure above. That figure is raised by <strong>+35% for every carry-on round</strong> the battle has already run (to ×2.5), reduced by certain Sage discoveries your realm may have made, <strong>halved</strong> if your commander has mastered Tactical, and <strong>raised</strong> by up to <strong>+18 percentage points</strong> if the victor fielded cavalry to ride your broken companies down in open country.</li>
-    <li><strong>If it survives, a second, separate roll</strong> decides whether it loses heart or learns something. First against <em>loser quality loss</em> (again halved by a master tactician): the unit drops <strong>one experience tier</strong> — and a <strong>Green</strong> unit that would drop further <strong>disbands for good</strong>; the men melt back into the population, leaving no body and no grave. Failing that, against <em>loser quality gain</em>: even in defeat the unit may be <strong>promoted</strong> a tier (harder the better it already is — a Green unit is 1.5× as likely as an Average one, an Elite one never).</li>
-    <li><strong>Nowhere to run.</strong> If the beaten force has no friendly adjacent province to fall back on, every surviving unit takes a further <strong>15%</strong> chance of being cut down, and the province stays contested.</li>
+    <li><strong>Destroyed?</strong> One roll against <em>loser unit death</em>. Besides the length of the battle:
+      <ul>
+        <li>certain Sage discoveries of yours lower it;</li>
+        <li>a commander who has mastered Tactical halves it;</li>
+        <li>the victor's cavalry, riding you down in open country, raise it by up to <strong>18 percentage points</strong>.</li>
+      </ul></li>
+    <li><strong>Shaken?</strong> A survivor rolls against <em>loser quality loss</em>, halved again by a master of Tactical. If it fails, it drops <strong>one quality tier</strong>. A Green unit <strong>disbands for good</strong> instead, leaving no body and no grave.</li>
+    <li><strong>Hardened?</strong> A unit that wasn't shaken rolls against <em>loser quality gain</em> to rise a tier. The better it is, the harder: a Green unit is 1.5× as likely as an Average one, and an Elite never rises.</li>
+    <li><strong>Trapped?</strong> With no friendly province next door to fall back to, each survivor has a further <strong>15%</strong> chance to be cut down, and the province stays contested.</li>
   </ol>
-  <p>One thing changes that last step: a <strong>Dwarven-Guard-heavy</strong> force locks shields and takes no flight losses (and is not demoted in retreat either).</p>
-  <p><strong>Beaten units never change sides. They become mercenaries in two ways: when a Neutral realm beats them, and when a province's own guard is beaten, whoever wins.</strong> When a Neutral realm's side wins a battle (its hero's host, or its garrison with no hero), each beaten company that would disband (a Green one that would drop a tier further) deserts instead: it stands in the battle's province as a Green mercenary band, for any realm to hire (see <em>Deserters turn mercenary</em> in the Neutral creed). A skeletal company never does. When a province's own guard loses a battle, whoever wins, each of its surviving companies has a 35% chance to break ranks and flee as a mercenary band in that province, for any realm to hire (a skeletal company crumbles to dust instead); each that holds its ground has a 50% chance to lose a quality tier. A Green company that would lose one disbands instead; none loses it behind a Shield Fort, nor do the Levies and Men-at-Arms of a guard that fields the Gilded Lances' Knightly Example. For example, a Good realm's host beats the guard of a free town: two of the guard's five surviving companies may roam as mercenary bands. Otherwise, the only way your living troops end up as a mercenary band is if their <em>commander is killed</em> and there is no friendly province adjacent for the leaderless survivors to retreat into — then they scatter (at sea, a fallen commander's host instead holds the water as its garrison if the water is yours or unclaimed — see <a href="#movement">Losing ships at sea</a>) and can be hired by whoever reaches them first, yourself included. <strong>A new world starts with bands of its own:</strong> when the world is made, each province of a people (never the wild's, never the sea, never a realm's capital) has an even chance of holding one band, an Average company of a kind the province recruits on land (never its garrison, never a fleet), for any realm to hire. From turn 1 these bands behave like any other: each turn a quarter of them retire, and the rest walk toward a Neutral realm's capital, if there is one (see <em>The bands come to the League</em> in the Neutral creed). When a band leaves a province you hold, your <em>Intelligence Reports</em> name the province it moved into; when it disbands there, they say so. <strong>Skeletal units are destroyed on exactly the same roll as anyone else</strong>; they simply never promote (only an Undead king's <em>Bind the Bones</em> raises them), never demote and never disband, so step 2 above passes them by — and when they are destroyed their bones crumble to dust, leaving no grave to raise again.</p>
+  <ul>
+    <li><strong>A Dwarven Guard line</strong> takes no losses in flight and isn't demoted in retreat (<a href="#army-roster">Shield Fort</a>).</li>
+    <li><strong>Skeletal units</strong> roll for destruction like any other, but never rise, drop or disband. Destroyed, they crumble and leave no grave. Only an Undead king's <a href="#bind-the-bones">Bind the Bones</a> raises their quality.</li>
+  </ul>
 
-  <h3 id="battle-steps">The battle, step by step</h3>
-  <ol>
-    <li><strong>Pre-battle duel.</strong> Opposing commanders may face each other in single combat first, per the old traditions — a chance to wound or kill the enemy leader before a blow is struck. A commander slain there takes his Druid and his Archery with him, in a battle against a province's guards as between two hosts: units of his that need Druid to lead fight short of it, and his bowmen's volley before the battle gets nothing from his Archery.</li>
-    <li><strong>The lines form.</strong> Every unit's strength is now fixed with <em>all</em> of its modifiers — quality, kinship, terrain, Druid leadership and mastery, items, abilities, Terror, then the commander's Tactical, Archery and Naval (and the dead fear nothing on an Undead host's skeletal companies), and finally the whole-force effects (zeal or fervour, discoveries, duel morale, the defender's position, home ground, a master tactician's stratagems and the like). Nothing that happens next is multiplied by any of them: the damage done by battle magic and arrows is taken off each unit's <em>finished</em> strength.</li>
-    <li id="battle-lines"><strong>The battle lines.</strong> The ground allows a <strong>front</strong> of so many units, rolled fresh for every battle and the same for both sides: <strong>6–8</strong> on plains or desert, <strong>4–6</strong> in forest or jungle, <strong>2–4</strong> in mountains, <strong>8–10</strong> at sea. The side that <strong>knows the ground better</strong> — the higher exploration of the province, a province's own guard or garrison knowing it fully, ties going to the defender — may take that roll, or one wider or one narrower, whichever suits it. Each side is then placed by unit type. <strong>Cavalry</strong> ride the <strong>flanks</strong> on plains and desert — one more than the commander's Tactical level — and fight at full strength without taking a front place. <strong>Infantry</strong> and any further cavalry fill the front, strongest first. A <strong>ranged</strong> unit standing behind a fighter in its own column shoots over it at <strong>full strength</strong>; a ranged unit left to fill an empty front place fights there at ×0.75. Anything else in the second line fights at ×0.5, the reserve at ×0.25 and beyond that at ×0.125 (Flanking Tactics lifts those three steps). <strong>Winged riders</strong> and the <strong>flying beasts</strong> (Thunderbirds, Manticore Pride, Crimson Rocs, Elder Dragons) fight from the air and take no place: full strength up to the number of enemy units in line and in the air (never fewer than two), half beyond that. Archers still single out the winged riders alone. At sea the ships and sea-beasts hold the front and there are no flanks. The battle report draws both grids, and the Battle stats name every unit's place.</li>
-    <li id="who-faces-whom"><strong>Who faces whom.</strong> Each unit in the front fights the enemy unit opposite it, and the matchup counts: <strong>cavalry</strong> against a ranged unit caught in the front ×1.25, against infantry ×0.85; <strong>infantry</strong> against cavalry ×1.15, against a ranged unit in the front ×1.25. A <strong>ranged</strong> unit shooting over its fighter hits the enemy unit opposite: infantry ×1.25, cavalry ×0.75. Where one front is wider than the other, its units with nobody opposite <strong>wrap</strong> round the enemy line's end (×1.2) and that end unit is struck from the side (×0.9), unless a spare enemy flank rider guards it. <strong>Flank riders</strong> pair off in duels; a rider left over guards a threatened end; a rider with no duel to fight and no end to guard rides free (×1.3) and, on open ground, <strong>turns the enemy's flank</strong>: their second-line ranged units fight at ×0.75, unless infantry anchor both ends of their line. The Battle stats name every matchup.</li>
-    <li><strong>The line-up.</strong> The side that knows the ground better <strong>lines up second</strong>, seeing the enemy's line before it settles its own. Then the commanders take turns shifting their lines, the other side first, <strong>one swap per level of Tactical</strong>: two units may change places within the front or within the second line, or a unit may trade places with one of its own kind in the line behind or ahead of it, but the front keeps its shape and its kinds of unit, the two fronts always meet (the narrower front stands wholly opposite the wider one, so a unit is left with nobody opposite only when every enemy front unit already faces someone), and no one makes a change that does not help. The report says who scouted, what front was chosen and how many times each line shifted.</li>
-    <li><strong>Battle magic.</strong> Eligible spells cast into the battle take effect — weakening enemy units, shielding your own, turning undead, and so on.</li>
-    <li id="archery-battle-volley"><strong>Archery.</strong> Ranged units loose before the lines close, thinning the enemy front. Then each side's <strong>Whale Cohorts</strong> may roll one of the other side's hulls over (Breach and Swamp), in a battle against a province's guards as between two hosts: a hull sunk takes no part in the battle.</li>
-    <li id="zeal"><strong>The strength clash.</strong> Each side's total effective strength is compared — <strong>base × quality</strong>, then modified by everything that applies. Key multipliers: <strong>racial affinity</strong> (units of the owning king's race ×1.2, units led by a same-race commander ×1.2 — both stack, so a king leading their own race fights at ×1.44); <strong>racial animosity</strong> (a commander leading a rival race — Human↔Orc, Elf↔Dwarf — fights at ×0.8, i.e. −20%); a Neutral realm's humanoid companies take <strong>Open ranks</strong>' ×1.2 in place of both; a company a Neutral realm hired from a mercenary band fights as <strong>Condottieri</strong> (×1.5, or ×1.75 against a side with a Creature or Monster in it); <strong>Tactical command</strong> (×1.2 army strength per level — 1 + 0.2 × level — so Tactical 5 = ×2.0, the hard cap, titles and items included; land battles only, and to land and air units — fleets never get it); <strong>Archery</strong> (+5% per level to your ranged units, on top of sharpening the pre-battle volley — see the Archery skill); <strong>Naval</strong> (+20% to your fleets and sea-beasts per level, on land and at sea alike); and <strong>fanatical zeal</strong> (×1.30 when it fires; no creed adds a chance of its own, so a side rolls only what its discoveries add; Undead never rolls but its skeletons are permanently fanatical). An <strong>Evil</strong> force with any Monster unit fights at <strong>×1.5</strong> attacking and <strong>×1.25</strong> defending, a garrison too, with no roll (Savage fury; see the Evil creed), and <strong>×1.5</strong> attacking a Monster province no realm holds or defending its own (Dominion of the Pits). Every company of a <strong>Druidic</strong> realm fights <strong>×1.5</strong> in a forest or jungle province, attacking or defending (Home of the Wild), and <strong>×1.5</strong> attacking a Creature province no realm holds (The beasts are yours). Defenders add a <strong>×1.25</strong> edge on their own ground, and a <strong>home capital</strong> ×1.5 in total; a <strong>Good</strong> realm's defenders of a province it owns fight <strong>×1.5</strong> on top (Shield of the Realm). A host of a Good realm or of its ally defending the other's province fights <strong>×1.25</strong> on top, and a Good realm's host fights <strong>×1.25</strong> against a realm that declared war on it or its ally (a just war; see the Good creed). A <strong>Divine</strong> host or garrison fights <strong>×1.5</strong> against an Evil realm's forces and <strong>×1.75</strong> against an Undead realm's (Smite the Unholy; see the Divine creed), and its defenders of a consecrated province of its own <strong>×1.5</strong> (Holy defence). These edges multiply: ×1.25 and ×1.5 make ×1.875. On top of all that, plus terrain, Druid leadership, spells, temper and items. The <strong>front's width</strong> is rolled from the terrain's range (see <em>The battle lines</em> above), and a host deeper than its front fights at reduced strength behind it: a ranged unit shooting over a fighter at full strength, otherwise the second line at <strong>×0.5</strong>, the reserve at <strong>×0.25</strong> and anything beyond that at <strong>×0.125</strong>. Winged riders and the flying beasts fight from the air and take no place in the line. On tight ground, then, sheer numbers count for much less.</li>
-    <li id="fortune-of-battle"><strong>The fortune of battle.</strong> The clash isn't purely arithmetic: after every multiplier is applied, fortune deals one <strong>swing</strong> to the clash, and the higher fortune-adjusted total wins. The battle report's <strong>Battle stats</strong> build each side's strength in the same order the battle does, in steps you can check by hand — <strong>Units</strong> (base × quality, then every per-unit modifier named: kinship, terrain, Druid mastery, Terror), <strong>Command</strong> (Tactical on the land and air units it reaches, Archery on the ranged units, Naval on the fleets), <strong>Whole force</strong> (fanaticism, discoveries, morale, the defender's position), <strong>Pre-battle volleys &amp; spells</strong> (the damage taken off the finished figures) , <strong>Battle lines</strong> (every unit's place and the multiplier it fights at) and <strong>Who faces whom</strong> (each matchup's multiplier) — then shows both strengths untouched by luck and describes what luck did to the <em>edge</em> — e.g. "holds a 2.4× edge (85% to win). Fortune of battle: luck ran firmly with the defender (a 1-in-8 roll) and trimmed the edge to 1.3× — not enough." Luck is <strong>proportional to strength</strong>, so only the <em>ratio</em> of the two forces matters, and it is drawn from a fixed curve: a force <strong>twice</strong> as strong wins about <strong>80%</strong> of its battles, <strong>three times</strong> as strong about <strong>90%</strong>, and <strong>four times</strong> as strong <strong>always</strong>. Smaller edges are far less decisive — 1.5× wins about two fights in three, 1.2× barely more than half — so upsets against a modest advantage are a real part of war, while a crushing superiority is never overturned. The fortune-adjusted margin also sets the casualty band, so an upset costs the loser accordingly.</li>
-    <li id="margin-of-victory"><strong>Margin &amp; consequences.</strong> How decisive the win was is the winner's lead as a share of both sides' combined strength; the six bands in the table above set each side's unit deaths and quality changes. A beaten force with an open line of retreat falls back to a friendly province — or, for a beaten landing, to the unclaimed sea province it sailed from, if its ships can still carry it. It never retreats into a <strong>Flooded</strong> province, and onto ground laid dry by <strong>Part Sea</strong> only when no ordinary land is open to it. A flooded province that <em>Part Sea</em> lays dry again is no longer flooded while it lies parted, so a beaten force may fall back there on those terms; the turn's end gives back the land the Flood found. A beaten force <strong>at sea</strong> whose surviving ships can no longer carry it may still come ashore on friendly land beside it, but it cannot sail on into another sea province. One with <strong>nowhere to run</strong> takes an extra <strong>15% per unit</strong> "no escape" toll and the province stays contested. A fight that <strong>carries on</strong> from phase to phase grows steadily bloodier — casualty rates climb <strong>+35% per carry-on round, up to ×2.5</strong> — so a grinding siege is far deadlier than a clean win.</li>
-  </ol>
-  <p>Defenders fight with an edge on their own ground. <strong>Home ground</strong> belongs only to the realm that <em>founded</em> a capital: defending its own capital it is tougher still (×1.5 in all, and an attacker's siegecraft cuts the whole of it), and a king fighting to <strong>win back a captured capital</strong> attacks at <strong>×1.5</strong> — but an invader holding someone else's capital gets no such bonus. Quality is the single biggest lever: the tier multiplier runs <strong>Green ×1, Average ×2 (a fresh recruit), Veteran ×3, Crack ×4, Elite ×5</strong> — a Veteran is worth one-and-a-half fresh recruits, an Elite two-and-a-half. Taking a contested province often takes more than one phase, because beaten defenders can stay and keep contesting it.</p>
-  <p id="garrisons-with-no-hero"><strong>A garrison with no hero fights as its realm does.</strong> When your garrison holds a province alone, with no hero of yours there to lead it, it still fights with every rule of your realm, as a host led by one of your heroes would: your creed's <strong>zeal</strong>, <strong>Shield of the Realm</strong> (its ×1.5, and its half wages), <strong>Home of the Wild</strong>, any <strong>holy wards</strong> your realm has laid on the province, your realm's <strong>discoveries</strong> (Steel Armour and Military Discipline on its companies' fates among them), <strong>Raiders' Muster</strong> when it holds an orcish province, and its companies may <strong>rise a level</strong> when it holds. What it lacks is a commander: no Tactical, Archery, Naval, Druid or spells, no duel, and no lift for its skeletal companies (the dead fear nothing needs a leader). Savage fury needs none. Example: Lady Wren's garrison of Holy Spearmen holds a province of her Good realm alone; Sir Aldric attacks it, and the garrison fights at Shield of the Realm's ×1.5 in its defence, as her host would.</p>
-  <div class="note tip"><span class="lbl">Every battle counts toward a Title</span>Whoever commands the winning side earns <strong>+1 point of battle merit for every enemy unit destroyed</strong>, and the losing commander <strong>−1 for every one of their own units lost</strong>. Merit won on land counts toward <a href="#victory">The Grand Marshal</a>; merit won in a sea province counts toward <a href="#victory">The Sea Lord</a>. It makes no difference whether you fought a rival realm, a neutral province's guard, with its chieftain or without one, or an enemy realm's bare garrison — a battle is a battle. A neutral guard has no commander of its own to punish, so only your own losses ever count against you there.</div>
+  <h4 id="retreat">Where a beaten army goes</h4>
+  <ul>
+    <li>It falls back to a <strong>friendly province</strong> next door. A beaten landing may return to the unclaimed sea it sailed from, if its ships can still carry it.</li>
+    <li>It never retreats into a <strong>Flooded</strong> province. It takes ground laid dry by <strong>Part Sea</strong> only if no ordinary land is open.</li>
+    <li>A Flooded province that Part Sea lays dry counts as parted, not flooded, until the turn ends. Then the land the Flood covered comes back.</li>
+    <li><strong>At sea</strong>, an army whose ships can no longer carry it may come ashore on friendly land next door, but can't sail on to another sea.</li>
+    <li>Beaten defenders can stay and go on contesting their province, so allow more than one phase to take it.</li>
+  </ul>
+
+  <h3 id="mercenary-bands">Mercenary bands</h3>
+  <p><strong>Beaten units never change sides. They become mercenaries in two ways:</strong></p>
+  <ul>
+    <li><strong>A Neutral realm beats them.</strong> Each unit that would disband stands in the battle's province as a Green band instead (<a href="#neutral">Deserters turn mercenary</a>).</li>
+    <li><strong>A province's own guard is beaten:</strong> whoever wins, each of its surviving units has a 35% chance to break ranks and flee as a mercenary band in that province. A skeletal one crumbles to dust instead.</li>
+  </ul>
+  <p>Of that guard, each that holds its ground has a 50% chance to lose a quality tier. A Green unit that would lose one disbands instead. But none loses it behind a Shield Fort, nor do Levies and Men-at-Arms under the Gilded Lances' Knightly Example.</p>
+  <ul>
+    <li><strong>A leaderless army</strong> with no friendly province next door scatters into bands when its commander is killed. At sea it holds the water as its garrison instead, if the water is yours or unclaimed (<a href="#sea-transport">Losing ships at sea</a>).</li>
+    <li><strong>A new world has bands of its own.</strong> Each province of a people, but no capital, has an even chance of one: an Average land unit it recruits, never its garrison. The wild and the sea have none.</li>
+    <li><strong>Any realm may hire</strong> a band it reaches, its old master included.</li>
+    <li><strong>They move.</strong> Each turn a quarter of the bands retire. The rest walk toward a Neutral realm's capital, if there is one (<a href="#neutral">The bands come to the League</a>).</li>
+    <li>When a band leaves or disbands in a province you hold, your <em>Intelligence Reports</em> say so, and name where it went.</li>
+  </ul>
+
+  <h3 id="garrisons-with-no-hero">Garrisons with no hero</h3>
+  <p><strong>A garrison with no hero fights as its realm does.</strong> Alone in a province you hold, it still has every rule of your realm:</p>
+  <ul>
+    <li>your creed's zeal, Shield of the Realm (its half wages too), Home of the Wild, any holy wards your realm has laid on the province, your realm's discoveries (Steel Armour and Military Discipline among them);</li>
+    <li>Raiders' Muster, when it holds an orcish province;</li>
+    <li>its units may rise a level when it holds.</li>
+  </ul>
+  <p><strong>What it lacks is a commander:</strong> no Tactical, Archery, Naval, Druid or spells, no duel, and no lift for its skeletal units (the dead fear nothing needs a leader). Savage fury needs none.</p>
   <a class="totop" href="#overview">↑ top</a>
 </section>
 
 <!-- 16 ──────────────────────────────────────────────── -->
 <section id="personal">
   <h2>Personal Combat &amp; Temper</h2>
-  <p>When two characters fight — in a duel, an encounter, or a monster lair — it's resolved as <strong>personal combat</strong>: a series of rounds of archery and melee, shaped by each fighter's Melee and Archery skills, hit points, items, spells and, above all, their <strong>temper</strong>.</p>
+  <p class="lead">When two fighters meet in a duel, an Encounter or a lair, rounds of archery and melee decide it. Skills, hit points, items and spells all count, and above all <strong>temper</strong>.</p>
 
-  <h3 id="personal-combat-odds">The odds, exactly</h3>
-  <p>Every round opens at range with archery, then closes to melee. The chances are:</p>
+  <h3 id="personal-combat-odds">The odds in personal combat</h3>
+  <p>Every chance you are shown is a whole number, <strong>rounded down</strong>. A d100 roll equal to it or below succeeds.</p>
+
+  <h4>Melee: to hit</h4>
+  <ol>
+    <li><strong>Start</strong> from your Melee's figure: 30% + 10% a level to 5, then +5% a level (<a href="#melee-skill">Melee</a>). The defender's skill doesn't lower it.</li>
+    <li><strong>Add</strong> your temper's to-hit bonus and <strong>take off</strong> the defender's guard (<a href="#tempers">the tempers</a>).</li>
+    <li><strong>Then</strong> count spells, items and wards: penalties and auras on you, focus bonuses, the defender's dodge or Invisibility.</li>
+    <li><strong>Cap the result:</strong> never above <strong>80%</strong>, never below <strong>25%</strong>, for hero and guardian alike.</li>
+  </ol>
+  <p>A defender's guard lowers the 80% ceiling too, down to 66% against a Cautious fighter. Nothing else does. Evasion, dodge and Invisibility come off your real figure, so Melee past 5 beats them.</p>
+  <details class="calc ex"><summary>Example: why Melee past 5 is worth having</summary>
+    <p>A guardian is −15% to hit. A Melee 5 hero lands at 65% (80 − 15), a Melee 6 hero at 70% (85 − 15), and a Melee 8 hero at the full 80% (95 − 15).</p>
+  </details>
+
+  <h4>Melee: damage</h4>
+  <div class="wrap"><table class="tbl">
+    <caption>What a blow does</caption>
+    <tr><th>Fighter</th><th>Base</th><th>Plus</th></tr>
+    <tr><td>A hero</td><td class="num">1–3</td><td>half his Melee level (rounded up), and his temper's bonus</td></tr>
+    <tr><td>A Weak guardian</td><td class="num">1–3</td><td rowspan="4">1 for every level of its Melee</td></tr>
+    <tr><td>A Moderate guardian</td><td class="num">2–5</td></tr>
+    <tr><td>A Powerful guardian</td><td class="num">3–7</td></tr>
+    <tr><td>A Legendary guardian</td><td class="num">4–9</td></tr>
+  </table></div>
+  <p>A Cautious defender takes 2 less. A guardian's special attack is its blow multiplied by the special's weight, so it grows with the grade too.</p>
+
+  <h4>Archery</h4>
   <ul>
-    <li><strong>Melee to-hit</strong> is <strong>30% + 10% per level of your own Melee to level 5, then +5% per level beyond it</strong> — so Melee 5 is 80%, Melee 6 is 85%, Melee 7 is 90%, Melee 8 is 95% and Melee 9 is 100%. The defender's skill does not reduce it. That <em>real</em> figure is then adjusted by temper — your <em>attack</em> bonus (Berserk +18, Brave +12, Cautious 0, Cowardly −4) <em>minus</em> the defender's <em>guard</em> (Cautious +14, Cowardly +6, Brave +4, Berserk −10) — and by spells, items and wards (penalties on you, auras, focus bonuses, the defender's Invisibility or dodge). <strong>Only the final result is capped, at 80%</strong>, and no attack of any kind ever exceeds it. A defender's temper <em>guard</em> lowers that ceiling as well as the chance, so however skilled the attacker, the most anyone can reach in melee is <strong>80%</strong> against a Berserk, <strong>76%</strong> against a Brave, <strong>74%</strong> against a Cowardly and <strong>66%</strong> against a Cautious — a trained stance is always worth something. Nothing else moves the ceiling: a guardian's evasion, a dodge ward and Invisibility all come off the real figure instead, which is precisely why mastery beats them. This is why mastery past level 5 is worth having: a Melee 6 hero facing a guardian that is −15% to hit lands at <strong>70%</strong> (85 − 15), and a Melee 8 hero at the full 80% (95 − 15, capped), where a Melee 5 hero lands at 65% (80 − 15). <strong>Nothing takes the chance below 25%</strong>: whatever penalties, auras, wards or guard are laid on a fighter, hero or guardian, at least one blow in four lands.</li>
-    <li><strong>Archery to-hit</strong> follows the same ladder: <strong>30% + 10% per Archery level to 5, then +5% per level beyond</strong>, plus your temper's archery bonus (Cowardly +22, Brave +8) and any penalties, auras, dodge or Invisibility on the target — the result capped at <strong>80%</strong>, and never below <strong>25%</strong>. A defender's temper <em>guard</em> does not turn arrows, which is why a Cowardly hero makes a superb archer.</li>
-    <li>Every chance you are shown is a whole number, <strong>rounded down</strong>, and a d100 roll equal to or below it succeeds — so a roll that matches the shown chance always hits.</li>
-    <li><strong>Melee damage</strong> is a base of <strong>1–3</strong>, plus <strong>half your Melee level (rounded up)</strong>, plus your temper's damage bonus (Berserk +3, Brave +1) — less what a guarded foe shrugs off (Cautious 2). A <strong>lair guardian</strong> adds <strong>+1 for every level of its Melee</strong> (not half), and its base grows with its grade: <strong>Weak 1–3, Moderate 2–5, Powerful 3–7, Legendary 4–9</strong>. A guardian's special attacks are that blow multiplied by the special's weight, so they grow with the grade too.</li>
-    <li><strong>Arrows</strong> do 1–3 plus half the archer's Archery level (rounded up), for a hero and a guardian alike. A fight that is still undecided after 20 rounds ends with both combatants withdrawing.</li>
-    <li><strong>Range.</strong> Every fight opens at <em>spell</em> range, and a bow is only useful from <em>bow</em> range. A Fire action from spell range first needs a speed check to move up — <strong>60% for a character</strong> — and from melee it needs a break-away — <strong>40%, ±15% for each point of speed between you</strong>, then your temper's break-out modifier. A failed check spends the whole action with no shot. <strong>Every level of Archery adds +5% to both checks</strong> (fieldcraft). A foe advances one step of range per action, a <em>fast</em> guardian two, so most opponents are on you within a round or two; a Cowardly hero's first move to bow range simply succeeds. A guardian with a bow never backs out of a melee to shoot: once you are within reach it fights on with its blows.</li>
-    <li><strong>The parting shot.</strong> When a foe steps from bow range into melee against a character who has a bow and is standing at bow range, that character looses one arrow first — before the foe's blows begin. It is a perk of the Archery skill, so a creature that merely spits or throws does not get it, and a stunned archer, or one whose powers are bound (by Spiritwrack or a scroll), cannot take it: it is no step of the plan, so nothing waits for later.</li>
-    <li><strong>Every round, every fighter acts.</strong> A spell that fizzles (or that cannot be cast — already used this fight, the school's limit reached, no skill in it), a guardian's special that fails to come off, or a spell, power or bow reached for while a scroll or bell binds the fighter's powers: each becomes an <strong>ordinary attack</strong> instead, closing in first if the foe is not yet in reach. Bound by Spiritwrack, a fighter attacks instead too, but the spell, power or bow shot is not lost: it waits until the binding ends (see Spiritwrack). Only a stun, a Mirror Image (its victim's turns go to the phantom, and its caster's to holding it) or a master archer's crippling shot costs a fighter their action outright. A fighter who cannot be stunned (a Helm of Iron Will, a Dragonbone Shield, a guardian's ward) turns a stun aside the moment it lands — a Psychic Blast, a holding scroll, Control Undead or a dazing blow costs them nothing, not even the round it was cast in.</li>
-    <li><strong>Fleeing</strong> succeeds at <strong>30% + your temper's flee modifier</strong>: Berserk 10%, Brave 40%, Cautious 50%, Cowardly 60% — +25% against a slow guardian, −15% against a fast one, before bonuses like Invisibility (+30) or Charm (doubles it). A failed escape gives your foe a free strike. <strong>A hero who flees a fight with another hero outside an army battle</strong> (an Encounter or a chase, an ambush laid from Defend, a caught thief's brawl, a Charm turned to blows) moves at once to a neighbouring province, and the companies he leads go with him: one his realm holds, chosen at random; if none, an ally's; if none, any land he can enter (never flooded ground or the sea); if none, or if he is at sea, he stays. The flight costs no movement. <strong>He then goes to ground for the rest of the turn</strong>, and does so even with nowhere to run: his chase and his watch end, his own orders for the rest of the turn are lost (his order in that phase too), and no order aimed at a hero finds him: not Encounter or a chase, an ambush, a spy, a thief, a hostile spell or any other order that singles out a hero, and not the Hounds of God. The companies he leads can still be attacked by an army; he does not command them (another hero of his realm there does, or a captain) and takes no duel. His own realm is told where he went; his foe only that he broke away. Example: Sir Aldric breaks away from a hunter in Marrow Fen; his realm holds none of its neighbours and his ally holds Highmoor, so he rides to Highmoor with his riders. In the duel before an army battle the runner stays to lead his host, and a hero who runs from a lair's guardians stays where he is.</li>
+    <li><strong>To hit:</strong> the same ladder, from your <a href="#archery-skill">Archery</a>, plus your temper's archery bonus, less any penalty, aura, dodge or Invisibility. The same 80% and 25% limits hold. A defender's guard doesn't turn arrows.</li>
+    <li><strong>Arrows</strong> do 1–3 plus half the archer's Archery level (rounded up), for a hero and a guardian alike.</li>
+    <li><strong>The parting shot.</strong> When a foe steps from bow range into melee, a character with a bow at bow range looses one arrow first.
+      <ul>
+        <li>A creature that merely spits or throws gets none.</li>
+        <li>Nor does an archer who is stunned or whose powers are bound, and the shot isn't kept for later.</li>
+      </ul></li>
   </ul>
 
+  <h4>Range</h4>
+  <ul>
+    <li>Every fight opens at <strong>spell range</strong>. Next comes <strong>bow range</strong>, where a bow is useful, then <strong>melee</strong>.</li>
+    <li>A foe closes one step per action, a <em>fast</em> guardian two.</li>
+    <li>To <strong>Fire from spell range</strong>, a character first needs a speed check of <strong>60%</strong> to move up.</li>
+    <li>To <strong>Fire from melee</strong>, he needs a break-away: <strong>40%</strong>, ±15% for each point of speed between the two, plus his temper's break-out figure.</li>
+    <li>Each level of Archery adds <strong>+5%</strong> to both checks. A failed check spends the action with no shot.</li>
+    <li>A guardian with a bow never backs out of a melee to shoot.</li>
+    <li>A fight undecided after <strong>20 rounds</strong> ends, and both withdraw.</li>
+  </ul>
+
+  <h4>Acting every round</h4>
+  <p><strong>Every round, every fighter acts.</strong> An action that can't be taken becomes an <strong>ordinary attack</strong>, closing in first if need be:</p>
+  <ul>
+    <li>a spell that fizzles, or can't be cast (used already this fight, the school's limit reached, no skill in it);</li>
+    <li>a guardian's special that fails to come off;</li>
+    <li>a spell, power or bow reached for while a scroll or bell binds the fighter's powers. Under <a href="#spiritwrack">Spiritwrack</a> he attacks too, but what he reached for isn't lost: it waits until the binding ends.</li>
+  </ul>
+  <p>Only a stun, a Mirror Image (for its victim, whose turns go to the phantom, and its caster, who holds it) or a master archer's crippling shot costs a fighter their action outright.</p>
+  <p>A fighter who <strong>can't be stunned</strong> (a Helm of Iron Will, a Dragonbone Shield, a guardian's ward) shrugs off a Psychic Blast, a holding scroll, Control Undead or a dazing blow as it lands. It doesn't cost him even that round.</p>
+
+  <h4 id="fleeing">Fleeing</h4>
+  <ul>
+    <li><strong>When.</strong> A character follows his encounter plan while it has tactics left. After that he fights in melee each round. Once his HP falls below his temper's threshold, he has a chance each round to try to flee.</li>
+    <li><strong>The chance</strong> to get away is <strong>30%</strong> plus his temper's flee figure: +25% from a slow guardian, −15% from a fast one. Then bonuses count, such as Invisibility (+30) or Charm (doubles it).</li>
+    <li><strong>A failed escape</strong> gives the foe a free strike of 1–4.</li>
+    <li>Lair guardians and monsters never flee.</li>
+  </ul>
+  <p><strong>Where he goes.</strong> This is for a fight between heroes <strong>outside an army battle</strong>: an Encounter or chase, an ambush, a caught thief's brawl, a Charm turned to blows.</p>
+  <p>A hero who breaks away moves next door at once with the units he leads, at no movement cost. He goes to the first of these there is:</p>
+  <ol>
+    <li>a province his realm holds, chosen at random;</li>
+    <li>an ally's;</li>
+    <li>any land he can enter, never flooded ground or the sea.</li>
+  </ol>
+  <p>With none of them, or if he is at sea, he stays. Either way he <strong>goes to ground</strong> for the rest of the turn:</p>
+  <ul>
+    <li>His chase and his watch end, and he loses his orders for the rest of the turn, that phase's too.</li>
+    <li>No order that singles out a hero finds him: no Encounter, ambush, spy, thief or hostile spell, and not the Hounds of God.</li>
+    <li>An army can still attack the units he leads. Another hero of his realm there, or a captain, commands them, and he takes no duel.</li>
+    <li>His own realm is told where he went; his foe only that he broke away.</li>
+  </ul>
+  <p>In the duel <strong>before an army battle</strong>, the runner stays to lead his army. A hero who runs from a <strong>lair's guardian</strong> stays where he is.</p>
+
   <h3 id="tempers">The four tempers</h3>
-  <p>Temper governs how a character fights and when they run. All four are worth playing. Every number below is exactly what the engine applies.</p>
+  <p>Temper sets how a character fights and when he runs. All four are worth playing.</p>
   <div class="wrap"><table class="tbl">
     <caption>To-hit and behaviour by temper (higher is better unless noted)</caption>
     <tr><th>Trait</th><th>Berserk</th><th>Brave</th><th>Cautious</th><th>Cowardly</th></tr>
     <tr><td>Melee to-hit</td><td class="num">+18</td><td class="num">+12</td><td class="num">0</td><td class="num">−4</td></tr>
     <tr><td>Melee damage</td><td class="num">+3</td><td class="num">+1</td><td class="num">0</td><td class="num">0</td></tr>
-    <tr><td>Melee damage soaked (flat)</td><td class="num">0</td><td class="num">0</td><td class="num">2</td><td class="num">0</td></tr>
+    <tr><td>Melee damage soaked, each hit</td><td class="num">0</td><td class="num">0</td><td class="num">2</td><td class="num">0</td></tr>
     <tr><td>Riposte when a melee attack on them misses</td><td class="num">—</td><td class="num">—</td><td class="num">40%</td><td class="num">—</td></tr>
+    <tr><td>Guard (off an attacker's <em>melee</em> to-hit)</td><td class="num">−10</td><td class="num">+4</td><td class="num">+14</td><td class="num">+6</td></tr>
     <tr><td>Highest melee to-hit anyone can reach against them</td><td class="num">80%</td><td class="num">76%</td><td class="num">66%</td><td class="num">74%</td></tr>
     <tr><td>Archery to-hit</td><td class="num">0</td><td class="num">+8</td><td class="num">0</td><td class="num">+22</td></tr>
-    <tr><td>Guard (subtracted from attackers' <em>melee</em> to-hit)</td><td class="num">−10</td><td class="num">+4</td><td class="num">+14</td><td class="num">+6</td></tr>
-    <tr><td>Break out of melee to firing range</td><td class="num">−10</td><td class="num">0</td><td class="num">+10</td><td class="num">+15</td></tr>
+    <tr><td>Break out of melee to bow range</td><td class="num">−10</td><td class="num">0</td><td class="num">+10</td><td class="num">+15</td></tr>
     <tr><td>Steal bonus</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">+15</td></tr>
-    <tr><td>Flee chance</td><td class="num">−20</td><td class="num">+10</td><td class="num">+20</td><td class="num">+30</td></tr>
+    <tr><td>Flee chance (the total, with the 30%)</td><td class="num">−20 (10%)</td><td class="num">+10 (40%)</td><td class="num">+20 (50%)</td><td class="num">+30 (60%)</td></tr>
     <tr><td>Looks to flee below (share of max HP)</td><td class="num">15%</td><td class="num">25%*</td><td class="num">40%</td><td class="num">40%</td></tr>
-    <tr><td>Chance per round of actually bolting once below</td><td class="num">20%</td><td class="num">30%</td><td class="num">35%</td><td class="num">40%</td></tr>
+    <tr><td>Chance per round of trying, once below</td><td class="num">20%</td><td class="num">30%</td><td class="num">35%</td><td class="num">40%</td></tr>
   </table></div>
-  <p><strong>When a character tries to flee.</strong> While their encounter plan still has tactics, they follow it. Once the plan is spent they default to Melee every round — but if their HP has fallen below the temper's threshold above, each round there is the listed chance they break off and attempt to Flee instead (the Flee chance then decides whether the escape succeeds; a failed escape costs a parting blow of 1–4). <em>*Brave</em> only considers flight while actually behind their opponent on HP; ahead, they fight on regardless. Lair guardians and monsters never flee.</p>
-  <div class="note tip"><span class="lbl">Temper and the lair</span>A hero who runs leaves the guardian standing on its hoard, so a <strong>Cautious or Cowardly</strong> hero clears a lair markedly less often than a Brave or Berserk one of the same skills and hit points — they break off at 40% health where a Brave hero fights on. The <a href="#lairs">readiness table</a> is written for a Brave hero; send a cautious one a grade below their measure.</div>
-  <p><strong>The four special traits.</strong></p>
-  <ul>
-    <li id="berserk"><strong>Berserk — Rage.</strong> <strong>+3</strong> damage on every melee hit — by far the hardest hitter in the game — and shrugs off <strong>12%</strong> of every incoming melee or archery hit (damage taken ×0.88, rounded). That is their <em>only</em> defence: rage carries no guard, no soak and no second wind, and their open stance hands every attacker +10%. They kill fastest and they die fastest.</li>
-    <li id="brave"><strong>Brave — Second Wind.</strong> <strong>+1</strong> damage on every melee hit, and once per fight, the first time they drop below <strong>30%</strong> of max HP, they recover <strong>26%</strong> of their max HP on the spot — often the difference between a fight lost and a fight won.</li>
-    <li id="cautious"><strong>Cautious — Guarded &amp; Riposte.</strong> Every incoming melee hit is reduced by <strong>2</strong>, and when a melee attack on them <em>misses</em> they have a <strong>40% chance to answer it immediately</strong> with a free melee blow of their own. They have no attack bonus at all, so the riposte is how a Cautious fighter actually kills: they win by making the other side swing and miss. The hardest temper to kill, and the worst possible opponent for a wild attacker.</li>
-    <li id="cowardly"><strong>Cowardly — Opening Shot &amp; Beg for Mercy.</strong> The <em>first</em> time a Cowardly fighter gives ground to firing range in a combat, the move simply succeeds — no roll — and they loose a shot before anything can close on them. With +22% archery to hit on top, the bow is where they do their damage. And when felled, they may plead for their life: spared <strong>75%</strong> of the time by a Good, Divine or Druidic foe, <strong>50%</strong> by Neutral or Pagan, <strong>20%</strong> by Evil or Undead. If spared they escape with 1 HP (outside an army battle, next door at once, as a hero who flees does), lose all remaining actions this turn, slink home by next turn, and hand the victor one random magic item. Never against a lair guardian.</li>
-  </ul>
-  <p><strong>Berserk</strong> hits hardest and dies most — all offence, no guard. <strong>Brave</strong> is the complete soldier, and the only temper that can come back from the brink. <strong>Cautious</strong> is the hardest to kill and punishes anyone who swings wildly. <strong>Cowardly</strong> is a poor swordsman but the best archer, thief and spy — and the safest temper for a king you cannot afford to lose.</p>
+  <p>* A Brave fighter looks to flee only while he has fewer HP than his foe.</p>
 
-  <h4>Four rules that apply to every attack</h4>
+  <h4 id="berserk">Berserk — Rage</h4>
   <ul>
-    <li><strong>No attack can be reduced below half.</strong> Guards, soaks, armour, hides and a guardian's passives all reduce damage, and they stack — but however many of them apply, a blow, arrow or spell that <em>lands</em> always deals at least <strong>half</strong> of what it would have dealt unreduced. Outright <em>prevention</em> is different and still absolute: a mirror image, a first-hit cuirass or a shield block stops an attack completely, and a hard cap ward (which limits any single hit to a share of the bearer's health) is still the last word.</li>
-    <li><strong>No single hit takes more than half of anyone's maximum HP.</strong> Whatever rolls, a single hit is capped at half of the target's maximum hit points. This holds for every hit: a blow, arrow or spell in a personal fight (a guardian on a hero, a hero on a guardian, or one character on another), each round's burn or poison, a shield that lashes back, thorns, a spell's recoil, and the hits outside a fight — a hero's mastery strikes and holy spells, and a thief's beating. A tighter limit the target already has (a Legendary guardian's 20%, the Hit cap perk, a warding item) applies first. When the cap holds a hit back, the report says so in words, with no figures: <em>“The hit is held back: no single hit can take more than half a fighter's strength.”</em> See <a href="#lairs">Lairs, Monsters &amp; Treasure</a>.</li>
-    <li><strong>Nothing lingers past three rounds.</strong> Every bleed, burn, poison and festering wound — a guardian's sting, a Fireball, an impaling arrow — runs for at most <strong>three rounds</strong>, however it was inflicted. It bites <strong>as a round ends</strong>, first at the end of the round <strong>after</strong> the one it lands in, so whoever bears it always acts once before it does. A to-hit penalty burns off at least a third of itself each round (minimum 5%), so even a Legendary dragon's −30% is gone by the third round. Nothing but a combat item whose own text says so lasts a whole fight. A stun or a silence is not a lingering wound: it lasts as long as its spell says (see <a href="#spells">the Spellbook</a>).</li>
-    <li><strong>What clings to a blow bites from the next round.</strong> When an attack does damage <em>and</em> leaves something clinging — a blow that dazes, an arrow that blinds, a bane that sets a wound festering — the damage lands at once and the clinging part takes hold from the <strong>following</strong> round. A fighter struck this way still acts in the round they were hit. An effect that is <em>only</em> a duration, with no blow behind it — Spiritwrack's binding, a Psychic Blast, a raised Holy Symbol, a scroll that does nothing but hold the foe — grips <strong>immediately</strong>.</li>
+    <li><strong>Rage:</strong> takes <strong>12%</strong> less from every melee or archery hit (×0.88, rounded). That is his only defence.</li>
+    <li>The hardest hitter, and the quickest to die.</li>
+  </ul>
+  <h4 id="brave">Brave — Second Wind</h4>
+  <ul>
+    <li><strong>Second wind:</strong> once a fight, the first time he drops below <strong>30%</strong> of his maximum HP, he recovers <strong>26%</strong> of it at once.</li>
+    <li>The complete soldier.</li>
+  </ul>
+  <h4 id="cautious">Cautious — Guarded &amp; Riposte</h4>
+  <ul>
+    <li><strong>Riposte:</strong> when a melee attack on him misses, he has a <strong>40%</strong> chance of a free melee blow at once.</li>
+    <li>The hardest to kill, and the worst foe for a wild attacker.</li>
+  </ul>
+  <h4 id="cowardly">Cowardly — Opening Shot &amp; Beg for Mercy</h4>
+  <ul>
+    <li><strong>Opening shot:</strong> the first time in a fight he gives ground to bow range, the move simply succeeds, and he shoots before anything can close.</li>
+    <li><strong>Beg for mercy:</strong> when felled, he may plead for his life: spared <strong>75%</strong> of the time by a Good, Divine or Druidic foe, <strong>50%</strong> by Neutral or Pagan, <strong>20%</strong> by Evil or Undead. Never by a lair guardian.</li>
+    <li><strong>If spared,</strong> he escapes with 1 HP, loses his remaining actions this turn, is home by next turn, and hands the victor one random magic item. Outside an army battle he moves next door at once, as one who flees does.</li>
+    <li>A poor swordsman, but the best archer, thief and spy, and the safest temper for a king.</li>
+  </ul>
+
+  <h3 id="every-attack">Four rules that apply to every attack</h3>
+  <ul>
+    <li><strong>No attack is cut below half.</strong> Guards, soaks, armour, hides and a guardian's perks stack. But a blow, arrow or spell that lands always deals at least <strong>half</strong> its unreduced damage.
+      <ul><li>Two things still beat this: outright prevention (a mirror image, a first-hit cuirass, a shield block), and a ward that caps any single hit.</li></ul></li>
+    <li><strong>No single hit takes more than half of anyone's maximum HP.</strong> So a 15 HP hero loses at most 7 to one hit, a 30 HP hero 15, a 60 HP hero 30.
+      <ul>
+        <li>It covers every hit on anyone, hero or guardian: blows, arrows, spells, each round's burn or poison, thorns, a shield that lashes back, a spell's recoil.</li>
+        <li>It covers hits outside a fight too: a hero's mastery strikes and holy spells, and a thief's beating.</li>
+        <li>A tighter limit applies first: a Legendary guardian's 20%, the Hit cap perk, a warding item.</li>
+        <li>The report shows the reduced figure and says, with no figures, <em>“The hit is held back: no single hit can take more than half a fighter's strength.”</em> So a rival doesn't learn your maximum HP.</li>
+      </ul></li>
+    <li><strong>Nothing lingers past three rounds.</strong> A bleed, burn, poison or wound runs for <strong>three rounds</strong> at most. It bites as each round ends, from the round <strong>after</strong> it lands, so its bearer always acts once first.
+      <ul>
+        <li>A to-hit penalty fades by at least a third of itself each round (5% at least). A Legendary dragon's −30% is gone by the third round.</li>
+        <li>Only a combat item whose own text says so lasts a whole fight.</li>
+        <li>A stun or a silence is not a lingering wound: it lasts as long as <a href="#spells">its spell</a> says.</li>
+      </ul></li>
+    <li><strong>What clings to a blow bites from the next round.</strong> When an attack does damage <em>and</em> dazes, blinds or festers, the damage lands at once and the rest from the <strong>following</strong> round. The victim still acts this round.
+      <ul><li>An effect with no blow behind it grips <strong>at once</strong>: Spiritwrack, a Psychic Blast, a raised Holy Symbol, a scroll that only holds.</li></ul></li>
   </ul>
 
   <h3 id="encounter-plan">Your encounter plan</h3>
-  <p>Going into a personal fight you can set a plan — which combat spells to ready, and when to try to flee or to steal. A few things aren't yours to choose: every duel <strong>opens at spell range</strong> before the fighters close to melee, and a hero always carries <strong>every magic item they have equipped, and every item that needs no slot</strong>, into the fight — there is no leaving them behind. A combat item left in the pack does nothing (see <a href="#items">Magic items</a>). <strong>Potions, scrolls and other combat-use items</strong> (healing draughts, fire scrolls, wards, banes…) are used <strong>once per fight, never consumed</strong>, and each use takes the character's action for that round. They fire on their own, when it makes sense — a healing potion only once the drinker is badly hurt, holy water only against undead or fiends, a ward once the first blow has landed — so you need not plan them. Some items are <strong>bound to a race or an alignment</strong> (marked in their description) and are inert in any other hand; they can still be sent to a character who can use them. Even so, a well-judged plan wins fights a raw stat comparison would lose. A plan holds up to <strong>six tactics</strong>, and it can carry a <strong>battlecry</strong> of up to <strong>200 letters</strong>, shouted at the foe as the fight begins.</p>
-  <div class="note warn"><span class="lbl">Duels can be lethal</span>Personal combat is not a bloodless contest of points — a character who is beaten badly enough can be <strong>slain outright</strong>, king or hero. This is why temper and hit points matter so much, why a Cowardly king is worth their caution, and why armour that turns a blow, a healing item or a defensive spell can be the difference between a wound and a grave.</div>
+  <ul>
+    <li>A plan holds up to <strong>six tactics</strong>: which combat spells to ready, and when to try to flee or to steal.</li>
+    <li>It can carry a <strong>battlecry</strong> of up to <strong>200 letters</strong>, shouted as the fight begins.</li>
+    <li><strong>Items aren't yours to choose.</strong> A hero carries every magic item they have equipped, and every item that needs no slot. A combat item left in the pack does nothing (<a href="#items">Magic items</a>).</li>
+    <li><strong>Potions, scrolls and other combat items</strong> fire on their own when it makes sense: a healing potion once the drinker is badly hurt, holy water only against undead or fiends, a ward after the first blow has landed.</li>
+    <li>Each is used <strong>once per fight, never consumed</strong>, and takes that round's action.</li>
+    <li>An item <strong>bound to a race or an alignment</strong> does nothing in other hands, but you can still send it to someone who can use it.</li>
+  </ul>
+  <div class="note warn"><span class="lbl">Duels can be lethal</span>A character beaten badly enough can be <strong>slain outright</strong>, king or hero. Hit points, armour, a healing item or a defensive spell can be the difference.</div>
   <a class="totop" href="#overview">↑ top</a>
 </section>
 
@@ -2629,68 +2882,117 @@
 <section id="diplomacy">
   <div class="eyebrow">Part Ten · The Endgame</div>
   <h2>Diplomacy &amp; Alliances</h2>
-  <p>Relations between realms are one of three states: <strong>Neutral</strong>, <strong>Allied</strong> (Treaty), or <strong>at War</strong>. Each turn you may submit diplomacy declarations toward each rival (the buttons sit in the <em>Realm</em> block at the top of your orders; your report's Diplomacy card shows the current relations), which resolve at end of turn.</p>
-  <ul>
-    <li id="allies-and-treaties"><strong>Propose peace / alliance (Treaty).</strong> If <em>both</em> sides offer it, relations improve one step — from War to Neutral, or from Neutral to Allied. <strong>An overture is always reported to the realm it is sent to</strong>, whether or not they answered it, so a proposal is never made into silence — the realm courted learns of it in their Chronicle, sees it marked beside the sender's name on their Diplomacy card, and may answer with a Treaty of their own next turn. Being courted counts as <strong>meeting</strong> the realm that sent it, and so does being declared war on: you can always answer, even a realm you have never seen. Two realms at war have always met. In a game begun with three realms or fewer no Treaty can be offered at all (<a href="#small-games">below</a>). A <strong>Good</strong> realm never allies with an <strong>Evil</strong> or <strong>Undead</strong> realm: a Treaty that would ally them is refused and its sender told, though they may still make peace, and an alliance between them that stands ends in peace as the next turn begins (see the Good creed). A Good realm and its ally share their sight of a realm both are at war with and have met (see the Good creed).</li>
-    <li id="declare-war"><strong>Declare War.</strong> <em>Any one</em> declaration of war is enough — it takes two to make peace, but only one to break it. A declaration of war on an ally first breaks the alliance: the two realms stand <strong>Neutral</strong>, and a second declaration, on a later turn, brings war. Most realms' declarations take effect at the end of the turn, in force from the next. <strong>Evil</strong> and <strong>Undead</strong> realms keep no faith: their declaration takes effect at the <strong>start of the very turn it is lodged</strong>, so their armies may attack at once — expect no warning from them. War may be declared on a realm that has <a href="#victory">conceded</a>, to take its land; nothing else can be declared with it, and nothing at all with a realm that is extinguished.</li>
-    <li><strong>Neutral realms keep out of each other's way.</strong> A character leading armies is turned back, spending no move, at the border of a realm yours is Neutral with, and from any province where a Neutral realm's armies stand, whoever holds it: the wild, a guard's province, an enemy's. This holds at every step of a march, a voyage and a chase. Your own land and an ally's are the exception: there you may enter and share the ground. A lone hero walks in freely, but may not raise or summon armies in such a province while the Neutral realm's armies stand in it. Example: Duskmarch is fighting the guard of Harrow Fen; Fernholt, Neutral with Duskmarch, marches on Harrow Fen and is turned back at its edge. A beaten army still falls back into its own or an ally's land, even where a Neutral army stands.</li>
-  </ul>
-  <h3 id="warfront">War fronts — when war finds armies already in place</h3>
-  <p>An alliance lets armies walk through a partner's land, and a war can be declared while columns stand side by side. So a turn can open with two realms at war and an army of one already standing <strong>inside a province of the other</strong>, or with the two realms' armies <strong>sharing a province</strong>. Nobody marched, so no battle has been triggered — but the war cannot simply leave them there.</p>
-  <ul>
-    <li><strong>Phase 1 is yours to act.</strong> Nothing is fought at the start of the turn. Either side may use phase 1 to withdraw, to march in reinforcements, to attack first with a Move, or to put a general on <a href="#defend">Defend</a> next door.</li>
-    <li><strong>At the end of phase 1</strong> — after every phase-1 order, the Defend step and all marches — any army still standing where it stood when the turn began <strong>turns on the province</strong>. It is the <strong>attacker</strong>: the owner's commanders and standing garrison defend with the defender's ×1.25 edge, a general whose Defend watch covers the province rides in first, and a province nobody defends is simply taken. If several of your columns are camped there, each attacks in turn, strongest first, until the province falls or the fight is left unfinished.</li>
-    <li><strong>Two armies sharing a province neither of them owns</strong> fall on each other at the same moment. If the ground belongs to a third realm that is at war with neither, it stays that realm's whatever the result.</li>
-    <li><strong>Already fought over?</strong> A province that saw a battle during phase 1 — a march into it, a host raised there — has had its fight; nothing further happens at the end of the phase, and anything left unresolved carries on at the start of phase 2 as usual.</li>
-    <li><strong>You are warned.</strong> When war is declared at the end of a turn, both realms are told in their Chronicle which of their armies stand on a war front, so the next turn's orders can deal with it. (An Evil or Undead declaration takes effect before phase 1 of the turn it is made, so its armies attack at the end of that very phase 1 — no warning.)</li>
-  </ul>
-  <p>Allies open their borders to one another and can pool forces, and — importantly — an allied <strong>bloc</strong> can jointly reach the dominance needed to Call the Reckoning. But allies do not share a victory: at the Reckoning every realm still competes for the throne. Expect late betrayals as the endgame nears. Certain aggressive <a href="#mastery">mastery orders</a> can only be used against a realm you are at war with.</p>
+  <p class="lead">You stand <strong>Neutral</strong>, <strong>Allied</strong> or <strong>at War</strong> with each other realm. Allies can help you reach the throne, but only one realm wins it.</p>
+  <p>You give declarations in the <em>Realm</em> block at the top of your orders. Your report's Diplomacy card shows where you stand.</p>
 
-  <div class="note"><span class="lbl">Your bloc is yours alone</span><p style="margin:0">For the Reckoning, <strong>your bloc is you and the realms you are <em>directly</em> allied to — nobody else</strong>. An ally's own alliances are that ally's business and count for nothing toward your claim. If you are allied with Belmarch, and Belmarch is separately allied with Dunhold, then <strong>Dunhold is not in your bloc</strong> — you may even be at war with them.</p>
-  <p style="margin:.6em 0 0">And an alliance is never a free ride to the throne: <strong>every ally in your bloc raises the share of the world you must control</strong> before you can Call the Reckoning. See <a href="#victory">How to Win</a> for the arithmetic.</p></div>
+  <h3 id="allies-and-treaties">Treaties: peace and alliance</h3>
+  <ul>
+    <li><strong>It takes two.</strong> If both realms offer a <strong>Treaty</strong>, relations improve one step at the end of the turn: War to Neutral, or Neutral to Allied.</li>
+    <li><strong>An offer is always reported</strong> to the realm it is sent to, in its Chronicle and on its Diplomacy card, so it may answer next turn.</li>
+    <li><strong>Meeting.</strong> Being offered a Treaty, or having war declared on you, counts as meeting that realm. So you can always answer, even a realm you have never seen. Two realms at war have always met.</li>
+    <li><strong>Good never allies with Evil or Undead</strong>, though they may make peace (<a href="#good">Good</a>).</li>
+    <li><strong>Allies</strong> open their borders to one another and can pool forces.</li>
+  </ul>
 
-  <p id="small-games">In a game begun with <strong>three realms or fewer</strong> (computer-run realms counted), <strong>war is the only declaration</strong>: a realm may declare war on a realm it has met, and nothing else. There is no peace and no alliance, so two realms at war stay at war. Your orders offer <em>Declare war</em> against each realm you have met and are not at war with, beside the Reckoning and Concede. The count is taken when the game begins: a game begun with four realms or more keeps its diplomacy, however many realms remain in it. Safe Start still holds back every declaration until it ends. A small game begun before this rule keeps the older one: no alliance can be sealed, but realms may still make peace.</p>
+  <h3 id="declare-war">Declare War</h3>
+  <ul>
+    <li><strong>One declaration is enough.</strong> It takes effect at the end of the turn, and the war is in force from the next.</li>
+    <li><strong>Evil and Undead</strong> realms give no warning: their declaration takes effect at the <strong>start of the very turn it is lodged</strong>, so their armies may attack at once.</li>
+    <li><strong>An ally.</strong> A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war.</li>
+    <li><strong>A realm that has <a href="#conceding">conceded</a>:</strong> war is the only declaration you can make on it. You can make none on a realm that is extinguished.</li>
+  </ul>
+
+  <h3 id="neutral-borders">Neutral realms keep out of each other's way</h3>
+  <ul>
+    <li><strong>A character leading an army is turned back</strong>, spending no move, at the border of a realm you are Neutral with. The same goes for any province where that realm's armies stand, whoever holds it.</li>
+    <li>This holds at every step of a march, a voyage and a chase.</li>
+    <li><strong>Your own land and an ally's</strong> are the exception: there you may enter and share the ground. A beaten army may fall back there too.</li>
+    <li><strong>A lone hero</strong> walks in freely, but can't raise or summon units in a province where a Neutral realm's armies stand.</li>
+  </ul>
+  <details class="calc ex"><summary>Example: turned back from a guard's province</summary>
+    <p>Duskmarch is fighting the guard of Harrow Fen. Fernholt, Neutral with Duskmarch, marches on Harrow Fen and is turned back at its edge.</p>
+  </details>
+
+  <h3 id="warfront">War fronts: when war finds armies already in place</h3>
+  <p>A turn can open with two realms at war and an army of one already standing in the other's province, or both sharing one. That is a <strong>war front</strong>.</p>
+  <ol>
+    <li><strong>You are warned.</strong> When war is declared at the end of a turn, both Chronicles name the armies on a war front. An Evil or Undead declaration gives no such warning: its armies attack in that turn's phase 1.</li>
+    <li><strong>Phase 1 is yours to act.</strong> Either side may withdraw, march in more units, attack first with a Move, or put a general on <a href="#defend">Defend</a> next door.</li>
+    <li><strong>At the end of phase 1</strong>, after all orders, the Defend step and all marches, any army still standing where it began the turn <strong>turns on the province</strong> as the <strong>attacker</strong>.</li>
+  </ol>
+  <ul>
+    <li><strong>The defenders:</strong> the owner's commanders and garrison fight with the defender's ×1.25. A general whose Defend watch covers the province rides in first. A province nobody defends is simply taken.</li>
+    <li><strong>Several columns</strong> camped there attack in turn, strongest first, until the province falls or the fight is left unfinished.</li>
+    <li><strong>On ground neither owns,</strong> the two armies fall on each other at the same moment. Land of a third realm at war with neither stays that realm's, whatever the result.</li>
+    <li><strong>One fight only.</strong> A province that saw a battle in phase 1 has no second one at its end. Anything unresolved carries on at the start of phase 2.</li>
+  </ul>
+
+  <h3 id="your-bloc">Your bloc and the throne</h3>
+  <ul>
+    <li>Allies can jointly reach the share of the world needed to <a href="#calling-the-reckoning">Call the Reckoning</a>. But they don't share a victory: every realm still competes for the throne.</li>
+    <li><strong>Your bloc is you and the realms <em>directly</em> allied to you, nobody else.</strong> If you are allied with Belmarch, and Belmarch with Dunhold, Dunhold isn't in your bloc. You may even be at war with it.</li>
+    <li>Every ally <a href="#reckoning-bar">raises the share you must hold</a>.</li>
+  </ul>
+
+  <h3 id="small-games">Small games: war only</h3>
+  <ul>
+    <li>In a game begun with <strong>three realms or fewer</strong>, computer-run realms counted, <strong>war is the only declaration</strong>. You may make it on a realm you have met. There is no peace and no alliance.</li>
+    <li>The count is taken when the game begins: a game begun with four or more keeps its diplomacy, however many remain.</li>
+    <li><strong>Safe Start</strong> still holds back every declaration until it ends.</li>
+    <li>In a small game begun before this rule, no alliance can be sealed, but realms may still make peace.</li>
+  </ul>
+
   <h3 id="dispatches">Dispatches</h3>
-  <p>Realms talk through <strong>✉ Dispatches</strong>: a public channel every realm reads, and private conversations between the realms you have met. A <strong>private dispatch is seen only by the realms in the conversation and the site's Overlord</strong>, not by your GM. If a dispatch you receive crosses a line, use <strong>⚑ Report</strong> on it: your GM sees it, with your reason (or the Overlord does, if your GM plays in the game). The sender isn't told.</p>
-  <p>A realm that has <strong>conceded or been extinguished</strong> (its king fallen and no land left) sends <strong>no private dispatches</strong> until the game is over. It may still write to All Realms, unless the GM has turned on <em>Block eliminated realms from sending dispatches</em> for the game: then it sends none at all. Once the game is over, every realm may write privately again.</p>
-  <div class="note"><span class="lbl">Computer-run realms</span>The GM chooses how computer-run realms treat human players when the game is created. Under <strong>Normal</strong> diplomacy a computer realm follows its alignment: it offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest — its strength, a prize on its border, its other wars — rather than declaring it on sight. Under Normal diplomacy too, a human king who declares war on one is never offered peace by it again, unless he grows to five times its strength: then it treats for peace, and alliance, to save itself, until he is no more than twice its strength again. Under <strong>Aggressive</strong> diplomacy every computer realm is at war with every human realm it meets and never allies with one, while the computer realms still deal with one another by alignment. They hire every wandering hero they can reach, concentrate their armies into a single great host under their best general, leave only token garrisons behind, and send their spare heroes into your land as raiding casters, hero-hunters and spies.</div>
+  <ul>
+    <li><strong>✉ Dispatches</strong> has a public channel every realm reads, and private conversations between realms you have met.</li>
+    <li><strong>A private dispatch is seen only by the realms in the conversation and the site's Overlord</strong>, not by your GM.</li>
+    <li><strong>⚑ Report</strong> a dispatch that crosses a line. Your GM sees it, with your reason (or the Overlord does, if your GM plays in the game). The sender isn't told.</li>
+    <li><strong>A realm that has conceded or been extinguished</strong> sends no private dispatches until the game is over. It may still write to All Realms, unless the GM has turned on <em>Block eliminated realms from sending dispatches</em>.</li>
+  </ul>
+
+  <h3 id="computer-realms">Computer-run realms</h3>
+  <p>The GM chooses how they treat human players when the game is created.</p>
+  <ul>
+    <li><strong>Normal:</strong> a computer realm follows its alignment.
+      <ul>
+        <li>It offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest: its strength, a prize on its border, its other wars.</li>
+        <li>A human king who declares war on it is never offered peace by it again, unless he grows to five times its strength. Then it treats for peace, and alliance, until he is no more than twice its strength again.</li>
+      </ul></li>
+    <li><strong>Aggressive:</strong> every computer realm is at war with every human realm it meets, and never allies with one. They still deal with one another by alignment.
+      <ul>
+        <li>They hire every wandering hero they can reach, gather one great army under their best general, and leave only token garrisons.</li>
+        <li>They send spare heroes into your land as raiding casters, hero-hunters and spies.</li>
+      </ul></li>
+  </ul>
   <a class="totop" href="#overview">↑ top</a>
 </section>
 
 <!-- 22 ──────────────────────────────────────────────── -->
 <section id="victory">
   <h2>How to Win: The Reckoning</h2>
-  <p>There is no turn limit. The game ends when one power comes to dominate the world and lays claim to the vacant Imperial throne — <strong>the Reckoning</strong> — or when only one realm remains.</p>
+  <p class="lead">There is no turn limit. The game ends when a realm that dominates the world claims the vacant Imperial throne, <strong>the Reckoning</strong>, or when only one realm remains.</p>
 
-  <h3 id="conceding">Conceding</h3>
-  <p>A realm may <strong>concede</strong> with its orders (the control sits in the <em>Realm</em> block at the top of your orders, beside dispatches and diplomacy). This is permanent: from that turn its heroes only Defend, it sends no private dispatches until the game is over (see <a href="#dispatches">Dispatches</a>), and it can never rejoin. A realm that has conceded makes no declaration, and no peace or alliance can be made with it; but <strong>war may still be declared on it</strong>, at any time once Safe Start has ended, to take its land. Example: Thornwick concedes while it holds six provinces; Vellmoor, at peace with it, declares war and marches in. A realm that is <strong>extinguished</strong> (its king fallen and no land left) is closed to every declaration. If only one un-conceded realm remains — or every realm still standing is one mutual alliance — the game ends at once: the sole survivor wins, or within an allied bloc the realm with the highest Legacy score, and the final standings are shown.</p>
-
-  <h3 id="calling-the-reckoning">Calling the Reckoning — the three conditions</h3>
-  <p>Calling the Reckoning is a <strong>king-only</strong> act. Three things must all be true:</p>
+  <h3 id="calling-the-reckoning">Calling the Reckoning: the three conditions</h3>
+  <p>Only a king may call it, and all three must be true:</p>
   <ol>
-    <li>It is <strong>Turn 10 or later</strong>. The throne cannot be claimed while the realms are still settling, however fast a start someone has made.</li>
+    <li>It is <strong>Turn 10 or later</strong>.</li>
     <li>Your <strong>King is alive</strong>.</li>
-    <li>You <strong>hold the bar</strong> — your realm, together with the realms you are directly allied to, controls at least your <em>threshold</em> share of the world's total tax base. And if allies are helping you carry it, <strong>you personally hold at least half that bar</strong> in your own right.</li>
+    <li>You <strong>hold the bar</strong>: you and the realms directly allied to you control at least that share of the world's tax base. If allies help you reach it, <strong>your own realm must hold at least half the bar</strong>.</li>
   </ol>
+  <p><strong>The world's tax base</strong> is the tax of <em>every</em> province on the map, land <strong>and sea</strong>, held by a realm <strong>or still neutral</strong>.</p>
 
-  <div class="note"><span class="lbl">What counts as the world's tax base</span>The threshold is measured against the <strong>entire world's tax base</strong> — the tax of <em>every</em> province on the map, land <strong>and sea</strong>, both the ones players hold <strong>and the neutral provinces still out there to be conquered</strong>. Since sea provinces are claimable and pay their own modest tax, the deep counts toward dominance just as the land does. Dominance therefore means truly commanding the world, not merely the slice that's been carved up so far — so early in a game, while much of the map is still neutral, the bar is genuinely hard to reach.</div>
-
-  <h3 id="reckoning-bar">Working out your bar — three steps</h3>
-  <p>Your portal always shows you the finished figure, but here is exactly how it is reached. Start with the base for your game's size, take off anything the long war has worn away, then add for each ally standing with you.</p>
-
+  <h3 id="reckoning-bar">Working out your bar</h3>
+  <p>Your portal always shows the finished figure. This is how it is reached.</p>
   <div class="calc">
-    <div class="step"><span class="n">1</span><span><strong>The base, set by how many realms are in the game.</strong> Fewer realms, higher bar — with only two of you, half the world is not dominance.</span></div>
+    <div class="step"><span class="n">1</span><span><strong>The base, set by how many realms are in the game.</strong></span></div>
     <div class="wrap" style="margin:.4em 0 .8em"><table class="tbl" style="margin:0">
       <tr><th>Realms</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">6 or more</th></tr>
       <tr><td>Base bar</td><td class="num">60%</td><td class="num">50%</td><td class="num">45%</td><td class="num">42%</td><td class="num">40%</td></tr>
     </table></div>
-    <div class="step"><span class="n">2</span><span><strong>Less 5 points for every turn the world has waited.</strong> If no Reckoning has been called by the end of <strong>Turn 15</strong>, the base falls 5 percentage points at the end of that turn and every turn after — down to a floor of <strong>25%</strong>, and no lower. (See <em>The world tires of war</em> below.)</span></div>
-    <div class="step"><span class="n">3</span><span><strong>Plus a step for every ally in your bloc.</strong> Each ally adds <strong>half of one realm's fair share of the world</strong> — that is <strong>50 ÷ the number of realms</strong>, rounded: <strong>+13</strong> points each in a 4-realm game, <strong>+10</strong> in a 5-realm, <strong>+8</strong> in a 6-realm. However many allies you gather, the bar never passes <strong>80%</strong>. In a game of three realms or fewer no alliance can be sealed, so there is no step.</span></div>
+    <div class="step"><span class="n">2</span><span><strong>Less 5 points for every turn the world has waited.</strong> If no Reckoning has been called by the end of <strong>Turn 15</strong>, the base falls 5 percentage points then and each turn after, down to a floor of <strong>25%</strong>, and no lower.</span></div>
+    <div class="step"><span class="n">3</span><span><strong>Plus a step for every ally in your bloc:</strong> that is <strong>50 ÷ the number of realms</strong>, rounded: <strong>+13</strong> points each in a 4-realm game, <strong>+10</strong> in a 5-realm, <strong>+8</strong> in a 6-realm. However many allies, the bar never passes <strong>80%</strong>.</span></div>
     <div class="sum">base − war-weariness + (allies × ally step) = <strong>your bar</strong></div>
   </div>
-
-  <p>The ally step is the whole point of the rule: <strong>an alliance is a way to reach the endgame, never a cheaper one.</strong> Standing alone in a 4-realm game you need 45% of the world. Bring one ally and you need 58% between you — which is almost exactly the same effort per realm. Nobody rides a stronger partner to the throne.</p>
-
   <div class="wrap"><table class="tbl">
     <caption>The bar at a glance — opening figures, before any war-weariness</caption>
     <tr><th>Realms in the game</th><th>Alone</th><th>+1 ally</th><th>+2 allies</th><th>+3 allies</th><th>+4 allies</th></tr>
@@ -2699,56 +3001,101 @@
     <tr><td class="num">5</td><td class="num">42%</td><td class="num">52%</td><td class="num">62%</td><td class="num">72%</td><td class="num">80%</td></tr>
     <tr><td class="num">6</td><td class="num">40%</td><td class="num">48%</td><td class="num">56%</td><td class="num">64%</td><td class="num">72%</td></tr>
   </table></div>
+  <p>A game of three realms or fewer has <a href="#small-games">no alliances</a>, so no step.</p>
+  <details class="calc ex"><summary>Example: a four-realm game on turn 12, with one ally</summary>
+    <ul>
+      <li>Base for four realms: <strong>45%</strong>. Turn 12 is before Turn 15, so nothing has worn away.</li>
+      <li>One ally, at 50 ÷ 4 = 13 points: <strong>+13</strong>. Your bar is <strong>58%</strong>.</li>
+      <li>The two of you must hold 58% of the world's tax base, and you yourself at least <strong>29%</strong>, half of it.</li>
+      <li>Alone, your bar would be 45%, and the half would never bind you.</li>
+    </ul>
+  </details>
+  <div class="note warn"><span class="lbl">A small ally makes your claim harder</span>An ally adds its tax base to your bloc, but also the full ally step to your bar. <strong>An ally who holds less of the world than the step is a net loss:</strong> in a four-realm game, one with under 13%.</div>
 
-  <div class="note tip"><span class="lbl">A worked example</span><p style="margin:0">A <strong>four-realm</strong> game. It is <strong>Turn 12</strong>. You are allied with one other realm.</p>
-  <ul style="margin:.5em 0 0">
-    <li>Base for four realms: <strong>45%</strong></li>
-    <li>Turn 12 is before Turn 15, so nothing has worn away: <strong>still 45%</strong></li>
-    <li>One ally, at 50 ÷ 4 = 13 points each: <strong>+13</strong></li>
-  </ul>
-  <p style="margin:.5em 0 0">Your bar is <strong>58%</strong>. The two of you together must hold 58% of the world's tax base — and because allies are carrying it with you, <strong>you must personally hold 29%</strong> (half of 58) before you may lodge the claim.</p>
-  <p style="margin:.5em 0 0">If you were standing alone instead, your bar would be 45% and — since your own share <em>is</em> your bloc's share — the personal floor would never bind you.</p></div>
-
-  <div class="note warn"><span class="lbl">A small ally makes your claim harder, not easier</span>Read the arithmetic the other way and a trap appears: an ally adds their whole tax base to your bloc, but they also add the full ally step to your bar. <strong>An ally who holds less of the world than the step is a net loss.</strong> In a four-realm game that means an ally with under 13% of the world is actively costing you the throne. Alliances near the endgame should be made with powers, not with passengers.</div>
-
-  <div class="note warn"><span class="lbl">A claim is lodged by a realm, not by a passenger</span>An alliance can carry the bar, but the realm that actually <em>lodges</em> the claim must be a power in its own right: its <strong>own</strong> tax base must be at least <strong>half the bar</strong> — 29% where the bar is 58%. An ally holding a sliver of the world cannot claim the throne on a stronger partner's strength, so it is the greatest realm in a bloc that must call it. This holds for the life of the claim, not just the moment it is made: if the claimant is later cut below half the bar while their allies still stand, the <strong>claim collapses</strong>. Striking the claimant is therefore a second way to break an allied claim, alongside shrinking the bloc. A realm that meets the full threshold alone is never affected by any of this.</div>
-
-  <h3>The world tires of war</h3>
-  <p>A game that will not end is not allowed to run forever. If <strong>no Reckoning has been called by the end of turn 15</strong>, the crown's price begins to fall: the base drops <strong>5 percentage points at the end of that turn and at the end of every turn after it</strong>, until it reaches a floor of <strong>25%</strong> and holds there. A six-realm game opening at 40% is therefore fought at 35% on turn 16, 30% on turn 17, 25% on turn 18 — and no lower. The ally step is added on top of whatever the base has fallen to, so an allied bloc's bar erodes at the same pace as a lone realm's. Every realm is told in the public record each time the bar falls.</p>
-  <div class="note"><span class="lbl">The clock stops when a throne is claimed</span>The erosion counts only turns that pass with the throne unclaimed. The moment a Reckoning <em>is</em> called the bar <strong>freezes exactly where it stood</strong>, and that frozen figure is what the contesting realms must drive the claimant below during the grace period — it will not slide further in the claimant's favour while they are being fought. If the claim collapses, the erosion picks up again from where it left off rather than jumping ahead to catch up with the turn number.</div>
-  <div class="note"><span class="lbl">Your bar and your bloc are fixed when you lodge the claim</span>The bar is worked out once, at the moment the claim is made, and held for its whole life. So is the bloc: only the allies you had when you made the claim count toward it. Breaking off an alliance during the grace period therefore costs you your ally's lands <strong>without</strong> giving you back the ally step — there is no dropping a friend to lower your own bar and rescue a failing claim. <strong>An ally who leaves is out of the claim for good</strong>, even if the alliance is made again before the world is judged, and <strong>a realm that allies with you after the claim adds nothing to it</strong>. Choose your bloc before you reach for the crown.</div>
-
-  <h3 id="grace-period">The grace period — two turns to contest it</h3>
-  <p>Calling the Reckoning doesn't end the game at once. It's announced to <em>everyone</em>, and the game is set to conclude at the <strong>end of the second full turn</strong> after the call. Those two turns are the endgame:</p>
+  <h4 id="war-weariness">The world tires of war</h4>
   <ul>
-    <li>Rivals get a last chance to <strong>break the claim</strong> — if the claimant (or bloc) is driven back below the bar before it resolves, the claim <strong>lapses</strong> and play continues.</li>
-    <li>This is when trailing realms <strong>ally against the leader</strong>, pool their armies, and try to shatter the dominant power — the classic "everyone turns on the front-runner" finish.</li>
-    <li>Those who can't stop it instead sprint to improve their own final standing.</li>
+    <li>A six-realm game that opens at 40% stands at 35% on turn 16, 30% on turn 17 and 25% from turn 18.</li>
+    <li>The ally step is added to whatever the base has fallen to.</li>
+    <li>Every realm is told each time the bar falls.</li>
+    <li><strong>A claim stops the clock.</strong> If the claim collapses, the fall picks up where it left off, without catching up with the turn number.</li>
   </ul>
 
-  <h3 id="titles">The Reckoning is scored on Titles, not raw size</h3>
-  <p>If dominance holds when the two turns are up, the world is judged. The winner is the realm with the greatest total <strong>Legacy</strong>, scored across the thirteen <strong>Imperial Titles</strong> and the Legendary relics. Each Title is awarded to the single leading realm (or, for character-based Titles, the realm whose character leads) — and only to a character sworn to a realm; a title with nobody to its name stands vacant. The tax-base Title (The Throne) is worth 20; every other Title is worth 10; each Legendary relic held is worth 1 — 140 points in Titles and 22 in relics on the board.</p>
+  <h3 id="grace-period">The grace period: two turns to contest it</h3>
+  <p>A call is announced to <em>everyone</em>. The game ends at the <strong>end of the second full turn</strong> after it, unless rivals break the claim first.</p>
+  <ul>
+    <li><strong>Breaking it.</strong> If the claimant's bloc is driven below the bar, the claim <strong>lapses</strong> and play goes on.</li>
+    <li><strong>Striking the claimant.</strong> The claim also collapses if the claimant alone falls below half the bar while its allies still stand. A realm that meets the whole bar by itself is never bound by this.</li>
+    <li><strong>The bar is fixed</strong> when you lodge the claim, and so is your bloc. Breaking an alliance costs you the ally's lands and doesn't lower the bar.</li>
+    <li><strong>An ally who leaves is out of the claim for good</strong>, even if you ally again. A realm that allies with you after the claim adds nothing to it.</li>
+    <li><strong>The rest</strong> can pool their armies against the claimant, or raise their own final standing.</li>
+  </ul>
+
+  <h3 id="titles">Scoring: the Imperial Titles</h3>
+  <p>If the claim still holds after the two turns, the world is judged. The realm with the most <strong>Legacy</strong> wins, not the biggest: 140 points in Titles and 22 in relics are on the board.</p>
   <div class="wrap"><table class="tbl">
     <caption>The Thirteen Imperial Titles (plus the relics)</caption>
     <tr><th>Title</th><th>Awarded for</th><th>Legacy</th></tr>
     <tr><td>The Throne <em>(Emperor)</em></td><td>Largest tax base at the Reckoning.</td><td class="num">20</td></tr>
     <tr><td>The Vaultkeeper</td><td>Largest treasury.</td><td class="num">10</td></tr>
-    <tr><td>The Grand Marshal</td><td>Highest Tactical skill, plus land-battle merit — the winning commander gains <strong>+1</strong> for every unit the loser lost, and the losing commander is docked <strong>−1</strong> for each of them; the winner's own losses cost him nothing. Battles with a neutral province's chieftain count exactly as a war with a rival realm does.</td><td class="num">10</td></tr>
-    <tr><td>The Sea Lord</td><td>Highest Naval skill, plus sea-battle merit on the same terms as the Grand Marshal — and a neutral sea province's guardian counts too. Holding sea provinces earns nothing by itself; it is the admiral that is honoured.</td><td class="num">10</td></tr>
+    <tr><td>The Grand Marshal</td><td>Highest Tactical skill, plus land-battle merit — the winning commander gains <strong>+1</strong> for every unit the loser lost, and the losing commander is docked <strong>−1</strong> for each of them; the winner's own losses cost him nothing.</td><td class="num">10</td></tr>
+    <tr><td>The Sea Lord</td><td>Highest Naval skill, plus sea-battle merit on the same terms. Holding sea provinces earns nothing by itself.</td><td class="num">10</td></tr>
     <tr><td>The Monster-Bane</td><td>Greatest total HP of lair guardians slain.</td><td class="num">10</td></tr>
-    <tr><td>The Loremaster</td><td>Highest Sage skill, plus one point per discovery the character makes himself, one he steals from a rival included. A discovery another of your characters makes counts for that character, not for him.</td><td class="num">10</td></tr>
+    <tr><td>The Loremaster</td><td>Highest Sage skill, plus one point per discovery the character makes himself, one he steals from a rival included. A discovery another of your characters makes counts for that character.</td><td class="num">10</td></tr>
     <tr><td>The Archmage</td><td>Most total magic-school levels, plus one point for every item in use that raises a magic school, of any tier.</td><td class="num">10</td></tr>
     <tr><td>The Hierophant</td><td>Highest White skill, plus Bless Province, Holy Symbol and Resurrect casts.</td><td class="num">10</td></tr>
     <tr><td>The Deathpriest</td><td>Highest Necromancy, plus every dark rite worked (Curse, Plague, undead raised by Necromancy, etc.).</td><td class="num">10</td></tr>
     <tr><td>The Spymaster</td><td>Highest Spy skill, plus one point per <em>successful</em> act of espionage — a province spied out, a rival character read, a sabotage worked, or an assassination that finds its mark. A failed attempt earns nothing, and so does a theft or a heist.</td><td class="num">10</td></tr>
-    <tr><td>The Cartographer</td><td>Highest Explorer skill, plus one point per 10% of a province mapped by your own marching and exploring — every province counts separately, and the survey that spills onto neighbouring ground counts too. Re-exploring charted ground earns nothing.</td><td class="num">10</td></tr>
-    <tr><td>The Beastlord</td><td>One point per <strong>Monster</strong> unit you recruit, and one per Monster unit still under your banner when you win a battle. No skill floor — the title stands vacant until someone actually musters monsters.</td><td class="num">10</td></tr>
-    <tr><td>The Wildwarden</td><td>One point per <strong>Creature</strong> unit you recruit (thunderbirds, ents, bears, giants, unicorns, mammoths, rocs, whales, turtles), and one per Creature unit still under your banner when you win a battle. No skill floor, as the Beastlord.</td><td class="num">10</td></tr>
-    <tr><td>The Relics</td><td>Each Legendary item held, 1 point apiece. There are <strong>22</strong> in the world, so the relic pool is worth as much as two Titles and more — but no realm will ever hold them all.</td><td class="num">1 ea.</td></tr>
+    <tr><td>The Cartographer</td><td>Highest Explorer skill, plus one point per 10% of a province mapped by your own marching and exploring, the survey that spills onto neighbouring ground included. Each province counts separately. Charted ground earns nothing again.</td><td class="num">10</td></tr>
+    <tr><td>The Beastlord</td><td>One point per <strong>Monster</strong> unit you recruit, and one per Monster unit still under your banner when you win a battle. No skill counts: with no Monsters mustered, the title stands vacant.</td><td class="num">10</td></tr>
+    <tr><td>The Wildwarden</td><td>The same, for <strong>Creature</strong> units (thunderbirds, ents, bears, giants, unicorns, mammoths, rocs, whales, turtles).</td><td class="num">10</td></tr>
+    <tr><td>The Relics</td><td>Each Legendary item held. There are <strong>22</strong> in the world.</td><td class="num">1 ea.</td></tr>
   </table></div>
-  <div class="note"><span class="lbl">Every creed competes on the same terms</span>Your <a href="#alignments">alignment</a> shapes a great deal &mdash; your zeal in battle, what heroes cost you, your signature action, your king's opening skill &mdash; but no creed scores a title any differently: there is <strong>no title bonus for any alignment</strong>. Two characters with the same deeds, the same skills and the same holdings score exactly the same, whether they serve a Divine crown or an Undead one. Your creed's own actions and your king's opening skill count toward a title just as anyone's would.</div>
+  <ul>
+    <li><strong>One holder each.</strong> A Title goes to the leading realm, or to the realm whose character leads. A character who serves no realm can't hold one, and a Title with nobody to its name stands vacant.</li>
+    <li><strong>Ties</strong> go to the larger tax base, then the larger treasury.</li>
+    <li><strong>Battle merit</strong> counts in any battle: against a rival realm, its bare garrison, or a neutral guard with or without a chieftain. A neutral guard has no commander of its own to be docked.</li>
+    <li><strong>Skill levels past 5</strong> count.</li>
+    <li><strong>Merit is carried by the character.</strong> A character who falls keeps only 75% of his merit toward every Title (each count rounded), so felling a rival's champion can knock his realm out of a Title race.</li>
+    <li><strong>No creed is favoured:</strong> no creed scores a title any differently. A creed's own actions, and its king's opening skill, count like anyone's.</li>
+  </ul>
 
-  <p>Ties are broken by tax base, then treasury. Standings are hidden for the first four turns and shown from turn 5 onward — five full turns before the throne itself can be claimed. From then on your Titles card also shows <strong>where you stand in every race</strong>: for each Title, which of your characters ranks highest and their standing as a <strong>percentage of the holder's</strong> — or, for a Title you hold, <strong>how many percentage points clear</strong> you are of the closest rival character. Only percentages are given, never a rival's name or score. Merit for most Titles is carried by individual <strong>characters</strong>, so a rival's Title-holder can be targeted during the grace period, and every level of skill past 5 a hero has earned counts toward these Titles. A character who falls keeps only <strong>75%</strong> of his merit toward every Title (each count rounded), so felling a rival's champion can knock his realm out of a Title race. Holding a Title also grants a per-turn intelligence perk, and every one of them is a rival-by-rival board: The Throne shows every rival's share of the world tax base and The Vaultkeeper every rival's treasury; the Grand Marshal and Sea Lord name each rival's strongest host or fleet with its commander; the Monster-Bane names every rival's foremost monster-slayer; the Loremaster lists every discovery each rival holds, and his scholars copy one, drawn at random, that a rival you have met made that turn; the Archmage names the strongest mage of each school among the realms you have met, outside your own (a wandering hero is no realm's mage); the Hierophant reads out the skills every fallen hero you can see carried in life; the Deathpriest's Grave-sight names every province holding crack or elite dead, filed into your Graveyards Known; the Spymaster hands you the counter-intelligence ledger — every hero who spied on, worked against or robbed your lands this turn, whose crown they serve (where you have met it) and where; the Cartographer lays out each rival's atlas (provinces charted in full, share of the world mapped); and the Beastlord and Wildwarden report each rival's Monster and Creature units and the province holding their largest such host. Each of these reports opens with <strong>your own figure</strong>, so the rivals' numbers can be read against it.</p>
+  <h4 id="title-standings">Seeing where you stand</h4>
+  <p>Standings are hidden for the first four turns and shown from turn 5, five full turns before the throne itself can be claimed. For each Title, your Titles card shows:</p>
+  <ul>
+    <li>which of your characters ranks highest, and his standing as a <strong>percentage of the holder's</strong>;</li>
+    <li>for a Title you hold, <strong>how many percentage points clear</strong> you are of the closest rival.</li>
+  </ul>
+  <p>It never gives a rival's name or score.</p>
+
+  <h4 id="title-perks">What a Title shows its holder</h4>
+  <p>Each turn, a Title's holder gets a report on every rival, opening with <strong>your own figure</strong>.</p>
+  <div class="wrap"><table class="tbl">
+    <caption>What each Title's report tells you</caption>
+    <tr><th>Title</th><th>Its report</th></tr>
+    <tr><td>The Throne</td><td>Every rival's share of the world tax base.</td></tr>
+    <tr><td>The Vaultkeeper</td><td>Every rival's treasury.</td></tr>
+    <tr><td>The Grand Marshal</td><td>Each rival's strongest army, with its commander.</td></tr>
+    <tr><td>The Sea Lord</td><td>Each rival's strongest fleet, with its commander.</td></tr>
+    <tr><td>The Monster-Bane</td><td>Every rival's foremost monster-slayer.</td></tr>
+    <tr><td>The Loremaster</td><td>Every discovery each rival holds. His scholars also copy one, drawn at random, that a rival you have met made that turn.</td></tr>
+    <tr><td>The Archmage</td><td>The strongest mage of each school among the realms you have met, outside your own. Wandering heroes don't count.</td></tr>
+    <tr><td>The Hierophant</td><td>The skills every fallen hero you can see had in life.</td></tr>
+    <tr><td>The Deathpriest</td><td>Every province holding crack or elite dead (Grave-sight), added to your Graveyards Known.</td></tr>
+    <tr><td>The Spymaster</td><td>Every hero who spied on, worked against or robbed your lands this turn, where he did, and his realm if you have met it.</td></tr>
+    <tr><td>The Cartographer</td><td>Each rival's atlas: provinces charted in full, and share of the world mapped.</td></tr>
+    <tr><td>The Beastlord</td><td>Each rival's Monster units, and the province with its largest such host.</td></tr>
+    <tr><td>The Wildwarden</td><td>The same for Creature units.</td></tr>
+  </table></div>
+
+  <h3 id="conceding">Conceding</h3>
+  <p>A realm may <strong>concede</strong> in the <em>Realm</em> block at the top of its orders. It is permanent, and the realm can never rejoin.</p>
+  <ul>
+    <li>From that turn its heroes only Defend.</li>
+    <li>Its <a href="#dispatches">dispatches</a> are limited.</li>
+    <li>It makes no declaration, and no peace or alliance can be made with it. But <strong>war may still be declared on it</strong>, once Safe Start has ended, to take its land.</li>
+  </ul>
+  <p>A realm is <strong>extinguished</strong> when its king has fallen and it has no land left. It is closed to every declaration.</p>
+  <p><strong>The last realm standing.</strong> If only one realm that hasn't conceded remains, it wins at once. If every realm still standing is in one mutual alliance, the one with the highest Legacy wins at once. The final standings are shown.</p>
   <a class="totop" href="#overview">↑ top</a>
 </section>
 
@@ -2756,51 +3103,50 @@
 <section id="firstturns">
   <div class="eyebrow">Part Eleven · Strategy</div>
   <h2>Your First Three Turns</h2>
-  <p>A strong opening is built on two facts. First, <strong>every unit costs double in its first season</strong> (raise cost, then a wage the same turn). Second, <strong>conquests are counted before tax is collected</strong>, so a province taken this turn pays you this turn. Together: <em>recruit as much as your conquests will pay for, and no more.</em></p>
-
-  <div class="note warn"><span class="lbl">Don't march out on turn 1 with your starting army</span>Your king's small starting force is <em>not</em> enough to take even a lightly-guarded province reliably. Attacking on a thin margin is a coin-flip at best; lose and you'll spend three turns recovering. Recruit first.</div>
-
-  <h3>Turn 1 — recruit, explore, and blood a hero</h3>
+  <p class="lead">Recruit as much as your conquests will pay for, and no more. This chapter is advice, not rules.</p>
   <ul>
-    <li><strong>Recruit at home first.</strong> Your rich home province lets you raise the most units. Build a stack that turns a coin-flip assault into a near-sure thing — but stop short of spending everything, or the wage bill will bankrupt you and your new troops will disband themselves.</li>
-    <li><strong>Search your home province's guaranteed lair.</strong> Send a hero to clear the weak guardian there: free gold, a chance to improve the hero's fighting skill, and a shot at an item. This is the first step on your hero power curve — do it every turn there's a lair to clear.</li>
-    <li><strong>Explore the province you mean to take next</strong> with another hero, so you can see its defenders before you commit.</li>
-    <li><strong>Start cross-training.</strong> Spend a spare order to <em>Practice</em> a foundational skill — <strong>Sage</strong> (discoveries compound all game; the earliest are worth the most), a first level of <strong>Druid</strong> (so a leader can command mixed and captured troops), or <strong>Tactical</strong> on your main war-leader.</li>
-    <li><strong>Attack in phase 3 or 4, not phase 5.</strong> Taking a defended province usually spans two phases even when you win every fight — start early enough to finish inside the turn.</li>
+    <li><strong>A new unit costs double in its first turn:</strong> its price, then <a href="#wages-of-units">its wage</a>.</li>
+    <li><strong>A province taken this turn pays you this turn</strong> (<a href="#income">income</a>).</li>
   </ul>
 
-  <h3>Turn 2 — take the poor province first, then compound</h3>
+  <div class="note warn"><span class="lbl">Don't march out on turn 1 with your starting army</span>It is <em>not</em> enough to take even a lightly guarded province reliably. Lose, and you spend three turns recovering. Recruit first.</div>
+
+  <h3>Turn 1: recruit, explore, and blood a hero</h3>
   <ul>
-    <li><strong>Target the <em>poor</em> province, not the rich one.</strong> Poor provinces have the fewest defenders; your odds collapse far faster than the tax reward rises as guards get thicker. A poor tile taken safely beats a rich tile you fail to take. Save prosperous provinces for turn 3, once your stacks are bigger.</li>
-    <li><strong>Concentrate — don't split.</strong> One strong stack taking provinces in sequence beats two weak stacks attacking in parallel. Two 50% attacks are worse than one 90% attack followed by another.</li>
-    <li><strong>Now you hold two provinces, so you can raise a few more units a season.</strong> Raise garrisons in both, still keeping wages well under income.</li>
-    <li><strong>Keep clearing lairs.</strong> Your lair-hunting hero should be on their second or third lair by now — noticeably tougher, and probably carrying an item.</li>
+    <li><strong>Recruit at home,</strong> where you can raise the most units. Stop short of spending everything: if you can't pay the wages, units disband.</li>
+    <li><strong>Search your home province's lair.</strong> Its Weak guardian gives gold, an item and experience. Do it every turn there is a <a href="#lair-grades">lair within your hero's measure</a>.</li>
+    <li><strong>Explore the province you mean to take next</strong> with another hero, to see its defenders.</li>
+    <li><strong>Practise with a spare order:</strong> <strong>Sage</strong> (early discoveries pay longest), a first level of <strong>Druid</strong> (to lead mixed and captured units), or <strong>Tactical</strong> on your main general.</li>
+    <li><strong>Attack in phase 3 or 4, not phase 5.</strong> A defended province usually takes two phases, even when you win.</li>
   </ul>
 
-  <h3>Turn 3 — the shape of your game emerges</h3>
+  <h3>Turn 2: take the poor province first</h3>
   <ul>
-    <li><strong>Garrison what you take.</strong> A conquered province left empty falls to any enemy army that marches in. Leaving a cheap garrison unit behind is the cheapest insurance in the game — and a general left on <a href="#defend">Defend</a> in the middle of your lands covers every province around him, against armies that march in and against hosts raised by a lurking necromancer or summoner alike.</li>
-    <li><strong>Now Tactical earns its keep.</strong> Once your war-stacks reach five or six units, Tactical is the best gold-free multiplier there is — it costs orders, not coin. Keep training it on your main leader, and remember it is also the standing measure of <a href="#victory">The Grand Marshal</a>.</li>
-    <li><strong>Keep cross-training the rest.</strong> A pinch of <strong>Explorer</strong> on scouts (faster charting, and more besides as it grows), <strong>Spy</strong> on an intelligence hero, a magic school on a caster. Rounded heroes give you more good options every single turn, and every skill you push past 5 later feeds an Imperial Title.</li>
-    <li><strong>Pick a direction.</strong> Look at where the neutral wild country and the other players are. Expanding toward a neighbour invites war before you're ready; expanding into the wild buys time, though the Creatures and Monsters guarding wild provinces are tougher.</li>
-    <li><strong>Watch the wage line every turn.</strong> If wages ever creep above income, disband something on purpose before the engine disbands it for you.</li>
+    <li><strong>Target a <em>poor</em> province.</strong> It has the <a href="#wealth">fewest defenders</a>, and your odds fall faster than the tax rises. Leave prosperous ones for turn 3.</li>
+    <li><strong>Don't split your army.</strong> Two 50% attacks are worse than one 90% attack followed by another.</li>
+    <li><strong>Raise units in both provinces,</strong> garrisons too, with wages well under income.</li>
+    <li><strong>Keep clearing lairs.</strong> Your hero should be on his second or third by now.</li>
   </ul>
 
-  <h3>Ten things new players get wrong</h3>
-  <ol>
-    <li>Marching out on turn 1 with the starting army — it usually fails.</li>
-    <li>Spending all their gold on turn 1 — the wage bill lands the same turn and the new troops disband.</li>
-    <li>Forgetting that garrisons cost wages too, not just field armies.</li>
-    <li>Splitting forces — two half-strength attacks lose to one strong attack repeated.</li>
-    <li>Attacking mountains with a huge stack — the battle line is narrow, so numbers can't all fight.</li>
-    <li>Marching cavalry into forest, where they fight badly.</li>
-    <li>Expecting to take a province in a single phase — budget two.</li>
-    <li>Leaving a conquered province empty — it's taken back for free.</li>
-    <li>Ignoring lairs — the cheapest gold, and the only source of permanent hero HP and items.</li>
-    <li>Sending a hero into a lair a grade above their measure — check the <a href="#lairs">readiness table</a> first; the odds fall away fast.</li>
-  </ol>
+  <h3>Turn 3: choose your shape</h3>
+  <ul>
+    <li><strong>Garrison what you take.</strong> A province left empty falls to any enemy army that marches in. A general on <a href="#defend">Defend</a> in the middle of your lands covers every province around him.</li>
+    <li><strong>Train Tactical</strong> on your main general once he leads five or six units. It costs orders, not gold, and counts toward <a href="#titles">The Grand Marshal</a>.</li>
+    <li><strong>Train the rest:</strong> <strong>Explorer</strong> on scouts, <strong>Spy</strong> on an intelligence hero, a magic school on a caster.</li>
+    <li><strong>Pick a direction.</strong> Growing toward a neighbour invites war early. Growing into the wild buys time, but its Creatures and Monsters are tougher.</li>
+    <li><strong>Watch wages every turn.</strong> If they pass your income, disband something you choose before <a href="#wages-of-units">the shortfall chooses for you</a>.</li>
+  </ul>
 
-  <div class="note tip"><span class="lbl">The habit that wins</span>Every turn, clear a lair, take a province you can take <em>safely</em>, keep wages under income, and spend one spare order improving a skill. Do that consistently and you'll be the dominant power when it's time to Call the Reckoning.</div>
+  <h3>What new players get wrong</h3>
+  <p>Besides the points above:</p>
+  <ul>
+    <li>Forgetting that garrisons cost wages too.</li>
+    <li>Attacking mountains with a huge army: <a href="#battle-lines">the front is narrow</a>, so most of it can't fight at full strength.</li>
+    <li>Marching cavalry into forest, where <a href="#army-roster">they fight badly</a>.</li>
+    <li>Sending a hero into a lair a grade above his measure.</li>
+  </ul>
+
+  <div class="note tip"><span class="lbl">The habit that wins</span>Every turn, clear a lair, take a province you can take <em>safely</em>, keep wages under income, and spend one spare order improving a skill.</div>
   <a class="totop" href="#overview">↑ top</a>
 </section>
 
