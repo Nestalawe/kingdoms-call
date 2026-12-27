@@ -30,7 +30,7 @@ export const THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH = 2;
 /** The chance in percent of spotEnemyInOwnedProvince's roll: the owner's share of his own ground; the enemy hero's Spy,
  *  counted up to the level named, takes this much off a level; the best friendly Spy there, counted up to the level
  *  named, adds this much a level; the realm's discoveries add theirs; then at least and at most these. The illusory
- *  perk's tier named or above leaves this share of it, at least this. The roll (a fraction of one) is read on this
+ *  perk's tier named or above leaves this share of it. The roll (a fraction of one) is read on this
  *  scale against the chance. */
 export const THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE = {
   theShareOfHisOwnGroundTheOwnerKnows: 100,
@@ -42,7 +42,6 @@ export const THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE 
   theMost: 95,
   theTierOfTheIllusoryPerkThatHalvesIt: 1,
   theShareOfItTheIllusoryPerkLeaves: 0.5,
-  theLeastUnderTheIllusoryPerk: 5,
   theScaleTheRollIsReadOn: 100,
 } as const;
 

@@ -308,6 +308,6 @@ export function spotEnemyInOwnedProvince(
   ); // + spotLurker discoveries (sd60 Watch Houses; the discoveries' registry's: "visibility: a
   // realm's discoveries spot a hero lurking in its province", the home and the coast asked only by an effect for them)
   if (perkTier(enemyChar, 'illusory') >= figures.theTierOfTheIllusoryPerkThatHalvesIt)
-    chance = Math.max(figures.theLeastUnderTheIllusoryPerk, chance * figures.theShareOfItTheIllusoryPerkLeaves); // ILLUSORY L6 (Shimmer): half as likely to be found
+    chance *= figures.theShareOfItTheIllusoryPerkLeaves; // ILLUSORY L6 (Shimmer): half as likely to be found
   return detRoll(turn ?? gs.turn, viewerPi, enemyChar.id, prov.id) * figures.theScaleTheRollIsReadOn < chance;
 }
