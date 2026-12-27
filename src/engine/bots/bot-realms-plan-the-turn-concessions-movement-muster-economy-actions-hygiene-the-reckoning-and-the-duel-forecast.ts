@@ -104,8 +104,8 @@ export function theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(
   const theLeadsPursuedThisTurn = new Map<number, Set<string>>();
   for (const line of turnLog ?? []) {
     const theRealmsSeat = line.actor;
-    const fact: { readonly kind: string; readonly discoveryName?: unknown } | null | undefined = line.fact;
-    if (fact?.kind !== 'a realm pursues one of the leads its scholars found last turn' || theRealmsSeat == null)
+    const fact: { readonly kind: string; readonly discoveryName?: unknown } = line.fact;
+    if (fact.kind !== 'a realm pursues one of the leads its scholars found last turn' || theRealmsSeat == null)
       continue;
     const theirs = theLeadsPursuedThisTurn.get(theRealmsSeat) ?? new Set<string>();
     theLeadsPursuedThisTurn.set(theRealmsSeat, theirs);
