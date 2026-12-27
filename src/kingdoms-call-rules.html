@@ -1872,97 +1872,138 @@
 <!-- 11 ──────────────────────────────────────────────── -->
 <section id="movement">
   <h2>Movement &amp; Marching</h2>
-  <p>Getting your forces to the right province at the right phase wins as many campaigns as the fighting does. Every character carries two separate pools of <strong>movement points</strong> each turn — one for <strong>land</strong>, one for <strong>sea</strong> — and each <em>Move</em> order spends one point to step into a single adjacent province.</p>
+  <p class="lead">Each character has two pools of <strong>movement points</strong> a turn: one for land, one for sea. Reaching the right province in the right phase wins as many campaigns as the fighting does.</p>
 
-  <h3>The golden rule: one Move = one province</h3>
-  <p>A single <em>Move</em> order always advances a character <strong>exactly one province</strong>, into a tile adjacent to where they stand, no matter how large their movement pool is. What the pool decides is <strong>how many Move orders you can afford across the whole turn</strong> — and since a turn has only five phases (one order each), <strong>five provinces is the hard ceiling on how far anything can travel in a turn</strong>, however fast it is. A big pool doesn't let you leap; it lets you keep moving phase after phase without running dry.</p>
+  <h3>One Move, one province</h3>
+  <ul>
+    <li><strong>One step an order:</strong> a <em>Move</em> order takes a character into one adjacent province and spends one point, however large the pool.</li>
+    <li><strong>Five a turn at most:</strong> a turn has five phases with one order each, so nothing travels more than five provinces in a turn.</li>
+    <li><strong>What a bigger pool buys:</strong> more phases on the move. Points beyond five still count, because a victory costs one too.</li>
+    <li><strong>Your points:</strong> each character's order card shows their land and sea points for the turn.</li>
+  </ul>
 
-  <h3>Naming the destination — and coming back</h3>
-  <p>A <em>Move</em> order names an <strong>actual province</strong>, not a compass heading. That matters because orders are written before the turn is fought: a character can be thrown out of a province by a lost battle, routed by Terror, or otherwise displaced between one phase and the next. Because the order names the ground you chose, a displaced character still heads for it — marching straight in if it is still adjacent, or taking one step along the <strong>shortest passable route</strong> toward it if the displacement carried them out of reach.</p>
-  <div class="note warn"><span class="lbl">A displaced column takes the short road, whoever owns it</span>When a displaced character has to find its own way back, it goes the <strong>shortest</strong> way. If two routes are the same length it prefers the one over friendly or neutral ground — but it will not take a longer road to avoid trouble, so a column can turn up on a rival's frontier (and, if it leads armies and you are at war, march straight in and give battle) simply because that was the quickest line to the province you named. Where that is not what you want, name a nearer province instead.</div>
-  <p>The dropdown also offers the province the character is <strong>standing in</strong> (&ldquo;Stay in &hellip;&rdquo;). Choose it when a later phase should hold ground, or — more usefully — to march back into a province you expected to be holding: if a battle throws you out in phase two, a phase-three order naming that province walks you straight back in. If you were never displaced, the order is simply moot: nothing happens and no movement point is spent.</p>
+  <h3>Naming the destination</h3>
+  <p>A Move names a province, not a direction. A character thrown off course (by a lost battle, or Terror) still heads for the province you named:</p>
+  <ul>
+    <li><strong>Still adjacent:</strong> they march straight in.</li>
+    <li><strong>Out of reach:</strong> they take one step along the shortest passable route. Between two routes of equal length, they prefer the one over friendly or neutral ground.</li>
+    <li><strong>&ldquo;Stay in &hellip;&rdquo;:</strong> you may name the province the character stands in. If a battle has thrown them out by then, they march back in. If not, nothing happens and no point is spent.</li>
+  </ul>
+  <div class="note warn"><span class="lbl">The shortest road may cross a rival's land</span>A character finding their own way never takes a longer road to avoid trouble. If they lead an army and you are at war, they march in and give battle. To avoid that, name a nearer province.</div>
 
   <h3 id="movement-points">Movement points: how big is your pool?</h3>
-  <p>A character's land pool is set by the <strong>slowest land unit they lead</strong> — a column marches at the pace of its slowest wagon — improved by that leader's <strong>March</strong> skill. A character <strong>leading no armies at all</strong> travels light and gets a flat, generous <strong>5</strong> land and <strong>5</strong> sea points (a lone rider or a hero taking ship's passage moves freely). Every unit has a base land <strong>Move</strong> rating (shown in the <a href="#armies">army roster</a>); the common values are:</p>
+  <ul>
+    <li><strong>Leading an army:</strong> your land points are the Move of the <strong>slowest land unit</strong> you lead, plus your <strong>March</strong> bonus. Your sea points are the Move of your <strong>slowest ship or sea-beast</strong>, plus your <strong>Naval</strong> bonus.</li>
+    <li><strong>Leading no army:</strong> a flat <strong>5</strong> land and <strong>5</strong> sea points. Naval adds nothing for a hero with no ships.</li>
+    <li><strong>Changing your army mid-turn:</strong> your pace changes at once. Pick up a slow unit and you slow down for the rest of the turn; drop it and you speed up. Points already spent are never refunded or charged twice.</li>
+  </ul>
   <div class="wrap"><table class="tbl">
-    <caption>Representative base land move rates (before March)</caption>
-    <tr><th>Move</th><th>Typical units</th></tr>
+    <caption>Representative base land move rates (every unit's Move is in the <a href="#army-roster">army roster</a>)</caption>
+    <tr><th>Move</th><th>Units</th></tr>
     <tr><td class="num">1</td><td>Garrisons of every race</td></tr>
-    <tr><td class="num">2</td><td>Line foot, archers and guns (Shieldwall Levies, Men-at-Arms, Yeoman Longbows, Elven Bowmen, Dwarven Guard, Ironwood Crossbows, Mountain Guns, Goblin Horde, Black Arrows); Dwarf Ironclads; the walking beasts (Stone Giants, Forest Ents, Mammoth Host, Cave Trolls, Basilisks, Titans, Dread Hydras)</td></tr>
-    <tr><td class="num">3</td><td>Heavy horse and the special foot (Gilded Lances, Ironhoof Rams, Forest Wardens, Orc Berserkers, Shadow Archers); the Great Bears; Galleon Fleet, Orcish Longships</td></tr>
-    <tr><td class="num">4</td><td>Light cavalry (Free Lances, Stag Riders, Warg Riders) and the Unicorn Herd; Gnomish Gyrocopters; Elven Galleys</td></tr>
-    <tr><td class="num">5</td><td>The winged riders (Eagle Riders, Noble Griffons, Wyvern Riders) and the flying beasts (Thunderbirds, Crimson Rocs, Manticores, Elder Dragons)</td></tr>
+    <tr><td class="num">2</td><td>Shieldwall Levies, Men-at-Arms, Yeoman Longbows, Elven Bowmen, Dwarven Guard, Ironwood Crossbows, Mountain Guns, Goblin Horde, Black Arrows; Dwarf Ironclads; Stone Giants, Forest Ents, Mammoth Host, Cave Trolls, Basilisks, Titans, Dread Hydras</td></tr>
+    <tr><td class="num">3</td><td>Gilded Lances, Ironhoof Rams, Forest Wardens, Orc Berserkers, Shadow Archers; Great Bears; Galleon Fleet, Orcish Longships</td></tr>
+    <tr><td class="num">4</td><td>Free Lances, Stag Riders, Warg Riders, Unicorn Herd; Gnomish Gyrocopters; Elven Galleys</td></tr>
+    <tr><td class="num">5</td><td>Eagle Riders, Noble Griffons, Wyvern Riders; Thunderbirds, Crimson Rocs, Manticores, Elder Dragons</td></tr>
   </table></div>
-
-  <h3>March — the land accelerator</h3>
-  <p>The <strong>March</strong> skill adds points to a land column. There is one rate for every unit that walks or rides, slow or fast, added to each unit's own rate (the column still moves at its slowest unit's pace):</p>
   <div class="wrap"><table class="tbl">
-    <caption>March bonus to land move points, by March level</caption>
-    <tr><th>Units</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th></tr>
-    <tr><td>Every unit except flyers</td><td class="num">+0</td><td class="num">+1</td><td class="num">+1</td><td class="num">+2</td><td class="num">+3</td></tr>
+    <caption>Points a skill adds, by its level</caption>
+    <tr><th>Skill and units</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td><strong>March</strong>: every land unit except flyers</td><td class="num">+0</td><td class="num">+1</td><td class="num">+1</td><td class="num">+2</td><td class="num">+3</td></tr>
+    <tr><td><strong>Naval</strong>: every ship and sea-beast</td><td class="num">+0</td><td class="num">+1</td><td class="num">+1</td><td class="num">+2</td><td class="num">+3</td></tr>
   </table></div>
-  <p>So a March-5 general leading base-2 Dwarven Guard moves at <strong>5</strong>; leading base-2 levies, at <strong>5</strong> too; leading base-4 Free Lances, at <strong>7</strong>. Certain Sage discoveries can add to this, and the <em>Boots of the Wind</em> / <em>Traveller's Cloak</em> items add March levels outright. <strong>Flyers ignore March</strong>, the winged riders and the flying beasts alike: they already move fast and cross any terrain.</p>
-
-  <h3>Sea movement &amp; the Naval skill</h3>
-  <p>Sea points are a <strong>separate pool</strong>, spent only when a move touches the water — sailing into a sea province, or making a <strong>coastal landing</strong> from sea onto an adjacent shore. Both cost <strong>one sea point</strong>. A fleet's sea pool is set by its <strong>slowest ship</strong>, improved by the leader's <strong>Naval</strong> skill on the very same ladder as March (+0/+1/+1/+2/+3 at levels 1–5, for every ship whatever its speed). A lone hero with no ships still gets the flat 5 sea points of light travel — but <strong>Naval buys them nothing</strong>, because Naval is the command of a fleet, not of a rowing boat you're a passenger on.</p>
-  <div class="note"><span class="lbl">Ships and sea-beasts can't walk</span>A fleet or a sea-beast (Sea Giant, Kraken) <strong>cannot cross land</strong>. From a land province a naval force may only sail to an <em>adjacent sea</em> province; it reaches another coast by sailing through the sea, never by hopping shore-to-shore. Ordered to a coast further off, a fleet sails toward it and lands there, just as it lands on a coast next door to its sea. A mixed land-and-sea stack likewise can't march overland while it still leads ships — split the troops off first (<em>Leave/Transfer Army</em>), or sail the fleet to open water.</div>
-
-  <h3 id="sea-transport">Carrying armies across the sea</h3>
-  <p>Six unit types can ferry land troops across the sea, and capacity is counted in <strong>hulls</strong>. Four are humanoid fleets — Galleon, Elven Galleys, Dwarf Ironclads and Orcish Longships. The fifth is the <strong>Whale Cohort</strong>: although it is a wild sea-creature led by Druids rather than a humanoid fleet, it <strong>carries land units at sea exactly as a fleet does</strong>, hull for hull, and a host may cross the water on whales alone. The sixth is the Great Turtles, whose Island Back carries two units a hull. Nothing else can carry land troops over water:</p>
   <ul>
-    <li>Each fleet unit provides <strong>1 hull</strong> of capacity.</li>
-    <li><strong>Light foot</strong> — levies, Men-at-Arms, all archers (Black Arrows included), gun-crews (Mountain Guns included), garrisons, Goblin Horde, Forest Wardens, Dwarven Guard, Orc Berserkers — take <strong>half a hull</strong> each (two per ship).</li>
-    <li><strong>Everything else</strong> — cavalry, walking creatures and monsters — takes a <strong>full hull</strong> each.</li>
-    <li><strong>Sea-beasts</strong> (the swimming Monsters) swim under their own power and need no fleet, but they carry <strong>nothing</strong> (the Great Turtles apart) — a Kraken can't ferry a single soldier.</li>
+    <li><strong>Example:</strong> under a March 5 general, base-2 levies move at <strong>5</strong> and base-4 Free Lances at <strong>7</strong>.</li>
+    <li><strong>Flyers ignore March</strong>, winged riders and flying beasts alike.</li>
+    <li><strong>More March:</strong> certain Sage discoveries add to it, and the <em>Boots of the Wind</em> and <em>Traveller's Cloak</em> add March levels.</li>
   </ul>
-  <p><strong>Hulls and flyers pool their lift.</strong> A column does not need enough shipping for everyone: any foot soldier a flyer could carry may go by air instead of by sea. Units no flyer can lift — cavalry, walking creatures and monsters — must find a berth aboard ship, and if they cannot, the column stays ashore. Everything else fills the remaining berths, and whatever is left over is carried through the air, <strong>one humanoid flyer per unit</strong>. So one ship and two griffons will put four foot units across the water, where the ship alone carries two. The convoy crosses together at the <strong>fleet's</strong> sea speed; only a host with no ships at all flies at the flyers' own pace.</p>
-  <p>If neither the hulls nor the flyers can take up the slack, the force is turned back at the water's edge — no move, no point spent. The report names both what the shipping could carry and what the flyers could lift, so you can see which was short.</p>
-  <p><strong>Losing ships at sea.</strong> A column on open water must stay carried. If its ships are lost — sunk in battle or otherwise — the units they can no longer carry are put ashore, <strong>weakest first</strong> (and only those the lost ships were actually needed for), and join the garrison of an adjacent province you own: the one they sailed from if it qualifies, otherwise the one with the smallest garrison. With no province of yours alongside they stay behind as the <strong>garrison of the sea province</strong> itself — claiming it if it is unclaimed and undefended; in another realm's waters they are lost. Each commander's ships carry only his own troops. A column still locked in an undecided battle stays aboard and fights on; the landing happens once the fighting there is over. A commander who <strong>falls at sea</strong> leaves his host garrisoning that water, if it is yours or unclaimed.</p>
 
-  <h3 id="flying">Flying — over anything, including the sea</h3>
-  <p>Flyers cross <strong>every terrain</strong>, and cross <strong>open sea without a fleet</strong>. There's more: if humanoid flyers can lift <em>every</em> foot soldier in the column (one liftable foot unit per flyer; cavalry, ships and beasts are too heavy), the <strong>whole column takes to the air</strong> — it stops marching at the infantry's plodding pace and instead moves at the <strong>flyers' own speed</strong>, crossing sea freely like an all-flying host. A single grounded horse or wagon anchors everyone back to the earth.</p>
-  <div class="note warn"><span class="lbl">Airborne over open water</span>A column carried by its flyers is a poor thing to fight with at sea. Land troops aboard a <em>fleet</em> fight a sea battle at ×0.75; land troops dangling from griffons or wyverns, with no ship beneath them, fight at only <strong>×0.25</strong>, and the humanoid flyers carrying them at <strong>×0.5</strong>. A force of winged riders alone escapes this penalty entirely, and flying beasts (winged Creatures and Monsters, which carry nothing) always fight at full strength over open water. Use the air to <em>cross</em> the sea, not to fight on it.</div>
-
-  <h3>Crossing water by magic</h3>
-  <p>Two Elemental/White spells reshape the map for a turn. <strong>Part Sea</strong> turns a sea province to plains so land armies may walk across it. To ships it is a coast like any other: a fleet may land there only from an adjacent sea, and sail out only to one. <strong>Flood</strong> does the reverse, turning a land province to open sea so only fleets and flyers may enter and any land army caught there is stranded. Each cancels the other. Naval mastery beyond level 5 adds further ways to shape the sea lanes, revealed in play.</p>
-
-  <h3>Movement in battle &amp; conquest</h3>
-  <p>Moving is how you fight and how you conquer, and it all draws on the same pools:</p>
-  <ul>
-    <li><strong>Attacking costs a move, and winning costs one more.</strong> Marching into a defended enemy or neutral province is a Move like any other — it spends <strong>one point</strong> and triggers the battle on arrival. <strong>Win, and the victory spends a second point</strong> (from your sea points if the fight was at sea or on a coastal landing). Lose, and nothing more is spent: the rest of your points stay for later phases.</li>
-    <li><strong>Taking ground with no battle costs just the step.</strong> Marching an army into empty unclaimed land, or into an enemy province that nobody defends, takes it for <strong>one point</strong>.</li>
-    <li><strong>Conquest needs armies.</strong> A lone hero with no army can walk into any province to look around, but cannot claim or conquer it, empty or not.</li>
-    <li><strong>A contested province can take more than one phase.</strong> Beaten defenders don't always vanish; a fight can carry on into later phases, and each carry-on round it grows bloodier for both sides (up to ×2.5 the casualty rate). Each phase you press the assault spends another movement point <em>if you have one</em>, whether the defenders are another realm's or neutral — but a carry-on battle is fought whether or not points remain, so an attacker who has run dry still finishes what they started. A battle against a province's guard is carried on only by the realm that began it and its allies, never by another realm's army that happens to stand there.</li>
-    <li><strong>A standing <em>Defend</em> can march to a neighbour.</strong> A general on Defend who answers a threat to an adjacent province of yours (a Good realm's general, to one up to 2 away, a point a province) <strong>spends a movement point</strong> (a sea point if the march touches water) to get there, and with none left he cannot ride out. The watch begins in the phase the Defend order is given (so a phase-2 Defend meets a phase-2 invasion), and it answers an enemy host <em>raised or summoned inside</em> a province of yours in its watch just as it answers one that marches in — in both cases the general arrives <strong>before</strong> the enemy can take the ground and fights as its defender. A defeat ends the watch for the rest of the turn. Full rule and examples: <a href="#defend">The Defend order in full</a>.</li>
-    <li><strong>Chasing spends points too.</strong> An <em>Encounter</em> order runs a quarry down one province per phase at <strong>one point per step</strong>, and stalls when the pool hits zero.</li>
-    <li><strong>Picking up slow troops slows you.</strong> Take command of a plodding garrison mid-turn (<em>Pick Up Army</em>) and your column immediately moves at that slower unit's pace for the rest of the turn; drop a slow unit and you speed back up. Points already spent are never refunded or double-charged.</li>
-  </ul>
+  <h3>What each action costs</h3>
   <div class="wrap"><table class="tbl">
     <caption>What each action costs in movement points</caption>
     <tr><th>What you do</th><th>Movement points</th></tr>
-    <tr><td>Move one province (any terrain)</td><td class="num">1</td></tr>
-    <tr><td>Sail into the sea, or land on a coast</td><td class="num">1 sea point</td></tr>
-    <tr><td>March into empty, unclaimed land (and claim it)</td><td class="num">1</td></tr>
-    <tr><td>March into an enemy province nobody defends (and take it)</td><td class="num">1</td></tr>
+    <tr><td>Move one province, on any terrain</td><td class="num">1</td></tr>
+    <tr><td>Sail into a sea province, or land from the sea on an adjacent coast</td><td class="num">1 sea point</td></tr>
+    <tr><td>March into empty, unclaimed land, or an enemy province nobody defends, and take it</td><td class="num">1</td></tr>
     <tr><td>Attack and <strong>win</strong></td><td class="num">2 (1 to step in, 1 for the victory)</td></tr>
     <tr><td>Attack and <strong>lose</strong></td><td class="num">1</td></tr>
-    <tr><td>Press on with an unfinished battle next phase (against a realm or neutral guards)</td><td class="num">1 if you have one (fought anyway if not)</td></tr>
-    <tr><td>Defend: ride out to help or reinforce a neighbour</td><td class="num">1</td></tr>
-    <tr><td>Encounter: each step of a chase</td><td class="num">1</td></tr>
-    <tr><td>Search a lair, fight its guardian, Explore</td><td class="num">0</td></tr>
-    <tr><td>Retreat after a loss</td><td class="num">0</td></tr>
+    <tr><td>Press on with an unfinished battle, against a realm or neutral guards</td><td class="num">1 a phase, if you have one</td></tr>
+    <tr><td><a href="#defend">Defend</a>: ride out to a neighbouring province</td><td class="num">1</td></tr>
+    <tr><td>Encounter: each step of a chase, which stalls at 0 points</td><td class="num">1</td></tr>
+    <tr><td>Search a lair, fight its guardian, Explore, or retreat after a loss</td><td class="num">0</td></tr>
   </table></div>
-  <p><strong>Two columns against one province.</strong> When two or more of your heroes leading companies are ordered to march on the same defended province in the same phase, the first to act leads the attack, and each of the others that has not yet stepped or fought this phase rolls at once to join it. The chance is set by the <strong>leading</strong> hero's March and by how far the joining column starts from the province the leader sets out from:</p>
+  <ul>
+    <li><strong>Victories at sea:</strong> the point for a victory is a sea point if the battle was at sea or a landing on a coast.</li>
+    <li><strong>Conquest needs an army:</strong> a hero alone may enter any province to look around, but can't claim or conquer it, empty or not.</li>
+    <li><strong>Unfinished battles:</strong> one carries on in later phases even if you have no points left, and <a href="#margin-of-victory">grows bloodier each time</a>. Only the realm that began a battle against a province's guard, and its allies, carry it on.</li>
+  </ul>
+
+  <h3>Two of your armies against one province</h3>
+  <p>Your heroes may lead two or more armies against the same defended province in one phase. The first to act leads the attack. Each other that hasn't yet stepped or fought this phase rolls at once to join it.</p>
   <div class="wrap"><table class="tbl">
-    <caption>Chance that a column joins the attack, by the leading hero's March</caption>
-    <tr><th>The joining column starts</th><th>M0</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5+</th></tr>
+    <caption>Chance that an army joins the attack, by the leading hero's March</caption>
+    <tr><th>The joining army starts</th><th>M0</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5+</th></tr>
     <tr><td>In the leader's province</td><td class="num">80%</td><td class="num">90%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
     <tr><td>One province away</td><td class="num">50%</td><td class="num">60%</td><td class="num">70%</td><td class="num">80%</td><td class="num">90%</td><td class="num">100%</td></tr>
     <tr><td>Two or more provinces away</td><td class="num">20%</td><td class="num">30%</td><td class="num">40%</td><td class="num">50%</td><td class="num">60%</td><td class="num">70%</td></tr>
   </table></div>
-  <p>A column that joins marches in beside the leader and fights in the same battle; one that misses attacks on its own when its order comes up. Certain Sage discoveries raise the chance, to 100% at most. For example, Sir Bren (March 2) and Lady Wren set out from neighbouring provinces for Ashvale in the same phase: there is a 70% chance that Wren joins Bren's attack; otherwise she attacks Ashvale on her own.</p>
-  <p>There are five phases with one order each, so nothing travels more than five provinces in a turn. Points beyond five still matter: they pay for victories.</p>
-  <div class="note tip"><span class="lbl">Reading your reach</span>Each character's order card shows their land and sea points for the turn. The practical takeaways: a slow garrison stack reaches only an <em>adjacent</em> province per turn (fine for a one-hop assault); a March-trained field army can string several conquests together across the phases; and flyers or a light-travelling hero can cross the map's width in a single season.</div>
+  <p>Distance is counted from the province the leader sets out from. An army that joins fights in the same battle; one that misses attacks on its own when its order comes up. Certain Sage discoveries raise the chance, to 100% at most.</p>
+  <details class="calc ex"><summary>Example: Bren and Wren march on Ashvale</summary>
+    <p>Sir Bren (March 2) and Lady Wren set out from neighbouring provinces for Ashvale in the same phase. There is a 70% chance that Wren joins Bren's attack. Otherwise she attacks Ashvale on her own.</p>
+  </details>
+
+  <h3>Moving by sea</h3>
+  <ul>
+    <li><strong>Ships and sea-beasts can't cross land.</strong> From a coast they sail only into an adjacent sea, and reach another coast through the sea.</li>
+    <li><strong>A distant coast:</strong> a fleet ordered there sails toward it, and lands when it arrives.</li>
+    <li><strong>Ships with land troops:</strong> an army that leads any ship can't march overland. Split the troops off first (<em>Leave/Transfer Army</em>), or sail.</li>
+    <li><strong>Spells</strong> that reshape the map for a turn: <a href="#part-sea">Part Sea</a> dries a sea province (a fleet may land there only from an adjacent sea, and sail out only to one), and <a href="#flood">Flood</a> drowns a land province.</li>
+    <li><strong>Naval mastery</strong> beyond level 5 adds more ways to shape the sea lanes, revealed in play.</li>
+  </ul>
+
+  <h3 id="sea-transport">Carrying armies across the sea</h3>
+  <p>Room aboard is counted in <strong>hulls</strong>. Six kinds of unit carry land troops, and nothing else does:</p>
+  <ul>
+    <li><strong>One hull each:</strong> Galleon Fleet, Elven Galleys, Dwarf Ironclads, Orcish Longships and the Whale Cohort, which carries troops just as a fleet does.</li>
+    <li><strong>More:</strong> the Great Turtles, whose Island Back carries two units a hull.</li>
+    <li><strong>None:</strong> the other sea-beasts swim by themselves, need no fleet, and carry nothing.</li>
+  </ul>
+  <p>What each unit takes up:</p>
+  <ul>
+    <li><strong>Light foot</strong>: <strong>half a hull</strong> each. These are Shieldwall Levies, Men-at-Arms, Dwarven Guard, Forest Wardens, Orc Berserkers, Goblin Hordes, garrisons, and all archers and gun-crews (Black Arrows and Mountain Guns too).</li>
+    <li><strong>Everything else</strong> (cavalry, walking Creatures and Monsters): a <strong>full hull</strong> each.</li>
+  </ul>
+  <h4>Ships and flyers together</h4>
+  <ul>
+    <li><strong>Who may fly:</strong> each humanoid flyer carries one foot unit through the air. Cavalry and walking beasts must have room aboard.</li>
+    <li><strong>Who boards:</strong> units that can't fly board first, the rest fill the room left, and the flyers carry those still over.</li>
+    <li><strong>Speed:</strong> all cross together at the fleet's sea speed. An army with no ships at all flies at the flyers' own.</li>
+    <li><strong>Too little room:</strong> the whole army stays ashore and spends no point. The report says what the ships could carry and what the flyers could lift.</li>
+    <li><strong>Example:</strong> one ship and two Noble Griffons carry four foot units, where the ship alone carries two.</li>
+  </ul>
+  <h4 id="losing-ships-at-sea">Losing ships at sea</h4>
+  <p>If an army at sea loses ships, the units its ships can no longer carry go ashore, weakest first and no more than need to. Each commander's ships carry only his own troops.</p>
+  <ul>
+    <li><strong>Where they land:</strong> in the garrison of an adjacent province you own: the one they sailed from if it qualifies, otherwise the one with the smallest garrison.</li>
+    <li><strong>No province of yours beside them:</strong> they stay as the garrison of the sea province, and claim it if it is unclaimed and undefended. In another realm's waters they are lost.</li>
+    <li><strong>During an unfinished battle:</strong> they stay aboard and fight, and land once the fighting there is over.</li>
+    <li><strong>If the commander falls at sea,</strong> his army becomes the garrison of that water, if it is yours or unclaimed.</li>
+  </ul>
+
+  <h3 id="flying">Flying</h3>
+  <ul>
+    <li><strong>Flyers cross every terrain</strong>, and open sea without a fleet.</li>
+    <li><strong>The whole army flies</strong> if its humanoid flyers can lift every unit that can't fly, one foot unit a flyer. It moves at the flyers' speed and crosses the sea freely.</li>
+    <li><strong>Too heavy to lift:</strong> cavalry, ships and beasts. One of them keeps the whole army on the ground.</li>
+  </ul>
+  <div class="wrap"><table class="tbl">
+    <caption>Strength in a battle at sea</caption>
+    <tr><th>Who fights</th><th>Strength</th></tr>
+    <tr><td>Land units aboard a fleet</td><td class="num">×0.75</td></tr>
+    <tr><td>Land units carried by flyers, with no ship</td><td class="num">×0.25</td></tr>
+    <tr><td>The humanoid flyers carrying them</td><td class="num">×0.5</td></tr>
+    <tr><td>Winged riders alone; flying Creatures and Monsters, which carry nothing</td><td class="num">full</td></tr>
+  </table></div>
   <a class="totop" href="#overview">↑ top</a>
 </section>
 
