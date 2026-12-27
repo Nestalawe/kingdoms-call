@@ -18,9 +18,8 @@
 // but the engine's name pools have moved on, so the staging never relies on a name or a place the world deals.
 import './the-whole-engine.ts';
 import { vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
@@ -28,7 +27,7 @@ import { combatVsNPC } from '../../src/engine/battle/battles-against-province-de
 import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
-import { addTheFieldsResolveTurnAdds, type TurnContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
+import { asTheTestsReadTheContext, type TurnContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 /** A company as a test stages it: a type, a quality and a name, its race only where the test gives one (the engine
  *  reads a company with none as of its commander's race). */
@@ -102,9 +101,9 @@ export function aWorld(seed: number): World {
   return G;
 }
 
-/** The turn's context on `G`, with the fields resolveTurn adds before the first phase, in the phase given. */
+/** The turn's context on `G`, as createTurnContext makes it, in the phase given. */
 export function theTurnsContext(G: World, phase = 0): TurnContext {
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = asTheTestsReadTheContext(createTurnContext(G, [], 3));
   tc._currentPhase = phase;
   tc._logCtx.phase = phase;
   return tc;

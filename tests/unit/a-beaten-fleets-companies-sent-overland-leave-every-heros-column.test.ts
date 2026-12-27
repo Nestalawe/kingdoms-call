@@ -13,14 +13,12 @@
 // played). Not lower: the split reads the map around the beaten side. The copy is made as the battle makes it.
 import '../lib/the-whole-engine.ts';
 import { expect, test, vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { navalSplitRetreat } from '../../src/engine/units/sea-lift-stranding-and-retreats.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 interface Army {
   type: string;
@@ -151,10 +149,7 @@ function theBeatenFleetSplits(marks: Record<string, unknown> = {}) {
   // the battle's pooled copy of the beaten side, as the Move order makes it: the same company records
   const pooled: Character = { ...defender, armies: [...defender.armies, ...ally.armies, fromTheGarrison, fromAHost] };
   pooled.armies.forEach((a) => Object.assign(a, marks));
-  const tc = addTheFieldsResolveTurnAdds(
-    createTurnContext(...([G, [], 3] as unknown as Parameters<typeof createTurnContext>)),
-    { KC_SEASONS, isBotRow },
-  );
+  const tc = createTurnContext(...([G, [], 3] as unknown as Parameters<typeof createTurnContext>));
   const narrative: never[] = [];
   const side = { heroName: pooled.name, leaderless: false };
   const r = navalSplitRetreat(

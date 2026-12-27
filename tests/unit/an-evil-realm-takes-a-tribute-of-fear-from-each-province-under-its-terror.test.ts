@@ -11,9 +11,8 @@
 // world. Not higher: a whole turn adds nothing the rule reads.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill } from '../../src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts';
@@ -28,7 +27,6 @@ import { buildTurnReport } from '../../src/views/turn-report.ts';
 import { theWordsOfAnEarlyWintersLine } from '../../src/views/prose/the-words-of-early-winters-lines.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 // The GM's log echoes each line on the console: quiet while the stages write lines.
 const consoleLog = console.log;
@@ -90,9 +88,9 @@ function aWorld(o: { creed: string; noTerror?: boolean }): GameState {
   return G;
 }
 const aTurnOn = (G: GameState): TurnContext => {
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], G.turn), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], G.turn);
   tc._currentPhase = null;
-  return tc as unknown as TurnContext;
+  return tc;
 };
 /** Each realm's gold after Early Winter, less its gold after it on a copy with no Terror. */
 function theTributeEachRealmGains(creed: string): number[] {

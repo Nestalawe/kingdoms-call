@@ -30,9 +30,8 @@
 // before the battle, and the flags these lines read are set by orders no bot gives.
 import '../lib/the-whole-engine.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts';
@@ -47,7 +46,6 @@ import type {
 } from '../../src/engine/rules/the-registry-of-content-effects.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 // The GM's log echoes each line on the console: quiet while the battles write lines.
 const consoleLog = console.log;
@@ -131,7 +129,7 @@ function aBattle(
   dice: () => number = kcRngStream(7),
 ): WhatTheBattleShows {
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations['0-1'] = 'enemy';

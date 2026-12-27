@@ -187,5 +187,5 @@ Each stage is a function of its statements that takes the context. A test that c
 - **The context is whole at birth:** `createTurnContext` gives every field of `TurnContext` its start value, as
   `tests/lib/the-fields-resolve-turn-adds-to-the-turns-context.ts` writes them (`unit/turn-context` holds the two the
   same), so no read finds a field unset. The stages that make a field afresh each turn (the move pools, the merge's
-  records) make it again; the turn's board's `aFreshTurnsContextOnTheWorld` sets each of them again, with the same
-  values.
+  records) make it again; a test takes the context as `createTurnContext` makes it, the turn's board's
+  `aFreshTurnsContextOnTheWorld` too.

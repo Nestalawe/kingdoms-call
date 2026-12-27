@@ -1,12 +1,10 @@
-// The fields resolveTurn adds to the turn's context before the first phase, as the tests make them:
-// one list, for both ways a test reaches the engine. tests/lib/engine.ts's turnContext runs it in
-// the engine's bare vm, on a context made there; tests/lib/personal-combat.ts runs it on a context made by the engine's
-// modules, imported directly. It starts as resolveTurn's does: no hero's line, no phase, the phases not over, and what
-// resolveTurn adds made empty, as resolveTurn declares it (tests/lib/engine.ts's turnContext says what each is).
+// The start value of each field of the turn's context, as a list the tests hold apart from the engine: the values
+// unit/turn-context expects of createTurnContext (src/engine/turn/context.ts), which makes them all itself. No hero's
+// line, no phase, the phases not over, and each collector empty. Only that test runs the list: every other test takes
+// the context as createTurnContext makes it. The type below is how the tests' boards read a context.
 //
-// It is JavaScript statements on `tc`, which read two names of the engine, KC_SEASONS (the data file) and isBotRow
-// (engine/bots/setup.ts): in the vm they are the engine's own names; on the modules they are passed in. Written once
-// as text, so the vm's objects (its Maps, Sets and arrays) are made in the vm, as they always were.
+// The list is JavaScript statements on `tc`, which read two names of the engine, handed in: KC_SEASONS (the data file)
+// and isBotRow (engine/bots/setup.ts).
 import vm from 'node:vm';
 
 /** A turn's context (src/engine/turn/context.ts), as resolveTurn holds it while a turn runs. */
@@ -22,7 +20,7 @@ export interface TurnContext {
 }
 
 /** The statements, on the context `tc`. */
-export const THE_FIELDS_RESOLVE_TURN_ADDS = `tc._logCtx={charId:null,phase:null}; tc._currentPhase=null; tc._afterPhases=false;
+const THE_FIELDS_RESOLVE_TURN_ADDS = `tc._logCtx={charId:null,phase:null}; tc._currentPhase=null; tc._afterPhases=false;
       tc.whatTheSavesUpgradeFound={retiredSageDiscoveriesRemoved:0, heroesCarriedOverToTheEarnedHpPool:[], heroesWhoseMaximumHpAGiftSetAsideCut:[], whereTheSaveDiffersFromThisBuildsSchema:[], lairsRenamed:0, guardiansCut:0, heroesInARealmsServiceWhoseWanderingTagWasTakenOff:0};
       tc._mercIds={n:0};
       tc._tel={pre:{}, orders:{}, factsInTheTurnsOrder:[]};
@@ -40,9 +38,7 @@ export const THE_FIELDS_RESOLVE_TURN_ADDS = `tc._logCtx={charId:null,phase:null}
       tc._botPlayerIdx=new Set(tc.freshPlayers.filter(isBotRow).map(p=>p.player_index));
       tc._botEncounteredAtStart={};`;
 
-/** Adds the fields to a context made by the engine's modules (createTurnContext), with the modules' KC_SEASONS and
- *  isBotRow: the same statements as in the vm, run in this realm, whose Maps and Sets the modules use. Returns the
- *  context. */
+/** Writes the list's values on `tc`, with the engine's KC_SEASONS and isBotRow, and returns it. */
 export function addTheFieldsResolveTurnAdds(
   tc: object,
   engine: { KC_SEASONS: readonly string[]; isBotRow: (row: unknown) => boolean },
@@ -53,5 +49,11 @@ export function addTheFieldsResolveTurnAdds(
     isBotRow: (row: unknown) => boolean,
   ) => void;
   add(tc, engine.KC_SEASONS, engine.isBotRow);
+  return asTheTestsReadTheContext(tc);
+}
+
+/** A context made by the engine's modules (createTurnContext), as the tests read it: the same object, nothing added,
+ *  under the type above, which lets a test read and set any field by its name. */
+export function asTheTestsReadTheContext(tc: object): TurnContext {
   return tc as TurnContext;
 }

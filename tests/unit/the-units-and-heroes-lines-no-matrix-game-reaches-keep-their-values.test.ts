@@ -37,11 +37,10 @@
 // the engine makes from a fixed seed, with no turn played; a lower level can't run them. The dice are fed.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
-import { createTurnContext, type TurnTelemetry } from '../../src/engine/turn/context.ts';
+import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { theStatisticsOfTheTurn } from '../../src/views/the-statistics-of-the-turn.ts';
 import { resyncNeutralDefenders } from '../../src/engine/units/drill-and-spoils.ts';
 import { contingentUnifyChance } from '../../src/engine/units/movement-pools.ts';
@@ -74,7 +73,6 @@ import {
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import { theWordsOfAStrandingAtSeasLine } from '../../src/views/prose/the-words-of-a-stranding-at-seas-lines.ts';
 import type { TheFactOfAStrandingAtSeasLine } from '../../src/engine/units/the-facts-a-stranding-at-seas-lines-record.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 /** `f` with the dice fed 0 (every draw the first of its list, every band's low end). */
 function withTheDiceAtNought<T>(f: () => T): T {
@@ -198,7 +196,7 @@ interface World {
 function aWatchAtThePhasesEnd(hisRealm: number, fromPhase: number, alive: boolean) {
   const unseen = (() => {
     const G = JSON.parse(THE_WORLD) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     updateProvinceMemory(tc as never, 2);
     const seen = G.players[0]?._provMemory ?? {};
     const where = G.world.provinces.find((p) => !(String(p.id) in seen));
@@ -206,11 +204,11 @@ function aWatchAtThePhasesEnd(hisRealm: number, fromPhase: number, alive: boolea
     return where.id;
   })();
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   const hero = G.characters.find((c) => c.player === hisRealm && c.alive);
   if (!hero) throw new Error(`the world has no hero of realm ${String(hisRealm)}`);
   Object.assign(hero, { location: unseen, alive });
-  tc['clairWatch'] = { 0: { charId: hero.id, fromPhase } };
+  tc.clairWatch = { 0: { charId: hero.id, fromPhase } };
   updateProvinceMemory(tc as never, 2);
   const realm0 = G.players[0];
   const record = realm0?.seenCharIntel?.[String(hero.id)];
@@ -245,7 +243,7 @@ describe("Clairvoyance's watch at a phase's end", () => {
 describe("a skill rise rolled for a hero the world doesn't hold, and for a guardian", () => {
   test("a stand-in the world doesn't hold rolls on his own book; a guardian, who isn't alive to it, rolls none", () => {
     const G = JSON.parse(THE_WORLD) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     const standIn: Record<string, unknown> = {
       id: 999,
       name: 'Wend the Stranger',
@@ -284,15 +282,15 @@ const aStandIn = (): Record<string, unknown> => ({
 describe("a skill rise's guards, its duel's foe and its province's mark", () => {
   test("in a chieftain's duel, one advance only: the first spends it, the second rolls none", () => {
     const G = JSON.parse(THE_WORLD) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     const [first, second] = [aStandIn(), { ...aStandIn(), id: 998 }];
-    tc['_chieftainDuelGain'] = { used: false };
+    tc._chieftainDuelGain = { used: false };
     withTheDiceAtNought(() => {
       trySkillGain(tc as never, first, 'melee', SKILLGAIN_STD);
       trySkillGain(tc as never, second as never, 'melee', SKILLGAIN_STD);
     });
     const hisCandidates = (h: Record<string, unknown>) => (h['_sgPending'] as { list: { skill: string }[] }).list;
-    expect([tc['_chieftainDuelGain'], hisCandidates(first).map((e) => e.skill), hisCandidates(second)]).toEqual([
+    expect([tc._chieftainDuelGain, hisCandidates(first).map((e) => e.skill), hisCandidates(second)]).toEqual([
       { used: true },
       ['melee'],
       [],
@@ -301,9 +299,9 @@ describe("a skill rise's guards, its duel's foe and its province's mark", () => 
 
   test('the foe of the duel it was earned in is named only for a hero who fought one', () => {
     const G = JSON.parse(THE_WORLD) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     const [duellist, onlooker] = [aStandIn(), { ...aStandIn(), id: 998 }];
-    tc['_duelFoes'] = new Map([[999, 'Gorm Ironjaw']]);
+    tc._duelFoes = new Map([[999, 'Gorm Ironjaw']]);
     withTheDiceAtNought(() => {
       trySkillGain(tc as never, duellist, 'melee', SKILLGAIN_STD);
       trySkillGain(tc as never, onlooker as never, 'melee', SKILLGAIN_STD);
@@ -325,7 +323,7 @@ describe("a skill rise's guards, its duel's foe and its province's mark", () => 
       const G = JSON.parse(THE_WORLD) as World;
       const theRealms = G.players as unknown as Record<string, unknown>[];
       theRealms[0] = { ...theRealms[0], race: realmRace, discoveries: [] };
-      const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+      const tc = createTurnContext(G, [], 3);
       const him: Record<string, unknown> = { ...aStandIn(), race: heroRace, skills: { melee: 0 } };
       const was = kcRng.use(() => 0.25);
       try {
@@ -340,7 +338,7 @@ describe("a skill rise's guards, its duel's foe and its province's mark", () => 
 
   test("a rise drawn in a province where he has risen this turn keeps that rise's mark beside its own", () => {
     const G = JSON.parse(THE_WORLD) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     const hero = {
       ...aStandIn(),
       _sgLog: {
@@ -367,7 +365,7 @@ describe("a skill rise's guards, its duel's foe and its province's mark", () => 
   test('a kill by a hero at 0 HP hardens him not at all; at 10 HP, it does', () => {
     const hardened = (hp: number) => {
       const G = JSON.parse(THE_WORLD) as World;
-      const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+      const tc = createTurnContext(G, [], 3);
       const [killer, victim] = [G.characters.find((c) => c.player === 0), G.characters.find((c) => c.player === 1)];
       if (!killer || !victim) throw new Error('the world has no hero of realm 0 or 1');
       Object.assign(killer, { hp });
@@ -418,8 +416,8 @@ interface TheStagedWorld {
 /** A fresh copy of the world, its turn's context, and the lines it has told (each line's fact). */
 function aStagedWorld() {
   const G = JSON.parse(THE_WORLD) as TheStagedWorld;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
-  const told = () => tc.turnLog.map((l) => l['fact'] as Record<string, unknown>);
+  const tc = createTurnContext(G, [], 3);
+  const told = () => tc.turnLog.map((l) => l.fact as Record<string, unknown>);
   const neighbours = (p: AStagedProvince) =>
     getNeighborsP(p, G.world.cols, G.world.rows, G.world.provinces).filter((q) => q.id !== p.id);
   return { G, tc, told, neighbours };
@@ -543,9 +541,7 @@ function serenOf(S: ReturnType<typeof aStagedWorld>, staged: Record<string, unkn
 /** The line told first: its fact's kind, its actor, the realms told, its province, its hero and its phase. */
 const theFirstLine = (S: ReturnType<typeof aStagedWorld>) => {
   const l = S.tc.turnLog[0];
-  return (
-    l && [(l['fact'] as { kind: string }).kind, l['actor'], l['targets'], l['provinceId'], l['charId'], l['phase']]
-  );
+  return l && [(l.fact as { kind: string }).kind, l.actor, l.targets, l.provinceId, l.charId, l.phase];
 };
 
 describe("a hero's death: a battle's copy, a stand-in with no id, a vanished hero, the wanderer, no options", () => {
@@ -618,9 +614,9 @@ describe("a hero's death is recorded for the statistics in the phase its lines a
     const seren = serenOf(S, { armies: [aUnit('Free Lances', 'the Red Lances')] });
     Object.assign(S.tc, { _logCtx: { charId: null, phase: null }, _currentPhase: null, _afterPhases: false }, when);
     expect(handleHeroDeath(S.tc as never, seren as never, null, {})).toBe(true);
-    const deaths = theStatisticsOfTheTurn(S.tc['_tel'] as TurnTelemetry).deaths;
+    const deaths = theStatisticsOfTheTurn(S.tc._tel).deaths;
     expect(deaths.map((d) => d.charId)).toEqual([1]);
-    return { record: deaths[0]?.ph, lines: [...new Set(S.tc.turnLog.map((l) => l['phase']))] };
+    return { record: deaths[0]?.ph, lines: [...new Set(S.tc.turnLog.map((l) => l.phase))] };
   };
 
   test('after the phases: 99, the end of the turn, as every line of the death says', () => {
@@ -640,10 +636,10 @@ describe("a hero's death is recorded for the statistics in the phase its lines a
     const { sea, seren } = aSeaWithNoShoreOfTheRealms(S, [aUnit('Free Lances', 'the Red Lances')]);
     Object.assign(S.tc, { _logCtx: { charId: null, phase: null }, _currentPhase: null, _afterPhases: true });
     disperseDeadCharArmies(S.tc as never, seren as never);
-    expect(
-      theStatisticsOfTheTurn(S.tc['_tel'] as TurnTelemetry).captures.map((c) => [c.prov, c.from, c.to, c.ph]),
-    ).toEqual([[sea.id, null, 0, 99]]);
-    expect(S.tc.turnLog.map((l) => [(l['fact'] as { kind: string }).kind, l['phase']])).toEqual([
+    expect(theStatisticsOfTheTurn(S.tc._tel).captures.map((c) => [c.prov, c.from, c.to, c.ph])).toEqual([
+      [sea.id, null, 0, 99],
+    ]);
+    expect(S.tc.turnLog.map((l) => [(l.fact as { kind: string }).kind, l.phase])).toEqual([
       ["a fallen hero's armies hold the open sea and claim it for his realm", 99],
     ]);
   });
@@ -695,8 +691,8 @@ describe("a hero's death: Battlefield Surgery's lines, who slew him, and who tak
     return [
       [carries(killer), S.G.characters.filter(carries).map((c) => c.name)],
       S.tc.turnLog
-        .filter((l) => (l['fact'] as { kind: string }).kind.includes('possessions'))
-        .map((l) => [(l['fact'] as { kind: string }).kind, l['phase']]),
+        .filter((l) => (l.fact as { kind: string }).kind.includes('possessions'))
+        .map((l) => [(l.fact as { kind: string }).kind, l.phase]),
     ];
   };
 

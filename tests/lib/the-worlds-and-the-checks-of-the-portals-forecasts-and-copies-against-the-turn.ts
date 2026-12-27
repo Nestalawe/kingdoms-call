@@ -42,7 +42,6 @@ import {
   KC_MAGIC_SCHOOLS,
   KC_PHASE_NAMES,
   KC_QUALITY_TIERS,
-  KC_SEASONS,
   KC_UNIT_CLASS,
   KC_UNIT_TYPE,
   LEGENDARY_ITEMS_P,
@@ -100,7 +99,6 @@ import { createTurnContext, type TheGamesSlotRow, type TurnContext } from '../..
 import { warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages } from '../../src/engine/turn/before-the-first-phase-war-without-warning-research-choices-messages-move-pools-and-default-defend.ts';
 import { relKeyOf } from '../../src/engine/rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import { earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill } from '../../src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts';
-import { isBotRow } from '../../src/engine/bots/setup.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { computeMinorTitles, computeStandings } from '../../src/engine/titles/reckoning.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../../src/engine/titles/perks.ts';
@@ -132,7 +130,7 @@ import {
   SCRIPTED_REALM,
 } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { GAME, SETUPS, slotRowsJson } from './matrix-game.ts';
-import { addTheFieldsResolveTurnAdds } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
+import { asTheTestsReadTheContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 /** A value as the JSON of a save or a report holds it. */
 export type Obj = Record<string, unknown>;
@@ -1169,7 +1167,7 @@ function exploreOrderGain(state: Obj, heroId: unknown, provinceId: unknown): num
   if (!c || !prov) throw new Error('the explore case has no hero or no province');
   prov['exploredBy'] = {};
   prov['explored'] = 0;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], turn), { KC_SEASONS, isBotRow });
+  const tc = asTheTestsReadTheContext(createTurnContext(G, [], turn));
   tc._currentPhase = 0;
   tc._logCtx = { charId: c['id'], phase: 0 };
   kcRng.seed(1);
@@ -1259,7 +1257,7 @@ function theShareAMarchInMaps(state: Obj, heroId: unknown, to: unknown): number 
   if (!c || !from || !into || !realm) throw new Error('the march case has no hero, province or realm');
   into['exploredBy'] = {};
   into['explored'] = 0;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], turn), { KC_SEASONS, isBotRow });
+  const tc = asTheTestsReadTheContext(createTurnContext(G, [], turn));
   tc._currentPhase = 0;
   tc._logCtx = { charId: c['id'], phase: 0 };
   kcRng.seed(1);
@@ -1957,8 +1955,8 @@ function whatTheTurnDoesWithHim(
   const G = inPlace ? state : copyOf(state);
   const c = objects(G['characters']).find((h) => h['id'] === heroId);
   if (!c) throw new Error('the staged march has no hero');
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
-  tc['diploDeclarations'] = declarations;
+  const tc = createTurnContext(G, [], Number(G['turn']) || 1);
+  tc.diploDeclarations = declarations;
   kcRng.seed(1);
   quietly(() => {
     warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages(tc as unknown as TurnContext);
@@ -2041,8 +2039,8 @@ function theShareTheTurnMapsByTheRealmsHeroes(
   if (!p) throw new Error('the staged march has no province to map');
   p['exploredBy'] = {};
   p['explored'] = 0;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
-  tc['diploDeclarations'] = {};
+  const tc = createTurnContext(G, [], Number(G['turn']) || 1);
+  tc.diploDeclarations = {};
   kcRng.seed(1);
   quietly(() => {
     warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages(tc as unknown as TurnContext);
@@ -3179,7 +3177,7 @@ function theTurnPlaysThePhases(
       list.map((o) => ({ action: o.action, target: o.target, extra: o.extra ?? '', desc: o.action })),
     ]),
   );
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
+  const tc = asTheTestsReadTheContext(createTurnContext(G, [], Number(G['turn']) || 1));
   kcRng.seed(1);
   const phases = Math.max(0, ...Object.values(orders).map((list) => list.length));
   quietly(() => {
@@ -3636,7 +3634,7 @@ export function theArmyCardsStrengthAgainstTheTurn(c: Copies): AStrengthComparis
     const G = copyOf(world.state);
     G['_titleHolders'] = {};
     G['_minorHolders'] = {};
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], Number(G['turn']) || 1);
     const h = heroIn(G, hero);
     const alignment = String(realmZeroIn(G)['alignment']);
     // (the staged world's hero and unit, given the types armStr takes, by assertion as armyCardKinAgainstTheBattle's;
@@ -3869,7 +3867,7 @@ function theOrderBlocks(G: Obj, c: Obj, earlier: readonly string[], spell: strin
   const ph = earlier.length;
   const cast = order(spell);
   G['turnOrders'] = { [String(c['id'])]: [...earlier.map(order), cast] };
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
+  const tc = asTheTestsReadTheContext(createTurnContext(G, [], Number(G['turn']) || 1));
   tc._currentPhase = ph;
   tc._logCtx = { charId: c['id'], phase: ph };
   const prov = objects(isObj(G['world']) ? G['world']['provinces'] : []).find((p) => p['id'] === c['location']);
@@ -4091,7 +4089,7 @@ export function armyCardKinAgainstTheBattle(c: Copies, world: World): KinCompari
   const G = copyOf(world.state);
   G['_titleHolders'] = {};
   G['_minorHolders'] = {};
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], Number(G['turn']) || 1);
   deepFreeze(G);
   const heroes = ownHeroes({ state: G, report: world.report });
   const king = heroes.find((h) => h.report['isKing']);
@@ -4192,7 +4190,7 @@ function theTurnPlaysTheOrder(
   const c = objects(G['characters']).find((h) => h['id'] === heroId);
   if (!c) throw new Error(`the staged state has no hero ${String(heroId)}`);
   G['turnOrders'] = { [String(heroId)]: [{ action, target, extra, desc: action }] };
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
+  const tc = asTheTestsReadTheContext(createTurnContext(G, [], Number(G['turn']) || 1));
   kcRng.seed(1);
   tc._currentPhase = 0;
   quietly(() => {
@@ -5054,7 +5052,7 @@ function heroIn(G: Obj, x: Obj): Obj {
 /** The wages Early Winter charges realm 0 (its companies' and its heroes'), on a copy of `G`. */
 function theWagesEarlyWinterCharges(G: Obj): number {
   const W = copyOf(G);
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(W, [], Number(W['turn']) || 1), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(W, [], Number(W['turn']) || 1);
   kcRng.seed(1);
   quietly(() => {
     earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tc as unknown as TurnContext);

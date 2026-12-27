@@ -15,7 +15,6 @@
 // "A normal turn does not end the game" is the same step on the world before anyone concedes.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -32,8 +31,6 @@ interface World {
 
 test('when every rival but one concedes, the Reckoning is called at once and the last crown wins', async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
-  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const { victoryTheReckoningEliminationConcessionAndTheAnnouncement: victory } =
     await import('../../src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts');
@@ -45,7 +42,7 @@ test('when every rival but one concedes, the Reckoning is called at once and the
   vi.spyOn(console, 'log').mockImplementation(() => undefined); // emit echoes each line's kind
   /** The victory step on `G`, as the turn calls it after the phases; the words of the lines it writes. */
   const theVictoryStep = () => {
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     tc._afterPhases = true;
     victory(tc as unknown as Parameters<typeof victory>[0]);
     return (tc.turnLog as { fact?: unknown }[]).filter((e) => e.fact).map((e) => theWordsOf(e.fact as never));

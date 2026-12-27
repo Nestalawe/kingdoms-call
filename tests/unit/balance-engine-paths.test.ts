@@ -34,7 +34,6 @@ describe('the engine paths', () => {
     'src/db/kc-db-guard.ts',
     'public/kc-config.js',
     'public/kc-staging-footer.js',
-    'public/vendor/supabase-js-2.117.3.min.js',
     'tools/building-the-site/build.ts',
     'tsconfig.json',
     'tools/the-sites-pages/pages.ts',

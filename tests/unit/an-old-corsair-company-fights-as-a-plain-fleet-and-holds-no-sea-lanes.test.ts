@@ -11,10 +11,9 @@
 // Not higher: a whole turn adds dice and orders before the battle, and no realm raises a Corsair company any more.
 import '../lib/the-whole-engine.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS } from '../../src/content/unit-abilities-their-names-numbers-and-words.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts';
@@ -23,7 +22,6 @@ import * as retreats from '../../src/engine/units/sea-lift-stranding-and-retreat
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 // The GM's log echoes each line on the console: quiet while the battle writes lines.
 const consoleLog = console.log;
@@ -90,7 +88,7 @@ describe('an old Corsair company fights as a plain fleet (R-147)', () => {
         ),
       ),
     ) as World;
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+    const tc = createTurnContext(G, [], 3);
     tc._currentPhase = 1;
     tc._logCtx.phase = 1;
     G.relations['0-1'] = 'enemy';

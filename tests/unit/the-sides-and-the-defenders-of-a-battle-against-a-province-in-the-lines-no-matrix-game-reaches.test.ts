@@ -31,9 +31,8 @@
 // adds dice and orders before the battle, and the flags these lines read are set by orders no bot gives.
 import '../lib/the-whole-engine.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
@@ -50,9 +49,7 @@ import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { theClauseOfWhomAUnitFaced } from '../../src/views/prose/the-words-of-a-battles-lines.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 import { theStatisticsOfTheTurn } from '../../src/views/the-statistics-of-the-turn.ts';
-import type { TurnTelemetry } from '../../src/engine/turn/context.ts';
 import type { ABattleAsTheStatisticsRecordIt } from '../../src/engine/battle/the-facts-a-battles-lines-record.ts';
 
 // The GM's log echoes each line on the console: quiet while the battles write lines.
@@ -149,7 +146,7 @@ function aBattle(
   dice: readonly number[] = [],
 ): WhatTheBattleShows {
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations['0-1'] = 'enemy';
@@ -210,7 +207,7 @@ function aBattle(
     def: def.name,
     realm1: G.players[1]?.name ?? '',
     province: field.name,
-    battles: theStatisticsOfTheTurn(tc['_tel'] as TurnTelemetry).battles,
+    battles: theStatisticsOfTheTurn(tc._tel).battles,
     atkId: atk.id,
     defId: def.id,
   };

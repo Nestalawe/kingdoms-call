@@ -10,12 +10,11 @@
 // and the matrix's games may give a hero who fights none of these titles, or never two at once.
 import '../lib/the-whole-engine.ts';
 import { expect, test, vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import {
   SKILL_EXTRA_MINORS,
   type AMinorTitlesSlug,
 } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { effStat } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import { pcCharCombatant } from '../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts';
 import { kcRng } from '../../src/engine/rng.ts';
@@ -25,7 +24,6 @@ import { pcSkillCap, skillLevel } from '../../src/engine/titles/perks.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import type { Character } from '../../src/schemas/saved-game-state.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 type TheTitle = 'duelist' | 'marksman' | 'widowmaker' | 'relichunter';
 const THE_TITLES: readonly TheTitle[] = ['duelist', 'marksman', 'widowmaker', 'relichunter'];
@@ -55,7 +53,7 @@ function hisFighter(
     string,
     unknown
   >;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G as never, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G as never, [], 3);
   const [hero, other] = G.characters.filter((c) => c.alive && c.player === 1 && !c.isKing);
   if (!hero || !other) throw new Error('the world has no two heroes in realm 1');
   for (const p of G.players) p.discoveries = [];
@@ -68,9 +66,9 @@ function hisFighter(
   const holds = (t: TheTitle) => his.includes(t);
   const was = kcRng.use(() => 0.5);
   try {
-    const f = pcCharCombatant(tc as never, hero, 'any');
-    const m = effStat(tc as never, hero, 'melee');
-    const a = effStat(tc as never, hero, 'archery');
+    const f = pcCharCombatant(tc, hero, 'any');
+    const m = effStat(tc, hero, 'melee');
+    const a = effStat(tc, hero, 'archery');
     const meleeBefore = m + (holds('duelist') ? 1 : 0) + (holds('widowmaker') ? 1 : 0) + (holds('relichunter') ? 1 : 0);
     const archeryBefore =
       a + (holds('marksman') ? 1 : 0) + (holds('widowmaker') ? 1 : 0) + (holds('relichunter') ? 1 : 0);

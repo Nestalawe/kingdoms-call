@@ -14,7 +14,6 @@
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -59,8 +58,6 @@ interface World {
  *  are each at least 2 from the capital. */
 async function stage(creed: string) {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
-  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
@@ -163,8 +160,8 @@ async function stage(creed: string) {
   };
   /** The realms Hollowmere has met, by name, once a phase's bookkeeping has run as the turn runs it. */
   const theRealmsHollowmereHasMetAfterAPhase = () => {
-    const tc = addTheFieldsResolveTurnAdds(createTurnContext(G as never, [], 3), { KC_SEASONS, isBotRow });
-    updateProvinceMemory(tc as never, 0);
+    const tc = createTurnContext(G as never, [], 3);
+    updateProvinceMemory(tc, 0);
     return hollowmere._encountered.map((i) => G.players[i]?.name);
   };
   /** Cragmaw's holder as Hollowmere's map names it, and Varn as Hollowmere's list of realms names it. */

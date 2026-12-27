@@ -11,8 +11,7 @@
 // Each board is a fresh turn's context in one phase, on the world's JSON: the province at row 4, column 5 (X), its six
 // neighbours (ring1) and theirs (ring2) are open plain, unowned, with no garrison, guard or lair; nobody stands anywhere
 // and nobody has orders. Realms 0 and 1 are at war, 0 and 2 allied, 1 and 2 at peace. playTurn plays a whole turn
-// from a board as staged. The context's fields come from lib/the-fields-resolve-turn-adds-to-the-turns-context.ts, the
-// one list of them.
+// from a board as staged. The context is the one createTurnContext makes, whole at birth.
 //
 // Fresh modules (docs/architecture/how-the-tests-reach-the-site.md, "The engine's modules"): loadTheEngineOnItsModules
 // calls vi.resetModules() and imports the whole engine again before it seeds the dice, as lib/engine.ts's loadEngine
@@ -30,7 +29,7 @@
 // (as the file loads, so that no test's time holds the engine's first load: the fresh modules below load fast)
 import './the-whole-engine.ts';
 import { vi } from 'vitest';
-import { addTheFieldsResolveTurnAdds } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
+import { asTheTestsReadTheContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 import {
   must,
   type AFunctionOfTheEngines,
@@ -225,7 +224,7 @@ export function aFreshTurnsContextOnTheWorld(
 ) {
   const json = typeof state === 'string' ? state : JSON.stringify(state);
   const players = JSON.parse(JSON.stringify(freshPlayers)) as Parameters<TheEngineOnItsModules['createTurnContext']>[1];
-  return addTheFieldsResolveTurnAdds(engine.createTurnContext(JSON.parse(json), players, turn), engine);
+  return asTheTestsReadTheContext(engine.createTurnContext(JSON.parse(json), players, turn));
 }
 
 /** Quiets the engine's console.log (emit echoes each line of the GM's log there) until the returned function is

@@ -215,8 +215,8 @@
   fight's lines in words, as the views write them (a personal combat's lines record facts), and
   `wordsForEveryoneInTheFight(narrative)` those of the lines for everyone in it (not those for one realm alone). A table, `kcRng` or a function
   to stand in by `vi.spyOn` is imported after it (`await import(…)`), so it is the same fresh module the functions use
-  (`bolt-damage` stands in `d100`; `xp-fight-win` and `xp-fled-fight`, `trySkillGain`). The context's fields come from
-  `lib/the-fields-resolve-turn-adds-to-the-turns-context.ts`, the one list of them.
+  (`bolt-damage` stands in `d100`; `xp-fight-win` and `xp-fled-fight`, `trySkillGain`). The context is the one
+  `createTurnContext` makes, whole at birth.
 - **`lib/hostile.ts`** and **`lib/screens.ts`** are the hostile-name harness. `screens.ts` has one tour per
   page: a staged world whose player-chosen strings come from `names(kind)`, the page's modes (who is looking) and its
   screens, run in jsdom (`runJsdom`) or Chromium (`runChromium`, given a browser and a server's address, or a folder

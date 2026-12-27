@@ -31,9 +31,8 @@
 // nothing but more dice before the battle.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts';
@@ -43,8 +42,6 @@ import * as reportLines from '../../src/engine/battle/battle-report-lines-and-fo
 import { unitBaseStrength } from '../../src/engine/rules-on-plain-values/unit-types-and-base-strength.ts';
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
-import type { ElvenEscape } from '../../src/engine/turn/context.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 /** Breach and Swamp's chance, and the share of a flyer's base strength Flak Screen takes, as the books write them. */
 const BREACH_AND_SWAMPS_CHANCE = 0.25;
@@ -150,7 +147,7 @@ function aBattleAtSea(
   lightningAdvance?: boolean,
 ): WhatTheBattleShows {
   const G = JSON.parse(THE_WORLD) as World;
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations['0-1'] = 'enemy';
@@ -245,7 +242,7 @@ function aBattleAtSea(
       return [];
     }),
     graved: (sea.battleGraves ?? []).map((g) => g.unitName),
-    fledHome: (tc['_elvenEscapeQueue'] as ElvenEscape[]).map((e) => ({
+    fledHome: tc._elvenEscapeQueue.map((e) => ({
       realm: e.player,
       unitName: String(e.unit.unitName),
     })),

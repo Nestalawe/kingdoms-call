@@ -14,9 +14,8 @@
 // die 0.5: the record's chance and outcome are the cast line's (80%, a roll of 51: it works), never swapped.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext, type TurnTelemetry } from '../../src/engine/turn/context.ts';
 import { combatVsNPC } from '../../src/engine/battle/battles-against-province-defenders.ts';
@@ -24,7 +23,6 @@ import { telRealmSnapshot } from '../../src/engine/turn/log-line-helpers.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { theStatisticsOfTheTurn } from '../../src/views/the-statistics-of-the-turn.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 import {
   aBattleBetweenHeroes,
   aFieldAndTheGroundBesideIt,
@@ -95,7 +93,7 @@ function aWorld(): World {
 
 test("a spell worked in a battle is in the turn's spell statistics, with its spell, chance and outcome", () => {
   const G = aWorld();
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 0;
   tc._logCtx.phase = 0;
   const king = G.characters.find((c) => c.alive && c.player === 0 && c.isKing);
@@ -156,9 +154,7 @@ test("a spell worked in a battle is in the turn's spell statistics, with its spe
     narrative.map((l) => theWordsOf(l)).join('\n'),
     'the king worked battle magic before the fight (staging check)',
   ).toMatch(/Pre-battle Magic/);
-  const spells = theStatisticsOfTheTurn(tc['_tel'] as TurnTelemetry).spells.filter(
-    (s) => 'ctx' in s && s.ctx === 'battle' && s.pi === 0,
-  );
+  const spells = theStatisticsOfTheTurn(tc._tel).spells.filter((s) => 'ctx' in s && s.ctx === 'battle' && s.pi === 0);
   expect(spells.length, "the battle cast is in the turn's spell statistics").toBeGreaterThan(0);
   for (const s of spells) {
     expect(typeof s.spell, '…with its spell').toBe('string');

@@ -386,9 +386,9 @@ export function spellChecksInEngine(codeFiles: readonly (readonly [file: string,
 // The engine's checks of a discovery by its id or of a discovery's effect by its kind (the discoveries family): a
 // string naming a discovery of SAGE_DISCOVERIES_P by its id (`'sd40'`), anywhere but where a reader of
 // the discoveries takes no id (below), or naming an effect's kind (`'unitStr'`) as the kind a reader takes or compared
-// with an effect's `.kind` or `.type`, counted by syntax tree in the files of src/engine/ outside src/engine/rules/. The
-// readers: hasDisc, discParam, discEff, discSum, discEffectsOf, discSumOf, and the
-// bots' botHasDisc, each with the place of the id or kind it takes. The vocabulary is content's, so the two
+// with an effect's `.kind` or `.type`, counted by syntax tree in the files of src/engine/ outside src/engine/rules/. No
+// file of src/ has the readers named below any more (the registry took their place): their names stay, so that a call of
+// one that came back would count, each with the place of the id or kind it takes. The vocabulary is content's, so the two
 // retired ids (sd30 and sd34, which a save's mending names) aren't counted. The discoveries' registry takes them out
 // row by row (an effect is found by its kind, in src/engine/rules/), so the count only falls.
 // tests/static/the-resolvers-the-discovery-registry-has-taken-name-no-discovery.test.ts counts the functions the
@@ -401,7 +401,7 @@ export const DISCOVERY_EFFECT_KINDS: ReadonlySet<string> = new Set(
     ...('effect2' in d ? [d.effect2] : []),
   ]).flatMap((e) => (e.kind === undefined ? [] : [e.kind])),
 );
-/** The readers of the discoveries, each with the place of the id or the kind it takes. */
+/** The readers the discoveries had, each with the place of the id or the kind it takes (above: why they stay). */
 const A_DISCOVERYS_READERS: ReadonlyMap<string, number> = new Map([
   ['hasDisc', 2],
   ['botHasDisc', 2],
@@ -1494,11 +1494,8 @@ export function measure(): Counts {
     allowlistEntries: ALLOWLISTS.reduce((n, a) => n + allowlistLength(a.file, a.name), 0),
     javascriptFiles: all.filter((f) => /\.(js|mjs|cjs)$/.test(f) && !/^(src|public)\//.test(f)).length,
     // The site's own code: src/ is all TypeScript, so what is left is public/'s two classic scripts, copied as they are
-    // (kc-config.js, which staging overwrites, and the staging footer), counted so that no other joins them. The
-    // supabase-js copy in public/vendor/ isn't the site's code.
-    sourceJavascriptFiles: all.filter(
-      (f) => f.endsWith('.js') && /^(src|public)\//.test(f) && !/^(src|public)\/vendor\//.test(f),
-    ).length,
+    // (kc-config.js, which staging overwrites, and the staging footer), counted so that no other joins them.
+    sourceJavascriptFiles: all.filter((f) => f.endsWith('.js') && /^(src|public)\//.test(f)).length,
     quarantinedTests: all.filter((f) => f.startsWith('tests/quarantine/') && /\.test\.[jt]s$/.test(f)).length,
     vmLoaderTests: vmLoaderTests(all),
     unitNameChecksInEngine: unitNameChecksInEngine(codeFiles),

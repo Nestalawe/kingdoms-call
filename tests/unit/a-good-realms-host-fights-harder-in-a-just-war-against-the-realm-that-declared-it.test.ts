@@ -17,11 +17,10 @@
 // never a host.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
-import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
+import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings } from '../../src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts';
@@ -30,7 +29,6 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
-import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
 import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../src/engine/saves/the-saved-games-version-this-build-writes.ts';
 import {
   aBattleAgainstTheProvince,
@@ -231,9 +229,9 @@ function aWorld(o: {
   return G;
 }
 function aTurnOn(G: GameState, declarations: Record<number, Record<number, string>>): TurnContext {
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], G.turn), { KC_SEASONS, isBotRow });
+  const tc = createTurnContext(G, [], G.turn);
   tc._currentPhase = null;
-  const theTurn = tc as unknown as TurnContext;
+  const theTurn = tc;
   theTurn.diploDeclarations = declarations;
   return theTurn;
 }

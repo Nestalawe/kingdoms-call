@@ -26,7 +26,7 @@ import path from 'node:path';
 import { vi } from 'vitest';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import type { TheSourceOfALingeringHarm } from '../../src/engine/personal-combat/helpers.ts';
-import { addTheFieldsResolveTurnAdds, type TurnContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
+import { asTheTestsReadTheContext, type TurnContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 
 /** A combatant's state in a fight (pcNewStatus), as far as the tests read it. */
 export interface CombatStatus {
@@ -138,8 +138,8 @@ export async function personalCombatEngine({
   vi.resetModules();
   await import('./the-whole-engine.ts');
   const { kcRng } = await import('../../src/engine/rng.ts');
-  const { KC_SEASONS, MONSTERS_P } = await import('../../src/content/kingdoms-call-data.ts');
-  const { generateBotSetups, isBotRow } = await import('../../src/engine/bots/setup.ts');
+  const { MONSTERS_P } = await import('../../src/content/kingdoms-call-data.ts');
+  const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
   const { generateNewGame } = await import('../../src/engine/world/generate.ts');
   const { createTurnContext } = await import('../../src/engine/turn/context.ts');
   const functions = new Map<string, (...args: unknown[]) => unknown>();
@@ -151,17 +151,14 @@ export async function personalCombatEngine({
   console.log = () => undefined;
 
   // A new world of bot realms, made by the engine itself, as JSON (tests/lib/engine.ts's botWorld), and the turn's
-  // context on it (its turnContext): the fields resolveTurn adds, from the one list both roads use.
+  // context on it.
   const setup = generateBotSetups([], realms, 0).map((b) => ({
     ...b,
     gamePlayerId: 'gp' + String(b.id),
     name: b.kingdomName,
   }));
   const state = JSON.stringify(generateNewGame(setup, clone(size), 999, clone(opts)));
-  const tc = addTheFieldsResolveTurnAdds(createTurnContext(JSON.parse(state), [], 1), {
-    KC_SEASONS,
-    isBotRow,
-  });
+  const tc = asTheTestsReadTheContext(createTurnContext(JSON.parse(state), [], 1));
 
   const bound = new Map<string, (...args: unknown[]) => unknown>();
   const fnOf = (name: string) => {

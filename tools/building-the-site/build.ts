@@ -130,8 +130,8 @@ export const SUPABASE_JS_ON_THE_DEV_SERVER = 'supabase-js.js';
 
 /** A Vite plugin: supabase-js from npm, its browser build copied byte for byte. The build emits it as
  *  assets/supabase-js-<hash>.js (its licence beside it, assets/supabase-js-LICENSE-<hash>.txt), and writes a classic
- *  <script> tag for it where a template has SUPABASE_JS_MARKER, before the page's module script, as public/vendor/'s
- *  tag was. The dev server answers it as SUPABASE_JS_ON_THE_DEV_SERVER instead. */
+ *  <script> tag for it where a template has SUPABASE_JS_MARKER, before the page's module script.
+ *  The dev server answers it as SUPABASE_JS_ON_THE_DEV_SERVER instead. */
 export function supabaseJsFromItsPackage(): Plugin {
   let serving = false;
   return {
