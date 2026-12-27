@@ -544,14 +544,6 @@ const TheWeightsOfAMagesWorkSchema = z.object({
   theMostCastsAMageGivesToBlessAProvince: z.number(),
 });
 
-/** Which lair an unarmed fighter goes to (botLairTarget, bots/specialists.ts: called only by the plan's tests today). */
-const TheWeightsOfAnUnarmedFightersLairSchema = z.object({
-  /** Each rank of a guardian's power adds this to the worth of its lair as a target for an unarmed fighter. */
-  theWorthOfEachRankOfAGuardianToALairTarget: z.number(),
-  /** Each step away takes this off the worth of a lair as a target for an unarmed fighter. */
-  whatEachStepAwayTakesOffALairTarget: z.number(),
-});
-
 /** Where a defender takes his post, how far he walks to it and what he does there (botDefenderPost, botDefenderOrders, botHomeThreat, bots/specialists.ts). */
 const TheWeightsOfADefendersPostSchema = z.object({
   /** The realm's capital adds this to the worth of a province a post covers. */
@@ -1469,7 +1461,6 @@ export const TheWeightsOfABotVersionSchema = z.object({
   specialistsWork: TheWeightsOfTheWorkOfASpecialistSchema,
   specialistsTheft: TheWeightsOfAThiefsTargetsSchema,
   specialistsRoleWork: TheWeightsOfARolesWorkSchema,
-  specialistsUnarmedFighters: TheWeightsOfAnUnarmedFightersLairSchema,
   specialistsMageWork: TheWeightsOfAMagesWorkSchema,
   specialistsDefenders: TheWeightsOfADefendersPostSchema,
   specialistsHostsMarch: TheWeightsOfAHostsMarchSchema,

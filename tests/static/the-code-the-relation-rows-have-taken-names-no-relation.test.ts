@@ -126,7 +126,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [SPECIALISTS, 'botSpyOrders', "B-06av, a hero not allied, an ally's, a foe's: the content's states"],
   [SPECIALISTS, 'hostile', "B-06av, a realm not allied, at war: the content's states"],
   [SPECIALISTS, 'botThiefOrders', "B-06av, a foe's ground: the content's state"],
-  [SPECIALISTS, 'botLairTarget', "B-06av, ground not allied: the content's state"],
   [SPECIALISTS, 'botRoleWork', "B-06av, a foe's hero and ground: the content's state"],
   [SPECIALISTS, 'botMageOrders', "B-06av, a foe's host remembered: the content's state"],
   [SPECIALISTS, 'botHomeThreat', "B-06av, a foe's host: the content's state"],

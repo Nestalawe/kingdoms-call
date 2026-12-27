@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(572);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(570);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -374,13 +374,6 @@ test("specialistsRoleWork's weights are the numbers bots/specialists.ts wrote in
     theThiefSkillFromWhichAThiefHasWork: 2,
     theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether: 2,
     theLevelOfMeleeOrArcheryFromWhichASlayerIsReady: 3,
-  });
-});
-
-test("specialistsUnarmedFighters's weights are the numbers botLairTarget wrote inline before B-17u, each in its place", () => {
-  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsUnarmedFighters).toEqual({
-    theWorthOfEachRankOfAGuardianToALairTarget: 2,
-    whatEachStepAwayTakesOffALairTarget: 2,
   });
 });
 

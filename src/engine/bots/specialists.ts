@@ -12,7 +12,7 @@ import {
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theWayOfAMageToTheDead } from './the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
-import { GUARDIAN_POWER_RANK, SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
+import { SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
 import { GRAND_HEIST_RICH_TAX } from '../items/tiers-and-hoards.ts';
 import {
   BOT_DEF_BONUS,
@@ -29,7 +29,6 @@ import {
   botForceStrength,
   botKnows,
   botKnownFeatures,
-  botKnownFeaturesAndTheirPlaces,
   botKnowsGraves,
   botMapAsKnown,
   botMarginFor,
@@ -98,7 +97,6 @@ import {
   botSlayerTrainSkill,
 } from './missions.ts';
 import {
-  botBeatableLairIn,
   botCastPlan,
   botCrossTrainSkill,
   botPathAny,
@@ -1158,43 +1156,6 @@ export function botThiefOrders(
     k++;
   }
   return out;
-}
-// LAIR TRAVEL — a beatable, discovered, uncleared lair in ground that is ours, unowned or an ally's,
-// within reach of an unarmed fighter, and one he has a good enough rumour of his odds for (botBeatableLairIn).
-export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
-  const pi = input.seat;
-  const from = theProvincesItsViewLists(input)[c.location];
-  if (!from) return null;
-  const theUnarmed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters;
-  let best: {
-    readonly X: ProvinceAsSeen | Province;
-    readonly li: number;
-    readonly d: number;
-    readonly sc: number;
-  } | null = null;
-  const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
-  for (const X of theProvincesItsViewListsWithGaps(input)) {
-    if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
-    const bo = botBelievedOwner(input, X);
-    if (bo != null && bo !== pi && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
-    const li = botBeatableLairIn(input, c, X);
-    if (li < 0) continue;
-    const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
-    if (d == null || d > maxD) continue;
-    const f = theLairAt(input, X, li);
-    const sc =
-      (POWER_RANK[f.monster?.power ?? ''] ?? 0) * theUnarmed.theWorthOfEachRankOfAGuardianToALairTarget -
-      d * theUnarmed.whatEachStepAwayTakesOffALairTarget;
-    if (!best || sc > best.sc) best = { X, li, d, sc };
-  }
-  return best;
-}
-/** The lair botBeatableLairIn found in a province, by its place there, as the realm's view lists it: for none, the
- *  TypeError its read threw. */
-function theLairAt(input: TheInputAComputerRealmPlansFrom, X: AProvinceTheBotsNameByItsId, li: number) {
-  const f = botKnownFeaturesAndTheirPlaces(input, input.seat, X).find((k) => k.li === li)?.f;
-  if (f === undefined) throw new TypeError("Cannot read properties of undefined (reading 'monster')");
-  return f;
 }
 // ROLE WORK — the orders a role does when it has real work this year, or null (2026-09-26, a maintainer: primary role,
 // then the SECONDARY role, then the primary's training — nobody trains while another craft has work to do).

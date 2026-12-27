@@ -260,11 +260,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLevelOfMeleeOrArcheryFromWhichASlayerIsReady: 3,
   },
   /** Where a mage walks to cast and what draws him there (botMageOrders, bots/specialists.ts). */
-  /** What it weighs: the comment on `TheWeightsOfAnUnarmedFightersLairSchema`. */
-  specialistsUnarmedFighters: {
-    theWorthOfEachRankOfAGuardianToALairTarget: 2,
-    whatEachStepAwayTakesOffALairTarget: 2,
-  },
   /** What it weighs: the comment on `TheWeightsOfAMagesWorkSchema`. */
   specialistsMageWork: {
     theProvincesAwayAMageLooksForAWandererToCharm: 3,

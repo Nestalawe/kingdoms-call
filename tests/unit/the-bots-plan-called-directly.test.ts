@@ -268,7 +268,6 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botDefenderPost: theBotsSpecialists.botDefenderPost,
   botDistantStrike: theBotsSpecialists.botDistantStrike,
   botHomeThreat: theBotsSpecialists.botHomeThreat,
-  botLairTarget: theBotsSpecialists.botLairTarget,
   botMageOrders: theBotsSpecialists.botMageOrders,
   botRoamOrders: theBotsSpecialists.botRoamOrders,
   botRoleReady: theBotsSpecialists.botRoleReady,
@@ -4820,31 +4819,6 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
       ]),
     ).toBe(
       '[{"kind":"char","e":{"id":2,"name":"Grim","isKing":false,"player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"location":0,"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":"Hold0"},"provId":0,"d":0,"sc":3},{"kind":"garrison","provId":1,"d":1,"sc":-1,"X":{"id":1,"row":0,"col":1,"neighbours":[0,2],"seen":{"owned":false,"visited":false,"nextToOwnedOrVisited":true,"heroThere":true,"spied":false,"spiedByItsLines":false,"nextToSpied":false,"nextToOwned":true,"watchedHeroThere":false,"aProvinceEventItReadsHappenedHere":false,"witnessedABattle":false},"remembered":null,"ownArmyHere":false,"thisRealmFoughtHere":false,"features":[],"wanderersItCouldHire":[],"name":"Hold1","terrain":"plains","terrainAsItLooks":"plains","tax":1,"owner":1,"isHomeCapitalOfOwner":true,"isAFoundingCapital":true,"consecrated":false,"grandDesign":null,"garrison":[{"type":"Militia","quality":"Average"}],"heroesOnTheMap":[],"heroesInItsProvinceIntelligence":[{"id":3,"name":"Pell","player":0,"isNeutralGuard":false,"armyCount":0,"armyBand":null,"armies":[]}]}},[{"action":"steal","target":"2","extra":"","desc":"Rob Grim"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"move","target":"dir:E","extra":"","desc":"Creep toward the vaults of Hold1"},{"action":"grand_heist","target":"","extra":"","desc":"Grand Heist \u2014 Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie low"},{"action":"defend","target":"","extra":"","desc":"Lie low"},{"action":"defend","target":"","extra":"","desc":"Lie low"}],[{"action":"move","target":"dir:W","extra":"","desc":"Creep toward the lair in Hold1"},{"action":"search","target":"0","extra":"","desc":"Rob the hoard","prov":1},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}]]',
-    );
-  });
-  test('the lair travel, read by nothing today: a lair of no power, one too far, one on a rival’s ground', () => {
-    const den = (monster: unknown) => ({ name: 'Den', monster, discovered: true, cleared: false });
-    const G = aWorld({
-      characters: [hero()],
-      world: {
-        cols: 3,
-        provinces: aRow([{}, { owner: null, features: [null, den(null)] }, { owner: 1, features: [den(null)] }]),
-      },
-    });
-    const rivals = aWorld({
-      characters: [hero()],
-      world: { cols: 3, provinces: aRow([{}, { owner: null }, { owner: 1, features: [den(null)] }]) },
-    });
-    const slayer = hero({ skills: { melee: 9 } });
-    expect(
-      results([
-        () => fn('botLairTarget')(theInputOf(G, 0), slayer, 4),
-        () => fn('botLairTarget')(theInputOf(G, 0), slayer, 0),
-        () => fn('botLairTarget')(theInputOf(rivals, 0), slayer, 4),
-        () => fn('botLairTarget')(theInputOf({ ...G, relations: { '0-1': 'allied' } }, 0), slayer, 0),
-      ]),
-    ).toBe(
-      '[{"X":{"id":1,"row":0,"col":1,"neighbours":[0,2],"seen":{"owned":false,"visited":false,"nextToOwnedOrVisited":true,"heroThere":false,"spied":false,"spiedByItsLines":false,"nextToSpied":false,"nextToOwned":true,"watchedHeroThere":false,"aProvinceEventItReadsHappenedHere":false,"witnessedABattle":false},"remembered":null,"ownArmyHere":false,"thisRealmFoughtHere":false,"features":[{"index":1,"name":"Den","cleared":false,"monsterCat":"","discovered":true,"revealedByExploring":false,"guarded":false,"rumourOddsItWasTold":null,"pickedCleanByItsRealm":false}],"wanderersItCouldHire":[],"name":"Hold1","terrain":"plains","terrainAsItLooks":"plains","tax":1,"owner":null,"isHomeCapitalOfOwner":false,"consecrated":false,"grandDesign":null},"li":1,"d":1,"sc":-2},null,null,null]',
     );
   });
   test('the mage: no school yet, a general reported off the map or at no turn, a blessing on ground of no tax', () => {
