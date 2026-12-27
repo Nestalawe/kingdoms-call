@@ -289,8 +289,17 @@ describe("the names' fallbacks", () => {
     expect(words({ name: '' }).startsWith('\u{1F340} The wanderer ')).toBe(true);
     expect(words({ name: 'Garreth' }).startsWith('\u{1F340} Garreth ')).toBe(true);
   });
-  test('_toRoman, past its tables too', () => {
-    expect([2, 14, 1999, 4000].map(_toRoman)).toEqual(['II', 'XIV', 'XCMXCIX', 'undefined']);
+  test('_toRoman: the thousands in M, up to the last its table holds, and none past it', () => {
+    expect([2, 14, 999, 1000, 1999, 2024, 3999].map(_toRoman)).toEqual([
+      'II',
+      'XIV',
+      'CMXCIX',
+      'M',
+      'MCMXCIX',
+      'MMXXIV',
+      'MMMCMXCIX',
+    ]);
+    expect(_toRoman(4000)).toBe('undefined');
   });
   test('nextHeroName: an alignment the table does not name draws from the Neutral pools', () => {
     const [lastFirst, ...otherFirsts] = [...HERO_NAME_PARTS.Neutral.firsts].reverse();
