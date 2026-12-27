@@ -1125,13 +1125,13 @@
   <p>Every roll gains something, but less as you toughen:</p>
   <div class="wrap"><table class="tbl">
     <caption>Maximum-HP gain per roll (a winner adds +1)</caption>
-    <tr><th>Your current maximum</th><th class="num">Below 40</th><th class="num">40–49</th><th class="num">50 and above</th></tr>
+    <tr><th>Your maximum, without items and discoveries</th><th class="num">Below 40</th><th class="num">40–49</th><th class="num">50 and above</th></tr>
     <tr><td>Amount gained</td><td class="num">1–3</td><td class="num">1–2</td><td class="num">1</td></tr>
   </table></div>
   <ul>
     <li><strong>A rise also heals you</strong> by the amount gained.</li>
     <li><strong>What you have earned is never taken away.</strong></li>
-    <li><strong>Magic items that add maximum HP</strong> sit on top, and so do a few realm-wide discoveries. Take the item off and its bonus goes.</li>
+    <li><strong>Magic items that add maximum HP</strong> sit on top, and so does the odd realm-wide discovery. Take the item off and its bonus goes.</li>
   </ul>
 
   <h3 id="hiring-heroes">Hiring wandering heroes</h3>
@@ -1141,7 +1141,7 @@
     <li><strong>Other ways to gain a hero</strong>: the <em>Charm</em> spell and the Neutral king's <em>Broker</em> order.</li>
   </ul>
   <h4>His asking price</h4>
-  <p>When you <strong>hire a wandering hero</strong>, his wage starts from how far his alignment sits from yours: 2g for a close match, and more for each step between you.</p>
+  <p>When you <strong>hire a wandering hero</strong>, his wage starts from how far his alignment sits from yours: 2g for a close match, and 1g more for every two steps between you.</p>
   <div class="wrap"><table class="tbl">
     <caption>The alignment part of a hired hero's wage, by the steps between his alignment and yours</caption>
     <tr><th>Steps apart (of seven alignments)</th><th class="num">0–1</th><th class="num">2–3</th><th class="num">4–5</th><th>6 (Divine and Undead)</th></tr>
@@ -1164,15 +1164,15 @@
   <div class="wrap"><table class="tbl">
     <caption>Hero wage by total skill levels</caption>
     <tr><th>Total skill levels</th><th class="num">1–4</th><th class="num">5–8</th><th class="num">9–12</th><th class="num">13–16</th><th class="num">17–20</th><th class="num">21–24</th><th>Each 4 more</th></tr>
-    <tr><td>Wage per turn</td><td class="num">1g</td><td class="num">2g</td><td class="num">3g</td><td class="num">4g</td><td class="num">5g</td><td class="num">6g</td><td>+1g, with no cap</td></tr>
+    <tr><td>Wage per turn</td><td class="num">1g</td><td class="num">2g</td><td class="num">3g</td><td class="num">4g</td><td class="num">5g</td><td class="num">6g</td><td>+1g, as far as skills can rise</td></tr>
   </table></div>
   <ul>
     <li><strong>It changes the moment a skill rises</strong>, by Practice or by field experience.</li>
-    <li><strong>A hired hero pays differently.</strong> When his skills rise, he keeps the alignment part of his hire price and adds the skill premium as it stands then. So does a hero who joined through a Broker or a Charm.</li>
+    <li><strong>A hired hero's wage grows differently.</strong> When his skills rise, he keeps the alignment part of his hire price and adds the skill premium as it stands then. So does a hero who joined through a Broker or a Charm.</li>
     <li><strong>Certain Sage discoveries</strong> lower hero wages. Your Sages reveal what they are when they find them.</li>
   </ul>
   <details class="calc ex"><summary>Example: a hired hero's wage as he grows</summary>
-    <p>He is a close match (2g), so a hero hired at 5g with 16 skill levels still pays 5g at 16 levels, not the table's 4g, and 6g at 17. His premium is 3g at 16 levels and 4g at 17.</p></details>
+    <p>He is a close match (2g), so a hero hired at 5g with 16 skill levels still costs 5g at 16 levels, not the table's 4g, and 6g at 17. His premium is 3g at 16 levels and 4g at 17.</p></details>
 
   <h3 id="death-and-succession">Death &amp; succession</h3>
   <ul>
@@ -1368,7 +1368,7 @@
   <p><strong>How many beasts.</strong> A hero leads at most as many Creature and Monster units as his Druid level, in every realm. At Druid 0 he leads none.</p>
   <ul>
     <li><strong>Evil and Druidic realms</strong>: a hero with Druid 1 or more leads 2 more (<a href="#evil">Beast-masters</a>, <a href="#druidic">Beast-friend</a>). A Druidic realm's hero also counts his Druid one level higher everywhere.</li>
-    <li><strong>A full army</strong> can't pick up a beast or be handed one. A beast it recruits joins the province's garrison instead.</li>
+    <li><strong>A character leading as many beasts as he may</strong> can't pick up a beast or be handed one. A beast it recruits joins the province's garrison instead.</li>
     <li><strong>These don't count</strong>: skeletons, a summoned grove and Wild Hunt beasts.</li>
     <li><strong>A hero already leading more</strong> keeps them, but takes on no more.</li>
   </ul>
@@ -1420,7 +1420,7 @@
   <ul>
     <li><strong>Training</strong> takes it to 80% at 5. Trained levels past 5 do not raise it; a magic item that adds levels in the school does, +10% a level to 95%.</li>
     <li><strong>Mastery</strong> brings casting bonuses of its own, found in play.</li>
-    <li><strong>A neutral guard's hero</strong> casts by the same rule: it is the same roll for a hero guarding a neutral province.</li>
+    <li><strong>Guards too</strong>: it is the same roll for a hero guarding a neutral province.</li>
     <li><strong>Against a guardian weak to your school</strong> the cast is a flat 95%. Its damage doubles, and so does every other effect: twice the rounds of stun, twice the to-hit penalty.</li>
   </ul>
   <p><strong>What the level does not do.</strong> A spell's effect, and how many spells you may cast, read your level counted to 5.</p>
@@ -1473,7 +1473,7 @@
     <tr><td><strong>Naval</strong></td><td>Winning a sea battle; each voyage into a sea province leading ships or sea-beasts of your own (a passenger learns nothing)</td><td>Losing a sea battle and living; riding out to Defend by sea; a pursuit at sea</td></tr>
     <tr><td><strong>March</strong></td><td>—</td><td>Marching an army</td></tr>
     <tr><td><strong>Spy</strong></td><td>A successful Spy order; a sprung ambush; running down a quarry; spotting a hidden enemy in your land</td><td>Hunting Rumours; a Spy that fails</td></tr>
-    <tr><td><strong>Thief</strong></td><td>a Steal or a master thief's greater raid; stealing from a guardian in a fight (carrying off a cleared lair's hoard trains nothing)</td><td>a Steal or a greater raid that fails</td></tr>
+    <tr><td><strong>Thief</strong></td><td>A Steal or a master thief's greater raid; stealing from a guardian in a fight (carrying off a cleared lair's hoard trains nothing)</td><td>A Steal or a greater raid that fails</td></tr>
     <tr><td><strong>Druid</strong></td><td>Any battle with a Creature or Monster on either side (the loser at half the chance); leading newly recruited ones</td><td>Recruiting a Creature or Monster anywhere else, a garrison included</td></tr>
     <tr><td><strong>Sage</strong></td><td>Making a discovery</td><td>A Research that finds nothing; using a magic item</td></tr>
     <tr><td><strong>Explorer</strong></td><td>—</td><td>An Explore order; a character's first step into a province your realm hasn't fully mapped</td></tr>
@@ -1526,7 +1526,7 @@
 <section id="orders">
   <div class="eyebrow">Part Six · Giving Orders</div>
   <h2>Every Order Explained</h2>
-  <p class="lead">Each character gives one order a phase, five a turn. These are the orders you'll use most, what each does and what it costs.</p>
+  <p class="lead">You give each character one order a phase, five a turn. These are the orders you'll use most, what each does and what it costs.</p>
 
   <h3>Movement &amp; positioning</h3>
   <ul>
@@ -1534,7 +1534,7 @@
       <ul>
         <li><strong>One order, one province</strong>, however many movement points you have. Your points decide how many such steps you can make in a turn.</li>
         <li><strong>A defended province</strong>, an enemy's or a neutral one, means a battle. Bring an army and you can conquer it.</li>
-        <li><strong>Neutral realms</strong> turn back a character who leads an army, at their borders and wherever their armies stand. See <a href="#diplomacy">Diplomacy</a>.</li>
+        <li><strong>Neutral realms</strong> turn back a character who leads an army, at their borders and wherever their armies stand, except on your own land or an ally's. See <a href="#diplomacy">Diplomacy</a>.</li>
       </ul></li>
     <li><strong>Defend</strong>: keep watch for the rest of the turn over the province you stand in and every neighbouring province your realm owns.
       <ul>
@@ -1592,7 +1592,7 @@
     <li><strong>Several threats</strong>: he meets the <em>strongest</em> marching army he can reach. One he can't reach, for want of points or an open way, doesn't hold him from a weaker one.</li>
     <li><strong>He rides however badly outnumbered.</strong> Don't leave a weak general on Defend beside a province you would rather lose cheaply.</li>
     <li><strong>Several generals</strong>: all whose watch covers the province ride in, and fight as one army under the best commander among them.</li>
-    <li><strong>Ground he can't cross</strong>: a land army can't ride into a sea province, nor a fleet inland. An army with any ship or sea-beast can't ride overland. One stranded on flooded ground stays.</li>
+    <li><strong>Ground he can't cross</strong>: a land army can't ride into a sea province, nor a fleet inland. An army with any ship or sea-beast can't ride overland. A land army stranded on flooded ground stays there.</li>
     <li><strong>An unfinished battle</strong> in his own province must be fought out first.</li>
     <li><strong>No war, no ride.</strong> Troops raised in your province by a realm you aren't at war with can't seize it. You are told they are there.</li>
     <li><strong>War fronts count.</strong> An enemy army camped in your province since the turn began attacks at the end of phase 1. A general who watches it rides in first. See <a href="#warfront">War fronts</a>.</li>
@@ -1692,7 +1692,7 @@
       <li>A realm you are <strong>at peace</strong> with raises an elemental in Redgrove: no ride-out and no battle. It can't seize the province, and you are told it is there.</li>
       <li>A lone enemy hero with <strong>no army</strong> walks into empty Redgrove: no ride-out. A lone character of yours on Defend may ambush him.</li>
     </ul>
-    <p class="moral">Only an army at war with you, marching into your land or raised there, makes a general ride.</p></details>
+    <p class="moral">Only an army at war with you, marching into land he watches or raised there, makes a general ride.</p></details>
 
   <h4 id="ambush">A lone character on Defend: the ambush</h4>
   <p>A character leading <strong>no army</strong> lies in wait. After all of a phase's orders, he may <strong>ambush one enemy character who marched that phase</strong> into his province, or into any province next to it, whoever owns it. They fight in <a href="#personal">personal combat</a>.</p>
@@ -1739,25 +1739,25 @@
   <h3>Scouting &amp; knowledge</h3>
   <ul>
     <li id="explore"><strong>Explore</strong>: map more of the province you're in, and reveal its lairs. How much: <a href="#explorer-skill">Explorer</a>.</li>
-    <li id="search-lair"><strong>Search Lair</strong>: fight the guardian of a lair you've found in your province, on land or at sea, for its reward. The list names each lair's grade, its guardian and the guardian's kind. See <a href="#lairs">Lairs</a>.</li>
-    <li><strong>Hunting Rumours</strong>: pay to learn about any number of the known lairs in your province. For each you learn the guardian's weakness, its hoard and your own odds against it. See <a href="#hunting-rumours">Hunting Rumours</a>.</li>
+    <li id="search-lair"><strong>Search Lair</strong>: fight the guardian of a lair you've found in the province where you stand, on land or at sea, for its reward. The list names each lair's grade, its guardian and the guardian's kind. See <a href="#lairs">Lairs</a>.</li>
+    <li><strong>Hunting Rumours</strong>: pay to learn about any number of the known lairs in the province where you stand. For each you learn the guardian's weakness, its hoard and your own odds against it. See <a href="#hunting-rumours">Hunting Rumours</a>.</li>
     <li id="spy-order"><strong>Spy</strong>: your odds are under <a href="#spy-skill">the Spy skill</a>, and what you risk under <a href="#counter-intelligence">counter-intelligence</a>. Choose one:
       <ul>
         <li><strong>The province you stand in</strong>: its defenders, owner, lairs, the characters there and the units they lead, and the characters in the provinces around it.</li>
-        <li><strong>A hero in your province</strong>, another realm's, a wandering hero or a local chieftain: every skill level, every magic item they carry and every army unit they lead.</li>
-        <li><strong>A distant province</strong>: only a Neutral king's <a href="#broker">Broker</a> can buy that report.</li>
-      </ul></li>
+        <li><strong>A hero in the province where you stand</strong>, another realm's, a wandering hero or a local chieftain: every skill level, every magic item they carry and every army unit they lead.</li>
+      </ul>
+      To spy on a distant province, a Neutral king buys a report with <a href="#broker">Broker</a>.</li>
   </ul>
 
   <h3>Armies &amp; belongings</h3>
   <ul>
-    <li id="recruit-armies"><strong>Recruit Armies</strong>: raise units, or hire mercenary bands, in a province you hold. See <a href="#recruit-limits">how many you may raise</a>.
+    <li id="recruit-armies"><strong>Recruit Armies</strong>: raise units in a province you hold, or hire a mercenary band that is in the province where you stand. See <a href="#recruit-limits">how many you may raise</a>.
       <ul>
         <li><strong>Garrison units</strong> (Human, Elven, Dwarf and Orc Garrison) always join that province's garrison, whoever you name to receive them. <em>Pick Up Army</em> can march them out.</li>
         <li><strong>The list</strong> gives each unit's price and its <strong>move in your realm</strong>, for example "1× Shieldwall Levies (2g, move 3)" in a realm with Road Network. Flyers are marked "(air)", fleets and sea-beasts "(sea)".</li>
         <li><strong>That move</strong> counts your move discoveries but not a hero's March, since the unit may join another hero or the garrison.</li>
       </ul></li>
-    <li id="hire-hero"><strong>Hire Hero</strong>: take a wandering hero in your province into service. His price: <a href="#hiring-heroes">Hiring wandering heroes</a>.
+    <li id="hire-hero"><strong>Hire Hero</strong>: take a wandering hero into service, in the province where you stand. His price: <a href="#hiring-heroes">Hiring wandering heroes</a>.
       <ul>
         <li><strong>You may write his orders at once</strong>, for the rest of the turn, on his own card. The same holds for a hero you mean to <em>Resurrect</em> or <em>Charm</em>.</li>
         <li><strong>They count only if you gain him.</strong> If a rival hires him first, or your offer is refused or too dear, they are discarded, and he follows only his new realm's orders.</li>
@@ -1789,7 +1789,7 @@
     <tr><td><strong>You lead an army</strong></td><td>A full battle. His comrades in the province join him, as in any battle.</td><td>A personal duel</td></tr>
     <tr><td><strong>You lead none</strong></td><td>You must first slip through his camp (below), then a personal duel</td><td>A personal duel</td></tr>
   </table></div>
-  <p><strong>Slipping through his camp</strong> is one roll: 60%, less 8% for each unit he leads, plus 5% per level of your Spy, less 5% per level of his Tactical, held between 5% and 95%.</p>
+  <p><strong>Slipping through his camp</strong> is one roll. Work out the whole sum first: 60%, less 8% for each unit he leads, plus 5% per level of your Spy, less 5% per level of his Tactical. Then hold it between 5% and 95%.</p>
   <div class="wrap"><table class="tbl">
     <caption>The chance before your Spy and his Tactical</caption>
     <tr><th>Units he leads</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">6</th><th class="num">7 or more</th></tr>
@@ -1811,7 +1811,7 @@
   <ul>
     <li><strong>From a character</strong>, choose a <strong>magic item</strong> he carries or <strong>5% of his realm's treasury</strong>. If he carries no magic, you take gold.</li>
     <li><strong>From a paymaster</strong>, you take <strong>1 gold for each garrison unit</strong> there.</li>
-    <li><strong>The chance is halved</strong> if your target leads troops, or the paymaster is guarded.</li>
+    <li><strong>The chance is halved</strong> if your target leads troops, and always when you rob a garrison's paymaster.</li>
     <li><strong>If you fail</strong>, you may still slip off unseen. If not, the victim attacks you in a personal fight. If his duel stance is <em>Refuse</em>, he only drives you off.</li>
   </ul>
   <p><span class="pill">Tip</span> A thief who doesn't want that fight should put <strong>Flee</strong> first in his Encounter Plan.</p>
@@ -1841,25 +1841,25 @@
   </ul>
 
   <h3 id="signature-actions">Your alignment's signature action</h3>
-  <p>Each alignment has orders of its own, given only in its realms. The full rule of each is in <a href="#alignments">The Seven Alignments</a>.</p>
+  <p>Each alignment has orders of its own, which only heroes serving that realm can give. The full rule of each is in <a href="#alignments">The Seven Alignments</a>.</p>
   <div class="wrap"><table class="tbl">
     <tr><th>Alignment</th><th>Action</th><th>What it does</th></tr>
-    <tr id="consecrate"><td>✨ Divine</td><td><strong>Consecrate</strong></td><td>A hero with White Magic 2 or more sanctifies the province he stands in for 5g, if you hold it and it borders your capital or your holy ground. It brings +30% tax, and the only ground where your fallen can return. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="broker"><td>⚖ Neutral</td><td><strong>Broker</strong> <span class="pill k">king</span></td><td>Hire a distant wandering hero, or buy a Spy report on a far province. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="embargo"><td>⚖ Neutral</td><td><strong>Embargo</strong> <span class="pill k">king</span></td><td>For 10g, cut a realm's province tax and double the price of its Creatures and Monsters for a time. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="trade-pact"><td>⚖ Neutral</td><td><strong>Trade Pact</strong></td><td>Buy the humanoid province your hero stands in, with no battle: 2g a point of its tax, or 3g if another realm holds it (that realm gets half). <a href="#alignments">Full rule</a></td></tr>
-    <tr id="perform-rite"><td>🔥 Pagan</td><td><strong>Perform Rite</strong></td><td>Work one of the old rites at the ritual site where your character stands. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="swear-a-vow"><td>⚔ Good</td><td><strong>Swear a Vow</strong></td><td>A hero in your land swears one of five vows until he dies: a boon, and a bond on his orders. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="lend-the-kings-arm"><td>⚔ Good</td><td><strong>Lend the King's Arm</strong> <span class="pill k">king</span></td><td>Until the turn ends, a hero of your realm adds the king's trained level in one skill to his own, up to 9, and the king counts none. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="proclaim-crusade"><td>✨ Divine</td><td><strong>Proclaim Crusade</strong> <span class="pill k">king</span></td><td>Your armies fight harder against a realm you are at war with, for 10% of the gold collected at the last Early Winter, paid each year. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="end-crusade"><td>✨ Divine</td><td><strong>End Crusade</strong> <span class="pill k">king</span></td><td>End a crusade of yours at once, and its cost. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="spread-dread"><td>💀 Evil</td><td><strong>Spread Dread</strong></td><td>A hero lays your Terror on the province he stands in, never one you hold. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="night-attack"><td>💀 Evil</td><td><strong>Night Attack</strong> <span class="pill k">king</span></td><td>The king attacks a neighbouring province by night: no volley, no Defend rides out to it, and the enemy commander's Tactical counts half, rounded down. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="bind-the-bones"><td>💀 Undead</td><td><strong>Bind the Bones</strong> <span class="pill k">king</span></td><td>Skeletal units in the king's province rise one quality tier, up to Crack, for 2g a company. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="blight-the-land"><td>💀 Undead</td><td><strong>Blight the Land</strong></td><td>A hero blights your land province where he stands, for good, for 3g. It pays 1 tax to whoever holds it and raises no living units. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="hidden-paths"><td>🌿 Druidic</td><td><strong>Hidden Paths</strong> <span class="pill k">king</span></td><td>Until the next turn's orders, the king's army is hidden from borders and watch-fires in forest and jungle. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="grow-the-wild"><td>🌿 Druidic</td><td><strong>Grow the Wild</strong></td><td>A hero with Druid 3 or more turns your plains or desert where he stands into forest or jungle, for good, for 5g. <a href="#alignments">Full rule</a></td></tr>
-    <tr id="call-the-mist"><td>🔥 Pagan</td><td><strong>Call the Mist</strong> <span class="pill k">king</span></td><td>Until the turn ends, a mist hides all who stand at and beside your gods' woken ritual sites from realms not your allies. <a href="#alignments">Full rule</a></td></tr>
+    <tr id="consecrate"><td>✨ Divine</td><td><strong>Consecrate</strong></td><td>A hero with White Magic 2 or more sanctifies the province he stands in for 5g, if you hold it and it borders your capital or your holy ground. It brings +30% tax, and the only ground where your fallen can return. <a href="#divine">Full rule</a></td></tr>
+    <tr id="broker"><td>⚖ Neutral</td><td><strong>Broker</strong> <span class="pill k">king</span></td><td>Hire a distant wandering hero, or buy a Spy report on a far province. <a href="#neutral">Full rule</a></td></tr>
+    <tr id="embargo"><td>⚖ Neutral</td><td><strong>Embargo</strong> <span class="pill k">king</span></td><td>For 10g, cut a realm's province tax and double the price of its Creatures and Monsters for a time. <a href="#neutral">Full rule</a></td></tr>
+    <tr id="trade-pact"><td>⚖ Neutral</td><td><strong>Trade Pact</strong></td><td>Buy the humanoid province your hero stands in, with no battle: 2g a point of its tax, or 3g if another realm holds it (that realm gets half). <a href="#neutral">Full rule</a></td></tr>
+    <tr id="perform-rite"><td>🔥 Pagan</td><td><strong>Perform Rite</strong></td><td>Work one of the old rites at the ritual site where your character stands. <a href="#pagan">Full rule</a></td></tr>
+    <tr id="swear-a-vow"><td>⚔ Good</td><td><strong>Swear a Vow</strong></td><td>A hero in your land swears one of five vows until he dies: a boon, and a bond on his orders. <a href="#good">Full rule</a></td></tr>
+    <tr id="lend-the-kings-arm"><td>⚔ Good</td><td><strong>Lend the King's Arm</strong> <span class="pill k">king</span></td><td>Until the turn ends, a hero of your realm adds the king's trained level in one skill to his own, up to 9, and the king counts none. <a href="#good">Full rule</a></td></tr>
+    <tr id="proclaim-crusade"><td>✨ Divine</td><td><strong>Proclaim Crusade</strong> <span class="pill k">king</span></td><td>Your armies fight harder against a realm you are at war with, for 10% of the gold collected at the last Early Winter, paid each year. <a href="#divine">Full rule</a></td></tr>
+    <tr id="end-crusade"><td>✨ Divine</td><td><strong>End Crusade</strong> <span class="pill k">king</span></td><td>End a crusade of yours at once, and its cost. <a href="#divine">Full rule</a></td></tr>
+    <tr id="spread-dread"><td>💀 Evil</td><td><strong>Spread Dread</strong></td><td>A hero lays your Terror on the province he stands in, never one you hold. <a href="#evil">Full rule</a></td></tr>
+    <tr id="night-attack"><td>💀 Evil</td><td><strong>Night Attack</strong> <span class="pill k">king</span></td><td>The king attacks a neighbouring province by night: no volley, no Defend rides out to it, and the enemy commander's Tactical counts half, rounded down. <a href="#evil">Full rule</a></td></tr>
+    <tr id="bind-the-bones"><td>💀 Undead</td><td><strong>Bind the Bones</strong> <span class="pill k">king</span></td><td>Skeletal units in the king's province rise one quality tier, up to Crack, for 2g a company. <a href="#undead">Full rule</a></td></tr>
+    <tr id="blight-the-land"><td>💀 Undead</td><td><strong>Blight the Land</strong></td><td>A hero blights your land province where he stands, for good, for 3g. It pays 1 tax to whoever holds it and raises no living units. <a href="#undead">Full rule</a></td></tr>
+    <tr id="hidden-paths"><td>🌿 Druidic</td><td><strong>Hidden Paths</strong> <span class="pill k">king</span></td><td>Until the next turn's orders, the king's army is hidden from borders and watch-fires in forest and jungle. <a href="#druidic">Full rule</a></td></tr>
+    <tr id="grow-the-wild"><td>🌿 Druidic</td><td><strong>Grow the Wild</strong></td><td>A hero with Druid 3 or more turns your plains or desert where he stands into forest or jungle, for good, for 5g. <a href="#druidic">Full rule</a></td></tr>
+    <tr id="call-the-mist"><td>🔥 Pagan</td><td><strong>Call the Mist</strong> <span class="pill k">king</span></td><td>Until the turn ends, a mist hides all who stand at and beside your gods' woken ritual sites from realms not your allies. <a href="#pagan">Full rule</a></td></tr>
   </table></div>
   <p>Actions marked <span class="pill k">king</span> can be taken only by your king, and <strong>each of them once a turn</strong>. He may give several different ones in a turn.</p>
   <ul>
