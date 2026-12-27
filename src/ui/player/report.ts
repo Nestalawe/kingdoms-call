@@ -121,15 +121,6 @@ type AFallenHeroAsTheListReadsHim = NonNullable<TheReportTheFormHolds['visibleDe
   readonly theCreedBarsYourResurrect?: unknown;
   readonly risesAs?: string | null | undefined;
   readonly inVisibleProv?: unknown;
-  /** Its own fallen whom Divine Grace waits to return: the turn, and the holy province he most likely rises on (R-493);
-   *  with none, whether the realm's holy ground goes to heroes who fell before him. */
-  readonly divineReturn?:
-    | {
-        readonly onTurn: number;
-        readonly atProvinceName: string | null;
-        readonly theHolyGroundGoesToTheEarlierFallen?: boolean | undefined;
-      }
-    | undefined;
 };
 /** A reading of a province's graves, as the Graveyards Known list reads it. */
 type AGraveReadingAsTheListReadsIt = NonNullable<NonNullable<TheReportTheFormHolds['graveIntel']>[number]> & {
@@ -659,19 +650,6 @@ async function theReportOpened(gamePlayerId: string) {
   renderReportView(report);
 }
 
-/** The line of a fallen hero's card that foresees his return by Divine Grace (R-493): the turn, and the holy province
- *  he most likely rises on, which may change; with no holy ground left for him, that he won't return unless more is
- *  made: the realm holds none, or every holy province it holds goes to heroes who fell before him. */
-function theDivineReturnForeseen(h: AFallenHeroAsTheListReadsHim): APartOfACard {
-  const r = h.divineReturn;
-  if (!r) return [];
-  if (r.atProvinceName !== null)
-    return kcHtml`<br><span style="font-size:.72rem;color:#5a4a00">✨ ${h.name} returns by Divine Grace at the start of turn ${r.onTurn}, most likely at ${r.atProvinceName}. This may change if your realm wins, loses or consecrates holy ground before then.</span>`;
-  return r.theHolyGroundGoesToTheEarlierFallen
-    ? kcHtml`<br><span style="font-size:.72rem;color:#701010">✨ ${h.name} is due to return by Divine Grace at the start of turn ${r.onTurn}, but every holy province your realm holds will be spent on heroes who fell before ${h.name}: ${h.name} won’t return unless your realm consecrates another province first.</span>`
-    : kcHtml`<br><span style="font-size:.72rem;color:#701010">✨ ${h.name} is due to return by Divine Grace at the start of turn ${r.onTurn}, but your realm holds no holy ground: ${h.name} won’t return unless your realm consecrates a province first.</span>`;
-}
-
 // Renders the full read-only report body (chronicle, realm, provinces, intel, discoveries,
 // diplomacy, titles, mastery, and the map) from whatever report object it is handed — the live
 // turn_report for the current turn, or a per-turn snapshot when viewing history.
@@ -1059,7 +1037,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
                 ? kcHtml`<span style="font-size:.72rem;color:#46275f">💀 A hero with the Resurrect spell can raise them from this province.</span>`
                 : kcHtml`<span style="font-size:.72rem;color:#332c20">Last known location — send a caster with the Resurrect spell to their province to raise them.</span>`
             }`
-      }${theDivineReturnForeseen(h)}
+      }
     </div>`,
       ),
     );

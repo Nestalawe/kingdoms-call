@@ -266,7 +266,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // during turn N's resolution their grave carries killedOnTurn=N and G.turn is now N+1: he rises on this very pass,
   // ready for turn N+1's orders. A soul an Undead realm's hero bound waits until its king falls; freed, it returns as
   // if just fallen, and a king freed returns as a hero of his realm, not its king (the soul taken: R-345 to R-348).
-  // The longest dead first. The realm's report foresees it (theDivineReturnsARealmAwaits, R-493).
+  // The longest dead first.
   if (!asItsGuardReadsIt(G.heroGraveyard)) G.heroGraveyard = [];
   G.heroGraveyard
     .filter((g) => doesDivineGraceAwaitThisGrave(G, g))

@@ -778,34 +778,22 @@ describe('the read-only view: the other cards', () => {
       expect(other).toContain(part);
     expect(other).not.toContain('Hollow');
   });
-  test('a fallen hero Divine Grace waits to return: his card says the turn he returns and where he most likely rises, or that he won’t with no holy ground left for him (R-493)', () => {
-    const fallen = (name: string, atProvinceName: string | null, theHolyGroundGoesToTheEarlierFallen = false) => ({
-      name,
-      locationName: 'Fen',
-      killedOnTurn: 3,
-      player: 0,
-      divineReturn: {
-        onTurn: 5,
-        atProvinceId: atProvinceName === null ? null : 4,
-        atProvinceName,
-        ...(theHolyGroundGoesToTheEarlierFallen ? { theHolyGroundGoesToTheEarlierFallen: true } : {}),
-      },
-    });
+  test('a report stored with the old forecast of a Divine hero’s return shows him with no word of it (R-537)', () => {
     theViewOf({
       ...THE_OTHER_CARDS,
-      visibleDeadHeroes: [fallen('Aldo', 'Ashvale'), fallen('Elin', null), fallen('Mae', null, true)],
+      visibleDeadHeroes: [
+        {
+          name: 'Aldo',
+          locationName: 'Fen',
+          killedOnTurn: 3,
+          player: 0,
+          divineReturn: { onTurn: 5, atProvinceId: 4, atProvinceName: 'Ashvale' },
+        },
+      ],
     });
     const other = textOf('report-other-forces');
-    expect(other).toContain(
-      '✨ Aldo returns by Divine Grace at the start of turn 5, most likely at Ashvale. This may change if your realm wins, loses or consecrates holy ground before then.',
-    );
-    expect(other).toContain(
-      '✨ Elin is due to return by Divine Grace at the start of turn 5, but your realm holds no holy ground: Elin won’t return unless your realm consecrates a province first.',
-    );
-    expect(other).toContain(
-      '✨ Mae is due to return by Divine Grace at the start of turn 5, but every holy province your realm holds will be spent on heroes who fell before Mae: Mae won’t return unless your realm consecrates another province first.',
-    );
-    expect(other).not.toContain('Mae is due to return by Divine Grace at the start of turn 5, but your realm holds no');
+    expect(other).toContain('Aldo');
+    expect(other).not.toMatch(/Divine Grace|Ashvale/);
   });
   test("an enemy hero's name and his realm's name are in his realm's colour, in Enemy Heroes and in Spied Provinces (R-516)", () => {
     // a dark colour reads on the parchment as it is; a pale one is darkened until it does, as every realm colour on the

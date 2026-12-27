@@ -1,9 +1,12 @@
 # R-493: The realm's report tells when each fallen Divine hero returns, and where he most likely rises
 
 - **Decided:** 2026-12-21, a maintainer
-- **Status:** Confirmed
+- **Status:** Superseded
 - **Source:** Question 423 (PR #1117's plan, 21 December 2026): "most likely to come back": how is the province chosen? Answer: 1, as the return would choose if the turn began now: the longest dead take the nearest held holy ground first, each spending one; the card says this can change; with no holy ground held, it says he won't return unless his realm consecrates a province first.
 - **Enforced by:** [`what-each-realm-may-see-of-the-world`](../../tests/unit/what-each-realm-may-see-of-the-world.test.ts), [`the-player-portals-report-screen-on-the-values-handed-it`](../../tests/page/the-player-portals-report-screen-on-the-values-handed-it.test.ts)
+
+Superseded by [R-537](R-537-the-report-foresees-no-divine-heros-return-and-tells-it-once-it-happens.md) on 2026-12-27: the report foresees no
+return, since a fallen Divine hero is back before the report is written. Its text below is the old rule.
 
 In a Divine realm's own turn report, the Fallen Heroes card shows, for each of its fallen heroes Divine Grace waits to
 return, the turn at whose start he returns, and the holy province he would rise on if the turn began now. That

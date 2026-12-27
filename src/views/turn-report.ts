@@ -982,7 +982,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       theCreedBarsYourResurrect: !g._monarch && theRealmsCreedBarsHim(g),
       risesAs: g._monarch ? null : theCreedHeWouldRiseInIfItChanges(g),
       inVisibleProv: visibleProvIds.has(g.location),
-      ...(g.divineReturn ? { divineReturn: g.divineReturn } : {}), // R-493: its own fallen alone
     }));
   // Dead heroes this player knows of (for Resurrect targeting). The list and the MAP
   // must never disagree. Anything the map shows as a body (visibleDeadHeroes) is listed here
