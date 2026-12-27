@@ -1171,8 +1171,8 @@ export function doARealmsDiscoveriesAddToTheRealmsTax(
 
 /** The runner of "turnEnd: a realm's discoveries add to the realm's tax", for the gold (taxRecordsGold, which is asked
  *  with no realm): the gold the first discovery of the content (the table of the discoveries by id, in its order) with
- *  an effect of the stage adds; if none has one, what an effect with no numbers adds (its fallbacks, as discParam's
- *  were for a row it couldn't find). */
+ *  an effect of the stage adds (the content holds one, Taxation Records; with none, an effect with no numbers is handed
+ *  to the stage's effect, which reads its share with no fallback: a TypeError). */
 export function theGoldADiscoveryAddsToTheRealmsTax(facts: TheIncomeTaxationRecordsAddsTo): number {
   const theStage = "a realm's discoveries add to the realm's tax";
   const [slug] = TURN_END[theStage];

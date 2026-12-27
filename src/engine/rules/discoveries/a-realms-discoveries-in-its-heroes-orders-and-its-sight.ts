@@ -16,6 +16,7 @@ import type {
   TheStagesOfEachHookPoint,
   WhereASpyActsAsARealmsDiscoveriesReadIt,
 } from '../the-registry-of-content-effects.ts';
+import { theNumberItsRowWrites } from './a-realms-discoveries-at-the-turns-end-and-the-new-turn.ts';
 import { doesASpysDiscoveryReachWhereHeActs } from '../../rules-on-plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts';
 
 type TheOrdersStages = TheStagesOfEachHookPoint['orderOutcome'];
@@ -50,10 +51,9 @@ export const A_REALMS_DISCOVERIES_ADD_TO_CATCHING_A_SPY = {
   'catching-a-spy': (e, facts) => (doesItReachWhereTheSpyActs(e, facts) ? (e.pct ?? 0) : null),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheOrdersStages["a realm's discoveries add to catching a spy"]>>;
 
-/** "orderOutcome: a realm's discoveries keep a spy's success quiet" (Disguise Techniques, `spyDisguise`): its `pct`,
- *  0.5 for a row that writes none (discParam's fallback, which no row reads: KD-193). */
+/** "orderOutcome: a realm's discoveries keep a spy's success quiet" (Disguise Techniques, `spyDisguise`): its `pct`. */
 export const A_REALMS_DISCOVERIES_KEEP_A_SPYS_SUCCESS_QUIET = {
-  'disguise-techniques': (e) => e.pct ?? 0.5,
+  'disguise-techniques': (e) => theNumberItsRowWrites(e.pct),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheOrdersStages["a realm's discoveries keep a spy's success quiet"]>>;
 
 /** "orderOutcome: a realm's discoveries add to exploring" (`explore`): its `mult` (1 for a row with none), on the ground
@@ -125,9 +125,9 @@ export const A_REALMS_DISCOVERIES_SPOT_A_HERO_LURKING_IN_ITS_PROVINCE = {
 >;
 
 /** "visibility: a realm's discoveries map the provinces around an explorer" (Ancient Lore, `adjacentReveal`): its
- *  `pct`, 10 for a row that writes none (discParam's fallback, which no row reads: KD-193). */
+ *  `pct`. */
 export const A_REALMS_DISCOVERIES_MAP_THE_PROVINCES_AROUND_AN_EXPLORER = {
-  'ancient-lore': (e) => e.pct ?? 10,
+  'ancient-lore': (e) => theNumberItsRowWrites(e.pct),
 } satisfies Partial<
   Record<DiscoveryEffectSlug, TheSightsStages["a realm's discoveries map the provinces around an explorer"]>
 >;

@@ -5,8 +5,8 @@
 // ("visibility"), and widen the warnings a realm hears in its report ("visibility"). Each is handed one effect the
 // realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and the facts of its stage; the runners
 // (the-registry-of-discovery-effects.ts) find the realm's effects of the kind and fold them for the resolvers and the
-// report. No effect draws a die: the resolver rolls. A number a row may not write has a fallback (War Academy's 50%,
-// Herbal Lore's 40%, Taxation Records' 5% and 99g): no row reads a fallback (KD-193).
+// report. No effect draws a die: the resolver rolls. War Academy's, Herbal Lore's and Taxation Records' share is read
+// with no fallback (theNumberItsRowWrites): every row of their kinds writes it.
 import type { DiscoveryEffectSlug } from '../../../content/discovery-effects-their-kinds-numbers-and-words.ts';
 import { discUnitMatch } from '../../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
@@ -15,6 +15,13 @@ type TheTurnsEndsStages = TheStagesOfEachHookPoint['turnEnd'];
 type TheNewPhasesStages = TheStagesOfEachHookPoint['turnStart'];
 type AHerosStandingsStages = TheStagesOfEachHookPoint['aHerosStanding'];
 type TheSightsStages = TheStagesOfEachHookPoint['visibility'];
+
+/** A number every row of an effect's kind writes (its `pct`, in SAGE_DISCOVERIES_P), read as it is; for a row that
+ *  writes none, a TypeError. */
+export function theNumberItsRowWrites(theNumber: number | undefined): number {
+  if (theNumber === undefined) throw new TypeError("a discovery's row writes no number where its effect reads one");
+  return theNumber;
+}
 
 /** "turnEnd: a realm's discoveries add to a province's tax" (`tax`): its `bonus` and its own `max`, on a province whose
  *  tax, ground, folk, coast, garrison and home are as its row names (each filter in turn, a question asked only once
@@ -35,12 +42,11 @@ export const A_REALMS_DISCOVERIES_ADD_TO_A_PROVINCES_TAX = {
   },
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries add to a province's tax"]>>;
 
-/** "turnEnd: a realm's discoveries add to the realm's tax" (Taxation Records): its `pct` (5% if its row writes none) of
- *  the income, as whole percentage points, rounded down, never above the ceiling (or, given none, its own `max`, else
- *  99g). */
+/** "turnEnd: a realm's discoveries add to the realm's tax" (Taxation Records): its `pct` of the income,
+ *  as whole percentage points, rounded down, never above the ceiling (or, given none, its own `max`, else 99g). */
 export const A_REALMS_DISCOVERIES_ADD_TO_THE_REALMS_TAX = {
   'taxation-records': (e, facts) => {
-    const pc = Math.round((e.pct ?? 0.05) * 100);
+    const pc = Math.round(theNumberItsRowWrites(e.pct) * 100);
     const raw = Math.floor(((Number(facts.theIncome) || 0) * pc) / 100);
     return Math.min(facts.theCeiling ?? e.max ?? 99, raw);
   },
@@ -84,18 +90,16 @@ export const A_REALMS_DISCOVERIES_KEEP_THE_GRAVES = {
   'grave-keeping': (e) => e.rate ?? null,
 } satisfies Partial<Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries keep the graves"]>>;
 
-/** "turnEnd: a realm's discoveries promote the capital's armies" (War Academy): its `pct`, or 50% if its row writes
- *  none. */
+/** "turnEnd: a realm's discoveries promote the capital's armies" (War Academy): its `pct`. */
 export const A_REALMS_DISCOVERIES_PROMOTE_THE_CAPITALS_ARMIES = {
-  'war-academy': (e) => e.pct ?? 0.5,
+  'war-academy': (e) => theNumberItsRowWrites(e.pct),
 } satisfies Partial<
   Record<DiscoveryEffectSlug, TheTurnsEndsStages["a realm's discoveries promote the capital's armies"]>
 >;
 
-/** "turnStart: a realm's discoveries dress a fighter's wounds" (Herbal Lore): its `pct`, or 40% if its row writes
- *  none. */
+/** "turnStart: a realm's discoveries dress a fighter's wounds" (Herbal Lore): its `pct`. */
 export const A_REALMS_DISCOVERIES_DRESS_A_FIGHTERS_WOUNDS = {
-  'herbal-lore': (e) => e.pct ?? 0.4,
+  'herbal-lore': (e) => theNumberItsRowWrites(e.pct),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheNewPhasesStages["a realm's discoveries dress a fighter's wounds"]>>;
 
 /** "aHerosStanding: a realm's discoveries add to maximum HP" (`maxHp`): its `hp`, for the king only, the heroes only,
