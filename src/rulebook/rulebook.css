@@ -446,6 +446,25 @@ em {
   font-style: italic;
   color: var(--ink-light);
 }
+/* A worked example, folded shut until the reader opens it. */
+details.calc.ex {
+  padding: 0 18px;
+  margin: 0.5em 0;
+}
+details.calc.ex > summary {
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  color: var(--crimson);
+  padding: 10px 0;
+  cursor: pointer;
+}
+details.calc.ex[open] {
+  padding-bottom: 12px;
+}
+.tbl td ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
 .totop {
   display: block;
   text-align: right;
@@ -610,6 +629,10 @@ a.skip:focus {
   main {
     border: none;
     background: #fff;
+  }
+  details::details-content {
+    content-visibility: visible;
+    block-size: auto;
   }
 }
 
