@@ -153,6 +153,7 @@ need a ruling first (their questions come next), or are BOT-V1's, or only player
 
 - [The battles](known-defects-the-battles.md)
 - [The turn's rules, the orders, the items and the save](known-defects-the-rules-of-the-turn-the-orders-and-the-save.md)
+- [The turn's rules, the orders, the items and the save, part 2](known-defects-the-rules-of-the-turn-the-orders-and-the-save-part-2.md)
 - [The words players read: the books, the texts and the lines](known-defects-the-words-players-read.md)
 - [The words players read, part 2](known-defects-the-words-players-read-part-2.md)
 - [The player portal and the GM page](known-defects-the-player-portal-and-the-gm-page.md)
