@@ -8,6 +8,7 @@ import { encounterClearGold, ensureLairHoard, featureTreasure, setFeatureTreasur
 import { guardianCanUseItem, itemLore } from '../items/tiers-and-hoards.ts';
 import { isLegendaryItem } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import {
+  A_PROVINCES_FULL_MAP,
   theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor,
   theShareOfAProvinceExploredAtWhichAFeatureShows,
 } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
@@ -111,7 +112,7 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
   );
   prov.exploredBy ??= {};
   const before = Number(prov.exploredBy[c.player]) || 0;
-  const mappedNow = Math.min(100, before + gain); // the share his realm has mapped now, read back below as written
+  const mappedNow = Math.min(A_PROVINCES_FULL_MAP, before + gain); // the share his realm has mapped now, read back below as written
   prov.exploredBy[c.player] = mappedNow;
   prov.explored = mappedNow; // keep legacy field for compatibility
   creditMapped(c, before, mappedNow); // TITLE MERIT: Cartographer
@@ -145,7 +146,7 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
     getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).forEach((nb) => {
       nb.exploredBy ??= {};
       const _ab = Number(nb.exploredBy[c.player]) || 0;
-      const _abNow = Math.min(100, _ab + _alPct); // read back below as written
+      const _abNow = Math.min(A_PROVINCES_FULL_MAP, _ab + _alPct); // read back below as written
       nb.exploredBy[c.player] = _abNow;
       nb.explored = _abNow;
       creditMapped(c, _ab, _abNow);
@@ -156,7 +157,7 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
   const totalFeatures = (asItsGuardReadsIt(prov.features) ?? []).length;
   const newlyDiscovered: ProvinceFeature[] = [];
   if (totalFeatures > 0) {
-    const threshold = 100 / totalFeatures; // % per feature
+    const threshold = A_PROVINCES_FULL_MAP / totalFeatures; // % per feature
     prov.features.forEach((f, idx) => {
       if (
         !featDiscovered(f, c.player) &&
@@ -1007,8 +1008,8 @@ export function resolveChartTheUnknownOrder(
     _cuProv = _cand;
   }
   _cuProv.exploredBy ??= {};
-  _cuProv.exploredBy[c.player] = 100;
-  _cuProv.explored = 100;
+  _cuProv.exploredBy[c.player] = A_PROVINCES_FULL_MAP;
+  _cuProv.explored = A_PROVINCES_FULL_MAP;
   (asItsGuardReadsIt(_cuProv.features) ?? []).forEach((f) => {
     if (!featDiscovered(f, c.player)) {
       discoverFeat(f, c.player);

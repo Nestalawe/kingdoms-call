@@ -15,6 +15,7 @@
 // as the world holds it (null where it has none), counts and figures; the prose writes the words
 // (src/views/prose/the-words-of-the-title-intelligence-lines.ts). The other kinds of the title intelligence, and each
 // kind's audience, are in src/engine/titles/the-facts-the-title-intelligence-lines-record.ts, which joins these to them.
+import { A_PROVINCES_FULL_MAP } from '../../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { dispFloor } from '../../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
@@ -184,7 +185,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_HIS_REALM = {
       land.forEach((pv) => {
         const e = Number(pv.exploredBy?.[String(i)]) || 0;
         pts += e;
-        if (e >= 100) full++;
+        if (e >= A_PROVINCES_FULL_MAP) full++;
       });
       return { full, pct: dispFloor(pts / world) }; // pts is a sum of 0-100 figures, so /world is the mean = the share, rounded down (R-223)
     };

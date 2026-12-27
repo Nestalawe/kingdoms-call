@@ -15,6 +15,10 @@ import {
   type AMinorTitlesSlug,
 } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 
+/** A province mapped in full, in percent: the most any realm's map of a province holds. The orders that map a province
+ *  stop at it, and the turn asks whether a realm has it. */
+export const A_PROVINCES_FULL_MAP = 100;
+
 /** The factor a minor title's row multiplies the share of a province its holder maps by (1 where its row names none). */
 export function theFactorAMinorTitlesRowMultipliesTheShareItsHolderMapsBy(theTitle: AMinorTitlesSlug): number {
   const theRow: AMinorTitleAsItsRowWritesIt | undefined = MINOR_TITLES.find((row) => row.key === theTitle);
@@ -38,7 +42,7 @@ export function theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor(
   const explorerSkill = Math.min(5, theExplorersLevel);
   const loreMult = theFactorHisMinorTitlesMultiplyItBy;
   return Math.min(
-    100,
+    A_PROVINCES_FULL_MAP,
     Math.floor(basicRate * (explorerSkill + 1) * loreMult * theFactorHisRealmsDiscoveriesMultiplyItBy),
   );
 }
@@ -48,7 +52,9 @@ export function theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor(
  *  so the last always at 100 (three lairs: 34, 67, 100). 100 for a province with no features. The view (playerView) and
  *  the Hunting Rumours order (which lairs a realm knows of) both ask it. */
 export function theShareOfAProvinceExploredAtWhichAFeatureShows(itsPlace: number, theFeaturesThere: number): number {
-  return theFeaturesThere > 0 ? Math.ceil((100 * (itsPlace + 1)) / theFeaturesThere) : 100;
+  return theFeaturesThere > 0
+    ? Math.ceil((A_PROVINCES_FULL_MAP * (itsPlace + 1)) / theFeaturesThere)
+    : A_PROVINCES_FULL_MAP;
 }
 
 /** The share as the order form asks it, saying whether he holds the Trailblazer: the factor is then the Trailblazer's
