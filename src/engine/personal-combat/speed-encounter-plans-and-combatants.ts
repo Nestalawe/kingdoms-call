@@ -29,7 +29,6 @@ import {
   theItemsMakeTheirBearerFightInMithril,
   whatRidersSetInTheRidersAFighterWears,
 } from '../rules/the-registry-of-magic-item-effects.ts';
-import { rng } from '../dice-and-army-names.ts';
 import { pcSkillCap, perkTier, skillLevel } from '../titles/perks.ts';
 import {
   theLevelsARealmsDiscoveriesAddToAFightersSkills,
@@ -440,9 +439,6 @@ export function pcCharCombatant(
   ensureEncounterPlan(turnContext, ch);
   const theHeroAsHisHitPointsAreGuarded: AHeroAsHisHitPointsAreGuarded = ch;
   const maxHp = ch.maxHp || KC_THE_MOST_HP_OF_A_FIGHTER_WHOSE_RECORD_HOLDS_NONE;
-  // Rage (AK §2.4): a Berserker shrugs off pain.
-  const rg = temperOf(effTemper(ch)).rageHp;
-  const rageHp = rg ? rng(rg[0], rg[1]) : 0;
   /** Whether he holds a minor title (the holders worked out at the turn's start). */
   const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) => charMinor(turnContext, ch, theTitle);
   const cbt: AFighterInAPersonalCombat = {
@@ -453,7 +449,7 @@ export function pcCharCombatant(
     // the unkillable wanderer never enters a fight at 0 HP (a stale 0 from a past escape would
     // end it before round 1).
     hp:
-      ((theHeroAsHisHitPointsAreGuarded.hp ?? maxHp) <= 0 && _escapesTheEnd(ch)
+      (theHeroAsHisHitPointsAreGuarded.hp ?? maxHp) <= 0 && _escapesTheEnd(ch)
         ? Math.max(
             1,
             Math.round(
@@ -461,8 +457,8 @@ export function pcCharCombatant(
                 KC_A_FIGHTERS_HIT_POINTS_AS_HE_ENTERS_A_PERSONAL_COMBAT.theNumberAWandererAtNoneHasHisMostHpDividedBy,
             ),
           )
-        : (theHeroAsHisHitPointsAreGuarded.hp ?? maxHp)) + rageHp,
-    maxHp: maxHp + rageHp,
+        : (theHeroAsHisHitPointsAreGuarded.hp ?? maxHp),
+    maxHp,
     // LEVEL 6+ SKILL PERKS — Champion (melee) / Master Archer (archery): +1 per level past 5.
     // THE CEILING OF 9 IS THE CEILING. effSkillOf clamps training + items + aura to SKILL_MAX, and the minor titles
     // (Duelist, Widowmaker, Relic Hunter) and sd37 Veteran Training come on top of it, so the sum goes through

@@ -172,13 +172,12 @@ export function resolveDefendOrder(turnContext: TurnContext, c: Character, o: Tu
   // covers that province plus its neighbours within his reach (see inDefendZone; R-264), and he rides out
   // to meet any incursion into an adjacent province. Any target still supplied by an older
   // saved order is ignored. Persists for the rest of the turn.
-  const centreProv = prov;
   // if the watch was pre-activated at the top of this phase (and may already have ridden out
   // once), keep its one-reaction-per-phase marker.
   const _preSet = !!(c._defend && c._defend.active && c._defend.setPhase === ph && c._defend.preActivated);
   // a watch carried over unbroken from an earlier phase is not announced again every phase
   const _carried = !!(c._defend && c._defend.active && (c._defend.carried || c._defend.setPhase < ph));
-  c._defend = { centre: centreProv.id, active: true, setPhase: ph, carried: _carried };
+  c._defend = { centre: prov.id, active: true, setPhase: ph, carried: _carried };
   if (!_preSet) delete c._defendReactedPhase;
   if (_preSet && c._defendReactedPhase === ph) {
     // the watch already acted this phase (rode out / held the gate) and said so; a "makes
@@ -209,24 +208,10 @@ export function resolveDefendOrder(turnContext: TurnContext, c: Character, o: Tu
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
-  } else if (centreProv.id === prov.id) {
-    emit(turnContext, {
-      type: 'move',
-      fact: { kind: 'a defender makes camp and sets a watch', heroName: c.name, provinceName: prov.name },
-      audience: { actor: c.player, realms: [c.player] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-      province: prov.id,
-    });
   } else {
     emit(turnContext, {
       type: 'move',
-      fact: {
-        kind: 'a defender sets a watch over the country around another province',
-        heroName: c.name,
-        provinceName: prov.name,
-        centreProvinceName: centreProv.name,
-      },
+      fact: { kind: 'a defender makes camp and sets a watch', heroName: c.name, provinceName: prov.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

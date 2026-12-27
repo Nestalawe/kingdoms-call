@@ -104,16 +104,6 @@ export const MARCH_UNIFY = [
   [100, 100, 70],
 ];
 
-// Naval table: similar to March but for sea movement, +20% fleet str per level
-export const NAVAL_UNIFY = [
-  [80, 50, 20],
-  [90, 60, 30],
-  [100, 70, 40],
-  [100, 80, 50],
-  [100, 90, 60],
-  [100, 100, 70],
-];
-
 // A character's move-pool MAXIMUMS from CURRENT army composition + skills: theMovePoolsOfAColumn's (rules-on-plain-
 // values/), handed what this reads of the world. Returns {land, sea, seaActive, cap}. Shared by
 // setMovePool (turn start) and refreshMovePool (mid-turn, after composition or March/Naval changes), so both stay
@@ -177,10 +167,9 @@ export function refreshMovePool(turnContext: TurnContext, c: AHeroAsHisPoolsAreR
 }
 
 // Contingent unify helper — used when two friendly forces attack same province same phase
-export function contingentUnifyChance(marchOrNaval: number, distanceProvinces: number, isNaval: boolean): number {
-  const table = isNaval ? NAVAL_UNIFY : MARCH_UNIFY;
-  const row = table[Math.min(marchOrNaval, 5)] ?? table[0];
-  // (each table holds six rows of three chances, so a row and its last chance are always there)
+export function contingentUnifyChance(march: number, distanceProvinces: number): number {
+  const row = MARCH_UNIFY[Math.min(march, 5)] ?? MARCH_UNIFY[0];
+  // (the table holds six rows of three chances, so a row and its last chance are always there)
   if (!row) throw new TypeError('the unify table holds no row');
   const chance = (row[Math.min(distanceProvinces, 2)] ?? 0) || row[row.length - 1];
   if (chance === undefined) throw new TypeError('the unify table holds a row of no chance');

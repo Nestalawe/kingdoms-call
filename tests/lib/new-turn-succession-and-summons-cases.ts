@@ -1080,7 +1080,7 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
     name: 'a parted sea is sea again',
     stage(b) {
       const p = ring2(b, 4);
-      Object.assign(p, { terrain: 'plain', _partSea: { orig: 'sea', turn: b.G.turn, blockFleetsFromPhase: 1 } });
+      Object.assign(p, { terrain: 'plain', _partSea: { orig: 'sea', turn: b.G.turn } });
       return { there: p, orders: [] };
     },
     check(o, s) {
@@ -1110,7 +1110,7 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
       const p = ring2(b, 4);
       Object.assign(p, {
         terrain: 'plain',
-        _partSea: { orig: 'sea', turn: b.G.turn, blockFleetsFromPhase: 1 },
+        _partSea: { orig: 'sea', turn: b.G.turn },
         _flood: { orig: 'forest', turn: b.G.turn },
       });
       return { there: p, orders: [] };

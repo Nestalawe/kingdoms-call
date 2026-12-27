@@ -24,7 +24,7 @@ afterAll(() => {
 
 type AProvince = GameState['world']['provinces'][number] & {
   _flood?: { orig: string; turn: number };
-  _partSea?: { orig: string; turn: number; blockFleetsFromPhase: number };
+  _partSea?: { orig: string; turn: number };
 };
 type ARealmsMemory = Record<string, { terrain: string }>;
 
@@ -77,7 +77,7 @@ describe("a running game (a save of version 4) is upgraded: the old Part Sea fau
     a.terrain = 'sea';
     a._flood = { orig: 'plains', turn: 1 };
     b.terrain = 'plain';
-    b._partSea = { orig: 'plains', turn: 1, blockFleetsFromPhase: 2 };
+    b._partSea = { orig: 'plains', turn: 1 };
     const realm = must(G.players[0] ?? undefined, 'realm 0') as { _provMemory?: ARealmsMemory };
     realm._provMemory = { [String(c.id)]: { terrain: 'plains' }, [String(a.id)]: { terrain: 'forest' } };
     upgradeGameState(G);

@@ -434,7 +434,6 @@ export const PROVINCE_ARMIES_P = {
 // fleeAt HP fraction below which they start looking for a way out
 // fleeUrge chance per round of acting on that impulse
 // losingOnly only considers flight while actually behind on HP
-// rageHp [min,max] extra hit points gained for the fight (null = none)
 // hitSoakPct fraction of each incoming MELEE or ARCHERY hit shrugged off (0 = none)
 // secondWind fraction of max HP recovered, once per fight, on first dropping below fleeAt+0.05
 // riposte chance to counterattack when a MELEE attack against them misses
@@ -459,7 +458,6 @@ export const TEMPER_TRAITS = {
     fleeAt: 0.15,
     fleeUrge: 0.2,
     losingOnly: false,
-    rageHp: null,
     secondWind: 0,
     riposte: 0,
     openingShot: false,
@@ -482,7 +480,6 @@ export const TEMPER_TRAITS = {
     fleeAt: 0.25,
     fleeUrge: 0.3,
     losingOnly: true,
-    rageHp: null,
     secondWind: 0.26,
     riposte: 0,
     openingShot: false,
@@ -505,7 +502,6 @@ export const TEMPER_TRAITS = {
     fleeAt: 0.4,
     fleeUrge: 0.35,
     losingOnly: false,
-    rageHp: null,
     secondWind: 0,
     riposte: 0.4,
     openingShot: false,
@@ -528,7 +524,6 @@ export const TEMPER_TRAITS = {
     fleeAt: 0.4,
     fleeUrge: 0.4,
     losingOnly: false,
-    rageHp: null,
     secondWind: 0,
     riposte: 0,
     openingShot: true,
@@ -555,7 +550,6 @@ export const TEMPER_TRAITS = {
     fleeAt: 0.25,
     fleeUrge: 0,
     losingOnly: false,
-    rageHp: null,
     secondWind: 0,
     riposte: 0,
     openingShot: false,

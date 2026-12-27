@@ -394,12 +394,9 @@ export function druIdPenaltyMult(
   return strengthLeftByADruidShortfall(shortfall);
 }
 export const TEMPERS_P = KC_TEMPERS.slice();
-/** A temper's traits as the fights read them: a row of TEMPER_TRAITS, its rage the [min, max] extra hit points the
- *  table's notes give it, or null (no row has one today). temperOf's return type, written for its typed callers
- *  and checked: every row reads as it. */
-type TheTraitsOfATemper = Omit<(typeof TEMPER_TRAITS)['Brave'], 'rageHp'> & {
-  readonly rageHp: readonly [min: number, max: number] | null;
-};
+/** A temper's traits as the fights read them: a row of TEMPER_TRAITS. temperOf's return type, written for its typed
+ *  callers and checked: every row reads as it. */
+type TheTraitsOfATemper = (typeof TEMPER_TRAITS)['Brave'];
 /** A temper's row by its name, or none: a name no row has (read where a name no row has takes no temper's figure). */
 export function theRowOfATemperByItsName(t: string | null | undefined): TheTraitsOfATemper | undefined {
   // the rows read by any temper's name

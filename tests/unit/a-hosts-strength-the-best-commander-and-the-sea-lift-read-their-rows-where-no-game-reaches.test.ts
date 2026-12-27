@@ -34,6 +34,7 @@ import { describe, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
 import { armStr, druidMasteryGain } from '../../src/engine/battle/terrain-and-unit-strength.ts';
 import { ladderLines } from '../../src/engine/battle/ladder.ts';
+import { battleGrid } from '../../src/engine/battle/lines.ts';
 import { commandScore } from '../../src/engine/battle/best-commander.ts';
 import { ironThroneRaise } from '../../src/engine/battle/blood-harvest-and-iron-throne.ts';
 import { preBattleDuel } from '../../src/engine/battle/pre-battle-duels.ts';
@@ -75,14 +76,16 @@ describe("a unit the tables don't hold", () => {
     const stranger = unit('A Unit No Table Holds', 'A Quality No Table Holds');
     expect(unitBaseStrength(stranger)).toBe(8);
     expect(armStr(NEUTRAL, stranger, null, 'Neutral', null, null)).toBe(8);
+    const rows = [{ a: stranger, base: 8 }];
     const lines = ladderLines(
       'attacker',
       { kind: "a province's guards with no guard to name them" },
-      [{ a: stranger, base: 8 }],
+      rows,
       3,
       false,
       [],
       8,
+      { grid: battleGrid(rows, 3, null) },
     );
     const units = lines.find((l) => l.kind === "the strength ladder's units");
     expect(units && 'baseStrength' in units ? units.baseStrength : null, "the ladder's base").toBe(8);

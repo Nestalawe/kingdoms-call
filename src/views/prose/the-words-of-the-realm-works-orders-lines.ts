@@ -90,8 +90,6 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: only the KING commands the realm's brokers.`;
     case 'the brokers find no such hero within reach':
       return `${fact.heroName}'s brokers find no such hero within reach of the realm's agents.`;
-    case 'a hero will not treat with the brokers across the alignment gulf':
-      return `${fact.heroName} will not treat with your brokers — the alignment gulf is too wide.`;
     case 'a king cannot afford a brokered hero':
       return `${fact.heroName} cannot afford ${fact.wantedName} — needs ${String(fact.wage)}g/turn.`;
     case "a wandering hero accepts the realm's terms by courier": {

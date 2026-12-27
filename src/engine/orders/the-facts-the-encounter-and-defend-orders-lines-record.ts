@@ -2,7 +2,7 @@
 // and 7) ──
 // The lines the Encounter Character and Defend orders write (orders/encounter-and-defend-orders-chasing-a-hero-down-
 // and-keeping-watch.ts): a hunter who finds no quarry or no trail, a quarry he may not hunt, the chase set; a watch
-// spent in battle, kept, or set over the province and the country about it. Each kind holds plain values: a hero's or a
+// spent in battle, kept, or set over the province he stands in. Each kind holds plain values: a hero's or a
 // province's name as the world holds it, and a flag for a clause chosen by it; the prose writes every word
 // (src/views/prose/the-words-of-the-encounter-and-defend-orders-lines.ts). Each is filed on its own, with the audience
 // its event names (Decision 6: its event's).
@@ -26,13 +26,7 @@ export type TheFactOfAnEncounterOrDefendOrdersLine =
       hasNoColumn: boolean;
     }
   | { kind: 'a defender with no column lies in wait to ambush'; heroName: string; provinceName: string }
-  | { kind: 'a defender makes camp and sets a watch'; heroName: string; provinceName: string }
-  | {
-      kind: 'a defender sets a watch over the country around another province';
-      heroName: string;
-      provinceName: string;
-      centreProvinceName: string;
-    };
+  | { kind: 'a defender makes camp and sets a watch'; heroName: string; provinceName: string };
 
 /** Each kind's audience: its event's (a kind filed on its own). */
 export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_ENCOUNTER_OR_DEFEND_ORDERS_LINE: Readonly<
@@ -49,5 +43,4 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_ENCOUNTER_OR_DEFEND_ORDERS_LINE: Re
   'a defender keeps the watch he set in an earlier season': "its event's",
   'a defender with no column lies in wait to ambush': "its event's",
   'a defender makes camp and sets a watch': "its event's",
-  'a defender sets a watch over the country around another province': "its event's",
 };

@@ -88,9 +88,8 @@ const scenario: Scenario = {
           throw new Error(`could not stage: realm 0 is ${String(undead.alignment)}, not Undead`);
         if (!doesAKingOfThisAlignmentRiseByLichdom(undead.alignment))
           throw new Error("could not stage: Lichdom isn't the Undead creed's");
-        const theTemper = temperOf(THE_KINGS_TEMPER);
-        if (theTemper.mercy || theTemper.rageHp)
-          throw new Error(`could not stage: the ${THE_KINGS_TEMPER} temper begs for mercy or rages`);
+        if (temperOf(THE_KINGS_TEMPER).mercy)
+          throw new Error(`could not stage: the ${THE_KINGS_TEMPER} temper begs for mercy`);
         undead.discoveries = [];
         theirFoes.discoveries = [];
         const capitals = new Set(S.players.map((p) => p.homeProvinceId));

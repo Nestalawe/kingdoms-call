@@ -115,7 +115,7 @@ describe('the order: a Druidic hero grows the plains or desert of his realm he s
     const flooded = thornwood();
     Object.assign(flooded.fernholm, { terrain: 'sea', _flood: { orig: 'plain', turn: 1 } });
     const parted = thornwood();
-    Object.assign(parted.fernholm, { terrain: 'plain', _partSea: { orig: 'sea', turn: 1, blockFleetsFromPhase: 2 } });
+    Object.assign(parted.fernholm, { terrain: 'plain', _partSea: { orig: 'sea', turn: 1 } });
     expect([
       grow(flooded, 'forest').map((f) => f.kind),
       flooded.fernholm.terrain,
@@ -132,11 +132,11 @@ describe('the order: a Druidic hero grows the plains or desert of his realm he s
   });
   test('flooded, then parted: the dry ground is the turn’s alone, and the land beneath grows, which the turn’s end gives back', () => {
     const r = thornwood();
-    Object.assign(r.fernholm, { terrain: 'plain', _partSea: { orig: 'plain', turn: 1, blockFleetsFromPhase: 2 } });
+    Object.assign(r.fernholm, { terrain: 'plain', _partSea: { orig: 'plain', turn: 1 } });
     expect([grow(r, 'jungle').map((f) => f.kind), r.fernholm.terrain, r.fernholm['_partSea']]).toEqual([
       ['a hero grows the wild'],
       'plain',
-      { orig: 'jungle', turn: 1, blockFleetsFromPhase: 2 },
+      { orig: 'jungle', turn: 1 },
     ]);
   });
   test('Home of the Wild then holds in Fernholm: every company of a Druidic side fights ×1.5 there', () => {

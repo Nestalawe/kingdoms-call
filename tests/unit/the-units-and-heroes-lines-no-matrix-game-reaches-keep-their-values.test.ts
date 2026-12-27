@@ -861,15 +861,13 @@ describe('a retreat by sea: the water a landing came from, a fleet that leaves u
 });
 
 describe('two hosts of a realm that attack one province in a phase: the chance they unify', () => {
-  test("March's table by the provinces between their starts: none, one, two and beyond; the sea's the same", () => {
-    const chances = (isNaval: boolean) =>
-      [0, 3, 5, 9].map((march) => [0, 1, 2, 4].map((apart) => contingentUnifyChance(march, apart, isNaval)));
-    const theTable = [
+  test("March's table by the provinces between their starts: none, one, two and beyond", () => {
+    const chances = [0, 3, 5, 9].map((march) => [0, 1, 2, 4].map((apart) => contingentUnifyChance(march, apart)));
+    expect(chances).toEqual([
       [80, 50, 20, 20],
       [100, 80, 50, 50],
       [100, 100, 70, 70],
       [100, 100, 70, 70],
-    ];
-    expect([chances(false), chances(true)]).toEqual([theTable, theTable]);
+    ]);
   });
 });

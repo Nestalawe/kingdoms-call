@@ -369,7 +369,7 @@ export function workPartSea({ turnContext, G, c, ph, targetProv }: TheNamesAnAct
     // turn's end gives back.
     const whatTheTurnsEndGivesBack = targetProv._flood?.orig ?? targetProv.terrain;
     delete targetProv._flood;
-    targetProv._partSea = { orig: whatTheTurnsEndGivesBack, turn: G.turn, blockFleetsFromPhase: ph + 1 };
+    targetProv._partSea = { orig: whatTheTurnsEndGivesBack, turn: G.turn };
     targetProv.terrain = 'plain'; // the plain's key in every terrain table (TERRAIN_MODS)
     emit(turnContext, {
       type: 'explore',

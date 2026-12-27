@@ -1,7 +1,7 @@
 // ── THE FACTS A PHASE'S LINES RECORD ──
 // The lines a phase's stages and its intents write (turn/phase-stages-start-intents-and-reactions-orders-in-two-tiers-
 // and-end.ts, turn/phase-intents-and-dependency-ordering.ts): the phase's heading, Herbal Lore dressing a hero's wounds,
-// a hero hired this phase, a march cancelled because the hero is locked in an unresolved battle or has fought one this
+// a march cancelled because the hero is locked in an unresolved battle or has fought one this
 // phase, a fallen hero's orders unanswered, and a march pinned by an enemy force entering first (head-on, or before the
 // column clears the gates). Each kind holds plain values: a hero's or a province's name as the world holds it (null
 // where the line falls back: the prose writes "the province"), the season's name as the turn names it, and the hit
@@ -26,10 +26,6 @@ export type TheFactOfAPhasesLine =
       healed: number;
       hp: number;
       maxHp: number;
-    }
-  | {
-      kind: 'a hero hired this phase will act from the next';
-      heroName: string;
     }
   | {
       kind: 'a march is cancelled while the hero is locked in an unresolved battle';
@@ -65,7 +61,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PHASES_LINE: Readonly<
 > = {
   'a phase begins': "its event's",
   "Herbal Lore dresses a hero's wounds from the previous season": "its event's",
-  'a hero hired this phase will act from the next': "its event's",
   'a march is cancelled while the hero is locked in an unresolved battle': "its event's",
   'a march is cancelled because the hero has fought a battle this phase': "its event's",
   "a fallen hero's remaining orders go unanswered": "its event's",

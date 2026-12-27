@@ -67,8 +67,6 @@ export function theWordsOfADiplomacyOrVictoryLine(fact: TheFactOfADiplomacyOrVic
       const from = theRealmsNameOrItsNumber(fact.from);
       return `🕊 ${from} has sent you an overture of ${fact.ofPeace ? 'peace' : 'an alliance'}.${fact.answeredInKind ? ' You answered in kind.' : ` Declare a Treat toward ${from} with next turn's orders to answer it.`}`;
     }
-    case 'two realms both seek an alliance so few kings may not forge':
-      return `${theRealmsNameOrItsNumber(fact.realm)} and ${theRealmsNameOrItsNumber(fact.otherRealm)} both sought an alliance, but no alliances may be forged in a realm of so few kings — the pact cannot be sealed.`;
     case "a realm's Treat for an alliance the creeds forbid is refused":
       return `🕊 ${theRealmsNameOrItsNumber(fact.realm)}'s proposal of an alliance to ${theRealmsNameOrItsNumber(fact.otherRealm)} is refused: ${theCreedsThatMayNotAlly()}. The two realms stay NEUTRAL; peace between them still stands.`;
     case "a realm's overture goes unanswered":

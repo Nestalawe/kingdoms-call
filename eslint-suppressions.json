@@ -26,7 +26,7 @@
       "count": 2
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 10
+      "count": 9
     }
   },
   "src/engine/battle/lines.ts": {

@@ -842,7 +842,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       "the king has already given a king's order of this kind this turn",
       'the brokers find no such hero within reach',
       'a hero just released from service hears no offers this turn',
-      'a hero will not treat with the brokers across the alignment gulf',
       'a king cannot afford a brokered hero',
       'the brokers reach only provinces the realm has seen',
       'the treasury cannot pay for brokered word',

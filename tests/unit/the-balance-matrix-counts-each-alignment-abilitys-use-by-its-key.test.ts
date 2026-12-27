@@ -979,7 +979,6 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ],
   ['broker', { kind: 'the brokers find no such hero within reach', heroName: 'Corran' }],
   ['broker', { kind: 'a hero just released from service hears no offers this turn', heroName: 'Wenna' }],
-  ['broker', { kind: 'a hero will not treat with the brokers across the alignment gulf', heroName: 'Wenna' }],
   ['broker', { kind: 'a king cannot afford a brokered hero', heroName: 'Corran', wantedName: 'Wenna', wage: 40 }],
   ['broker', { kind: 'the brokers reach only provinces the realm has seen', heroName: 'Corran' }],
   ['broker', { kind: 'the treasury cannot pay for brokered word', heroName: 'Corran' }],

@@ -55,7 +55,7 @@ import { processOrder } from '../orders/order-dispatch-the-checks-before-a-hero-
 // phase's intents (buildPhaseIntents) declared between the first and the second:
 //   1. the start of the phase: the season's line, Herbal Lore's dressing of last phase's wounds, who stands where and
 //      every hero's skills as the phase begins, the per-phase marks cleared, the battles left unresolved fought again,
-//      rallied garrisons and stranded columns settled, the Plague spread, and a hero hired this phase told he waits;
+//      rallied garrisons and stranded columns settled, and the Plague spread;
 //   2. intents and reactions: a column still in a battle is locked in place, the movement interlocks pin generals
 //      whose province is invaded, a Defend given this phase is on watch from its start, and ordered reinforcements
 //      arrive; every order cancelled here becomes a Defend;
@@ -173,19 +173,6 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
   turnContext._logCtx = { charId: null, phase: null }; // clear the battle-leader context set per province above
   turnContext._combatSkillProv = null; // stalled battles done — no series context until the next fight
   spreadPlagues(turnContext, ph);
-
-  // Heroes hired this phase can't act yet, but should still be told so.
-  (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
-    if (c.player !== null && c.alive && c.hiredInPhase === ph) {
-      emit(turnContext, {
-        type: 'hire',
-        fact: { kind: 'a hero hired this phase will act from the next', heroName: c.name },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-      });
-    }
-  });
 }
 
 export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, intents: ThePhasesIntents): void {

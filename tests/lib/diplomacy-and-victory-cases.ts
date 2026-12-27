@@ -249,8 +249,6 @@ export const overture = (from: string, word: 'peace' | 'an alliance', answered: 
   `🕊 ${from} has sent you an overture of ${word}.${answered ? ' You answered in kind.' : ` Declare a Treat toward ${from} with next turn's orders to answer it.`}`;
 export const unanswered = (from: string, kind: 'peace' | 'alliance', to: string) =>
   `${from}'s overture of ${kind} to ${to} went unanswered this year — relations are unchanged.`;
-export const blocked = (x: string, y: string) =>
-  `${x} and ${y} both sought an alliance, but no alliances may be forged in a realm of so few kings — the pact cannot be sealed.`;
 /** R-275: realm `x`'s Treat for an alliance with `y` is refused, as no Good realm allies with an Evil or Undead one. */
 export const refused = (x: string, y: string) =>
   `🕊 ${x}'s proposal of an alliance to ${y} is refused: a Good realm never allies with an Evil or Undead realm. The two realms stay NEUTRAL; peace between them still stands.`;
@@ -830,26 +828,6 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
             [[1], bonds(nm(o, 3), 'the reader')],
             [[3], bonds(nm(o, 1), 'the other')],
           ],
-        },
-      };
-    },
-  },
-  {
-    name: 'in a game of three, allies who both send a Treat are told no alliance may be forged among so few kings',
-    stage: () => sending({ 0: { diplomacy: { 2: 'treat' } }, 2: { diplomacy: { 0: 'treat' } } }),
-    check(o) {
-      const ours = blocked(nm(o, 0), nm(o, 2));
-      return {
-        got: { relation: relation(o, 0, 2), said: said(o), line: meta(o, ours) },
-        want: {
-          relation: 'allied',
-          said: [
-            [[2], overture(nm(o, 0), 'an alliance', true)],
-            [[0], overture(nm(o, 2), 'an alliance', true)],
-            [[0], ours],
-            [[2], blocked(nm(o, 2), nm(o, 0))],
-          ],
-          line: systemLine([0]),
         },
       };
     },

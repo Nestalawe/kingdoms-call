@@ -6,11 +6,10 @@ import { doesAGiftOfHisRealmsRaceSuitAHeroInMithril } from '../../rules/the-regi
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
-  heroHireWage,
   theAlignmentPartOfAHireWage,
+  theHireWageAtAnyDistance,
 } from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { grantMithrilTo } from '../../personal-combat/helpers.ts';
-import { doARealmsDiscoveriesWaiveTheHiringBan } from '../../rules/the-registry-of-discovery-effects.ts';
 import {
   emit,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -97,24 +96,8 @@ export function resolveBrokerOrder(
       });
       return;
     } // same rule as Hire Hero
-    // sd31 Diplomatic Protocols (the discoveries' registry's: "orderValidity: a realm's discoveries waive the hiring
-    // ban")
-    const bWage = heroHireWage(
-      theAlignmentARealmReadsAs(G.players[c.player]?.alignment),
-      bh.alignment,
-      doARealmsDiscoveriesWaiveTheHiringBan(G.players[c.player]),
-      bh,
-    );
-    if (bWage == null) {
-      emit(turnContext, {
-        type: 'hire',
-        fact: { kind: 'a hero will not treat with the brokers across the alignment gulf', heroName: bh.name },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-      });
-      return;
-    }
+    // (no creed stands across the gulf from a Neutral realm's, so no hero refuses its brokers)
+    const bWage = theHireWageAtAnyDistance(theAlignmentARealmReadsAs(G.players[c.player]?.alignment), bh.alignment, bh);
     if ((player.gold || 0) < bWage) {
       emit(turnContext, {
         type: 'hire',

@@ -5,8 +5,7 @@
 // are written here as literals, so a row's figure changed by a little fails a case:
 // - armySizeBand: each band's name on each side of its most (THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES);
 // - spotEnemyInOwnedProvince: each chance worked out from its Spy levels and the illusory perk's tier, the roll taken
-//   just under it (the call gives true) and just over it (false), so a chance moved by one point either way fails;
-//   the least under the illusory perk never binds (the halving leaves at least 12.5), so its plant goes past that
+//   just under it (the call gives true) and just over it (false), so a chance moved by one point either way fails
 //   (THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE);
 // - applySpySuccess: the chance a spy on a king's home copies a discovery at three Spy levels (a Spy counts to 5 at
 //   most, so the chance's least and most never bind: their plants go past the chances the levels give), what a copy

@@ -32,8 +32,6 @@ export function theWordsOfAnEncounterOrDefendOrdersLine(fact: TheFactOfAnEncount
       return `${fact.heroName} melts into the country around ${fact.provinceName} and lies in wait — with no column at their back they cannot bar a road, but they will try to ambush any enemy who ventures into these lands (their Spy craft decides whether they can spring the trap).`;
     case 'a defender makes camp and sets a watch':
       return `${fact.heroName} makes camp in ${fact.provinceName} and sets a watch — their column will answer any incursion into the lands about them for the rest of the year.`;
-    case 'a defender sets a watch over the country around another province':
-      return `${fact.heroName} sets a watch from ${fact.provinceName} over the country around ${fact.centreProvinceName} — their column will ride to meet any incursion there for the rest of the year.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`the Encounter and Defend orders' lines have no words for ${JSON.stringify(aKindWithNoWords)}`);

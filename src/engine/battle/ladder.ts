@@ -4,7 +4,7 @@ import {
   KC_UNIT_CLASS,
 } from '../../content/kingdoms-call-data.ts';
 import { ARMY_SPEED_MASTER } from '../army-tables.ts';
-import { BATTLE_LINE_MULTS, battleLineTotal, flankLineMults } from './lines.ts';
+import { battleLineTotal } from './lines.ts';
 import type { BattleGrid } from './lines.ts';
 import { UNIT_BASE_STR, UNIT_Q_MULT } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import type { Army } from '../../schemas/saved-game-state.ts';
@@ -60,12 +60,11 @@ export function ladderLines(
   flank: boolean,
   forceMods: AForceWideModifierOfASide[] | null | undefined,
   final: number,
-  opt?: {
-    grid?: BattleGrid | null | undefined;
+  opt: {
+    grid: BattleGrid;
     tact?: ASidesTacticalInTheLadder | null | undefined;
-  } | null,
+  },
 ) {
-  opt = opt || {};
   const nUnits = rows.length,
     r0 = (v: number) => Math.round(v);
   let base = 0,
@@ -83,7 +82,7 @@ export function ladderLines(
     preSum += r._fPre != null ? r._fPre : r.base;
     postSum += r._fPost != null ? r._fPost : r.base;
   });
-  const lineTot = opt.grid && isFinite(opt.grid.total) ? opt.grid.total : battleLineTotal(rows, width, flank);
+  const lineTot = isFinite(opt.grid.total) ? opt.grid.total : battleLineTotal(rows, width, flank);
   // The command stage is told when a unit took a command multiplier, or the side's Tactical lifts nobody or leaves
   // units out (the prose says which), or the figure moved. Tactical never lifts fleets or sea-beasts (they take Naval);
   // it lifts flyers exactly as it lifts land units.
@@ -91,7 +90,6 @@ export function ladderLines(
   const anyCommand = rows.some((r) => (r._cmd || []).length > 0);
   const fm = (forceMods || []).filter((x) => x && Math.abs(x.m - 1) > 1e-9);
   const hit = rows.filter((r) => (r._dmg || 0) > 1e-9);
-  const ground = rows.filter((r) => !r.fly).length;
   const L: TheFactOfOneOfABattlesSentences[] = [
     {
       kind: "a side's strength ladder begins",
@@ -134,34 +132,22 @@ export function ladderLines(
       afterPreBattleDamage: r0(postSum),
       unitsHit: hit.length,
     });
-  if (opt.grid) {
-    const face = opt.grid.face;
+  const face = opt.grid.face;
+  L.push({
+    kind: "the strength ladder's battle lines",
+    frontWidth: opt.grid.W,
+    afterPreBattleDamage: r0(postSum),
+    battleLinesStrength: r0(lineTot),
+    whoFacesWhomFollows: Boolean(face),
+    theUnitsPlaces: theUnitsPlacesAsTheLadderTellsThem(opt.grid.units),
+  });
+  if (face)
     L.push({
-      kind: "the strength ladder's battle lines",
-      frontWidth: opt.grid.W,
-      afterPreBattleDamage: r0(postSum),
+      kind: "the strength ladder's who faces whom",
       battleLinesStrength: r0(lineTot),
-      whoFacesWhomFollows: Boolean(face),
-      theUnitsPlaces: theUnitsPlacesAsTheLadderTellsThem(opt.grid.units),
+      facingStrength: r0(face.total),
+      theFacings: theFacingsAsTheLadderTellsThem(face.units),
     });
-    if (face)
-      L.push({
-        kind: "the strength ladder's who faces whom",
-        battleLinesStrength: r0(lineTot),
-        facingStrength: r0(face.total),
-        theFacings: theFacingsAsTheLadderTellsThem(face.units),
-      });
-  } else if (ground > width) {
-    const m = flank ? flankLineMults() : BATTLE_LINE_MULTS;
-    L.push({
-      kind: "the strength ladder's units behind the front",
-      afterPreBattleDamage: r0(postSum),
-      battleLinesStrength: r0(lineTot),
-      unitsBehindTheFront: ground - width,
-      frontWidth: width,
-      theLinesMultipliersBehindTheFront: m.slice(1),
-    });
-  }
   return L;
 }
 // ARCHERY IN ARMY BATTLES (2026-09-23b, the owner): the commander's Archery lifts every missile unit he

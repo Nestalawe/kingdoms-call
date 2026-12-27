@@ -45,7 +45,7 @@ export function theWordsOfASeaLiftsBattleLine(fact: TheFactOfASeaLiftsBattleLine
       return `⚓ ${fact.holdersRealmName ?? 'the enemy'}'s ${describeArmy(units)} still ${units.length === 1 ? 'lies' : 'lie'} off ${fact.provinceName} — the ground is not ${theClaimant(fact.claimantName)}'s while ${units.length === 1 ? 'it is' : 'they are'} there, and the fight resumes next phase.`;
     }
     case 'a beaten fleet puts to sea with what its hulls can carry':
-      return `⛵ ${theLabelOfASide(fact.sideName)} puts to sea — the fleet stands off ${fact.provinceName} and makes for ${fact.destinationName}${fact.units.length ? ` with ${describeArmy(fact.units)}` : ' with the hulls alone'}.`;
+      return `⛵ ${theLabelOfASide(fact.sideName)} puts to sea — the fleet stands off ${fact.provinceName} and makes for ${fact.destinationName} with ${describeArmy(fact.units)}.`;
     case 'bound units the fleet cannot carry dissolve':
       return `— ✨ ${theLabelOfASide(fact.sideName)}'s ${theStrandedUnits(fact.units)} cannot be carried; the binding fails and ${fact.units.length === 1 ? 'it dissolves' : 'they dissolve'}.`;
     case 'units the fleet cannot carry fall back overland and join a garrison':

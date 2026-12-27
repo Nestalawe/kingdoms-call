@@ -99,7 +99,7 @@ function aSight(
   return { presenceByPhase, battleCommanders: {}, clairWatch, hiddenByInvisibilityByPhase };
 }
 
-/** A line to file: its words (a hired hero's name stands for them), its audience and its province (a sight there or
+/** A line to file: its words (a fallen hero's name stands for them), its audience and its province (a sight there or
  *  in a battle names one: R-187), and when. */
 type ALineToFile = ASightAndItsProvince & {
   words: string;
@@ -117,7 +117,7 @@ function theTurnsLines(lines: ALineToFile[]) {
   for (const { words, type, phase, hero, heroes, spy, ...itsSightAndItsProvince } of lines) {
     const event: TurnEvent = {
       type: type ?? 'system',
-      fact: { kind: 'a hero hired this phase will act from the next', heroName: words },
+      fact: { kind: "a fallen hero's remaining orders go unanswered", heroName: words },
       ...itsSightAndItsProvince,
       phase: phase ?? 2,
       hero: hero ?? null,
@@ -130,9 +130,9 @@ function theTurnsLines(lines: ALineToFile[]) {
 }
 
 /** The words a line is written in, for its hero's name. */
-const inWords = (name: string) => `${name} was hired this phase and will be ready to act from the next phase.`;
+const inWords = (name: string) => `${name} has fallen — their remaining orders for this turn go unanswered.`;
 /** The name a line's words stand for (above). */
-const nameOf = ({ line }: ALineTheRealmReads) => String(line.text).split(' was hired this phase')[0];
+const nameOf = ({ line }: ALineTheRealmReads) => String(line.text).split(' has fallen')[0];
 
 /** The turn's lines as the gate reads them: the GM's log as it is stored, and each line's audience beside it. */
 interface TheStoredLinesAndTheirAudiences {
@@ -465,7 +465,7 @@ describe("the maintainers' answers to the B-18 scoping's questions 81 to 83, and
 /** Whether an event seen there, or in a battle, with no province would compile: never (R-187). */
 type AnEventSeenThereWithNoProvinceCompiles = {
   type: 'system';
-  fact: { kind: 'a hero hired this phase will act from the next'; heroName: string };
+  fact: { kind: "a fallen hero's remaining orders go unanswered"; heroName: string };
   audience: { seen: 'there' };
   province: null;
   phase: 2;
@@ -475,7 +475,7 @@ type AnEventSeenThereWithNoProvinceCompiles = {
   : false;
 type AnEventSeenInABattleWithNoProvinceCompiles = {
   type: 'combat';
-  fact: { kind: 'a hero hired this phase will act from the next'; heroName: string };
+  fact: { kind: "a fallen hero's remaining orders go unanswered"; heroName: string };
   audience: { seen: 'battle'; realms: [0] };
   phase: 2;
   hero: null;
@@ -485,7 +485,7 @@ type AnEventSeenInABattleWithNoProvinceCompiles = {
 /** Whether an event seen by the world with a province would compile: never (R-188). */
 type AnEventSeenByTheWorldInAProvinceCompiles = {
   type: 'system';
-  fact: { kind: 'a hero hired this phase will act from the next'; heroName: string };
+  fact: { kind: "a fallen hero's remaining orders go unanswered"; heroName: string };
   audience: { seen: 'world' };
   province: 5;
   phase: 2;
@@ -496,7 +496,7 @@ type AnEventSeenByTheWorldInAProvinceCompiles = {
 /** Whether an event seen by the world with no province compiles: always. */
 type AnEventSeenByTheWorldWithNoProvinceCompiles = {
   type: 'system';
-  fact: { kind: 'a hero hired this phase will act from the next'; heroName: string };
+  fact: { kind: "a fallen hero's remaining orders go unanswered"; heroName: string };
   audience: { seen: 'world' };
   province: null;
   phase: 2;
@@ -507,7 +507,7 @@ type AnEventSeenByTheWorldWithNoProvinceCompiles = {
 /** Whether an event seen there, with its province, compiles: always. */
 type AnEventSeenThereInItsProvinceCompiles = {
   type: 'system';
-  fact: { kind: 'a hero hired this phase will act from the next'; heroName: string };
+  fact: { kind: "a fallen hero's remaining orders go unanswered"; heroName: string };
   audience: { seen: 'there' };
   province: 5;
   phase: 2;

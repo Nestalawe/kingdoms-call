@@ -1540,14 +1540,6 @@ export type TheFactOfOneOfABattlesSentences =
       facingStrength: number;
       theFacings: AFacingAsTheLadderTellsIt[];
     }
-  | {
-      kind: "the strength ladder's units behind the front";
-      afterPreBattleDamage: number;
-      battleLinesStrength: number;
-      unitsBehindTheFront: number;
-      frontWidth: number;
-      theLinesMultipliersBehindTheFront: number[];
-    }
   | { kind: 'the ground allows a front of a width'; terrain: string; frontWidth: number }
   | {
       kind: "a side's front line in the battle grid";
@@ -1911,7 +1903,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the strength ladder's pre-battle damage": "the fight's",
   "the strength ladder's battle lines": "the fight's",
   "the strength ladder's who faces whom": "the fight's",
-  "the strength ladder's units behind the front": "the fight's",
   'the ground allows a front of a width': "the fight's",
   "a side's front line in the battle grid": "the fight's",
   "a side's second line in the battle grid": "the fight's",
@@ -2165,7 +2156,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the strength ladder's pre-battle damage": 'd',
   "the strength ladder's battle lines": 'd',
   "the strength ladder's who faces whom": 'd',
-  "the strength ladder's units behind the front": 'd',
   'the ground allows a front of a width': 'd',
   "a side's front line in the battle grid": 'd',
   "a side's second line in the battle grid": 'd',
