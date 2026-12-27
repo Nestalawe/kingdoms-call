@@ -43,8 +43,8 @@ rule there, once. Rules are restated:
     column; his pace follows the companies he leads from phase to phase (the engine's `theMovePoolsOfAColumn`, on each
     company's pace unled and the report's `whatHeAddsToAPace`), spent a step by `theMovePoolAStepSpends`; one step
     toward a far province follows the engine's route and its safe-ground preference on the report's map. A field
-    that reads where he stands is built again once he is moved (`refreshTheFieldsBuiltForAnotherProvince`; its
-    list of orders: `an-orders-field-and-the-province-it-was-built-for.ts`);
+    that reads where he stands, or lists what earlier orders change, is built again (`refreshTheFieldsOutOfDate`; its
+    lists of orders: `an-orders-field-and-the-province-it-was-built-for.ts`);
   - what a hero will hold, `predictedItems`, `projectedLedArmies` and `projectedGarrison` (with `predictedLocation`,
     the page's calls, in `src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts`, into
     `src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts`; the three read one
