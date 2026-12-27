@@ -844,7 +844,7 @@ export function resolveMoveOrder(
       // + sd04 Signal Fires (the discoveries' registry's: "movementCost: a realm's discoveries help
       // converging columns unite")
       const _discUnify = whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]);
-      const unifyChancePct = Math.min(100, contingentUnifyChance(marchLvl, unifyDist, false) + _discUnify); // sd04 Signal Fires is a `unify` effect
+      const unifyChancePct = Math.min(100, contingentUnifyChance(marchLvl, unifyDist) + _discUnify); // sd04 Signal Fires is a `unify` effect
       const unifyRoll = d100();
       if (unifyRoll <= unifyChancePct) {
         friendlyReinforcements.push(ally);
@@ -1252,7 +1252,7 @@ export function resolveMoveOrder(
         const unifyDist = Math.min(2, Number(provDistance(turnContext, ally.location, prov.id)));
         const unifyPct = Math.min(
           100,
-          contingentUnifyChance(marchLvl, unifyDist, false) +
+          contingentUnifyChance(marchLvl, unifyDist) +
             whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]),
         ); // + sd04 Signal Fires (the discoveries' registry's)
         const roll = d100();

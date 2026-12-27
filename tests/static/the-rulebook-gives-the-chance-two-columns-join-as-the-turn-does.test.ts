@@ -21,7 +21,7 @@ test("the full rulebook's table of the chance that a column joins gives every ch
     const row = table.split('<tr>').find((r) => r.includes(words));
     expect(row, `the table has the row "${words}"`).toBeDefined();
     const chances = [...(row ?? '').matchAll(/<td class="num">(\d+)%<\/td>/g)].map((m) => Number(m[1]));
-    const theTurns = [0, 1, 2, 3, 4, 5].map((march) => contingentUnifyChance(march, distance, false));
+    const theTurns = [0, 1, 2, 3, 4, 5].map((march) => contingentUnifyChance(march, distance));
     expect(chances, `"${words}", March 0 to 5 or more`).toEqual(theTurns);
   });
 });
