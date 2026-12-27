@@ -42,6 +42,10 @@ export function thePerseveranceOfAHeroWhoFailedPracticesThisTurn(thePracticesHeF
   return Math.pow(1.2, thePracticesHeFailedThisTurn);
 }
 
+/** Paired practice: a hero who practises beside a peer (a comrade at his own level of the skill, and none above it)
+ *  raises it at his chance alone times this. The practice orders multiply by it. */
+export const THE_FACTOR_A_PEER_BESIDE_HIM_MULTIPLIES_A_HEROS_PRACTICE_BY = 1.5;
+
 /** Quick learners: a Human of a Human realm practises at ×1.5 (its row of the race gifts). */
 export function theShareAQuickLearnerPractisesAt(isHeAHumanOfAHumanRealm: boolean): number {
   return isHeAHumanOfAHumanRealm ? RACE_GIFTS['quick-learners'].theLearning : 1;
