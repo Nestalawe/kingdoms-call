@@ -2886,7 +2886,7 @@ export interface TheStagesOfEachHookPoint {
      *  registry). */
     readonly "a realm's alignment shields its heroes from Charm": () => boolean;
     /** The points an ability of the alignment of the realm a hero serves (R-299) adds to his chance to catch the
-     *  quarry he chases or Encounters (R-540); the runner adds them up (pursuitCatchChance: the alignment abilities'
+     *  quarry he chases or Encounters (R-542); the runner adds them up (pursuitCatchChance: the alignment abilities'
      *  registry, Hounds of God). */
     readonly "a realm's alignment gives its hero more chance to catch his quarry": (
       facts: AQuarryAsARealmsAlignmentWeighsHim,

@@ -87,7 +87,7 @@ export const ENC_BREAK_RANKS_BASE = 60,
 // +5% per Spy level of the pursuer, −5% per Spy level of the quarry. Leading an army doesn't make a quarry easier to
 // corner (2026-09-24, the owner). The roll is only ever made once the two stand in the same province
 // (advancePursuit), so distance plays no part.
-// The Hounds of God add their points to a crusading hunter's chance (R-540).
+// The Hounds of God add their points to a crusading hunter's chance (R-542).
 // Clamped 5–100. A friendly quarry is always caught (a rendezvous, not a hunt).
 export function pursuitCatchChance(turnContext: Pick<TurnContext, 'G'>, c: Character, quarry: Character): number {
   if (quarry.player != null && quarry.player === c.player) return 100;
@@ -97,7 +97,7 @@ export function pursuitCatchChance(turnContext: Pick<TurnContext, 'G'>, c: Chara
   return Math.max(5, Math.min(100, dispFloor(pct)));
 }
 
-/** The Hounds of God (R-299, R-540): the points more `c`, by the alignment of the realm he serves, has to catch
+/** The Hounds of God (R-299, R-542): the points more `c`, by the alignment of the realm he serves, has to catch
  *  `quarry`, a hero of a realm his realm crusades against; 0 for any other (the alignment abilities' registry). */
 function theChanceMoreTheHoundsOfGodGive(
   turnContext: Pick<TurnContext, 'G'>,
@@ -167,7 +167,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
     return;
   }
   // THIEF L9 Vanish: a Vanished character cannot be run down NOR brought to an Encounter — the
-  // chase simply ends, wherever in it we are, before the Hounds of God too (R-540).
+  // chase simply ends, wherever in it we are, before the Hounds of God too (R-542).
   if (quarry._vanishTurn === G.turn && quarry.player !== c.player) {
     emit(turnContext, {
       type: 'move',
@@ -404,7 +404,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
     });
     return; // pursuit stays live into the next phase
   }
-  // the Hounds of God (R-540): the hunter is told whose chase it was
+  // the Hounds of God (R-542): the hunter is told whose chase it was
   if (theChanceMoreTheHoundsOfGodGive(turnContext, c, quarry) > 0)
     emit(turnContext, {
       type: 'move',

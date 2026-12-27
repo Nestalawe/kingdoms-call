@@ -121,8 +121,9 @@ export interface ScenarioWindow extends PageWindow {
   /** What realm `playerIndex` may see of the world S. */
   playerView(S: unknown, playerIndex: number): unknown;
   getNeighborsP(p: unknown, cols: number, rows: number, provinces: unknown[]): unknown[];
-  /** A character's skill with every bonus counted, as the rolls use it. */
-  effSkillOf(c: unknown, stat: string, chars: unknown[]): number;
+  /** A character's skill with every bonus counted, as the rolls use it. The alignment of the realm he serves is always
+   *  given: a hero of a realm of none reads as a Neutral realm's, whose Guilds raise a trained Spy or Thief. */
+  effSkillOf(c: unknown, stat: string, chars: unknown[], theAlignmentOfHisRealm: string): number;
   runTurn(): Promise<void>;
   probeTelemetry(): Promise<boolean>;
   generateBotSetups(taken: unknown[], count: number, from: number): { id: number; kingdomName: string }[];

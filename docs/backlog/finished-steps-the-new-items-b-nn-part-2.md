@@ -157,3 +157,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-59: #1215 Batch 2026-12-26, Blight, Terror and the heroes: Blight and Consecrate on land not yet held, skill sources named, barrows and ritual sites found as lairs are, any land blighted, Terror lasts three turns and shows on your own land, Divine heroes back next turn, a hero who flees goes to ground (R-525 to R-533)
 - B-61: #1216 Batch 2026-12-27: Discover Lost Ruin may name barrows (R-535)
 - B-62: #1245 Batch 2026-12-28: a 25% floor on every chance to hit in personal combat, where mercenary bands go, the Hounds of God's 25 points, later marches on the order form, lingering harm from the next round (R-538 to R-541)
+- B-63: #1246 Batch 2026-12-28, later in the day: later orders on the order form follow the hero, the Hounds of God add 10 points and Holy wrath 1 to Melee, the encounter scenario stages again (R-542)

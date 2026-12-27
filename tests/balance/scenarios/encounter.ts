@@ -2,7 +2,8 @@
 // the same province as an enemy hero, both without armies or items, and rolls each season to corner them until the
 // roll succeeds. The rule (#82, item 11): 70%, +5% per level of the hunter's Spy, −5% per level of the quarry's
 // (tests/encounter-seventy.test.js). The runs take four Spy pairings in turn, so each is a slice of 100 runs; every roll
-// counts as a case.
+// counts as a case. The hunter serves a Good realm and the quarry an Evil one: neither creed's rules raise Spy, so each
+// hero's level counts as it is written.
 import { order, plan } from '../../lib/scenario.ts';
 import { atWar, heroOf, measure, own, place, type Scenario, type World } from '../../../tools/balance/scenario.ts';
 import type { Stats } from '../../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
@@ -14,6 +15,8 @@ const PAIRS: readonly (readonly [number, number])[] = [
   [0, 3],
   [3, 3],
 ];
+/** The hunter's realm's creed, and the quarry's. */
+const CREEDS: readonly [string, string] = ['Good', 'Evil'];
 const slice = ([h, q]: readonly [number, number]) => `chases: caught | by Spy: ${String(h)} against ${String(q)}`;
 
 const scenario: Scenario = {
@@ -25,6 +28,7 @@ const scenario: Scenario = {
     const turn = await sc.turn<World, { hunter: number; quarry: number }>({
       realms: 2,
       seaPct: 10,
+      alignments: [...CREEDS],
       prepare(S, W) {
         atWar(S, 0, 1);
         const ground = S.world.provinces.find((p) => p.terrain !== 'sea' && p.owner == null);
@@ -32,14 +36,17 @@ const scenario: Scenario = {
         own(S, ground, 0);
         const hunter = heroOf(S, 0);
         const quarry = heroOf(S, 1);
-        [hunter, quarry].forEach((c, i) => {
+        for (const [c, spy, creed] of [
+          [hunter, pair[0], CREEDS[0]],
+          [quarry, pair[1], CREEDS[1]],
+        ] as const) {
           place(S, c, ground);
           c.items = [];
           c.armies = [];
-          c.skills = { ...c.skills, spy: pair[i] ?? 0 };
-          const spy = W.effSkillOf(c, 'spy', S.characters);
-          if (spy !== pair[i]) throw new Error(`could not stage: Spy ${String(pair[i])} counts as ${String(spy)}`);
-        });
+          c.skills = { ...c.skills, spy };
+          const counts = W.effSkillOf(c, 'spy', S.characters, creed);
+          if (counts !== spy) throw new Error(`could not stage: Spy ${String(spy)} counts as ${String(counts)}`);
+        }
         return { hunter: hunter.id, quarry: quarry.id };
       },
       orders: (_S, x) => ({ [x.hunter]: plan(order('encounter', x.quarry)) }),

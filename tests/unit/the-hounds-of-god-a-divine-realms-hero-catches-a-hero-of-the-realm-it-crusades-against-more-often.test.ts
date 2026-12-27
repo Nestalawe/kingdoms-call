@@ -1,6 +1,6 @@
-// The Hounds of God (R-299, R-540): while a Divine realm crusades against a realm it is at war with (R-286), a
-// hero serving the Divine realm, whatever his own creed, catches a hero of that realm he chases or Encounters 25 points
-// more often: 95% +5% per level of the hunter's Spy −5% per level of the quarry's, within the usual 5% to 100%. With no
+// The Hounds of God (R-299, R-542): while a Divine realm crusades against a realm it is at war with (R-286), a
+// hero serving the Divine realm, whatever his own creed, catches a hero of that realm he chases or Encounters 10 points
+// more often: 80% +5% per level of the hunter's Spy −5% per level of the quarry's, within the usual 5% to 100%. With no
 // crusade, or a crusade's record but no war, or a realm of another creed holding such a record, the chance is the usual
 // 70% and its Spy. The quarry's Vanish hides him from them as from anyone (tests/lib/war-order-cases.ts).
 //
@@ -53,14 +53,14 @@ const stage = ({ creed = 'Divine', crusade = true, atWar = true } = {}) => {
 };
 const chance = (h: number, q: number, hisOwnCreed?: string) => pursuitCatchChance(tc, ch(0, h, hisOwnCreed), ch(1, q));
 
-test("a hero serving a Divine realm on crusade catches a hero of the quarry's realm 25 points more often, within 5% to 100%", () => {
+test("a hero serving a Divine realm on crusade catches a hero of the quarry's realm 10 points more often, within 5% to 100%", () => {
   stage();
-  expect([chance(0, 0), chance(0, 3), chance(2, 5), chance(0, 5), chance(5, 0)]).toEqual([95, 80, 80, 70, 100]);
+  expect([chance(0, 0), chance(0, 3), chance(2, 5), chance(0, 5), chance(5, 0)]).toEqual([80, 65, 65, 55, 100]);
 });
 
 test('whatever his own creed (R-299): a Neutral or an Evil hero serving the Divine realm gains it too', () => {
   stage();
-  expect([chance(0, 3, 'Neutral'), chance(0, 3, 'Evil'), chance(0, 3, 'Divine')]).toEqual([80, 80, 80]);
+  expect([chance(0, 3, 'Neutral'), chance(0, 3, 'Evil'), chance(0, 3, 'Divine')]).toEqual([65, 65, 65]);
 });
 
 test('no crusade, a crusade with no war (R-286), or a realm of another creed: the usual 70%, ±5% a level of Spy', () => {
@@ -78,5 +78,5 @@ test("the runner: only the Divine realm's row gives its hero more, and only agai
       expect(
         theChanceMoreARealmsAlignmentGivesItsHeroToCatchHisQuarry(a, { isTheQuarrysRealmOneHisRealmCrusadesAgainst }),
         `${String(a)}, ${String(isTheQuarrysRealmOneHisRealmCrusadesAgainst)}`,
-      ).toBe(a === 'Divine' && isTheQuarrysRealmOneHisRealmCrusadesAgainst ? 25 : 0);
+      ).toBe(a === 'Divine' && isTheQuarrysRealmOneHisRealmCrusadesAgainst ? 10 : 0);
 });

@@ -641,7 +641,7 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
     expect(textOf(c.b, c.h)).not.toContain('held back');
   });
 
-  test("holy wrath (R-301): a crusading Divine realm's challenger counts his Melee 2 higher, and the line says so", () => {
+  test("holy wrath (R-301): a crusading Divine realm's challenger counts his Melee 1 higher, and the line says so", () => {
     // realm 0 Divine, crusading against realm 1 (Evil) at war; the Challenge has no blows, so only the Melee counts
     const crusading = (crusade: boolean) => {
       const b = fresh();
@@ -652,12 +652,12 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
       b.G.relations = { ...b.G.relations, '0-1': 'enemy' };
       const f = rival(b);
       const h = at(b, { melee: 7 });
-      rolls([1, 100], () => {
+      rolls([1, 92], () => {
         play(b, h, o('challenge', f.id));
       });
       return { b, h };
     };
-    // 35 + 1/4 against 26 + 100/4 = 51: 15.75 points, 10 wounds; in wrath 41 + 1/4: 9.75 points, 9 wounds
+    // 35 + 1/4 against 26 + 92/4 = 49: 13.75 points, 10 wounds; in wrath 38 + 1/4: 10.75 points, 9 wounds
     const [plain, wrathful] = [crusading(false), crusading(true)];
     expect([plain.h.hp, wrathful.h.hp]).toEqual([10, 11]);
     expect(textOf(plain.b, plain.h)).not.toContain('Holy wrath');

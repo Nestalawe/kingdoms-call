@@ -166,7 +166,7 @@ A scenario may also **require** figures (`requires`): each in every run or in so
 played by every `npm run balance` too, before the games (once with `--update`), on this site or `KC_SITE`'s, with every core,
 and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
 showed it; a miss, or a run that fails (it can't be staged, or the page errs), fails the run. Those
-with none are played by hand. Each below but the last three is required, and plays 20 runs:
+with none are played by hand. Each below but the last four is required, and plays 20 runs:
 
 - `a-chase-held-by-an-unresolved-battle`: an enemy king with 12 Elite Shieldwall Levies besieges a
   province held by two hosts of one Green Shieldwall Levies each, in a ring of the hunter's realm's provinces; the
@@ -203,7 +203,8 @@ with none are played by hand. Each below but the last three is required, and pla
   plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
 - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
 - `encounter`: Encounter Character on an enemy hero in the same province, catch rolls by Spy level (0 or 3 each
-  side, 100 runs each).
+  side, 100 runs each);
+- `a-crusading-divine-hero-hunts-…`: a Divine hero Encounters a hero of the realm he crusades against: caught, killed.
 
 ## The bots' statistics, by alignment and race
 

@@ -1179,7 +1179,7 @@ export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: strin
 
 /** The runner of "aHerosStanding: a realm's alignment gives its hero more chance to catch his quarry"
  *  (pursuitCatchChance): the points the abilities of the alignment of the realm the hero serves (R-299) add to his
- *  chance to catch this quarry (the Hounds of God, R-540), 0 for none. A realm of none reads as its constant. */
+ *  chance to catch this quarry (the Hounds of God, R-542), 0 for none. A realm of none reads as its constant. */
 export function theChanceMoreARealmsAlignmentGivesItsHeroToCatchHisQuarry(
   theAlignment: string | null | undefined,
   facts: AQuarryAsARealmsAlignmentWeighsHim,
