@@ -35,8 +35,6 @@ export type TheFactOfADiplomacyOrVictoryLine =
       from: ARealmAsDiplomacyOrVictoryNamesIt;
       /** The overture is of peace (the pair are enemies), else of an alliance. */
       ofPeace: boolean;
-      /** The realm told sent a Treat of its own ("You answered in kind"). */
-      answeredInKind: boolean;
     }
   | {
       /** R-275: a Treat that would ally a Good realm with an Evil or Undead one, refused; told to its sender. */

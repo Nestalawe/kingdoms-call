@@ -65,7 +65,7 @@ export function theWordsOfADiplomacyOrVictoryLine(fact: TheFactOfADiplomacyOrVic
   switch (fact.kind) {
     case 'a realm is sent an overture': {
       const from = theRealmsNameOrItsNumber(fact.from);
-      return `🕊 ${from} has sent you an overture of ${fact.ofPeace ? 'peace' : 'an alliance'}.${fact.answeredInKind ? ' You answered in kind.' : ` Declare a Treat toward ${from} with next turn's orders to answer it.`}`;
+      return `🕊 ${from} has sent you an overture of ${fact.ofPeace ? 'peace' : 'an alliance'}. Declare a Treat toward ${from} with next turn's orders to answer it.`;
     }
     case "a realm's Treat for an alliance the creeds forbid is refused":
       return `🕊 ${theRealmsNameOrItsNumber(fact.realm)}'s proposal of an alliance to ${theRealmsNameOrItsNumber(fact.otherRealm)} is refused: ${theCreedsThatMayNotAlly()}. The two realms stay NEUTRAL; peace between them still stands.`;

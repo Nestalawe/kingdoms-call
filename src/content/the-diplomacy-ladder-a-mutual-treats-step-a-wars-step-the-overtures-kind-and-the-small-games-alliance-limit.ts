@@ -29,9 +29,9 @@ export const THE_DIPLOMACY_LADDER = {
   aWarMovesThePairTo: atWar,
   /** The state an alliance broken by a war declared on an ally moves the pair to (R-044). */
   anAllianceBrokenMovesThePairTo: neutral,
-  /** The state a Treat sent by both moves the pair to: one step up the ladder, from war, from Neutral, and from an
-   *  alliance (the top) or any other word. */
-  aMutualTreatMovesThePair: { fromWar: neutral, fromNeutral: allied, fromAnAllianceOrAnyOther: allied },
+  /** The state a Treat sent by both moves the pair to: one step up the ladder, from war or from Neutral (a Treat between
+   *  allies, at the top, is dropped). */
+  aMutualTreatMovesThePair: { fromWar: neutral, fromNeutral: allied },
   /** The state of the pair in which an overture is one of peace; in any other, it is one of an alliance. */
   anOvertureIsOfPeaceWhenThePairIs: atWar,
   /** The kinds an unanswered overture is kept as on the record of the realm it was sent to, for its next turn's report

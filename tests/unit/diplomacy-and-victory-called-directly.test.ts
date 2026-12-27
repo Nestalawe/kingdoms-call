@@ -393,7 +393,7 @@ describe('Diplomacy and victory: what a whole turn cannot stage', () => {
     settle(b, [diplomacy]);
     expect(realm(b, 1)['_encountered']).toEqual([0]);
     expect(said(outcome(b))).toEqual([
-      [[1], overture(name(b, 0), 'peace', false)],
+      [[1], overture(name(b, 0), 'peace')],
       [[0], unanswered(name(b, 0), 'peace', name(b, 1))],
     ]);
   });
@@ -681,6 +681,7 @@ describe('Diplomacy and victory: properties', () => {
             if (!(metBefore[from] ?? []).includes(to)) return null;
             if (v === 'treat' && n <= 3 && cur === 'neutral') return null;
             if (v === 'treat' && cur === 'neutral' && forbidden(from, to)) return null;
+            if (v === 'treat' && cur === 'allied') return null; // allies have nothing better to agree on
             return v;
           };
           const overtures: { from: number; kind: string }[][] = b.G.players.map(() => []);
