@@ -158,3 +158,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-61: #1216 Batch 2026-12-27: Discover Lost Ruin may name barrows (R-535)
 - B-62: #1245 Batch 2026-12-28: a 25% floor on every chance to hit in personal combat, where mercenary bands go, the Hounds of God's 25 points, later marches on the order form, lingering harm from the next round (R-538 to R-541)
 - B-63: #1246 Batch 2026-12-28, later in the day: later orders on the order form follow the hero, the Hounds of God add 10 points and Holy wrath 1 to Melee, the encounter scenario stages again (R-542)
+- B-64: #1248 to #1253 Batch 2026-12-28, the rulebooks: an index of key terms in both, the short book rewritten for new players, the full book in short points and tables, each checked against the game (R-225)
