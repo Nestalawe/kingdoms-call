@@ -1,6 +1,7 @@
 import { kcRng } from '../rng.ts';
 import { SKILL_MAX } from '../army-tables.ts';
 import { ALL_SKILLS } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
+import { theHexStepsRoundFromAProvince } from '../rules-on-plain-values/the-hexes-next-to-a-province-on-a-map-that-wraps-east-to-west.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { ANeutralHerosLesson } from '../turn/the-facts-the-lines-after-the-phases-record.ts';
 
@@ -72,39 +73,17 @@ export const NEUTRAL_PROG_FROM_TURN = 5; // first END OF TURN at which neutral h
 export const NEUTRAL_PROG_PCT = 25; // chance per neutral hero per turn of gaining one point
 export const NEUTRAL_PROG_CAP = 5; // a neutral hero's own growth never lifts a skill past this (higher skills they already hold are kept)
 export const NEUTRAL_PROG_TOP_PCT = 75; // 2026-09-26 (the owner): when the idle roll lands, 75% it deepens their BEST skill, 25% a random other
-// Hex neighbours of a province, as ids. progressNeutralHeroes has no turn context, which
-// neighborInDir (src/engine/world/map-helpers.ts) takes, so the offsets live here too — same even/odd row convention as the rest
-// of the map code.
+// Hex neighbours of a province, as ids, in the compass directions' order (the rules' hex step); none where the state
+// lacks its world or the province.
 export function _neutralAdjIds(
   gs: Pick<GameStateAsTheseRead, 'world'> | null | undefined,
   p: Pick<Province, 'row' | 'col'> | null | undefined,
 ) {
   const w = gs?.world;
   if (!w || !p) return [];
-  const even: readonly (readonly [number, number])[] = [
-    [-1, -1],
-    [-1, 0],
-    [0, -1],
-    [0, 1],
-    [1, -1],
-    [1, 0],
-  ];
-  const odd: readonly (readonly [number, number])[] = [
-    [-1, 0],
-    [-1, 1],
-    [0, -1],
-    [0, 1],
-    [1, 0],
-    [1, 1],
-  ];
-  const out: number[] = [];
-  (p.row % 2 === 0 ? even : odd).forEach(([dr, dc]) => {
-    const nr = p.row + dr;
-    if (nr < 0 || nr >= w.rows) return;
-    const nc = (((p.col + dc) % w.cols) + w.cols) % w.cols;
-    out.push(nr * w.cols + nc);
-  });
-  return out;
+  return [0, 1, 2, 3, 4, 5]
+    .map((step) => theHexStepsRoundFromAProvince(p, step, w.cols, w.rows))
+    .filter((id): id is number => id !== null);
 }
 // ── NEUTRAL HERO PROGRESSION ──────────────────────────────────────────────────────────────
 // 2026-09-26 (the owner), three rules:

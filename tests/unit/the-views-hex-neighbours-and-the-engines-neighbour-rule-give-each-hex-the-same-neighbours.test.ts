@@ -3,11 +3,11 @@
 // hexes, the west and east edges and the top and bottom rows included:
 // - the engine's rule (getNeighborsP, src/engine/world/map-helpers.ts) gives the neighbours it gave before, in the
 //   compass directions' order;
-// - the bots' copy (botTheNeighbourOnTheMap, src/engine/bots/intel.ts), asked in each of the six directions, gives the same;
+// - the bots' lookup (botTheNeighbourOnTheMap, src/engine/bots/intel.ts), asked in each of the six directions, gives the same;
 // - the view (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts) gives the same in each province's
 //   `neighbours`, and, for a realm holding only that hex, the same provinces next to its own in each of its two sets
 //   of them (next to a province it owns; next to one it owns or visited).
-// A change to the engine's rule, to the bots' copy or to any of the view's three reads of the neighbours fails a case.
+// A change to the engine's rule, to the bots' lookup or to any of the view's three reads of the neighbours fails a case.
 //
 // Level 1 (unit): the functions called directly on a world made here, on the engine's modules (the whole engine
 // loaded first); no turn runs and no die is cast (no seed reaches them). Not lower: the view's reads of the
@@ -123,7 +123,7 @@ function stagedWorld(held: number): GameState {
     heroGraveyard: [],
     mercenaries: [],
   };
-  // made by hand with the fields the rule, the bots' copy and the view read, not a whole saved state
+  // made by hand with the fields the rule, the bots' lookup and the view read, not a whole saved state
   return state as unknown as GameState;
 }
 
@@ -144,7 +144,7 @@ describe('the hex neighbours of each hex of a staged map that wraps east to west
     }
   });
 
-  test("the bots' copy gives each hex the same neighbours as the engine's rule, in the same order", () => {
+  test("the bots' lookup gives each hex the same neighbours as the engine's rule, in the same order", () => {
     const G = stagedWorld(0);
     for (const hex of HEXES) {
       const them = [0, 1, 2, 3, 4, 5]
