@@ -199,6 +199,7 @@ import {
   REST_HEAL_PCT,
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
+  aSeasonsPhasesWithNoOrderYet,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import {
   botRelationRaw,
@@ -3282,7 +3283,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
     // the teacher's phases (and any recruit handed to a helper, raised into the king's host)
     const mentor = best.m;
     const held = input.door.theOrdersOf(mentor.id);
-    const mo = Array.isArray(held) ? held : [null, null, null, null, null];
+    const mo = Array.isArray(held) ? held : aSeasonsPhasesWithNoOrderYet<PhaseOrder>();
     input.door.writeTheOrdersOf(mentor.id, mo);
     const r = res[mentor.id] ?? {};
     res[mentor.id] = r;
@@ -3290,7 +3291,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
       if (x.helper) {
         const handed = mo[x.q];
         const helpers = input.door.theOrdersOf(x.helper.id);
-        const ho = Array.isArray(helpers) ? helpers : [null, null, null, null, null];
+        const ho = Array.isArray(helpers) ? helpers : aSeasonsPhasesWithNoOrderYet<PhaseOrder>();
         input.door.writeTheOrdersOf(x.helper.id, ho);
         const ro = theRecruitHandedOn(handed);
         ho[x.q] = {

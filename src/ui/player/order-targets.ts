@@ -1512,7 +1512,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS['philosophers-stone'].carriedAs.stat,
         MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS['a-spell-charm'].carriedAs.stat,
       ]);
-      // Items received via Give Item in an earlier phase are usable here too.
+      // Items received via Send Item in an earlier phase are usable here too.
       const active = predictedItems(c.id, ph).filter((it): it is AnItem =>
         Boolean(it?.effect && ACTIVE_ITEM_STATS.has(it.effect.stat)),
       );
@@ -2123,12 +2123,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="syncHiredHeroCard(${kcArg(String(c.id))},${kcArg(ph)})">${_ph}${opts}</select>`;
     }
 
-    // ── GIVE ITEM ──
-    case 'Send Item':
-    case 'Give Item': {
+    // ── SEND ITEM ──
+    case 'Send Item': {
       // A charmed hero sends nothing: `actionsFor` does not offer them Send Item, so this case is
       // unreachable for them, and the engine refuses it outright as well.
-      // Predicted item list: starts from the report, then applies every earlier phase's Give Item
+      // Predicted item list: starts from the report, then applies every earlier phase's Send Item
       // orders — so an item HANDED TO this character in an earlier phase can be given onward here,
       // and an item already given away no longer appears. Indices match GM resolution order. hand
       // over MORE THAN ONE item at once — tick each item (or "All items") and choose a single

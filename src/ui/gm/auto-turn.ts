@@ -136,7 +136,7 @@ export async function autoTurnTick() {
       try {
         if (currentGame?.id === g.id) {
           currentGame.turn = g.turn;
-          if (asItsGuardReadsIt(g.meta) !== undefined) currentGame.meta = g.meta;
+          currentGame.meta = g.meta;
         }
         const _res = await runTurn({ auto: true, game: g, reason: r.reason });
         // runTurn reports its own failures rather than throwing; a failed run puts this game on the

@@ -1218,8 +1218,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     _eqReduction = 0,
     _sdCreed = 0,
     _enslaveReduction = 0,
-    _consecG = 0,
-    _sdRecords = 0;
+    _consecG = 0;
   let _rawTaxBase = 0;
   // The box is a NEXT-turn projection, so it counts what the collector counts: the Enslave resentment (1g less
   // tax this turn and the next 3, persistent) and every heritage / creed `tax` and `interest` discovery. Any base
@@ -1295,7 +1294,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     theCeiling: _taxCapR,
   });
   // sd14 Taxation Records — keep in step with the collector (whether the realm holds it: the registry's)
-  _sdRecords = doARealmsDiscoveriesAddToTheRealmsTax(player) ? taxRecordsGold(provTaxIncome, _taxCapR) : 0;
+  const _sdRecords = doARealmsDiscoveriesAddToTheRealmsTax(player) ? taxRecordsGold(provTaxIncome, _taxCapR) : 0;
   const neutralTradeBonus = neutralTradeGold(player, provTaxIncome);
   // Embargo (R-391): the collector's cut, while an Embargo holds the realm at the Early Winter forecast
   const embargoReduction = isARealmUnderAnEmbargo(player, _nextTurn) ? theTaxAnEmbargoCuts(provTaxIncome) : 0;

@@ -77,7 +77,7 @@ export function workPhantasmalArmies({
   turnContext,
   G,
   c,
-  spellLevel,
+  spellLevelEff,
   targetChar,
 }: TheNamesAnActionSpellIsHanded): boolean {
   // Target: the caster themselves, or a hero of his realm or an allied realm in the SAME province (his companions,
@@ -107,7 +107,7 @@ export function workPhantasmalArmies({
     });
     return false;
   }
-  const _n = Math.min(_elig.length, Math.max(1, Math.floor(0.1 * Math.min(spellLevel, 5) * _realForce.length))); // 10% of the host per level, capped at level 5
+  const _n = Math.min(_elig.length, Math.max(1, Math.floor(0.1 * spellLevelEff * _realForce.length))); // 10% of the host per level, capped at level 5
   t._phantoms = t._phantoms ?? [];
   const theTargetsPhantoms = t._phantoms;
   shuffleP(_elig)
@@ -208,7 +208,7 @@ export function workHideLairs({ turnContext, G, c, targetProv }: TheNamesAnActio
 }
 /** The work of phantom-host (`illusory_phantomhost`), which resolveCastSpellOrder finds by its slug: false where the
  *  cast ends here (no skill gain), true where the spell is worked. */
-export function workPhantomHost({ turnContext, G, c, prov, spellLevel }: TheNamesAnActionSpellIsHanded): boolean {
+export function workPhantomHost({ turnContext, G, c, prov, spellLevelEff }: TheNamesAnActionSpellIsHanded): boolean {
   const _realForceH = (asItsGuardReadsIt<readonly (ArmyInABattle | null | undefined)[]>(c.armies) ?? []).filter(
     (a): a is ArmyInABattle => !!a && !a._phantom,
   );
@@ -223,7 +223,7 @@ export function workPhantomHost({ turnContext, G, c, prov, spellLevel }: TheName
     });
     return false;
   }
-  const _nH = Math.min(_eligH.length, Math.max(1, Math.floor(0.1 * Math.min(spellLevel, 5) * _realForceH.length))); // 10% of the host per level, capped at level 5
+  const _nH = Math.min(_eligH.length, Math.max(1, Math.floor(0.1 * spellLevelEff * _realForceH.length))); // 10% of the host per level, capped at level 5
   c._phantoms = c._phantoms ?? [];
   const theCastersPhantoms = c._phantoms;
   shuffleP(_eligH)

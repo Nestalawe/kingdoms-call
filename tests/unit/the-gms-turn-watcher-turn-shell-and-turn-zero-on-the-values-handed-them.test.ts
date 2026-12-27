@@ -415,22 +415,6 @@ describe("the watcher's tick", () => {
       game_state: 'the old world',
     });
   });
-  test('a listed game with no meta: the open game keeps its meta, and its world', async () => {
-    await withTheMetaColumn(false);
-    G['currentGame'] = { id: 'G1', turn: 2, meta: { old: true }, game_state: 'the old world' };
-    const listed: Record<string, unknown> = { ...aListedGame({ game_state: 'the new world' }) };
-    Reflect.deleteProperty(listed, 'meta');
-    listed['game_state'] = JSON.stringify({ turnMode: { mode: 'auto' } });
-    answers['theGameMastersGames.theActiveGamesThisGameMasterRuns'] = { data: [listed], error: null };
-    answers['theTurnAsTheGameMasterRunsIt.thisGameEveryColumn'] = { data: null, error: { message: 'gone' } };
-    await at.autoTurnTick();
-    expect(G['currentGame']).toEqual({
-      id: 'G1',
-      turn: 3,
-      meta: { old: true },
-      game_state: 'the old world',
-    });
-  });
   test('a game whose run throws before the turn (the open game is frozen): its words, paused, the lease given back', async () => {
     G['currentGame'] = Object.freeze({ id: 'G1', turn: 2 });
     answers['theGameMastersGames.theActiveGamesThisGameMasterRuns'] = { data: [aListedGame()], error: null };

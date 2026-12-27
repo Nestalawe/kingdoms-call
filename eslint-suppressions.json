@@ -323,9 +323,6 @@
     "no-empty": {
       "count": 1
     },
-    "no-useless-assignment": {
-      "count": 1
-    },
     "no-var": {
       "count": 1
     }

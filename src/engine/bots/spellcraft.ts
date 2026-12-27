@@ -68,6 +68,7 @@ import type {
 import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
+  aSeasonsPhasesWithNoOrderYet,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { botRelationRaw, botTurnCache, theCreedOfARealmAsTheComputerRealmKnowsIt } from './intel.ts';
 import { botHasMetPlayers } from './strategy.ts';
@@ -1080,7 +1081,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   // Overlay a 5-phase plan onto the free (null / Hold) phases, in order, keeping muster orders in
   // place.
   const overlay = (input: TheInputAComputerRealmPlansFrom, cid: number, plan: readonly PhaseOrder[]) => {
-    const o = input.door.theOrdersOf(cid) ?? [null, null, null, null, null];
+    const o = input.door.theOrdersOf(cid) ?? aSeasonsPhasesWithNoOrderYet();
     let k = 0;
     for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && k < plan.length; p++) {
       const held = o[p];

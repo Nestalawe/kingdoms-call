@@ -1001,8 +1001,8 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
   const plans = (b: Board) => b.G.turnOrders as unknown as Record<number, Raw[]>;
   const actions = (b: Board, id: number) =>
     must(plans(b)[id], 'his orders').map((o) => `${String(o['action'])}|${String(o['target'])}|${String(o['desc'])}`);
-  test("what the bots count as a march: Move, Pursue, Encounter and Forced March, by the rows' keys; never Lightning Advance, which stays put by the rule", () => {
-    expect([...BOT_P1.reloc]).toEqual(['move', 'pursue', 'encounter', 'forced_march']);
+  test("what the bots count as a march: Move, Encounter (Pursue's name today) and Forced March, by the rows' keys; never Lightning Advance, which stays put by the rule", () => {
+    expect([...BOT_P1.reloc]).toEqual(['move', 'encounter', 'forced_march']);
     const rows: Readonly<Record<string, { readonly tier: number }>> = THE_HERO_ORDERS;
     expect([...BOT_P1.reloc].filter((k) => rows[k]?.tier !== 1)).toEqual([]);
   });
