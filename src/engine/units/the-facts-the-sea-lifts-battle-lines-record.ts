@@ -41,7 +41,7 @@ export type TheFactOfASeaLiftsBattleLine =
       sideName: ASideOfABattle;
       provinceName: string;
       destinationName: string;
-      /** The units the fleet carries off (none: the hulls alone). */
+      /** The units the fleet carries off, its own hulls always among them. */
       units: AUnitAsDescribeArmyNamesIt[];
     }
   | {
