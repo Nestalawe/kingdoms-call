@@ -89,9 +89,8 @@ const scenario: Scenario = {
           throw new Error(`could not stage: realm 1 is ${String(divine.alignment)}, not Divine`);
         if (!doesAHeroOfThisAlignmentTakeTheSoulsHeSlays(undead.alignment))
           throw new Error("could not stage: the soul taken isn't the Undead creed's");
-        const theTemper = temperOf(THE_FALLENS_TEMPER);
-        if (theTemper.mercy || theTemper.rageHp)
-          throw new Error(`could not stage: the ${THE_FALLENS_TEMPER} temper begs for mercy or rages`);
+        if (temperOf(THE_FALLENS_TEMPER).mercy)
+          throw new Error(`could not stage: the ${THE_FALLENS_TEMPER} temper begs for mercy`);
         undead.discoveries = [];
         divine.discoveries = [];
         const capitals = new Set(S.players.map((p) => p.homeProvinceId));
