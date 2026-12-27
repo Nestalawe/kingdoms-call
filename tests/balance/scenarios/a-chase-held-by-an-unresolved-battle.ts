@@ -103,7 +103,7 @@ const scenario: Scenario = {
           h.items = [];
           h.skills = { melee: 1, tactical: 1, spy: 0 };
           h.encounterPlan = { tactics: [], duelStance: 'refuse' };
-          const spy = W.effSkillOf(h, 'spy', S.characters);
+          const spy = W.effSkillOf(h, 'spy', S.characters, 'Neutral');
           if (spy !== 0) throw new Error(`could not stage: Spy 0 counts as ${String(spy)}`);
           return h;
         };

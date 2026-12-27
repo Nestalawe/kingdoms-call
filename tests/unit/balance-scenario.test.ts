@@ -2,8 +2,10 @@
 // paired by seed, in the balance report's words; the staging helpers that pick what a run measures; what a required
 // scenario's runs missed, and the scripted cases the games must still meet (run.ts); and the scenarios
 // themselves (tests/balance/scenarios/): each is there, runs 400 times (a required one 20), and has a label for every
-// figure. Level 1 (unit): pure functions on made-up runs with a known answer. Playing the scenes is too slow for the
-// tests (about a second a run); npm run balance does that for a required one, npm run balance -- <scenario> for any.
+// figure. Level 1 (unit): pure functions on made-up runs with a known answer. That each scenario can stage its scene is
+// scenario/every-balance-scenario-can-stage-its-scene.test.ts's, on a run or four; playing all of a scenario's runs is
+// too slow for the tests (about a second a run): npm run balance does that for a required one, npm run balance --
+// <scenario> for any.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The named balance scenarios on made-up runs with known answers: identical runs are "no change", with each
