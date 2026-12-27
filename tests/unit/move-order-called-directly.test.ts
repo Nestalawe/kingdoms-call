@@ -639,6 +639,24 @@ describe('what a hero sees on the way in', () => {
     expect(found).toHaveLength(1);
     expect(textOf(b, A)).toContain(`Moving into ${to.name}, ${A.name} discovers the ${must(found[0], 'a lair').name}!`);
   });
+  test.for([
+    ['by his map of the province', 1, { 0: 95 }, 2],
+    ['by Pathfinder (Explorer 6)', 6, {}, 1],
+  ] as const)('the lairs he spots %s are counted toward no title (R-504)', ([, explorer, exploredBy, spotted]) => {
+    const b = board(engine, world, 0);
+    const to = ring1(b, 0);
+    to['features'] = [
+      { name: 'Old Barrow', monster: { name: 'Barrow Wight' } },
+      { name: 'Sunken Shrine', monster: { name: 'Wyrm' } },
+    ];
+    to['exploredBy'] = { ...exploredBy };
+    const A = hero(b, { player: 0, at: b.X, troops: 1, skills: { melee: 2, tactical: 2, march: 1, explorer } });
+    startTheTurn(b);
+    move(b, A, to.id);
+    const known = (to['features'] as { discoveredBy?: number[] }[]).filter((f) => (f.discoveredBy ?? []).includes(0));
+    const counted = (A['tm'] as { featuresFound?: number } | undefined)?.featuresFound ?? 0;
+    expect({ spotted: known.length, counted }).toEqual({ spotted, counted: 0 });
+  });
 });
 
 // ── The lines no matrix game reaches in the typed Move order ────

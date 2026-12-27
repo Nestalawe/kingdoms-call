@@ -865,7 +865,7 @@ describe('Wild Calling, called directly', () => {
       theSettling.mockRestore();
     }
   };
-  test('each wild beast of a neutral host answers on an even chance, and is pacified', () => {
+  test('each wild beast of a neutral host answers on an even chance, and joins him as it stood, with no mark', () => {
     const { b, h, rolls, settled } = calling(
       (bb) => {
         bb.X.neutralDefenders = beasts(3);
@@ -874,14 +874,14 @@ describe('Wild Calling, called directly', () => {
     );
     // the host is sifted from its last company to its first: c2 answers (11), c1 does not (91), c0 does (41)
     expect({
-      led: h.armies.map((u) => [u.unitName, u['_pacified']]),
+      led: h.armies.map((u) => [u.unitName, '_pacified' in u]),
       host: b.X.neutralDefenders.map((u) => u.unitName),
       rolls: rolls.map((r) => [r.skill, r.base]),
       settled,
     }).toEqual({
       led: [
-        ['Great Bears c2', true],
-        ['Great Bears c0', true],
+        ['Great Bears c2', false],
+        ['Great Bears c0', false],
       ],
       host: ['Great Bears c1'],
       rolls: [['druid', SKILLGAIN.std]],

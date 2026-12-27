@@ -11,6 +11,8 @@
 // And: a fixture is kept for every version from 0 to this build's, one each, and the numbered steps are numbered 1 to
 // it; a save from a newer build is refused before anything changes, by the upgrade and by the turn; a new world
 // carries the version this build writes.
+// And a save that still holds the fields older builds wrote and this build no longer writes loads and plays: each is
+// staged on this build's fixture, since the fixtures hold only two of them.
 // Each fixture holds no released hero: a released hero's `_releasedBy` is a field the schema doesn't know yet, and
 // the fixture's seed was chosen so its strict parse says only whether the upgrade brings it to today's shape. The turn
 // is played on the dice of KC_SEED: the invariants hold on every seed.
@@ -125,6 +127,52 @@ describe.for(VERSIONS)('the fixture of version %i', (version) => {
       players: rows,
     });
     expect(breaches, describeBreaches(`turn ${String(before.turn)}`, breaches)).toEqual([]);
+  });
+});
+
+describe('a save holding the fields older builds wrote and this build no longer writes', () => {
+  /** This build's fixture with each such field staged on it, as the build that wrote it left it. */
+  const holdingThem = (): string => {
+    const save = upgraded(fixtureOf(NOW));
+    const [warned, ...others] = save.players;
+    const leader = save.characters.find((c) => c.alive && c.player === 0 && c.armies.length > 0);
+    const [company] = leader?.armies ?? [];
+    if (!warned || others.length === 0 || !leader || !company)
+      throw new Error('the fixture lacks what the case stages');
+    // the rivals his watch caught prying
+    warned._spiedOnThisTurn = [{ provId: 0, provName: 'Wendmeadow', byPlayer: 1, byName: 'Varn', turn: 2 }];
+    // a realm once waiting for an heir
+    warned.heirPending = true;
+    // a beast a Wild Calling won
+    company._pacified = true;
+    // the lairs and ruins a hero found
+    leader.tm = {
+      marshal: 0,
+      sea: 0,
+      monster: 0,
+      holyCasts: 0,
+      darkCasts: 0,
+      featuresFound: 6,
+      discoveries: 0,
+      spyActions: 0,
+      explored: 0,
+      monsterHost: 0,
+      wildHost: 0,
+    };
+    return JSON.stringify(save);
+  };
+
+  test('the check finds no place in it', () => {
+    expect(strictIssues(GameStateSchema, upgraded(holdingThem()))).toEqual([]);
+  });
+
+  test('it plays a turn, and the save after it passes the check too', async () => {
+    const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+    const json = holdingThem();
+    const before = JSON.parse(json) as Save;
+    const played = sc.play(json, botRows(before));
+    expect(played.S2.turn).toBe(before.turn + 1);
+    expect(strictIssues(GameStateSchema, played.S2)).toEqual([]);
   });
 });
 

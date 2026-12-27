@@ -66,8 +66,6 @@ function theMarksOfABattleStillOnACompanyAreCleared(a: ACompanyAsTheNewTurnClear
 type AHeroAsTheNewTurnClearsHim = Character & {
   _elementalSummonedThisTurn?: unknown;
   _curses?: unknown;
-  _mirrorImages?: unknown;
-  _invisible?: unknown;
   _charmedByPlayer?: unknown;
   _charmedForPhase?: unknown;
   _oratoryBoost?: unknown;
@@ -85,16 +83,8 @@ type AHeroAsTheNewTurnClearsHim = Character & {
  *  they hold. */
 type AProvinceAsTheNewTurnClearsIt = Province & {
   _illusoryTerrain?: { _enteredByEnemy?: unknown } | undefined;
-  _blessBonus?: unknown;
-  _phantomArmies?: unknown;
-  _featuresHidden?: unknown;
-  _earthquakeSpeed?: unknown;
   _partSea?: { readonly orig: string } | undefined;
   _flood?: { readonly orig: string } | undefined;
-  _holyBonus?: unknown;
-  _oratoryBonus?: unknown;
-  _tempStrReduction?: unknown;
-  _turnStrReduction?: unknown;
 };
 /** A skeleton's rise the Iron Throne queued this turn (blood-harvest-and-iron-throne.ts): the winner's id and the
  *  company that rises. */
@@ -195,10 +185,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   // 7b. King succession — crown an heir for any player whose king has died.
   G.players.forEach((p, pi) => {
     const aliveKing = G.characters.find((c) => c.isKing && c.player === pi && c.alive);
-    if (aliveKing) {
-      p.heirPending = false;
-      return;
-    } // reigning king is fine
+    if (aliveKing) return; // reigning king is fine
     //a Divine king awaiting divine return is NOT replaced by an heir (while the realm holds land).
     if (
       theReturnARealmsAlignmentGivesItsFallen(p.alignment) !== null && // Divine grace (its row)
@@ -212,7 +199,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
           (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => g.id === c.id),
       )
     ) {
-      p.heirPending = false;
       return;
     }
     // an Undead king awaiting his rise at a barrow (Lichdom, R-343) is not replaced either
@@ -221,7 +207,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       (asItsGuardReadsIt(p.provinces) ?? []).length > 0 &&
       G.characters.some((c) => c.isKing && c.player === pi && !c.alive && c._lichReturn)
     ) {
-      p.heirPending = false;
       return;
     }
     // No living king. If we haven't already crowned an heir, do so now so the player has a new king
@@ -252,7 +237,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       }
       return;
     }
-    p.heirPending = false;
     const deadKing = G.characters.find((c) => c.isKing && c.player === pi); // (no king of the realm lives: the first check)
     if (deadKing) deadKing.isKing = false; // demote the fallen king so the realm has exactly one monarch
     const heirSkills: SkillLevels = { melee: 2, archery: 1, sage: 1 };
@@ -387,8 +371,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     // Clear one-turn spell flags
     delete c._elementalSummonedThisTurn;
     delete c._curses;
-    delete c._mirrorImages;
-    delete c._invisible;
     // (_charmImmuneTurn is deliberately NOT cleared here — it names NEXT turn, and is dropped lazily
     // by the Charm cast itself once the season it guards has passed.)
     delete c._charmedByPlayer;
@@ -416,9 +398,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
   G.world.provinces.forEach((p: AProvinceAsTheNewTurnClearsIt) => {
     // each stack of Terror past its three turns fades as the new turn begins (R-530)
     theStacksOfTerrorPastTheirLastTurnFade(p, G.turn);
-    if (p._blessBonus) {
-      delete p._blessBonus;
-    }
     // Illusory Terrain: an enemy hero who entered this turn dispels it at TURN'S END (not the
     // instant they arrive); otherwise it persists until it fades naturally (20%/turn).
     if (p._illusoryTerrain) {
@@ -435,19 +414,16 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       // company had turned to a hero's side): its mark must not reach the save, which would stop the next turn
       delete a._disbanded;
     });
-    // Hidden features persist until they fade (10%/turn).
+    // Hidden features persist until they fade (20%/turn).
     (asItsGuardReadsIt(p.features) ?? []).forEach((f) => {
       if (f._hidden && kcRng() < 0.2) {
         delete f._hidden;
         delete f._hiddenBy;
       }
     });
-    if (p._phantomArmies) delete p._phantomArmies;
-    if (p._featuresHidden) delete p._featuresHidden;
     if (p._earthquakeTax) {
       delete p._earthquakeTax;
     }
-    if (p._earthquakeSpeed) delete p._earthquakeSpeed;
     if (p._partSea) {
       p.terrain = p._partSea.orig;
       delete p._partSea;
@@ -456,10 +432,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       p.terrain = p._flood.orig;
       delete p._flood;
     } // Flood: recedes at turn's end
-    if (p._holyBonus) delete p._holyBonus;
-    if (p._oratoryBonus) delete p._oratoryBonus;
-    if (p._tempStrReduction) delete p._tempStrReduction;
-    if (p._turnStrReduction) delete p._turnStrReduction;
     // ...and on its garrison's companies: a company can reach a garrison still carrying a battle's marks (put ashore
     // from a column at sea, a beaten force's hulls left on the shore), where the battle's end doesn't reach it.
     // A company a battle marked fallen (`_died`) whose copy was left in the garrison goes, as the battle's sides drop

@@ -33,14 +33,6 @@ interface AProvinceAsTheSpyReadsIt {
 }
 /** A hero as the count of a crown's heroes reads him (a gap passed over). */
 type AHeroAsTheCrownsCountReadsHim = Pick<Character, 'alive' | 'player' | 'isKing'> | null | undefined;
-/** A realm's warning of a rival's agents, as the spy writes it: the realm of a spy who serves none is null. */
-interface AWarningAsTheSpyWritesIt {
-  provId: number;
-  provName: string;
-  byPlayer: number | null;
-  byName: string;
-  turn: number;
-}
 /** The realm an index names where the code reads it unguarded: there is one (else it throws a TypeError). */
 function theRealmTheIndexNames(realm: Realm | undefined): Realm {
   if (realm === undefined) throw new TypeError('no realm at this index');
@@ -182,19 +174,6 @@ export function applySpySuccess(turnContext: TurnContext, c: Character, sprov: A
   // work (naming the KINGDOM, not the agent). Suppressed if the spy is disguised (The Shadow
   // minor title, or sd23 Disguise Techniques set c._spyDisguised before this call).
   if (sprov.owner != null && sprov.owner !== c.player && !c._spyDisguised) {
-    const _byName = c.player != null ? (G.players[c.player]?.name ?? '') || 'an unknown power' : 'unknown agents';
-    const _vp = G.players[sprov.owner];
-    if (_vp) {
-      _vp._spiedOnThisTurn ??= [];
-      const warnings: AWarningAsTheSpyWritesIt[] = _vp._spiedOnThisTurn;
-      warnings.push({
-        provId: sprov.id,
-        provName: sprov.name,
-        byPlayer: c.player,
-        byName: _byName,
-        turn: G.turn,
-      });
-    }
     // this alert belongs ONLY to the pried-upon owner: filed under no hero, never the PRYING character (the report
     // filter, ownCharIds.has(e.charId), would surface it in the spy's OWN report).
     emit(turnContext, {

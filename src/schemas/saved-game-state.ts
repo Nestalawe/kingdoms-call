@@ -169,7 +169,7 @@ export const ArmySchema = z.object({
   // (read by Wraith's Touch) a company of Wraiths raised by Raise Wraiths
   _isWraith: z.boolean().optional(),
   // Fields a human realm's orders and the orders no bot gives save
-  // a wild beast that answered a Wild Calling and fell in behind the caller (written, never read)
+  // a wild beast that answered a Wild Calling: written by older builds, read by nothing; kept so an older save still loads
   _pacified: z.boolean().optional(),
 });
 export type Army = z.infer<typeof ArmySchema>;
@@ -254,6 +254,7 @@ export const CharacterSchema = z.object({
       monster: z.number(),
       holyCasts: z.number(),
       darkCasts: z.number(),
+      // counted by older builds; no rule reads it (R-504): a new record starts it at 0, a fall cuts it with the rest
       featuresFound: z.number(),
       discoveries: z.number(),
       spyActions: z.number(),
@@ -663,6 +664,7 @@ export const RealmSchema = z.object({
     })
     .optional(),
   _overturesIn: z.array(z.object({ from: z.number(), kind: z.string() })).optional(),
+  // whether the realm waited for an heir: written by older builds, read by nothing; kept so an older save still loads
   heirPending: z.boolean().optional(),
   knownDeadHeroIds: z.array(z.number()).optional(),
   seenDeadHeroIds: z.array(z.unknown()).optional(),
@@ -786,6 +788,7 @@ export const RealmSchema = z.object({
   _gravesOfItsKingsBeyondRecall: z.array(z.object({ id: CharacterIdSchema, location: ProvinceIdSchema })).optional(),
   conceded: z.boolean().optional(),
   concededTurn: z.number().optional(),
+  // the rivals its watch caught prying: written by older builds, read by nothing; kept so an older save still loads
   _spiedOnThisTurn: z
     .array(
       z.object({
