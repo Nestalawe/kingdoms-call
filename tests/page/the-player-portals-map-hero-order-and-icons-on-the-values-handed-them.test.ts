@@ -384,17 +384,18 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(errs).toEqual([]);
   });
 
-  test('Terror on a province: a small red skull and the number of its stacks, in the popup, the legend and the icon buttons (R-531)', () => {
-    // Batch "Blight, Terror and the heroes", item 18: a province whose Terror the realm may see carries a small skull
-    // and the number of stacks, a drawn shape (R-004) in its own colour (the white skull is a fallen hero's), below
-    // the terrain's glyph: clear of the prosperity dot and of every other mark.
+  test('Terror on a province: a small skull for each stack in its realm’s colour, clear of every other icon; the popup, the legend and the icon buttons (R-531, R-551)', () => {
+    // Batch "Blight, Terror and the heroes", item 18: a province whose Terror the realm may see carries one small
+    // skull for each stack, drawn shapes (R-004) in the colour of the Terror's realm (red: a realm not met), clear of the
+    // prosperity dot and of every other mark, in a hex whose bottom row is full.
     const theTerror = {
       kingdom: { color: '#123456' },
       playerIndex: 0,
       ownedProvinces: [{ id: 1, name: 'Brackmoor' }],
       visibleDeadHeroes: [{ name: 'Sir Fallow', locationId: 1 }],
+      graveIntel: [{ provinceId: 1, turn: 2, detail: [{ n: 1, k: 'Infantry' }] }],
       worldMeta: {
-        cols: 2,
+        cols: 3,
         rows: 1,
         provinces: [
           {
@@ -406,44 +407,88 @@ describe('map.ts: the fullscreen map of a staged report', () => {
             tier: 'owned',
             wealth: 'Rich',
             blighted: true,
+            race: 'Human',
+            ownArmyHere: true,
+            hadBattle: true,
+            features: [{ name: 'Old Stones', ritualSite: true }],
+            grandDesign: { name: 'A Wonder' },
             terror: {
               pct: 20,
               stacks: 2,
               byYou: false,
               itsRealmsName: 'Grimholt',
+              itsRealmsColour: '#8a2be2',
               theTurnsAtWhoseStartItsStacksFade: [7, 9],
             },
           },
           { id: 2, row: 0, col: 1, terrain: 'plain', name: 'Flatfield', tier: 'owned', wealth: 'Rich' },
+          {
+            id: 3,
+            row: 0,
+            col: 2,
+            terrain: 'plain',
+            name: 'Yarrowby',
+            tier: 'owned',
+            terror: { pct: 30, stacks: 3, byYou: false, itsRealmsName: null, itsRealmsColour: null },
+          },
         ],
       },
     };
     stage(`currentReport = ${JSON.stringify(theTerror)};`);
     call('showFullscreenMap');
     const marks = [...doc.querySelectorAll('#map-fullscreen-modal .sym-terror')];
-    expect(marks, 'one mark, on the province Terror grips only').toHaveLength(1);
+    expect(marks, 'one mark on each province Terror grips, none on another').toHaveLength(2);
     const mark = marks[0];
     expect(mark?.tagName, 'a drawn group, not a font glyph').toBe('g');
-    const skull = mark?.querySelector('path');
-    expect(skull?.getAttribute('d')).toBe(String(stage('MAP_SYM.terror.path')));
-    expect(skull?.getAttribute('fill'), 'its own colour, not the white of a fallen hero').toBe(
-      String(stage('MAP_SYM.terror.fill')),
-    );
-    expect(String(stage('MAP_SYM.terror.fill'))).not.toBe(String(stage('MAP_SYM.dead.fill')));
-    expect(mark?.querySelector('text')?.textContent, 'the number of stacks').toBe('2');
-    // clear of the prosperity dot (top-left) and the fallen hero (bottom-left): it sits on the hex's centre line
+    const theSkulls = marks.map((m) => [...m.querySelectorAll('path')].map((p) => p.getAttribute('fill')));
+    const theRed = String(stage('MAP_SYM.terror.fill'));
+    expect(theSkulls, 'a skull for each stack: in Grimholt’s colour; red for a realm not met').toEqual([
+      ['#8a2be2', '#8a2be2'],
+      [theRed, theRed, theRed],
+    ]);
+    expect(mark?.querySelector('path')?.getAttribute('d')).toBe(String(stage('MAP_SYM.terror.path')));
+    expect(theRed, 'never the white of a fallen hero').not.toBe(String(stage('MAP_SYM.dead.fill')));
+    expect(mark?.querySelector('text'), 'no number').toBeNull();
     const theHex = doc.querySelector('#map-fullscreen-modal g[data-prov="1"]');
     const at = (n: Element | null | undefined): [number, number] => {
       const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(n?.getAttribute('transform') ?? '');
-      return m ? [Number(m[1]), Number(m[2])] : [Number(n?.getAttribute('cx')), Number(n?.getAttribute('cy'))];
+      if (m) return [Number(m[1]), Number(m[2])];
+      // (a font's glyph of size s stands on its baseline: its middle is 0.4 s above)
+      const y = Number(n?.getAttribute('y')) - 0.4 * Number(n?.getAttribute('font-size'));
+      return n?.hasAttribute('cx')
+        ? [Number(n.getAttribute('cx')), Number(n.getAttribute('cy'))]
+        : [Number(n?.getAttribute('x')), y];
     };
-    const [tx, ty] = at(mark?.querySelector('g'));
-    const dots = [...doc.querySelectorAll('#map-fullscreen-modal .sym-prosper')].map((d) => at(d));
-    const [dx, dy] = dots[0] ?? [NaN, NaN];
-    expect(Math.hypot(tx - dx, ty - dy), 'well clear of the prosperity dot').toBeGreaterThan(12);
-    const [fx, fy] = at(doc.querySelector('#map-fullscreen-modal .sym-dead'));
-    expect(Math.hypot(tx - fx, ty - fy), 'well clear of the fallen hero').toBeGreaterThan(8);
+    // each other mark of the hex (the first of its class, Brackmoor's), and half its height as drawn; a skull's is 2.8
+    const theOthers: [string, number][] = [
+      ['prosper', 1.75],
+      ['dead', 3],
+      ['flag', 3.8],
+      ['wonder', 4],
+      ['ritual', 4],
+      ['graves', 3.2],
+      ['race', 3],
+      ['battle', 3.5],
+    ];
+    const theCentresOfTheSkulls = [...(mark?.querySelectorAll('g') ?? [])].map((s) => at(s));
+    for (const [cls, half] of theOthers) {
+      const found = doc.querySelector(`#map-fullscreen-modal .sym-${cls}`);
+      const [ox, oy] = at(cls === 'race' ? found?.querySelector('circle') : found);
+      expect(Number.isFinite(ox + oy), `staged: ${cls}`).toBe(true);
+      for (const [tx, ty] of theCentresOfTheSkulls)
+        expect(Math.max(Math.abs(tx - ox), Math.abs(ty - oy)), `a skull clear of ${cls}`).toBeGreaterThanOrEqual(
+          half + 2.8,
+        );
+    }
     expect(doc.querySelectorAll('#map-fullscreen-modal .sym-blight').length, 'the cracked earth is drawn too').toBe(1);
+    // a dark realm's skulls get a pale edge, so that they show on dark ground
+    expect(['#1a1a1a', '#20386a', '#8a2be2', '#ff5a4d', undefined].map((c) => call('isADarkColour', c))).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
 
     theHex?.dispatchEvent(
       new (P['MouseEvent'] as typeof MouseEvent)('click', { bubbles: true, clientX: 5, clientY: 5 }),
