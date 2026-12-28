@@ -698,3 +698,9 @@ test("R-542: Vanish's mastery line and the order form's hint promise it holds ag
   expect(MASTERY_UNLOCKS.thief[9], "Thief 9's line").not.toMatch(/Hounds of God/);
   expect(source('src/ui/player/l79-orders.ts'), "the Vanish order's hint").not.toMatch(/Hounds of God/);
 });
+
+// The engine's part is unit/pursuits-and-the-catch-roll.
+test('R-543: the rulebook says two kings who both lead armies fight a full battle, and no longer that kings always duel', () => {
+  expect(FULL).toContain('If both lead armies, they fight a full battle, as any two commanders do.');
+  expect(FULL).not.toMatch(/King against king is always a duel/);
+});

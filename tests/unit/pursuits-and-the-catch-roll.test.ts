@@ -29,6 +29,7 @@
 // or no points, or the sentries. Of 56 faults planted in the chase's files, 55 turn this file, the next or
 // `encounter-seventy` red; the 56th, dropping the catch roll's 5% floor, can't be seen: a Spy counts to 5, so the
 // chance never falls below 45%
+// R-543: two kings who both lead companies fight a battle; two who lead none, a duel.
 // R-119: a quarry of another realm whose Invisibility holds is beyond catching (a line naming no one);
 // a realm that watches him by Clairvoyance, or his own, still follows.
 // Each line of the chase that no matrix game reaches, on its value (every die pinned): the chase battle's defenders the
@@ -446,6 +447,25 @@ describe('the catch', () => {
     );
     expect(text).toMatch(new RegExp(`${c.name} claims ${b.X.name} for `));
     expect(c.armies.length).toBeGreaterThan(0);
+  });
+  test('R-543: a king who catches a king fights a battle where both lead companies, and a duel where neither does', () => {
+    const met = (troops: number) => {
+      const b = fresh();
+      const c = hero(b, { player: 0, at: b.X, troops, king: true, skills: { spy: 9, melee: 3 } });
+      const q = hero(b, { player: 1, at: b.X, troops, king: true, skills: { spy: 0, melee: 3 } });
+      chase(c, q);
+      caught(() => {
+        advancePursuit(b.tc, c, PH);
+      });
+      const text = allText(b);
+      return {
+        forcesBattle: text.includes(`⚔ ${c.name} runs ${q.name} to ground in ${b.X.name} and forces battle!`),
+        battle: BATTLE.test(text),
+        duel: text.includes('finally corners'),
+      };
+    };
+    expect(met(4), 'both lead four companies').toEqual({ forcesBattle: true, battle: true, duel: false });
+    expect(met(0), 'neither leads any').toEqual({ forcesBattle: false, battle: false, duel: true });
   });
   test('the chase battle won, but the province’s own garrison still holds it: it stays contested', () => {
     const { b, c } = together(1, 12, 1);
