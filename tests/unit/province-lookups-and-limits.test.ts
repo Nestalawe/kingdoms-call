@@ -172,12 +172,12 @@ describe('pre-battle damage', () => {
 
   test('a strength of at least 1 never rises and never falls below 1', timeLimitForPropertyRuns(RUNS, 50), () => {
     fc.assert(
-      fc.property(strength, loss, loss, (str, battle, turn) => {
-        const after = applyPrebattleDamage({ _tempStrReduction: battle, _turnStrReduction: turn }, str);
+      fc.property(strength, loss, (str, battle) => {
+        const after = applyPrebattleDamage({ _tempStrReduction: battle }, str);
         expect(after).toBeLessThanOrEqual(str);
         expect(after).toBeGreaterThanOrEqual(1);
       }),
-      { examples: [[1, 1000, 1000]] },
+      { examples: [[1, 1000]] },
     );
   });
 

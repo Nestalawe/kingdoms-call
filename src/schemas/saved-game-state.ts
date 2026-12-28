@@ -542,7 +542,6 @@ export const ProvinceSchema = z.object({
   // (read by the realm's view, for its tax forecast) the last turn of an Enslave's resentment (−1 tax)
   _enslavedUntil: z.number().optional(),
   // the tax an earthquake still takes from the province
-  _earthquakeTax: z.number().optional(),
   // Fields live saves hold that the matrix's never do, each kept by its writer
   // neutral defenders whose guard fell in a duel, fighting on unled until the province is taken
   _leaderlessDefenders: z.boolean().optional(),

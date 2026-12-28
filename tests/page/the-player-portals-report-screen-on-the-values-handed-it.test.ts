@@ -358,13 +358,9 @@ const A_LEDGER = {
   armyWages: 4,
   heroWages: Number.NaN,
   alignment: '',
-  sageDiscG: null,
-  sdRecords: 2,
-  sdAgri: Number.NaN,
-  interestBonus: 1,
+  sageDiscG: 3,
   consecG: 4,
   taxBonus: 0,
-  earthquakeReduction: 1,
   enslaveReduction: 2,
   taxBonusCutG: 3,
   taxBonusCapG: 5,
@@ -419,12 +415,12 @@ const A_HEROES = [
 ];
 
 describe('the read-only view: the realm card', () => {
-  test("the ledger: none as nothing (next turn's wages of none show no next-turn line), a sum not a number as 0, the Sage's discoveries summed, the base worked out", () => {
+  test("the ledger: none as nothing (next turn's wages of none show no next-turn line), a sum not a number as 0, the base worked out", () => {
     theViewOf({ kingdom: A_LEDGER, ownedProvinces: [{ id: 1 }, { id: 2 }] });
     const k1 = textOf('report-kingdom');
     expect(k1).toContain('⚖ Neutral Realm Your realm prizes pragmatism above all.');
     expect(k1).toContain(
-      'Treasury0g Tax Income20g/turnBase province tax: 16g+4g consecrated ground+3g Sage Discoveries−3g of item tax gold above the 5g cap (5% of base tax)−1g lost to earthquake damage−2g enslaved provinces seethe',
+      'Treasury0g Tax Income20g/turnBase province tax: 15g+4g consecrated ground+3g Sage Discoveries−3g of item tax gold above the 5g cap (5% of base tax)−2g enslaved provinces seethe',
     );
     expect(k1).toContain(
       'Army Wages4g/turnafter −2g the Host-Leadernext turn: 6g Hero Wages0g/turnafter −1g wage discounts',
@@ -443,7 +439,7 @@ describe('the read-only view: the realm card', () => {
     expect(k2).toContain('Base province tax: 9g+4g consecrated ground+7g Sage Discoveries');
     theViewOf({ kingdom: { taxIncome: Number.NaN, alignment: 'Good' } });
     expect(textOf('report-kingdom')).toContain('Tax Income0g/turnBase province tax: 0gno bonuses');
-    theViewOf({ kingdom: { taxIncome: 5, sageDiscG: 0, rawTaxBase: 0, sdRecords: 2 } });
+    theViewOf({ kingdom: { taxIncome: 5, sageDiscG: 0, rawTaxBase: 0 } });
     expect(textOf('report-kingdom')).toContain('Tax Income5g/turnBase province tax: 0gno bonuses');
     theViewOf({ kingdom: { alignment: 'Evil' } });
     const k3 = textOf('report-kingdom');

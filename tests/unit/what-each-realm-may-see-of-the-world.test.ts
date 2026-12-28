@@ -181,7 +181,7 @@ function world({ turn = TURN, encountered = [] as number[], gameOver = false } =
   Object.assign(at(5), { _terrorStacks: 2, _terrorTurn: TURN, _terrorisedBy: 1 });
   Object.assign(at(18), { _hadBattleThisTurn: true });
   Object.assign(at(23), { _hadBattleThisTurn: true });
-  Object.assign(at(7), { _enslavedUntil: TURN + 2, _earthquakeTax: 1 });
+  Object.assign(at(7), { _enslavedUntil: TURN + 2 });
   Object.assign(at(2), { owner: 0, tax: 3, garrisonArmies: [army('Hill Archers')] }); // its own by the record, not its list
   const memory = {
     turn: 2,
@@ -698,7 +698,7 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
       'Hill Archers',
       'Shieldwall Levies',
     ]);
-    expect(province(view, 7)).toMatchObject({ _enslavedUntil: TURN + 2, _earthquakeTax: 1 });
+    expect(province(view, 7)).toMatchObject({ _enslavedUntil: TURN + 2 });
     expect('_enslavedUntil' in province(view, 3)).toBe(false);
   });
 

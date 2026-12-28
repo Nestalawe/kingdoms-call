@@ -36,9 +36,6 @@ export type ArmyInABattle = Army & {
   /** Lightning Advance's ambushed side (March 9): no terrain bonus. Set by both battles; wiped by the battle's end and
    *  the new turn. */
   _laNoTerrain?: boolean;
-  /** A strength loss meant to last the whole turn (applyPrebattleDamage). Set by nothing today (Parked: the dead
-   *  marks); wiped by the new turn. */
-  _turnStrReduction?: number;
   // The turn's marks Early Winter reads.
   /** A unit summoned for the turn (an elemental of Summon Elemental, the Grove of Awaken Grove): it draws no wage and
    *  is never disbanded for one. Set where it is summoned; the new turn removes the unit itself. */
@@ -52,9 +49,6 @@ export type HeroInABattle = Character & {
   /** Oratory's quality tiers (1, or 2 with Words of Awe): set by the spell; armStr reads `true` as 1. Wiped by the new
    *  turn. */
   _oratoryBoost?: number | boolean;
-  /** Phantasmal Armies' bonus to the units he leads (0.1 a caster level). Set by nothing today (Parked: the dead
-   *  marks); wiped by both battles' ends and the new turn. */
-  _phantasmalBonus?: number;
   /** The skill a Curse halves this battle ('tactical', 'druid' or 'naval': bestCurseSkill). Cleared at each battle's
    *  start and set by its pre-battle magic, in both battles; wiped by the new turn. */
   _curseHalveStat?: string | null;

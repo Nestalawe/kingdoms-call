@@ -198,7 +198,6 @@ export type AUnitsModifierInTheLadder =
   | { readonly kind: "the realm's unit discoveries"; readonly multiplier: number }
   | { readonly kind: 'terror'; readonly multiplier: number }
   | { readonly kind: 'the pre-battle volleys and spells' }
-  | { readonly kind: 'phantasmal armies'; readonly multiplier: number }
   | { readonly kind: "the commander's magic items" }
   | { readonly kind: "the unit's ability"; readonly unitType: string; readonly multiplier: number }
   | { readonly kind: "the commander's druid mastery"; readonly multiplier: number }
