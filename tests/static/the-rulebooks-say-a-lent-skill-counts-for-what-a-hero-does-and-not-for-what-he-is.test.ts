@@ -38,16 +38,13 @@ test("the full rulebook: what he does counts the lent level, what he is keeps hi
   }).toEqual({ itsEntry: true, itsExample: true, notEverything: false, theOrdersTable: true });
 });
 
-test("the introduction, the join form and the report's summary of Good say it too", () => {
+test("the join form and the report's summary of Good say it too", () => {
   expect({
-    theIntroduction: asText('kingdoms-call-rules-intro.html').includes(
-      "added to the hero's own for what he does with it and his mastery perks (never a mastery order), and counts none in it himself; their wages and fame keep their own",
-    ),
     theJoinForm: source('src/ui/player/briefing-and-submit.ts').includes(
       "added to the hero's own, for what he does with it and his mastery perks (never a mastery order); wages and fame keep their own",
     ),
     theReport: source('src/ui/player/report.ts').includes(
       'what each is keeps his own level: his wage, his fame, his titles, his maximum HP, the mastery orders and his Practice; the king keeps his masteries',
     ),
-  }).toEqual({ theIntroduction: true, theJoinForm: true, theReport: true });
+  }).toEqual({ theJoinForm: true, theReport: true });
 });

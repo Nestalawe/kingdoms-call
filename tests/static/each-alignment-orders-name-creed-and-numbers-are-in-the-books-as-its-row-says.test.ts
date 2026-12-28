@@ -734,7 +734,7 @@ test("planted, an ability's number in its row alone, or in each place that state
   ).toEqual([
     `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add +20% from their Markets (rounded down)"`,
   ]);
-  expect(whatAnAbilitysRowBreaks(trade, aBookWith('+20% tax; cheapest', '+25% tax; cheapest', true), TEXTS)).toEqual([
+  expect(whatAnAbilitysRowBreaks(trade, aBookWith('Markets: +20% tax.', 'Markets: +25% tax.', true), TEXTS)).toEqual([
     `the intro's table's theShareOfTheProvincesIncome: "Markets: +20% tax"`,
   ]);
   const summary = TEXTS.theReportsSummaries['Neutral'] ?? '';

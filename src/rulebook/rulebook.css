@@ -446,6 +446,25 @@ em {
   font-style: italic;
   color: var(--ink-light);
 }
+/* A worked example, folded shut until the reader opens it. */
+details.calc.ex {
+  padding: 0 18px;
+  margin: 0.5em 0;
+}
+details.calc.ex > summary {
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  color: var(--crimson);
+  padding: 10px 0;
+  cursor: pointer;
+}
+details.calc.ex[open] {
+  padding-bottom: 12px;
+}
+.tbl td ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
 .totop {
   display: block;
   text-align: right;
@@ -526,6 +545,11 @@ nav.open > .toc-toggle::after {
   nav.index .toc-toggle {
     display: block;
   }
+  /* The index bar stays at the top of the page: a link stops below it. */
+  section,
+  main [id] {
+    scroll-margin-top: 60px;
+  }
 }
 @media (max-width: 860px) {
   body {
@@ -589,6 +613,24 @@ a.skip:focus {
   left: 8px;
   top: 8px;
 }
+/* On a phone a table of long cells reads down, a row's cells one under the other; a cell says its heading itself. */
+@media screen and (max-width: 860px) {
+  .tbl.tall tr,
+  .tbl.tall td {
+    display: block;
+  }
+  .tbl.tall tr:first-child {
+    display: none;
+  }
+  .tbl.tall td + td {
+    border-top: none;
+  }
+  .tbl.tall td[data-heading]::before {
+    content: attr(data-heading);
+    display: block;
+    font-weight: 600;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -610,6 +652,10 @@ a.skip:focus {
   main {
     border: none;
     background: #fff;
+  }
+  details::details-content {
+    content-visibility: visible;
+    block-size: auto;
   }
 }
 
