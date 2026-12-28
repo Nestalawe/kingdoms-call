@@ -173,6 +173,15 @@ interface ATitleHeldAsItsChangesReadIt {
   readonly charId?: number | null | undefined;
   readonly playerIndex?: number | null | undefined;
 }
+/** Whether a title is held otherwise than it was: a realm's title by another realm; a hero's by another hero, or by the
+ *  same hero in another realm (R-556). */
+function isATitleHeldOtherwiseNow(
+  t: ATitleAsItsChangesAreTold,
+  cur: ATitleHeldAsItsChangesReadIt,
+  was: ATitleHeldAsItsChangesReadIt,
+): boolean {
+  return cur.playerIndex !== was.playerIndex || (!t.kingdomLevel && cur.charId !== was.charId);
+}
 /** A title a realm lost this turn, as the turn records it. */
 type ATitleLost = NonNullable<GameState['_titleLossesByPlayer']>[string][number];
 /** A title a realm won this turn, as the turn records it (its realm's name none where its index names no realm). */
@@ -212,17 +221,21 @@ export function titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContex
         kingdomLevel: !!t.kingdomLevel,
       };
     });
-    const mh = computeMinorTitles(G);
-    MINOR_TITLES.forEach((t) => {
-      const h: Partial<MinorTitleHolder> = mh[t.key] ?? {};
-      curMinor[t.key] = {
-        charId: h.charId ?? null,
-        playerIndex: h.playerIndex ?? null,
-      };
-    });
+    // the minor titles' reckoning apart: if it fails, the Imperial Titles' holders stand
+    try {
+      const mh = computeMinorTitles(G);
+      MINOR_TITLES.forEach((t) => {
+        const h: Partial<MinorTitleHolder> = mh[t.key] ?? {};
+        curMinor[t.key] = {
+          charId: h.charId ?? null,
+          playerIndex: h.playerIndex ?? null,
+        };
+      });
+    } catch {
+      curMinor = {};
+    }
   } catch {
     curMajor = {};
-    curMinor = {};
   }
   const prev = theTitlesRecord._titlesSnapshot ?? null;
   const nowPublic = (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver;
@@ -253,8 +266,7 @@ export function titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContex
     ) => {
       if (firstPublic) return;
       const hadHolder = t.kingdomLevel ? was.playerIndex != null : was.charId != null;
-      const nowDifferent = t.kingdomLevel ? cur.playerIndex !== was.playerIndex : cur.charId !== was.charId;
-      if (!hadHolder || !nowDifferent) return;
+      if (!hadHolder || !isATitleHeldOtherwiseNow(t, cur, was)) return;
       const loserPi = was.playerIndex;
       if (loserPi == null || loserPi === cur.playerIndex) return; // same realm kept it → not a loss
       const itsLosses = lossesByPlayer[loserPi] ?? [];
@@ -275,9 +287,7 @@ export function titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContex
         was: ATitleHeldAsItsChangesReadIt = prev?.major?.[t.key] ?? {};
       const changed = firstPublic
         ? cur.playerIndex != null // first reveal → any current holder
-        : t.kingdomLevel
-          ? cur.playerIndex != null && cur.playerIndex !== was.playerIndex
-          : cur.charId != null && cur.charId !== was.charId;
+        : (t.kingdomLevel ? cur.playerIndex != null : cur.charId != null) && isATitleHeldOtherwiseNow(t, cur, was);
       if (changed) {
         const pi = cur.playerIndex;
         if (pi != null) {
@@ -301,7 +311,7 @@ export function titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContex
     MINOR_TITLES.forEach((t) => {
       const cur: ATitleHeldAsItsChangesReadIt = curMinor[t.key] ?? {},
         was: ATitleHeldAsItsChangesReadIt = prev?.minor?.[t.key] ?? {};
-      const changed = firstPublic ? cur.charId != null : cur.charId != null && cur.charId !== was.charId;
+      const changed = cur.charId != null && (firstPublic || isATitleHeldOtherwiseNow(t, cur, was));
       if (changed) {
         const pi = cur.playerIndex;
         if (pi != null) {
