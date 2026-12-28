@@ -704,3 +704,9 @@ test('R-543: the rulebook says two kings who both lead armies fight a full battl
   expect(FULL).toContain('If both lead armies, they fight a full battle, as any two commanders do.');
   expect(FULL).not.toMatch(/King against king is always a duel/);
 });
+
+// The engine's part is unit/pursuits-and-the-catch-roll.
+test('R-544: the rulebook says a challenger the sentries turn away may try again in a later phase, and no longer that he may not', () => {
+  expect(FULL).toContain('You may try again in a later phase of the same turn, with a new Encounter order.');
+  expect(FULL).not.toMatch(/you can't try that duel again/);
+});
