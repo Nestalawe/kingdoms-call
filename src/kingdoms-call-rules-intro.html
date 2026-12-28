@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="./rulebook/rulebook.css">
 </head>
 <body>
+<a class="skip" href="#overview">Skip to the rules</a>
 
 <header class="masthead">
   <div class="crest">✦ ⚔ ✦</div>
@@ -17,7 +18,6 @@
   <div class="sub">The Introductory Rules</div>
   <div class="rule"></div>
   <p class="tagline">Everything you need to play your first few turns well — and nothing you don't. When you want the full detail behind any rule, the Comprehensive Rulebook is one click away.</p>
-  <div class="updated" style="font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--stone);margin-top:18px">Rules updated 26 September 2026, 15:36 NZT</div>
 </header>
 
 <nav class="switch" aria-label="Choose a rulebook">
@@ -27,8 +27,8 @@
 </nav>
 
 <div class="shell">
-<nav class="toc" id="toc">
-  <button class="toc-toggle" id="tocToggle" aria-expanded="false">Contents</button>
+<nav class="toc" id="toc" aria-label="Contents">
+  <button class="toc-toggle" id="tocToggle" aria-controls="toc" aria-expanded="false">Contents</button>
   <div class="toc-head">The Primer</div>
   <ol>
     <li><a href="#overview">What the Game Is</a></li>
@@ -48,13 +48,85 @@
   </ol>
 </nav>
 
+<nav class="index" id="index" aria-labelledby="indexHead">
+  <button class="toc-toggle" id="indexToggle" aria-controls="index" aria-expanded="false">Index</button>
+  <div class="toc-head" id="indexHead">Index</div>
+  <ul>
+    <li class="letter" data-letter="A"><a href="#alignments-alignments">Alignments</a></li>
+    <li><a href="#armies">Armies</a></li>
+    <li class="letter" data-letter="B"><a href="#battle">Battles</a></li>
+    <li><a href="#berserk">Berserk</a></li>
+    <li><a href="#brave">Brave</a></li>
+    <li class="letter" data-letter="C"><a href="#calling-the-reckoning">Calling the Reckoning</a></li>
+    <li><a href="#cast-spell">Cast Spell</a></li>
+    <li><a href="#cautious">Cautious</a></li>
+    <li><a href="#cavalry">Cavalry</a></li>
+    <li><a href="#chronicle">Chronicle</a></li>
+    <li><a href="#cowardly">Cowardly</a></li>
+    <li><a href="#creatures-and-monsters">Creatures and Monsters</a></li>
+    <li class="letter" data-letter="D"><a href="#defend">Defend</a></li>
+    <li><a href="#diplomacy">Diplomacy</a></li>
+    <li><a href="#discoveries">Discoveries</a></li>
+    <li><a href="#dispatches">Dispatches</a></li>
+    <li><a href="#divine">Divine</a></li>
+    <li><a href="#druidic">Druidic</a></li>
+    <li><a href="#dwarven">Dwarven</a></li>
+    <li class="letter" data-letter="E"><a href="#elven">Elven</a></li>
+    <li><a href="#evil">Evil</a></li>
+    <li><a href="#exploration">Exploration</a></li>
+    <li><a href="#explore">Explore</a></li>
+    <li class="letter" data-letter="F"><a href="#firstturns">First three turns</a></li>
+    <li><a href="#flyers">Flyers</a></li>
+    <li class="letter" data-letter="G"><a href="#garrison">Garrison</a></li>
+    <li><a href="#good">Good</a></li>
+    <li class="letter" data-letter="H"><a href="#hire-hero">Hire Hero</a></li>
+    <li><a href="#hit-points">Hit points</a></li>
+    <li><a href="#human">Human</a></li>
+    <li><a href="#hunting-rumours">Hunting Rumours</a></li>
+    <li class="letter" data-letter="I"><a href="#infantry">Infantry</a></li>
+    <li class="letter" data-letter="K"><a href="#kings-death">King's death</a></li>
+    <li class="letter" data-letter="L"><a href="#lair-grades">Lair grades</a></li>
+    <li><a href="#world-lairs">Lairs</a></li>
+    <li><a href="#garrison">Leave / Transfer Army</a></li>
+    <li class="letter" data-letter="M"><a href="#magic">Magic schools</a></li>
+    <li><a href="#mercenary-bands">Mercenary bands</a></li>
+    <li><a href="#move">Move</a></li>
+    <li class="letter" data-letter="N"><a href="#naval-units">Naval units</a></li>
+    <li><a href="#neutral">Neutral</a></li>
+    <li><a href="#neutral-guards">Neutral guards</a></li>
+    <li class="letter" data-letter="O"><a href="#orcish">Orcish</a></li>
+    <li class="letter" data-letter="P"><a href="#pagan">Pagan</a></li>
+    <li><a href="#phases">Phases</a></li>
+    <li><a href="#garrison">Pick Up Army</a></li>
+    <li><a href="#practice-skill">Practice Skill</a></li>
+    <li class="letter" data-letter="Q"><a href="#quality">Quality</a></li>
+    <li class="letter" data-letter="R"><a href="#races">Races</a></li>
+    <li><a href="#ranged-units">Ranged units</a></li>
+    <li><a href="#recruit-armies">Recruit Armies</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#rest">Rest</a></li>
+    <li class="letter" data-letter="S"><a href="#search-lair">Search Lair</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#spy">Spy</a></li>
+    <li><a href="#starting-position">Starting position</a></li>
+    <li class="letter" data-letter="T"><a href="#tactical">Tactical</a></li>
+    <li><a href="#temper">Temper</a></li>
+    <li><a href="#terrain">Terrain</a></li>
+    <li class="letter" data-letter="U"><a href="#undead">Undead</a></li>
+    <li class="letter" data-letter="W"><a href="#wages-of-heroes">Wages of heroes</a></li>
+    <li><a href="#wages-of-units">Wages of units</a></li>
+    <li><a href="#wandering-heroes">Wandering heroes</a></li>
+    <li><a href="#wealth-and-tax">Wealth and tax</a></li>
+  </ul>
+</nav>
+
 <main>
 
 <!-- 1 ───────────────────────────────────────────────── -->
 <section id="overview">
   <div class="eyebrow">Part One · The Basics</div>
   <h2>What the Game Is</h2>
-  <p class="dropcap lead">Kingdoms Call is an online fantasy strategy game played in simultaneous turns. You rule a realm on a shared, hidden map. Each turn you enter your orders for your king and heroes in the Player Portal; once everyone has submitted theirs (or the turn deadline passes), the world resolves them all at once and sends you a private <strong>Chronicle</strong> of what your people saw and did.</p>
+  <p class="dropcap lead" id="chronicle">Kingdoms Call is an online fantasy strategy game played in simultaneous turns. You rule a realm on a shared, hidden map. Each turn you enter your orders for your king and heroes in the Player Portal; once everyone has submitted theirs (or the turn deadline passes), the world resolves them all at once and sends you a private <strong>Chronicle</strong> of what your people saw and did.</p>
   <p>You grow by <strong>exploring</strong> the fog, <strong>conquering</strong> the neutral provinces that fill it, <strong>clearing</strong> the monster lairs hidden in the wild, <strong>recruiting armies</strong> and <strong>training heroes</strong> — while rival realms do the same.</p>
   <p>There is no turn limit. From <strong>turn 10</strong> onward, a king whose realm dominates the world may <strong>Call the Reckoning</strong>. Two turns later the world is judged on thirteen <strong>Imperial Titles</strong>, and the realm with the greatest legacy is crowned. <a href="#victory">More below.</a></p>
   <div class="note tip"><span class="lbl">How to read this book</span>Every section here ends with a link to the matching chapter of the <a href="kingdoms-call-rules.html">Comprehensive Rulebook</a>. Play from this one; look things up in that one.</div>
@@ -64,7 +136,7 @@
 <!-- 2 ───────────────────────────────────────────────── -->
 <section id="turn">
   <h2>How a Turn Works</h2>
-  <p>A turn is a season made of <strong>five phases</strong>. Each of your characters gets <strong>one order per phase</strong> — up to five orders a turn — and carries them out in order, phase 1 through 5. Everyone in the world acts in phase 1 before anyone acts in phase 2, so <em>when</em> you do something matters as much as what you do.</p>
+  <p id="phases">A turn is a season made of <strong>five phases</strong>. Each of your characters gets <strong>one order per phase</strong> — up to five orders a turn — and carries them out in order, phase 1 through 5. Everyone in the world acts in phase 1 before anyone acts in phase 2, so <em>when</em> you do something matters as much as what you do.</p>
   <ul>
     <li><strong>A blank phase is a Defend order.</strong> A character you give nothing to keeps watch where they stand.</li>
     <li><strong>Within a phase</strong>, non-moving orders (casting, recruiting, practising, searching) resolve first, then Moves and the battles they cause. Faster characters — higher <strong>initiative</strong>, the sum of all their skill levels — act before slower ones.</li>
@@ -83,12 +155,12 @@
   <h2>The Map</h2>
   <p>The world is a hex grid of provinces, hidden under <strong>fog of war</strong> until your characters visit or scout them. You always see the provinces you own and the ones your characters stand in, and the basics of those next to your land or to a province you spied this turn, with any other realm's hero leading armies next to your land and the rough size of his host, and any local chieftain leading his host there.</p>
   <ul>
-    <li><strong>Terrain</strong> — plains, forest, jungle, mountain, desert or sea. Cavalry fights badly in forest and mountains, and every flyer fights at ×0.75 in forest and jungle; mountains squeeze the battle line so big armies can't all fight; only fleets (or troops carried by fleets, or flyers) can enter sea.</li>
-    <li><strong>Tax</strong> — every province pays gold each turn you hold it: <strong>poor 2–3</strong>, <strong>prosperous 4–6</strong>, <strong>rich 7–10</strong>. Richer provinces have bigger neutral guards (roughly 1–2, 2–3 and 3–4 defenders). Owned seas pay too: <strong>1</strong> for open water, 2–3 for whale and shark waters, 4–6 for the sea-monsters' waters.</li>
-    <li><strong>Neutral guards</strong> — most unclaimed provinces are held by a small garrison. To take one you must beat it in battle with an army; a lone hero can only walk into an <em>empty</em> province. Taking a defended province often takes <strong>two phases</strong>, and only the realm that began the fight (and its allies) carries it on.</li>
-    <li><strong>Mercenary bands</strong> — about half the free provinces of a people start the game with one band of their own troops, Average, for any realm to hire with <em>Recruit Armies</em>. No capital starts with one, and like every band they may retire or wander off as the turns pass.</li>
-    <li><strong>Exploration</strong> — each province has an exploration percentage for you. Exploring reveals its wealth, defenders and hidden <strong>lairs</strong>.</li>
-    <li><strong>Lairs</strong> — monster dens, ruins and treasure sites, on land and at sea. Clearing them is the main source of gold early, of <strong>magic items</strong>, and the <em>only</em> way heroes gain maximum hit points. <a href="#lairs">See Lairs &amp; Duels.</a></li>
+    <li id="terrain"><strong>Terrain</strong> — plains, forest, jungle, mountain, desert or sea. Cavalry fights badly in forest and mountains, and every flyer fights at ×0.75 in forest and jungle; mountains squeeze the battle line so big armies can't all fight; only fleets (or troops carried by fleets, or flyers) can enter sea.</li>
+    <li id="wealth-and-tax"><strong>Tax</strong> — every province pays gold each turn you hold it: <strong>poor 2–3</strong>, <strong>prosperous 4–6</strong>, <strong>rich 7–10</strong>. Richer provinces have bigger neutral guards (roughly 1–2, 2–3 and 3–4 defenders). Owned seas pay too: <strong>1</strong> for open water, 2–3 for whale and shark waters, 4–6 for the sea-monsters' waters.</li>
+    <li id="neutral-guards"><strong>Neutral guards</strong> — most unclaimed provinces are held by a small garrison. To take one you must beat it in battle with an army; a lone hero can only walk into an <em>empty</em> province. Taking a defended province often takes <strong>two phases</strong>, and only the realm that began the fight (and its allies) carries it on.</li>
+    <li id="mercenary-bands"><strong>Mercenary bands</strong> — about half the free provinces of a people start the game with one band of their own troops, Average, for any realm to hire with <em>Recruit Armies</em>. No capital starts with one, and like every band they may retire or wander off as the turns pass.</li>
+    <li id="exploration"><strong>Exploration</strong> — each province has an exploration percentage for you. Exploring reveals its wealth, defenders and hidden <strong>lairs</strong>.</li>
+    <li id="world-lairs"><strong>Lairs</strong> — monster dens, ruins and treasure sites, on land and at sea. Clearing them is the main source of gold early, of <strong>magic items</strong>, and the <em>only</em> way heroes gain maximum hit points. <a href="#lairs">See Lairs &amp; Duels.</a></li>
   </ul>
   <p class="more">Full detail: <a href="kingdoms-call-rules.html#world">The World &amp; Provinces</a> and <a href="kingdoms-call-rules.html#sight">Sight, Fog &amp; Intelligence</a>.</p>
   <a class="totop" href="#overview">↑ top</a>
@@ -105,7 +177,7 @@
     <li><strong>Your king's temper</strong> — Berserk, Brave, Cautious or Cowardly: how they fight in personal combat. <strong>Cowardly is the safest choice for a king</strong>, and losing your king hurts.</li>
     <li><strong>Your king's skills</strong> — <strong>4 points</strong> to spread across the fifteen skills. A point of <strong>Sage</strong> starts realm-wide discoveries early; <strong>Tactical</strong> makes your armies hit harder; a magic school gives you spells from turn one.</li>
   </ul>
-  <h3>What you start with</h3>
+  <h3 id="starting-position">What you start with</h3>
   <ul>
     <li>A <strong>home province</strong> — your richest, fully explored, paying <strong>10 gold</strong> a turn and able to recruit three land units of your race, drawn at random and never a flying unit, and its garrison.</li>
     <li>A treasury of <strong>20 gold</strong>.</li>
@@ -118,27 +190,27 @@
 <!-- 5 ───────────────────────────────────────────────── -->
 <section id="alignments">
   <h2>Races &amp; Alignments</h2>
-  <h3>The four races</h3>
+  <h3 id="races">The four races</h3>
   <div class="wrap"><table class="tbl">
     <tr><th>Race</th><th>Home ground</th><th>Troops</th></tr>
-    <tr><td>🏰 <strong>Human</strong></td><td>Plains</td><td>The widest choice of troops. Best cavalry.</td></tr>
-    <tr><td>🌲 <strong>Elven</strong></td><td>Forest</td><td>Best archers.</td></tr>
-    <tr><td>⛰️ <strong>Dwarven</strong></td><td>Mountain</td><td>Heaviest foot.</td></tr>
-    <tr><td>🔥 <strong>Orcish</strong></td><td>Desert</td><td>Cheap, numerous troops.</td></tr>
+    <tr id="human"><td>🏰 <strong>Human</strong></td><td>Plains</td><td>The widest choice of troops. Best cavalry.</td></tr>
+    <tr id="elven"><td>🌲 <strong>Elven</strong></td><td>Forest</td><td>Best archers.</td></tr>
+    <tr id="dwarven"><td>⛰️ <strong>Dwarven</strong></td><td>Mountain</td><td>Heaviest foot.</td></tr>
+    <tr id="orcish"><td>🔥 <strong>Orcish</strong></td><td>Desert</td><td>Cheap, numerous troops.</td></tr>
   </table></div>
   <p>Each people's own <strong>racial abilities are set aside for now</strong>, while the alignments' new abilities are playtested: no race has one, in any game. New racial abilities will follow.</p>
   <p>Troops fight <strong>+20%</strong> under a king of their race and <strong>+20%</strong> more under a leader of their race. Elves and Dwarves, and Humans and Orcs, dislike serving one another (−20% under a rival-race commander).</p>
-  <h3>The seven alignments</h3>
+  <h3 id="alignments-alignments">The seven alignments</h3>
   <p>Alignment runs from holiest to unholiest — Divine, Good, Druidic, Neutral, Pagan, Evil, Undead. Before each battle your army rolls for <strong>zeal</strong> and fights at ×1.3 if it fires; so does a garrison holding a province with no hero to lead it, which fights with every rule of your realm. Heroes of a distant alignment cost more to hire; Divine and Undead will never serve each other.</p>
   <div class="wrap"><table class="tbl">
     <tr><th>Alignment</th><th>Zeal</th><th>Headline benefit</th><th>Signature action</th></tr>
-    <tr><td>✨ <strong>Divine</strong></td><td class="num">—</td><td>Slain characters (king included) return on consecrated ground, unless slain on blighted land or by an Undead hero; a hero's White Magic, once trained, counts one level higher; Smite the Unholy: your armies fight ×1.5 against Evil, ×1.75 against Undead, and fight ×1.5 defending holy ground; the dead of a battle on your holy ground leave no grave; companies of your own peoples raised on holy ground muster as Veterans; your Resurrect cannot raise a hero of the Undead creed; king starts White +1.</td><td><strong>Consecrate</strong> a province beside your capital or holy ground, for 5 gold: +30% tax and holy ground.<br><strong>Proclaim Crusade</strong> (king): name a realm you are at war with, for 10% of your income now and each Early Winter: your armies fight it at ×1.5 (against Evil or Undead, only the better of this and Smite), your heroes have +10% to catch its heroes they hunt and fight its heroes at Melee +1, blows 25% harder, and the land you take from it is holy ground at once.<br><strong>End Crusade</strong> (king) ends a crusade.</td></tr>
-    <tr><td>⚔ <strong>Good</strong></td><td class="num">—</td><td>A hero's Tactical, once trained, counts one level higher (up to 5); Fellowship of the Table: in a battle, each companion with Tactical 1 or more (another hero of yours or of an ally in his province) adds 1 to the commander's Tactical (up to 5), and a hero struck down by another hero with a companion beside him is not slain: his companions carry him off the field with 1 HP, and he loses one magic item to his foe; against a lair's guardians he adds half his best companion's Melee (rounded up, up to 9), and a Rest with a companion heals double; companies garrisoned in your own provinces draw half wages and fight ×1.5 defending them; a host on Defend answers an attack on your land as far as 2 provinces away; after each battle a hero wins, his Victor's Choice: the best beaten company joins him for half its price, or 3g for each beaten company that drops a step, or his best fallen company lives; Watch-fires: as far as 2 provinces from your land, where you have been before, you see every hero of a realm at war with you who leads companies, with his host's rough size and his best skill; your heroes can't be Charmed and stay with you even unpaid; you may not ally with an Evil or Undead realm (peace is allowed); you and your ally each see what the other sees of a realm you are both at war with and have both met: its heroes, their hosts and its garrisons.</td><td><strong>Swear a Vow</strong>: a hero takes one of five vows for life, each granting him something and forbidding him something: the Quest, Melee and Archery 2 levels higher when fighting a lair's guardians but half the gold of a lair; the Banner, his host ×1.5 attacking land his realm doesn't hold, but he always challenges the enemy commander; the Champion, Melee and Archery 2 levels higher when he fights another hero, except in the duel before a battle, but no spells in those fights; Mercy, friendly heroes beside him heal up to half their full hit points at each turn's end and his province is rid of its Terror and plague, but no company may follow him; the Lore, each magic school and Sage he has counts 1 level higher, but no other skill of his ever rises.<br><strong>Lend the King's Arm</strong> (king): once a turn, the king lends a hero his trained level in a skill until the turn ends, added to the hero's own for what he does with it and his mastery perks (never a mastery order), and counts none in it himself; their wages and fame keep their own.</td></tr>
-    <tr><td>🌿 <strong>Druidic</strong></td><td class="num">—</td><td>Creatures need their Druid, as in every realm (a hero leads as many beasts as his Druid level); a hero's Druid, once trained, counts one level higher; Beast-friend: 2 more from Druid 1; a host's Creatures draw half wages in forest and jungle; each hero in a people's province earns 1g a turn for each 2 Druid levels; each hero in forest or jungle heals half his most HP at the turn's end; every company fights ×1.5 in forest and jungle; beasts +40% a Druid level over their need; ×1.5 attacking an unclaimed Creature province; your home is forest or jungle; king starts Druid +1.</td><td><strong>Hidden Paths</strong> (king): until the next turn's orders, his host is hidden in forest and jungle from a realm's border and its watch-fires.<br><strong>Grow the Wild</strong>: a hero with Druid 3 or more turns plains or desert of yours into forest or jungle, for good, for 5g.</td></tr>
-    <tr><td>⚖ <strong>Neutral</strong></td><td class="num">—</td><td>Markets: +20% tax; cheapest heroes; a hero's Sage, once trained, counts one level higher (up to 5); Guilds: a hero's Spy and Thief, once trained, count one level higher and rise at double the chance; Open ranks: every humanoid company fights ×1.2, whatever its race, and needs no Druid; mercenary bands at half price, a tier higher, and they walk to your capital; Condottieri: bands you hire fight ×1.5, ×1.75 against beasts; foes you beat who would disband desert to the bands; Ransom: a hero takes the enemy heroes he strikes down captive (never a king).</td><td><strong>Broker</strong>: hire a distant hero or buy a spy report.<br><strong>Trade Pact</strong>: buy the humanoid province a hero stands in, 2g a point of tax, or 3g if another realm holds it (half to that realm), with no battle.<br><strong>Embargo</strong>: a realm you have met pays 20% less tax, its beasts cost double.</td></tr>
-    <tr><td>🔥 <strong>Pagan</strong></td><td class="num">—</td><td>Blood Harvest: +2 gold per enemy unit destroyed in a victory, and for each a 50% chance one of the victor's companies rises a tier; a hero's Explorer, once trained, counts one level higher; king starts Explorer +1; Favour of the Old Gods: +10% strength a point of Favour (1 for each ritual-site province you hold whose site you have found, 1 more for each one woken for your gods); Ground of the Old Gods: at least ×1.5 defending a ritual-site province you hold, in place of Favour if higher; the ancestors' watch: you see where each of your fallen heroes lies, and beside, until he is raised, and meet the realms you see there.</td><td><strong>Perform Rite</strong> at a ritual site: bind wild creatures or raise unit quality, or wake the ritual site of a province you hold for 5g (once found, as a lair is; the one beside your capital is known from the start): sacred to your gods, it pays you 3g every turn; or take one sacred to a Pagan realm not your ally for 5g; or step with your host along the ley to another woken site of yours or an ally's, free.<br><strong>Call the Mist</strong> (king): to the turn's end, every host and garrison at and beside your woken sites is hidden from realms not your allies (only Clairvoyance sees through; each still sees its own land), and their Defend does not ride out there.</td></tr>
-    <tr><td>😈 <strong>Evil</strong></td><td class="num">—</td><td>Monsters need their Druid, as in every realm (a hero leads as many beasts as his Druid level; Beast-masters: 2 more from Druid 1); a force with a Monster fights ×1.5 attacking, ×1.25 defending; any force fights ×1.5 attacking an unclaimed Monster province or defending its own; every victory lays Terror on the province and its neighbours that you don't hold (felt only against you and your allies, each stack for three turns, or until the province changes hands); each province under your Terror pays you 1g a turn; taking holy ground raises one unit a tier; king starts Druid +1.</td><td><strong>Spread Dread</strong>: a hero lays a stack of Terror where he stands.<br><strong>Night Attack</strong> (king): his host strikes a province next door by night, with no volley against it and no host on Defend riding out, and the enemy commander's Tactical counts half.</td></tr>
-    <tr><td>💀 <strong>Undead</strong></td><td class="num">—</td><td>Skeletal companies fight ×1.5 when led, up to ×2 with blighted land; skeletons cost 1 gold; a hero's Necromancy, once trained, counts one level higher, and each barrow held adds one more, and refills its graves; skeletons keep with no necromancer in a barrow or blighted province you hold; king starts Necromancy +1 and with 2 skeletal companies, his only ones; barrows lie in the world, found as lairs are and giving nothing until found, one near your capital known from the start; your slain king rises at a barrow you hold; your heroes bind the souls of the Divine heroes they slay; the fallen your heroes raise rise Undead; holy ground you take is never holy again.</td><td><strong>Bind the Bones</strong> (king): each skeletal company with him rises a tier, up to Crack, for 2g a company.<br><strong>Blight the Land</strong>: a hero blights a province of yours, for good, for 3g; it pays 1 tax and raises no living companies, but each blighted province pays you an extra 5g a turn (6g in all).</td></tr>
+    <tr id="divine"><td>✨ <strong>Divine</strong></td><td class="num">—</td><td>Slain characters (king included) return on consecrated ground, unless slain on blighted land or by an Undead hero; a hero's White Magic, once trained, counts one level higher; Smite the Unholy: your armies fight ×1.5 against Evil, ×1.75 against Undead, and fight ×1.5 defending holy ground; the dead of a battle on your holy ground leave no grave; companies of your own peoples raised on holy ground muster as Veterans; your Resurrect cannot raise a hero of the Undead creed; king starts White +1.</td><td><strong>Consecrate</strong> a province beside your capital or holy ground, for 5 gold: +30% tax and holy ground.<br><strong>Proclaim Crusade</strong> (king): name a realm you are at war with, for 10% of your income now and each Early Winter: your armies fight it at ×1.5 (against Evil or Undead, only the better of this and Smite), your heroes have +10% to catch its heroes they hunt and fight its heroes at Melee +1, blows 25% harder, and the land you take from it is holy ground at once.<br><strong>End Crusade</strong> (king) ends a crusade.</td></tr>
+    <tr id="good"><td>⚔ <strong>Good</strong></td><td class="num">—</td><td>A hero's Tactical, once trained, counts one level higher (up to 5); Fellowship of the Table: in a battle, each companion with Tactical 1 or more (another hero of yours or of an ally in his province) adds 1 to the commander's Tactical (up to 5), and a hero struck down by another hero with a companion beside him is not slain: his companions carry him off the field with 1 HP, and he loses one magic item to his foe; against a lair's guardians he adds half his best companion's Melee (rounded up, up to 9), and a Rest with a companion heals double; companies garrisoned in your own provinces draw half wages and fight ×1.5 defending them; a host on Defend answers an attack on your land as far as 2 provinces away; after each battle a hero wins, his Victor's Choice: the best beaten company joins him for half its price, or 3g for each beaten company that drops a step, or his best fallen company lives; Watch-fires: as far as 2 provinces from your land, where you have been before, you see every hero of a realm at war with you who leads companies, with his host's rough size and his best skill; your heroes can't be Charmed and stay with you even unpaid; you may not ally with an Evil or Undead realm (peace is allowed); you and your ally each see what the other sees of a realm you are both at war with and have both met: its heroes, their hosts and its garrisons.</td><td><strong>Swear a Vow</strong>: a hero takes one of five vows for life, each granting him something and forbidding him something: the Quest, Melee and Archery 2 levels higher when fighting a lair's guardians but half the gold of a lair; the Banner, his host ×1.5 attacking land his realm doesn't hold, but he always challenges the enemy commander; the Champion, Melee and Archery 2 levels higher when he fights another hero, except in the duel before a battle, but no spells in those fights; Mercy, friendly heroes beside him heal up to half their full hit points at each turn's end and his province is rid of its Terror and plague, but no company may follow him; the Lore, each magic school and Sage he has counts 1 level higher, but no other skill of his ever rises.<br><strong>Lend the King's Arm</strong> (king): once a turn, the king lends a hero his trained level in a skill until the turn ends, added to the hero's own for what he does with it and his mastery perks (never a mastery order), and counts none in it himself; their wages and fame keep their own.</td></tr>
+    <tr id="druidic"><td>🌿 <strong>Druidic</strong></td><td class="num">—</td><td>Creatures need their Druid, as in every realm (a hero leads as many beasts as his Druid level); a hero's Druid, once trained, counts one level higher; Beast-friend: 2 more from Druid 1; a host's Creatures draw half wages in forest and jungle; each hero in a people's province earns 1g a turn for each 2 Druid levels; each hero in forest or jungle heals half his most HP at the turn's end; every company fights ×1.5 in forest and jungle; beasts +40% a Druid level over their need; ×1.5 attacking an unclaimed Creature province; your home is forest or jungle; king starts Druid +1.</td><td><strong>Hidden Paths</strong> (king): until the next turn's orders, his host is hidden in forest and jungle from a realm's border and its watch-fires.<br><strong>Grow the Wild</strong>: a hero with Druid 3 or more turns plains or desert of yours into forest or jungle, for good, for 5g.</td></tr>
+    <tr id="neutral"><td>⚖ <strong>Neutral</strong></td><td class="num">—</td><td>Markets: +20% tax; cheapest heroes; a hero's Sage, once trained, counts one level higher (up to 5); Guilds: a hero's Spy and Thief, once trained, count one level higher and rise at double the chance; Open ranks: every humanoid company fights ×1.2, whatever its race, and needs no Druid; mercenary bands at half price, a tier higher, and they walk to your capital; Condottieri: bands you hire fight ×1.5, ×1.75 against beasts; foes you beat who would disband desert to the bands; Ransom: a hero takes the enemy heroes he strikes down captive (never a king).</td><td><strong>Broker</strong>: hire a distant hero or buy a spy report.<br><strong>Trade Pact</strong>: buy the humanoid province a hero stands in, 2g a point of tax, or 3g if another realm holds it (half to that realm), with no battle.<br><strong>Embargo</strong>: a realm you have met pays 20% less tax, its beasts cost double.</td></tr>
+    <tr id="pagan"><td>🔥 <strong>Pagan</strong></td><td class="num">—</td><td>Blood Harvest: +2 gold per enemy unit destroyed in a victory, and for each a 50% chance one of the victor's companies rises a tier; a hero's Explorer, once trained, counts one level higher; king starts Explorer +1; Favour of the Old Gods: +10% strength a point of Favour (1 for each ritual-site province you hold whose site you have found, 1 more for each one woken for your gods); Ground of the Old Gods: at least ×1.5 defending a ritual-site province you hold, in place of Favour if higher; the ancestors' watch: you see where each of your fallen heroes lies, and beside, until he is raised, and meet the realms you see there.</td><td><strong>Perform Rite</strong> at a ritual site: bind wild creatures or raise unit quality, or wake the ritual site of a province you hold for 5g (once found, as a lair is; the one beside your capital is known from the start): sacred to your gods, it pays you 3g every turn; or take one sacred to a Pagan realm not your ally for 5g; or step with your host along the ley to another woken site of yours or an ally's, free.<br><strong>Call the Mist</strong> (king): to the turn's end, every host and garrison at and beside your woken sites is hidden from realms not your allies (only Clairvoyance sees through; each still sees its own land), and their Defend does not ride out there.</td></tr>
+    <tr id="evil"><td>😈 <strong>Evil</strong></td><td class="num">—</td><td>Monsters need their Druid, as in every realm (a hero leads as many beasts as his Druid level; Beast-masters: 2 more from Druid 1); a force with a Monster fights ×1.5 attacking, ×1.25 defending; any force fights ×1.5 attacking an unclaimed Monster province or defending its own; every victory lays Terror on the province and its neighbours that you don't hold (felt only against you and your allies, each stack for three turns, or until the province changes hands); each province under your Terror pays you 1g a turn; taking holy ground raises one unit a tier; king starts Druid +1.</td><td><strong>Spread Dread</strong>: a hero lays a stack of Terror where he stands.<br><strong>Night Attack</strong> (king): his host strikes a province next door by night, with no volley against it and no host on Defend riding out, and the enemy commander's Tactical counts half.</td></tr>
+    <tr id="undead"><td>💀 <strong>Undead</strong></td><td class="num">—</td><td>Skeletal companies fight ×1.5 when led, up to ×2 with blighted land; skeletons cost 1 gold; a hero's Necromancy, once trained, counts one level higher, and each barrow held adds one more, and refills its graves; skeletons keep with no necromancer in a barrow or blighted province you hold; king starts Necromancy +1 and with 2 skeletal companies, his only ones; barrows lie in the world, found as lairs are and giving nothing until found, one near your capital known from the start; your slain king rises at a barrow you hold; your heroes bind the souls of the Divine heroes they slay; the fallen your heroes raise rise Undead; holy ground you take is never holy again.</td><td><strong>Bind the Bones</strong> (king): each skeletal company with him rises a tier, up to Crack, for 2g a company.<br><strong>Blight the Land</strong>: a hero blights a province of yours, for good, for 3g; it pays 1 tax and raises no living companies, but each blighted province pays you an extra 5g a turn (6g in all).</td></tr>
   </table></div>
   <div class="note"><span class="lbl">Pairings</span>Any pairing of race and alignment is legal. Keep your kin under a leader of their own race, and fight on your home ground.</div>
   <p class="more">Full detail: <a href="kingdoms-call-rules.html#races">The Four Races</a> and <a href="kingdoms-call-rules.html#alignments">The Seven Alignments</a>.</p>
@@ -151,10 +223,10 @@
   <h2>Your King &amp; Heroes</h2>
   <p>Your characters — the king and your heroes — are the only pieces you give orders to. Everything said of heroes applies to the king too. More heroes means more orders each turn, which is one of the biggest advantages in the game.</p>
   <ul>
-    <li><strong>Hit points are earned, not trained.</strong> Everyone starts at <strong>15 HP</strong> (18 for Orcs). Maximum HP rises only through <strong>personal fights</strong> — a hero who wins one, or takes a wound in one and lives, gains 1–3 maximum HP (less as they toughen), and a winner gets +1 more. Wounds heal by the <em>Rest</em> order, not on their own.</li>
-    <li><strong>If your king dies</strong>, an heir is crowned next turn in your wealthiest province — but a green one. Your realm ends only if your king dies with no land left. Be careful with the king.</li>
-    <li><strong>Heroes cost wages</strong>: total skill levels ÷ 4, rounded up (a starting hero pays 1 gold a turn); a hired hero pays the alignment part of his hire price plus the table's figure less one gold (hired at 5g with 16 levels, he pays 2 + 4 − 1 = 5g). Kings draw no wage.</li>
-    <li><strong>Wandering heroes</strong> roam the map. Send a character to their province and <em>Hire Hero</em> for 2–4 gold a turn — cheaper the closer their alignment is to yours.</li>
+    <li id="hit-points"><strong>Hit points are earned, not trained.</strong> Everyone starts at <strong>15 HP</strong> (18 for Orcs). Maximum HP rises only through <strong>personal fights</strong> — a hero who wins one, or takes a wound in one and lives, gains 1–3 maximum HP (less as they toughen), and a winner gets +1 more. Wounds heal by the <em>Rest</em> order, not on their own.</li>
+    <li id="kings-death"><strong>If your king dies</strong>, an heir is crowned next turn in your wealthiest province — but a green one. Your realm ends only if your king dies with no land left. Be careful with the king.</li>
+    <li id="wages-of-heroes"><strong>Heroes cost wages</strong>: total skill levels ÷ 4, rounded up (a starting hero pays 1 gold a turn); a hired hero pays the alignment part of his hire price plus the table's figure less one gold (hired at 5g with 16 levels, he pays 2 + 4 − 1 = 5g). Kings draw no wage.</li>
+    <li id="wandering-heroes"><strong>Wandering heroes</strong> roam the map. Send a character to their province and <em>Hire Hero</em> for 2–4 gold a turn — cheaper the closer their alignment is to yours.</li>
   </ul>
   <p class="more">Full detail: <a href="kingdoms-call-rules.html#characters">Kings &amp; Heroes</a>.</p>
   <a class="totop" href="#overview">↑ top</a>
@@ -169,7 +241,7 @@
     <tr class="grp"><td colspan="2">Martial</td></tr>
     <tr><td><strong>Melee</strong></td><td>Hit harder and more often in personal combat (+10% to hit per level).</td></tr>
     <tr><td><strong>Archery</strong></td><td>Shoot better in personal combat; sharpens your army's pre-battle volley (+5% missile strength per level).</td></tr>
-    <tr><td><strong>Tactical</strong></td><td><strong>+20% army strength per level</strong> (×2.0 at level 5) in land battles. The best free multiplier in the game.</td></tr>
+    <tr id="tactical"><td><strong>Tactical</strong></td><td><strong>+20% army strength per level</strong> (×2.0 at level 5) in land battles. The best free multiplier in the game.</td></tr>
     <tr><td><strong>March</strong></td><td>More land movement for the army you lead, and you act earlier in each phase.</td></tr>
     <tr><td><strong>Naval</strong></td><td>+20% per level to fleets you lead (×2.0 at level 5), and more sea movement.</td></tr>
     <tr class="grp"><td colspan="2">Special</td></tr>
@@ -193,19 +265,19 @@
   <p>There are many orders; these dozen are the ones your first turns are built from.</p>
   <div class="wrap"><table class="tbl">
     <tr><th style="width:11rem">Order</th><th>What it does</th></tr>
-    <tr><td><strong>Move</strong></td><td>Step into <strong>one</strong> adjacent province. Marching an army into a defended province starts a battle; win, and you take it. One Move always = one province and costs 1 movement point; <strong>winning a battle costs 1 more</strong>. Your movement points decide how many Moves you can make across the turn.</td></tr>
-    <tr><td><strong>Defend</strong></td><td>Keep watch for the rest of the turn over your province <em>and every neighbouring province you own</em>. If an enemy army marches into one of them, your general rides there first and fights as the defender. A Good realm's general watches its ally's provinces too. A blank phase is a Defend.</td></tr>
-    <tr><td><strong>Recruit Armies</strong></td><td>Raise units in a province you hold — normally <strong>one of each type per province per turn</strong> (two at your home; two garrison units, two fleets or two Goblin Hordes anywhere they are raised). The list shows each unit's price and its move in your realm, with your move discoveries but no hero's March.</td></tr>
-    <tr><td><strong>Explore</strong></td><td>Chart the province you stand in, revealing its lairs and defenders.</td></tr>
-    <tr><td><strong>Search Lair</strong></td><td>Fight the guardian of a discovered lair in your province for gold, an item and toughness. Check the lair's grade first.</td></tr>
-    <tr><td><strong>Hunting Rumours</strong></td><td>For 1–4 gold per lair, learn a guardian's weakness, its hoard, and <strong>your own odds</strong> of beating it. Cheap insurance before a Search.</td></tr>
-    <tr><td><strong>Practice Skill</strong></td><td>Train a skill toward level 5.</td></tr>
-    <tr><td><strong>Cast Spell</strong></td><td>Work one of your school's spells on a character or province.</td></tr>
-    <tr><td><strong>Research</strong></td><td>(Needs Sage 1.) Roll for a permanent realm-wide discovery.</td></tr>
-    <tr><td><strong>Rest</strong></td><td>Recover hit points (30% of maximum).</td></tr>
-    <tr><td><strong>Leave / Transfer Army</strong> &amp; <strong>Pick Up Army</strong></td><td>Drop units as a province garrison or hand them to another of your characters there; take command of unled garrison units where you stand, in a province your realm holds.</td></tr>
-    <tr><td><strong>Hire Hero</strong></td><td>Take a wandering hero in your province into service.</td></tr>
-    <tr><td><strong>Spy</strong></td><td>Learn what is really in the province you stand in — defenders, owner, lairs, characters and their armies, and who stands in the provinces around it. Or spy on one hero there for their skills, items and army.</td></tr>
+    <tr id="move"><td><strong>Move</strong></td><td>Step into <strong>one</strong> adjacent province. Marching an army into a defended province starts a battle; win, and you take it. One Move always = one province and costs 1 movement point; <strong>winning a battle costs 1 more</strong>. Your movement points decide how many Moves you can make across the turn.</td></tr>
+    <tr id="defend"><td><strong>Defend</strong></td><td>Keep watch for the rest of the turn over your province <em>and every neighbouring province you own</em>. If an enemy army marches into one of them, your general rides there first and fights as the defender. A Good realm's general watches its ally's provinces too. A blank phase is a Defend.</td></tr>
+    <tr id="recruit-armies"><td><strong>Recruit Armies</strong></td><td>Raise units in a province you hold — normally <strong>one of each type per province per turn</strong> (two at your home; two garrison units, two fleets or two Goblin Hordes anywhere they are raised). The list shows each unit's price and its move in your realm, with your move discoveries but no hero's March.</td></tr>
+    <tr id="explore"><td><strong>Explore</strong></td><td>Chart the province you stand in, revealing its lairs and defenders.</td></tr>
+    <tr id="search-lair"><td><strong>Search Lair</strong></td><td>Fight the guardian of a discovered lair in your province for gold, an item and toughness. Check the lair's grade first.</td></tr>
+    <tr id="hunting-rumours"><td><strong>Hunting Rumours</strong></td><td>For 1–4 gold per lair, learn a guardian's weakness, its hoard, and <strong>your own odds</strong> of beating it. Cheap insurance before a Search.</td></tr>
+    <tr id="practice-skill"><td><strong>Practice Skill</strong></td><td>Train a skill toward level 5.</td></tr>
+    <tr id="cast-spell"><td><strong>Cast Spell</strong></td><td>Work one of your school's spells on a character or province.</td></tr>
+    <tr id="research"><td><strong>Research</strong></td><td>(Needs Sage 1.) Roll for a permanent realm-wide discovery.</td></tr>
+    <tr id="rest"><td><strong>Rest</strong></td><td>Recover hit points (30% of maximum).</td></tr>
+    <tr id="garrison"><td><strong>Leave / Transfer Army</strong> &amp; <strong>Pick Up Army</strong></td><td>Drop units as a province garrison or hand them to another of your characters there; take command of unled garrison units where you stand, in a province your realm holds.</td></tr>
+    <tr id="hire-hero"><td><strong>Hire Hero</strong></td><td>Take a wandering hero in your province into service.</td></tr>
+    <tr id="spy"><td><strong>Spy</strong></td><td>Learn what is really in the province you stand in — defenders, owner, lairs, characters and their armies, and who stands in the provinces around it. Or spy on one hero there for their skills, items and army.</td></tr>
   </table></div>
   <p>Each alignment also has one <strong>signature action</strong> of its own — see <a href="#alignments">Races &amp; Alignments</a>. Orders like <em>Encounter Character</em>, <em>Steal</em>, <em>Send Item</em> and <em>Equip Items</em> exist too; you'll find them in the Comprehensive Rulebook when you need them.</p>
   <p class="more">Full detail: <a href="kingdoms-call-rules.html#orders">Every Order Explained</a> (including <a href="kingdoms-call-rules.html#defend">the Defend order in full</a>).</p>
@@ -224,7 +296,7 @@
     <div class="panel"><h4>🔥 Elemental</h4><p>Destruction — Lightning, Fireball, Earthquake, Flood, and summoning an elemental.</p></div>
     <div class="panel"><h4>💀 Necromancy</h4><p>Death — raise Skeletal Armies from battlefield graves, Curse, Plague, Control Undead.</p></div>
   </div>
-  <p>Spells are used three ways: as an <strong>action</strong> in a phase, in a <strong>personal fight</strong> (set in your encounter plan), or as <strong>battle magic</strong> to swing an army battle. <strong>Magic items</strong> from lairs boost skills, health, armies or your economy; a hero must <em>equip</em> worn items for them to count. <strong>Sage discoveries</strong> (from the Research order) are permanent realm-wide upgrades — the earlier you start, the more they pay.</p>
+  <p id="discoveries">Spells are used three ways: as an <strong>action</strong> in a phase, in a <strong>personal fight</strong> (set in your encounter plan), or as <strong>battle magic</strong> to swing an army battle. <strong>Magic items</strong> from lairs boost skills, health, armies or your economy; a hero must <em>equip</em> worn items for them to count. <strong>Sage discoveries</strong> (from the Research order) are permanent realm-wide upgrades — the earlier you start, the more they pay.</p>
   <p class="more">Full detail: <a href="kingdoms-call-rules.html#magic">The Five Schools</a>, <a href="kingdoms-call-rules.html#spells">The Spellbook</a> and <a href="kingdoms-call-rules.html#items">Magic Items &amp; Discoveries</a>.</p>
   <a class="totop" href="#overview">↑ top</a>
 </section>
@@ -234,18 +306,18 @@
   <div class="eyebrow">Part Seven · War</div>
   <h2>Armies &amp; Gold</h2>
   <p>Armies are made of <strong>units</strong>. A character leads a stack of them; units can also be left in a province as its <strong>garrison</strong>. Which units a province can raise depends on its race and terrain — your home province offers three land units of your race, drawn at random from its whole list, and never a flying unit.</p>
-  <h3>Quality is the biggest lever</h3>
+  <h3 id="quality">Quality is the biggest lever</h3>
   <p>A unit's real strength is its <strong>base strength × quality</strong>: Green ×1, <strong>Average ×2</strong> (new recruits), Veteran ×3, Crack ×4, Elite ×5. Units are promoted by winning battles and by their commander practising Tactical (or Naval for fleets), and demoted by losing.</p>
   <h3>The kinds of unit</h3>
   <ul>
-    <li><strong>Infantry</strong> — the battle line; steady on almost any ground. Garrison units are infantry too: 1 gold, cheap static defence, always mustered straight into the province's garrison.</li>
-    <li><strong>Ranged</strong> — bows, crossbows and guns; they loose a volley before the lines close.</li>
-    <li><strong>Cavalry</strong> — strong in open country, poor in forest, jungle and mountain (two exceptions: the elves' Stag Riders are at home among the trees, and the dwarves' Ironhoof Rams keep their footing in the mountains).</li>
-    <li><strong>Flyers</strong> — cross any terrain and even sea without ships, but fight at ×0.75 under the trees (forest and jungle).</li>
-    <li><strong>Naval</strong> — the only units that fight at sea, and the only way to carry armies across it (one unit per ship, two for light foot).</li>
-    <li><strong>Creatures &amp; Monsters</strong> — powerful wild units that need the <strong>Druid</strong> skill to lead.</li>
+    <li id="infantry"><strong>Infantry</strong> — the battle line; steady on almost any ground. Garrison units are infantry too: 1 gold, cheap static defence, always mustered straight into the province's garrison.</li>
+    <li id="ranged-units"><strong>Ranged</strong> — bows, crossbows and guns; they loose a volley before the lines close.</li>
+    <li id="cavalry"><strong>Cavalry</strong> — strong in open country, poor in forest, jungle and mountain (two exceptions: the elves' Stag Riders are at home among the trees, and the dwarves' Ironhoof Rams keep their footing in the mountains).</li>
+    <li id="flyers"><strong>Flyers</strong> — cross any terrain and even sea without ships, but fight at ×0.75 under the trees (forest and jungle).</li>
+    <li id="naval-units"><strong>Naval</strong> — the only units that fight at sea, and the only way to carry armies across it (one unit per ship, two for light foot).</li>
+    <li id="creatures-and-monsters"><strong>Creatures &amp; Monsters</strong> — powerful wild units that need the <strong>Druid</strong> skill to lead.</li>
   </ul>
-  <div class="note warn"><span class="lbl">The wage rule — read this twice</span>Every unit costs its price to <strong>recruit</strong>, and <strong>the same price again every turn</strong> as its wage — garrisons included. Tax and wages settle in the same end-of-turn step, so <strong>a unit costs double in its first season</strong>. If you can't pay, your greenest units disband on their own, then heroes desert (never a Good realm's). Keep your wage bill comfortably under your income.</div>
+  <div class="note warn" id="wages-of-units"><span class="lbl">The wage rule — read this twice</span>Every unit costs its price to <strong>recruit</strong>, and <strong>the same price again every turn</strong> as its wage — garrisons included. Tax and wages settle in the same end-of-turn step, so <strong>a unit costs double in its first season</strong>. If you can't pay, your greenest units disband on their own, then heroes desert (never a Good realm's). Keep your wage bill comfortably under your income.</div>
   <p><strong>Leading other races</strong> needs Druid 1 — recruits take the race of the <em>province</em> they were raised in, so a conquered foreign province gives you foreign troops. Troops of your own race fight <strong>+20%</strong> under your crown and another <strong>+20%</strong> under a leader of their own race.</p>
   <p class="more">Full detail: <a href="kingdoms-call-rules.html#armies">Armies, Quality &amp; the Wage Rule</a>, <a href="kingdoms-call-rules.html#movement">Movement &amp; Marching</a> and <a href="kingdoms-call-rules.html#economy">The Economy</a>.</p>
   <a class="totop" href="#overview">↑ top</a>
@@ -271,7 +343,7 @@
 <section id="lairs">
   <h2>Lairs &amp; Duels</h2>
   <p>When two characters fight — in a lair, an ambush or a duel before a battle — it's <strong>personal combat</strong>: rounds of arrows and blows shaped by Melee, Archery, hit points, items, spells and <strong>temper</strong>. A character beaten badly enough can <strong>die</strong>.</p>
-  <h3>Lair grades — send the right hero</h3>
+  <h3 id="lair-grades">Lair grades — send the right hero</h3>
   <p>Lairs come in four grades, and the guardian's grade tells you who to send. The guardians are tough and each has a perk for every step of its grade: a hero of the grade's own measure is in a hard fight, the hero who clears it reliably is one of the next grade's measure, and a hero one grade short can simply be killed. Hunting Rumours tells you your real odds.</p>
   <div class="wrap"><table class="tbl">
     <tr><th>Grade</th><th>Hero you need (roughly)</th><th>Reward</th></tr>
@@ -281,12 +353,12 @@
     <tr><td><strong>Legendary</strong></td><td>~60 HP, Melee 9, Powerful items</td><td>40–60 gold, a Legendary relic</td></tr>
   </table></div>
   <p>Every guardian has a <strong>weakness</strong> — a school of magic, archery, a race or an alignment — that doubles the damage against it. <em>Hunting Rumours</em> tells you what it is, and your own odds, before you commit. No single hit, from a guardian or from a hero, a burn or a poison, can take more than half of the target's maximum HP, and the report says when this holds a hit back.</p>
-  <h3>Temper in one line each</h3>
+  <h3 id="temper">Temper in one line each</h3>
   <ul>
-    <li><strong>Berserk</strong> — hits hardest, dies fastest.</li>
-    <li><strong>Brave</strong> — the complete fighter; gets a second wind once per fight.</li>
-    <li><strong>Cautious</strong> — hardest to kill; punishes attackers who miss. Breaks off a lair fight below 40% health.</li>
-    <li><strong>Cowardly</strong> — poor swordsman, best archer and thief; may beg for mercy when felled. The safest king.</li>
+    <li id="berserk"><strong>Berserk</strong> — hits hardest, dies fastest.</li>
+    <li id="brave"><strong>Brave</strong> — the complete fighter; gets a second wind once per fight.</li>
+    <li id="cautious"><strong>Cautious</strong> — hardest to kill; punishes attackers who miss. Breaks off a lair fight below 40% health.</li>
+    <li id="cowardly"><strong>Cowardly</strong> — poor swordsman, best archer and thief; may beg for mercy when felled. The safest king.</li>
   </ul>
   <p class="more">Full detail: <a href="kingdoms-call-rules.html#lairs">Lairs, Monsters &amp; Treasure</a> and <a href="kingdoms-call-rules.html#personal">Personal Combat &amp; Temper</a>.</p>
   <a class="totop" href="#overview">↑ top</a>
@@ -296,10 +368,10 @@
 <section id="victory">
   <div class="eyebrow">Part Eight · The Endgame</div>
   <h2>Diplomacy &amp; Winning</h2>
-  <h3>Diplomacy</h3>
+  <h3 id="diplomacy">Diplomacy</h3>
   <p>Realms are <strong>Neutral</strong>, <strong>Allied</strong> or <strong>at War</strong> with each other. Both sides must propose a treaty to move a step toward alliance; <strong>one</strong> declaration of war is enough to break it. Declarations take effect at the end of the turn — except from Evil and Undead realms, whose wars begin at once. An army is turned back from a Neutral realm's land, and from any province where a Neutral realm's army stands, unless it is your own land or an ally's; a lone hero still walks in, but may not raise armies there. Allies can march through each other's land and can jointly reach the dominance needed for the Reckoning, but they do not share the victory. In a game begun with <strong>three realms or fewer</strong>, war is the only declaration: no peace and no alliance. A Good realm never allies with an Evil or Undead realm, though they may make peace. A Good realm and its ally each see what the other sees of a realm both are at war with and have both met. A Good realm's host on Defend rides out to its ally's province when a realm at war with both attacks it, and a host of either standing in the other's province fights in its defence, at ×1.25 when it leads it. A Good realm and each of its allies earn gifts of friendship every turn they stay allied: 2g the first turn, 2g more each turn after. A Good realm's hosts fight at ×1.25 against a realm that declared war on it or its ally.</p>
-  <p><strong>Dispatches</strong> are how realms talk. A private dispatch is seen only by the realms in the conversation and the site's Overlord, not by your GM. Use <strong>⚑ Report</strong> on one that crosses a line, and your GM (or the Overlord, if your GM plays in the game) sees it. A realm that has conceded or been extinguished sends no private dispatches until the game is over: it may still write to All Realms, unless the GM blocks that too.</p>
-  <h3>The Reckoning</h3>
+  <p id="dispatches"><strong>Dispatches</strong> are how realms talk. A private dispatch is seen only by the realms in the conversation and the site's Overlord, not by your GM. Use <strong>⚑ Report</strong> on one that crosses a line, and your GM (or the Overlord, if your GM plays in the game) sees it. A realm that has conceded or been extinguished sends no private dispatches until the game is over: it may still write to All Realms, unless the GM blocks that too.</p>
+  <h3 id="calling-the-reckoning">The Reckoning</h3>
   <p>From <strong>turn 10</strong>, a living king whose realm (with its direct allies) holds enough of the <strong>world's total tax base</strong> may <strong>Call the Reckoning</strong>. The bar is set by the number of realms — <strong>45% in a four-realm game</strong>, 40% with six or more — and rises for each ally you bring (an ally never makes it cheaper). If nobody has called it by turn 15, the bar falls 5 points a turn to a floor of 25%. Your portal always shows your current bar.</p>
   <p>The call gives rivals <strong>two full turns</strong> to break the claim by driving you back below the bar. If it holds, the world is judged on <strong>Legacy</strong>: thirteen <strong>Imperial Titles</strong> — the Throne (largest tax base, 20 points) and twelve others worth 10 each, for the best general, admiral, monster-slayer, scholar, mage, spy, explorer and so on — plus 1 point per Legendary relic held. The most Legacy wins. Standings are shown from turn 5.</p>
   <div class="note tip"><span class="lbl">What that means for you</span>Winning is not just about being biggest. Every skill you push past 5, every discovery, every lair cleared and every battle won is building toward a Title. Keep a hand in several of them.</div>

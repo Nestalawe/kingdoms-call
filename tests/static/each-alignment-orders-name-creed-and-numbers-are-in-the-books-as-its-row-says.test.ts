@@ -28,6 +28,7 @@
 // and the order form's "kindred outlook" up to the steps at the base wage (its source read).
 // Level 0 (static): the content's rows imported (plain data), both books read as written in src/, the page's texts and
 // the GM's labels read by their syntax trees (tests/lib/source.ts); nothing runs.
+import { withoutItsAnchors } from '../lib/a-rulebook-without-its-anchors.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
@@ -45,8 +46,8 @@ import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import { entriesOf, stringsOf } from '../lib/source.ts';
 
-const RULEBOOK = fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8');
-const INTRO = fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules-intro.html'), 'utf8');
+const RULEBOOK = withoutItsAnchors(fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8'));
+const INTRO = withoutItsAnchors(fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules-intro.html'), 'utf8'));
 const ROWS: readonly AnAlignmentAbilityGivenAsAnOrder[] = Object.values(THE_ALIGNMENT_ORDERS);
 const KING = '<span class="pill k">king</span>';
 

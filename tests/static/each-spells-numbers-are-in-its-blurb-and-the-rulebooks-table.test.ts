@@ -29,6 +29,7 @@
 // question 46 (a) to (c)): each states the words of the turn's rule, and none the words it said before.
 // Level 0 (static): the content's spells, the hints' module (it imports only the content) and the rulebook's source are
 // files; nothing of the engine runs.
+import { withoutItsAnchors } from '../lib/a-rulebook-without-its-anchors.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -153,7 +154,7 @@ const theBattleMagicOf = (name: string) => SPELLS[name]?.desc.split('Battle magi
 /** The part of a blurb after "Combat:", up to its "Battle magic:", or none. */
 const theCombatOf = (name: string) => SPELLS[name]?.desc.split('Combat:')[1]?.split('Battle magic:')[0]?.trim() ?? null;
 
-const RULEBOOK = fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8');
+const RULEBOOK = withoutItsAnchors(fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8'));
 /** A spell's row of the rulebook's spell table, or none. */
 const theRulebooksRowOf = (name: string) =>
   RULEBOOK.split('\n').find((line) => line.includes(`<tr><td><strong>${name}</strong>`)) ?? null;
