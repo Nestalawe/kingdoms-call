@@ -431,9 +431,18 @@ const THIS_REPORT_COULD_NOT_BE_READ = "This report couldn't be read: tell the GM
 function theReportScreensBody(): HTMLElement {
   return theElementWithTheId('rp-layout', HTMLElement);
 }
-/** The report screen's body shown again, as it was before a plain error stood in its place. */
+/** The "← Current Turn" button beside a past turn's plain error: the banner that holds the other one is hidden with the
+ *  body. */
+function theWayBackBesideTheError(): HTMLElement {
+  return theElementWithTheId('back-to-the-current-turn', HTMLElement);
+}
+/** The report screen's body and its title shown again, as they were before a plain error stood in their place. */
 function theReportScreenShownAgain(): void {
   const body = theReportScreensBody();
+  theWayBackBesideTheError().style.display = 'none';
+  const theTitleWas = body.dataset['kcTitleWas'];
+  if (theTitleWas !== undefined) theElementWithTheId('report-title', HTMLElement).textContent = theTitleWas;
+  delete body.dataset['kcTitleWas'];
   const was = body.dataset['kcShownAs'];
   if (was === undefined) return;
   body.style.display = was;
@@ -446,7 +455,9 @@ function theReportScreenCouldNotBeRead(cause: unknown): void {
   const body = theReportScreensBody();
   body.dataset['kcShownAs'] ??= body.style.display;
   body.style.display = 'none';
-  theElementWithTheId('report-title', HTMLElement).textContent = THIS_REPORT_COULD_NOT_BE_READ;
+  const title = theElementWithTheId('report-title', HTMLElement);
+  body.dataset['kcTitleWas'] ??= title.textContent;
+  title.textContent = THIS_REPORT_COULD_NOT_BE_READ;
 }
 
 // ── TURN REPORT ────
@@ -1554,6 +1565,7 @@ export async function loadPastReport(gameId: string, playerIndex: number, turn: 
     await thePastTurnShown(gameId, playerIndex, turn);
   } catch (e) {
     theReportScreenCouldNotBeRead(e);
+    theWayBackBesideTheError().style.display = '';
   }
 }
 async function thePastTurnShown(gameId: string, playerIndex: number, turn: number) {
@@ -1663,6 +1675,7 @@ async function thePastTurnShown(gameId: string, playerIndex: number, turn: numbe
 }
 
 export function returnToCurrentReport() {
+  theReportScreenShownAgain(); // a past turn that couldn't be read had hidden it
   viewedTurn = null;
   refreshTurnNavHighlight();
   theElementWithTheId('prev-report-banner', HTMLElement).style.display = 'none';

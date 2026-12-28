@@ -953,6 +953,28 @@ describe('a past turn', () => {
       expect(textOf('prev-report-banner')).toBe('Viewing Turn 3 — read only. ← Current Turn');
     }
   });
+  test('one that cannot be read leaves "← Current Turn" beside the error, and it brings the live turn back', async () => {
+    await theReportOpened();
+    const theTitle = textOf('report-title');
+    const button = () => theElement('back-to-the-current-turn');
+    expect(button().style.display, 'not shown over a report that can be read').toBe('none');
+    // a snapshot whose hero is a gap: the screen can't draw it
+    answers['log'] = theLogs({ characters: [null] });
+    expect(theScreenAfter(await thePastTurnOpened(1))).toEqual(UNREADABLE);
+    expect(button().style.display).not.toBe('none');
+    expect(button().closest('#rp-layout'), 'outside the body the error hides').toBeNull();
+    button().click();
+    expect({
+      title: textOf('report-title'),
+      body: theElement('rp-layout').style.display,
+      button: button().style.display,
+      banner: theElement('prev-report-banner').style.display,
+    }).toEqual({ title: theTitle, body: 'flex', button: 'none', banner: 'none' });
+    // the live report itself unreadable: there is no turn to go back to
+    answers['seat'] = () => ok(aSeat('5'));
+    expect(theScreenAfter(await theReportOpened())).toEqual(UNREADABLE);
+    expect(button().style.display).toBe('none');
+  });
   test("with no snapshot, the chronicle is rebuilt from the GM's log: the lines that name this realm or its heroes", async () => {
     answers['everyColumn'] = () =>
       ok({
