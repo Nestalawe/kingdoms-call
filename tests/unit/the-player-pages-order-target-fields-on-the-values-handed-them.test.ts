@@ -228,6 +228,48 @@ describe('order-targets.ts: the Blood Offering hint', () => {
 describe('order-targets.ts: the target field', () => {
   const field = (c: Record<string, unknown>, action: string, more: Record<string, unknown> = {}, ph = 0) =>
     T.buildTargetField(hero(c), ph, { action, ...more });
+  test("the Broker field offers what the turn's brokers reach: a wanderer where the realm holds or has visited, word from there or where it has explored (R-190)", () => {
+    // The king's realm holds Ashmere (1), has visited Brackfen (2), has explored Crowmoor (3) and has only seen Dunholt
+    // (4) across its border; a wanderer stands in each
+    const names = ['', 'Ashmere', 'Brackfen', 'Crowmoor', 'Dunholt'];
+    const ids = [1, 2, 3, 4];
+    g['currentReport'] = {
+      kingdom: { alignment: 'Neutral', gold: 50 },
+      characters: [hero({ isKing: true })],
+      ownedProvinces: [{ id: 1 }],
+      visitedProvinceIds: [2],
+      worldMeta: {
+        cols: 4,
+        rows: 1,
+        provinces: ids.map((id) => ({
+          id,
+          row: 0,
+          col: id - 1,
+          name: names[id],
+          terrain: 'plains',
+          explored: id === 3 ? 20 : 0,
+        })),
+      },
+      provinceOrderData: Object.fromEntries(
+        ids.map((id) => [
+          id,
+          {
+            availableHeroes: [
+              { id: 70 + id, name: `Wanderer ${String(id)}`, race: 'Human', alignment: 'Neutral', skills: {} },
+            ],
+          },
+        ]),
+      ),
+    };
+    stage('');
+    const box = page.createElement('template');
+    box.innerHTML = String(field({ isKing: true }, 'Broker'));
+    const offered = [...box.content.querySelectorAll('option')].map((o) => o.getAttribute('value')).filter(Boolean);
+    expect(offered).toEqual(['hire:71', 'hire:72', 'spy:1', 'spy:2', 'spy:3']);
+    const hint = box.content.textContent;
+    expect(hint).toContain('any wandering hero in a province your realm holds or has visited');
+    expect(hint).toContain('any province it holds, has visited or has explored');
+  });
   test("the Use Item field offers the Philosopher's Stone a lair deals, and not a passive item", () => {
     // the Stone as a lair deals it (its power `promoteAll`, a Legendary relic), and a ring whose power is always active
     const stone = {
@@ -480,6 +522,7 @@ describe('order-targets.ts: the target field', () => {
               }
             : {}),
         },
+        visitedProvinceIds: [7], // as far as brokers reach (R-190)
         provinceOrderData: {
           7: {
             availableHeroes: [

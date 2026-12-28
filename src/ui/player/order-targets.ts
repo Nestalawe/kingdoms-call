@@ -1622,8 +1622,14 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theAlignmentOrdersRow('Broker'), c.isKing))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING commands the brokers" disabled>`;
       const thePriceOfWord = theRowsNumber(theAlignmentOrdersRow('Broker'), 'thePriceOfWordFromAProvince'); // its row's
-      const hireOpts = Object.values(provOrderData)
-        .flatMap((pd) => thereOrTheTypeError(pd, "'availableHeroes'").availableHeroes ?? [])
+      // the turn's reach (R-190): a wanderer in a province the realm holds or has visited; word from one it holds, has
+      // visited or has explored
+      const heldOrVisited: ReadonlySet<string> = new Set(
+        [...(report.ownedProvinces ?? []).map((p) => p.id), ...(report.visitedProvinceIds ?? [])].map(String),
+      );
+      const hireOpts = Object.entries(provOrderData)
+        .filter(([provId]) => heldOrVisited.has(provId))
+        .flatMap(([, pd]) => thereOrTheTypeError(pd, "'availableHeroes'").availableHeroes ?? [])
         .map((h) => {
           const w = heroHireWageOfP(h, report);
           if (w == null) return '';
@@ -1631,7 +1637,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         })
         .filter(Boolean);
       const spyOpts = (report.worldMeta?.provinces ?? [])
-        .filter((p) => p.name && p.terrain)
+        .filter((p) => p.name && p.terrain && (heldOrVisited.has(String(p.id)) || Number(p.explored) > 0))
         .map(
           (p) =>
             kcHtml`<option value="spy:${p.id}" ${target === 'spy:' + String(p.id) ? 'selected' : ''}>🕵 Buy word from ${p.name} (${thePriceOfWord}g — full Spy result)</option>`,
@@ -1644,7 +1650,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _bHasPick = typeof target === 'string' && (target.startsWith('hire:') || target.startsWith('spy:'));
       const _bPh = kcHtml`<option value="" ${_bHasPick ? '' : 'selected'}>— choose what the brokers are to buy —</option>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="syncHiredHeroCard(${kcArg(String(c.id))},${kcArg(ph)})">${_bPh}${hireOpts}${spyOpts}</select>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Money moves what armies cannot: hire any wandering hero the realm can see (they stay where they are and act next phase), or buy a guaranteed Spy report on any province the realm has seen — ${thePriceOfWord}g.</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Money moves what armies cannot: hire any wandering hero in a province your realm holds or has visited (they stay where they are and act next phase), or buy a guaranteed Spy report on any province it holds, has visited or has explored — ${thePriceOfWord}g.</div>`;
     }
     // ── GOOD: SWEAR A VOW ── one of the five vows, of those no other living hero of the realm holds; sworn in a
     // province the realm holds, kept until he dies

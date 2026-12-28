@@ -4730,7 +4730,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     const markup = field_(neutral, kingId, 'Broker', target);
     const option = theOptionsOf(markup).find((o) => o.value === target);
     const [inTheOption] = /\((\d+)g — full Spy result\)/.exec(option?.words ?? '')?.slice(1) ?? ['(not offered)'];
-    const [inTheNote] = words(markup, /a guaranteed Spy report on any province the realm has seen — (\d+)g/);
+    const [inTheNote] = words(markup, /a guaranteed Spy report on any province it holds, .* — (\d+)g/);
     const goldOf = (G: Obj) => Number(realmZeroOf(G)['gold']);
     const spent = goldOf(neutral.state) - goldOf(theTurnPlaysTheOrder(neutral.state, kingId, 'Broker', target).G);
     const row = theRowsNumber('broker', 'thePriceOfWordFromAProvince');
