@@ -47,6 +47,7 @@ import {
   theRiseLichdomGives,
 } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
 import { hexDistP } from '../world/map-helpers.ts';
+import { areAllied } from '../realms/relations-and-captures.ts';
 import type { Character, GameState, Grave, Province } from '../../schemas/saved-game-state.ts';
 
 /** The state as the new turn's end clears it: the turn's lists of the heroes raised and the orders held for the
@@ -177,7 +178,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   });
 
-  // 7c5. sd22 Informant Network: reveal one random enemy character location
+  // 7c5. sd22 Informant Network: reveal where one random hero of another realm, not an ally's, stands
   G.players.forEach((p, pi) => {
     // (the discoveries' registry's: "visibility: a realm's discoveries name an unseen captain")
     if (!doARealmsDiscoveriesNameAnUnseenCaptain(G.players[pi])) return;
@@ -192,15 +193,16 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
     // R-119: the informants pass over a hero whose Invisibility held this turn (the counter has moved on: the turn
     // played is the one before). A hero of the realm's own stands in a province it sees, so none is among them.
-    const enemyChars = G.characters.filter(
+    const theHeroesTheyMayName = G.characters.filter(
       (c) =>
         c.alive &&
         c.player !== null &&
         !c.isKing &&
+        !areAllied(turnContext, pi, c.player) && // R-212: any realm's hero but an ally's
         !_seen.has(c.location) &&
         !isHiddenByInvisibilityFrom(turnContext, c, pi, G.turn - 1),
     );
-    if (enemyChars.length === 0) {
+    if (theHeroesTheyMayName.length === 0) {
       emit(turnContext, {
         type: 'system',
         fact: { kind: 'the informants surface no enemy captain unseen' },
@@ -210,7 +212,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       });
       return;
     }
-    const target = theOneThePickFell(enemyChars[Math.floor(kcRng() * enemyChars.length)]);
+    const target = theOneThePickFell(theHeroesTheyMayName[Math.floor(kcRng() * theHeroesTheyMayName.length)]);
     const tProv = G.world.provinces[target.location];
     emit(turnContext, {
       type: 'system',

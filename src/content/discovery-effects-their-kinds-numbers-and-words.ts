@@ -221,7 +221,7 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   'grave-keeping': { kind: 'graveDecay' },
   // War Academy (sd08): the chance each company at the realm's capital trains up a grade at the new turn
   'war-academy': { kind: 'homePromotion' },
-  // Informant Network (sd22): an unseen enemy captain named at the new turn
+  // Informant Network (sd22): an unseen hero of another realm, not an ally's, named at the new turn
   'informant-network': { kind: 'informants' },
   // Arcane Observatory (sd39): an uncharted province charted in full at the new turn
   'arcane-observatory': { kind: 'turnReveal' },

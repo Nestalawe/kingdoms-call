@@ -12493,7 +12493,7 @@ export const SAGE_DISCOVERIES_P = [
     id: 'sd22',
     name: 'Informant Network',
     category: 'Espionage',
-    desc: 'Once per turn, you learn the location of one random enemy character you cannot already see.',
+    desc: "Once per turn, you learn the location of one random hero you cannot already see: another realm's hero, not an ally's, and never a king.",
     effect: { kind: 'informants' },
   },
   {

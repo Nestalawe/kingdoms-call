@@ -22,7 +22,7 @@
 // companies away or an ally's at the home; the home is the first province the realm holds with a tax of 10 or more, in
 // the map's order; none without one, nor without the Academy; two realms each their own. The wounded mend: Physick
 // Gardens 3 HP (told, the hero named), never past the maximum; Royal Physicians 4 for the king only; nobody for another
-// realm's gardens. The Informant Network names one captain of another realm the realm can't see (an ally's too), the
+// realm's gardens. The Informant Network names one captain of another realm the realm can't see (never an ally's: R-212), the
 // highest die the last of the roll, the lowest the first; nothing new for a captain on the realm's land or beside its
 // hero, a king, a wanderer, the fallen; another realm's land and the realm's own fallen give it no eyes; two realms
 // each their own. The Arcane Observatory charts one unmapped province in full (99% is unmapped), the last or the first
