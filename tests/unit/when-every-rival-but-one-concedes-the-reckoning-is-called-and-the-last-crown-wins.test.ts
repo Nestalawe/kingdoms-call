@@ -2,7 +2,7 @@
 // at once: the realm still standing wins, by concession, and the final Legacy standings (every realm, its titles and
 // its score) are published, the world told of both. The survivor's report flags each conceded rival as such, for its
 // Diplomacy card. What the card shows is
-// page/the-player-portals-diplomacy-card-shows-a-conceded-realm-and-an-extinguished-one.test.ts.
+// unit/the-player-portals-diplomacy-card-shows-a-conceded-realm-and-an-extinguished-one.test.ts.
 //
 // Level 1 (unit): the turn's victory step (victoryTheReckoningEliminationConcessionAndTheAnnouncement, src/engine/turn/
 // diplomacy-resolution-and-victory-…), called on the turn's context as the turn calls it after the phases, on a world

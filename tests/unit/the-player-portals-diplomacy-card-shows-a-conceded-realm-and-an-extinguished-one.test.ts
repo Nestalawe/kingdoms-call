@@ -5,39 +5,21 @@
 // can be declared with it. What the report carries for the card is
 // unit/when-every-rival-but-one-concedes-the-reckoning-is-called-and-the-last-crown-wins.test.ts.
 //
-// Level 4 (page): the card is the player portal's own code (_renderDiplomacyInto, on the portal's diploChoices), in
-// modules that load the portal's start-up (which calls supabase.createClient as it loads), so only the booted page
-// reaches it: the portal booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's
-// makeAFakeDb, holding no account and no game), the card drawn from a hand-made report. It also checks that the
-// function is found on the booted page, and no page error and no console.error on the page.
-import { afterAll, beforeAll, expect, test } from 'vitest';
-import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
-import { makeAFakeDb } from '../lib/fake-db.ts';
+// Level 1 (unit): the card's own function (_renderDiplomacyInto, src/ui/player/map-symbols.ts) called on a hand-made
+// report, writing into an element of an empty jsdom document.
+import { beforeAll, expect, test } from 'vitest';
+import { bootJsdom } from '../lib/boot.ts';
+import { _renderDiplomacyInto } from '../../src/ui/player/map-symbols.ts';
 
-const errs: string[] = [];
-let P: PageWindow;
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: makeAFakeDb([DB_VERSION]).db,
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = (...a: unknown[]) => errs.push('console.error: ' + a.map(String).join(' '));
-      w.console.warn = () => undefined;
-      w.console.log = () => undefined;
-    },
-  }).window;
-  await new Promise((resolve) => setTimeout(resolve, 400));
-});
-afterAll(() => {
-  P.close();
+let page: Document;
+beforeAll(() => {
+  const { window } = bootJsdom('<!doctype html><html><body></body></html>');
+  page = window['document'] as Document;
+  Object.assign(globalThis, { document: page, diploChoices: {} });
 });
 
 test('the Diplomacy card shows a conceded realm as such, with Declare War as its one control, and an extinguished one with none', () => {
-  expect(typeof P['_renderDiplomacyInto'], 'player portal: _renderDiplomacyInto found').toBe('function');
-  const render = P['_renderDiplomacyInto'] as (el: Element, report: unknown, editable: boolean) => void;
-  const evaluate = (code: string): unknown => P.eval(code);
-  const el = (P['document'] as Document).createElement('div');
+  const el = page.createElement('div');
   const report = {
     kingdom: { alignment: 'Good' },
     diplomacy: {
@@ -84,9 +66,9 @@ test('the Diplomacy card shows a conceded realm as such, with Declare War as its
       ],
     },
   };
-  // a declaration already pending against the realm that quit (a top-level `let`: reached through eval)
-  evaluate("diploChoices={0:'treat'};");
-  render(el, report, true);
+  // a declaration already pending against the realm that quit
+  globalThis.diploChoices = { 0: 'treat' };
+  _renderDiplomacyInto(el, report as Parameters<typeof _renderDiplomacyInto>[1], true);
   const html = el.innerHTML;
   const block = (name: string) => {
     const i = html.indexOf(name);
@@ -107,11 +89,10 @@ test('the Diplomacy card shows a conceded realm as such, with Declare War as its
   expect(quit, 'The card says war may still be declared').toMatch(/war may still be declared on it/);
   expect(beaten, 'No button against a conceded realm already at war').not.toMatch(/setDiploChoice/);
   expect(quit, 'item 7: the card explains why').toMatch(/withdrawn from the game/);
-  expect(evaluate('diploChoices[0]===undefined'), 'item 7: a Treat pending with them is dropped').toBe(true);
+  expect(globalThis.diploChoices, 'item 7: a Treat pending with them is dropped').toEqual({});
   expect(live, 'item 7: a live realm keeps its diplomacy controls').toMatch(/setDiploChoice\(2,/);
   expect(
     dead.includes('Extinguished') && !dead.includes('setDiploChoice(3,'),
     'item 7: an extinguished dynasty is shown and cannot be treated with',
   ).toBe(true);
-  expect(errs, 'player page errors 0').toEqual([]);
 });

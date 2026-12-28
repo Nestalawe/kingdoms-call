@@ -30,7 +30,6 @@ import {
 } from './report.ts';
 import { renderReckoningOrders, renderTitles, setReckoningCall } from './titles.ts';
 import { refreshAllMoveModeNotes } from './move-analysis.ts';
-import { poSeaAnalysis } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
   addEncounterTactic,
   buildOrdersForm,
@@ -69,14 +68,7 @@ import {
 } from './briefing-and-submit.ts';
 import { PRIMAL_ARMY_SPEEDS, druidNeedP } from './skills-and-projections.ts';
 import { buildTargetField, leaveToggleAll, updateLeaveTarget, updateRecruitTarget } from './order-targets.ts';
-import {
-  popupKnownChars,
-  terrorNoteP,
-  _renderDiplomacyInto,
-  renderDiplomacy,
-  applyMapSymLegend,
-  MAP_SYM,
-} from './map-symbols.ts';
+import { _renderDiplomacyInto, renderDiplomacy, applyMapSymLegend, MAP_SYM } from './map-symbols.ts';
 import {
   _closeMapTip,
   highlightMapProv,
@@ -227,8 +219,6 @@ Object.assign(window, {
   msgContacts, // ui/player/dispatches.ts
   openReport, // ui/player/report.ts
   pollForUpdates, // ui/player/game-lists.ts
-  popupKnownChars, // ui/player/map-symbols.ts
-  poSeaAnalysis, // ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts
   PRIMAL_ARMY_SPEEDS, // ui/player/skills-and-projections.ts
   renderDiplomacy, // ui/player/map-symbols.ts
   renderMessageThread, // ui/player/dispatches.ts
@@ -236,7 +226,6 @@ Object.assign(window, {
   renderReportView, // ui/player/report.ts
   renderTitles, // ui/player/titles.ts
   setMsgChannel, // ui/player/dispatches.ts
-  terrorNoteP, // ui/player/map-symbols.ts
   unitTypeOf, // engine/rules-on-plain-values/unit-types-and-base-strength.ts
   updateMsgComposer, // ui/player/dispatches.ts
 });
