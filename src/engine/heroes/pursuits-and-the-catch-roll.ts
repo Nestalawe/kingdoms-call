@@ -488,7 +488,10 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
         d.id !== quarry.id &&
         d.player === quarry.player &&
         d.location === prov.id &&
-        (asItsGuardReadsIt(d.armies) ?? []).length > 0,
+        (asItsGuardReadsIt(d.armies) ?? []).length > 0 &&
+        // one who has fought a battle this phase stands aside with his host (R-547)
+        d._foughtStalledBattlePhase !== ph &&
+        fieldBattlePhase[d.id] !== ph,
     );
     const combinedAtk = { ...c, armies: [...(asItsGuardReadsIt(c.armies) ?? [])] };
     const combinedDef = {
