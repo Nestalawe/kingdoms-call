@@ -246,7 +246,6 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         theTax: t,
         itStillResentsItsEnslavement: theEnslavedProvinceStillPaysLess(pv, G.turn),
       });
-      if (pv._earthquakeTax) t = Math.max(0, t - (pv._earthquakeTax || 0));
       // every province-tax discovery (sd11 / sd15 / sd18 and the heritage & creed ones), capped
       // per discovery — see discTaxAdd. Keep in step with buildTurnReport.
       t += discTaxAdd(p, pv, G, pi, _taxAcc, _taxCap);

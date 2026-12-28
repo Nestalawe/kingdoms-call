@@ -733,8 +733,6 @@ export function theWordsOfAUnitsModifier(reason: AUnitsModifierInTheLadder): str
       return `Terror ${ladderFm(reason.multiplier)}`;
     case 'the pre-battle volleys and spells':
       return 'pre-battle volleys & spells';
-    case 'phantasmal armies':
-      return `Phantasmal Armies ${ladderFm(reason.multiplier)}`;
     case "the commander's magic items":
       return "commander's magic items";
     case "the unit's ability":

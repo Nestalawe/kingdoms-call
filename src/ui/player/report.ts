@@ -212,7 +212,6 @@ type ADiscoveryAsTheCardReadsIt = NonNullable<NonNullable<TheReportTheFormHolds[
 /** The realm's figures as the realm card reads them: the treasury, the wages, and the tax ledger's lines. */
 type TheRealmAsTheRealmCardReadsIt = NonNullable<TheReportTheFormHolds['kingdom']> &
   Readonly<Partial<Record<ALineOfTheTaxLedger, number>>> & {
-    readonly sageDiscG?: number | null | undefined;
     readonly rawTaxBase?: number | null | undefined;
     readonly hostLeaderG?: number | undefined;
     readonly orcSpoilsG?: number | undefined;
@@ -226,12 +225,7 @@ type TheRealmAsTheRealmCardReadsIt = NonNullable<TheReportTheFormHolds['kingdom'
 type ALineOfTheTaxLedger =
   | 'consecG'
   | 'neutralTradeBonus'
-  | 'sdRecords'
-  | 'sdAgri'
-  | 'sdMining'
-  | 'sdAqueduct'
-  | 'sdCreed'
-  | 'interestBonus'
+  | 'sageDiscG'
   | 'sdGrand'
   | 'taxBonus'
   | 'perProvBonus'
@@ -244,7 +238,6 @@ type ALineOfTheTaxLedger =
   | 'cutpurseG'
   | 'championG'
   | 'castellanG'
-  | 'earthquakeReduction'
   | 'embargoReduction'
   | 'enslaveReduction'
   | 'taxBonusCutG'
@@ -735,14 +728,11 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         // A ledger: the bare province tax first, then one line per SOURCE of bonus, then penalties —
         // the lines always sum to the total above. Every gold-paying Sage discovery is ONE line.
         const K = (k: ALineOfTheTaxLedger) => (kingdom[k] ?? 0) || 0;
-        const sage =
-          kingdom.sageDiscG ??
-          K('sdRecords') + K('sdAgri') + K('sdMining') + K('sdAqueduct') + K('sdCreed') + K('interestBonus');
         const bonuses = (
           [
             [K('consecG'), 'consecrated ground'],
             [K('neutralTradeBonus'), 'Markets'],
-            [sage, 'Sage Discoveries'],
+            [K('sageDiscG'), 'Sage Discoveries'],
             [K('sdGrand'), 'Grand Design'],
             [K('taxBonus'), 'magic items (tax bonus)'],
             [K('perProvBonus'), "Merchant's Ledger"],
@@ -757,12 +747,11 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
             [K('castellanG'), 'the Castellan'],
           ] satisfies [amount: number, source: string][]
         ).filter((b) => b[0] > 0);
-        const eq = K('earthquakeReduction'),
-          ens = K('enslaveReduction'),
+        const ens = K('enslaveReduction'),
           emb = K('embargoReduction');
         const bonusSum = bonuses.reduce((a, b) => a + b[0], 0);
         // older saved reports carry no rawTaxBase — derive it so the ledger still sums
-        const rawBase = kingdom.rawTaxBase ?? Math.max(0, taxIncome - bonusSum + eq + ens + emb);
+        const rawBase = kingdom.rawTaxBase ?? Math.max(0, taxIncome - bonusSum + ens + emb);
         const row = (txt: string, col: string) =>
           kcHtml`<div style="font-size:.62rem;color:${col};margin-top:1px;line-height:1.3">${txt}</div>`;
         const incl = [
@@ -778,7 +767,6 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
               )
             : '',
         ];
-        const eqLine = eq > 0 ? row(`−${String(eq)}g lost to earthquake damage`, '#c00') : '';
         const ensLine = ens > 0 ? row(`−${String(ens)}g enslaved provinces seethe`, '#c00') : '';
         // an Embargo on the realm (R-391)
         const embLine =
@@ -792,7 +780,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         // actually banked this turn (with any one-turn Bless / Earthquake / Sabotage effects) is
         // the "collects...g in taxes" line under Kingdom Events.
         const noteLine = kcHtml`<div style="font-size:.6rem;color:var(--stone);margin-top:2px;line-height:1.3">projected for next turn — this turn's actual take is under Kingdom Events</div>`;
-        return kcHtml`${incl}${eqLine}${ensLine}${embLine}${noteLine}`;
+        return kcHtml`${incl}${ensLine}${embLine}${noteLine}`;
       })()}</div>
       <div class="stat-box"><div class="stat-label">Army Wages</div><div class="stat-value" style="color:${armyWages > 0 ? '#c00' : 'inherit'}">${armyWages}g/turn</div>${(kingdom.hostLeaderG ?? 0) > 0 ? kcHtml`<div style="font-size:.62rem;color:#1d5a1d;margin-top:2px;line-height:1.3">after −${kingdom.hostLeaderG}g the Host-Leader</div>` : ''}${(kingdom.orcSpoilsG ?? 0) > 0 ? kcHtml`<div style="font-size:.62rem;color:#1d5a1d;margin-top:2px;line-height:1.3">after −${kingdom.orcSpoilsG}g Orcish war-spoils</div>` : ''}${kingdom.nextArmyWages != null && kingdom.nextArmyWages !== kingdom.armyWages ? kcHtml`<div style="font-size:.62rem;color:#2a2419;margin-top:2px;line-height:1.3">next turn: ${kingdom.nextArmyWages}g</div>` : ''}</div>
       <div class="stat-box"><div class="stat-label">Hero Wages</div><div class="stat-value" style="color:${heroWages > 0 ? '#c00' : 'inherit'}">${heroWages}g/turn</div>${(kingdom.heroWageDisc ?? 0) > 0 ? kcHtml`<div style="font-size:.62rem;color:#1d5a1d;margin-top:2px;line-height:1.3">after −${kingdom.heroWageDisc}g wage discounts</div>` : ''}${kingdom.nextHeroWages != null && kingdom.nextHeroWages !== kingdom.heroWages ? kcHtml`<div style="font-size:.62rem;color:#2a2419;margin-top:2px;line-height:1.3">next turn: ${kingdom.nextHeroWages}g</div>` : ''}</div>

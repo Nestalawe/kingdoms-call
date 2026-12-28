@@ -405,10 +405,8 @@ export interface ProvinceAsSeen {
   /** Its population, and whether it is the capital this realm founded: its own provinces. */
   population?: AsItIs<number>;
   foundedByThisRealm?: boolean;
-  /** The last turn of an Enslave's resentment and the tax an earthquake still takes: its own provinces (the tax
-   *  forecast). */
+  /** The last turn of an Enslave's resentment: its own provinces (the tax forecast). */
   _enslavedUntil?: AsItIs<number>;
-  _earthquakeTax?: AsItIs<number>;
   /** The units garrisoned here: its own, visited, a hero of its own there or spied, or its ally sees them (R-276), unless
    *  a Pagan realm's mist hides them from it (R-382) (race, skeleton and the Wild Hunt's term for its own and visited ones
    *  only). */
@@ -1194,7 +1192,6 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             population: q.population,
             foundedByThisRealm: homeFounderOf(state, p.id) === realm,
             _enslavedUntil: q._enslavedUntil,
-            _earthquakeTax: q._earthquakeTax,
           }
         : {}),
       // a mist hides the garrison as it hides the hosts there (R-382): from a Spy and an ally's sight too
