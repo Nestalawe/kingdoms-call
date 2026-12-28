@@ -219,14 +219,10 @@ describe('the swords cleared, called directly', () => {
       players: [{ _isBot: true }],
     });
   });
-  test.each([
-    ['no map', {}],
-    ['a map with no provinces', { world: {} }],
-    ['an empty province list', { world: { provinces: [] } }],
-  ])('a save with %s is left as it was', (_, G) => {
-    const before = JSON.stringify(G);
+  test('a save with an empty province list is left as it was', () => {
+    const G = { world: { provinces: [] } };
     clear(G);
-    expect(JSON.stringify(G)).toBe(before);
+    expect(G).toEqual({ world: { provinces: [] } });
   });
   test('resolveTurn calls it once, with the save it read, after the save’s upgrades and before the context is made', () => {
     const order: string[] = [];

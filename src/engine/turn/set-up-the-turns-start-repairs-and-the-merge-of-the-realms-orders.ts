@@ -43,18 +43,11 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 // row's player index) and the orders its row holds, and fills the collectors. The first three bodies keep
 // resolveTurn's indent.
 
-/** The save as the swords' clearing reads it, as it is read (its world, its provinces' list or a province may be
- *  missing: the body's guards). */
+/** The save as the swords' clearing reads it (a province may be missing from the list: the body's guard). */
 interface TheSaveAsTheSwordsClearingReadsIt {
-  readonly world?:
-    | {
-        readonly provinces?:
-          | readonly (Pick<Province, '_hadBattleThisTurn' | '_combatPlayersThisTurn'> | null | undefined)[]
-          | null
-          | undefined;
-      }
-    | null
-    | undefined;
+  readonly world: {
+    readonly provinces: readonly (Pick<Province, '_hadBattleThisTurn' | '_combatPlayersThisTurn'> | null | undefined)[];
+  };
 }
 /** The state as the turn's start writes it: the heroes' orders for the turn (the saved state holds them cleared), and
  *  the turn's lists of the heroes raised and of the orders and plans held for a hero a realm means to raise, charm or
@@ -107,7 +100,7 @@ export function lastTurnsBattleAndDuelSwordsClearedFromTheMap(G: TheSaveAsTheSwo
   // reporting them a second time (the "duel icon that won't go away"). Clear them here, at the
   // top of the turn, whatever the save held. (This is the only place they are cleared: the reports
   // write nothing to the world.)
-  (G.world?.provinces ?? []).forEach((p) => {
+  G.world.provinces.forEach((p) => {
     if (p) {
       delete p._hadBattleThisTurn;
       delete p._combatPlayersThisTurn;
