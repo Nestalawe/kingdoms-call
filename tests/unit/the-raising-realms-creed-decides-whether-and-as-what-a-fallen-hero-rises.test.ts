@@ -2,7 +2,8 @@
 // realm's report greys out the body of a hero of the Undead creed, with its reason, and its computer realm's plan
 // (botRaiseTargets) leaves him; an Undead realm's report says he would rise Undead, and its plan raises him, his wage
 // worked out for his new creed. Sir Aldo, a Divine hero of Esterhold (realm 1), and Mordric, an Undead hero of
-// Esterhold, lie fallen at Varn's Ford, where Brother Kell of Grimholt (realm 0) stands.
+// Esterhold, lie fallen at Varn's Ford, where Brother Kell of Grimholt (realm 0) stands. A body whose soul an Undead realm
+// holds bound is greyed out too, whatever the creeds (R-345), and the report never says which realm holds it.
 // Level 1 (unit): the view (playerView), the report (buildTurnReport) and the bots' plan called as the engine calls them,
 // on the middle of a bot world made on the engine's modules
 // (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). Not lower: the report and the plan read
@@ -79,6 +80,47 @@ describe('a Divine realm and a hero of the Undead creed (R-490)', () => {
   test('its computer realm raises Sir Aldo and leaves Mordric where he lies', () => {
     const s = stage('Divine');
     expect(theBodiesGrimholtWouldRaise(s)).toEqual([[s.aldo.id, 3]]);
+  });
+});
+
+describe('a soul an Undead realm holds bound (R-345)', () => {
+  const HELD = 'their soul is held bound until an Undead king falls';
+  interface AGrave {
+    id: number;
+    _soulBoundBy?: number;
+  }
+  const theGraves = (s: Stage) => Reflect.get(s.b.G, 'heroGraveyard') as AGrave[];
+  /** The graves of these fallen, each soul held bound by Esterhold (realm 1). */
+  const bound = (s: Stage, ...fallen: Stage['aldo'][]) => {
+    for (const g of theGraves(s)) if (fallen.some((c) => c.id === g.id)) g._soulBoundBy = 1;
+    return s;
+  };
+  test('is greyed out with the reason, before the creed is asked, as the spell asks it', () => {
+    const s = stage('Divine');
+    expect(theBodiesAsTheReportListsThem(bound(s, s.mordric)).map((b) => b.slice(0, 2))).toEqual([
+      [true, ''],
+      [false, HELD],
+    ]);
+    expect(theBodiesAsTheReportListsThem(bound(s, s.aldo)).map((b) => b.slice(0, 2))).toEqual([
+      [false, HELD],
+      [false, HELD],
+    ]);
+  });
+  test("a realm's own last monarch, his soul held bound, is greyed out too", () => {
+    const s = stage('Neutral');
+    for (const g of theGraves(s)) if (g.id === s.aldo.id) Object.assign(g, { player: 0, _monarch: true });
+    must(s.b.G.players[0], 'realm 0')['_resurrectableMonarchId'] = s.aldo.id;
+    expect(theBodiesAsTheReportListsThem(s)[0]?.slice(0, 2)).toEqual([true, '']);
+    expect(theBodiesAsTheReportListsThem(bound(s, s.aldo))[0]?.slice(0, 2)).toEqual([false, HELD]);
+  });
+  test('the Fallen Heroes card is told of a held soul, and never which realm holds it', () => {
+    const s = stage('Neutral');
+    bound(s, s.aldo);
+    const seen = buildTurnReport(playerView(s.b.G as never, 0)).visibleDeadHeroes;
+    const said = (id: number) => seen.find((g) => g.id === id);
+    expect(said(s.aldo.id)).toMatchObject({ theSoulIsHeldBound: true });
+    expect(JSON.stringify(said(s.aldo.id))).not.toMatch(/Esterhold|oundBy/);
+    expect(said(s.mordric.id)).not.toHaveProperty('theSoulIsHeldBound');
   });
 });
 
