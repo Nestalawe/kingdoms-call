@@ -7,20 +7,25 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { ThePlayersWorld } from '../lib/fake-db.ts';
 import { bootScenario } from '../lib/scenario.ts';
+import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 import { playerPortalSignedIn } from './started.ts';
 import { handThePageTheFakeDb } from './the-fake-db-handed-to-chromium.ts';
 
-// The turn is played once per worker. Its page gets the seed the script's (its process's first page) got from
-// KC_SEED, whatever else this worker has booted (tests/lib/boot.ts).
-let played: Promise<Record<string, unknown> | null> | undefined;
-function report() {
-  played ??= (async () => {
-    const sc = await bootScenario({ seed: (Number(process.env['KC_SEED']) >>> 0) + 0x10000 });
-    const res = await sc.turn({ realms: 2, cols: 8, rows: 7 });
-    return sc.W.buildTurnReport(sc.W.playerView(res.S2, 0));
-  })();
-  return played;
-}
+// The turn is played once for the file, before its tests: they run one after another in one worker (the config runs
+// tests side by side, and each worker would play the turn again). Its page gets the seed the script's (its process's
+// first page) got from KC_SEED, whatever else this worker has booted (tests/lib/boot.ts).
+test.describe.configure({ mode: 'default' });
+/** The GM portal booted, a world made and one turn played in jsdom: about 20 s alone on a Windows laptop, 25 s to 30 s
+ *  beside the other specs. */
+const THE_STAGED_TURN_MS = 90_000;
+let rep: Record<string, unknown> | null = null;
+
+test.beforeAll(async () => {
+  test.setTimeout(timeLimitGivenAsANumber(THE_STAGED_TURN_MS).timeout);
+  const sc = await bootScenario({ seed: (Number(process.env['KC_SEED']) >>> 0) + 0x10000 });
+  const res = await sc.turn({ realms: 2, cols: 8, rows: 7 });
+  rep = sc.W.buildTurnReport(sc.W.playerView(res.S2, 0));
+});
 
 interface Seen {
   phone: boolean;
@@ -101,8 +106,7 @@ const SHOW_AND_MEASURE = `(async()=>{
   return out;
 })()`;
 
-test('the staged report carries an 8×7 world', async () => {
-  const rep = await report();
+test('the staged report carries an 8×7 world', () => {
   expect(rep?.['worldMeta']).toMatchObject({ cols: 8, rows: 7 });
 });
 
@@ -145,7 +149,6 @@ test.describe('phone', () => {
 
 // Opens the player's report of the staged turn and measures the map. Fails on any page error.
 async function open(page: Page): Promise<Seen> {
-  const rep = await report();
   const errs: string[] = [];
   await handThePageTheFakeDb(page, WORLD);
   page.on('pageerror', (e) => errs.push(e.message));
