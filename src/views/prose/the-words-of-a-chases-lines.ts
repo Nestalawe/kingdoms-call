@@ -43,6 +43,8 @@ export function theWordsOfAChasesLine(fact: TheFactOfAChasesLine): string {
       return `${fact.heroName} overtakes ${fact.quarryName} in ${fact.provinceName}, but ${fact.quarrysRealmName ?? 'their realm'} is not at war with ${fact.chasersRealmName ?? 'us'} — the two columns pass without bloodshed.`;
     case 'a chaser closes on his quarry on ground already a battlefield':
       return `${fact.heroName} closes on ${fact.quarryName} in ${fact.provinceName}, but the ground is already a battlefield this season — the reckoning must wait.`;
+    case 'a chaser closes on his quarry but one of the two has fought a personal combat this phase':
+      return `${fact.heroName} closes on ${fact.quarryName} in ${fact.provinceName}, but ${fact.theQuarryHasFought ? fact.quarryName : fact.heroName} has already fought a personal combat this season — the chase goes on next season.`;
     case 'a chaser runs his quarry to ground and forces battle':
       return `⚔ ${fact.heroName} runs ${fact.quarryName} to ground in ${fact.provinceName} and forces battle!`;
     case 'a chaser carries the field but the province is still held':

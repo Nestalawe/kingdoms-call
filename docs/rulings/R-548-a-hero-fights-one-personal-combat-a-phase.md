@@ -1,9 +1,9 @@
 # R-548: A hero fights one personal combat a phase
 
 - **Decided:** 2026-12-28, a maintainer
-- **Status:** Decided, not built
+- **Status:** Confirmed
 - **Source:** Asked on 28 December 2026, when a maintainer wanted to confirm that each hero may only ever have one personal combat a phase, which was not the rule: should it be? Answer: option (a), yes, for every hero.
-- **Enforced by:** no test yet
+- **Enforced by:** [`pursuits-and-the-catch-roll`](../../tests/unit/pursuits-and-the-catch-roll.test.ts), [`defend-watches`](../../tests/unit/defend-watches.test.ts), [`war-orders-called-directly`](../../tests/unit/war-orders-called-directly.test.ts), [`phase-stages-called-directly`](../../tests/unit/phase-stages-called-directly.test.ts)
 
 A hero fights at most one personal combat with another hero in a phase, whoever began it. It covers an Encounter, a
 chase that ends in one, a lone hero's ambush from Defend, and a Challenge.
@@ -22,7 +22,5 @@ failed Charm's fight.
 
 Example: Korg and Yarrow both hunt Sir Aldric. In phase 2 Korg catches and wounds him, and neither flees. Yarrow, who
 catches him later in the same phase, must wait: his chase goes on in phase 3.
-
-**Note:** Decided, not yet built.
 
 In the maintainer's words: "Accept all - go with your recommendations for those I haven't specifically answered and also go with your recommendations on your new questions"

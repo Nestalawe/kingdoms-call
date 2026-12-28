@@ -49,6 +49,10 @@ import { isHostileInvasion, phaseInitCompare } from '../turn/phase-intents-and-d
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theProvincesARealmsHostOnDefendRidesOutAcross } from '../rules/the-registry-of-alignment-abilities.ts';
 import { isTheProvinceStruckByNightInThisPhase } from '../battle/a-battle-fought-by-night.ts';
+import {
+  hasAHeroFoughtHisPersonalCombatThisPhase,
+  markBothAsHavingFoughtTheirPersonalCombatThisPhase,
+} from '../heroes/a-hero-fights-one-personal-combat-a-phase.ts';
 import type { AHeroAsAHostGainedHasHim } from '../battle/hosts-gained-in-a-province.ts';
 import type { APhaseIntent, ThePhasesIntents } from '../turn/phase-intents-and-dependency-ordering.ts';
 import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
@@ -885,7 +889,8 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
     if (!c.alive || c.player == null || !c._defend?.active || isAHeroHeldCaptive(c)) return; // a captive keeps no watch (Ransom)
     if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) return; // ONLY lone characters ambush (armed ones ride out above)
     if (c._defendReactedPhase === ph) return; // one reaction per phase
-    if (c._encounteredThisPhase != null) return; // already in a personal fight this phase
+    // already met this phase, or his one personal combat of the phase fought (R-548)
+    if (c._encounteredThisPhase != null || hasAHeroFoughtHisPersonalCombatThisPhase(c)) return;
     const here = G.world.provinces[c.location];
     if (!here) return;
     // Watch zone: the province he stands on plus its immediate neighbours.
@@ -903,7 +908,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       if (!areEnemies(turnContext, c.player, e.player)) return false;
       if (asItsGuardReadsIt(e.location) == null || !zoneIds.has(e.location)) return false;
       if (e._enteredProvThisPhase !== e.location) return false; // must have MARCHED IN this phase (a real incursion)
-      if (e._encounteredThisPhase != null) return false;
+      if (e._encounteredThisPhase != null || hasAHeroFoughtHisPersonalCombatThisPhase(e)) return false;
       if (e._vanishTurn === G.turn) return false; // THIEF L9 Vanish: no ambush lands on a vanished quarry
       if (isAHeroHeldCaptive(e)) return false; // a captive can't be hunted (Ransom)
       if (hasAHeroGoneToGroundAfterFleeing(turnContext, e)) return false; // nor a hero gone to ground after fleeing a fight (R-533)
@@ -1017,6 +1022,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       heroes: _duelChars,
     });
     markProvinceCombat(prov, [c.player, quarry.player]); // purple swords: a personal combat, not a field battle
+    markBothAsHavingFoughtTheirPersonalCombatThisPhase(c, quarry);
     const enc = resolveCharVsChar(turnContext, c, quarry, atkPlan, defPlan, rng, G);
     enc.narrative.forEach((line) => {
       emitNarrLine(turnContext, line, {
