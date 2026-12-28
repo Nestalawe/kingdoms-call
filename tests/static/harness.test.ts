@@ -717,15 +717,20 @@ describe('the lint rules', () => {
       expect(await restrictedFindings(file, code)).toEqual(expected);
     },
   );
-  test('a Math.random() and a new Date() planted in the real run-turn.ts are found', async () => {
-    const file = 'src/engine/run-turn.ts';
-    const real = read(file);
-    const before = await restrictedFindings(file, real);
-    const planted = await restrictedFindings(file, real + '\nexport const _x = Math.random(), _t = new Date();\n');
-    const line = String(real.split('\n').length + 1);
-    expect(before).toEqual([]);
-    expect(planted).toEqual([`${line} no-restricted-properties`, `${line} no-restricted-globals`]);
-  });
+  // ESLint builds the file's program for each of the two texts.
+  test(
+    'a Math.random() and a new Date() planted in the real run-turn.ts are found',
+    timeLimitForTheWork({ typeScriptPrograms: 2 }),
+    async () => {
+      const file = 'src/engine/run-turn.ts';
+      const real = read(file);
+      const before = await restrictedFindings(file, real);
+      const planted = await restrictedFindings(file, real + '\nexport const _x = Math.random(), _t = new Date();\n');
+      const line = String(real.split('\n').length + 1);
+      expect(before).toEqual([]);
+      expect(planted).toEqual([`${line} no-restricted-properties`, `${line} no-restricted-globals`]);
+    },
+  );
   // Each name the engine may not read, planted in an engine file: refused. In each exception's own file its one name
   // passes and another is still refused (the test above pins each file's whole list).
   test.for(NOT_IN_THE_ENGINE)('typeof %s planted in the engine is refused', async (name) => {
