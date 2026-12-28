@@ -7,7 +7,8 @@
 // A tour: {page, modes: {name: {url, ...}}, world(N) → plain data, fakesWorld(world, mode) → the world the fake database
 // holds, as data (lib/fake-db.ts: the Hall of Fame's, the Overlord's, or the GM's tables, which the player's tour reads
 // too), steps(world, mode) → [[label, code run in the page]], shown(world) → strings that must appear as
-// text, bootWait (optional) → milliseconds the page is given to start}. A mode with bootError: true is a page that can't
+// text, bootWait (optional) → milliseconds the page is given to start in jsdom (in Chromium the page itself says
+// when it has started, and when each screen has settled)}. A mode with bootError: true is a page that can't
 // start: its database client can't be made, its error is expected, and its screen is the boot-failure message.
 // A step reaches the world the fake holds as FAKE (its tables, the calls that fail) and the fake itself as DB (a step
 // may put its own answer in place of one of its functions); the same in jsdom and in Chromium.
@@ -2476,6 +2477,57 @@ export async function runJsdom(
   return errs;
 }
 
+// How a tour in Chromium knows a screen is done changing: the page's own signals, never a fixed wait.
+/** The longest timer a screen waits for: the orders' running account is first drawn 300 ms after the form. A longer one
+ *  (a "Saved" line taken away after 500 ms, a poll) belongs to a later screen. */
+const THE_LONGEST_TIMER_A_SCREEN_WAITS_FOR_MS = 300;
+/** Run before the page's own scripts: keeps count of the page's timers of that length or less still to run. A step that
+ *  puts its own setTimeout in place wraps this one, so a timer it holds or runs at once isn't counted. */
+const COUNT_THE_SHORT_TIMERS = `{
+  const due=new Set(), set=window.setTimeout, clear=window.clearTimeout;
+  window.setTimeout=(f,ms,...a)=>{
+    if(typeof f!=='function'||(Number(ms)||0)>${String(THE_LONGEST_TIMER_A_SCREEN_WAITS_FOR_MS)}) return set.call(window,f,ms,...a);
+    const id=set.call(window,()=>{ try{ f(...a); }finally{ due.delete(id); } },ms);
+    due.add(id);
+    return id;
+  };
+  window.clearTimeout=id=>{ due.delete(id); clear.call(window,id); };
+  window.__kcShortTimersDue=()=>due.size;
+}`;
+/** Run in the page: done once, for three frames together, no short timer is due and every image has loaded or failed (a
+ *  broken <img src=x> has fired its onerror). Three, as a report draws its map again two frames after it opens. */
+const THE_PAGE_IS_STILL = `new Promise(done=>{
+  let frames=0;
+  const look=()=>{
+    frames=window.__kcShortTimersDue()===0&&[...document.images].every(i=>i.complete)?frames+1:0;
+    if(frames>=3) done(); else requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+})`;
+/** Waits until the screen of `p` has settled: the page is still, and every request it made (`asked`, those not yet
+ *  answered) has its answer. A page that never settles runs into the test's own time limit. */
+async function theScreenHasSettled(p: Page, asked: ReadonlySet<unknown>): Promise<void> {
+  await p.evaluate(THE_PAGE_IS_STILL);
+  while (asked.size > 0) {
+    await new Promise<unknown>((answered) => {
+      p.once('requestfinished', answered);
+      p.once('requestfailed', answered);
+    });
+    await p.evaluate(THE_PAGE_IS_STILL);
+  }
+}
+/** Waits until a tour's page has finished starting (tests/browser/started.ts), but one staged not to start. */
+async function theToursPageHasStarted(p: Page, tour: Tour, m: Mode): Promise<void> {
+  if (m.bootError) return;
+  const started = await import('../browser/started.ts');
+  const isAPortal = tour === TOURS.gmPortal || tour === TOURS.playerPortal;
+  if (isAPortal && !m.user) await started.signedOut(p);
+  else if (tour === TOURS.playerPortal) await started.playerPortalSignedIn(p);
+  // (the Overlord's GM portal starts no watcher: its spinner, then the screen settling, as the two other pages)
+  else if (tour === TOURS.gmPortal && m.user !== 'ov1') await started.gmPortalSignedIn(p);
+  else await started.spinnerGone(p);
+}
+
 // The same in Chromium (Playwright `browser`), with the site served from one folder as deployed: `url`, a server that
 // is already serving it (the browser specs' own), or else a server of `site` started here. visit(label, page).
 export async function runChromium(
@@ -2505,6 +2557,12 @@ export async function runChromium(
     await (
       await import('../browser/the-fake-db-handed-to-chromium.ts')
     ).handThePageTheFakeDb(p, tour.fakesWorld(W, m) as AWorldAsData);
+  await p.addInitScript(COUNT_THE_SHORT_TIMERS);
+  // the page's requests not yet answered
+  const asked = new Set<unknown>();
+  p.on('request', (r) => asked.add(r));
+  p.on('requestfinished', (r) => asked.delete(r));
+  p.on('requestfailed', (r) => asked.delete(r));
   p.on('pageerror', (e) => errs.push(String(e.message || e)));
   p.on('console', (x) => {
     if (x.type() === 'error' && !x.text().includes('Failed to load resource')) errs.push('console: ' + x.text());
@@ -2513,14 +2571,15 @@ export async function runChromium(
   // (`as`: srv is null only when url is given)
   const served = srv ? srv.url : (url as string);
   await p.goto(served + '/' + tour.page + m.url, { waitUntil: 'load' });
-  await p.waitForTimeout(Math.max(600, tour.bootWait ?? 0));
+  await theToursPageHasStarted(p, tour, m);
+  await theScreenHasSettled(p, asked);
   for (const [label, code] of tour.steps(W, m)) {
     try {
       if (code) await p.evaluate(code);
     } catch (e) {
       errs.push(`${label}: ${(e as Error).message}`);
     }
-    await p.waitForTimeout(300); // long enough for a broken <img src=x> to fail and fire its onerror
+    await theScreenHasSettled(p, asked);
     await visit(label, p);
   }
   await ctx.close();

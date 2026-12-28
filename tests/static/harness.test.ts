@@ -835,6 +835,20 @@ describe('the lint rules', () => {
     expect(notAtError(playwright.configs['flat/recommended'].rules ?? {}, rules)).toEqual(allowedOff);
   });
 
+  // The tests' helpers wait for the page's own signal too: a fixed wait planted in the screen tours' file or in a spec
+  // is refused whatever the page is called (the plugin's own rule knows it only as `page`). Each file's program is built.
+  test.for(['tests/lib/screens.ts', 'tests/browser/started.ts'])(
+    '%s: a planted fixed wait is an error',
+    timeLimitForTheWork({ typeScriptPrograms: 1 }),
+    async (file) => {
+      const code = `${read(file)}\nexport const planted = (p: Page) => p.waitForTimeout(300);\n`;
+      const [result] = await eslint.lintText(code, { filePath: path.join(ROOT, file) });
+      expect(fatalOf(result), file).toEqual([]);
+      const refused = (result?.messages ?? []).filter((m) => m.ruleId === 'no-restricted-properties');
+      expect(refused.map((m) => [m.severity, m.line])).toEqual([[2, code.split('\n').length - 1]]);
+    },
+  );
+
   // No rule is at warn: a warning passes the lint run, so every finding is an error, held
   // only in ESLint's suppressions. Read from every file ESLint lints.
   test('no rule is at warn, in any file ESLint lints', timeLimitForTheWork({ toolRuns: 1 }), async () => {

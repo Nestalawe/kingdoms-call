@@ -180,6 +180,10 @@ const RETRY_KEY = '/^(retry|retries|repeats)$/';
 const RETRY_REFUSED =
   'A test passes the first time or fails: no retry or repeat. A test that needs more time gets a limit sized to its ' +
   'work (tests/lib/time-limits.ts); one whose outcome depends on luck is restructured (tests/README.md).';
+// A fixed wait in a page, in a browser spec or a helper of the tests (below): refused.
+const NO_FIXED_WAIT =
+  "Wait for the page's own signal, never a fixed time: " +
+  'docs/architecture/the-browser-specs-what-only-chromium-shows-and-how-a-spec-waits.md.';
 // What git ignores, ESLint leaves out: .gitignore and this clone's .git/info/exclude (the private plan repo at
 // plan/, the test reports). ESLint's flat config doesn't read them itself; linting plan/ ran the whole-tree lint out of
 // memory. A clone without git (or without the exclude file) reads .gitignore alone.
@@ -354,6 +358,12 @@ module.exports = defineConfig(
       // Playwright's set turns this off for fixtures written ({}); the specs don't need it.
       'no-empty-pattern': 'error',
     },
+  },
+  {
+    // Nor may a helper of the tests wait a fixed time in a page (tests/lib/screens.ts runs the screen tours in
+    // Chromium): the plugin's rule above knows a page only by the name `page`, so this refuses the method on any name.
+    files: ['tests/browser/**/*.ts', 'tests/lib/**/*.ts'],
+    rules: { 'no-restricted-properties': ['error', { property: 'waitForTimeout', message: NO_FIXED_WAIT }] },
   },
   {
     // A test's time limit is sized to its work (tests/lib/time-limits.ts), and is never loosened into a retry or a
