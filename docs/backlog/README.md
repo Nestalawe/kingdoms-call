@@ -156,7 +156,7 @@ P2-07. A batch's rows are given by number
 2. **The order form and the report say what the turn will do:** 884, 838, 797, 798, 799, 800, 820, 794, 795, 830.
 3. **What a realm sees, and a fallen realm:** 777, 066, 783, 786, 787, 893.
 4. **The words players read:** 810, 925, 937, 769, 872, and the two comments in S9 that call a home wild country.
-5. **Who may join a game** (the database): 658, 659, 518.
+5. **Who may join a game** (the database): built.
 6. **The computer realms' choices:** 822, 894, 899, 900, 898, 833, 834.
 7. **The computer realms measured again, then tuned:** 826, 827.
 8. **One rule written once, and dead code out:** 901, 895, 792, 766, 889, 891, 941, 919, 762, 160, 179.
@@ -169,9 +169,8 @@ P2-07. A batch's rows are given by number
 15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
 16. **CI and staging:** 942, 349, 693, 314.
 
-**The order:** 1 to 4 as one stack, after the six rulings being built; then 6, 7, 8, 9 and 10. Batch 5 goes between two
-merges, on its own. Batches 11 to 16 change no play, so they may run beside an engine batch (the maintainer's answer
-covers the tools' and CI's batches too).
+**The order:** 1 to 4 as one stack, after the six rulings being built; then 6, 7, 8, 9 and 10. Batches 11 to 16
+change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then
 what only the maintainers see.

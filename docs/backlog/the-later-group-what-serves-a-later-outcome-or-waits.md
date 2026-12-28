@@ -24,7 +24,7 @@ The assessment of 5 December gathered the known defects a maintainer banded as w
 the maintainers notice, under five rows; each gathered row stays in its row's files, its Why here naming the row. A
 row is built as one pull request or a few, each deleting the defect rows it fixes. B-32, the docs sweep, is a group
 ([its heading](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep)): its lettered rows are
-all done; KD-518 waits in its file for the next database pull request that touches its function.
+all done.
 B-33, the other maintainers-only defects, is [done](finished-steps-the-new-items-b-nn-part-2.md).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
@@ -46,7 +46,7 @@ In [their own file](the-later-group-phase-1s-later-rows.md).
 | P2-04 | The database keeps the published facts (which realms have met, which are out) and the dispatch rules (D-02) | Players: who may write to whom rests on the database's facts | Phase 2 | Medium | ✓ | ⬜ | | |
 | P2-05 | Orders are sent through one database function that checks them (expand, then the order form through it, then contract); the function holds [R-184](../rulings/R-184-orders-sent-after-the-turns-deadline-are-refused.md), orders sent after the deadline refused. The function, the order form and the contract (a player's realm changes only through the function) are done. Last part: the rule that refuses a player's direct change is removed once no page from before #620 remains | Maintainers: orders reach the database through one function; unblocks P2-14 | Phase 2 | Medium | ✓ 🔑 | 🟦 | #617, #620, #622 | |
 | P2-06 | The player page reads its realm's own view of the game (expand; Unit C); the first half of KD-657's fix. After P2-01 | Maintainers: the player page reads one view a realm, built by the database; unblocks P2-07 and P2-11 | Phase 2 | Large | ✓ | ⬜ | | |
-| P2-07 | The database's access rules follow P2-06 (contract; Unit C): a player reads only their realm's view (KD-657), joins only a game that takes them (KD-658), and a GM seats only an account that joined or was invited (KD-659). After P2-06 and a wait | Maintainers: closes Unit C | Phase 2 | Small | ✓ 🔑 | ⬜ | | |
+| P2-07 | The database's access rules follow P2-06 (contract; Unit C): a player reads only their realm's view (KD-657). After P2-06 and a wait | Maintainers: closes Unit C | Phase 2 | Small | ✓ 🔑 | ⬜ | | |
 | P2-08 | A turn exported with the names removed, for tests. After P2-01 | Maintainers: a live problem can be studied with no player data | Phase 2 | Medium | ✓ | ⏸ | | |
 | P2-09 | Live turns replayed as a test level; deferred with Phase 4 | Maintainers: each live turn becomes a test | Phase 2 | – | – | ⏸ | | |
 | P2-10 | Staging fed from exported turns. After P2-08 | Maintainers: staging plays like a real game | Phase 2 | Small | – | ⏸ | | |
