@@ -23,13 +23,13 @@ test('both rulebooks say the 5g is extra, beside the 1 tax, and give the 6g in a
     theUndeadEntry: rules.includes(
       `each Early Winter, each blighted province you hold pays you an extra <strong>${String(theExtra)}g</strong>, beside its ${String(theTax)} tax: <strong>${inAll}</strong>`,
     ),
-    theParagraphOnGold: rules.includes(
-      `Grave Goods, an extra ${String(theExtra)}g from each blighted province it holds, beside its ${String(theTax)} tax (${inAll}; see the Undead creed)`,
+    theIncomeTable: rules.includes(
+      `<td><strong>Undead</strong>: Grave Goods</td><td>An extra ${String(theExtra)}g from each blighted province it holds, beside its ${String(theTax)} tax (${inAll}).</td>`,
     ),
     theIntroductionsTable: intro.includes(
       `it pays ${String(theTax)} tax and raises no living companies, but each blighted province pays you an extra ${String(theExtra)}g a turn (${inAll})`,
     ),
-  }).toEqual({ theUndeadEntry: true, theParagraphOnGold: true, theIntroductionsTable: true });
+  }).toEqual({ theUndeadEntry: true, theIncomeTable: true, theIntroductionsTable: true });
 });
 
 test("the player portal's two Undead blurbs say the same", timeLimitForTheWork({ everyFileReads: 1 }), () => {

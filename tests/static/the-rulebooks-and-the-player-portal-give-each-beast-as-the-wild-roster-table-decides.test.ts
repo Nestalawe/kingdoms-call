@@ -17,6 +17,8 @@ import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';
 import { LIVE, RENAMED, ROSTER, isLand } from '../lib/primal-decided.ts';
+import { THE_SEAS_BY_KIND } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
+import { neutralDefBand } from '../../src/engine/rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { entriesOf, fileDeclaring, pageStrings, pageText } from '../lib/source.ts';
 
 const PP = 'kingdoms-call-player-portal.html';
@@ -207,8 +209,8 @@ describe('the two crowns', () => {
     const j = rules.indexOf('<h3', i + h.length);
     return norm(rules.slice(i, j < 0 ? undefined : j));
   };
-  const dru = section('Druidic <span');
-  const evil = section('Evil <span');
+  const dru = section('<h3>🌿 Druidic</h3>');
+  const evil = section('<h3>😈 Evil</h3>');
 
   test('the rulebook has the Druidic and Evil alignment sections', () => {
     expect(dru.length).toBeGreaterThan(0);
@@ -289,10 +291,23 @@ describe('the two crowns', () => {
         seaBeasts,
         `the kinds-of-unit Sea-beasts row names the ${u} (every swimming beast that is no hull)`,
       ).toMatch(new RegExp((u.split(' ').pop() ?? '').replace(/s$/, '').toLowerCase() + 's?', 'i'));
+    // each sea's row of the table of wealth: its tax, and the defenders the engine deals that tax
+    const { thePoorWatersTax, thePrimalSeasTax } = THE_SEAS_BY_KIND;
+    const aRow = (sea: string, tax: { readonly theLeast: number; readonly theMost: number }) => {
+      const theBand = neutralDefBand(tax.theLeast);
+      expect(neutralDefBand(tax.theMost), `one band of defenders for ${sea}`).toEqual(theBand);
+      return [sea, `${String(tax.theLeast)}–${String(tax.theMost)}`, `${theBand.join('–')} defenders`];
+    };
+    const theSeasRows = [...rules.matchAll(/<tr><td>(Sea: [^<]*)<\/td><td[^>]*>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)];
     expect(
-      (norm(rules).match(/whale and shark waters/g) ?? []).length,
-      'the rulebook\'s sea-tax texts say "whale and shark waters" where they said "whale waters"',
-    ).toBeGreaterThanOrEqual(2);
+      theSeasRows.map((row) => row.slice(1).map(norm)),
+      'the rulebook\'s one table of the sea says "whale and shark waters", and each sea\'s tax and defenders',
+    ).toEqual([
+      ['Sea: open water', '1', 'None'],
+      aRow('Sea: whale and shark waters', thePoorWatersTax),
+      aRow("Sea: the sea-monsters' waters", thePrimalSeasTax),
+    ]);
+    expect(norm(rules), 'and no text says "whale waters"').not.toMatch(/whale waters/);
   });
 
   // The four new Creatures (2026-10-13, Creatures and Monsters IV): the Creature lists name them, the Druidic realm
