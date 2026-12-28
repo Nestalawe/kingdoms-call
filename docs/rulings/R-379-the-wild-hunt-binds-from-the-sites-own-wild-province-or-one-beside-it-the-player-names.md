@@ -8,7 +8,7 @@
 The Wild Hunt binds the beasts of a wild province: one whose folk raise Creatures or Monsters. It may be the site's
 own province, or any province next to it. The order form lists each one with its beast and price, and the player picks
 one. An order that names none binds from the first: the site's own if it is wild. A province not next to the site
-gives nothing, and nothing is spent. The beasts take that province's people.
+gives nothing, and nothing is spent; nor does blighted land ([R-550](R-550-no-beast-is-bound-from-blighted-wild-land.md)). The beasts take that province's people.
 
 Example: Huntsman Odo at the Circle of the Old Gods in the Grey Ring, a plains province, may bind two Great Bears
 from Elder Howe or two Cave Trolls from Cragmaw, both beside it.

@@ -263,22 +263,40 @@ export function theProvinceAWildHuntOrderNames(target: string | null | undefined
   return m?.[1] === undefined ? null : Number(m[1]);
 }
 
-/** A province as the Wild Hunt's reach reads it: its id and the companies its folk raise. */
+/** A province as the Wild Hunt's reach reads it: its id, the companies its folk raise, and whether it is blighted. */
 export interface AProvinceAsTheWildHuntReadsIt {
   readonly id: number;
   readonly armyTypes?: readonly string[] | null | undefined;
+  readonly blighted?: boolean | undefined;
+}
+/** The beast a wild province gives a Wild Hunt: the first Creature or Monster its folk raise; none where it isn't wild. */
+function theBeastOfAWildProvince(p: AProvinceAsTheWildHuntReadsIt | null | undefined): string | undefined {
+  const thePrimal: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P; // read by any unit's type
+  return (p?.armyTypes ?? []).find((t) => thePrimal[t]);
 }
 /** The wild provinces a Wild Hunt at a ritual site may bind from (R-379): the site's own province if it is wild, then
- *  each wild province next to it, each with the beast it gives (the first Creature or Monster its folk raise). */
+ *  each wild province next to it, each with the beast it gives. Blighted land gives none (R-550). */
 export function theWildProvincesAWildHuntMayBindFrom(
   theSitesProvince: AProvinceAsTheWildHuntReadsIt,
   itsNeighbours: readonly (AProvinceAsTheWildHuntReadsIt | null | undefined)[],
 ): readonly { readonly id: number; readonly theBeast: string }[] {
-  const thePrimal: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P; // read by any unit's type
   return [theSitesProvince, ...itsNeighbours].flatMap((p) => {
-    const theBeast = (p?.armyTypes ?? []).find((t) => thePrimal[t]);
-    return p && theBeast !== undefined ? [{ id: p.id, theBeast }] : [];
+    const theBeast = theBeastOfAWildProvince(p);
+    return p && !p.blighted && theBeast !== undefined ? [{ id: p.id, theBeast }] : [];
   });
+}
+
+/** The blighted wild province that keeps a Wild Hunt order from binding (R-550), when it may bind from none: the one it
+ *  names, or, naming none, the first of those in reach; none where blight is not the reason. */
+export function theBlightedLandAWildHuntOrderCannotBindFrom(
+  theSitesProvince: AProvinceAsTheWildHuntReadsIt,
+  itsNeighbours: readonly (AProvinceAsTheWildHuntReadsIt | null | undefined)[],
+  target: string | null | undefined,
+): number | undefined {
+  const theBlightedWild = [theSitesProvince, ...itsNeighbours].flatMap((p) =>
+    p?.blighted && theBeastOfAWildProvince(p) !== undefined ? [{ id: p.id }] : [],
+  );
+  return theWildHuntSourceAnOrderBindsFrom(theBlightedWild, target)?.id;
 }
 
 /** The wild province a Wild Hunt order binds from, among those it may (R-379): the one it names, or, naming none, the

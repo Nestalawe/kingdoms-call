@@ -165,7 +165,13 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       toSiteName: string;
       toProvinceName: string;
     }
-  | { kind: 'nothing wild answers the Wild Hunt'; heroName: string; siteName: string; provinceName: string }
+  | {
+      // (the province: the site's, or the blighted one the hunt would have bound from, R-550)
+      kind: 'nothing wild answers the Wild Hunt' | 'no beast answers the Wild Hunt from blighted land';
+      heroName: string;
+      siteName: string;
+      provinceName: string;
+    }
   | {
       // R-376 to R-378: a rite at a woken ritual site refused
       kind:
@@ -395,6 +401,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'a hero cannot afford the Rite of Supplanting': "its event's",
   'a hero supplants a ritual site': "its event's",
   'nothing wild answers the Wild Hunt': "its event's",
+  'no beast answers the Wild Hunt from blighted land': "its event's",
   'the rites are not open to a realm with no woken ritual site': "its event's",
   'a hero cannot perform a rite at a ritual site not woken': "its event's",
   'a hero cannot perform a rite at a ritual site sacred to a realm not his ally': "its event's",

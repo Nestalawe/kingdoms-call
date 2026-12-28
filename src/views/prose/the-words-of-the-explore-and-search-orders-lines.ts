@@ -127,6 +127,8 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `${fact.heroName} comes to ${theNameWithItsArticle(fact.siteName)} in ${fact.provinceName}, but companies of a realm that is not your ally stand there: the Wild Hunt is not called with them watching.`;
     case 'nothing wild answers the Wild Hunt':
       return `${fact.heroName} calls the Wild Hunt at ${theNameWithItsArticle(fact.siteName)}, but nothing wild answers in ${fact.provinceName} — the rite needs a province where Creatures or Monsters still roam.`;
+    case 'no beast answers the Wild Hunt from blighted land':
+      return `${fact.heroName} calls the Wild Hunt at ${theNameWithItsArticle(fact.siteName)}, but no beast answers from ${fact.provinceName} — the land there is blighted, and blighted land raises no beasts.`;
     case 'a hero cannot afford the Wild Hunt offerings':
       return `${fact.heroName} cannot afford the Wild Hunt offerings (${String(fact.price)}g).`;
     case 'a hero performs the Rite of the Wild Hunt':
