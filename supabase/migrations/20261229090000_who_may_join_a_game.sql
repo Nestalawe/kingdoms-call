@@ -1,13 +1,13 @@
 -- Who may join a game.
 --
--- KD-658: a player adds their own realm only to a game open to them, as the join form asks: in setup, and public or
+-- A player adds their own realm only to a game open to them, as the join form asks: in setup, and public or
 -- inviting them. is_game_open_to_join holds that question, and the games rule that already worded it asks it too: who
 -- reads which game doesn't change.
 --
--- KD-659: a GM adds only computer realms (no account), and a GM's change to a realm keeps its player and its game
+-- A GM adds only computer realms (no account), and a GM's change to a realm keeps its player and its game
 -- (gm_keeps_realm). Players join for themselves.
 --
--- KD-518: a comment inside submit_orders names R-184, the ruling it follows. What the function does is unchanged, so
+-- A comment inside submit_orders names R-184, the ruling it follows. What the function does is unchanged, so
 -- the rollback leaves it.
 --
 -- Access rules and functions only; no data changes: every realm already in a game stays.
