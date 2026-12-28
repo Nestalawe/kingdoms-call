@@ -20,8 +20,8 @@ CREATE OR REPLACE FUNCTION public.submit_orders(p_game uuid, p_for_turn integer,
   SET search_path TO ''
   AS $function$
 declare
-  -- The late-orders rule (R-184) refuses orders submitted after the deadline. Whether a draft, the order of the
-  -- heroes and Revise follow it waits for the maintainers (question 80); until they rule, they do.
+  -- The late-orders rule (R-184) refuses orders submitted after the deadline; a draft, the order of the heroes and
+  -- Revise follow it too.
   drafts_and_revise_close_at_the_deadline constant boolean := true;
   -- The longest orders saved, in bytes: far above any realm's (the balance matrix's longest are about 1.5 KB).
   longest_orders constant integer := 262144;

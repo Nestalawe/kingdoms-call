@@ -10,7 +10,7 @@
 --   the Overlord (who holds no realm) change no realm's orders, and a signed-out visitor can't call it;
 --   no orders in another game, a game in setup or a finished game, nor for another turn;
 --   after the turn's deadline (a game in deadline mode, its next deadline passed) orders are refused, with a clear
---   message; drafts, the order of heroes and Revise follow the same rule until the maintainers rule (question 80);
+--   message; drafts, the order of heroes and Revise follow the same rule (R-184);
 --   a game in another mode, or with no deadline set, or with no turn mode saved, has no deadline;
 --   the orders are kept as the order form sends them: one set of orders, as JSON text or as an object, naming the
 --   turn they're for, at most 256 KB.

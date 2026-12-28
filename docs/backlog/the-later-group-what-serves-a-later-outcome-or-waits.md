@@ -25,7 +25,7 @@ The assessment of 5 December gathered the known defects a maintainer banded as w
 the maintainers notice, under five rows; each gathered row stays in its row's files, its Why here naming the row. A
 row is built as one pull request or a few, each deleting the defect rows it fixes. B-32, the docs sweep, is a group
 ([its heading](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep)): its lettered rows are
-all done; KD-518 waits in its file for the next database pull request that touches its function.
+all done.
 B-33, the other maintainers-only defects, is [done](finished-steps-the-new-items-b-nn-part-2.md).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
