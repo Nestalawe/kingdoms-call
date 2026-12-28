@@ -2054,7 +2054,8 @@ const playerPortal = aTourOf({
       '{ const st=window.setTimeout; window.setTimeout=(f,ms,...a)=>ms>=1000?0:st(f,ms,...a); }' +
       '{ const si=window.setInterval; window.setInterval=(f,ms,...a)=>ms>=1000?0:si(f,ms,...a); }';
     // the orders' running account redraws 120 ms after a change, so a screen could catch it before or after: its timer
-    // runs at once instead (in the dispatches' steps, so does the 300 ms one that first draws it once the form is built)
+    // runs at once instead (in the dispatches' and the map's steps, so does the 300 ms one that first draws it once the
+    // form is built)
     const now = '{ const st=window.setTimeout; window.setTimeout=(f,ms,...a)=>ms===120?(f(...a),0):st(f,ms,...a); }';
     const ledgerNow =
       '{ const st=window.setTimeout; window.setTimeout=(f,ms,...a)=>ms===120||ms===300?(f(...a),0):st(f,ms,...a); }';
@@ -2088,7 +2089,10 @@ const playerPortal = aTourOf({
       return [
         [
           'the map, its legend and its icon buttons',
-          fixed + `Object.assign(${row},{turn_report:${lit(JSON.stringify(W.map.report))}});` + "openReport('s10')",
+          fixed +
+            ledgerNow +
+            `Object.assign(${row},{turn_report:${lit(JSON.stringify(W.map.report))}});` +
+            "openReport('s10')",
         ],
         ['the map, your province with lairs, heroes, bodies, a garrison and graves', hex(map, 1)],
         ['the map, your province cleared of lairs', hex(map, 0)],
