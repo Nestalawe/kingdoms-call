@@ -192,6 +192,10 @@ describe('a friend marching on the same province in the same season may join the
       to.neutralDefenders = units(1, 'Men-at-Arms', 'Green');
       to.npcArmies = 1;
       to._leaderlessDefenders = true;
+    } else if (holder === "a rival's garrison with no hero") {
+      b.own(to, 1);
+      b.own(beyond(b, to), 1);
+      to.garrisonArmies = units(1, 'Men-at-Arms', 'Green');
     } else {
       b.own(to, 1);
       b.own(beyond(b, to), 1);
@@ -218,6 +222,7 @@ describe('a friend marching on the same province in the same season may join the
   test.each([
     ['a neutral guard', 'Contingent unify: ', 'cannot link up with'],
     ['defenders with no commander', 'Contingent unify: ', 'cannot link up with'],
+    ["a rival's garrison with no hero", 'Contingent unify: ', 'cannot link up with'],
     ['an enemy hero', ' unifies with ', 'misses the timing'],
   ])('against %s', (holder, joins, misses) => {
     for (const [die, joined] of [
@@ -263,6 +268,7 @@ describe('a friend marching on the same province in the same season may join the
   describe.each([
     ['a neutral guard', 'Contingent unify: ', 'cannot link up with'],
     ['defenders with no commander', 'Contingent unify: ', 'cannot link up with'],
+    ["a rival's garrison with no hero", 'Contingent unify: ', 'cannot link up with'],
     ['an enemy hero', ' unifies with ', 'misses the timing'],
   ])('against %s', (holder, joins, misses) => {
     test.each(ALREADY)('a friend who has already %s this phase does not join, and no roll is made', (_, already) => {
@@ -321,6 +327,7 @@ describe('a friend marching on the same province in the same season may join the
   describe.each([
     ['a neutral guard', 'Contingent unify: ', 'cannot link up with'],
     ['defenders with no commander', 'Contingent unify: ', 'cannot link up with'],
+    ["a rival's garrison with no hero", 'Contingent unify: ', 'cannot link up with'],
     ['an enemy hero', ' unifies with ', 'misses the timing'],
   ])('R-549: against %s', (holder, joins, misses) => {
     test.each(HIS_OWN_MOVE_COULD_NOT)('a friend who %s does not join, and no roll is made', (_, staged) => {
@@ -347,7 +354,7 @@ describe('a friend marching on the same province in the same season may join the
     });
   });
   // R-429: a Forced March he may give is a Move, so he may join on it; one the turn refuses is no march
-  test.each(['a neutral guard', 'defenders with no commander', 'an enemy hero'])(
+  test.each(['a neutral guard', 'defenders with no commander', "a rival's garrison with no hero", 'an enemy hero'])(
     'against %s, a friend on a Forced March joins as one on a Move does, if he has the mastery',
     (holder) => {
       const joined = (march: number) => {
@@ -358,7 +365,7 @@ describe('a friend marching on the same province in the same season may join the
     },
   );
   // Signal Fires (sd04) add 75 points, through the discoveries' registry, to both rolls
-  test.each(['a neutral guard', 'defenders with no commander', 'an enemy hero'])(
+  test.each(['a neutral guard', 'defenders with no commander', "a rival's garrison with no hero", 'an enemy hero'])(
     'against %s, Signal Fires: a roll of 91 joins (100%), and misses without (60%)',
     (holder) => {
       const joined = (discoveries: readonly { readonly id: string }[]) => {
@@ -369,7 +376,7 @@ describe('a friend marching on the same province in the same season may join the
     },
   );
   // A Good realm's columns unite as any realm's (60%)
-  test.each(['a neutral guard', 'defenders with no commander', 'an enemy hero'])(
+  test.each(['a neutral guard', 'defenders with no commander', "a rival's garrison with no hero", 'an enemy hero'])(
     "against %s, a Good realm: a roll of 71 misses, as any realm's (no Banner of Fellowship)",
     (holder) => {
       const { A, friendsOrder } = aFriendMarchesOn(holder, 0.7, [], 'Good');
@@ -924,19 +931,29 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
     });
   });
   // R-524: against defenders with no commander (a sea, or land of Creatures or Monsters) the friend who joins fights in
-  // the one battle, as against a chieftain; the battle is stood in, so its end is sure. A company of each hero falls.
+  // the one battle, as against a chieftain; R-558: against a rival realm's garrison with no hero too. The battle is stood
+  // in, so its end is sure. A company of each hero falls.
   test.each([
-    ['won', true],
-    ['lost', false],
+    ['defenders with no commander', 'won', true],
+    ['defenders with no commander', 'lost', false],
+    ["a rival's garrison with no hero", 'won', true],
+    ["a rival's garrison with no hero", 'lost', false],
   ] as const)(
-    'two heroes against defenders with no commander fight one battle as one host: %s, each keeps his own survivors',
-    (_, won) => {
+    'two heroes against %s fight one battle as one host: %s, each keeps his own survivors',
+    (holder, _, won) => {
       const b = board(engine, world, 0);
       const to = ring1(b, 0);
       to['tax'] = 3;
-      to.neutralDefenders = units(3, 'Men-at-Arms', 'Green');
-      to.npcArmies = 3;
-      to._leaderlessDefenders = true;
+      const theirs = holder === "a rival's garrison with no hero";
+      if (theirs) {
+        b.own(to, 1);
+        b.own(beyond(b, to), 1);
+        to.garrisonArmies = units(3, 'Men-at-Arms', 'Green');
+      } else {
+        to.neutralDefenders = units(3, 'Men-at-Arms', 'Green');
+        to.npcArmies = 3;
+        to._leaderlessDefenders = true;
+      }
       const A = column(b, 0, b.X);
       const from = must(
         b.ring1.find((p) => p !== to && b.nbrs(p).includes(to)),
@@ -954,11 +971,14 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
         hisFirst._died = true;
         friendsFirst._died = true;
         theHost.armies = theHost.armies.filter((a) => !a._died);
+        // the battle itself leads a beaten host back to where its commander came from
+        if (theirs && !won) Object.assign(theHost, { location: b.X.id, locationName: b.X.name });
       });
       // every die 0: the friend joins, and every beaten defender flees
       withDice(engine, [0], () => {
         move(b, A, to.id);
       });
+      const fellBackTo = theirs ? b.X : from;
       /** The provinces whose lists hold him, one entry each time. */
       const listed = (c: Character) =>
         b.G.world.provinces.flatMap((p) => p.characters.filter((id) => id === c.id).map(() => p.id));
@@ -972,9 +992,9 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
       }).toEqual({
         hosts: [10],
         companies: [7, 1],
-        at: won ? [to.id, to.id] : [b.X.id, from.id],
-        listed: won ? [[to.id], [to.id]] : [[b.X.id], [from.id]],
-        owner: won ? 0 : null,
+        at: won ? [to.id, to.id] : [b.X.id, fellBackTo.id],
+        listed: won ? [[to.id], [to.id]] : [[b.X.id], [fellBackTo.id]],
+        owner: won ? 0 : theirs ? 1 : null,
         told: [
           `⚔ ${friend.name} marches in ${A.name}'s host against ${to.name} — the full account is under ${A.name}.`,
         ],

@@ -24,9 +24,10 @@ import type { Character, GameState, Province } from '../../schemas/saved-game-st
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
 
 // ── A HERO'S FRIENDS JOIN HIS ASSAULT ON A PROVINCE'S DEFENDERS, AND FIGHT AS ONE HOST ────
-// A hero marches on an unclaimed province its defenders hold, a chieftain leading them or no commander at all (R-524):
-// each hero of his realm ordered there this phase rolls to join him, and those who do fight in his one battle, under
-// the best commander among them. The Move order calls these for both kinds of defenders. (Its battle against a rival's
+// A hero marches on a province its defenders hold with no hero of a realm to lead them: unclaimed land, under a chieftain
+// or no commander at all (R-524), or a rival realm's garrison (R-558).
+// Each hero of his realm ordered there this phase rolls to join him, and those who do fight in his one battle, under
+// the best commander among them. The Move order calls these for all three kinds of defenders. (Its battle against a rival's
 // hero has its own join, with its own lines.)
 
 /** A hero of a realm: only one marches (the Move order turns any other away). */

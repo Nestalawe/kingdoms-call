@@ -33,3 +33,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-543](R-543-two-kings-who-both-lead-armies-fight-a-full-battle-and-only-a-king-may-run-down-a-king.md) | Two kings who both lead armies fight a full battle, and only a king may run down a king | 2026-12-28 | Confirmed |
 | [R-546](R-546-a-host-whose-hero-has-fallen-storms-the-garrison-too.md) | A host whose hero has fallen storms the garrison too | 2026-12-28 | Confirmed |
 | [R-547](R-547-in-a-chases-battle-a-quarrys-friends-who-have-fought-that-phase-stand-aside.md) | In a chase's battle, a quarry's friends who have fought that phase stand aside | 2026-12-28 | Confirmed |
+| [R-558](R-558-heroes-who-attack-a-rival-realms-garrison-with-no-hero-in-one-phase-fight-as-one-host.md) | Heroes who attack a rival realm's garrison with no hero in one phase fight as one host | 2026-12-29 | Confirmed |

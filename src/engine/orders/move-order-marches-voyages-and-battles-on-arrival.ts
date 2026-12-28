@@ -1605,6 +1605,8 @@ export function resolveMoveOrder(
       const garrisonArmies = asItsGuardReadsIt(toProv.garrisonArmies) ?? [];
       if (garrisonArmies.length > 0 && (asItsGuardReadsIt(c.armies) ?? []).length > 0) {
         c._attackedFrom = prov.id; // so combatVsNPC retreats him the way he came
+        // the other heroes ordered here this phase may join him, and they fight as one host, as against a hero (R-558)
+        const theFriends = theFriendsWhoJoinAnAssaultOnDefenders(turnContext, c, prov, toProv, ph);
         const _savedDefs = toProv.neutralDefenders;
         const _savedNpcCount = toProv.npcArmies;
         toProv.neutralDefenders = [...garrisonArmies];
@@ -1625,7 +1627,8 @@ export function resolveMoveOrder(
           });
           return;
         } // MARCH L7 slip
-        const garBattle = combatVsNPC(turnContext, c, toProv, null);
+        const theHost = theOneHostTheyFightAs(turnContext, c, theFriends, toProv);
+        const garBattle = combatVsNPC(turnContext, theHost.inTheBattle, toProv, null);
         // combatVsNPC writes the survivors back to prov.neutralDefenders in BOTH branches.
         const garSurvivors = [...(asItsGuardReadsIt(toProv.neutralDefenders) ?? [])];
         toProv.neutralDefenders = _savedDefs;
@@ -1634,8 +1637,7 @@ export function resolveMoveOrder(
         // breaking an enemy realm's garrison destroys THEIR units, so it earns Grand Marshal
         // / Sea Lord merit like any other land battle. No commander stands opposite, so
         // nobody is debited for the garrison's dead.
-        if (theOwnerAsItIsNow(toProv) != null && toProv.owner !== c.player)
-          creditBattle(turnContext, c, null, garBattle, toProv);
+        theHostGoesBackToItsHeroes(turnContext, theHost, garBattle, toProv);
         toProv._hadBattleThisTurn = true;
         if (garBattle.won) markOrcAttackWin(c, G, garBattle); // orc war-spoils — this attacking force won (line appended to the report)
         emitBattle(
@@ -1646,6 +1648,7 @@ export function resolveMoveOrder(
           [c.player, theOwnerAsItIsNow(toProv)].filter((x) => x !== null),
           { actor: c.player },
         );
+        tellEachFriendWhoseHostHeMarchedIn(turnContext, c, theFriends, toProv, ph);
         if (garBattle.won) {
           _payWinPoint();
           if (garSurvivors.length > 0) {
