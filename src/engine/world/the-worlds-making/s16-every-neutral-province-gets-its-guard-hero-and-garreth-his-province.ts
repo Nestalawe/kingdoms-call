@@ -124,8 +124,6 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
       race: hrace,
       alignment: wAlign,
       temper: _dealTemper(),
-      hp: THE_NEUTRAL_HEROES.theHpOneIsMadeWith,
-      maxHp: THE_NEUTRAL_HEROES.theHpOneIsMadeWith,
       skills: hSkills,
       aptitude: {},
       // Neutral heroes carry the province's neutral armies
