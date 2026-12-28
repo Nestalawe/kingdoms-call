@@ -560,6 +560,33 @@ describe('an unarmed hunter and an armed quarry', () => {
     });
     expect(allText(b), 'a new order: a second roll, and the duel').toContain('finally corners');
   });
+  test.each([
+    ['the hunter', 0],
+    ['the quarry', 1],
+  ] as const)(
+    'R-548: %s has fought a personal combat this phase: no second one, and the chase goes on the next phase',
+    (_, who) => {
+      const s = stage();
+      const { b, c, q } = s;
+      const fighter = [c, q][who];
+      must(fighter, 'the fighter')['_foughtAPersonalCombatThisPhase'] = true;
+      dice(0, () => {
+        advancePursuit(b.tc, c, PH);
+      });
+      expect(allText(b)).toContain(
+        `${c.name} closes on ${q.name} in ${b.X.name}, but ${must(fighter, 'the fighter').name} has already fought a personal combat this season — the chase goes on next season.`,
+      );
+      expect([allText(b).includes('Breaking ranks'), allText(b).includes('finally corners')]).toEqual([false, false]);
+      expect(c._pursuit?.active).toBe(true);
+      // the next phase's start wipes the mark
+      delete must(fighter, 'the fighter')['_foughtAPersonalCombatThisPhase'];
+      dice(0, () => {
+        advancePursuit(b.tc, c, PH + 1);
+      });
+      expect(allText(b)).toContain('finally corners');
+      expect([c['_foughtAPersonalCombatThisPhase'], q['_foughtAPersonalCombatThisPhase']]).toEqual([true, true]);
+    },
+  );
   test('he slips through the picket lines and the two meet in a duel', () => {
     const { b, c } = stage();
     dice(0, () => {

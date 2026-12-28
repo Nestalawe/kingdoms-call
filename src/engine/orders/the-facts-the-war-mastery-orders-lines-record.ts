@@ -22,6 +22,13 @@ export type TheFactOfTheWarMasteryOrdersLine =
   | { kind: 'a Challenge of a hero whose crown is not at war is refused'; heroName: string; foeName: string }
   | { kind: 'a hero at the head of an army will not answer a Challenge'; foeName: string; heroName: string }
   | {
+      kind: 'a Challenge is not fought: one of the two has fought a personal combat this phase';
+      heroName: string;
+      foeName: string;
+      /** The challenged hero has fought his one of the phase (R-548); false: only the challenger has. */
+      theFoeHasFought: boolean;
+    }
+  | {
       kind: 'a hero calls another to single combat';
       heroName: string;
       foeName: string;
@@ -86,6 +93,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_WAR_MASTERY_ORDERS_LINE: Readonly<
   'a hero finds no enemy hero to challenge': "its event's",
   'a Challenge of a hero whose crown is not at war is refused': "its event's",
   'a hero at the head of an army will not answer a Challenge': "its event's",
+  'a Challenge is not fought: one of the two has fought a personal combat this phase': "its event's",
   'a hero calls another to single combat': "its event's",
   'a hero lacks the Melee mastery to Rampage': "its event's",
   'a hero finds no enemy force to fall upon': "its event's",

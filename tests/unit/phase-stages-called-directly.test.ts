@@ -535,6 +535,7 @@ describe('who stands where, and every skill, as the phase opens', () => {
     for (const h of [a, fallen])
       Object.assign(h, {
         _encounteredThisPhase: 5,
+        _foughtAPersonalCombatThisPhase: true,
         _amphibiousAssault: true,
         _foughtStalledBattlePhase: 0,
         _enteredProvThisPhase: 3,

@@ -157,6 +157,7 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     snapshotNow[c.id] = { ...c.skills };
     delete c._encounteredThisPhase;
+    delete c._foughtAPersonalCombatThisPhase;
     delete c._amphibiousAssault;
     delete c._foughtStalledBattlePhase;
     delete c._enteredProvThisPhase;

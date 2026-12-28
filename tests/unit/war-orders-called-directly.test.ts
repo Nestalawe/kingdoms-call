@@ -664,6 +664,39 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
     expect(textOf(wrathful.b, wrathful.h)).toContain('Holy wrath');
   });
 
+  test('R-548: a Challenge where either has fought a personal combat this phase is not fought; one fought uses up both heroes’ one', () => {
+    for (const whoHasFought of ['the challenger', 'the challenged', 'neither'] as const) {
+      const b = fresh();
+      const f = rival(b);
+      const h = at(b, { melee: 7 });
+      if (whoHasFought === 'the challenger') h['_foughtAPersonalCombatThisPhase'] = true;
+      if (whoHasFought === 'the challenged') f['_foughtAPersonalCombatThisPhase'] = true;
+      rolls([1, 1], () => {
+        play(b, h, o('challenge', f.id));
+      });
+      const text = textOf(b, h);
+      const notFought = `${h.name}'s Challenge to ${f.name} is not fought: ${whoHasFought === 'the challenger' ? h.name : f.name} has already fought a personal combat this season.`;
+      expect(
+        {
+          fought: text.includes('to single combat!'),
+          toldWhy: text.includes(notFought),
+          hp: [h.hp, f.hp],
+          both: [h['_foughtAPersonalCombatThisPhase'] === true, f['_foughtAPersonalCombatThisPhase'] === true],
+        },
+        whoHasFought,
+      ).toEqual(
+        whoHasFought === 'neither'
+          ? { fought: true, toldWhy: false, hp: [20, 10], both: [true, true] }
+          : {
+              fought: false,
+              toldWhy: true,
+              hp: [20, 20],
+              both: [whoHasFought === 'the challenger', whoHasFought === 'the challenged'],
+            },
+      );
+    }
+  });
+
   test('a challenger slain in the duel gives his foe the kill', () => {
     const b = fresh();
     const f = rival(b, {}, { melee: 5 });

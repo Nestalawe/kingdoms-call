@@ -1595,6 +1595,7 @@ describe('the ambush of a hero with no troops on watch (runDefendAmbush)', () =>
       listed: [s.B.characters.includes(s.c.id), s.b.X.characters.includes(s.c.id)],
       visited: s.B.visitedBy,
       fought: [s.c._encounteredThisPhase, e._encounteredThisPhase],
+      theirOneOfThePhase: [s.c['_foughtAPersonalCombatThisPhase'], e['_foughtAPersonalCombatThisPhase']],
       reacted: s.c._defendReactedPhase,
       watching: s.c.alive && s.c._defend?.active,
       battle: s.B._hadBattleThisTurn, // a personal fight, not a battle
@@ -1604,6 +1605,7 @@ describe('the ambush of a hero with no troops on watch (runDefendAmbush)', () =>
       listed: [true, false],
       visited: [0],
       fought: [e.id, s.c.id],
+      theirOneOfThePhase: [true, true],
       reacted: PH,
       watching: false,
       battle: undefined,
@@ -1657,6 +1659,14 @@ describe('the ambush of a hero with no troops on watch (runDefendAmbush)', () =>
       ['vanished', [{ player: 1, at: 'B', extra: { _vanishTurn: 1 } }]],
       ['invisible (R-119)', [{ player: 1, at: 'B', extra: { _invisTurn: 1 } }]],
       ['already fought', [{ player: 1, at: 'B', extra: { _encounteredThisPhase: 1 } }]],
+      ['a personal combat fought (R-548)', [{ player: 1, at: 'B', extra: { _foughtAPersonalCombatThisPhase: true } }]],
+      [
+        'a watcher who has fought one (R-548)',
+        [{ player: 1, at: 'B' }],
+        (s) => {
+          s.c['_foughtAPersonalCombatThisPhase'] = true;
+        },
+      ],
       ['at peace', [{ player: 2, at: 'B' }]],
       ['a king', [{ player: 1, at: 'B', king: true }]],
       ['too far', [{ player: 1, at: 'far' }]],

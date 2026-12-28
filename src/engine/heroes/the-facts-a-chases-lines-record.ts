@@ -81,6 +81,14 @@ export type TheFactOfAChasesLine =
       provinceName: string;
     }
   | {
+      kind: 'a chaser closes on his quarry but one of the two has fought a personal combat this phase';
+      heroName: string;
+      quarryName: string;
+      provinceName: string;
+      /** The quarry has fought his one of the phase (R-548); false: only the chaser has. */
+      theQuarryHasFought: boolean;
+    }
+  | {
       kind: 'a chaser runs his quarry to ground and forces battle';
       heroName: string;
       quarryName: string;
@@ -175,6 +183,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_CHASES_LINE: Readonly<
   'a chaser catches up with a quarry of his own realm and the columns join': "its event's",
   'a chaser overtakes a quarry whose realm is not at war with his': "its event's",
   'a chaser closes on his quarry on ground already a battlefield': "its event's",
+  'a chaser closes on his quarry but one of the two has fought a personal combat this phase': "its event's",
   'a chaser runs his quarry to ground and forces battle': "its event's",
   'a chaser carries the field but the province is still held': "its event's",
   'a chaser claims the province for his realm': "its event's",
