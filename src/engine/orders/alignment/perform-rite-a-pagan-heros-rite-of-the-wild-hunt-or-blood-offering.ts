@@ -457,14 +457,19 @@ export function resolvePerformRiteOrder(
       const itsProvince = theBlightedLand === undefined ? undefined : G.world.provinces[theBlightedLand];
       emit(turnContext, {
         type: 'system',
-        fact: {
-          kind: itsProvince
-            ? 'no beast answers the Wild Hunt from blighted land'
-            : 'nothing wild answers the Wild Hunt',
-          heroName: c.name,
-          siteName: _riteSite.name,
-          provinceName: (itsProvince ?? prov).name,
-        },
+        fact: itsProvince
+          ? {
+              kind: 'no beast answers the Wild Hunt from blighted land',
+              heroName: c.name,
+              siteName: _riteSite.name,
+              provinceName: itsProvince.name,
+            }
+          : {
+              kind: 'nothing wild answers the Wild Hunt',
+              heroName: c.name,
+              siteName: _riteSite.name,
+              provinceName: prov.name,
+            },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
