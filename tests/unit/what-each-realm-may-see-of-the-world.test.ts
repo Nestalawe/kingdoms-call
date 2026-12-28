@@ -540,6 +540,20 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     expect(meta.provinces.find((x) => x.id === 16)?.terrain).toBe('desert');
   });
 
+  test('Illusory Terrain never fools the caster’s ally: its map, its report and its forms show the land as it is (R-555)', () => {
+    const { state } = world();
+    state.relations = { '0-1': 'allied' };
+    const three = state.world.provinces[3];
+    if (!three) throw new Error('no province 3');
+    Object.assign(three, { _illusoryTerrain: { caster: 1, fake: 'desert', appliedTurn: TURN } });
+    const theAllys = playerView(state, 0, itsLines);
+    expect([3, 16].map((id) => province(theAllys, id).terrainAsItLooks)).toEqual(['plain', 'forest']);
+    const itsReport = buildTurnReport(theAllys);
+    expect(itsReport.intel).toContain('Province 3 (plain): controlled by an unknown realm.');
+    const meta = itsReport.worldMeta as { provinces: { id: number; terrain?: string }[] };
+    expect(meta.provinces.find((x) => x.id === 16)?.terrain).toBe('forest');
+  });
+
   test('an Evil realm sees the Terror that grips every province; no other realm does', () => {
     expect(province(viewOf(1), 5).terror).toMatchObject({ _terrorStacks: 2, _terrorTurn: TURN, _terrorisedBy: 1 });
     expect(province(view, 5).terror).toBeUndefined();
