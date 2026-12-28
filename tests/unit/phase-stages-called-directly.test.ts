@@ -1573,6 +1573,16 @@ describe('the end of the phase: a watch, and the fallen commanders', () => {
     expect([d._leaderlessHost, d.armies.length]).toEqual([true, 2]);
   });
 
+  test("R-545: a fallen commander's host is kept without the beasts his Wild Hunt bound: they return to the wild", () => {
+    const b = fresh();
+    const d = at(b);
+    const beasts = companies(1, 'Dire Wolves', 'Veteran', 'B').map((a) => ({ ...a, _wildHuntUntilTurn: 9 }));
+    Object.assign(d, { alive: false, armies: [...companies(2), ...beasts] });
+    b.X._battleUnresolved = true;
+    endWith(b, 2);
+    expect(d.armies.map((a) => a.type)).toEqual(['Men-at-Arms', 'Men-at-Arms']);
+  });
+
   test('a world with no roll of heroes: no watch ended, no host dispersed', () => {
     const b = fresh();
     delete (b.G as Partial<Board['G']>).characters;

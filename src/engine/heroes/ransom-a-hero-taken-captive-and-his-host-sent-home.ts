@@ -40,6 +40,7 @@ import type { TheFactOfAHerosDeathsLine } from './the-facts-a-heros-death-lines-
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { TurnContext } from '../turn/context.ts';
+import { theWildHuntsBeastsOfAHeroReturnToTheWild } from './the-wild-hunts-beasts-of-a-hero-who-fell-or-was-taken-return-to-the-wild.ts';
 import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 /** How a fallen hero's host is dispersed (disperseDeadCharArmies, heroes/hero-death-and-leaderless-hosts.ts, which
@@ -153,13 +154,14 @@ export function whereACaptureIsTold(turnContext: TurnContext, foe: Character): E
 
 /** A captive's host falls back, leaderless, to his realm's province nearest him over land, into its garrison; with none
  *  in reach, it scatters as mercenary bands where he stands; taken at sea, it is dispersed as a fallen hero's is. A summoned company's binding fails and a skeletal company
- *  crumbles (R-326), as when a commander falls. */
+ *  crumbles (R-326), as when a commander falls; the beasts his Wild Hunt bound return to the wild (R-545). */
 export function aCaptivesHostFallsBack(
   turnContext: TurnContext,
   captive: Character,
   disperseDeadCharArmies: TheWayAFallenHerosHostIsDispersed,
 ): void {
   const { G } = turnContext;
+  theWildHuntsBeastsOfAHeroReturnToTheWild(turnContext, captive, 'taken captive');
   const here = G.world.provinces[captive.location];
   // taken at sea, his host is dispersed as a fallen hero's host at sea is (its own waters, the open sea, else a
   // neighbour of his realm's or bands): it never falls back over land from the sea
