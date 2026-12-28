@@ -17,7 +17,9 @@
 // sails, land troops without ships can't, a fleet lands its troops, a column with ships can't march overland; a Great
 // Turtle carries two heavy companies out to sea and not three, the block line counting its two berths (Island Back,
 // R-106); lairs spotted on the way in are told after the march; Forced March (March 7) is a Move once a turn and refused without
-// March 7. Each case is certain (overwhelming battles, a beaten defender's own province next door). Level 2: the order
+// March 7. A garrison that holds beside a hero loses the mark an older save's battle left, wherever its companies end.
+// Each case is certain (overwhelming battles, a beaten defender's own province next door), or checks what holds
+// whichever way the dice fall. Level 2: the order
 // is read and turned into a Move inside `resolveTurn`
 import { describe, expect, test } from 'vitest';
 import {
