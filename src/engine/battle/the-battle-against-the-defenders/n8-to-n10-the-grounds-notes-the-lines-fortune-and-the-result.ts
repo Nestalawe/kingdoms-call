@@ -32,6 +32,7 @@ import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-
 import { theBlightedProvincesARealmHoldsInTheWorld } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   didTheFoeDeclareAWarOnTheRealmOrItsAlly,
+  doesTheIllusoryTerrainWorkOnTheRealm,
   doesTheRealmCrusadeAgainst,
 } from '../../realms/relations-and-captures.ts';
 import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
@@ -173,10 +174,9 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   const atkFlankDisc = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theAttackersRealm);
   const terrainFront = rollBattleWidth(prov.terrain); // 2026-10-11: rolled once per battle, shared by both sides; the scout may take one wider or narrower (battleDeploy)
   let lineWidth = terrainFront;
-  // Illusory Terrain: if this province is cloaked by an enemy's illusion, the attacker is
-  // disoriented — each unit fights as though caught in the worst ground for its kind (min −15%).
-  const _illCasterN = prov._illusoryTerrain ? prov._illusoryTerrain.caster : null;
-  const _atkIllActive = _illCasterN != null && c.player !== _illCasterN;
+  // Illusory Terrain: if this province is cloaked by the illusion of a realm neither the attacker's nor its
+  // ally (R-557), the attacker is disoriented — each unit fights as though caught in the worst ground for its kind (min −15%).
+  const _atkIllActive = doesTheIllusoryTerrainWorkOnTheRealm(turnContext, prov, c.player);
   if (_atkIllActive)
     narrate(narrative, {
       kind: "the illusory ground of the province confuses a side's forces",

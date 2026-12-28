@@ -119,7 +119,7 @@ export function terrainMod(armyType: string, terrain: string | null | undefined)
 }
 
 // ── ILLUSORY TERRAIN (per-unit) ────
-// A non-caster force fighting in a province cloaked by Illusory Terrain is disoriented: every unit
+// A force neither the caster's nor its ally's (R-557) in a province cloaked by Illusory Terrain is disoriented: every unit
 // fights as though caught in the WORST possible ground for its kind, but always at LEAST a 15%
 // reduction. Returns the per-unit multiplier (≤0.85). Worst is taken over the land terrains only —
 // 'sea' is excluded (its land-army penalty is applied separately via seaPenalty, and it would

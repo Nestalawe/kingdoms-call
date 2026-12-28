@@ -30,6 +30,7 @@ import { activeItems } from '../../items/equipment.ts';
 import { doARealmsDiscoveriesWeightTheLinesBehindTheFront } from '../../rules/the-registry-of-discovery-effects.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { SEA_LAND_PENALTY, applyMissileHit, isAirborneAtSea } from '../terrain-and-unit-strength.ts';
+import { doesTheIllusoryTerrainWorkOnTheRealm } from '../../realms/relations-and-captures.ts';
 import { druidShortfallLine, terrainNoteList } from '../battle-report-lines-and-force-markers.ts';
 import {
   SEA_AIRBORNE_FLYER_PENALTY,
@@ -265,12 +266,11 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
   // Battle lines for PvP — front-line width (pvpFront) is declared above as the single source of
   // truth.
 
-  // Illusory Terrain (per-unit): a side that did NOT cast the illusion is disoriented — each unit
+  // Illusory Terrain (per-unit): a side neither the caster's nor its ally's (R-557) is disoriented — each unit
   // fights as though caught in the worst terrain for its kind (min −15%), folded into its
   // strength.
-  const _illCasterP = prov._illusoryTerrain ? prov._illusoryTerrain.caster : null;
-  const _atkIllActiveP = _illCasterP != null && atk.player !== _illCasterP;
-  const _defIllActiveP = _illCasterP != null && def.player !== _illCasterP;
+  const _atkIllActiveP = doesTheIllusoryTerrainWorkOnTheRealm(turnContext, prov, atk.player);
+  const _defIllActiveP = doesTheIllusoryTerrainWorkOnTheRealm(turnContext, prov, def.player);
   // the command stage's builders, made once the two flags are set (a file of their own, read by H9 too)
   const { _pvpRow } = theCommandStagesBuildersOfTheBattleBetweenHeroes(turnContext, atk, def, theSetUp, {
     _atkIllActiveP,

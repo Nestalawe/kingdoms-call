@@ -45,6 +45,7 @@ import { noteBattleLoss } from '../turn/mercenary-ids-and-battle-records.ts';
 import {
   areEnemies,
   doesAHostJoinTheDefenceOfTheProvince,
+  doesTheIllusoryTerrainWorkOnTheRealm,
   relationBetween,
   setProvinceOwner,
   theContestForAProvinceEndsAsItIsClaimed,
@@ -627,9 +628,9 @@ export function resolveMoveOrder(
   prov.characters = (asItsGuardReadsIt(prov.characters) ?? []).filter((id) => id !== c.id);
   c.location = toProv.id;
   c._attackedFrom = prov.id; // the ground they came from — where a later forced retreat this turn falls back to
-  // Illusory Terrain: an enemy hero setting foot here dispels it — but not until the END of
+  // Illusory Terrain: a hero it works on (not the caster's realm's, nor an ally's: R-557) setting foot here dispels it — but not until the END of
   // this turn (the illusion holds for the rest of the turn they arrive, then lifts).
-  if (toProv._illusoryTerrain && c.player !== toProv._illusoryTerrain.caster) {
+  if (toProv._illusoryTerrain && doesTheIllusoryTerrainWorkOnTheRealm(turnContext, toProv, c.player)) {
     toProv._illusoryTerrain._enteredByEnemy = true;
   }
   // Skill gains from movement: March (land move leading an army) / Naval (sea move with a

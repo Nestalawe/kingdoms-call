@@ -301,6 +301,16 @@ export function areAllied(
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.allied;
 }
+/** Whether a province's Illusory Terrain works on realm `theRealm`: on every realm but its caster's and the caster's
+ *  allies (R-557). One it works on fights there disoriented, and its hero who enters ends the spell. */
+export function doesTheIllusoryTerrainWorkOnTheRealm(
+  turnContext: Pick<TurnContext, 'G'>,
+  theProvince: { readonly _illusoryTerrain?: { readonly caster: number } | null | undefined },
+  theRealm: number | null | undefined,
+): boolean {
+  const theCaster = theProvince._illusoryTerrain?.caster;
+  return theCaster != null && theRealm !== theCaster && !areAllied(turnContext, theRealm, theCaster);
+}
 /** R-278: keeps the record of the turn each alliance began in step with how the pair `thePair` (its key) stands now,
  *  once its relation has changed: a pair allied now and with no record is given the next turn, its first allied turn
  *  (the relations change at a turn's end, or as it begins for the turn after); a pair not allied keeps no record. */
