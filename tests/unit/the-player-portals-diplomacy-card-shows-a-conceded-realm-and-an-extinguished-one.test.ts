@@ -68,7 +68,7 @@ test('the Diplomacy card shows a conceded realm as such, with Declare War as its
   };
   // a declaration already pending against the realm that quit
   globalThis.diploChoices = { 0: 'treat' };
-  _renderDiplomacyInto(el, report as Parameters<typeof _renderDiplomacyInto>[1], true);
+  _renderDiplomacyInto(el, report, true);
   const html = el.innerHTML;
   const block = (name: string) => {
     const i = html.indexOf(name);

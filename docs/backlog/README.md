@@ -147,7 +147,8 @@ A batch of docs only, or of tests only, may run beside an engine batch.
 ### 7. Clearing the known defects
 
 A maintainer approved this plan on 29 December 2026: every open known defect is in one of sixteen batches, one pull
-request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07. A batch's rows are given by number
+request each (batch 10 is two), but four already being built (603, 054, 046, 009) and KD-657, which waits for P2-06 and
+P2-07. A batch's rows are given by number
 (884 is KD-884); a number with no row left is done. Each row was read against the code on that day, and
 [those closed without a change](finished-steps-the-known-defects-closed-without-a-change.md) are listed with their reasons.
 
