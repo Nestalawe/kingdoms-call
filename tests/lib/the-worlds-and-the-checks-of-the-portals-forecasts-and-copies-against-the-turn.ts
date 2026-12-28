@@ -2531,6 +2531,10 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'a company handed to a comrade who leaves every company in the garrison that season',
   // (what each wears once an item changes hands, as the turn settles it)
   'a worn item handed to a comrade who wears one of its slot',
+  // (the turn hands companies only to a comrade who stands beside the giver as he acts, and whose vow lets him lead)
+  'a company handed to a comrade who marched away the season before',
+  'a company handed to a comrade marching in that season',
+  'a company handed to a comrade sworn to the Vow of Mercy',
 ] as const;
 export type AKindOfHolding = (typeof THE_HOLDINGS_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it: its action, its target and its extra (a
@@ -3208,6 +3212,46 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       null,
       { giver, comrade },
       { [id(giver)]: [send('0', comrade)] },
+    );
+  }
+  // (the comrade the hand-over names, no longer or not yet beside the giver)
+  {
+    const giver = at(meeting, { armies: [unit('Men-at-Arms')] });
+    const comrade = at(meeting, { armies: [unit('Yeoman Longbows')] });
+    stage(
+      'a company handed to a comrade who marched away the season before',
+      'companies',
+      null,
+      { giver, comrade },
+      {
+        [id(giver)]: [rest, leave('all', id(comrade))],
+        [id(comrade)]: [{ action: 'Move', target: `prov:${id(nextDoor['id'])}` }],
+      },
+    );
+  }
+  {
+    const giver = at(meeting, { armies: [unit('Men-at-Arms')] });
+    const comrade = at(nextDoor, { armies: [unit('Yeoman Longbows')] });
+    stage(
+      'a company handed to a comrade marching in that season',
+      'companies',
+      null,
+      { giver, comrade },
+      {
+        [id(giver)]: [leave('all', id(comrade))],
+        [id(comrade)]: [{ action: 'Move', target: `prov:${id(meeting['id'])}` }],
+      },
+    );
+  }
+  {
+    const p = aProvince();
+    const [giver, comrade] = [at(p, { armies: [unit('Men-at-Arms')] }), at(p, { vow: 'mercy' })];
+    stage(
+      'a company handed to a comrade sworn to the Vow of Mercy',
+      'companies',
+      null,
+      { giver, comrade },
+      { [id(giver)]: [leave('all', id(comrade))] },
     );
   }
   return { world: quietly(() => savedAndReported(g)), holdings };

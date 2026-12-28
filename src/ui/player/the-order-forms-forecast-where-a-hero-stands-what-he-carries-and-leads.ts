@@ -46,6 +46,7 @@ import {
   settleTheItemsGainedAmongThoseHeCarries,
   anItemIsAPhilosophersStone,
   thePhilosophersStoneFindsACompanyToRaise,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 // The order form's forecasts: where a hero will stand, what he will carry and what he will lead, and what a
@@ -123,6 +124,8 @@ export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormRe
   readonly alive?: boolean | undefined;
   readonly alignment?: string | null | undefined;
   readonly race?: string | null | undefined;
+  /** the vow he holds (a Good hero's: one may forbid him to lead companies) */
+  readonly vow?: string | null | undefined;
   readonly hiredInPhase?: number | null | undefined;
   readonly effectiveSpeed?: unknown;
   readonly effectiveSeaSpeed?: unknown;
@@ -1625,8 +1628,30 @@ function theCompaniesEachHeroLeadsAfterAPhase(
   const givesAnArmyOrder = (x: AHeroAsTheFormsForecastsReadHim) =>
     theArmyOrders.includes(theFieldOrNoWords(theOrderField(orders, 'action', x.id, prevPh)?.value));
   if (!characters.some(givesAnArmyOrder)) return { columns, added };
+  const actedBefore = new Set<AHeroAsTheFormsForecastsReadHim>();
+  // (a comrade who acts before the giver stands where the phase leaves him; where the marches aren't read, where it finds
+  // him)
+  const whereHeStandsAsTheGiverActs = (x: AHeroAsTheFormsForecastsReadHim) =>
+    whereAHeroStandsAfterTheOrdersBefore(
+      report,
+      orders,
+      x.id,
+      theMarchesRead && actedBefore.has(x) ? prevPh + 1 : prevPh,
+    );
   theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, prevPh, theMarchesRead).forEach((x) => {
-    theCompaniesAHeroMovesAsHeActs(report, orders, columns, garrisons, added, x, prevPh, goBack, ways);
+    theCompaniesAHeroMovesAsHeActs(
+      report,
+      orders,
+      columns,
+      garrisons,
+      added,
+      x,
+      prevPh,
+      goBack,
+      ways,
+      whereHeStandsAsTheGiverActs,
+    );
+    actedBefore.add(x);
   });
   return { columns, added };
 }
@@ -1648,8 +1673,8 @@ function theGarrisonIsAddedTo(
 }
 // What the order of the hero `char` in the phase `prevPh` does to the columns (`columns`, each as the heroes who acted
 // before him have left it): a Recruit musters into his column or the comrade's it names, a Leave/Transfer or a Disband
-// takes from his, a hand-over gives the comrade what he takes of it (the rest stays with the giver), a Pick Up takes from
-// the garrison.
+// takes from his, a hand-over gives the comrade what he takes of it (the rest stays with the giver; all of it, where the
+// turn refuses the comrade), a Pick Up takes from the garrison.
 function theCompaniesAHeroMovesAsHeActs(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -1660,6 +1685,7 @@ function theCompaniesAHeroMovesAsHeActs(
   prevPh: number,
   goBack: Map<unknown, ACompanyAsTheFormCarriesIt[]>,
   ways: ACompanysWayToAComrade[],
+  whereHeStandsAsTheGiverActs: (x: AHeroAsTheFormsForecastsReadHim) => WhereAHeroStands | null,
 ): void {
   const charId = char.id;
   const columnOf = (x: AHeroAsTheFormsForecastsReadHim) => theColumnTheReplayGivesHim(columns, x);
@@ -1742,6 +1768,22 @@ function theCompaniesAHeroMovesAsHeActs(
     // (a company is taken up only where he stands: `left` and `back` hold none where `ploc` is none)
     if ((left.length || back.length) && ploc) goBack.set(ploc.id, [...(goBack.get(ploc.id) ?? []), ...left, ...back]);
   } else if (prevAction === 'Leave/Transfer Army' || prevAction === 'Disband Army') {
+    // handed to a comrade: he takes what the turn gives him, and the beasts past his beast command stay with the giver,
+    // at the end of his column
+    const extra = prevAction === 'Leave/Transfer Army' ? theOrderField(orders, 'extra', charId, prevPh)?.value : '';
+    const recipient =
+      extra !== '' && extra != null && inWords(extra) !== '-1'
+        ? (report.characters ?? []).find((x) => String(x.id) === inWords(extra))
+        : null;
+    // the turn hands companies only to a comrade standing beside the giver as he acts, and to none whose vow forbids him
+    // to lead them: the companies stay where they are
+    if (
+      recipient &&
+      (whereAHeroStandsAfterTheOrdersBefore(report, orders, charId, prevPh)?.id !==
+        whereHeStandsAsTheGiverActs(recipient)?.id ||
+        theVowWhoseBondForbidsAHeroToLeadCompanies(recipient) !== null)
+    )
+      return;
     const led = columnOf(char);
     const ledBefore = led.slice();
     let removed: ACompanyAsTheFormCarriesIt[] = [];
@@ -1756,13 +1798,6 @@ function theCompaniesAHeroMovesAsHeActs(
           const idx = theCompanyANameOfAHandOverOrADisbandTakes(led, val);
           if (idx >= 0) removed.push(...led.splice(idx, 1));
         });
-    // handed to a comrade: he takes what the turn gives him, and the beasts past his beast command stay with the giver,
-    // at the end of his column
-    const extra = prevAction === 'Leave/Transfer Army' ? theOrderField(orders, 'extra', charId, prevPh)?.value : '';
-    const recipient =
-      extra !== '' && extra != null && inWords(extra) !== '-1'
-        ? (report.characters ?? []).find((x) => String(x.id) === inWords(extra))
-        : null;
     const comrades = recipient ? columns.get(recipient) : undefined;
     // out on open water the turn refuses a hand-over either column's ships couldn't carry: both stay as they were (R-171)
     if (

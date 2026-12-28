@@ -169,14 +169,18 @@ describe('what a hero holds: what the order form says he will carry and lead, an
     // a chain of hand-overs in one season (the hero who hands to a comrade who hands on goes first), two heroes handing
     // to one comrade (the quicker first: his items first in the pack), and a comrade beside him who marches away that
     // season (handed over before he sets out); and (R-129) a chain of company hand-overs in one season (the comrade
-    // hands on what he was handed); and what each wears once an item changes hands.
+    // hands on what he was handed); and what each wears once an item changes hands, and companies handed to a comrade
+    // who marched away the season before, who marches in, or whose vow lets him lead none.
     const list = holdings().filter((x) => (THE_HOLDINGS_THE_FORECAST_GETS_RIGHT as readonly string[]).includes(x.kind));
     expect(list.map((x) => x.kind)).toEqual([...THE_HOLDINGS_THE_FORECAST_GETS_RIGHT]);
     expect(differences(list)).toEqual([]);
     // and each order changed what they hold, but the two a full beast command turns back (the beast stays where it was)
+    // and the two whose comrade the turn refuses (the company stays with the giver)
     expect(list.filter((x) => sameAnswer(x.engine, x.before)).map((x) => x.kind)).toEqual([
       'a beast handed to a comrade at his beast command',
       'a beast taken up past his beast command',
+      'a company handed to a comrade who marched away the season before',
+      'a company handed to a comrade sworn to the Vow of Mercy',
     ]);
   });
 
