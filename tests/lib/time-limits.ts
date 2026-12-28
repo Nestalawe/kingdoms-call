@@ -3,8 +3,8 @@
 //
 // Vitest's own limit, 5 s (a hook's, 10 s), suits a test that reads a few files or calls a function, or asks ESLint for
 // one file's config or lints one file without types: under a second even on GitHub's runners. A test that builds the
-// site, builds a TypeScript program, runs a tool over the tree, reads every file of src/, boots a portal in jsdom or
-// plays a whole matrix game takes longer: on a runner, with the other tests of
+// site, builds a TypeScript program, runs a tool over the tree, reads every file of src/, boots a portal in jsdom,
+// stages a turn on the engine's modules or plays a whole matrix game takes longer: on a runner, with the other tests of
 // its job beside it, several times what it takes on a laptop. So it gets an allowance for each piece of that work,
 // about five times the longest the piece has taken on GitHub's runners (each figure below), so a slow runner still
 // passes and a test that hangs still stops. A property test gets an allowance for each input it tries, so KC_FULL's ten
@@ -40,7 +40,11 @@ export const ALLOWANCE_MS = {
    *  a page test gives that (0.9 s) and the few clicks or calls after it: up to 2.7 s on a runner, and past 5 s on a
    *  Windows laptop at full load. */
   pagesBooted: 14_000,
-3229  /** One whole game of the balance matrix played on the engine (every turn up to MAX_TURNS), in the test's process,
+  /** One turn staged on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts): the whole engine
+   *  imported fresh, a world made, one turn resolved and its reports built: under 2.5 s on a runner, 5 s to 7 s on a
+   *  Windows laptop at full load. */
+  stagedTurnsPlayed: 12_500,
+  /** One whole game of the balance matrix played on the engine (every turn up to MAX_TURNS), in the test's process,
    *  with what the test checks on each turn: bots-32 with a report for every realm every turn, as the reports test once
    *  played it, took up to 10.1 s on a runner (its hook failed #351 at Vitest's 10 s; 2.8 s on a laptop). */
   matrixGamesPlayed: 50_000,
@@ -57,7 +61,8 @@ export function timeLimitForTheWork(work: TheWork): { timeout: number } {
     (work.toolRuns ?? 0) * ALLOWANCE_MS.toolRuns +
     (work.everyFileReads ?? 0) * ALLOWANCE_MS.everyFileReads +
     (work.pagesBooted ?? 0) * ALLOWANCE_MS.pagesBooted +
-4244    (work.matrixGamesPlayed ?? 0) * ALLOWANCE_MS.matrixGamesPlayed;
+    (work.stagedTurnsPlayed ?? 0) * ALLOWANCE_MS.stagedTurnsPlayed +
+    (work.matrixGamesPlayed ?? 0) * ALLOWANCE_MS.matrixGamesPlayed;
   if (!(timeout > 0))
     throw new Error('A test given a time limit names the work it does: Vitest keeps 5 s for the rest.');
   return { timeout: asThisRunGivesIt(timeout) };

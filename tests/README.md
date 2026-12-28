@@ -137,8 +137,8 @@ fix the world: any change that adds or removes a random draw shifts every draw a
 ## Time limits sized to the work, never a retry
 
 Vitest stops a test after 5 s, a hook after 10 s. A test or hook that builds the site, builds a TypeScript program,
-runs a tool over the tree (knip, dependency-cruiser, ESLint), reads every file of `src/`, boots a portal in jsdom or
-plays a whole matrix game gets a limit from `lib/time-limits.ts`: an
+runs a tool over the tree (knip, dependency-cruiser, ESLint), reads every file of `src/`, boots a portal in jsdom,
+stages a turn on the engine's modules or plays a whole matrix game gets a limit from `lib/time-limits.ts`: an
 allowance for each piece of that work, about five times the longest it has taken on GitHub's runners
 (`timeLimitForTheWork({ siteBuilds: 3 })`; a hook: `beforeAll(fn, timeLimitForTheWork({ matrixGamesPlayed: 1
 }).timeout)`). A property test whose inputs grow with `KC_FULL` gets one from its run count

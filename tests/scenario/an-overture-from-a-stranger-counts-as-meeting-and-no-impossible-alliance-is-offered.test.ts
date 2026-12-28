@@ -13,8 +13,12 @@
 // A console.error fails the test (tests/setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+
+/** Each test plays one whole turn, on the engine's modules imported fresh. */
+const ONE_TURN = timeLimitForTheWork({ stagedTurnsPlayed: 1 });
 
 interface World {
   turn: number;
@@ -73,31 +77,35 @@ async function play(n: number, relation: string, begunBefore = false) {
 const lines = (rep: Report) => (rep.lastTurnLog ?? []).map((e) => (typeof e === 'string' ? e : (e?.text ?? '')));
 const knownOf = (rep: Report, index: number) => (rep.diplomacy?.known ?? []).find((k) => k.index === index);
 
-test('in a game of four realms, an offer of alliance from a stranger is told, counts as meeting, and is on the card', async () => {
-  const r = await play(4, 'neutral');
-  expect(r.S2, 'the 4-realm turn resolved').toBeTruthy();
-  const told = lines(r.rep1).filter((t) => t.includes('overture'));
-  expect(
-    told.some((t) => t.includes(r.names[0] ?? '?') && t.includes('alliance')),
-    `realm 1 is told of realm 0's offer of alliance (${String(told.length)} line(s))`,
-  ).toBe(true);
-  expect(r.S2.players[1]?._encountered ?? [], '(a) being courted counts as meeting the realm that sent it').toContain(
-    0,
-  );
-  const k0 = knownOf(r.rep1, 0);
-  expect(k0, "(a) the sender is on realm 1's Diplomacy card, so it can answer").toBeDefined();
-  expect(k0?.offeredUs, '(c) the card entry says an alliance was offered').toBe('alliance');
-  const k1 = knownOf(r.rep0, 1);
-  expect(k1 && !k1.offeredUs, "(c) the sender's own card shows no incoming offer from realm 1").toBe(true);
-});
+test(
+  'in a game of four realms, an offer of alliance from a stranger is told, counts as meeting, and is on the card',
+  ONE_TURN,
+  async () => {
+    const r = await play(4, 'neutral');
+    expect(r.S2, 'the 4-realm turn resolved').toBeTruthy();
+    const told = lines(r.rep1).filter((t) => t.includes('overture'));
+    expect(
+      told.some((t) => t.includes(r.names[0] ?? '?') && t.includes('alliance')),
+      `realm 1 is told of realm 0's offer of alliance (${String(told.length)} line(s))`,
+    ).toBe(true);
+    expect(r.S2.players[1]?._encountered ?? [], '(a) being courted counts as meeting the realm that sent it').toContain(
+      0,
+    );
+    const k0 = knownOf(r.rep1, 0);
+    expect(k0, "(a) the sender is on realm 1's Diplomacy card, so it can answer").toBeDefined();
+    expect(k0?.offeredUs, '(c) the card entry says an alliance was offered').toBe('alliance');
+    const k1 = knownOf(r.rep0, 1);
+    expect(k1 && !k1.offeredUs, "(c) the sender's own card shows no incoming offer from realm 1").toBe(true);
+  },
+);
 
-test('in a game of four realms at war, an offer of peace is labelled peace', async () => {
+test('in a game of four realms at war, an offer of peace is labelled peace', ONE_TURN, async () => {
   const r = await play(4, 'enemy');
   expect(knownOf(r.rep1, 0)?.offeredUs, '(c) an offer of peace is labelled peace').toBe('peace');
 });
 
-test('in a game of three realms begun since R-255, neither an alliance nor peace can be offered', async () => {
-  let r = await play(3, 'neutral');
+test('in a game of three realms begun since R-255, no alliance can be offered', ONE_TURN, async () => {
+  const r = await play(3, 'neutral');
   expect(r.S2, 'the 3-realm turn resolved').toBeTruthy();
   expect(
     lines(r.rep1).some((t) => t.includes('overture')),
@@ -109,15 +117,25 @@ test('in a game of three realms begun since R-255, neither an alliance nor peace
   ).toBe(false);
   const k0s = knownOf(r.rep1, 0);
   expect(!k0s?.offeredUs, '(b) no offer badge for an alliance that cannot be made').toBe(true);
-  // ...and, since R-255, no peace either: a pair at war stays at war, and nobody is courted.
-  r = await play(3, 'enemy');
-  expect(
-    [lines(r.rep1).some((t) => t.includes('overture')), r.S2.relations?.['0-1'], knownOf(r.rep1, 0)?.offeredUs ?? null],
-    '(R-255) in a 3-realm game begun since R-255 no offer of peace is sent: no overture told, still at war, no badge',
-  ).toEqual([false, 'enemy', null]);
 });
 
-test('in a game of three realms begun before R-255, peace can still be offered', async () => {
+test(
+  'in a game of three realms begun since R-255, no peace can be offered either: a pair at war stays at war',
+  ONE_TURN,
+  async () => {
+    const r = await play(3, 'enemy');
+    expect(
+      [
+        lines(r.rep1).some((t) => t.includes('overture')),
+        r.S2.relations?.['0-1'],
+        knownOf(r.rep1, 0)?.offeredUs ?? null,
+      ],
+      '(R-255) in a 3-realm game begun since R-255 no offer of peace is sent: no overture told, still at war, no badge',
+    ).toEqual([false, 'enemy', null]);
+  },
+);
+
+test('in a game of three realms begun before R-255, peace can still be offered', ONE_TURN, async () => {
   const r = await play(3, 'enemy', true);
   expect(
     lines(r.rep1).some((t) => t.includes('overture of peace')),
