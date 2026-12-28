@@ -3,8 +3,9 @@
 // scenario/move-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
 // unit/move-order-called-directly.test.ts calls the order's own function on each, one phase at a time.
 // A case stages its world and the mover's five orders; after them, it reads what it needs from the world and the log
-// (`got`) beside what must be so (`want`), and the test compares the two. Every outcome is certain: no case leans on
-// the dice (a battle is overwhelming, and a beaten defender has a province of his own to fall back to).
+// (`got`) beside what must be so (`want`), and the test compares the two. No case leans on the dice: its outcome is
+// certain (a battle is overwhelming, and a beaten defender has a province of his own to fall back to), or, where the
+// dice choose between two endings, it checks what holds in both.
 import {
   hero,
   must,
@@ -437,25 +438,30 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
     },
   },
   {
+    // Whether the beaten attacker's one company lives is the dice's. If it falls, the companies stand in the garrison
+    // again; if it lives, it fights on, and they stay at the defending hero's side till the contest ends. So this case
+    // checks what holds either way; unit/move-order-called-directly.test.ts fixes the dice for each.
     name: "a garrison that holds beside a hero of its realm loses the mark an older save's battle left on its companies",
     stage(b) {
       const to = ring1(b, 0);
       b.own(to, 1);
       to.garrisonArmies = units(8, 'Men-at-Arms', 'Elite').map((u) => Object.assign(u, { _fromGarrison: true }));
-      hero(b, { player: 1, at: to, troops: 1 });
+      const defender = hero(b, { player: 1, at: to, troops: 1 });
       const mover = hero(b, { player: 0, at: b.X, troops: 1, quality: 'Green' });
-      return { mover, to, from: b.X, orders: plan(order('move', to.id)) };
+      return { mover, to, defender, from: b.X, orders: plan(order('move', to.id)) };
     },
-    check(o, { to }) {
-      const left = province(o, to).garrisonArmies;
+    check(o, { to, defender }) {
+      const theGarrisons = (u: Unit) => /^Men-at-Arms m\d$/.test(u.unitName);
+      const inTheGarrison = province(o, to).garrisonArmies.filter(theGarrisons);
+      const besideTheHero = char(o, must(defender, 'the defender')).armies.filter(theGarrisons);
       return {
         got: {
           holder: holderOf(o, to),
           fought: says(o, 'Battle for'),
-          someLeft: left.length > 0,
-          marked: left.filter((u) => '_fromGarrison' in u).length,
+          oneOutcome: inTheGarrison.length > 0 !== besideTheHero.length > 0,
+          marked: [...inTheGarrison, ...besideTheHero].filter((u) => '_fromGarrison' in u).length,
         },
-        want: { holder: held(1), fought: true, someLeft: true, marked: 0 },
+        want: { holder: held(1), fought: true, oneOutcome: true, marked: 0 },
       };
     },
   },
