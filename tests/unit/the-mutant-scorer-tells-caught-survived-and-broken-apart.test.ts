@@ -240,8 +240,9 @@ function writePatches(folder: string, patches: Record<string, string>): void {
   for (const [name, text] of Object.entries(patches)) fs.writeFileSync(path.join(folder, name), text);
 }
 
-// About 60 npm runs of small scripts: about 6 s here.
-const SCORER_RUN = timeLimitForTheWork({ toolRuns: 3 });
+// About 60 npm runs of small scripts, each starting npm and Node: about 6 s on a Mac, 41 s alone on a Windows laptop,
+// where starting a program costs far more, and past 60 s there beside the other tests.
+const SCORER_RUN = timeLimitForTheWork({ toolRuns: 6 });
 
 describe('a run over eight patches', () => {
   let repo = '';
