@@ -93,7 +93,8 @@ test(
   () => {
     const rulebook = R.replace(/\s+/g, ' ');
     const row =
-      /Spiritwrack C B ?Combat:[^]*?Battle: enemy ranged units fight at half strength\./.exec(rulebook)?.[0] ?? '';
+      /Spiritwrack C B ?[^.]*\.Combat:[^]*?Battle: enemy ranged units fight at half strength\./.exec(rulebook)?.[0] ??
+      '';
     const everyRound =
       /Every round, every fighter acts\.[^]*?costs a fighter their action outright\./.exec(rulebook)?.[0] ?? '';
     for (const [w, t] of [

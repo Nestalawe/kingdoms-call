@@ -179,7 +179,7 @@ test('the light-foot list (half a hull) names the new foot, not the new horse', 
 
 test("the March example uses the Levies' move, and its March-5 figure follows the ladder", () => {
   const levies = ROSTER['Shieldwall Levies']?.speed;
-  const march = /leading base-(\d) levies, at <strong>(\d)<\/strong>/.exec(rules);
+  const march = /March 5 general, base-(\d) levies move at <strong>(\d)<\/strong>/.exec(rules);
   expect(march, 'the rulebook has the March example').not.toBeNull();
   expect(Number(march?.[1]), `the March example calls levies base-${String(levies)}`).toBe(levies);
   // +3 at March 5, one rate for every unit

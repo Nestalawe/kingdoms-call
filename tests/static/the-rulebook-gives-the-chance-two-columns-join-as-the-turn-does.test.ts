@@ -14,7 +14,7 @@ const BOOK = readPage('kingdoms-call-rules.html');
 const THE_DISTANCES = ["In the leader's province", 'One province away', 'Two or more provinces away'];
 
 test("the full rulebook's table of the chance that a column joins gives every chance the turn reads", () => {
-  const at = BOOK.indexOf('Chance that a column joins the attack');
+  const at = BOOK.indexOf('Chance that an army joins the attack');
   expect(at, 'the rulebook has the table').toBeGreaterThan(0);
   const table = BOOK.slice(at, BOOK.indexOf('</table>', at));
   THE_DISTANCES.forEach((words, distance) => {

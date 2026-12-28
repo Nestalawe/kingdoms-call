@@ -57,7 +57,7 @@ test("the spell's description says 1–3 per level", () => {
   expect(data).toMatch(/deals 1–3 damage per caster level/);
 });
 test('the rulebook says 1–3 per level', () => {
-  expect(rules).toMatch(/Lightning Bolt<\/strong>[^\n]*Combat: <strong>1–3 damage per level<\/strong>/);
+  expect(rules).toMatch(/Lightning Bolt<\/strong>[^\n]*Combat:<\/strong> 1–3 damage per level \(counted to 5\)/);
 });
 test("the player portal's spell note says 1–3 per level", () => {
   expect(hint('Lightning Bolt')).toMatch(/^Combat: 1–3 damage per caster level/);

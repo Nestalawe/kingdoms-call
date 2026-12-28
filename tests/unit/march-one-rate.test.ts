@@ -197,6 +197,6 @@ test('no page still quotes the fast-column ladder, and the rulebook example uses
   expect(rules + pp).not.toMatch(
     /Fast column|Fast \(base move 3\+\)|\+1\/\+1\/\+2\/\+2\/\+2|\+0\/\+1\/\+1\/\+2\/\+2\/\+2/,
   );
-  const ex = /leading base-4 Free Lances, at <strong>(\d)<\/strong>/.exec(rules);
+  const ex = /March 5 general, [^.]* base-4 Free Lances at <strong>(\d)<\/strong>/.exec(rules);
   expect(ex?.[1], "the rulebook's March-5 Free Lances example").toBe(String(4 + (LADDER[5] ?? NaN)));
 });

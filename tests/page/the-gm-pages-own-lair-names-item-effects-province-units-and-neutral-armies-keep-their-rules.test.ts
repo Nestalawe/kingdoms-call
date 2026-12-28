@@ -175,7 +175,7 @@ test('an amulet and a trinket with one effect count as the same effect', () => {
 
 const theRulebook = () => readPage('kingdoms-call-rules.html');
 test('the rulebook gives the 2-or-3 rule', () => {
-  expect(theRulebook()).toMatch(/two units three times in four, three one time in four/);
+  expect(theRulebook()).toMatch(/two land units \(three times in four\) or three \(one time in four\)/);
 });
 test("the rulebook's table of units by terrain and race matches the game's list", () => {
   // The rulebook's table is the game's list, written out: every terrain and race, the same units.
