@@ -50,20 +50,23 @@ CREATE POLICY "a player changes their realm only through the orders function" ON
   USING ((user_id = auth.uid()))
   WITH CHECK (false);
 
--- gp4, gp5, gp6: the game's GM adds, changes and removes realms, while still a Game Master (P0-32i, R-097).
+-- gp4, gp5, gp6: the game's GM adds, changes and removes realms, while still a Game Master (P0-32i, R-097). A GM adds
+-- only computer realms (no account), as the Overlord does: players join for themselves (gp2). Nor does a change give a
+-- realm to another account or move it to another game (gm_keeps_realm).
 CREATE POLICY "gp4" ON "public"."game_players"
   FOR INSERT
   TO PUBLIC
   WITH CHECK (((game_id IN ( SELECT games.id
    FROM public.games
-  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master)));
+  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master) AND (user_id IS NULL)));
 
 CREATE POLICY "gp5" ON "public"."game_players"
   FOR UPDATE
   TO PUBLIC
   USING (((game_id IN ( SELECT games.id
    FROM public.games
-  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master)));
+  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master)))
+  WITH CHECK ((( SELECT public.is_game_master() AS is_game_master) AND public.gm_keeps_realm(id, game_id, user_id)));
 
 CREATE POLICY "gp6" ON "public"."game_players"
   FOR DELETE

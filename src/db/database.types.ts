@@ -528,6 +528,7 @@ export type Database = {
       };
       gm_accept_offer: { Args: Record<PropertyKey, never>; Returns: undefined };
       gm_decline_offer: { Args: Record<PropertyKey, never>; Returns: undefined };
+      gm_keeps_realm: { Args: { p_game: string; p_realm: string; p_user: string }; Returns: boolean };
       gm_offer: { Args: { p_user: string }; Returns: undefined };
       gm_reported_messages: {
         Args: { p_game: string };
