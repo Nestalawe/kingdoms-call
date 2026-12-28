@@ -289,6 +289,19 @@ describe('a battle left unresolved is fought again (resolveStalledBattles)', () 
       expect(allText(b).includes(`${c.name} holds ${b.X.name} unopposed and secures it.`)).toBe(takes);
     }
   });
+  test('R-546: a host whose hero has fallen storms the garrison too, and takes the province if it wins', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    b.X.garrisonArmies = units('Shieldwall Levies', 'Green', ['the Gate Watch']);
+    const c = hero(b, { player: 0, at: b.X, troops: 12, quality: 'Elite' });
+    Object.assign(c, { alive: false, _leaderlessHost: true });
+    b.X._battleUnresolved = true;
+    const merits = c['merits'];
+    resolveStalledBattles(b.tc, PH);
+    expect(allText(b)).toMatch(/Battle for /);
+    expect(allText(b)).toContain(`${c.name}'s leaderless host`);
+    expect([b.X.owner, b.X.garrisonArmies, c.alive, c['merits']]).toEqual([0, [], false, merits]);
+  });
   test('a lone host on enemy ground with its garrison still standing must beat the garrison first', () => {
     const b = fresh();
     b.own(b.X, 1);
