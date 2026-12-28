@@ -41,6 +41,7 @@ import {
   provinceGrandDesignHTML,
   realmOptStyleP,
   reportColour,
+  setConcede,
   spiedExtraP,
   terrorNoteP,
 } from '../../src/ui/player/map-symbols.ts';
@@ -449,6 +450,40 @@ describe('map-symbols.ts: the diplomacy panel', () => {
     expect(overAnAlly).not.toContain('but war may still be declared on it, to take its land');
     expect(overAnAlly).toContain('but your alliance with it may be broken');
     expect(overAnAlly).toContain('Break Alliance');
+  });
+  test('Concede ticked takes the controls and the pending choices off the card, and Cancel brings them back', () => {
+    const el = stage('<div id="orders-diplomacy"></div><div id="report-diplomacy"></div>');
+    expect(el).not.toBeNull();
+    const card = (id: string) => page.getElementById(id)?.innerHTML ?? '';
+    const known = [
+      { index: 1, name: 'Osk', relation: 'neutral', conceded: true },
+      { index: 2, name: 'Vor', relation: 'neutral' },
+      { index: 3, name: 'Hal', relation: 'neutral' },
+    ];
+    const chosen = { 1: 'enemy', 2: 'treat' };
+    g['diploChoices'] = { ...chosen };
+    g['currentReport'] = { kingdom: {}, diplomacy: { known } };
+    vi.stubGlobal('confirm', () => true);
+    try {
+      setConcede(true);
+      expect(card('orders-diplomacy')).not.toContain('setDiploChoice');
+      expect(card('orders-diplomacy')).toContain('You concede with these orders: your realm makes no declaration.');
+      for (const id of ['orders-diplomacy', 'report-diplomacy']) {
+        expect(card(id), id).not.toContain('Pending this turn');
+        expect(card(id), id).not.toContain('war may still be declared on it');
+      }
+      expect(g['diploChoices'], 'hidden, not deleted').toEqual(chosen);
+      setConcede(false);
+      expect(card('orders-diplomacy')).toContain('Pending this turn: <strong>Declare War — Osk</strong>');
+      expect(card('orders-diplomacy')).toContain('Pending this turn: <strong>Propose Alliance — Vor</strong>');
+      expect(card('orders-diplomacy')).toContain('Declare War</button>');
+      expect(card('report-diplomacy')).toContain('Pending this turn: <strong>Declare War</strong>');
+    } finally {
+      vi.unstubAllGlobals();
+      g['concedeGame'] = false;
+      g['currentReport'] = null;
+      g['diploChoices'] = {};
+    }
   });
   test('a reader whose realm has conceded, or is extinguished, is offered no control, and is told why', () => {
     for (const out of [{ conceded: true }, { eliminated: true }]) {

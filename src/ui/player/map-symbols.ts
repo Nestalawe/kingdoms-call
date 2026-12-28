@@ -14,7 +14,7 @@ import {
   topSkillOf,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { kcJoinP } from './a-list-of-kchtml-pieces-joined-by-a-separator.ts';
-import { GD_BY_ALIGNMENT, GUARD_POWER_COLORS_P, realmOfP } from './items-and-heroes.ts';
+import { GD_BY_ALIGNMENT, GUARD_POWER_COLORS_P, realmOfP, renderConcede } from './items-and-heroes.ts';
 import { unitEmoji } from './order-chances.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { armyLabel } from './skills-and-projections.ts';
@@ -1025,6 +1025,18 @@ export function renderDiplomacy(report: TheReportAsTheMapsPopupsReadIt | null | 
   _renderDiplomacyInto(document.getElementById('report-diplomacy'), report, false);
   _renderDiplomacyInto(document.getElementById('orders-diplomacy'), report, true);
 }
+export function setConcede(v: unknown): void {
+  if (
+    v &&
+    !confirm(
+      'Concede the game?\n\nYour realm withdraws for good: from the turn this is submitted your heroes will only Defend, you send no private dispatches until the game is over, and you can never rejoin. If every other realm has conceded, or all those left are one alliance, the game ends at once and the results are shown.\n\nSubmit your orders to confirm.',
+    )
+  )
+    return;
+  concedeGame = !!v;
+  renderConcede();
+  if (currentReport) renderDiplomacy(currentReport); // a realm that concedes declares nothing
+}
 export function _renderDiplomacyInto(
   el: Element | null,
   report: TheReportAsTheMapsPopupsReadIt | null | undefined,
@@ -1036,7 +1048,11 @@ export function _renderDiplomacyInto(
   const theReaderIsOut = Boolean(report?.kingdom?.conceded) || Boolean(report?.kingdom?.eliminated);
   if (theReaderIsOut)
     for (const k of Object.keys(theDiplomaticChoices())) Reflect.deleteProperty(theDiplomaticChoices(), k);
-  const withControls = withControlsAsked && !theReaderIsOut;
+  // one that concedes with these orders declares nothing either: no control and no pending choice is shown, and the
+  // choices are kept, so that Cancel brings them back
+  const theReaderConcedes = !theReaderIsOut && concedeGame;
+  const theReaderDeclaresNothing = theReaderIsOut || theReaderConcedes;
+  const withControls = withControlsAsked && !theReaderDeclaresNothing;
   const alliancesAllowed = report?.diplomacy?.alliancesAllowed !== false;
   // R-255: a game begun with three realms or fewer may only declare war. A Treat pending from an older draft is dropped,
   // and the order form lists only the realms war may still be declared on (met, not extinguished, not at war already;
@@ -1092,7 +1108,7 @@ export function _renderDiplomacyInto(
     return '';
   };
   el.innerHTML = String(
-    kcHtml`${theReaderIsOut && withControlsAsked ? kcHtml`<div style="font-size:.78rem;color:#3a3224;margin-bottom:6px"><em>Your realm is out of the game: it makes no declaration.</em></div>` : ''}${known.map(
+    kcHtml`${theReaderIsOut && withControlsAsked ? kcHtml`<div style="font-size:.78rem;color:#3a3224;margin-bottom:6px"><em>Your realm is out of the game: it makes no declaration.</em></div>` : ''}${theReaderConcedes && withControlsAsked ? kcHtml`<div style="font-size:.78rem;color:#3a3224;margin-bottom:6px"><em>You concede with these orders: your realm makes no declaration.</em></div>` : ''}${known.map(
       (k) => {
         // R-275: a realm at peace whose creed and ours may not ally (a Good realm and an Evil or Undead one) is offered
         // war alone, with a note why; a Treat left pending to it (an older draft) is dropped, as the turn would refuse it
@@ -1118,9 +1134,9 @@ export function _renderDiplomacyInto(
           if (pending != null && !warIsPending) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
           const itIsGone =
             k.eliminated && !k.conceded ? 'This dynasty is extinguished' : 'This realm has withdrawn from the game';
-          // the words follow the control shown: none for a reader whose own realm is out (it declares nothing), none
+          // the words follow the control shown: none for a reader who declares nothing (out, or conceding), none
           // before Safe Start ends, and over an ally the control only breaks the alliance
-          const whatMayBeDeclared = theReaderIsOut
+          const whatMayBeDeclared = theReaderDeclaresNothing
             ? ''
             : !warMayBeDeclaredOnARealmThatIsOutOrIn(k)
               ? ', and no declaration can be made against it'
@@ -1133,20 +1149,21 @@ export function _renderDiplomacyInto(
                   : safeLocked
                     ? `, and war may be declared on it from the orders for Turn ${String(_ssUntil)}, to take its land`
                     : ', but war may still be declared on it, to take its land';
-          const theWarControl = !warMayBeDeclared
-            ? ''
-            : warIsPending
-              ? withControls
-                ? kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`
-                : kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
-              : withControls
-                ? btn(
-                    k.index,
-                    THE_STATES_TWO_REALMS_STAND_IN.atWar,
-                    k.relation === THE_STATES_TWO_REALMS_STAND_IN.allied ? 'Break Alliance' : 'Declare War',
-                    '#8a1c1c',
-                  )
-                : '';
+          const theWarControl =
+            !warMayBeDeclared || theReaderConcedes
+              ? ''
+              : warIsPending
+                ? withControls
+                  ? kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`
+                  : kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
+                : withControls
+                  ? btn(
+                      k.index,
+                      THE_STATES_TWO_REALMS_STAND_IN.atWar,
+                      k.relation === THE_STATES_TWO_REALMS_STAND_IN.allied ? 'Break Alliance' : 'Declare War',
+                      '#8a1c1c',
+                    )
+                  : '';
           controls = kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>${itIsGone} — there is no court left to treat with${whatMayBeDeclared}.</em></div>${theWarControl}`;
         } else if (safeLocked) {
           if (pending != null) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
@@ -1154,9 +1171,10 @@ export function _renderDiplomacyInto(
             ? kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>🕊 Safe Start — no Treat or declaration of war may be made until the orders for Turn ${String(_ssUntil)}.</em></div>`
             : '';
         } else if (!withControls) {
-          controls = pending
-            ? kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
-            : '';
+          controls =
+            pending && !theReaderConcedes
+              ? kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
+              : '';
         } else if (pending) {
           controls = kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`;
         } else if (warOnly) {
