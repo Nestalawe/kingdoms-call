@@ -262,7 +262,7 @@ every stage is found in the tree as it is.
 |---|---|
 | One extra `kcRng()` at the end of the coastal shipyards (S13) | 512 of 512 cases red (8 seeds), S13's dice 0 → 1 in each; some, such as seed 1, p2, sea 35%, keep the same world and the same dice in all |
 | A realm's starting gold 20 made 21, no draw | 512 of 512 cases red on the world's hash, the dice the same |
-| The starting HP 15 made 16 | the same worlds: no world keeps it (KD-455) |
+| The starting HP 15 made 16 (a figure since taken out) | the same worlds: no world kept it |
 
 **What it can't see:** a value no world keeps (the one above); a path no seed reaches; state beyond one world, which a
 fresh process hides by design. Those need unit cases.

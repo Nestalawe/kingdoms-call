@@ -53,8 +53,9 @@ export interface AHeroAsTheWorldMakesHim {
   race: string | undefined;
   alignment: string | undefined;
   temper: string | undefined;
-  hp: number;
-  maxHp: number;
+  /** His hit points, now and at most: set by the last stage alone (S17), once his gear is his. */
+  hp?: number | undefined;
+  maxHp?: number | undefined;
   skills: Partial<Record<string, number>>;
   aptitude: Partial<Record<string, number>>;
   armies: Army[];

@@ -102,12 +102,10 @@ export const THE_HOMES = {
   theChanceTheCreedsNeighboursDefendersAreVeterans: 0.5,
 } as const;
 
-/** S9. A king and his heroes: the king's skills before his creed's and his own; the HP a king and a starting hero are
- *  made with (the last pass sets every character's HP again: KD-455); each aptitude's roll; a realm's starting
- *  heroes, each one's skill points, the tempers a hero is dealt from (the first of the list); a realm's gold. */
+/** S9. A king and his heroes: the king's skills before his creed's and his own; each aptitude's roll; a realm's
+ *  starting heroes, each one's skill points, the tempers a hero is dealt from (the first of the list); a realm's gold. */
 export const A_KING_AND_HIS_HEROES = {
   theKingsSkills: { melee: 2, archery: 1, sage: 1 },
-  theHpTheyAreMadeWith: 15,
   eachAptitude: { theLeast: 1, theMost: 4 },
   theHeroesARealmStartsWith: 2,
   theSkillPointsOfAStartingHero: 3,
@@ -122,11 +120,10 @@ export const THE_WILD_COUNTRY_NEAR_THE_TWO_CROWNS = { theChanceItsDefendersAreVe
 export const THE_STRONGEST_NEUTRAL_MIX = { theWeightOfAGradeTheTableGivesNone: 2 } as const;
 
 /** S16. The neutral heroes: the tempers one is dealt from (the first of the list), the level of the first skill
- *  dealt, the HP one is made with (set again by the last pass: KD-455), each aptitude's roll. */
+ *  dealt, each aptitude's roll. */
 export const THE_NEUTRAL_HEROES = {
   theTempersOneIsDealtFrom: 4,
   theLevelOfTheFirstSkill: 2,
-  theHpOneIsMadeWith: 15,
   eachAptitude: { theLeast: 1, theMost: 4 },
 } as const;
 
