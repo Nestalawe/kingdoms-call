@@ -28,6 +28,10 @@ import {
   readBaseline,
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** The Spy skill (read, risen and shown) and the type of the order's lines, `'spy'`: the word of the kind of a spy's
  *  discoveries, but no discovery's (resolveSpyOrder, eleven times). */
@@ -416,19 +420,23 @@ test.for([
   ['src/engine/battle/x.ts', 1],
   ['src/engine/rules/x.ts', 0],
   ['src/ui/gm/x.ts', 0],
-] as const)('a discovery check planted in %s raises discoveryChecksInEngine by %i', ([file, rise]) => {
-  const files = theCodeFiles();
-  const asTheyAre = { ...readBaseline(), discoveryChecksInEngine: discoveryChecksInEngine(files) };
-  expect(asTheyAre.discoveryChecksInEngine).toBe(readBaseline()['discoveryChecksInEngine']);
-  const planted = {
-    ...asTheyAre,
-    discoveryChecksInEngine: discoveryChecksInEngine([
-      ...files,
-      [file, "export const planted = (tc: never, pi: number): boolean => hasDisc(tc, pi, 'sd40');\n"],
-    ]),
-  };
-  expect(planted.discoveryChecksInEngine).toBe(asTheyAre.discoveryChecksInEngine + rise);
-  const { rose } = compare(asTheyAre, planted);
-  expect(rose).toHaveLength(rise);
-  expect(rose.filter((r) => /^discoveryChecksInEngine rose from \d+ to \d+\./.test(r))).toEqual(rose);
-});
+] as const)(
+  'a discovery check planted in %s raises discoveryChecksInEngine by %i',
+  EACH_COUNTS_THE_TREE_TWICE,
+  ([file, rise]) => {
+    const files = theCodeFiles();
+    const asTheyAre = { ...readBaseline(), discoveryChecksInEngine: discoveryChecksInEngine(files) };
+    expect(asTheyAre.discoveryChecksInEngine).toBe(readBaseline()['discoveryChecksInEngine']);
+    const planted = {
+      ...asTheyAre,
+      discoveryChecksInEngine: discoveryChecksInEngine([
+        ...files,
+        [file, "export const planted = (tc: never, pi: number): boolean => hasDisc(tc, pi, 'sd40');\n"],
+      ]),
+    };
+    expect(planted.discoveryChecksInEngine).toBe(asTheyAre.discoveryChecksInEngine + rise);
+    const { rose } = compare(asTheyAre, planted);
+    expect(rose).toHaveLength(rise);
+    expect(rose.filter((r) => /^discoveryChecksInEngine rose from \d+ to \d+\./.test(r))).toEqual(rose);
+  },
+);

@@ -22,6 +22,10 @@ import {
   worldMakingListsInEngine,
   worldMakingNumbersInEngine,
 } from '../../tools/the-ratchet/ratchet.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** The top level of a file: what no function or table holds. */
 const TOP = '(top)';
@@ -118,7 +122,7 @@ test.for([
   ],
   ['src/engine/bots/setup.ts', 'generateBotSetups', "return ['Elven'];", 'worldMakingListsInEngine', 1],
   ['src/engine/world/generate.ts', 'aFunctionNoListNames', 'return 5;', 'worldMakingNumbersInEngine', 0],
-] as const)('%s, in %s: %s raises %s by %i', ([file, fn, body, count, rise]) => {
+] as const)('%s, in %s: %s raises %s by %i', EACH_COUNTS_THE_TREE_TWICE, ([file, fn, body, count, rise]) => {
   const files = theCodeFiles();
   const theCount = count === 'worldMakingNumbersInEngine' ? worldMakingNumbersInEngine : worldMakingListsInEngine;
   const asTheyAre = { ...readBaseline(), [count]: theCount(files) };

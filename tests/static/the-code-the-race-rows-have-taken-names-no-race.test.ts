@@ -23,6 +23,10 @@ import {
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
 import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-holds.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** Each function (or a file's top level) the race rows have taken, by its file, from the row that took it: each of the
  *  family's rows adds what it takes. */
@@ -292,7 +296,7 @@ test.for([
   ['src/engine/battle/terrain-and-unit-strength.ts', "return ['Human', 'Monster'];", 2],
   ['src/engine/rules/the-registry-of-alignment-abilities.ts', "return 'Dwarven';", 0],
   ['src/ui/player/map-symbols.ts', "return 'Orcish';", 0],
-] as const)('%s: %s raises raceChecksInEngine by %i', ([file, body, rise]) => {
+] as const)('%s: %s raises raceChecksInEngine by %i', EACH_COUNTS_THE_TREE_TWICE, ([file, body, rise]) => {
   const files = theCodeFiles();
   const asTheyAre = { ...readBaseline(), raceChecksInEngine: raceChecksInEngine(files) };
   expect(asTheyAre.raceChecksInEngine, 'raceChecksInEngine on the tree as it is').toBe(
