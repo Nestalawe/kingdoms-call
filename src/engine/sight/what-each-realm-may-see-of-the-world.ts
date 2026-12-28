@@ -45,6 +45,7 @@ import {
   THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY,
 } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ,
   type APartOfTheViewOnlySomeCreedsReadsSlug,
@@ -631,6 +632,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const withinTheWatchFires = itReadsTheWatchFires
     ? theProvincesTheWatchFiresReach(state, ownedProvIds, new Set(Object.keys(mem).map(Number)))
     : new Set<number>();
+  /** How the realm stands to another, as the world records the pair. */
+  const itsRelationTo = (i: number) =>
+    world.relations?.[realm < i ? `${String(realm)}-${String(i)}` : `${String(i)}-${String(realm)}`];
   // the allies whose sight it shares (R-276): each by its own sources, as the ally's own view reads them, and
   // the provinces it has visited (where it sees the garrison)
   const theAlliesItSharesSightWith = theAlliesWhoseSightARealmShares(state, realm).map(({ ally, theRealmsItShows }) => {
@@ -1147,7 +1151,12 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       ...(onTheMapNow || inItsOrderForms
         ? {
             terrainAsItLooks:
-              q._illusoryTerrain && q._illusoryTerrain.caster !== realm ? q._illusoryTerrain.fake : q.terrain,
+              // (the caster's realm and its allies see the land as it is, R-555)
+              q._illusoryTerrain &&
+              q._illusoryTerrain.caster !== realm &&
+              itsRelationTo(q._illusoryTerrain.caster) !== THE_STATES_TWO_REALMS_STAND_IN.allied
+                ? q._illusoryTerrain.fake
+                : q.terrain,
           }
         : {}),
       ...(onTheMapNow || inItsOrderForms ? { race: q.race, tax: q.tax, armyTypes: q.armyTypes } : {}),
