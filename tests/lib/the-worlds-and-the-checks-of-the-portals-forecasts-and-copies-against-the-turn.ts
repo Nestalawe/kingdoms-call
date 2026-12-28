@@ -3250,6 +3250,43 @@ export function twoExploresOfOneSeasonAgainstTheTurn(c: Copies): { note: unknown
       .reduce((sum, o) => sum + alone(o), 0),
   }));
 }
+/** A Traveller's Cloak handed to a comrade beside the giver in the season the comrade marches out (the giver acts
+ *  first): the share of the province he marches into the form counts his march as mapping, and the share the turn maps. */
+export function aCloakHandedOverInTheSeasonHeMarchesAgainstTheTurn(c: Copies): { form: unknown; turn: number } {
+  const { g, hero } = aWorldToStageIn();
+  const map = isObj(g['world']) ? g['world'] : {};
+  const provinces = objects(map['provinces']);
+  const isLand = (p: Obj) => p['terrain'] !== 'sea';
+  const [from, to] =
+    provinces.filter(isLand).flatMap((p) =>
+      getNeighborsP(
+        { row: Number(p['row']), col: Number(p['col']) },
+        Number(map['cols']),
+        Number(map['rows']),
+        provinces,
+      )
+        .map((q) => provinces.find((x) => x['id'] === q['id']) ?? {})
+        .filter((q) => 'id' in q && isLand(q))
+        .map((q) => [p, q] as const),
+    )[0] ?? [];
+  if (!from || !to) throw new Error('the staged world has no two land provinces next door');
+  for (const p of [from, to]) Object.assign(p, { owner: 0, npcArmies: [], neutralDefenders: [], features: [] });
+  const cloak = catalogue().find((it) => it['name'] === "Traveller's Cloak");
+  if (!cloak) throw new Error("the catalogue has no Traveller's Cloak");
+  const giver = hero({ location: from['id'], items: [{ ...copyOf(cloak), id: 64_000, equipped: true }] });
+  const marcher = hero({ location: from['id'] });
+  from['characters'] = [giver['id'], marcher['id']];
+  const { state, report } = quietly(() => savedAndReported(g));
+  const orders = {
+    [String(giver['id'])]: [{ action: 'Send Item', target: '0', extra: String(marcher['id']) }],
+    [String(marcher['id'])]: [{ action: 'Move', target: `prov:${String(to['id'])}` }],
+  };
+  const hisCard = objects(report['characters']).find((h) => h['id'] === marcher['id']);
+  return {
+    form: c.exploreMoveGainOn(report, orders, hisCard, 1, to['id']),
+    turn: theShareTheTurnsPhasesMap(state, orders, to['id']).share,
+  };
+}
 /** What the heroes of `holding` and its province's garrison hold in the state `G`: each item's name and whether it is
  *  worn, or each company. */
 function whatTheyHoldIn(G: Obj, holding: AStagedHolding): WhatTheyHold {
