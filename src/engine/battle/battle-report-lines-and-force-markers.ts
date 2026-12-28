@@ -97,6 +97,17 @@ export function forceMarker(
   };
 }
 
+/** A province's defenders with no guard to lead them, by the one name every line of the battle gives them (R-233): a
+ *  realm's garrison ("the garrison of Highmoor"), or the province's neutral defenders ("the defenders of Highmoor"). */
+export function theDefendersWithNoGuardToLeadThem(
+  prov: { readonly name: string; readonly owner?: number | null },
+  neutralGuardHero: object | null | undefined,
+): TheDefendersOfAProvince {
+  return prov.owner != null && !neutralGuardHero
+    ? { kind: "a realm's garrison of a province with no guard to lead it", provName: prov.name }
+    : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name };
+}
+
 /** The name a force's header gives before the leaderless check, " (wandering)" cut: a copy of the prose's words
  *  (theNameOfTheForceAHeaderNames, src/views/prose/the-words-of-a-battles-lines.ts) for forceMarker's leaderless check
  *  alone, word for word (the realm's brackets only for a hero who serves one). A unit case pins it to the prose's words over every form (the views test); it goes with the Parked fix of
@@ -111,10 +122,10 @@ export function theNameAForcesHeaderIsCheckedBy(theForce: TheForceABattlesHeader
       name = theForce.guardName;
       break;
     case "a realm's garrison at a province":
-      name = `${theForce.ownerName}'s garrison at ${theForce.provName}`;
+      name = `the garrison of ${theForce.provName} (${theForce.ownerName})`;
       break;
     case "a province's own defenders with no one to lead them":
-      name = `The defenders of ${theForce.provName}`;
+      name = `the defenders of ${theForce.provName}`;
       break;
   }
   return name.replace(' (wandering)', '');

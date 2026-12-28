@@ -314,7 +314,6 @@ describe('the chronicle: each way a line reaches a realm', () => {
           defendersName: {
             kind: 'the defenders of a province with no guard to lead them',
             provName: 'Province 3',
-            capitalised: false,
           },
           betweenTwoHeroesHosts: false,
         },

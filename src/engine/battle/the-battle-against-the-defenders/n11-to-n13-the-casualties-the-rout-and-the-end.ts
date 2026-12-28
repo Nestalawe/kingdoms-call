@@ -15,7 +15,10 @@ import {
 import { kcRng } from '../../rng.ts';
 import { theLineByWhichAUnitLivesThroughItsDeathRoll } from '../../rules/the-registry-of-content-effects.ts';
 import type { APursuitOfTheBeaten } from '../../rules/the-registry-of-content-effects.ts';
-import { theLinesOfThePursuitsOfTheBeaten } from '../battle-report-lines-and-force-markers.ts';
+import {
+  theLinesOfThePursuitsOfTheBeaten,
+  theDefendersWithNoGuardToLeadThem,
+} from '../battle-report-lines-and-force-markers.ts';
 import { theBeatenForceMayRetreatByTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import { doesARealmsAlignmentLayTerrorAfterItsVictory } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { theWayTheDesertersOfABattleJoinTheBands } from '../the-deserters-a-neutral-victory-turns-mercenary.ts';
@@ -219,7 +222,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   if (won) {
     const guardName: TheDefendersOfAProvince = defHero
       ? { kind: 'the defenders led by their guard', guardName: defHero.name }
-      : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: false };
+      : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero);
     // 2026-09-23b ROOT CAUSE of the empty defender section: pre-battle effects can remove the LAST
     // defender before the clash (Breach and Swamp sinks a lone defending hull; Control Undead turns
     // the last undead defender). The fight then ran against 0 strength, reported an "annihilating
@@ -297,16 +300,16 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     // They roll unit-by-unit at the same rate a beaten player would, plus the extra no-escape
     // roll a trapped player takes — because neutrals genuinely cannot retreat. Survivors stay in
     // the province and contest it again next phase.
-    // The units' owner as their lines' facts hold him: his guard, " (wandering)" cut, or "The defenders
-    // of <province>"; the prose writes the label (theLabelOfAUnit).
+    // The units' owner as their lines' facts hold him: his guard, " (wandering)" cut, or the
+    // defenders with no guard, by their one name (R-233); the prose writes the label (theLabelOfAUnit).
     const _defOwner: TheDefendersOfAProvince = defHero
       ? { kind: 'the defenders led by their guard', guardName: defHero.name.replace(' (wandering)', '') }
-      : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: true };
+      : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero);
     narrate(narrative, {
       kind: "the defender's casualties begin",
       defName: defHero
         ? { kind: 'the defenders led by their guard', guardName: defHero.name.replace(' (wandering)', '') }
-        : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: true },
+        : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero),
     });
     if (_noDefLeft) narrate(narrative, { kind: 'every defending unit was lost before the lines closed' });
     // DWARF — Shield Fort on the DEFENDING side (2026-09-27, the owner): a Guard-heavy garrison gives no
@@ -382,6 +385,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         narrate(narrative, {
           kind: 'the defenders have nowhere to retreat and hold a shield fort',
           provName: prov.name,
+          aRealmsGarrison: prov.owner != null && !neutralGuardHero,
         });
       } else {
         // the trapped are rolled first (the same dice, in the same order), then told with the count, then each fate
@@ -413,6 +417,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         narrate(narrative, {
           kind: 'the defenders have nowhere to retreat and take further losses',
           provName: prov.name,
+          aRealmsGarrison: prov.owner != null && !neutralGuardHero,
           theCompaniesCutDown: theFates.length,
         });
         for (const fate of theFates) narrate(narrative, fate);
@@ -441,9 +446,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     const _defSide2 = (guardName: string): TheDefendersOfAProvince =>
       defHero
         ? { kind: 'the defenders led by their guard', guardName }
-        : prov.owner != null && !neutralGuardHero
-          ? { kind: "a realm's garrison of a province with no guard to lead it", provName: prov.name }
-          : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: false };
+        : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero);
     // combatVsNPC also fights a PLAYER's unled garrison — that garrison holds its walls; it is
     // not a neutral band, so the 'neutral defenders never retreat' tag is wrong there.
     narrate(narrative, {
@@ -779,7 +782,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   // more.
   const _sumDef: TheDefendersOfAProvince = defHero
     ? { kind: 'the defenders led by their guard', guardName: defHero.name.replace(' (wandering)', '') }
-    : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: false };
+    : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero);
   const summaryText: Extract<NarrativeLine, { kind: "the onlookers' summary of a battle" }> = {
     kind: "the onlookers' summary of a battle",
     provName: prov.name,
