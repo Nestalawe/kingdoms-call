@@ -11,7 +11,8 @@ require the maximum, so code that builds a hero without one doesn't compile. Exa
 Eastmark realm is hired with 15 hit points as his maximum; a rest, a heal and the bots' plans all read 15. Where a
 view of the player portal leaves the maximum out on purpose, it stays optional there.
 
-**Note:** The bots and the engine read a hero's maximum as it is written, and a grave copies his. What a personal
-combat's shapes still take is [KD-563](../backlog/known-defects-the-battles.md).
+**Note:** The bots and the engine read a hero's maximum as it is written, and a grave copies his. A personal
+combat's shapes still allow a hero with none, but the save's check lets none reach a fight, so they stay as they are
+(a maintainer's answer of 29 December 2026).
 
 In the maintainer's words: "a hero always has a maximum of hit points", enforced by typing.
