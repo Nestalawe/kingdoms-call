@@ -451,7 +451,7 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
       return { mover, to, defender, from: b.X, orders: plan(order('move', to.id)) };
     },
     check(o, { to, defender }) {
-      const theGarrisons = (u: Unit) => /^Men-at-Arms m\d$/.test(String(u.unitName));
+      const theGarrisons = (u: Unit) => /^Men-at-Arms m\d$/.test(u.unitName);
       const inTheGarrison = province(o, to).garrisonArmies.filter(theGarrisons);
       const besideTheHero = char(o, must(defender, 'the defender')).armies.filter(theGarrisons);
       return {
