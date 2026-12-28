@@ -117,6 +117,7 @@ import {
   theMarchInForecastAgainstTheTurn,
   theMarchesInOfTheRealmsHeroesAgainstTheTurn,
   anEarlierExploreOnGroundTheOrderDataDoesNotHold,
+  anItemInAPack,
   twoExploresOfOneSeasonAgainstTheTurn,
   theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn,
   theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems,
@@ -342,11 +343,11 @@ function playerPortalCopies(): Copies {
         return { options: (Array.isArray(dirOpts) ? dirOpts : []).map(String), blockedNorth, blockedSouth };
       }),
     // what the hero `heroId` will carry once his realm's orders of the phases before `upTo` are carried out:
-    // each item's name, in the order of his pack
+    // each item's name and whether he wears it, in the order of his pack
     predictedItemsOn: (report, orders, heroId, upTo) =>
       onTheOrders(report, orders, () => {
         const items = call(thePagesSide, 'predictedItems')(heroId, upTo);
-        return (Array.isArray(items) ? items : []).map((it: unknown) => (isObj(it) ? it['name'] : undefined));
+        return (Array.isArray(items) ? items : []).map((it: unknown) => (isObj(it) ? anItemInAPack(it) : undefined));
       }),
     // the companies the hero `heroId` will lead, and those the province `provId` will hold unled, as each phase `upTo`
     // begins: each as the projection writes it

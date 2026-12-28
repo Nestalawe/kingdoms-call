@@ -169,7 +169,7 @@ describe('what a hero holds: what the order form says he will carry and lead, an
     // a chain of hand-overs in one season (the hero who hands to a comrade who hands on goes first), two heroes handing
     // to one comrade (the quicker first: his items first in the pack), and a comrade beside him who marches away that
     // season (handed over before he sets out); and (R-129) a chain of company hand-overs in one season (the comrade
-    // hands on what he was handed).
+    // hands on what he was handed); and what each wears once an item changes hands.
     const list = holdings().filter((x) => (THE_HOLDINGS_THE_FORECAST_GETS_RIGHT as readonly string[]).includes(x.kind));
     expect(list.map((x) => x.kind)).toEqual([...THE_HOLDINGS_THE_FORECAST_GETS_RIGHT]);
     expect(differences(list)).toEqual([]);

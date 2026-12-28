@@ -41,7 +41,9 @@ import {
   theWildHuntSourceAnOrderBindsFrom,
   doesTheOrderNameTheRiteOfTheLey,
   theProvinceALeyOrderNames,
+  normaliseEquipment,
   putOnTheItemsAnEquipItemsOrderNames,
+  settleTheItemsGainedAmongThoseHeCarries,
   anItemIsAPhilosophersStone,
   thePhilosophersStoneFindsACompanyToRaise,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -1444,7 +1446,8 @@ function theStoneAHeroUses(
   );
 }
 // The items the hero `x` hands over in the phase `p` (his Send Item), as he acts; `whereHeStandsAsTheGiverActs` is where
-// his comrade stands then.
+// his comrade stands then. Both packs are settled by the turn's own rules, on copies (the report's items are never
+// written): the giver puts on what he still holds, and the comrade wears what he is handed only where its slot has room.
 function theItemsAHeroHandsOver(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -1457,7 +1460,8 @@ function theItemsAHeroHandsOver(
   // a Send Item order can hand over MULTIPLE items (comma-separated indices, or
   // "all"). Splice high→low so earlier removals don't shift the indices still to be moved.
   const recipKey = String(theFieldOrNoWords(theOrderField(orders, 'extra', x.id, p)?.value)).trim();
-  const arr = items.get(String(x.id)) ?? [];
+  const copiesOf = (key: string) => (items.get(key) ?? []).map((it) => (it ? { ...it } : it));
+  const arr = copiesOf(String(x.id));
   if (!recipKey || !items.has(recipKey)) return;
   const recipCh = byKey.get(recipKey);
   if (!recipCh) return;
@@ -1472,10 +1476,14 @@ function theItemsAHeroHandsOver(
   // cross-province send leaves the giver now but arrives with the recipient only at turn's end.
   const _same =
     whereAHeroStandsAfterTheOrdersBefore(report, orders, x.id, p)?.id === whereHeStandsAsTheGiverActs(recipCh)?.id;
-  uniq.forEach((i) => {
-    const [it] = arr.splice(i, 1);
-    if (_same) (items.get(recipKey) ?? []).push(it);
-  });
+  if (!uniq.length) return;
+  const given = uniq.flatMap((i) => arr.splice(i, 1));
+  normaliseEquipment({ race: x.race, alignment: x.alignment, items: arr });
+  items.set(String(x.id), arr);
+  if (!_same) return;
+  const theirs = [...copiesOf(recipKey), ...given];
+  settleTheItemsGainedAmongThoseHeCarries({ race: recipCh.race, alignment: recipCh.alignment, items: theirs }, given);
+  items.set(recipKey, theirs);
 }
 
 // The unled GARRISON of a province, replayed from this player's orders in the SAME order the GM engine resolves them —

@@ -45,6 +45,7 @@ import type {
 } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import {
   normaliseEquipment,
+  settleTheItemsGainedAmongThoseHeCarries,
   theItemsAHeroUsesInOrder,
 } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
@@ -695,10 +696,7 @@ export function settleTheItemsAHeroGained(
   const carried = ch.items; // the list just tested
   const got = (items ?? []).filter((it): it is AnItemAsTheSlotsReadIt => !!it && carried.includes(it));
   if (!got.length) return null;
-  got.forEach((it) => {
-    delete it.equipped;
-  });
-  normaliseEquipment(ch);
+  settleTheItemsGainedAmongThoseHeCarries(ch, got);
   return {
     heroName: ch.name,
     items: got.map((it): HowAHeroCarriesAnItemHeGained => {

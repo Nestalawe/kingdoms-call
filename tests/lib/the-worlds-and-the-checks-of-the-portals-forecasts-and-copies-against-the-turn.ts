@@ -282,14 +282,14 @@ export function theForecastsImported(): TheForecasts {
       );
       return isObj(at) ? at['id'] : null;
     },
-    // what he will carry, each item by its name in the order of his pack
+    // what he will carry, each item by its name, and whether he wears it, in the order of his pack
     predictedItemsOn: (report, orders, heroId, upTo) => {
       const items: unknown = whatAHeroCarriesAsAPhaseBegins(
         ...([report, theOrders(report, orders), heroId, upTo] as unknown as Parameters<
           typeof whatAHeroCarriesAsAPhaseBegins
         >),
       );
-      return objects(items).map((it) => it['name']);
+      return objects(items).map(anItemInAPack);
     },
     projectedLedArmiesOn: (report, orders, heroId, upTo) => {
       const led: unknown = whatAHeroLeadsAsAPhaseBegins(
@@ -435,6 +435,8 @@ export function scripted05(): { state: Obj; report: Obj }[] {
 
 /** The catalogue as the engine holds it once loaded (it re-tiers the data file's lists in place, and adds the
  *  alternates): every lair item, every legendary relic, and Mithril Armour. */
+/** An item in a hero's pack, as both sides are read: its name, and "(worn)" when he wears it. */
+export const anItemInAPack = (it: Obj): string => `${String(it['name'])}${it['equipped'] === true ? ' (worn)' : ''}`;
 const catalogue = (): Obj[] => [...objects(ALL_MAGIC_ITEMS_P), ...objects(LEGENDARY_ITEMS_P), copyOf(MITHRIL_ARMOUR)];
 
 /** One type of each kind of unit a column can hold, for the staged columns. */
@@ -2527,6 +2529,8 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'a beast handed to a Druid 1 comrade who recruits a beast that season',
   // (R-446: the garrison's step in the turn's order, from each column as its hero acts)
   'a company handed to a comrade who leaves every company in the garrison that season',
+  // (what each wears once an item changes hands, as the turn settles it)
+  'a worn item handed to a comrade who wears one of its slot',
 ] as const;
 export type AKindOfHolding = (typeof THE_HOLDINGS_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it: its action, its target and its extra (a
@@ -3183,6 +3187,29 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       },
     );
   }
+  // (the comrade keeps his own on, the item handed him goes in his pack; the giver puts on the other he holds)
+  {
+    const p = aProvince();
+    const oneOfASlotOfOne = (it: Obj) => {
+      const slot = itemSlot(it as never);
+      return slot === 'cloak' && itemUsableBy(it as never, king);
+    };
+    const cloaks = items.filter(oneOfASlotOfOne);
+    const giver = at(p, {
+      items: [
+        { ...anItem(cloaks[0]), equipped: true },
+        { ...anItem(cloaks[1]), equipped: false },
+      ],
+    });
+    const comrade = at(p, { items: [{ ...anItem(cloaks[2]), equipped: true }] });
+    stage(
+      'a worn item handed to a comrade who wears one of its slot',
+      'items',
+      null,
+      { giver, comrade },
+      { [id(giver)]: [send('0', comrade)] },
+    );
+  }
   return { world: quietly(() => savedAndReported(g)), holdings };
 }
 /** The share of a province realm 0 has mapped once the turn has played the heroes' orders (theTurnPlaysThePhases), from
@@ -3223,17 +3250,14 @@ export function twoExploresOfOneSeasonAgainstTheTurn(c: Copies): { note: unknown
       .reduce((sum, o) => sum + alone(o), 0),
   }));
 }
-/** What the heroes of `holding` and its province's garrison hold in the state `G`: each item's name, or each
- *  company. */
+/** What the heroes of `holding` and its province's garrison hold in the state `G`: each item's name and whether it is
+ *  worn, or each company. */
 function whatTheyHoldIn(G: Obj, holding: AStagedHolding): WhatTheyHold {
   const heroes = new Map(objects(G['characters']).map((h) => [h['id'], h]));
   const out: WhatTheyHold = {};
   for (const [part, heroId] of Object.entries(holding.heroes)) {
     const h = heroes.get(heroId) ?? {};
-    out[part] =
-      holding.reads === 'items'
-        ? objects(h['items']).map((it) => String(it['name']))
-        : objects(h['armies']).map(aCompany);
+    out[part] = holding.reads === 'items' ? objects(h['items']).map(anItemInAPack) : objects(h['armies']).map(aCompany);
   }
   if (holding.province != null) {
     const p = objects(isObj(G['world']) ? G['world']['provinces'] : []).find((x) => x['id'] === holding.province);
@@ -3382,9 +3406,13 @@ export function theSendItemFieldWithAMithrilSuitAgainstTheTurn(c: Copies): {
   if (!holding) throw new Error('no staged holding of a Mithril suit sent with "all"');
   const card = objects(world.report['characters']).find((h) => h['id'] === holding.heroes['giver']);
   if (!card) throw new Error("the staged report has no giver's card");
-  const pack = objects(card['items']).map((it) => String(it['name']));
+  const theName = (it: Obj) => String(it['name']);
+  const pack = objects(card['items']).map(theName);
   const [order] = holding.orders[String(holding.heroes['giver'])] ?? [];
   if (!order) throw new Error("the staged holding has no giver's order");
+  const handed = objects(theTurnPlaysTheHolding(world.state, holding)['characters']).find(
+    (h) => h['id'] === holding.heroes['comrade'],
+  );
   const field = String(c.theTargetFieldOn(world.report, holding.orders, card, 0, order));
   // each item's box: its value is its place in his pack ("all" is the box above them), a box he can't tick disabled
   const boxes = [...field.matchAll(/<input type="checkbox" value="(\d+)"([^>]*)>/g)].map((m) => ({
@@ -3394,7 +3422,7 @@ export function theSendItemFieldWithAMithrilSuitAgainstTheTurn(c: Copies): {
   return {
     listed: boxes.map((b) => b.item),
     ticked: boxes.filter((b) => !b.disabled).map((b) => b.item),
-    turn: whatTheyHoldIn(theTurnPlaysTheHolding(world.state, holding), holding)['comrade'] ?? [],
+    turn: objects(handed?.['items']).map(theName),
   };
 }
 /** The Send Item field of the staged giver of a Mithril suit, his order's items ticked as `target` writes them
