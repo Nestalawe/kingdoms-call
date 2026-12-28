@@ -14,7 +14,6 @@ import {
 import { provOf } from '../world/map-helpers.ts';
 import { theDruidAMasteryOrderReadsOf, theTrainedLevelTheSaveHolds } from '../titles/perks.ts';
 import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
-import { areEnemies } from '../realms/relations-and-captures.ts';
 import { isCharmedNow } from '../heroes/charms-and-neutrals.ts';
 import { theLevelEachMasterySpellNeeds } from '../rules-on-plain-values/spells-the-order-form-offers-each-school-aim-and-mastery-level.ts';
 import {
@@ -37,6 +36,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item-effects.ts';
 import { theVowWhoseBondForbidsTheOrder } from '../rules/the-registry-of-alignment-abilities.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+import { isAHeroLockedInAnUnresolvedBattle } from '../units/a-friend-joins-an-assault-only-where-his-own-move-could-take-him.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
 
@@ -250,24 +250,8 @@ export function processOrder(
   // by an enemy who died or withdrew never traps anyone. (A Pursue is an Encounter by its kind: no kind is Pursue's.)
   // The orders it pins are their rows' (pinnedByTheBattleLock): a Move, a Forced March (above its once-a-turn charge, so a march held here
   // spends no mastery: R-429) and an Encounter.
-  if (
-    theOrdersRow.pinnedByTheBattleLock === true &&
-    prov &&
-    prov._battleUnresolved &&
-    (asItsGuardReadsIt(c.armies) ?? []).length > 0
-  ) {
-    const _foeHere =
-      (asItsGuardReadsIt(G.characters) ?? []).some(
-        (x: Character | null | undefined) =>
-          x &&
-          (x.alive || x._leaderlessHost) &&
-          x.id !== c.id &&
-          x.location === prov.id &&
-          (asItsGuardReadsIt(x.armies) ?? []).length > 0 &&
-          (x.player == null || (x.player !== c.player && areEnemies(turnContext, c.player, x.player))),
-      ) ||
-      (prov.owner !== c.player && (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0);
-    if (_foeHere) {
+  if (theOrdersRow.pinnedByTheBattleLock === true && prov) {
+    if (isAHeroLockedInAnUnresolvedBattle(turnContext, c, prov)) {
       emit(turnContext, {
         type: 'combat',
         fact: {
