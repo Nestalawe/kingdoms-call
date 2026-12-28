@@ -82,6 +82,13 @@ import {
   aFriendStepsIntoAnAssault,
   theMovePointsAFriendsStepIntoAnAssaultSpends,
 } from '../units/a-friend-joins-an-assault-only-where-his-own-move-could-take-him.ts';
+import {
+  hasAlreadySteppedOrFoughtThisPhase,
+  tellEachFriendWhoseHostHeMarchedIn,
+  theFriendsWhoJoinAnAssaultOnDefenders,
+  theHostGoesBackToItsHeroes,
+  theOneHostTheyFightAs,
+} from './a-heros-friends-join-his-assault-on-a-provinces-defenders-and-fight-as-one-host.ts';
 import type { AProvinceAsTheCastMarksIt } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type {
   TheFactOfTheMoveOrdersLine,
@@ -132,27 +139,6 @@ type ALineOfWhatTheMarchSpots = [
  *  call. */
 function theOwnerAsItIsNow(prov: Pick<Province, 'owner'>): Province['owner'] {
   return prov.owner;
-}
-/** The name of a hero who joins a side's host: pickBattleCommander hands back the heroes it was handed but the one it
- *  picks (the march hands it the contingents it found, none missing), so there is one; for none, the TypeError the
- *  read of his name threw. */
-/** Whether a friend has already stepped into a province or fought a battle this phase: his own march has
- *  resolved (the mark it leaves, wiped as each phase begins), he has joined another assault, or he has fought an
- *  ordinary, a stalled or a chase battle in it. Such a friend joins no assault: that would be a second step or battle. */
-function hasAlreadySteppedOrFoughtThisPhase(
-  turnContext: Pick<TurnContext, 'fieldBattlePhase'>,
-  friend: Pick<Character, 'id' | '_enteredProvThisPhase' | '_foughtStalledBattlePhase'>,
-  ph: number,
-): boolean {
-  return (
-    friend._enteredProvThisPhase != null ||
-    friend._foughtStalledBattlePhase === ph ||
-    turnContext.fieldBattlePhase[friend.id] === ph
-  );
-}
-function theNameOfAHeroWhoJoins(h: { readonly name: string } | null | undefined): string {
-  if (!h) throw new TypeError("Cannot read properties of undefined (reading 'name')");
-  return h.name;
 }
 
 // ── THE MOVE ORDER ────
@@ -815,116 +801,9 @@ export function resolveMoveOrder(
     c._attackedFrom = prov.id; // track for retreat
     // R-250 (c): the realm that begins the battle against the guard is the one that fights it on, with its allies
     if (!toProv._battleUnresolved || toProv._battleBegunBy == null) toProv._battleBegunBy = c.player;
-    // ── CONTINGENT UNIFY (AK 4.1.2) ── Check if other friendly characters also have a Move
-    // order to this province this phase
-    const phOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
-    const friendlyReinforcements: Character[] = [];
-    G.characters.forEach((ally) => {
-      if (!ally.alive || ally.id === c.id || ally.player !== c.player) return;
-      if ((asItsGuardReadsIt(ally.armies) ?? []).length === 0) return;
-      const allyOrder = phOrders[ally.id]?.[ph];
-      // Same normalisation trap as the casting limit: the player portal saves "Move" with a
-      // "prov:<id>" target, the bots save "move" with a bare id. The raw comparison matched
-      // only the bots, so allied contingents of a HUMAN realm never unified.
-      if (!allyOrder || !hisOrderIsAMove(turnContext, ally, allyOrder)) return;
-      const allyDest = intendedDestination(turnContext, ally, allyOrder);
-      if (allyDest?.id !== toProv.id) return;
-      if (hasAlreadySteppedOrFoughtThisPhase(turnContext, ally, ph)) return; // Before the roll
-      // nor does one his own Move could not take there now (R-549)
-      const thePointsHeSpends = theMovePointsAFriendsStepIntoAnAssaultSpends(turnContext, ally, toProv, ph);
-      if (!thePointsHeSpends) return;
-      // Roll contingent unify chance based on March skill and distance
-      const marchLvl = effStat(turnContext, c, 'march');
-      // AK [4.1.2]: the unify chance depends on how far apart the two contingents started — 0
-      // = both set out from the same province, 1 = adjacent, 2+ = converging from opposite
-      // directions.
-      const unifyDist = Math.min(2, Number(provDistance(turnContext, ally.location, prov.id)));
-      // + sd04 Signal Fires (the discoveries' registry's: "movementCost: a realm's discoveries help
-      // converging columns unite")
-      const _discUnify = whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]);
-      const unifyChancePct = Math.min(100, contingentUnifyChance(marchLvl, unifyDist) + _discUnify); // sd04 Signal Fires is a `unify` effect
-      const unifyRoll = d100();
-      if (unifyRoll <= unifyChancePct) {
-        friendlyReinforcements.push(ally);
-        emit(turnContext, {
-          type: 'combat',
-          fact: {
-            kind: "a contingent joins a hero's assault on a guarded province",
-            allyName: ally.name,
-            heroName: c.name,
-            provinceName: toProv.name,
-            marchLevel: marchLvl,
-            chance: unifyChancePct,
-            roll: unifyRoll,
-          },
-          audience: { actor: c.player, realms: [c.player] },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          province: toProv.id,
-        });
-        aFriendStepsIntoAnAssault(turnContext, ally, toProv, thePointsHeSpends);
-        // Prevent ally from processing their own move this phase (mark as spent)
-        const theAllysId = ally.id;
-        G.turnOrders[theAllysId] ??= [];
-        G.turnOrders[theAllysId][ph] = { ...allyOrder, _unifiedWith: c.id }; // allyOrder: the order read there above
-      } else {
-        emit(turnContext, {
-          type: 'combat',
-          fact: {
-            kind: 'a contingent cannot link up in time against a guarded province',
-            allyName: ally.name,
-            heroName: c.name,
-            provinceName: toProv.name,
-            marchLevel: marchLvl,
-            chance: unifyChancePct,
-            roll: unifyRoll,
-          },
-          audience: { actor: c.player, realms: [c.player] },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        });
-      }
-    });
-
-    // Build combined army list for battle
-    const combinedArmies = [
-      ...(asItsGuardReadsIt(c.armies) ?? []),
-      ...friendlyReinforcements.flatMap((a) => asItsGuardReadsIt(a.armies) ?? []),
-    ];
-    // the BEST commander present leads the pooled host, not simply the mover.
-    const _aPick = pickBattleCommander(turnContext, c, friendlyReinforcements, combinedArmies, toProv, true);
-    const _aLead = theCommanderPicked(_aPick.leader),
-      _aParty = [c, ...friendlyReinforcements];
-    const battleAttacker = {
-      ..._aLead,
-      armies: combinedArmies,
-      _reinforcedBy: _aPick.others.map(theNameOfAHeroWhoJoins),
-      ...landingPartyFlags(turnContext, _aParty, toProv),
-    }; // Reaver Crews (2026-09-23e) and Raid the Coast (2026-09-23f) stay with the landed troops whoever commands
-    if (friendlyReinforcements.length > 0) {
-      if (_aPick.changed)
-        emit(turnContext, {
-          type: 'combat',
-          fact: commandHandoverLine(_aLead, c, toProv.name),
-          audience: { actor: c.player, realms: [c.player], seen: 'battle' },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          province: toProv.id,
-        });
-      emit(turnContext, {
-        type: 'combat',
-        fact: {
-          kind: 'a combined force goes into battle against a guarded province',
-          leaderName: _aLead.name,
-          units: combinedArmies.length,
-          reinforcedBy: _aPick.others.map(theNameOfAHeroWhoJoins),
-        },
-        audience: { actor: c.player, realms: [c.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        province: toProv.id,
-      });
-    }
+    // ── CONTINGENT UNIFY (AK 4.1.2) ── the other heroes ordered here this phase may join him, and they fight as one host
+    const friendlyReinforcements = theFriendsWhoJoinAnAssaultOnDefenders(turnContext, c, prov, toProv, ph);
+    const theHost = theOneHostTheyFightAs(turnContext, c, friendlyReinforcements, toProv);
 
     // Give province the neutral guard's armies as defenders for this battle
     const _savedNeutralDefs = toProv.neutralDefenders;
@@ -945,7 +824,7 @@ export function resolveMoveOrder(
       });
       return;
     } // MARCH L7 slip
-    const battle = combatVsNPC(turnContext, battleAttacker, toProv, neutralGuard);
+    const battle = combatVsNPC(turnContext, theHost.inTheBattle, toProv, neutralGuard);
     // The guard may have been slain in the pre-battle duel — if so their surviving troops
     // fight on and remain as a LEADERLESS neutral garrison of the province, never as the dead
     // hero's personal army (and never as a player garrison).
@@ -953,55 +832,10 @@ export function resolveMoveOrder(
     // Sync hero's armies back from what survived in the battle
     neutralGuard.armies = [...(asItsGuardReadsIt(toProv.neutralDefenders) ?? [])];
     toProv.neutralDefenders = _savedNeutralDefs;
-    // Split surviving combined armies back to each hero.
-    // IMPORTANT: this MUST run even when there are no reinforcements. The battle is fought
-    // on a shallow copy (battleAttacker) whose army array is a *copy* of c.armies, so the
-    // casualties applied inside combatVsNPC (a._died / the filter on battleAttacker.armies)
-    // never reach the real c.armies unless we re-sync here. Skipping this for the
-    // no-reinforcement case left units that were "annihilated in the rout" still alive under
-    // their leader in the next report.
-    const survivingCombined = asItsGuardReadsIt(battleAttacker.armies) ?? [];
-    // Simple split: each original army keeps its identity via reference
-    _aParty.forEach((m) => {
-      m.armies = (asItsGuardReadsIt(m.armies) ?? []).filter((a) => survivingCombined.includes(a));
-    });
-    // combatVsNPC applies a losing retreat to the *copy* — propagate it to the REAL
-    // characters. The whole pooled party falls back together, not just the leader's
-    // copy, and the surviving state written onto the copy (HP, items spent, skill gains) is
-    // synced back onto the real commander who actually led.
-    syncLeaderCopy(turnContext, _aLead, battleAttacker);
-    // a chieftain's guard is a real land (or sea) battle and pays Grand Marshal / Sea Lord
-    // merit exactly as a war with a rival realm does. `creditBattle` picks the bucket off the
-    // province's terrain, so a neutral SEA province pays the Sea Lord, and the neutral
-    // commander (player==null) is never debited — only the attacker's own losses count
-    // against them. Credited AFTER the copy is synced back, so the sync can never write a
-    // pre-battle snapshot of `tm` over the merit just earned.
-    creditBattle(turnContext, _aLead, null, battle, toProv);
-    if (battleAttacker.location !== _aLead.location || battleAttacker.location !== c.location) {
-      _aParty.forEach((m) => {
-        if (m.location !== battleAttacker.location) relocateChar(turnContext, m, battleAttacker.location);
-      });
-    }
+    theHostGoesBackToItsHeroes(turnContext, theHost, battle, toProv);
     if (battle.won) markOrcAttackWin(c, G, battle); // orc war-spoils — this attacking force won (line appended to the report)
     emitBattle(turnContext, battle, toProv, ph, [c.player], { actor: c.player });
-    // 2026-10-09 (the owner): a hero pulled into this assault marched and fought, but every
-    // line above is filed under the mover, so his own season would be blank. Point him at it, as
-    // the realm-vs-realm assault below does.
-    friendlyReinforcements.forEach((r) => {
-      notifyTarget(
-        turnContext,
-        r,
-        {
-          kind: "a hero marches in another hero's host against a province",
-          heroName: r.name,
-          commanderName: c.name,
-          provinceName: toProv.name,
-          fellThere: asItsGuardReadsIt(r.alive) === false,
-        },
-        ph,
-        'combat',
-      );
-    });
+    tellEachFriendWhoseHostHeMarchedIn(turnContext, c, friendlyReinforcements, toProv, ph);
     if (battle.won) {
       _payWinPoint();
       // ── Fate of the guard's SURVIVORS ── combatVsNPC has already applied the casualty
@@ -1979,6 +1813,8 @@ export function resolveMoveOrder(
       // commanderless garrison — no Tactical, no duel, no spells — but they DO fight.
       c._attackedFrom = prov.id;
       if (!toProv._battleUnresolved || toProv._battleBegunBy == null) toProv._battleBegunBy = c.player; // R-250 (c)
+      // the other heroes ordered here this phase may join him, and they fight as one host, as against a chieftain (R-524)
+      const theFriends = theFriendsWhoJoinAnAssaultOnDefenders(turnContext, c, prov, toProv, ph);
       if (_fmSlip && kcRng() < 0.5) {
         toProv._battleUnresolved = true;
         emit(turnContext, {
@@ -1995,8 +1831,9 @@ export function resolveMoveOrder(
         });
         return;
       } // MARCH L7 slip
-      const llBattle = combatVsNPC(turnContext, c, toProv, null);
-      creditBattle(turnContext, c, null, llBattle, toProv); // a leaderless neutral guard still pays merit
+      const theHost = theOneHostTheyFightAs(turnContext, c, theFriends, toProv);
+      const llBattle = combatVsNPC(turnContext, theHost.inTheBattle, toProv, null);
+      theHostGoesBackToItsHeroes(turnContext, theHost, llBattle, toProv); // a leaderless neutral guard still pays merit
       if (llBattle.won) markOrcAttackWin(c, G, llBattle); // 2026-09-27 (the owner): war-spoils are credited on every attacking-win path — a leaderless neutral garrison is still a battle won on the attack
       emitBattle(
         turnContext,
@@ -2006,7 +1843,7 @@ export function resolveMoveOrder(
         [c.player, toProv.owner].filter((x) => x != null),
         { actor: c.player },
       );
-      c.armies = (asItsGuardReadsIt(c.armies) ?? []).filter((a: ArmyInABattle) => !a._died && !a._disbanded);
+      tellEachFriendWhoseHostHeMarchedIn(turnContext, c, theFriends, toProv, ph);
       toProv._hadBattleThisTurn = true;
       if (llBattle.won) {
         _payWinPoint();
@@ -2071,9 +1908,11 @@ export function resolveMoveOrder(
       } else {
         // Repelled by a garrison with no commander — back the way they came.
         toProv._leaderlessDefenders = (asItsGuardReadsIt(toProv.neutralDefenders) ?? []).length > 0;
-        toProv.characters = (asItsGuardReadsIt(toProv.characters) ?? []).filter((id) => id !== c.id);
-        prov.characters.push(c.id);
-        c.location = prov.id;
+        // (a friend the battle left standing here goes back the way he came too)
+        relocateChar(turnContext, c, prov.id);
+        theFriends.forEach((friend) => {
+          if (friend.location === toProv.id) relocateChar(turnContext, friend, friend._attackedFrom);
+        });
         // rule: never zero remaining move points on a move-in/battle — the move already cost
         // its point; the rest of the turn’s budget stays.
         emit(turnContext, {
