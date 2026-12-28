@@ -877,6 +877,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a hero finds no ritual site for a rite',
       'the ritual site has already answered a rite this turn',
       'nothing wild answers the Wild Hunt',
+      'no beast answers the Wild Hunt from blighted land',
       'a hero cannot afford the Wild Hunt offerings',
       'a hero makes no Blood Offering',
       'a hero cannot wake a ritual site his realm does not hold',

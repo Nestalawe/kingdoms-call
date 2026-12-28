@@ -397,7 +397,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     ]);
   });
 
-  test('if only the minor titles fail, the snapshot keeps no holder of either kind: nothing is won', () => {
+  test('if only the minor titles fail, the snapshot keeps the Imperial Titles’ holders, and they are won', () => {
     const b = fresh();
     firstPublic(b);
     let o: Outcome | undefined;
@@ -410,11 +410,15 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
       { computeMinorTitles: throws },
     );
     const out = must(o, 'the outcome');
-    expect([titlesTold(out).length, gains(out), snapshot(out)]).toEqual([
+    const kept = snapshot(out) as { major: Record<string, Raw>; minor: Raw; wasPublic: boolean };
+    expect([titlesTold(out).length, kept.major['throne']?.['playerIndex'], kept.minor, kept.wasPublic]).toEqual([
       2,
+      0,
       {},
-      { major: {}, minor: {}, wasPublic: true },
+      true,
     ]);
+    const won = Object.values(gains(out) as Record<string, Raw[]>).flat();
+    expect([won.some((g) => g['key'] === 'throne'), won.every((g) => g['scope'] === 'major')]).toEqual([true, true]);
   });
 
   test('a save with no turn counts as turn 1 once moved on: not yet public', () => {
@@ -819,7 +823,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     expect([((gains(o) as Record<string, Raw[]>)[0] ?? []).map((g) => g['key']), losses(o)]).toEqual([['marshal'], {}]);
   });
 
-  test('a hero who holds his title as he changes realms: neither realm wins or loses it (today’s rule)', () => {
+  test('a hero who holds his title as he changes realms: the realm he left is told it lost the title, and to whom; the realm he joined, that it won it (R-556)', () => {
     const b = fresh();
     G(b).turn = 6;
     const k0 = kingOf(b, 0).id;
@@ -831,7 +835,35 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
       { colossus: [k0, 0], castellan: [k0, 0], strategist: [m.id, 1] },
     );
     const o = after(b);
-    expect([gains(o), losses(o)]).toEqual([{}, {}]);
+    const won = gains(o) as Record<string, Raw[]>;
+    const lost = losses(o) as Record<string, Raw[]>;
+    expect([Object.keys(won), Object.keys(lost)]).toEqual([['0'], ['1']]);
+    expect(won[0]?.map((g) => [g['key'], g['charName']])).toEqual([
+      ['marshal', m.name],
+      ['strategist', m.name],
+    ]);
+    expect(lost[1]?.map((l) => [l['key'], l['vacant'], l['newHolderName'], l['newCharName']])).toEqual([
+      ['marshal', false, nameOf(b, 0), m.name],
+      ['strategist', false, nameOf(b, 0), m.name],
+    ]);
+  });
+
+  test('if the minor titles’ reckoning fails, the Imperial Titles’ holders still stand: none is told lost', () => {
+    const b = fresh();
+    G(b).turn = 6;
+    const k0 = kingOf(b, 0).id;
+    lastTurn(b, true, { throne: [k0, 0], vault: [k0, 0] }, { colossus: [k0, 0] });
+    let o: Outcome | undefined;
+    standIn(
+      b,
+      ['computeMinorTitles'],
+      () => {
+        o = after(b);
+      },
+      { computeMinorTitles: throws },
+    );
+    const lost = (losses(must(o, 'the outcome')) as Record<string, Raw[]>)[0] ?? [];
+    expect(lost.map((l) => l['key'])).toEqual(['colossus']);
   });
 
   test('a realm’s title taken by a realm with no living king: lost to that realm, not vacant, and no hero named', () => {

@@ -45,6 +45,7 @@ import {
   THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY,
 } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ,
   type APartOfTheViewOnlySomeCreedsReadsSlug,
@@ -291,9 +292,9 @@ export interface FeatureAsKnown {
   pickedCleanByItsRealm: boolean;
 }
 
-/** The terror that grips a province (terrorReadingOf reads it): for an Evil realm, every province's; for any other
- *  realm, that of a province it holds (R-531). The seat of the Terror's realm is an Evil realm's to see alone; its
- *  name is given once the viewer has met it. */
+/** The terror that grips a province (terrorReadingOf reads it): that of a province the realm holds (R-531); for an Evil
+ *  realm, its own Terror wherever it lies, and another's on a province it sees now (R-551). The seat of the Terror's
+ *  realm is an Evil realm's to see alone; its name and colour are given once the viewer has met it. */
 export interface TerrorAsSeen {
   _terrorStacks: AsItIs<number>;
   _terrorTurn: AsItIs<number>;
@@ -303,6 +304,8 @@ export interface TerrorAsSeen {
   _terrorisedBy?: AsItIs<number>;
   /** The name of the Terror's realm, once the viewer has met it (itself too); null before. */
   itsRealmsName: string | null;
+  /** Its colour, under the same rule. */
+  itsRealmsColour: string | null;
 }
 
 /** How the realm sees a province. */
@@ -631,6 +634,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const withinTheWatchFires = itReadsTheWatchFires
     ? theProvincesTheWatchFiresReach(state, ownedProvIds, new Set(Object.keys(mem).map(Number)))
     : new Set<number>();
+  /** How the realm stands to another, as the world records the pair. */
+  const itsRelationTo = (i: number) =>
+    world.relations?.[realm < i ? `${String(realm)}-${String(i)}` : `${String(i)}-${String(realm)}`];
   // the allies whose sight it shares (R-276): each by its own sources, as the ally's own view reads them, and
   // the provinces it has visited (where it sees the garrison)
   const theAlliesItSharesSightWith = theAlliesWhoseSightARealmShares(state, realm).map(({ ally, theRealmsItShows }) => {
@@ -1127,6 +1133,10 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const guardArmies = guard ? (asSaved(guard).armies ?? []) : (q.neutralDefenders ?? []);
     const ownerRealm = q.owner != null ? asSaved(state.players[q.owner]) : undefined;
     const gd = q.grandDesign;
+    const theTerrorsRealmOnceMet =
+      typeof q._terrorisedBy === 'number' && (theRealmsItHasMet.has(q._terrorisedBy) || !!world.gameOver)
+        ? asSaved(state.players[q._terrorisedBy])
+        : undefined;
 
     return {
       id: p.id,
@@ -1147,7 +1157,12 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       ...(onTheMapNow || inItsOrderForms
         ? {
             terrainAsItLooks:
-              q._illusoryTerrain && q._illusoryTerrain.caster !== realm ? q._illusoryTerrain.fake : q.terrain,
+              // (the caster's realm and its allies see the land as it is, R-555)
+              q._illusoryTerrain &&
+              q._illusoryTerrain.caster !== realm &&
+              itsRelationTo(q._illusoryTerrain.caster) !== THE_STATES_TWO_REALMS_STAND_IN.allied
+                ? q._illusoryTerrain.fake
+                : q.terrain,
           }
         : {}),
       ...(onTheMapNow || inItsOrderForms ? { race: q.race, tax: q.tax, armyTypes: q.armyTypes } : {}),
@@ -1205,9 +1220,10 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         : {}),
       ...(heroesOnTheMap ? { heroesOnTheMap } : {}),
       ...(heroesInItsProvinceIntelligence ? { heroesInItsProvinceIntelligence } : {}),
-      // an Evil realm sees every province's Terror (R-102); any other realm, the Terror on a province it holds
-      // (R-531). Whose it is: by name, once the viewer has met that realm; the seat goes to an Evil realm alone
-      ...(evil || (owned && Number(q._terrorStacks) > 0)
+      // a realm sees the Terror on a province it holds (R-531); an Evil realm also its own Terror wherever it lies,
+      // and another's on a province it sees now (R-551). Whose it is: by name and colour, once the viewer has met that
+      // realm; the seat goes to an Evil realm alone
+      ...(Number(q._terrorStacks) > 0 && (owned || (evil && (onTheMapNow || q._terrorisedBy === realm)))
         ? {
             terror: {
               _terrorStacks: q._terrorStacks,
@@ -1215,10 +1231,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
               _terrorPct: q._terrorPct,
               _terrorLaidOnTurns: q._terrorLaidOnTurns,
               ...(evil ? { _terrorisedBy: q._terrorisedBy } : {}),
-              itsRealmsName:
-                typeof q._terrorisedBy === 'number' && (theRealmsItHasMet.has(q._terrorisedBy) || !!world.gameOver)
-                  ? (asSaved(state.players[q._terrorisedBy])?.name ?? null)
-                  : null,
+              itsRealmsName: theTerrorsRealmOnceMet?.name ?? null,
+              itsRealmsColour: theTerrorsRealmOnceMet?.color ?? null,
             },
           }
         : {}),

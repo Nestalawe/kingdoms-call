@@ -378,6 +378,16 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
       'Divine none, Good none, Druidic none, Neutral none, Pagan rite wild hunt:0, Evil none, Undead none',
     );
   });
+  test('Ashford blighted, no other wild land beside it: the Pagan host calls no hunt (R-550)', () => {
+    const theRiteWith = (theMark: Record<string, number[]>) => {
+      const { G, king, ashford } = aKingdom('Pagan');
+      for (const f of G.world.provinces[ashford.id]?.features ?? []) Object.assign(f, { sacredTo: 0 });
+      Object.assign(G.world, theMark);
+      return botRitePre(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[ashford.id], aLedger(), true)
+        ?.target;
+    };
+    expect([theRiteWith({}), theRiteWith({ blightedProvIds: [0] })]).toEqual(['wild hunt:0', undefined]);
+  });
   test('Ashford held by realm 1 with its garrison: the Pagan host binds the wild kind while realm 1 is its ally, not while they are at peace or war (R-378)', () => {
     const theRiteWhen = (relation: string) => {
       const { G, king, ashford } = aKingdom('Pagan');

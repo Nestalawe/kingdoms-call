@@ -37,6 +37,7 @@ import {
   theRitualSitesTheLeyReaches,
   theWildHuntSourceAnOrderBindsFrom,
   theRitesAreOpenToARealm,
+  theBlightedLandAWildHuntOrderCannotBindFrom,
   theWildProvincesAWildHuntMayBindFrom,
   whyAHeroMayNotPerformARiteAtARitualSite,
   whyAHeroMayNotSupplantARitualSite,
@@ -46,6 +47,7 @@ import {
 import { getNeighborsP } from '../../world/map-helpers.ts';
 import { resolveMoveOrder } from '../move-order-marches-voyages-and-battles-on-arrival.ts';
 import { areAllied } from '../../realms/relations-and-captures.ts';
+import { isBlighted } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import type { TheFactOfTheExploreAndSearchOrdersLine } from '../the-facts-the-explore-and-search-orders-lines-record.ts';
 import { noteTheStepAlongTheLeyAHeroTook } from '../../world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts';
@@ -437,24 +439,37 @@ export function resolvePerformRiteOrder(
   if (_rite.startsWith('wild')) {
     // ── Rite of the Wild Hunt ── At a usable woken ritual site (R-376 to R-378), bind the beasts of the site's
     // own province if it is wild, or of a wild province next to it, the one the order names (R-379; none named: the
-    // first of them), for this turn and WILD_HUNT_TURNS more. They need no Druid while bound (R-214).
+    // first of them; never blighted land, R-550), for this turn and WILD_HUNT_TURNS more. They need no Druid while bound (R-214).
     if (isTheRiteRefusedAtTheRitualSite(turnContext, c, prov, _riteSite, 'the Wild Hunt')) return;
-    const theSources = theWildProvincesAWildHuntMayBindFrom(
-      prov,
-      getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces),
-    );
+    const asTheHuntReadsIt = (p: Province) => ({
+      id: p.id,
+      armyTypes: p.armyTypes,
+      blighted: isBlighted(G.world, p.id),
+    });
+    const theSitesOwn = asTheHuntReadsIt(prov);
+    const thoseBesideIt = getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).map(asTheHuntReadsIt);
+    const theSources = theWildProvincesAWildHuntMayBindFrom(theSitesOwn, thoseBesideIt);
     const theSource = theWildHuntSourceAnOrderBindsFrom(theSources, target);
     const _wildType = theSource?.theBeast;
     const theWildProvince = theSource ? G.world.provinces[theSource.id] : undefined;
     if (!_wildType) {
+      const theBlightedLand = theBlightedLandAWildHuntOrderCannotBindFrom(theSitesOwn, thoseBesideIt, target);
+      const itsProvince = theBlightedLand === undefined ? undefined : G.world.provinces[theBlightedLand];
       emit(turnContext, {
         type: 'system',
-        fact: {
-          kind: 'nothing wild answers the Wild Hunt',
-          heroName: c.name,
-          siteName: _riteSite.name,
-          provinceName: prov.name,
-        },
+        fact: itsProvince
+          ? {
+              kind: 'no beast answers the Wild Hunt from blighted land',
+              heroName: c.name,
+              siteName: _riteSite.name,
+              provinceName: itsProvince.name,
+            }
+          : {
+              kind: 'nothing wild answers the Wild Hunt',
+              heroName: c.name,
+              siteName: _riteSite.name,
+              provinceName: prov.name,
+            },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

@@ -392,9 +392,10 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 
 // ── EVIL TERROR: the reading ── The constants (−10% a stack, at most three stacks) are on plain values
 // (src/engine/rules-on-plain-values/), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
-// report (an Evil realm sees each province's Terror on the map and in its report) read the same figures, and show the
+// report (each province's Terror a realm may see, on the map and in its report) read the same figures, and show the
 // share one way, rounded down (theTerrorsFigureShown), as the battle's lines do.
-// terrorReadingOf(p, viewer) → {pct, stacks, byYou, itsRealmsName, theTurnsAtWhoseStartItsStacksFade} or null
+// terrorReadingOf(p, viewer) → {pct, stacks, byYou, itsRealmsName, itsRealmsColour,
+// theTurnsAtWhoseStartItsStacksFade} or null
 // when no Terror grips the province. Each stack fades at the start of the third turn after the one it was laid in
 // (R-530); a save with no turn for each stack reads them all as laid on the last one's turn.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
@@ -410,6 +411,7 @@ export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: numb
     stacks: n,
     byYou: p._terrorisedBy === viewer,
     itsRealmsName: p.itsRealmsName,
+    itsRealmsColour: p.itsRealmsColour,
     theTurnsAtWhoseStartItsStacksFade: theTurnsLaidOn.map(theTurnAtWhoseStartAStackOfTerrorFades),
   };
 }
@@ -2675,10 +2677,8 @@ function theTerrorARealmSees(
   intel: string[],
 ) {
   const playerIndex = view.realm;
-  // EVIL sees the Terror: every province of the map that Terror grips carries its
-  // reading, the realm's own provinces in the report's list too, and a province it has visited but does not hold
-  // gets an intel line (R-102). Any other crown reads the Terror on the provinces it holds, on its map and in its
-  // list, and no other province's (R-531).
+  // The Terror its view shows it (R-531, R-551), on its map and in its provinces' list; an Evil realm also gets an intel
+  // line for a province it has visited but does not hold (R-102).
   const evil = doesARealmOfTheAlignmentReadThePart('a-provinces-terror', view.me.alignment);
   const _tr = (id: number) => {
     const p = view.provinces[id];

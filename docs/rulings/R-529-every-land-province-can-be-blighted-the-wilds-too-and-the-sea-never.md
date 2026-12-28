@@ -16,12 +16,9 @@ Armies order there is refused. A computer Undead realm's hero blights the wild's
 
 This changes R-338, which allowed only a province of a people.
 
-**Builder's reading:** the Rite of the Wild Hunt still binds a beast from a blighted wild province beside its ritual
-site ([R-379](R-379-the-wild-hunt-binds-from-the-sites-own-wild-province-or-one-beside-it-the-player-names.md)); the
-answer named recruiting only.
+The Rite of the Wild Hunt binds no beast from blighted land either
+([R-550](R-550-no-beast-is-bound-from-blighted-wild-land.md)).
 
 Example: Captain Vesk of Grimholt (Undead) stands in the Bear Woods, Creature land his realm holds. He blights it for
 3g. It now pays 1 tax, and no Great Bears can be recruited there. Ordered to blight the Grey Sound, a sea province
 Grimholt holds, he is told the sea is never blighted, and the 3g is kept.
-
-**Note:** a maintainer changed the builder's reading on 28 December 2026: the Wild Hunt binds no beast from blighted land ([R-550](R-550-no-beast-is-bound-from-blighted-wild-land.md)).
