@@ -14646,7 +14646,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: true,
     phase: true,
-    desc: "Action: the target loses 2 skill levels, each drawn from a random owned skill (the two picks may be the same skill). Combat: the opponent can do nothing at all for 1 round, plus 1 per two Psychic levels (3 at Psychic 5), unless a stun ward turns it. Battle magic: negates the enemy commander's Druid skill for the battle.",
+    desc: "Action: the target loses 2 skill levels, each drawn from a random owned skill (the two picks may be the same skill). Combat: the opponent can do nothing at all for 1 round, plus 1 per two Psychic levels (3 at Psychic 5), unless a stun ward turns it. Battle magic: negates the enemy commander's Druid skill for the battle, but units of his own race still follow him freely.",
     fn: 'psychic_blast',
   },
   'Telekinetic Storm': {
