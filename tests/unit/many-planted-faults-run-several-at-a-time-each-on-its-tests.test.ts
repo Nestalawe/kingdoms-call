@@ -73,7 +73,7 @@ if (src.includes('HANG')) {
 }
 else if (!files.length) done({ testResults: [] }, 1);
 else if (src.includes('BROKEN')) done(report('failed', [], 'Transform failed with 1 error:\\nsrc/rule.js:1:5: ERROR'), 1);
-else if (src.includes('SLOW')) done(report('failed', one('failed', ['Error: Test timed out in 5000ms.\\nIf this is'])), 1);
+else if (src.includes('SLOW')) done(report('failed', one('failed', ['TestTimeoutError: Test timed out in 5000ms.\\nIf this is'])), 1);
 else if (src.includes('RED')) done(report('failed', one('failed', ['AssertionError: expected 2 to be 1'])), 1);
 else done(report('passed', one('passed', [])), 0);
 `;
