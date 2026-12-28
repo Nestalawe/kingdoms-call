@@ -16,7 +16,7 @@
 // a time (the skills of each phase's start noted as the turn notes them), then on what the dice decide, with the rolls
 // fixed (`rolls`: the
 // d100s in turn), and what the balance matrix never reaches: a named field, the unlooked-for find (first, instead of
-// the ordinary roll; a fifth of the chance, at most ten; 5g at Sage 6, a point of tax at Sage 8), the choice's two
+// the ordinary roll; a fifth of the chance, at most ten, and one for a cursed Sage 1 with no ordinary chance (R-553); 5g at Sage 6, a point of tax at Sage 8), the choice's two
 // (never the same, never hidden), the tax's limits, a roll exactly at the chance, the Loreseeker, a chance capped at a
 // hundred, the five Research orders of `research-persevere`, Perseverance of this turn only; Practice's
 // boundary, Perseverance, the turn's tally and the phase closed by a rise, a comrade who rose earlier in the phase
@@ -243,6 +243,22 @@ describe('Research, called directly', () => {
       // fifth would be 11
       capped: [finds(5, 10, lore) - 1, finds(5, 11, lore) - 1],
     }).toEqual({ sage5: [1, 0], sage1: [1, 0], capped: [1, 0] });
+  });
+
+  test('a Sage 1 hero whom a Curse leaves counting at 0 may research: no ordinary chance, and one in a hundred of a hidden find (R-553)', () => {
+    const research = (roll: number) => {
+      const b = fresh();
+      const h = scholar(b, 1);
+      h['_curses'] = { sage: 1 };
+      rolls([roll, 1], () => {
+        play(b, h, o('research', 'any'));
+      });
+      return { found: ids(b).length, chances: chances(b, h) };
+    };
+    expect({ atOne: research(1), atTwo: research(2) }).toEqual({
+      atOne: { found: 1, chances: [] },
+      atTwo: { found: 0, chances: [0] },
+    });
   });
 
   test('a discovery in a field of several: two to choose between next turn, a Sage 6 wins 5g, a Sage 8 a point of tax', () => {

@@ -24,3 +24,5 @@ Example: Grimholt (Evil) wins beside Brackmoor, a province of Fernwick's, in tur
 Grimholt. Its map shows a red skull and "2" on Brackmoor, and the entry reads: "Terror 20% — 2 stacks of a realm you
 have not met … One stack fades when turn 7 begins, one when turn 9 begins". Once Fernwick meets Grimholt, the entry
 names Grimholt. Esterhold, which holds none of that land, sees nothing of it.
+
+**Note:** by a maintainer's answer of 28 December 2026 an Evil realm sees another Evil realm's Terror only where it sees the province, and the map shows a skull for each stack in that realm's colour ([R-551](R-551-an-evil-realm-sees-another-evil-realms-terror-only-where-it-sees-the-province-in-skulls-of-that-realms-colour.md)).

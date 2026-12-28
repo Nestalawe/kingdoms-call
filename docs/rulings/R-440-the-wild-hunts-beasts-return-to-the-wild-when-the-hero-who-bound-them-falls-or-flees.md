@@ -12,4 +12,6 @@ become no mercenary band. His own realm reads a line that says so. This adds to 
 Example: Tamsin binds two packs of Dire Wolves and falls in Thornwick. The wolves slip back into the wild; no rival can
 hire them next turn.
 
+**Note:** a captive's beasts go too, by a maintainer's answer of 28 December 2026 ([R-545](R-545-a-captives-wild-hunt-beasts-return-to-the-wild-too.md)).
+
 In the maintainer's words: "3: a"

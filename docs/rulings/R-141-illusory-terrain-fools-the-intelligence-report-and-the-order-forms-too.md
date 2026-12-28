@@ -13,6 +13,8 @@ of her heroes walks in.
 The question was: the map showed the false land, the report and the forms the true one. Option 1: "the report and the
 order forms show the false land too, as the map does, until one of her heroes enters".
 
+**Note:** the caster's allies are not fooled, by a maintainer's answer of 28 December 2026 ([R-555](R-555-illusory-terrain-never-fools-an-ally-of-the-caster.md)).
+
 In the maintainer's words: "(1)"
 
 **Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". The map, the Intelligence report, the order forms'

@@ -13,4 +13,6 @@ takes the province at once.
 Example: Varn beats Lady Wren's host on Highmere, Queen Isolde's, in Summer. Highmere's garrison still mans the walls;
 Varn fights it in Autumn, and takes Highmere only if he wins.
 
+**Note:** a host whose hero has fallen storms the garrison too, by a maintainer's answer of 28 December 2026 ([R-546](R-546-a-host-whose-hero-has-fallen-storms-the-garrison-too.md)).
+
 In the maintainer's words: "2: a"

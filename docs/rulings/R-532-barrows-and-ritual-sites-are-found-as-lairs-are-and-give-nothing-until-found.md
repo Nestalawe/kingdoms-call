@@ -38,3 +38,5 @@ Example: Hollowmere (Pagan) takes the Grey Ring, whose ritual site no realm has 
 and Seer Wenna's Rite of Awakening is answered "finds no ritual site". She explores the Grey Ring, finds the Standing
 Stones, and wakes them the turn after. Grimholt (Undead) holds Barrowmere but has not found its barrow: its
 necromancers gain no level from it until Captain Vesk explores Barrowmere.
+
+**Note:** a maintainer confirmed on 28 December 2026 the reading on graves, that the Ground of the Old Gods, the rites and supplanting all need the site found, and which sites a realm knows from the start.

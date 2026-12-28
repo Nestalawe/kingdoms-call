@@ -42,3 +42,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-529](R-529-every-land-province-can-be-blighted-the-wilds-too-and-the-sea-never.md) | Every land province can be blighted, the wild's too, and the sea never | 2026-12-26 | Confirmed |
 | [R-532](R-532-barrows-and-ritual-sites-are-found-as-lairs-are-and-give-nothing-until-found.md) | Barrows and ritual sites are found as lairs are, and give nothing until found | 2026-12-26 | Confirmed |
 | [R-535](R-535-discover-lost-ruin-may-name-barrows.md) | Discover Lost Ruin may name barrows | 2026-12-27 | Confirmed |
+| [R-552](R-552-under-the-embalmers-a-grave-never-rots.md) | Under the Embalmers a grave never rots | 2026-12-28 | Decided, not built |

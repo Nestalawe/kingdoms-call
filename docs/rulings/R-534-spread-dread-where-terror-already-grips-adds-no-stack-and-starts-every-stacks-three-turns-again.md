@@ -22,5 +22,7 @@ the oldest ([R-530](R-530-each-stack-of-terror-lasts-three-turns-and-a-fourth-re
   ([R-310](R-310-a-provinces-terror-belongs-to-the-evil-realm-whose-stack-came-first.md) keeps a province's Terror one realm's).
 - The computer realms still send their lone heroes only to land free of Terror: they do not go back to renew.
 
+**Note:** a maintainer confirmed both readings on 28 December 2026, the second for now: computer realms that renew Terror would be an item of their own, with its balance report.
+
 In the maintainer's words: "Spread Dread should do a full reset of the terror in the province" and "Spread Dread
 should add a stack if there is no terror, or refresh the stack if it is there"

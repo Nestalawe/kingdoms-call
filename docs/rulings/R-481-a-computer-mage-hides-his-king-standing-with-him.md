@@ -15,8 +15,8 @@ hero.
 Example: a computer realm's illusionist stands in its capital beside its king, who leads no army, as an enemy host
 comes next door. He casts Invisibility on the king, not on himself.
 
-**Open:** the answer also names "a raider" standing with the mage. The bots have no mark of a hero on a raid that
-another hero's plan can read (a raider is a role a hero's own plan picks, and the raider is himself a mage), so this
-half is not built; it waits for the maintainers to say which heroes count.
+**Note:** the answer also named "a raider" standing with the mage. A maintainer closed that half on 28 December 2026: a
+computer mage hides his king only. A raider who knows the spell hides himself, and hiding another would leave the mage
+seen.
 
 In the maintainer's words: "408: 2"

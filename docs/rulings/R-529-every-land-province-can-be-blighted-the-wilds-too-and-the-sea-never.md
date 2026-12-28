@@ -23,3 +23,5 @@ answer named recruiting only.
 Example: Captain Vesk of Grimholt (Undead) stands in the Bear Woods, Creature land his realm holds. He blights it for
 3g. It now pays 1 tax, and no Great Bears can be recruited there. Ordered to blight the Grey Sound, a sea province
 Grimholt holds, he is told the sea is never blighted, and the 3g is kept.
+
+**Note:** a maintainer changed the builder's reading on 28 December 2026: the Wild Hunt binds no beast from blighted land ([R-550](R-550-no-beast-is-bound-from-blighted-wild-land.md)).
