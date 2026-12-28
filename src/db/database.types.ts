@@ -551,6 +551,7 @@ export type Database = {
       is_game_gm: { Args: { p_game: string }; Returns: boolean };
       is_game_master: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_game_member: { Args: { p_game: string }; Returns: boolean };
+      is_game_open_to_join: { Args: { p_game: string }; Returns: boolean };
       is_reported_to_caller: { Args: { p_message: number }; Returns: boolean };
       is_site_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       kc_db_version: { Args: Record<PropertyKey, never>; Returns: string };

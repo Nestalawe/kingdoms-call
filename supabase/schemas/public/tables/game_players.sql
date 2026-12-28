@@ -32,10 +32,12 @@ CREATE POLICY "gp1" ON "public"."game_players"
   TO "authenticated"
   USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_game_gm(game_players.game_id) AS is_game_gm)));
 
+-- A player adds their own realm, only to a game open to them: in setup, and public or inviting them, as the join form
+-- asks. A GM who plays joins their own game the same way.
 CREATE POLICY "gp2" ON "public"."game_players"
   FOR INSERT
   TO PUBLIC
-  WITH CHECK ((user_id = auth.uid()));
+  WITH CHECK (((user_id = auth.uid()) AND public.is_game_open_to_join(game_id)));
 
 -- A player changes their own realm only through the orders function, submit_orders (P2-05): this rule lets a player
 -- reach their own realm and refuses every change, with an error. It keeps a page opened before the order form used
