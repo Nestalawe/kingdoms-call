@@ -22,6 +22,7 @@ import {
   mapSymSvg,
   mapTextGlyph,
   popupKnownChars,
+  isADarkColour,
   terrorNoteP,
   txtGlyph,
 } from './map-symbols.ts';
@@ -365,11 +366,13 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // UNDEAD — Blight the Land: cracked earth over the terrain's colour marks blighted land, for every realm that sees
     // it (R-517). It lies on the fill and under the terrain's glyph, the outline and the name, so it hides none of
     // them; the fill stays the group's first polygon (highlightMapProv copies it).
+    const theStacksOfTerror = Number(pd.terror?.pct) > 0 ? Math.min(3, Number(pd.terror?.stacks) || 0) : 0;
     if (known && pd.blighted) g.appendChild(theCrackedEarthOfABlightedHex(svgNS, x, y, HS - 1.5));
 
     // Terrain icon
     if (known && pd.terrain) {
-      makeTerrainIcon(svgNS, x, y - 2, pd.terrain).forEach((el) => g.appendChild(el));
+      // (higher under Terror, whose skulls stand below it)
+      makeTerrainIcon(svgNS, x, y - (theStacksOfTerror > 0 ? 6 : 2), pd.terrain).forEach((el) => g.appendChild(el));
     }
 
     // Ownership outline
@@ -995,37 +998,27 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       bNode.setAttribute('class', 'sym-barrow');
       symbolLayer.appendChild(bNode);
     }
-    // TERROR (R-531): a province whose Terror the realm may see (its own province's; an Evil realm, every
-    // province's) carries a small red skull and the number of its stacks, on the hex's centre line under the
-    // terrain's glyph: clear of the prosperity dot (top-left), the marks of both flanks and the bottom row, and
-    // drawn over the cracked earth of blighted land, which lies under every mark. A shape, not a font glyph (R-004).
-    const theStacksOfTerror = Number(pd.terror?.stacks) || 0;
-    if (theStacksOfTerror > 0 && Number(pd.terror?.pct) > 0) {
+    // TERROR (R-531, R-551): a province whose Terror the realm may see carries a small skull for each stack, one to
+    // three in a row, in the colour of the realm whose Terror it is (red: a realm not met). Shapes, not font glyphs
+    // (R-004). The row sits in the band between the hero markers and the bottom row's marks, inside the marks of both
+    // flanks, and the terrain's glyph is drawn higher in such a hex, so that no skull covers another icon.
+    if (theStacksOfTerror > 0) {
+      const theirColour = pd.terror?.itsRealmsColour ?? MAP_SYM.terror.fill;
       const tg = document.createElementNS(svgNS, 'g');
       tg.setAttribute('class', 'sym-terror');
       tg.setAttribute('pointer-events', 'none');
-      const ttxt = document.createElementNS(svgNS, 'text');
-      ttxt.setAttribute('x', String(x - 2.4));
-      ttxt.setAttribute('y', String(y + 8));
-      ttxt.setAttribute('font-size', '5.5');
-      ttxt.setAttribute('stroke', '#241a12');
-      ttxt.setAttribute('stroke-width', '0.35');
-      ttxt.setAttribute('pointer-events', 'none');
-      ttxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))');
-      tg.appendChild(mapSymSvg(ttxt, MAP_SYM.terror));
-      const tn = document.createElementNS(svgNS, 'text');
-      tn.setAttribute('x', String(x + 2.6));
-      tn.setAttribute('y', String(y + 7.4));
-      tn.setAttribute('text-anchor', 'middle');
-      tn.setAttribute('font-size', '5');
-      tn.setAttribute('font-weight', '700');
-      tn.setAttribute('fill', MAP_SYM.terror.fill ?? '#ff5a4d');
-      tn.setAttribute('stroke', '#241a12');
-      tn.setAttribute('stroke-width', '0.35');
-      tn.setAttribute('paint-order', 'stroke');
-      tn.setAttribute('pointer-events', 'none');
-      tn.textContent = String(theStacksOfTerror);
-      tg.appendChild(tn);
+      for (let k = 0; k < theStacksOfTerror; k++) {
+        const ttxt = document.createElementNS(svgNS, 'text');
+        ttxt.setAttribute('x', String(x + (k - (theStacksOfTerror - 1) / 2) * 5.4));
+        ttxt.setAttribute('y', String(y + 3.6));
+        ttxt.setAttribute('font-size', '5.5');
+        // a keyline that holds the shape on any ground: pale round a dark realm's skulls, dark round the others
+        ttxt.setAttribute('stroke', isADarkColour(theirColour) ? '#f4ead8' : '#241a12');
+        ttxt.setAttribute('stroke-width', '0.4');
+        ttxt.setAttribute('pointer-events', 'none');
+        ttxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))');
+        tg.appendChild(mapSymSvg(ttxt, MAP_SYM.terror, theirColour));
+      }
       symbolLayer.appendChild(tg);
     }
 

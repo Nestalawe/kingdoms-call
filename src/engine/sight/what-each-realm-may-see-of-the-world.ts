@@ -292,9 +292,9 @@ export interface FeatureAsKnown {
   pickedCleanByItsRealm: boolean;
 }
 
-/** The terror that grips a province (terrorReadingOf reads it): for an Evil realm, every province's; for any other
- *  realm, that of a province it holds (R-531). The seat of the Terror's realm is an Evil realm's to see alone; its
- *  name is given once the viewer has met it. */
+/** The terror that grips a province (terrorReadingOf reads it): that of a province the realm holds (R-531); for an Evil
+ *  realm, its own Terror wherever it lies, and another's on a province it sees now (R-551). The seat of the Terror's
+ *  realm is an Evil realm's to see alone; its name and colour are given once the viewer has met it. */
 export interface TerrorAsSeen {
   _terrorStacks: AsItIs<number>;
   _terrorTurn: AsItIs<number>;
@@ -304,6 +304,8 @@ export interface TerrorAsSeen {
   _terrorisedBy?: AsItIs<number>;
   /** The name of the Terror's realm, once the viewer has met it (itself too); null before. */
   itsRealmsName: string | null;
+  /** Its colour, under the same rule. */
+  itsRealmsColour: string | null;
 }
 
 /** How the realm sees a province. */
@@ -1131,6 +1133,10 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const guardArmies = guard ? (asSaved(guard).armies ?? []) : (q.neutralDefenders ?? []);
     const ownerRealm = q.owner != null ? asSaved(state.players[q.owner]) : undefined;
     const gd = q.grandDesign;
+    const theTerrorsRealmOnceMet =
+      typeof q._terrorisedBy === 'number' && (theRealmsItHasMet.has(q._terrorisedBy) || !!world.gameOver)
+        ? asSaved(state.players[q._terrorisedBy])
+        : undefined;
 
     return {
       id: p.id,
@@ -1214,9 +1220,10 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         : {}),
       ...(heroesOnTheMap ? { heroesOnTheMap } : {}),
       ...(heroesInItsProvinceIntelligence ? { heroesInItsProvinceIntelligence } : {}),
-      // an Evil realm sees every province's Terror (R-102); any other realm, the Terror on a province it holds
-      // (R-531). Whose it is: by name, once the viewer has met that realm; the seat goes to an Evil realm alone
-      ...(evil || (owned && Number(q._terrorStacks) > 0)
+      // a realm sees the Terror on a province it holds (R-531); an Evil realm also its own Terror wherever it lies,
+      // and another's on a province it sees now (R-551). Whose it is: by name and colour, once the viewer has met that
+      // realm; the seat goes to an Evil realm alone
+      ...(Number(q._terrorStacks) > 0 && (owned || (evil && (onTheMapNow || q._terrorisedBy === realm)))
         ? {
             terror: {
               _terrorStacks: q._terrorStacks,
@@ -1224,10 +1231,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
               _terrorPct: q._terrorPct,
               _terrorLaidOnTurns: q._terrorLaidOnTurns,
               ...(evil ? { _terrorisedBy: q._terrorisedBy } : {}),
-              itsRealmsName:
-                typeof q._terrorisedBy === 'number' && (theRealmsItHasMet.has(q._terrorisedBy) || !!world.gameOver)
-                  ? (asSaved(state.players[q._terrorisedBy])?.name ?? null)
-                  : null,
+              itsRealmsName: theTerrorsRealmOnceMet?.name ?? null,
+              itsRealmsColour: theTerrorsRealmOnceMet?.color ?? null,
             },
           }
         : {}),

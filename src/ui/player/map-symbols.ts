@@ -132,6 +132,8 @@ export interface AProvinceThePopupReads {
         readonly byYou?: unknown;
         /** Whose Terror it is, once met; null for a realm not met; missing in a report from before R-531. */
         readonly itsRealmsName?: string | null | undefined;
+        /** Its colour, under the same rule (missing in a report from before R-551). */
+        readonly itsRealmsColour?: string | null | undefined;
         readonly theTurnsAtWhoseStartItsStacksFade?: readonly number[] | undefined;
       }
     | null
@@ -479,13 +481,14 @@ export const MAP_SYM: Readonly<
     path: MAP_BARROW_PATH,
     box: 10,
   },
-  // Terror on a province (R-531): the skull's shape in red, never the white of a fallen hero; the map writes the
-  // number of stacks beside it
+  // Terror on a province (R-531): the skull's shape, one for each stack, in the colour of the realm whose Terror it is
+  // (R-551); red for a realm not met, never the white of a fallen hero
   terror: {
     glyph: '☠',
     text: true,
     fill: '#ff5a4d',
-    label: 'Terror grips this province — the number is its stacks',
+    label:
+      'Terror grips this province: a skull for each stack, in the colour of the realm whose Terror it is (red: a realm you have not met)',
     path: MAP_SKULL_PATH,
     box: 10,
   },
@@ -494,6 +497,11 @@ export const MAP_SYM: Readonly<
   lair: { glyph: '⭐', text: false, fill: null, label: 'a lair' },
 };
 const theMapSymbolsByKey: Readonly<Partial<Record<string, AMapSymbol>>> = MAP_SYM;
+/** Whether a colour (#rrggbb) is too dark for a dark keyline to hold a mark's shape on the map; any other form: no. */
+export function isADarkColour(colour: string | null | undefined): boolean {
+  const rgb = _hexRgb(colour);
+  return rgb !== null && _relLum(rgb) < 0.1;
+}
 // Paint one onto an SVG <text> node (the hex). `fill` overrides the table for the markers whose
 // colour is decided at draw time (a realm's crown, a player's banner, a Wonder that has changed
 // hands). 2026-09-18: a `path` marker RETURNS A NEW <g> in place of the <text> the caller built —
@@ -692,9 +700,9 @@ export function _lairName(f: AProvincesFeature | null | undefined) {
 // GRAND DESIGN: a Wonder of the age is no secret — anyone who can see the province sees the Wonder
 // standing in it, and who raised it. Its powers, though, serve only the realm that built it, and
 // only while that realm holds the ground: a Wonder in enemy hands is dormant stonework.
-// TERROR: a realm's report carries the Terror it may see ({pct, stacks, byYou, itsRealmsName,
-// theTurnsAtWhoseStartItsStacksFade} on the map's records and its own provinces): an Evil realm every province's
-// (R-102), any other realm that of the provinces it holds (R-531). The popup and the Your Provinces entry print it.
+// TERROR: a realm's report carries the Terror it may see ({pct, stacks, byYou, itsRealmsName, itsRealmsColour,
+// theTurnsAtWhoseStartItsStacksFade} on the map's records and its own provinces): that of the provinces it holds
+// (R-531); an Evil realm also its own everywhere, and another's where it sees the province (R-551). The popup and the Your Provinces entry print it.
 // `light`: the report's pale page rather than the dark popup. No reading (no Terror there, or none it may see) →
 // nothing. A report made before each stack kept its turn has no turns: the note then gives the rule alone.
 const THE_COUNT_OF_STACKS_IN_WORDS = ['no', 'one', 'two', 'three'];

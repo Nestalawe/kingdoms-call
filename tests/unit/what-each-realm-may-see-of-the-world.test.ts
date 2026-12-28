@@ -554,7 +554,7 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     expect(meta.provinces.find((x) => x.id === 16)?.terrain).toBe('forest');
   });
 
-  test('an Evil realm sees the Terror that grips every province; no other realm does', () => {
+  test('an Evil realm sees its own Terror wherever it lies; no other realm sees one on a province it does not hold', () => {
     expect(province(viewOf(1), 5).terror).toMatchObject({ _terrorStacks: 2, _terrorTurn: TURN, _terrorisedBy: 1 });
     expect(province(view, 5).terror).toBeUndefined();
   });
@@ -901,6 +901,8 @@ describe("realm 0's view and report ask the alignments' rows as they asked a cre
     const state = worldWithDiscoveries(ids);
     const s = state as unknown as { players: Record<string, unknown>[] };
     Object.assign(s.players[0] ?? {}, { alignment, gdProvinceId: 7 });
+    // the Terror on 5 is its own, which an Evil realm sees wherever it lies (R-551)
+    Object.assign(state.world.provinces[5] ?? {}, { _terrorisedBy: 0 });
     return state;
   };
   /** Whether the province part only some creeds read is in realm 0's view of province 5, and in its report's map. */

@@ -1,6 +1,6 @@
-// R-102: an Evil realm sees how much Terror grips each province, on its map and
-// under each province of its turn report. What its turn data says (buildTurnReport, src/views/turn-report.ts, on what
-// the realm may see: playerView): every province of the map that Terror grips carries {pct, stacks, byYou}; its own
+// R-102, R-551: an Evil realm sees how much Terror grips a province, on its map and under each province of its turn
+// report: its own Terror wherever it lies, another Evil realm's only on a province it sees now. What its turn data says (buildTurnReport, src/views/turn-report.ts, on what
+// the realm may see: playerView): every such province of the map carries {pct, stacks, byYou} and the colour of a met realm; its own
 // provinces in the report's list carry it too; a province it has visited but does not hold gets an intel line; a
 // province with no Terror carries none; and another crown's report carries no Terror beyond its own provinces (R-531). The figure is the stacks
 // (at most three) times the stack's share: −10% a stack, or more where Reign of Terror set it. The portal's note is
@@ -27,13 +27,14 @@ interface Province {
 }
 interface World {
   turn: number;
-  players: { homeProvinceId: number }[];
+  players: { homeProvinceId: number; color: string; _encountered?: number[] }[];
   world: { cols: number; rows: number; provinces: Province[] };
 }
 interface Terror {
   pct: number;
   stacks: number;
   byYou: boolean;
+  itsRealmsColour: string | null;
 }
 interface Report {
   worldMeta?: { provinces?: ({ id: number; terror?: Terror } | null)[] };
@@ -101,4 +102,47 @@ test("an Evil realm's map, its provinces and its intel read the Terror; a Good r
     (good.intel ?? []).some((l) => typeof l === 'string' && /Terror \d+%/.test(l)),
     "a Good realm's intel carries no Terror line",
   ).toBe(false);
+});
+
+test("another Evil realm's Terror: read where the realm sees the province, in that realm's colour once met; not on the far coast (R-551)", async () => {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+  const { buildTurnReport } = await import('../../src/views/turn-report.ts');
+  const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
+  const { S } = sc.world({ realms: 2, alignments: ['Evil', 'Evil'] });
+  const G = S as unknown as World;
+  const P = G.world.provinces;
+  const [grimholt, vesk] = G.players;
+  const mine = P[grimholt?.homeProvinceId ?? -1];
+  const beside = mine && getNeighborsP(mine, G.world.cols, G.world.rows, P).find((p) => p.owner == null);
+  const farCoast = P[vesk?.homeProvinceId ?? -1];
+  if (!grimholt || !vesk || !mine || !beside || !farCoast)
+    throw new Error('could not stage: two capitals and free land');
+  const visited = P.find((p) => p.terrain !== 'sea' && p.owner == null && ![mine.id, beside.id].includes(p.id));
+  if (!visited) throw new Error('could not stage: free land to have visited');
+  for (const p of [mine, beside, farCoast, visited])
+    Object.assign(p, { _terrorStacks: 2, _terrorTurn: G.turn, _terrorisedBy: 1 });
+  visited.visitedBy = [0];
+  const theView = () => playerView(S as never, 0);
+  const seen = theView().provinces;
+  expect(
+    [farCoast, visited].map((p) => Object.values(seen[p.id]?.seen ?? {}).filter((x) => x === true).length > 1),
+    'staged: the far coast and the land once visited are out of sight now',
+  ).toEqual([false, false]);
+  const theStacksAndColour = () => {
+    const rep = buildTurnReport(theView()) as Report;
+    return [mine, beside, farCoast, visited].map((p) => {
+      const t = rep.worldMeta?.provinces?.find((r) => r?.id === p.id)?.terror;
+      return t ? [t.stacks, t.byYou, t.itsRealmsColour] : null;
+    });
+  };
+  grimholt._encountered = [];
+  expect(theStacksAndColour(), 'not met: no colour').toEqual([[2, false, null], [2, false, null], null, null]);
+  grimholt._encountered = [1];
+  expect(theStacksAndColour(), 'met').toEqual([[2, false, vesk.color], [2, false, vesk.color], null, null]);
+  expect(
+    ((buildTurnReport(theView()) as Report).intel ?? []).some((l) => typeof l === 'string' && /Terror \d+%/.test(l)),
+    'no intel line for the land once visited',
+  ).toBe(false);
+  expect(playerView(S as never, 1).provinces[visited.id]?.terror, 'Vesk sees its own there').toBeDefined();
 });
