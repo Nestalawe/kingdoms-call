@@ -226,7 +226,8 @@ test("answer 95, the Loremaster's copy: one discovery a rival he has met made th
   expect(intel).toContain('heHasMet: met');
   expect(intel).toContain('learn[Math.floor(kcRng() * learn.length)]');
   expect(FULL).toContain(
-    'the Loremaster lists every discovery each rival holds, and his scholars copy one, drawn at random, that a rival you have met made that turn;',
+    // the Loremaster's row of the table of what a Title shows its holder
+    'The LoremasterEvery discovery each rival holds. His scholars also copy one, drawn at random, that a rival you have met made that turn.',
   );
   expect(FULL).not.toContain('lets you copy one made that turn');
 });
@@ -561,8 +562,15 @@ test('a computer realm weighs each war, and its grudge gives way at five times i
   const comesBack = /theTimesTheRealmsStrengthAtWhichAGrudgeComesBack: (\d+),/.exec(weights)?.[1];
   expect([yields, comesBack]).toEqual(['5', '2']);
   const words = ['', '', 'twice', 'three times', 'four times', 'five times'];
-  expect(FULL).toContain(
-    `it offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest — its strength, a prize on its border, its other wars — rather than declaring it on sight. Under Normal diplomacy too, a human king who declares war on one is never offered peace by it again, unless he grows to ${words[Number(yields)] ?? ''} its strength: then it treats for peace, and alliance, to save itself, until he is no more than ${words[Number(comesBack)] ?? ''} its strength again.`,
+  // under Normal diplomacy, its two entries one after the other
+  expect(FULL).toMatch(
+    new RegExp(
+      'Normal: a computer realm follows its alignment\\. ' +
+        'It offers alliance to realms close to it on the alignment wheel \\(human or computer\\), and weighs war with each of the rest: its strength, a prize on its border, its other wars\\. ' +
+        "It doesn't declare war on sight\\. " +
+        `A human king who declares war on it is never offered peace by it again, unless he grows to ${words[Number(yields)] ?? ''} its strength\\. ` +
+        `Then it treats for peace, and alliance, until he is no more than ${words[Number(comesBack)] ?? ''} its strength again\\.`,
+    ),
   );
 });
 
@@ -650,7 +658,7 @@ test("R-437: beaten units turn mercenary two ways, a beaten guard's survivors un
   );
   expect(FULL, 'the two ways').toMatch(/They become mercenaries in two ways/);
   expect(FULL, "a beaten guard's survivors flee as mercenaries under any victor").toContain(
-    `whoever wins, each of its surviving companies has a ${String(flee)}% chance to break ranks and flee as a mercenary band`,
+    `whoever wins, each of its surviving units has a ${String(flee)}% chance to break ranks and flee as a mercenary band`,
   );
   expect(FULL, '…and each that holds may lose a tier').toContain(
     `each that holds its ground has a ${String(tier)}% chance to lose a quality tier`,
@@ -659,10 +667,14 @@ test("R-437: beaten units turn mercenary two ways, a beaten guard's survivors un
   // Fort, nor the Levies and Men-at-Arms of a force with Gilded Lances (theLineByWhichABeatenUnitHoldsItsTier).
   const theParagraph = FULL.slice(
     FULL.indexOf('They become mercenaries in two ways'),
-    FULL.indexOf('The battle, step by step'),
+    FULL.indexOf(
+      'A garrison with no hero fights as its realm does.',
+      FULL.indexOf('They become mercenaries in two ways'),
+    ),
   );
+  expect(FULL, 'the sentence the passage ends at').toContain('A garrison with no hero fights as its realm does.');
   expect(theParagraph, '…a Green one that would lose a tier disbands instead').toMatch(
-    /A Green company that would lose one disbands instead/,
+    /A Green unit that would lose one disbands instead/,
   );
   expect(theParagraph, '…none loses it behind a Shield Fort').toMatch(/none loses it behind a Shield Fort/);
   expect(theParagraph, "…nor under the Gilded Lances' Knightly Example").toMatch(/Gilded Lances' Knightly Example/);
@@ -685,4 +697,10 @@ test("R-542: Vanish's mastery line and the order form's hint promise it holds ag
   expect(MASTERY_UNLOCKS.thief[9], "Thief 9's line").toMatch(/no pursuit, Encounter or ambush\.$/);
   expect(MASTERY_UNLOCKS.thief[9], "Thief 9's line").not.toMatch(/Hounds of God/);
   expect(source('src/ui/player/l79-orders.ts'), "the Vanish order's hint").not.toMatch(/Hounds of God/);
+});
+
+// The engine's part is unit/pursuits-and-the-catch-roll.
+test('R-543: the rulebook says two kings who both lead armies fight a full battle, and no longer that kings always duel', () => {
+  expect(FULL).toContain('If both lead armies, they fight a full battle, as any two commanders do.');
+  expect(FULL).not.toMatch(/King against king is always a duel/);
 });

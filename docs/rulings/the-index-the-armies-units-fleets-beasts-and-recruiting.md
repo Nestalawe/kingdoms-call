@@ -19,5 +19,5 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-147](R-147-old-corsair-companies-fight-as-plain-fleets.md) | Old Corsair companies fight as plain fleets | 2026-10-31 | Confirmed |
 | [R-216](R-216-a-recruit-naming-only-a-band-it-cannot-hire-raises-nothing.md) | A Recruit naming only a band it can't hire raises nothing | 2026-12-05 | Confirmed |
 | [R-220](R-220-the-noble-griffons-and-the-galleon-fleet-are-human-for-the-recruiting-discoveries.md) | The Noble Griffons and the Galleon Fleet are Human for the recruiting discoveries | 2026-12-05 | Confirmed |
-| [R-225](R-225-a-companys-quality-changes-its-experience-not-its-chance-to-die.md) | A company's quality changes its experience, not its chance to die | 2026-12-05 | Decided, not built |
+| [R-225](R-225-a-companys-quality-changes-its-experience-not-its-chance-to-die.md) | A company's quality changes its experience, not its chance to die | 2026-12-05 | Confirmed |
 | [R-436](R-436-dragonfire-breath-strikes-every-enemy-unit.md) | Dragonfire Breath strikes every enemy unit | 2026-12-18 | Confirmed |

@@ -1,7 +1,7 @@
 // R-164: the rulebooks say that a realm's garrison holding a province with no hero to lead it fights with its realm's
 // rules, as a host its hero leads would: its creed's zeal (not doubled on consecrated ground), Home of the Wild, holy
 // wards on the province (never naming the spell: R-114), the realm's discoveries, Raiders' Muster, and a level for its
-// companies when it holds; that it fights without what needs a commander; and that a siege cuts the whole of the home
+// units when it holds; that it fights without what needs a commander; and that a siege cuts the whole of the home
 // ground's edge. The battle itself is tests/unit/a-realms-garrison-with-no-hero-fights-with-its-realms-rules.test.ts.
 //
 // Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single. Nothing runs.
@@ -25,9 +25,9 @@ test('the full rulebook: a garrison with no hero fights as its realm does, and w
     itsRealmsRules: R.includes(
       "Home of the Wild, any holy wards your realm has laid on the province, your realm's discoveries",
     ),
-    itRisesWhenItHolds: R.includes('its companies may rise a level when it holds'),
+    itRisesWhenItHolds: R.includes('its units may rise a level when it holds'),
     noCommandersFervour: R.includes(
-      'no lift for its skeletal companies (the dead fear nothing needs a leader). Savage fury needs none.',
+      'no lift for its skeletal units (the dead fear nothing needs a leader). Savage fury needs none.',
     ),
     theZealParagraph: R.includes('A garrison holding your province with no hero to lead it rolls too.'),
     theSiege: R.includes("an attacker's siegecraft cuts the whole of it"),

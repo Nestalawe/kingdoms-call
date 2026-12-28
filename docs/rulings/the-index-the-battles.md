@@ -4,7 +4,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 
 | Ruling | Title | Decided | Status |
 |---|---|---|---|
-| [R-021](R-021-king-may-run-down-king.md) | Only a king may run down another king | 2026-09-21 | Confirmed |
+| [R-021](R-021-king-may-run-down-king.md) | Only a king may run down another king | 2026-09-21 | Superseded |
 | [R-034](R-034-tactical-lifts-flyers.md) | Tactical lifts flyers as it lifts land units | 2026-09-23 | Confirmed |
 | [R-039](R-039-flying-beasts-at-sea.md) | Flying beasts fight at full strength over the sea | 2026-09-23 | Confirmed |
 | [R-041](R-041-battle-timing.md) | Every modifier first, pre-battle damage last | 2026-09-24 | Confirmed |
@@ -30,3 +30,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-211](R-211-a-commander-slain-in-the-duel-still-leads-his-own-races-companies-freely.md) | A commander slain in the duel still leads his own race's companies freely | 2026-12-05 | Decided, not built |
 | [R-439](R-439-the-winner-of-a-stalled-battle-on-an-enemys-province-storms-its-garrison-the-next-phase.md) | The winner of a stalled battle on an enemy's province storms its garrison the next phase | 2026-12-19 | Confirmed |
 | [R-524](R-524-heroes-who-attack-defenders-with-no-commander-in-one-phase-fight-as-one-host.md) | Heroes who attack defenders with no commander in one phase fight as one host | 2026-12-26 | Decided, not built |
+| [R-543](R-543-two-kings-who-both-lead-armies-fight-a-full-battle-and-only-a-king-may-run-down-a-king.md) | Two kings who both lead armies fight a full battle, and only a king may run down a king | 2026-12-28 | Confirmed |

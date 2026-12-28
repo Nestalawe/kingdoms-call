@@ -1,5 +1,5 @@
 // The rulebooks say that another realm's hero leading armies in a province next to one you own is always
-// seen, with his realm and the rough size of his host in five bands (1–2, 3–5, 6–9, 10–15 and 16 or more companies);
+// seen, with his realm and the rough size of his host in five bands (1–2, 3–5, 6–9, 10–15 and 16 or more units);
 // that a hero travelling alone there is not; and the bordering tier names the exception. R-477: a local chieftain leading
 // his host there is seen the same way (his own test: a-local-chieftain-leading-a-host-next-to-your-land-…). What each realm's turn data
 // says is tests/unit/another-realms-hero-leading-armies-next-to-your-land-is-seen-with-his-hosts-rough-size.test.ts.
@@ -26,7 +26,7 @@ test("the full rulebook: a hero leading armies next to your land is seen, with h
     ),
     theRule: R.includes("Another realm's hero leads armies in a province next to one you own: he is always seen"),
     theBands: R.includes(
-      'a small escort (1–2 companies), a modest band (3–5), a sizeable host (6–9), a large host (10–15) or a vast host (16 or more)',
+      'a small escort (1–2 units), a modest band (3–5), a sizeable host (6–9), a large host (10–15) or a vast host (16 or more)',
     ),
     aLoneHero: R.includes('A hero travelling alone there is not seen this way'),
   }).toEqual({ theBorderingTier: true, theRule: true, theBands: true, aLoneHero: true });
@@ -47,12 +47,12 @@ test("the full rulebook and the introduction: a chieftain leading his host next 
       "except another realm's hero or a local chieftain leading armies next to land you own (below)",
     ),
     theRule: R.includes(
-      "A local chieftain leads his host in a province next to one you own, on land or at sea: he is seen the same way, with his name and the rough size of his host, and his chance to slip by unseen (below) doesn't hide a host",
+      "A local chieftain leading his host next to your land, on land or at sea, is seen the same way, with his name and the rough size of his host. His chance to slip by unseen doesn't hide a host.",
     ),
     nothingMore: R.includes(
-      'Nothing more: his race, creed and renown show, as before, when a hero of yours stands beside him',
+      'Nothing more shows until a hero of yours stands beside him or you spy the province: then his race, creed and renown do.',
     ),
-    theCloak: R.includes('unless you spy the province, or a chieftain leads his host next to land you own (above)'),
+    theCloak: R.includes('Not so if you spy the province, or a chieftain leads his host next to land you own (above).'),
     noReputation: R.includes('nor does a chieftain seen only leading his host next to your land'),
     theIntro: asText('kingdoms-call-rules-intro.html').includes('and any local chieftain leading his host there'),
   }).toEqual({

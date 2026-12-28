@@ -6,6 +6,7 @@
 // - the table of the result margin: each band's name, the margin it runs from (the band before's top, 0 for the first)
 //   to its own top (the last band: more than the band before's top), and its five chances, in whole or part per cent;
 // - the sentence under it: "+35% per carried-over round, to ×2.5", the carry-on's step and the most times it scales.
+// - the words after it: a unit's quality bears on its chance to gain experience, never on its chance to die (R-225).
 // So a number changed in a row and not in the book, or in the book alone, turns this red.
 // Level 0 (static): the rulebook's source and the content rows are files; nothing of the engine runs. The figures are
 // the book's words, so no lower level holds them.
@@ -72,4 +73,9 @@ test("the sentence under the table gives the carry-on's step a round and the mos
     `(+${perCent(CARRY_ON.theStepEachCarriedOverRoundAdds)}% per carried-over round, ` +
       `to ×${String(CARRY_ON.theMostTimesTheyScaleTo)})`,
   );
+});
+
+test("the words after it say a unit's quality never changes its chance to die (R-225)", () => {
+  expect(BOOK).toContain("A unit's quality never changes its chance to die, only its chance to gain experience.");
+  expect(BOOK).not.toMatch(/scaled by (?:the )?unit(?:'s)? quality/);
 });

@@ -1,8 +1,8 @@
 // The front the ground allows is written in three places: the engine's BATTLE_FRONT_RANGE table and the two
-// rulebooks. In every rulebook sentence about the front, each width claimed for a terrain must be that terrain's range
+// rulebooks. In every rulebook sentence about the front, and in the full one's table of it, each width claimed for a terrain must be that terrain's range
 // in the engine's table ("6–8 on plains or desert"), every terrain must be claimed somewhere, and a fixed-width wording
 // (6 / 4 / 3, "four lines", flyers "always ... from the front") must be gone. Every facing multiplier in BATTLE_FACING
-// must appear in the rulebook's "Who faces whom" step, and both rulebooks say the better-explored side lines up second.
+// must appear in the rulebook's "Who faces whom" table, and both rulebooks say the better-explored side lines up second.
 // A rule written twice must change twice (docs/traps.md).
 //
 // Level 0 (static): the rulebooks as built (site/), and the engine's tables from their module (src/engine/battle/
@@ -12,7 +12,7 @@
 // The front the ground allows is written three times and must agree: every width a rulebook (comprehensive and intro)
 // claims for a terrain is that terrain's range in the engine's `BATTLE_FRONT_RANGE`, every terrain is claimed, and the
 // fixed-width wording (6 / 4 / 3, "four lines", flyers "always … from the front") is gone; every facing multiplier
-// in `BATTLE_FACING` appears in the rulebook's "Who faces whom" step and the intro says units fight the enemy opposite;
+// in `BATTLE_FACING` appears in the rulebook's "Who faces whom" table and the intro says units fight the enemy opposite;
 // both rulebooks say the better-explored side lines up second and the rulebook's "The line-up" step ties the swaps to
 // Tactical. The engine's values are imported (the tables from `engine/battle/lines.ts`), after
 // `lib/the-whole-engine.ts`
@@ -55,6 +55,15 @@ const strip = (h: string) => {
   } while (out !== prev);
   return out.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
 };
+/** The claims of the rulebook's table of the front, a row a ground ("Plains or desert", "6–8"); none in a book without it. */
+const theWidthsOfTheFrontsTable = (page: string) => {
+  const at = page.indexOf('<caption>The front the ground allows');
+  const table = at < 0 ? '' : page.slice(at, page.indexOf('</table>', at));
+  return [...table.matchAll(/<tr><td>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/g)].map((row) => ({
+    width: row[2] ?? '',
+    terrains: [...(row[1] ?? '').toLowerCase().matchAll(new RegExp(WORD, 'g'))].map((x) => TERR[x[0]] ?? ''),
+  }));
+};
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).filter((s) => /\bfront\b/i.test(s));
 
 test('the GM portal declares BATTLE_FRONT_RANGE, with a low–high range for every terrain', () => {
@@ -73,8 +82,9 @@ test.for([
   ['rulebook', 'kingdoms-call-rules.html'],
   ['intro', 'kingdoms-call-rules-intro.html'],
 ] as const)('the %s claims for every terrain the front the engine allows, and no old wording', ([name, file]) => {
-  const text = strip(withoutItsAnchors(readPage(file)));
-  const claims: { width: string; terrains: string[] }[] = [];
+  const page = withoutItsAnchors(readPage(file));
+  const text = strip(page);
+  const claims: { width: string; terrains: string[] }[] = theWidthsOfTheFrontsTable(page);
   for (const s of sentences(text))
     for (const c of s.matchAll(CLAIM))
       claims.push({
@@ -114,14 +124,17 @@ test('the rulebook\'s "How a battle is fought" has its "The battle lines" step',
 });
 
 // Battle lines II: the facing multipliers are written in the engine's BATTLE_FACING and in the rulebook's "Who faces
-// whom" step; every multiplier must appear there as ×n.
-test('every facing multiplier in BATTLE_FACING appears in the rulebook\'s "Who faces whom" step', () => {
+// whom" table; every multiplier must appear there as ×n.
+test('every facing multiplier in BATTLE_FACING appears in the rulebook\'s "Who faces whom" table', () => {
   const FACING = BATTLE_FACING;
   expect(FACING, 'the GM portal declares BATTLE_FACING').toBeTypeOf('object');
   expect(FACING, 'the GM portal declares BATTLE_FACING').not.toBeNull();
-  const stepAt = rules.indexOf('<li><strong>Who faces whom.</strong>'),
-    step = stepAt < 0 ? '' : rules.slice(stepAt, rules.indexOf('</li>', stepAt));
-  expect(stepAt >= 0, 'the rulebook\'s "How a battle is fought" has its "Who faces whom" step').toBe(true);
+  expect(rules, 'the rulebook\'s "How a battle is fought" has its "Who faces whom" step').toContain(
+    '<li><strong>Who faces whom.</strong>',
+  );
+  const tableAt = rules.indexOf('<caption>Matchup multipliers</caption>'),
+    step = tableAt < 0 ? '' : rules.slice(tableAt, rules.indexOf('</table>', tableAt));
+  expect(tableAt >= 0, 'the rulebook has its table of the matchups').toBe(true);
   const nums: unknown[] = [
     FACING.front.cav.arc,
     FACING.front.cav.foot,
@@ -134,10 +147,13 @@ test('every facing multiplier in BATTLE_FACING appears in the rulebook\'s "Who f
     FACING.freeFlank,
     FACING.turned,
   ];
-  const missing = [...new Set(nums)].filter((n) => !step.includes('×' + String(n)));
+  const missing = [...new Set(nums)].filter(
+    // the whole number: the ×1.2 of the wrap isn't met by a ×1.25
+    (n) => !new RegExp(`×${String(n).replace('.', '\\.')}(?!\\.?\\d)`).test(step),
+  );
   expect(
     nums.every((n) => typeof n === 'number') && missing.length === 0,
-    'every facing multiplier appears in that step' +
+    'every facing multiplier appears in that table' +
       (missing.length ? ' — missing: ' + missing.map((n) => '×' + String(n)).join(', ') : ''),
   ).toBe(true);
 });
