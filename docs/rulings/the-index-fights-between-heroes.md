@@ -20,4 +20,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-541](R-541-a-lingering-harm-first-bites-at-the-end-of-the-round-after-it-lands.md) | A lingering harm first bites at the end of the round after it lands | 2026-12-27 | Confirmed |
 | [R-544](R-544-a-challenger-the-sentries-turn-away-may-try-again-in-a-later-phase-of-the-same-turn.md) | A challenger the sentries turn away may try again in a later phase of the same turn | 2026-12-28 | Confirmed |
 | [R-548](R-548-a-hero-fights-one-personal-combat-a-phase.md) | A hero fights one personal combat a phase | 2026-12-28 | Confirmed |
-| [R-554](R-554-a-challenge-counts-a-heros-full-melee-as-a-duel-does.md) | A Challenge counts a hero's full Melee, as a duel does | 2026-12-28 | Decided, not built |
+| [R-554](R-554-a-challenge-counts-a-heros-full-melee-as-a-duel-does.md) | A Challenge counts a hero's full Melee, as a duel does | 2026-12-28 | Confirmed |

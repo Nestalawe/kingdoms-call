@@ -220,8 +220,11 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
-  const aScore = (A.melee + A.archery) * 3 + (c.hp || 20) + d100() / 4;
-  const bScore = (B.melee + B.archery) * 3 + (foe.hp || 20) + d100() / 4;
+  // each hero's Melee and Archery at their full level, up to 9, as every fight between two heroes reads them (R-554)
+  const theWarSkillOf = (x: ReturnType<typeof pcCharCombatant>) =>
+    (x.meleeRaw ?? x.melee) + (x.archeryRaw ?? x.archery);
+  const aScore = theWarSkillOf(A) * 3 + (c.hp || 20) + d100() / 4;
+  const bScore = theWarSkillOf(B) * 3 + (foe.hp || 20) + d100() / 4;
   const win = aScore >= bScore;
   const winner = win ? c : foe,
     loser = win ? foe : c;
