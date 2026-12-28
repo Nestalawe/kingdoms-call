@@ -1424,6 +1424,7 @@ export function theWildHuntHeMayCall(
   const levies = (Q: AProvinceTheBotsNameByItsIdAndPlace) => ({
     id: Q.id,
     armyTypes: theProvinceAsTheRealmSeesItNow(input, pi, Q).armyTypes, // its levies, as it sees them
+    blighted: !!input.view().provinces[Q.id]?.blighted, // blighted land gives no beast (R-550)
   });
   const theSources = mayHuntHere
     ? theWildProvincesAWildHuntMayBindFrom(

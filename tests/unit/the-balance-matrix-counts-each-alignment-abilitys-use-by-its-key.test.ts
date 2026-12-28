@@ -1003,6 +1003,15 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
       provinceName: 'Ashfen',
     },
   ],
+  [
+    'perform-rite',
+    {
+      kind: 'no beast answers the Wild Hunt from blighted land',
+      heroName: 'Hrolf',
+      siteName: 'the Old Stones',
+      provinceName: 'Ashfen',
+    },
+  ],
   ['perform-rite', { kind: 'a hero cannot afford the Wild Hunt offerings', heroName: 'Hrolf', price: 30 }],
   ['perform-rite', { kind: 'a hero makes no Blood Offering', heroName: 'Hrolf' }],
   [

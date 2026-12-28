@@ -3,7 +3,7 @@
 // one woken site is sacred to his realm (R-377), in a province a realm holds with no company there of a realm neither
 // his own nor allied (R-378; an ally's garrison or host doesn't stop it). The
 // beasts come from the site's own province if it is wild, or from a wild province next to it, the one the order names
-// (R-379). Each refusal leaves the treasury, the host and the province's rite as they were. The beasts lose nothing to
+// (R-379), never from blighted land (R-550). Each refusal leaves the treasury, the host and the province's rite as they were. The beasts lose nothing to
 // a Druid shortfall (R-214), and their commander's mastery still counts from their own need (R-239).
 // Staged on a world the engine makes from a fixed seed (tests/lib/a-battle-called-directly.ts): Hollowmere (realm 0,
 // Pagan) holds the Grey Ring, a plains province of folk with a ritual site; one land neighbour, Elder Howe, is wild
@@ -21,6 +21,10 @@ import {
   druidLevelALeaderNeeds,
   druidMasteryGainOver,
 } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import { layBlight } from '../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { theWordsOfTheExploreAndSearchOrdersLine } from '../../src/views/prose/the-words-of-the-explore-and-search-orders-lines.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { buildTurnReport } from '../../src/views/turn-report.ts';
 import { resolvePerformRiteOrder } from '../../src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
 
 // the rules on plain values the rite and the order form ask
@@ -206,6 +210,33 @@ describe('refused, nothing changed (R-376 to R-379)', () => {
     far['armyTypes'] = ['Great Bears'];
     expect(refused(r, `Wild Hunt:${String(far.id)}`)).toEqual(['nothing wild answers the Wild Hunt', true]);
   });
+  test('naming Elder Howe, blighted: no beast, the line naming it; Cragmaw beside it still answers (R-550)', () => {
+    const r = hollowmere();
+    layBlight(r.G.world as never, r.elderHowe.id);
+    expect(refused(r)).toEqual(['no beast answers the Wild Hunt from blighted land', true]);
+    expect(theWordsOfTheExploreAndSearchOrdersLine((r.tc.turnLog.at(-1) as unknown as ALine).fact as never)).toBe(
+      'Huntsman Odo calls the Wild Hunt at the Circle of the Old Gods, but no beast answers from Elder Howe — the land there is blighted, and blighted land raises no beasts.',
+    );
+    expect(hunt(r, 'Wild Hunt').beasts).toEqual(['Cave Trolls Veteran', 'Cave Trolls Veteran']);
+  });
+  test('naming none, with only blighted wild land in reach: refused for the blight (R-550)', () => {
+    const r = hollowmere();
+    layBlight(r.G.world as never, r.elderHowe.id);
+    layBlight(r.G.world as never, r.cragmaw.id);
+    expect(refused(r, 'Wild Hunt')).toEqual(['no beast answers the Wild Hunt from blighted land', true]);
+  });
+});
+
+test("Hollowmere's order form lists no blighted province to bind from (R-550)", () => {
+  const theListed = (blight: boolean) => {
+    const r = hollowmere();
+    if (blight) layBlight(r.G.world as never, r.elderHowe.id);
+    const theForms = buildTurnReport(playerView(r.G as never, 0)) as {
+      provinceOrderData?: Record<string, { wildHuntSources?: { name: string }[] }>;
+    };
+    return (theForms.provinceOrderData?.[String(r.greyRing.id)]?.wildHuntSources ?? []).map((s) => s.name).sort();
+  };
+  expect([theListed(false), theListed(true)]).toEqual([['Cragmaw', 'Elder Howe'], ['Cragmaw']]);
 });
 
 describe('the rules on plain values', () => {
@@ -231,6 +262,14 @@ describe('the rules on plain values', () => {
       { id: 1, theBeast: 'Great Bears' },
       { id: 3, theBeast: 'Cave Trolls' },
     ]);
+  });
+  test('blighted land gives no beast: neither the site’s own province nor one beside it (R-550)', () => {
+    const site = { id: 1, armyTypes: ['Great Bears'], blighted: true };
+    const beside = [
+      { id: 2, armyTypes: ['Cave Trolls'], blighted: true },
+      { id: 3, armyTypes: ['Great Bears'] },
+    ];
+    expect(theRules.theWildProvincesAWildHuntMayBindFrom(site, beside)).toEqual([{ id: 3, theBeast: 'Great Bears' }]);
   });
 });
 
