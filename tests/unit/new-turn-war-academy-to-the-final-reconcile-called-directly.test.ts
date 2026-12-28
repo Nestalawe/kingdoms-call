@@ -718,7 +718,7 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     knows(b, 0, 'az08');
     graves(home(b), 2);
     const elsewhere = ring1(b, 3);
-    elsewhere['owner'] = null;
+    elsewhere.owner = null;
     graves(elsewhere, 1);
     after(b, 0);
     expect([gravesIn(home(b)), gravesIn(elsewhere)]).toEqual([2, 0]);
