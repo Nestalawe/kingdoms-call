@@ -22,8 +22,8 @@
 // them: items handed over, sent by courier and passed on, companies recruited, handed over, left, taken up and
 // disbanded, the beast command, a garrison band, risen dead, a season's heroes in the turn's order (their items, and
 // a chain of company hand-overs); the Move note's column and the Pick Up field's garrison as the turn
-// gives them, and the Philosopher's Stone used (R-129). Each of the 57
-// names of the order list is the order `normaliseAction` reads it as, and on staged heroes of realm 0 under each creed
+// gives them, and the Philosopher's Stone used (R-129). Each name
+// of the order list is the order `normaliseAction` reads it as, and on staged heroes of realm 0 under each creed
 // the list offered is what `processOrder` lets him give. The treasury ledger says what the turn spends and adds to
 // Early Winter's wages (R-134), pinned where it can't know (a forecast limit, R-134: the Host-Leader on a report that
 // doesn't name him); the Practice Skill note quotes the chance the turn rolls (R-134).
@@ -207,7 +207,7 @@ describe('what a hero holds: what the order form says he will carry and lead, an
 });
 
 describe('the orders: what the order form offers a hero (P1-11d3)', () => {
-  test('every name the order list holds is the order the turn reads it as: all 58, none of them read as a Defend but Defend', () => {
+  test('every name the order list holds is the order the turn reads it as, and none but Defend is read as a Defend', () => {
     // The form sends an order by its name in the list (ACTIONS); the turn reads it through its table of names
     // (normaliseAction), and a name the table doesn't hold is read as a Defend.
     expect(theOrderEachNameOfTheListGives(forecasts)).toEqual([

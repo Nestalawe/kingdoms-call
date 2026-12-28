@@ -35,11 +35,10 @@ import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realm
 import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
-// Two games, the first with normal diplomacy, the second hostile (and more sea): each of the 22 variations is tried at
-// least 12 times in them (a hero killed out of sight, the rarest, 12 times), and a planted read of the whole world's
-// dead heroes in the plan is found. A third game (normal again) took the test from about 44 s to about 67 s alone for
-// at least 15 tries each (measured 9 December 2026); fewer turns would leave the late game's variations
-// 5 tries or fewer. The pinned games hold no war in their twelve turns, so B-17h (1) and (3) and B-17i (3), which need one,
+// Two games, the first with normal diplomacy, the second hostile (and more sea): each variation is tried in them (the
+// test checks that each is tried at least once; how often moves with every change to play), and a planted read of the
+// whole world's dead heroes in the plan is found. A third game made the test half as long again for a few more tries;
+// fewer turns would leave the late game's variations hardly tried. The pinned games hold no war in their twelve turns, so B-17h (1) and (3) and B-17i (3), which need one,
 // stage it on both copies with a realm the bot has met (aWarStagedIfNone).
 const GAMES = 2;
 const TURNS = 12;
@@ -328,9 +327,9 @@ const VARIATIONS: readonly AVariation[] = [
     // how a realm it never met stands with it, which its report shows no card for: each such pair made a war.
     // A realm never met whose hero leads companies where this realm's watch-fires reach is left as it stands: the
     // watch-fires show the host of a realm at war with it and do not ask whether the two have met (R-274), so the war
-    // made here would put that host in its view. No game makes such a war (a realm declares one only on a realm it
-    // has met). So this variation no longer guards the plan against that one pair's relation (a maintainer's choice,
-    // 27 December 2026; the watch-fires' question is KD-910).
+    // made here would put that host in its view. No game makes such a war: two realms at war have always met (R-142).
+    // So this variation doesn't guard the plan against that one pair's relation (a maintainer's choice, 27 December
+    // 2026).
     name: 'how each realm it never met stands with it',
     at: ['diplomacy', 'plan'],
     apply: ({ G }, s) => {

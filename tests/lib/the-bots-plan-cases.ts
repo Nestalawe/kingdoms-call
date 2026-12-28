@@ -1,6 +1,6 @@
 // The bots' plan (a function resolveTurn calls): once a turn, before the first phase (after the move pools,
 // the turn's trackers and the save's sweeps, and before every empty phase is set to Defend), the bot realms decide
-// their turn in eight passes, in this order: a bot with no province left concedes; movement, handed the duel forecast
+// their turn in eight calls of the seven runBot functions, in this order: a bot with no province left concedes; movement, handed the duel forecast
 // for its hunters and each company's strength on each terrain; the muster; the economy; the idle heroes' actions; the
 // Spring orders; the order hygiene; and a dominant bot king's call of the Reckoning, added to the realms' calls. Each
 // pass is a top-level function of src/engine/bots/ (or titles/reckoning.ts); the plan is the
@@ -44,7 +44,7 @@ export { LANDS, creed, kingOf, realm, seatOf, taxes, turnIs };
 type Raw = Record<string, unknown>;
 type Fn = (...a: unknown[]) => unknown;
 
-/** The eight passes, in the order the plan calls them (runBotPhaseOne twice: the muster, then the Spring orders). */
+/** The eight calls, in the order the plan makes them (runBotPhaseOne twice: the muster, then the Spring orders). */
 export const PASSES = [
   'runBotConcessions',
   'runBotMovement',
@@ -491,7 +491,7 @@ const fight0 = (o: Outcome) => must(asked0(o).fights[0], 'a forecast fight');
 // ── 1. The passes, in order, and the realms they plan for ────────────────────────────────────────────────────────
 export const ORDER_CASES: BotsPlanCase[] = [
   {
-    name: 'the bots plan in eight passes, in order: concessions, movement, the muster, the economy, actions, the Spring orders, hygiene, the Reckoning',
+    name: 'the bots plan in eight calls of the seven runBot functions, in order: concessions, movement, the muster, the economy, actions, the Spring orders, hygiene, the Reckoning',
     stage: () => ({ bots: [1] }),
     check: (o) => ({ got: { order: passOrder(o) }, want: { order: PLAN_ORDER } }),
   },

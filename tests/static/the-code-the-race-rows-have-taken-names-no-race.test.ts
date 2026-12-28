@@ -70,7 +70,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/world/the-worlds-making/s05-the-coastal-fleets-a-humanoid-shore-offers.ts',
     'theCoastalFleetsAHumanoidShoreOffers',
-    "B-06ad, the fleet of a coast of no race, from the content's constant",
+    "B-06ad, the fleets a humanoid race's coast offers, by its race, from content",
   ],
   [
     'src/engine/world/the-worlds-making/s06-the-seas-by-kind-primal-poor-waters-and-open-water.ts',
