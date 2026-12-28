@@ -252,14 +252,6 @@ describe("a unit's strength in the lines the matrix doesn't feed", () => {
       ]);
     }
   });
-  test("Phantasmal Armies' bonus raises the units its hero leads by it", () => {
-    const without = armStr(turn, unit('Men-at-Arms'), hero(), 'Neutral', null, undefined);
-    const withIt = armStr(turn, unit('Men-at-Arms'), hero({ _phantasmalBonus: 0.2 }), 'Neutral', null, undefined);
-    expect(withIt).toBe(Math.round(without * 1.2));
-    expect(labels(unit('Men-at-Arms'), hero({ _phantasmalBonus: 0.2 }), null, { force: [] })).toContain(
-      `Phantasmal Armies ${ladderFm(1.2)}`,
-    );
-  });
   test("a hero whose race is '' gives no unit his kinship", () => {
     const human = unit('Men-at-Arms', 'Average', { race: 'Human' });
     expect(labels(human, hero({ race: '' }), null, { force: [] }).filter((l) => l.startsWith('kinship'))).toEqual([]);

@@ -214,16 +214,11 @@ export function missileShotDamage(
 export const PREBATTLE_STR_FLOOR =
   KC_THE_STRENGTH_A_UNIT_KEEPS_AFTER_THE_PRE_BATTLE_DAMAGE_AT_SEA_AND_UNDER_ILLUSORY_TERRAIN.theLeastShareAfterThePreBattleDamage;
 // Subtract a unit's pre-battle damage from a strength figure, never below PREBATTLE_STR_FLOOR of it.
-// Two steps: this battle's damage, then any all-turn reduction.
 export function applyPrebattleDamage(army: ArmyInABattle, str: number) {
   if (army._tempStrReduction) {
     const f = Math.max(1, Math.floor(str * PREBATTLE_STR_FLOOR));
     str = Math.max(f, str - army._tempStrReduction);
   } // battle-only; cleared at battle end
-  if (army._turnStrReduction) {
-    const f2 = Math.max(1, Math.floor(str * PREBATTLE_STR_FLOOR));
-    str = Math.max(f2, str - army._turnStrReduction);
-  } // persists all turn
   return str;
 }
 export function applyMissileHit(
@@ -580,11 +575,6 @@ export function armStr(
     str = applyPrebattleDamage(army, str);
     if (_tr && str !== _preTemp)
       _tr.push({ reason: { kind: 'the pre-battle volleys and spells' }, delta: str - _preTemp });
-  }
-  // Phantasmal Armies (Illusory): the commander's directly-led armies gain +10% per caster level.
-  if (heroChar?._phantasmalBonus) {
-    str = Math.round(str * (1 + heroChar._phantasmalBonus));
-    if (_tr) _tr.push({ reason: { kind: 'phantasmal armies', multiplier: 1 + heroChar._phantasmalBonus } });
   }
   // Magic-item army bonuses carried by the leading commander: the rule registry's "strength: the commander's items"
   // each effect his active items carry, in the stage's order, each step rounded as it goes.

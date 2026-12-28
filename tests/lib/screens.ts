@@ -1138,7 +1138,6 @@ const playerPortal = aTourOf({
         sageDiscG: 1,
         taxBonusCutG: 1,
         taxBonusCapG: 2,
-        earthquakeReduction: 1,
         enslaveReduction: 1,
         hostLeaderG: 1,
         orcSpoilsG: 1,

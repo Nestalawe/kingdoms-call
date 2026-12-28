@@ -39,7 +39,6 @@ type AnHeirAsTheSuccessionCrownsHim = Omit<Character, 'id' | 'player' | 'aptitud
 type ACompanyAsTheNewTurnClearsIt = Army & {
   _temporary?: unknown;
   _tempStrReduction?: unknown;
-  _turnStrReduction?: unknown;
   _archeryRed?: unknown;
   _laNoTerrain?: unknown;
   _flakTargeted?: unknown;
@@ -49,12 +48,11 @@ type ACompanyAsTheNewTurnClearsIt = Army & {
  *  strength a spell or a battle took from it, Terror's, the tier-ups, Lightning Advance's ambush and Flak Screen's. A
  *  mark is deleted where it holds a value (Terror's: where it is set at all); one held at 0 or false stays as it is.
  *  The new turn's three sweeps call it: a hero's companies, a province's neutral defenders and its garrison. A battle's
- *  own end wipes the same marks but the turn's (`_turnStrReduction`): wipeABattlesMarksFromItsUnits
+ *  own end wipes the same marks: wipeABattlesMarksFromItsUnits
  *  (battle/a-battles-marks-on-its-units-wiped-at-its-end.ts). A new battle-only mark joins both. */
 function theMarksOfABattleStillOnACompanyAreCleared(a: ACompanyAsTheNewTurnClearsIt): void {
   if (a._tempStrReduction) delete a._tempStrReduction;
   if (a._terrorMult != null) delete a._terrorMult;
-  if (a._turnStrReduction) delete a._turnStrReduction;
   if (a._archeryRed) delete a._archeryRed;
   if (a._tacUp) delete a._tacUp;
   if (a._drumUp) delete a._drumUp;
@@ -74,7 +72,6 @@ type AHeroAsTheNewTurnClearsHim = Character & {
   _tacticalNegated?: unknown;
   _tacticalHalved?: unknown;
   _tacticalMult?: unknown;
-  _phantasmalBonus?: unknown;
   _curseHalveStat?: unknown;
   _necroAutoUsed?: unknown;
 };
@@ -382,7 +379,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     delete c._tacticalNegated;
     delete c._tacticalHalved;
     delete c._tacticalMult;
-    delete c._phantasmalBonus;
     if (c._phantoms?.length) c._phantoms = []; // phantasmal armies fade as the turn ends
     delete c._curseHalveStat;
     delete c._necroAutoUsed;
@@ -421,9 +417,6 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
         delete f._hiddenBy;
       }
     });
-    if (p._earthquakeTax) {
-      delete p._earthquakeTax;
-    }
     if (p._partSea) {
       p.terrain = p._partSea.orig;
       delete p._partSea;

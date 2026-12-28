@@ -3,7 +3,7 @@
 // lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after it in game
 // terms. A hero an enemy Charm seized goes home to his own lord, before anyone pays him. Each realm is told its
 // treasury and collects its taxes: each province's tax with its marks (an earthquake, sabotage, a blessing, holy
-// ground, enslavement, earthquake damage), the province-tax discoveries and the Free City Charter, the heroes' tax
+// ground, enslavement), the province-tax discoveries and the Free City Charter, the heroes' tax
 // gold, interest, Taxation Records, neutral trade, the Thief network and the minor titles. It owes and pays its wages
 // (every company in the field and in garrison, every hero but the king), after the discounts; a realm that can't pay
 // loses its rawest companies first, garrison or field alike, the dead last, a ship carrying troops at sea kept, then
@@ -470,20 +470,6 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    name: "an earthquake's lasting damage comes off the province's tax, never below nothing",
-    stage(b) {
-      const a = ring1(b, 0);
-      holdsOnly(b, 0, [b.X, 6], [a, 1]);
-      b.X['_earthquakeTax'] = 2;
-      a['_earthquakeTax'] = 3;
-      return { orders: [] };
-    },
-    check(o) {
-      const n = realmOf(o).name;
-      return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 20), collects(n, 4)] } };
-    },
-  },
-  {
     name: "a province-tax discovery (Aqueducts, +1 on plain) pays on each province it fits, up to 5% of the realm's base tax",
     stage(b) {
       const a = ring1(b, 0);
@@ -606,8 +592,9 @@ export const TAX_CASES: EarlyWinterCase[] = [
   {
     name: 'Taxation Records: 5% more of the province income, rounded down, under its ceiling',
     stage(b) {
-      holdsOnly(b, 0, [b.X, 30], [ring1(b, 0), 30]);
-      b.X['_earthquakeTax'] = 30;
+      // 39g of a base of 40g: 1.95g, rounded down to 1, under a ceiling of 2
+      holdsOnly(b, 0, [b.X, 10], [ring1(b, 0), 30]);
+      b.X['_enslavedUntil'] = b.G.turn;
       knows(b, 0, 'sd14');
       return { orders: [] };
     },
@@ -615,7 +602,7 @@ export const TAX_CASES: EarlyWinterCase[] = [
       const n = realmOf(o).name;
       return {
         got: { accounts: accounts(o), gold: goldOf(o) },
-        want: { accounts: [has(n, 20), collects(n, 31, ' (+1g Taxation Records)')], gold: 51 },
+        want: { accounts: [has(n, 20), collects(n, 40, ' (+1g Taxation Records)')], gold: 60 },
       };
     },
   },

@@ -938,7 +938,6 @@ export const HERO_MARKS = [
   '_tacticalNegated',
   '_tacticalHalved',
   '_tacticalMult',
-  '_phantasmalBonus',
   '_curseHalveStat',
   '_necroAutoUsed',
 ];
@@ -947,15 +946,12 @@ export const CHARM_MARKS = ['_charmedByPlayer', '_charmedForPhase', '_charmOrigi
 export const COMPANY_MARKS = [
   '_tempStrReduction',
   '_terrorMult',
-  '_turnStrReduction',
   '_archeryRed',
   '_tacUp',
   '_drumUp',
   '_laNoTerrain',
   '_flakTargeted',
 ];
-/** The one-turn marks a province may carry that end with the turn. */
-export const PROVINCE_MARKS = ['_earthquakeTax'];
 /** A value for each mark, as the spells leave them. */
 export const markedWith = (keys: string[]): Raw =>
   Object.fromEntries(
@@ -1063,17 +1059,6 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
         got: { garrison: province(o, there(s)).garrisonArmies.map((u) => u.unitName) },
         want: { garrison: ['Guard'] },
       };
-    },
-  },
-  {
-    name: 'a province’s one-turn marks end with the turn',
-    stage(b) {
-      const p = ring2(b, 4);
-      Object.assign(p, markedWith(PROVINCE_MARKS));
-      return { there: p, orders: [] };
-    },
-    check(o, s) {
-      return { got: { marks: marks(province(o, there(s)), PROVINCE_MARKS) }, want: { marks: [] } };
     },
   },
   {

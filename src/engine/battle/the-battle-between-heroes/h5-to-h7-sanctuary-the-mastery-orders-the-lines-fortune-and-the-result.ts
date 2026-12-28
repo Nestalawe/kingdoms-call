@@ -298,13 +298,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     defDice = _fortP.def;
   const atkStr = atkBaseStr * atkDice;
   const defStr = defBaseStr * defDice;
-  // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it here.
-  [atk, def].forEach((x: HeroInABattle | null | undefined) => {
-    if (!x) return;
-    const rx: HeroInABattle | undefined = G.characters.find((y) => y.id === x.id); // by his id
-    if (rx) delete rx._phantasmalBonus;
-    delete x._phantasmalBonus;
-  });
 
   // ── STAT BLOCK ── 2026-09-23b: a three-stage strength LADDER per side (see ladderLines), naming every per-unit
   // modifier (Dwarven Bulwark, kinship, terrain, Druid mastery, arrows). (This line's opening words are this stage's
