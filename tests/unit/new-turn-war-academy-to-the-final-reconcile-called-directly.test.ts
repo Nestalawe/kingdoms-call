@@ -713,6 +713,17 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect((p['battleGraves'] as Raw[]).map((g) => g['unitName'])).toEqual(['Grave 1']);
   });
 
+  test('under the Embalmers no grave rots, not even on a die of exactly 0, and each still rolls its die (R-552)', () => {
+    const b = fresh();
+    knows(b, 0, 'az08');
+    graves(home(b), 2);
+    const elsewhere = ring1(b, 3);
+    elsewhere['owner'] = null;
+    graves(elsewhere, 1);
+    after(b, 0);
+    expect([gravesIn(home(b)), gravesIn(elsewhere)]).toEqual([2, 0]);
+  });
+
   test('a grave-keeping effect that names no rate keeps the ground’s own: 10%', () => {
     const b = fresh();
     graves(home(b), 2);

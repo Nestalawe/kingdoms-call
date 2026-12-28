@@ -389,7 +389,11 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     // az08 Embalmers (the discoveries' registry's: "turnEnd: a realm's discoveries keep the graves",
     // the lowest rate)
     if (p.owner != null) decay = theRateARealmsDiscoveriesLetTheGravesRotAt(G.players[p.owner], decay);
-    p.battleGraves = p.battleGraves.filter(() => kcRng() > decay);
+    // (each grave rolls its die whatever the rate; at a rate of 0 none rots, not even on a die of 0: R-552)
+    p.battleGraves = p.battleGraves.filter(() => {
+      const die = kcRng();
+      return decay <= 0 || die > decay;
+    });
   });
   // ... and each barrow an Undead realm holds tops its graves up (R-336), told to its holder
   for (const told of theGravesOfTheBarrowsRefilled(G.world.provinces, G.players, kcRng, (p) =>

@@ -12,7 +12,6 @@ test checks that each such ruling has its row
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 | B-58 | **Heroes who attack defenders with no commander in one phase fight as one host** ([R-524](../rulings/R-524-heroes-who-attack-defenders-with-no-commander-in-one-phase-fight-as-one-host.md)). Today each hero fights such defenders alone, in turn; against a chieftain they join. Test first, in the battle on arrival of the move order. An engine change: it carries its balance report. | Players who send two heroes into a guarded sea or a province of Creatures or Monsters win battles they now lose one hero at a time; in new worlds that is every such province (R-521). | – | Small | – | ⬜ | | |
-| KD-231 | **Under the Embalmers no grave rots** ([R-552](../rulings/R-552-under-the-embalmers-a-grave-never-rots.md)). The new turn's second part keeps a grave on `kcRng() > decay`, so a die of exactly 0 rots it at a rate of 0. The die is still rolled, so no later roll moves. | Almost never noticed: one value of the die. | – | Small | – | ⬜ | | The sight, Terror and small fixes batch: the rarest, last |
 
 ## The groups
 
