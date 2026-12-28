@@ -117,6 +117,7 @@ import {
   theMarchInForecastAgainstTheTurn,
   theMarchesInOfTheRealmsHeroesAgainstTheTurn,
   anEarlierExploreOnGroundTheOrderDataDoesNotHold,
+  twoExploresOfOneSeasonAgainstTheTurn,
   theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn,
   theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems,
   theMarchInShareOfAHeroWhoseExplorerCountsAboveHisTrainedLevel,
@@ -1046,6 +1047,14 @@ describe('the march: where the order form says a hero will stand, and what march
       anEarlierExploreOnGroundTheOrderDataDoesNotHold(copies);
     expect([theOrderDataHoldsIt, theMapShows]).toEqual([false, 'plain']);
     expect([forecast, turn]).toEqual([35, 35]);
+  });
+
+  test("the Explore note counts another hero's Explore of the same season only when he acts first (KD-797)", () => {
+    // Explorer 4 and Explorer 1 explore one province in one season: the quicker finds it unmapped, the slower finds
+    // what the quicker mapped, on the note as in the turn.
+    const both = twoExploresOfOneSeasonAgainstTheTurn(copies);
+    expect(both.map((x) => x.note)).toEqual(both.map((x) => x.turn));
+    expect(both.filter((x) => x.turn === 0).length, 'one of the two acts first').toBe(1);
   });
 
   test('a hero whose card gives no share of his worn items marches in with the share the items he wears add, as the turn counts it (R-446)', () => {

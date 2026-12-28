@@ -1360,6 +1360,20 @@ function theHeroesInTheOrderTheTurnHasThemActInAPhase(
   return theOrderTheHeroesActInAPhase(heroes, theHeroesWhoMustActFirstInAPhase(intents)).map((h) => h.hero);
 }
 
+/** The realm's heroes who act before the hero `charId` in the phase `p`, in the turn's order of the phase; every one who
+ *  acts in it, where that order doesn't name him. */
+export function theHeroesWhoActBeforeHimInAPhase(
+  theReport: TheReportAsTheFormsForecastsReadIt | null | undefined,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  charId: unknown,
+  p: number,
+): AHeroAsTheFormsForecastsReadHim[] {
+  const report = theReport ?? {};
+  const inOrder = theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, report.characters ?? [], p);
+  const his = inOrder.findIndex((x) => String(x.id) === String(charId));
+  return his < 0 ? inOrder : inOrder.slice(0, his);
+}
+
 // Each character's item list through the phase `p`, by replaying its Send Item orders exactly as the GM engine resolves
 // them (splice from giver, push to recipient — so item INDICES stay aligned with what the engine will see at resolution
 // time). This lets a character who RECEIVES an item in an earlier phase pass it on in a later one. The heroes hand over

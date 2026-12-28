@@ -93,6 +93,7 @@ import {
   orderChanceNote,
   predictedItems,
   predictedLocation,
+  theHeroesActingBeforeHim,
   projectedGarrison,
   projectedLedArmies,
   projectedMagicLevels,
@@ -325,16 +326,17 @@ function theGroundTheExploreNoteReads(provId: number | null | undefined): string
   return (pd?.terrain ?? '') || (wm?.terrain ?? '') || null;
 }
 // Sum of exploration already queued for a province by EARLIER Explore orders (this hero's earlier
-// phases, and every other hero's orders in this phase or earlier).
+// phases, every other hero's, and those of this phase given by the heroes who act before him in it, in the turn's
+// order).
 export function exploreQueuedBefore(charId: unknown, ph: number, provId: number | null | undefined): number {
   let sum = 0;
   const chars: readonly (AHeroAsTheTargetFieldsReadHim | null | undefined)[] = currentReport?.characters ?? [];
+  const theyActBeforeHim = new Set(theHeroesActingBeforeHim(charId, ph).map((x) => String(x.id)));
   chars.forEach((o) => {
     if (!o || o.alive === false) return;
-    for (let p = 0; p <= 4; p++) {
-      const isSelf = String(o.id) === String(charId);
-      if (isSelf && p >= ph) break;
-      if (!isSelf && p > ph) break;
+    // (his own of this phase is the one the note is under)
+    const upTo = theyActBeforeHim.has(String(o.id)) ? ph : ph - 1;
+    for (let p = 0; p <= upTo; p++) {
       const act = theValueOfTheField(`po-action-${String(o.id)}-${String(p)}`);
       if (act !== 'Explore') continue;
       const loc = predictedLocation(o.id, p);

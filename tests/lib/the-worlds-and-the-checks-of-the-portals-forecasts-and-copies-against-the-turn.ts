@@ -3185,6 +3185,44 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
   }
   return { world: quietly(() => savedAndReported(g)), holdings };
 }
+/** The share of a province realm 0 has mapped once the turn has played the heroes' orders (theTurnPlaysThePhases), from
+ *  none of it. */
+function theShareTheTurnsPhasesMap(
+  state: Obj,
+  orders: Readonly<Record<string, readonly AnOrderInItsFields[]>>,
+  mapped: unknown,
+): { share: number; facts: Obj[] } {
+  const from = copyOf(state);
+  const inIt = (G: Obj) => objects(isObj(G['world']) ? G['world']['provinces'] : []).find((x) => x['id'] === mapped);
+  Object.assign(inIt(from) ?? {}, { exploredBy: {}, explored: 0 });
+  const { G, facts } = theTurnPlaysThePhases(from, orders);
+  const by = inIt(G)?.['exploredBy'];
+  const share = isObj(by) ? by['0'] : undefined;
+  return { share: typeof share === 'number' ? share : 0, facts };
+}
+/** Two heroes of realm 0, of Explorer 4 and 1, exploring one province of its own in the same season: for each, what his
+ *  Explore note counts as mapped before him, and what the turn has mapped as he acts (the quicker acts first). */
+export function twoExploresOfOneSeasonAgainstTheTurn(c: Copies): { note: unknown; turn: number }[] {
+  const { g, land, hero } = aWorldToStageIn();
+  const p = land.find((x) => x['owner'] === 0) ?? land[0];
+  if (!p) throw new Error('the staged world has no land for two Explores');
+  Object.assign(p, { owner: 0, npcArmies: [], neutralDefenders: [], features: [], exploredBy: {}, explored: 0 });
+  const heroes = [4, 1].map((explorer) => hero({ location: p['id'], skills: { explorer } }));
+  p['characters'] = heroes.map((h) => h['id']);
+  const { state, report } = quietly(() => savedAndReported(g));
+  const explore = [{ action: 'Explore', target: '' }];
+  const of = (list: readonly Obj[]) => Object.fromEntries(list.map((h) => [String(h['id']), explore]));
+  const alone = (h: Obj) => theShareTheTurnsPhasesMap(state, of([h]), p['id']).share;
+  // the order they act in, from the lines the turn writes of the two
+  const { facts } = theShareTheTurnsPhasesMap(state, of(heroes), p['id']);
+  const acted = [...new Set(facts.map((f) => f['heroName']))].filter((n) => heroes.some((h) => h['name'] === n));
+  return heroes.map((h) => ({
+    note: c.exploreQueuedOn(report, of(heroes), h['id'], 0, p['id']),
+    turn: heroes
+      .filter((o) => acted.indexOf(o['name']) < acted.indexOf(h['name']))
+      .reduce((sum, o) => sum + alone(o), 0),
+  }));
+}
 /** What the heroes of `holding` and its province's garrison hold in the state `G`: each item's name, or each
  *  company. */
 function whatTheyHoldIn(G: Obj, holding: AStagedHolding): WhatTheyHold {
