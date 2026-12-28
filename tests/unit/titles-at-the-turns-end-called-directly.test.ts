@@ -61,6 +61,7 @@ import {
   MINOR_KEYS,
   TITLE_CASES,
   allMet,
+  atlasOf,
   deeds,
   firstPublic,
   gains,
@@ -920,6 +921,9 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     allMet(b);
     realm(b, 1).name = '';
     realm(b, 2).name = '';
+    // (each rival’s atlas is staged: how much of the map it charted in the made world is the seed’s)
+    atlasOf(b, 1, 0, [seatOf(b, 1), 100]);
+    atlasOf(b, 2, 0, [seatOf(b, 2), 100]);
     const theirs = deeds(titled(b, 1, seatOf(b, 1), { white: 2 }, [men('A'), fleet('B'), troll('C'), bear('D')]), {
       monster: 3,
     });
