@@ -547,8 +547,6 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
       race: sp.race,
       alignment: sp.alignment,
       temper: sp.temper,
-      hp: A_KING_AND_HIS_HEROES.theHpTheyAreMadeWith,
-      maxHp: A_KING_AND_HIS_HEROES.theHpTheyAreMadeWith,
       skills: kingSkills,
       aptitude: {},
       armies: (() => {
@@ -620,8 +618,6 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         race: _hRace, // hero 0 = king's race; hero 1 = random non-feuding race
         alignment: heroAlign,
         temper: TEMPERS_P[Math.floor(kcRng() * A_KING_AND_HIS_HEROES.theTempersAHeroIsDealtFrom)],
-        hp: A_KING_AND_HIS_HEROES.theHpTheyAreMadeWith,
-        maxHp: A_KING_AND_HIS_HEROES.theHpTheyAreMadeWith,
         skills: hSkills,
         aptitude: {},
         armies: [],
