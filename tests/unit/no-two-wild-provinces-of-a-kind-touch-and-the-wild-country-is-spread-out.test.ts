@@ -7,9 +7,7 @@
 //     (a "never": it holds by construction, whatever the dice, but in one corner: a crown with no other way
 //     to wild country of its kind within two provinces has its ring's one wild province change kind, even beside
 //     another of that kind. No world swept when it was built held one; a world the nightly finds there is read from
-//     its seed). It prints, for each size, the wild provinces a world
-//     holds (and their share of the land), and how far a wild province is from its nearest other (the mean and the
-//     least, in steps), a figure of the spread, not a check;
+//     its seed);
 //   - a map staged so it can't allow it (the province pass, S3, called directly): of a world's fifteen land provinces
 //     four are to be wild (23.5%, rounded), but only three, side by side, are free of a home's Poor or Prosperous
 //     neighbours; whatever the dice, two of them are made wild, one Creature and one Monster, and the third, which
@@ -155,48 +153,6 @@ describe('whole worlds, from KC_SEED', () => {
               touching.push(`${size}: two ${kind} provinces, ${String(p.name)} and ${String(q.name)}`);
       }
     expect(touching).toEqual([]);
-  });
-
-  test('each size: the wild provinces a world holds, and how far each is from its nearest other (printed)', () => {
-    const lines = ['size                  wild a world  share of the land  nearest other wild: mean  least'];
-    for (const [realms, cols, rows] of SIZES) {
-      const size = `${String(realms)} realms, ${String(cols)}x${String(rows)}`;
-      const worlds = made.filter((w) => w.size === size);
-      let wild = 0,
-        land = 0;
-      const nearest: number[] = [];
-      for (const { provinces, neighbours } of worlds) {
-        const wilds = provinces.filter((p) => kindOf(p));
-        wild += wilds.length;
-        land += provinces.filter((p) => p.terrain !== 'sea').length;
-        for (const p of wilds) {
-          // steps to the nearest other wild province, across land and sea
-          const seen = new Set([p.id]);
-          let front = [p],
-            steps = 0,
-            found = 0;
-          while (front.length > 0 && found === 0) {
-            steps++;
-            const next: Province[] = [];
-            for (const q of front)
-              for (const n of neighbours(q))
-                if (!seen.has(n.id)) {
-                  seen.add(n.id);
-                  if (kindOf(n)) found = steps;
-                  next.push(n);
-                }
-            front = next;
-          }
-          if (found > 0) nearest.push(found);
-        }
-      }
-      const mean = nearest.reduce((s, n) => s + n, 0) / Math.max(1, nearest.length);
-      lines.push(
-        `${size.padEnd(22)}${(wild / worlds.length).toFixed(1).padStart(12)}${`${((100 * wild) / Math.max(1, land)).toFixed(1)}%`.padStart(19)}${mean.toFixed(2).padStart(26)}${String(Math.min(...nearest)).padStart(7)}`,
-      );
-    }
-    process.stdout.write(lines.join('\n') + '\n');
-    expect(lines).toHaveLength(SIZES.length + 1);
   });
 });
 
