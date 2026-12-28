@@ -77,6 +77,10 @@ import {
 } from './the-facts-the-move-orders-lines-record.ts';
 import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 import { servesARealm, theOneThePickFell } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
+import {
+  aFriendStepsIntoAnAssault,
+  theMovePointsAFriendsStepIntoAnAssaultSpends,
+} from '../units/a-friend-joins-an-assault-only-where-his-own-move-could-take-him.ts';
 import type { AProvinceAsTheCastMarksIt } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type {
   TheFactOfTheMoveOrdersLine,
@@ -144,15 +148,6 @@ function hasAlreadySteppedOrFoughtThisPhase(
     friend._foughtStalledBattlePhase === ph ||
     turnContext.fieldBattlePhase[friend.id] === ph
   );
-}
-/** A friend who joins an assault has marched this phase: the marks a march leaves on its hero (the province he
- *  stepped into, and the ground he came from), set before he is moved. */
-function markAFriendWhoJoinsAsHavingMarched(
-  friend: Pick<Character, 'location' | '_enteredProvThisPhase' | '_attackedFrom'>,
-  into: Pick<Province, 'id'>,
-): void {
-  friend._attackedFrom = friend.location;
-  friend._enteredProvThisPhase = into.id;
 }
 function theNameOfAHeroWhoJoins(h: { readonly name: string } | null | undefined): string {
   if (!h) throw new TypeError("Cannot read properties of undefined (reading 'name')");
@@ -834,6 +829,9 @@ export function resolveMoveOrder(
       const allyDest = intendedDestination(turnContext, ally, allyOrder);
       if (allyDest?.id !== toProv.id) return;
       if (hasAlreadySteppedOrFoughtThisPhase(turnContext, ally, ph)) return; // Before the roll
+      // nor does one his own Move could not take there now (R-549)
+      const thePointsHeSpends = theMovePointsAFriendsStepIntoAnAssaultSpends(turnContext, ally, toProv, ph);
+      if (!thePointsHeSpends) return;
       // Roll contingent unify chance based on March skill and distance
       const marchLvl = effStat(turnContext, c, 'march');
       // AK [4.1.2]: the unify chance depends on how far apart the two contingents started — 0
@@ -863,13 +861,7 @@ export function resolveMoveOrder(
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: toProv.id,
         });
-        // Move ally into province and mark as having used their move this phase
-        markAFriendWhoJoinsAsHavingMarched(ally, toProv);
-        prov.characters = (asItsGuardReadsIt(prov.characters) ?? []).filter((id) => id !== ally.id);
-        toProv.characters = asItsGuardReadsIt(toProv.characters) ?? [];
-        if (!toProv.characters.includes(ally.id)) toProv.characters.push(ally.id);
-        ally.location = toProv.id;
-        movePoints[ally.id] = Math.max(0, (movePoints[ally.id] ?? 0) - 1);
+        aFriendStepsIntoAnAssault(turnContext, ally, toProv, thePointsHeSpends);
         // Prevent ally from processing their own move this phase (mark as spent)
         const theAllysId = ally.id;
         G.turnOrders[theAllysId] ??= [];
@@ -1247,6 +1239,9 @@ export function resolveMoveOrder(
           if (_aDest?.id !== toProv.id) return;
         }
         if (hasAlreadySteppedOrFoughtThisPhase(turnContext, ally, ph)) return; // Before the roll
+        // nor does one his own Move could not take there now (R-549)
+        const thePointsHeSpends = theMovePointsAFriendsStepIntoAnAssaultSpends(turnContext, ally, toProv, ph);
+        if (!thePointsHeSpends) return;
         const marchLvl = effStat(turnContext, c, 'march');
         const unifyDist = Math.min(2, Number(provDistance(turnContext, ally.location, prov.id)));
         const unifyPct = Math.min(
@@ -1272,11 +1267,7 @@ export function resolveMoveOrder(
             phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
             province: toProv.id,
           });
-          markAFriendWhoJoinsAsHavingMarched(ally, toProv);
-          prov.characters = (asItsGuardReadsIt(prov.characters) ?? []).filter((id) => id !== ally.id);
-          if (!toProv.characters.includes(ally.id)) toProv.characters.push(ally.id);
-          ally.location = toProv.id;
-          movePoints[ally.id] = Math.max(0, (movePoints[ally.id] ?? 0) - 1);
+          aFriendStepsIntoAnAssault(turnContext, ally, toProv, thePointsHeSpends);
           const theAllysId = ally.id;
           G.turnOrders[theAllysId] ??= [];
           G.turnOrders[theAllysId][ph] = { ...allyOrder, _unifiedWith: c.id }; // allyOrder: the order read there above
