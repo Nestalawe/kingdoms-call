@@ -35,3 +35,5 @@ column that marches into Highmoor in phase 5 fights his riders under their capta
    report.
 3. Orders of his own realm aimed at him (a healing spell, a gift of gold or an item) still reach him.
 4. The duel before an army battle is unchanged: its runner stays to lead his host and does not go to ground.
+
+**Note:** a maintainer confirmed the four readings on 28 December 2026.

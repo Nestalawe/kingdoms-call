@@ -30,3 +30,5 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-385](R-385-a-pagan-realms-heroes-count-their-explorer-one-level-higher-in-every-reading.md) | A Pagan realm's heroes count their Explorer one level higher, in every reading | 2026-12-14 | Confirmed |
 | [R-440](R-440-the-wild-hunts-beasts-return-to-the-wild-when-the-hero-who-bound-them-falls-or-flees.md) | The Wild Hunt's beasts return to the wild when the hero who bound them falls or flees | 2026-12-19 | Confirmed |
 | [R-510](R-510-the-ancestors-watch-meets-the-realms-it-shows.md) | The ancestors' watch meets the realms it shows | 2026-12-25 | Confirmed |
+| [R-545](R-545-a-captives-wild-hunt-beasts-return-to-the-wild-too.md) | A captive's Wild Hunt beasts return to the wild too | 2026-12-28 | Decided, not built |
+| [R-550](R-550-no-beast-is-bound-from-blighted-wild-land.md) | No beast is bound from blighted wild land | 2026-12-28 | Decided, not built |

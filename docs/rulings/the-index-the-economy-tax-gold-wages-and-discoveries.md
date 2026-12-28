@@ -17,3 +17,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-226](R-226-research-breakthrough-may-land-a-discovery-of-the-hidden-fields.md) | Research Breakthrough may land a discovery of the hidden fields | 2026-12-05 | Decided, not built |
 | [R-236](R-236-a-realm-that-already-knows-its-picked-lead-is-told-so.md) | A realm that already knows its picked research lead is told so | 2026-12-05 | Confirmed |
 | [R-432](R-432-a-sage-of-level-8-raises-the-tax-only-of-a-province-his-realm-holds.md) | A Sage of level 8 raises the tax only of a province his realm holds | 2026-12-18 | Confirmed |
+| [R-553](R-553-a-cursed-sage-1-hero-may-research-with-a-1-percent-chance-of-a-hidden-discovery.md) | A cursed Sage 1 hero may research, with a 1% chance of a hidden discovery | 2026-12-28 | Confirmed |

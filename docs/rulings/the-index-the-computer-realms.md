@@ -40,7 +40,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-463](R-463-a-computer-realms-quick-force-estimate-counts-beast-mastery-and-home-of-the-wild-where-it-knows-the-ground.md) | A computer realm's quick force estimate counts Beast mastery, and Home of the Wild where it knows the ground | 2026-12-20 | Confirmed |
 | [R-464](R-464-a-computer-evil-kings-first-step-into-land-he-attacks-is-a-night-attack.md) | A computer Evil king's first step into land he attacks is a Night Attack | 2026-12-20 | Confirmed |
 | [R-475](R-475-a-computer-king-lends-his-arm-to-the-hero-who-leads-the-most-companies.md) | A computer king lends his arm to the hero who leads the most companies | 2026-12-20 | Confirmed |
-| [R-481](R-481-a-computer-mage-hides-his-king-standing-with-him.md) | A computer mage hides his king standing with him | 2026-12-21 | Confirmed (open question) |
+| [R-481](R-481-a-computer-mage-hides-his-king-standing-with-him.md) | A computer mage hides his king standing with him | 2026-12-21 | Confirmed |
 | [R-488](R-488-the-computer-realms-raise-any-body-they-can-afford.md) | The computer realms raise any body they can afford | 2026-12-21 | Confirmed |
 | [R-494](R-494-a-computer-realms-name-comes-from-the-list-for-its-creed-and-race.md) | A computer realm's name comes from the list for its creed and race | 2026-12-21 | Confirmed |
 | [R-495](R-495-computer-realms-and-kings-keep-clear-of-the-players-names.md) | Computer realms and kings keep clear of the players' names | 2026-12-21 | Confirmed |

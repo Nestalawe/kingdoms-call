@@ -25,3 +25,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-429](R-429-a-forced-march-is-a-move-in-every-way-with-its-chance-to-slip-by-a-battle.md) | A Forced March is a Move in every way, with its chance to slip by a battle | 2026-12-18 | Confirmed |
 | [R-512](R-512-a-general-on-defend-rides-to-the-strongest-threat-he-can-reach.md) | A general on Defend rides to the strongest threat he can reach | 2026-12-25 | Confirmed |
 | [R-536](R-536-a-parted-sea-is-land-a-fleet-enters-it-and-leaves-it-only-by-an-adjacent-sea.md) | A parted sea is land: a fleet enters it and leaves it only by an adjacent sea | 2026-12-27 | Confirmed |
+| [R-549](R-549-a-hero-who-joins-a-friends-assault-passes-every-check-of-his-own-move.md) | A hero who joins a friend's assault passes every check of his own Move | 2026-12-28 | Decided, not built |

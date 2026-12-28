@@ -11,4 +11,6 @@ Terror stacks at most three times on a province (a province holding more in a ru
 
 **Note:** the batch "Blight, Terror and the heroes" (2026-12-26) changed how long Terror lasts and who sees it: each stack lasts three turns ([R-530](R-530-each-stack-of-terror-lasts-three-turns-and-a-fourth-replaces-the-oldest.md)), and every realm sees the Terror on the provinces it holds ([R-531](R-531-a-realm-sees-the-terror-on-the-provinces-it-holds-and-whose-it-is-once-met.md)), so "No other crown is told" no longer stands. An Evil realm still sees every province's.
 
+**Note:** by a maintainer's answer of 28 December 2026 an Evil realm sees another Evil realm's Terror only where it sees the province ([R-551](R-551-an-evil-realm-sees-another-evil-realms-terror-only-where-it-sees-the-province-in-skulls-of-that-realms-colour.md)).
+
 **Open:** With the Reign of Terror discovery a stack is −25%, so three stacks are −75%. Did a maintainer mean the total capped at 30% instead?
