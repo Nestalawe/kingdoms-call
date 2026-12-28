@@ -1,6 +1,6 @@
 // R-531: a realm sees the Terror on the provinces it holds: how many stacks, the share its defenders lose, the turn at
-// whose start each stack fades, and whose Terror it is, by name, only once it has met that realm. It sees none on a
-// province it does not hold (an Evil realm sees every province's, as before: R-102), and no other realm sees the
+// whose start each stack fades, and whose Terror it is, by name and colour, once it has met that realm. It sees none on a
+// province it does not hold (an Evil realm sees more: R-551), and no other realm sees the
 // Terror on its provinces. What may be seen (playerView), and the report's reading of it (buildTurnReport): its map's
 // records and its own provinces' list.
 //
@@ -21,7 +21,7 @@ interface Province {
 }
 interface World {
   turn: number;
-  players: { name: string; homeProvinceId: number; _encountered?: number[] }[];
+  players: { name: string; color: string; homeProvinceId: number; _encountered?: number[] }[];
   world: { provinces: Province[] };
 }
 interface Reading {
@@ -29,6 +29,7 @@ interface Reading {
   stacks: number;
   byYou: boolean;
   itsRealmsName: string | null;
+  itsRealmsColour: string | null;
   theTurnsAtWhoseStartItsStacksFade: number[];
 }
 interface Report {
@@ -71,10 +72,11 @@ test('the holder may see its province’s Terror, without the seat of a realm it
     _terrorPct: 0.1,
     _terrorLaidOnTurns: [G.turn - 1, G.turn],
     itsRealmsName: null,
+    itsRealmsColour: null,
   });
   expect(theTerror(1, theNeutralRealmsHome.id), 'the Good realm, of a province it does not hold').toBeUndefined();
   expect(theTerror(2, theGoodRealmsHome.id), 'the Neutral realm, of the Good realm’s home').toBeUndefined();
-  expect(theTerror(0, theGoodRealmsHome.id), 'the Evil realm, of any province').toMatchObject({
+  expect(theTerror(0, theGoodRealmsHome.id), 'the Evil realm, of its own Terror, however far').toMatchObject({
     _terrorStacks: 2,
     _terrorisedBy: 0,
     _terrorLaidOnTurns: [G.turn - 1, G.turn],
@@ -82,10 +84,13 @@ test('the holder may see its province’s Terror, without the seat of a realm it
   const theEvilRealmsHome = G.world.provinces[G.players[0]?.homeProvinceId ?? -1];
   expect('terror' in (viewOf(1).provinces[theGoodRealmsHome.id] ?? {}), 'the part is in the holder’s view').toBe(true);
   expect(theEvilRealmsHome && 'terror' in (viewOf(1).provinces[theEvilRealmsHome.id] ?? {})).toBe(false);
-  // once it has met the Terror's realm, the holder is given its name
+  // once it has met the Terror's realm, the holder is given its name and colour
   const theGoodRealm = G.players[1];
   if (theGoodRealm) theGoodRealm._encountered = [0];
-  expect(theTerror(1, theGoodRealmsHome.id)?.itsRealmsName).toBe(G.players[0]?.name);
+  expect(theTerror(1, theGoodRealmsHome.id)).toMatchObject({
+    itsRealmsName: G.players[0]?.name,
+    itsRealmsColour: G.players[0]?.color,
+  });
   expect(theTerror(1, theGoodRealmsHome.id)).not.toHaveProperty('_terrorisedBy');
 });
 
@@ -96,6 +101,7 @@ test('the holder’s report reads it on its map and in its provinces’ list, wi
     stacks: 2,
     byYou: false,
     itsRealmsName: null,
+    itsRealmsColour: null,
     theTurnsAtWhoseStartItsStacksFade: [G.turn + 2, G.turn + 3],
   };
   const good = reportOf(1);
@@ -109,7 +115,14 @@ test('the holder’s report reads it on its map and in its provinces’ list, wi
   expect(
     reportOf(2).ownedProvinces?.find((p) => p.id === theNeutralRealmsHome.id)?.terror,
     'the Neutral realm, of its own home',
-  ).toEqual({ pct: 10, stacks: 1, byYou: false, itsRealmsName: null, theTurnsAtWhoseStartItsStacksFade: [G.turn + 3] });
+  ).toEqual({
+    pct: 10,
+    stacks: 1,
+    byYou: false,
+    itsRealmsName: null,
+    itsRealmsColour: null,
+    theTurnsAtWhoseStartItsStacksFade: [G.turn + 3],
+  });
   expect(
     (reportOf(2).worldMeta?.provinces ?? []).filter((r) => r?.terror).map((r) => r?.id),
     'the Neutral realm’s map reads the Terror on its own home alone',
@@ -119,11 +132,13 @@ test('the holder’s report reads it on its map and in its provinces’ list, wi
   expect(reportOf(1).ownedProvinces?.find((p) => p.id === theGoodRealmsHome.id)?.terror).toEqual({
     ...theReading,
     itsRealmsName: G.players[0]?.name,
+    itsRealmsColour: G.players[0]?.color,
   });
-  // the Evil realm's reading of every province carries the same turns, and its own name
+  // the Evil realm's reading of its own Terror carries the same turns, and its own name
   expect(reportOf(0).worldMeta?.provinces?.find((r) => r?.id === theGoodRealmsHome.id)?.terror).toEqual({
     ...theReading,
     byYou: true,
     itsRealmsName: G.players[0]?.name,
+    itsRealmsColour: G.players[0]?.color,
   });
 });

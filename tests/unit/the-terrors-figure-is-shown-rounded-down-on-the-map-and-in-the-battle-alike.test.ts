@@ -52,12 +52,14 @@ test("the report's reading shows that figure: 12% for one stack of an eighth, th
     _terrorisedBy: 0,
     _terrorLaidOnTurns: [3],
     itsRealmsName: 'Grimholt',
+    itsRealmsColour: '#8a2be2',
   };
   expect(terrorReadingOf(province, 0)).toEqual({
     pct: 12,
     stacks: 1,
     byYou: true,
     itsRealmsName: 'Grimholt',
+    itsRealmsColour: '#8a2be2',
     theTurnsAtWhoseStartItsStacksFade: [6],
   });
 });
