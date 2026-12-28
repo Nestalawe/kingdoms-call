@@ -29,6 +29,7 @@
 // or no points, or the sentries. Of 56 faults planted in the chase's files, 55 turn this file, the next or
 // `encounter-seventy` red; the 56th, dropping the catch roll's 5% floor, can't be seen: a Spy counts to 5, so the
 // chance never falls below 45%
+// R-544: a hunter the sentries turned away tries again in a later phase of the turn only with a new Encounter order.
 // R-543: two kings who both lead companies fight a battle; two who lead none, a duel.
 // R-119: a quarry of another realm whose Invisibility holds is beyond catching (a line naming no one);
 // a realm that watches him by Clairvoyance, or his own, still follows.
@@ -75,6 +76,16 @@ const pursuitCatchChance = thePursuits.pursuitCatchChance as unknown as (
 ) => number;
 const endPursuit = thePursuits.endPursuit as unknown as (c: Character) => void;
 const advancePursuit = thePursuits.advancePursuit as unknown as (tc: TurnContext, c: Character, ph: number) => void;
+
+const theOrders =
+  await import('../../src/engine/orders/encounter-and-defend-orders-chasing-a-hero-down-and-keeping-watch.ts');
+const resolveEncounterCharacterOrder = theOrders.resolveEncounterCharacterOrder as unknown as (
+  tc: TurnContext,
+  c: Character,
+  ph: number,
+  target: string,
+  prov: Board['X'],
+) => void;
 
 const fresh = () => board(engine, WORLD, PH);
 /** Sets `c` on the trail of `quarry`, as an Encounter order given in an earlier phase does. */
@@ -509,6 +520,21 @@ describe('an unarmed hunter and an armed quarry', () => {
     expect(c._pursuit?.active).toBe(false);
     expect(b.lines().some((l) => (l.targets ?? []).includes(1) && l.text.includes(`came for ${q.name}`))).toBe(true);
     expect(text).not.toMatch(/finally corners/);
+  });
+  test('R-544: turned away, he may try the same duel again in a later phase of the turn with a new Encounter order', () => {
+    const { b, c, q } = stage();
+    withDice(engine, [0, 0.999], () => {
+      advancePursuit(b.tc, c, PH);
+    });
+    expect([c._pursuit?.active, allText(b).includes('finally corners')], 'turned away').toEqual([false, false]);
+    dice(0, () => {
+      advancePursuit(b.tc, c, PH + 1);
+    });
+    expect(allText(b), 'with no new order, he makes no second try').not.toContain('finally corners');
+    dice(0, () => {
+      resolveEncounterCharacterOrder(b.tc, c, PH + 1, String(q.id), b.X);
+    });
+    expect(allText(b), 'a new order: a second roll, and the duel').toContain('finally corners');
   });
   test('he slips through the picket lines and the two meet in a duel', () => {
     const { b, c } = stage();

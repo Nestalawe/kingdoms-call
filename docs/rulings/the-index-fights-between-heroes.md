@@ -18,3 +18,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-533](R-533-a-hero-who-flees-a-fight-with-another-hero-goes-to-ground-for-the-rest-of-the-turn.md) | A hero who flees a fight with another hero goes to ground for the rest of the turn | 2026-12-26 | Confirmed |
 | [R-538](R-538-no-blow-or-arrow-in-a-personal-combat-falls-below-25-percent-to-hit.md) | No blow or arrow in a personal combat falls below 25% to hit | 2026-12-27 | Confirmed |
 | [R-541](R-541-a-lingering-harm-first-bites-at-the-end-of-the-round-after-it-lands.md) | A lingering harm first bites at the end of the round after it lands | 2026-12-27 | Confirmed |
+| [R-544](R-544-a-challenger-the-sentries-turn-away-may-try-again-in-a-later-phase-of-the-same-turn.md) | A challenger the sentries turn away may try again in a later phase of the same turn | 2026-12-28 | Confirmed |
