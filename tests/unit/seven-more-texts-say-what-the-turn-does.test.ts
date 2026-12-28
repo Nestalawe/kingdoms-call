@@ -160,9 +160,11 @@ describe('the Grand Heist trains Thief', () => {
     expect(resolver).toContain("trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON)");
   });
   test("the rulebook's Thief experience names the greater raid (the Grand Heist, a perk it never names), won or failed", () => {
-    const thief = words(THE_RULEBOOK.split('\n').find((l) => l.includes('<li><strong>Thief</strong> —')) ?? '');
-    expect(thief).toContain("Thief — a Steal or a master thief's greater raid,");
-    expect(thief).toContain('a Steal or a greater raid that fails (small)');
+    const thief = words(THE_RULEBOOK.split('\n').find((l) => l.includes('<td><strong>Thief</strong></td>')) ?? '');
+    // the row's columns: the skill, what gives a full chance, what gives a small one
+    expect(thief).toMatch(
+      /^\s*ThiefA Steal or a master thief's greater raid; .*A Steal or a greater raid that fails\s*$/,
+    );
   });
 });
 
@@ -180,7 +182,7 @@ describe("a hired hero's wage after a skill rise", () => {
     const text = words(THE_RULEBOOK);
     expect(text).not.toContain('their wage follows the skill formula above');
     expect(text).toContain(
-      `a hero hired at ${String(hired)}g with 16 skill levels still pays ${String(atSixteen)}g at 16 levels, not the table's ${String(theTables)}g, and ${String(atSeventeen)}g at 17`,
+      `a hero hired at ${String(hired)}g with 16 skill levels still costs ${String(atSixteen)}g at 16 levels, not the table's ${String(theTables)}g, and ${String(atSeventeen)}g at 17`,
     );
     expect(text).toContain("a hired hero's keeps the alignment part of his hire price and adds the skill premium");
   });

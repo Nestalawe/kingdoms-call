@@ -186,7 +186,7 @@ test('the move-rate table lists each beast at its move', () => {
 
 test('the Druid ladder names each live beast at its level, and no Evil realm leads Monsters with no Druid (R-304)', () => {
   const ladder = (lvl: number) =>
-    norm(firstGroup(new RegExp(`<strong>Druid ${String(lvl)}</strong> — ([^<]*)`), rules));
+    norm(firstGroup(new RegExp(`<strong>Druid ${String(lvl)}</strong></td><td>([^<]*)`), rules));
   for (const u of LIVE) expect(ladder(unit(u).druid), `the Druid ladder names ${u}`).toContain(u);
   const text = norm(rules);
   expect(

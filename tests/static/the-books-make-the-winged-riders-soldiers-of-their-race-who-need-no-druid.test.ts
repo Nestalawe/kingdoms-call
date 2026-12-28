@@ -41,12 +41,12 @@ test.each([
 
 // The Shark Shoals share Druid 3 with the Whale Cohort (2026-10-13, Creatures and Monsters III); no winged rider does.
 test('the Druid ladder puts the winged riders at Druid 1, lists no Gyrocopters at 2 and leaves Druid 3 to the sea-beasts', () => {
-  const at = rules.indexOf('<strong>Druid 1</strong> —');
-  const ladder = at < 0 ? '' : rules.slice(at, rules.indexOf('</li>', at));
-  expect(ladder, 'the winged riders at Druid 1').toMatch(/Druid 1<\/strong> — [^<]*winged riders/);
-  expect(ladder, 'no Gnomish Gyrocopters at Druid 2').not.toMatch(/Druid 2<\/strong> — Gnomish/);
-  expect(ladder, 'the Whale Cohort first at Druid 3').toMatch(/Druid 3<\/strong> — Whale Cohort/);
-  expect(ladder, 'no rider at Druid 3').not.toMatch(/Druid 3<\/strong> — [^<]*(Riders|Griffons|Gyrocopters)/);
+  const at = rules.indexOf('<strong>Druid 1</strong></td><td>');
+  const ladder = at < 0 ? '' : rules.slice(at, rules.indexOf('</table>', at));
+  expect(ladder, 'the winged riders at Druid 1').toMatch(/Druid 1<\/strong><\/td><td>[^<]*winged riders/);
+  expect(ladder, 'no Gnomish Gyrocopters at Druid 2').not.toMatch(/Druid 2<\/strong><\/td><td>Gnomish/);
+  expect(ladder, 'the Whale Cohort first at Druid 3').toMatch(/Druid 3<\/strong><\/td><td>Whale Cohort/);
+  expect(ladder, 'no rider at Druid 3').not.toMatch(/Druid 3<\/strong><\/td><td>[^<]*(Riders|Griffons|Gyrocopters)/);
 });
 
 test('the mastery example no longer uses Eagle Riders', () => {

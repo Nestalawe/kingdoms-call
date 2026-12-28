@@ -1,13 +1,14 @@
 // Encounter Character corners its quarry at 70% base, +5% per level of the hunter's
-// Spy, −5% per level of the quarry's, clamped 5–100%; a quarry of one's own realm is always met. The rulebook (twice)
-// and the order form's hint say the same.
+// Spy, −5% per level of the quarry's, clamped 5–100%; a quarry of one's own realm is always met. The rulebook
+// (once, in the Encounter order's section) and the order form's hint say the same.
 // Level 1 (unit): pursuitCatchChance (src/engine/heroes/pursuits-and-the-catch-roll.ts) is called
 // directly on the engine's modules; the words are read from the built pages.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Encounter Character corners its quarry at 70% base, +5% per level of the hunter's Spy, −5% per
 // level of the quarry's (5–100%), and always meets a quarry of its own realm (`pursuitCatchChance`); the rulebook says
-// 70% both times and the order form's hint states the chance. `unit/encounter-seventy.test.ts`: `pursuitCatchChance`
+// 70% where it states the chance, once, and the order form's hint states the chance.
+// `unit/encounter-seventy.test.ts`: `pursuitCatchChance`
 // called directly on the engine's modules
 import '../lib/the-whole-engine.ts';
 import { afterAll, expect, test } from 'vitest';
@@ -60,11 +61,11 @@ test('a quarry of one’s own realm is always met', () => {
   expect(pursuitCatchChance(tc, ch(0, 0), ch(0, 5))).toBe(100);
 });
 
-test('the rulebook says 70% both times it states the chance, and the Encounter Character hint states it', () => {
+test('the rulebook says 70% where it states the chance, once, and the Encounter Character hint states it', () => {
   const rules = readPage('kingdoms-call-rules.html');
   const pp = pageText('kingdoms-call-player-portal.html'); // its words, from src/ (tests/lib/source.ts)
   const said = rules.match(/<strong>(\d+)%, \+5% per level of your Spy, −5% per level of theirs<\/strong>/g) ?? [];
-  expect(said.length).toBe(2);
+  expect(said.length).toBe(1); // the Encounter order's; the Spy skill links to it
   expect(said.every((x) => x.includes('>70%'))).toBe(true);
   expect(pp).toMatch(/corner them each phase[^<]*70%, \+5% per level of your Spy, −5% per level of theirs/);
 });

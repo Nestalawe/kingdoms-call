@@ -148,18 +148,20 @@ describe('the rulebooks after the review: each sentence says what the game does'
     );
   });
 
-  test(
-    'slipping through a camp: 60% − 8% a unit, one time in five behind five',
-    timeLimitForTheWork({ everyFileReads: 2 }),
-    () => {
-      expect(
-        num('ENC_BREAK_RANKS_BASE') - 5 * num('ENC_BREAK_RANKS_PER_UNIT'),
-        'behind five units the engine gives 20%',
-      ).toBe(20);
-      expect(RW).toContain('behind five, one time in five');
-      expect(RW).not.toContain('behind five, one time in four');
-    },
-  );
+  test('slipping through a camp: 60% − 8% a unit, 20% behind five', timeLimitForTheWork({ everyFileReads: 2 }), () => {
+    expect(
+      num('ENC_BREAK_RANKS_BASE') - 5 * num('ENC_BREAK_RANKS_PER_UNIT'),
+      'behind five units the engine gives 20%',
+    ).toBe(20);
+    expect(RW).toContain('60%, less 8% for each unit he leads');
+    // the table's row: one to six units, then seven or more, where only the floor is left
+    const theChances = [1, 2, 3, 4, 5, 6, 7].map((units) =>
+      Math.max(num('ENC_BREAK_RANKS_MIN'), num('ENC_BREAK_RANKS_BASE') - units * num('ENC_BREAK_RANKS_PER_UNIT')),
+    );
+    expect(RH).toContain(
+      `<td>Slipping through his camp</td>${theChances.map((c) => `<td class="num">${String(c)}%</td>`).join('')}`,
+    );
+  });
 
   test('carry-on casualties add 35% a round', timeLimitForTheWork({ everyFileReads: 1 }), () => {
     // the engine's step, as it reads it from the carry-on's content row

@@ -1,6 +1,7 @@
 // R-167: both rulebooks give the Spy order's odds as the turn rolls them: a Spy on a province at 20% + 20% a Spy
 // level, a Spy on a hero at 25% + 10% a level (held between 5% and 95%), the realm's spying discoveries adding to
-// either. The turn's figures are read from the Spy order's own lines (resolveSpyOrder), so a book that differs from
+// either. The full book gives them once, in the Spy skill's entry and its table by level,
+// and the Spy order links there. The turn's figures are read from the Spy order's own lines (resolveSpyOrder), so a book that differs from
 // the turn is red. The rulebooks never name the mastery that makes a Spy certain (R-114), and leave Cipher Scripts'
 // cut to its own words (the order form's note gives it).
 //
@@ -53,14 +54,20 @@ test("the turn's figures as this test reads them", () => {
 });
 
 test("the full rulebook: a Spy on a province and a Spy on a hero, each at the turn's figure, and the realm's discoveries", () => {
-  // the Spy skill's row
+  // the Spy skill's entry, the odds' one home (the Spy order links to it)
   expect(FULL).toContain(`A Spy on a province succeeds at ${onAProvinceBase}% + ${onAProvinceRise}% per level`);
   expect(FULL).toContain(`a Spy on a hero at ${onAHeroBase}% + ${onAHeroRise}% per level (5–95%)`);
   expect(FULL).toContain("Your realm's spying discoveries add to either. It costs no gold.");
-  // the orders' list
-  expect(FULL).toContain(
-    `On a province, success is ${onAProvinceBase}% + ${onAProvinceRise}% per Spy level; on a hero, ${onAHeroBase}% + ${onAHeroRise}% per Spy level`,
-  );
+  // its table: each chance at levels 0 to 5, worked out from the turn's figures
+  const theRow = (what: string, base: string | undefined, rise: string | undefined) =>
+    `<td>${what}</td>${[0, 1, 2, 3, 4, 5]
+      .map((level) => `<td class="num">${String(Math.min(100, Number(base) + Number(rise) * level))}%</td>`)
+      .join('')}`;
+  const html = readPage('kingdoms-call-rules.html');
+  expect(html).toContain(theRow('Spy on a province', onAProvinceBase, onAProvinceRise));
+  expect(html).toContain(theRow('Spy on a hero', onAHeroBase, onAHeroRise));
+  // the Spy order sends its reader there
+  expect(html).toMatch(/<li id="spy-order">[^\n]*<a href="#spy-skill">the Spy skill<\/a>/);
   // what a Spy reveals
   expect(FULL).toContain(
     `it succeeds at ${onAHeroBase}% + ${onAHeroRise}% per Spy level, and your realm's spying discoveries add to it`,

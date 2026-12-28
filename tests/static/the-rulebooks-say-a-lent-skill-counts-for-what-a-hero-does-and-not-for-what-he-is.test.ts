@@ -1,7 +1,8 @@
 // R-473, R-474: the rulebooks and the realm's texts say which of a hero's things the King's Arm reaches:
 // the hero adds the king's level to his own; what he does with the lent skill (fighting, research, spells, a spy's
 // watch, who acts first) and his passive mastery perks count the sum; what he is (his wage, his fame, his titles, his
-// maximum HP, the mastery orders he may give, his Practice) keeps his own. What the engine reads is
+// maximum HP, the mastery orders he may give, his Practice) keeps his own. The full book says it in Good's
+// section; its orders' table gives the lending and links there. What the engine reads is
 // tests/unit/lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill.test.ts.
 //
 // Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single, and the
@@ -22,7 +23,7 @@ const asText = (page: string) => {
 };
 const source = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
-test("the full rulebook: what he does counts the lent level, what he is keeps his own, in Good's section and the table", () => {
+test("the full rulebook: what he does counts the lent level, what he is keeps his own, in Good's section; the orders' table gives the lending and links there", () => {
   const R = asText('kingdoms-call-rules.html');
   expect({
     itsEntry: R.includes(
@@ -33,7 +34,7 @@ test("the full rulebook: what he does counts the lent level, what he is keeps hi
     ),
     notEverything: R.includes('Everything the skill does reads the lent level'),
     theOrdersTable: R.includes(
-      'to his own, up to 9, for what he does with it and his passive mastery perks (never a mastery order), and the king counts none; their wages, fame, titles and maximum HP keep their own',
+      "a hero of your realm adds the king's trained level in one skill to his own, up to 9, and the king counts none. Full rule",
     ),
   }).toEqual({ itsEntry: true, itsExample: true, notEverything: false, theOrdersTable: true });
 });
