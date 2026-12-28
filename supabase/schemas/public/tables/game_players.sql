@@ -32,10 +32,12 @@ CREATE POLICY "gp1" ON "public"."game_players"
   TO "authenticated"
   USING (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT public.is_game_gm(game_players.game_id) AS is_game_gm)));
 
+-- A player adds their own realm, only to a game open to them: in setup, and public or inviting them, as the join form
+-- asks. A GM who plays joins their own game the same way.
 CREATE POLICY "gp2" ON "public"."game_players"
   FOR INSERT
   TO PUBLIC
-  WITH CHECK ((user_id = auth.uid()));
+  WITH CHECK (((user_id = auth.uid()) AND public.is_game_open_to_join(game_id)));
 
 -- A player changes their own realm only through the orders function, submit_orders (P2-05): this rule lets a player
 -- reach their own realm and refuses every change, with an error. It keeps a page opened before the order form used
@@ -48,20 +50,23 @@ CREATE POLICY "a player changes their realm only through the orders function" ON
   USING ((user_id = auth.uid()))
   WITH CHECK (false);
 
--- gp4, gp5, gp6: the game's GM adds, changes and removes realms, while still a Game Master (P0-32i, R-097).
+-- gp4, gp5, gp6: the game's GM adds, changes and removes realms, while still a Game Master (P0-32i, R-097). A GM adds
+-- only computer realms (no account), as the Overlord does: players join for themselves (gp2). Nor does a change give a
+-- realm to another account or move it to another game (gm_keeps_realm).
 CREATE POLICY "gp4" ON "public"."game_players"
   FOR INSERT
   TO PUBLIC
   WITH CHECK (((game_id IN ( SELECT games.id
    FROM public.games
-  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master)));
+  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master) AND (user_id IS NULL)));
 
 CREATE POLICY "gp5" ON "public"."game_players"
   FOR UPDATE
   TO PUBLIC
   USING (((game_id IN ( SELECT games.id
    FROM public.games
-  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master)));
+  WHERE (games.gm_user_id = auth.uid()))) AND ( SELECT public.is_game_master() AS is_game_master)))
+  WITH CHECK ((( SELECT public.is_game_master() AS is_game_master) AND public.gm_keeps_realm(id, game_id, user_id)));
 
 CREATE POLICY "gp6" ON "public"."game_players"
   FOR DELETE

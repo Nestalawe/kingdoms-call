@@ -528,6 +528,7 @@ export type Database = {
       };
       gm_accept_offer: { Args: Record<PropertyKey, never>; Returns: undefined };
       gm_decline_offer: { Args: Record<PropertyKey, never>; Returns: undefined };
+      gm_keeps_realm: { Args: { p_game: string; p_realm: string; p_user: string }; Returns: boolean };
       gm_offer: { Args: { p_user: string }; Returns: undefined };
       gm_reported_messages: {
         Args: { p_game: string };
@@ -551,6 +552,7 @@ export type Database = {
       is_game_gm: { Args: { p_game: string }; Returns: boolean };
       is_game_master: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_game_member: { Args: { p_game: string }; Returns: boolean };
+      is_game_open_to_join: { Args: { p_game: string }; Returns: boolean };
       is_reported_to_caller: { Args: { p_message: number }; Returns: boolean };
       is_site_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       kc_db_version: { Args: Record<PropertyKey, never>; Returns: string };

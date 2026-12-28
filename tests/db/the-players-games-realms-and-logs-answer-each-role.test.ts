@@ -2,8 +2,9 @@
 // thePlayersRealms, thePlayersGames, theChroniclesLogs), on a supabase-js client of the local Supabase, as
 // each role (signed out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the realms (game_players): each is read by its own player, the game's GM and the Overlord, never by a rival or
-//   another GM; an account joins a game only as itself, once a game (the unique index game_players_one_per_user) and
-//   in a free slot (game_players_one_per_number), and the Overlord never holds one;
+//   another GM; an account joins a game only as itself (its GM adds no account either), only in setup and, if it's
+//   private, only if invited; once a game (the unique index game_players_one_per_user) and in a free slot
+//   (game_players_one_per_number), and the Overlord never holds one;
 // - get_game_slots(): every realm's slot (never its player) in the games the account may see: its own, those it runs,
 //   an open game in setup (a private one if invited) and, for the Overlord, every game; alignment only in setup;
 // - the games (games): read by their GM, their players and the Overlord, and in setup by any account if public or an
@@ -303,19 +304,19 @@ describe('joining: an account joins as itself, once a game, in a free slot; the 
     const { error } = await world.theServiceRole
       .from('game_players')
       .delete()
-      .eq('game_id', idOfGame('the open game'))
-      .neq('player_index', 0);
+      .in('game_id', everyGame())
+      .gte('player_index', 3);
     if (error) throw new Error(`removing the joined realms: ${error.message}`);
   });
-  const aJoin = (account: string, slot: number) => ({
-    game_id: idOfGame('the open game'),
+  const aJoin = (account: string, slot: number, game: AGamesName = 'the open game') => ({
+    game_id: idOfGame(game),
     user_id: account,
     player_index: slot,
     display_name: 'Realm of Greywater',
     orders_submitted: false,
     turn_report: JSON.stringify({ playerSetup: { alignment: 'Good' }, status: 'joined', waitingForTurn0: true }),
   });
-  /** What each role's join of the open game, as itself in slot 1, answers. */
+  /** What each role's join of the open game, as itself in slot 3, answers. */
   const THE_JOIN_AS_ITSELF: Record<ARole, { readonly error: unknown; readonly code: unknown }> = {
     'signed out': { error: NO_GRANT, code: '42501' },
     'a player': { error: null, code: null },
@@ -327,7 +328,7 @@ describe('joining: an account joins as itself, once a game, in a free slot; the 
   };
   test.for(THE_ROLES)('%s: joins the open game as itself, in a free slot', async (role) => {
     const account = role === 'signed out' ? thePlayer() : world.accounts[role];
-    const answer = await dbOf(role).thePlayersRealms.joinWithThisRealm(aJoin(account, 1));
+    const answer = await dbOf(role).thePlayersRealms.joinWithThisRealm(aJoin(account, 3));
     const joined = THE_JOIN_AS_ITSELF[role].error === null;
     // the realm joined, as the service role reads it (the answer is its id only)
     const row = answer.data
@@ -345,29 +346,52 @@ describe('joining: an account joins as itself, once a game, in a free slot; the 
     }).toEqual({
       ...THE_JOIN_AS_ITSELF[role],
       answered: joined ? ['id'] : null,
-      realm: joined ? [['the open game 1'], true, 'Realm of Greywater'] : null,
+      realm: joined ? [['the open game 3'], true, 'Realm of Greywater'] : null,
     });
   });
   test.for(THE_ROLES.filter((role) => role !== 'signed out'))(
     "%s: can't join as the player, unless it is the player",
     async (role) => {
-      const answer = await dbOf(role).thePlayersRealms.joinWithThisRealm(aJoin(thePlayer(), 1));
-      // the player joins as itself, and the open game's GM adds realms to it (gp4); the rest are refused
-      const added = role === 'a player' || role === 'another GM';
+      const answer = await dbOf(role).thePlayersRealms.joinWithThisRealm(aJoin(thePlayer(), 3));
+      // the player joins as itself; the rest are refused, the open game's GM too: a GM adds computer realms only (gp4)
+      const added = role === 'a player';
       expect({ error: itsError(answer), code: itsCode(answer) }).toEqual(
         added ? { error: null, code: null } : { error: REFUSED_BY_THE_RULES, code: '42501' },
       );
     },
   );
+  test.for(THE_ROLES.filter((role) => role !== 'signed out'))(
+    '%s: joins the private game only if invited, its GM too, and a running game never',
+    async (role) => {
+      const db = dbOf(role).thePlayersRealms;
+      const itself = world.accounts[role];
+      const answers = {
+        private: await db.joinWithThisRealm(aJoin(itself, 3, 'the private game')),
+        running: await db.joinWithThisRealm(aJoin(itself, 3, 'Fenmoor')),
+      };
+      const refused = { error: REFUSED_BY_THE_RULES, code: '42501' };
+      expect({
+        private: { error: itsError(answers.private), code: itsCode(answers.private) },
+        running: { error: itsError(answers.running), code: itsCode(answers.running) },
+      }).toEqual({
+        // the private game invites the player alone
+        private: role === 'a player' ? { error: null, code: null } : refused,
+        running: refused,
+      });
+    },
+  );
   test("a player can't take a slot already held, nor join a game twice", async () => {
     const db = dbOf('a player');
     const taken = await db.thePlayersRealms.joinWithThisRealm(aJoin(thePlayer(), 0));
-    const twice = await db.thePlayersRealms.joinWithThisRealm({ ...aJoin(thePlayer(), 3), game_id: world.theGame });
+    const once = await db.thePlayersRealms.joinWithThisRealm(aJoin(thePlayer(), 3));
+    const twice = await db.thePlayersRealms.joinWithThisRealm(aJoin(thePlayer(), 4));
     expect({
       taken: [itsCode(taken), itsError(taken)],
+      once: itsError(once),
       twice: [itsCode(twice), itsError(twice)],
     }).toEqual({
       taken: ['23505', expect.stringMatching(/game_players_one_per_number/)],
+      once: null,
       twice: ['23505', expect.stringMatching(/game_players_one_per_user/)],
     });
   });

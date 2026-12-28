@@ -23,20 +23,11 @@ ALTER TABLE "public"."games"
   ENABLE ROW LEVEL SECURITY;
 
 -- Who reads a game (P2-16, ruling D-10): its GM, its players, and the Overlord (the Overlord's rule below); and, while
--- it's in setup, any signed-in account if it's public, or an invited one if it's private. game_state holds JSON as
--- text inside jsonb (the portals write JSON.stringify), or older rows an object: both are read, as get_game_slots
--- does; text that isn't valid JSON reads as a public game.
+-- it's in setup, any signed-in account if it's public, or an invited one if it's private (is_game_open_to_join).
 CREATE POLICY "read games: its GM, its players, and open games in setup" ON "public"."games"
   FOR SELECT
   TO "authenticated"
-  USING
-    (((gm_user_id = ( SELECT auth.uid() AS uid)) OR public.is_game_member(id) OR ((status = 'setup'::text) AND
-    ((COALESCE((CASE jsonb_typeof(game_state) WHEN 'string'::text THEN CASE WHEN pg_input_is_valid((game_state #>>
-    '{}'::text[]), 'jsonb'::text) THEN ((game_state #>> '{}'::text[]))::jsonb ELSE NULL::jsonb END ELSE game_state END
-    ->> 'visibility'::text), 'public'::text) <> 'private'::text) OR (COALESCE((CASE jsonb_typeof(game_state) WHEN
-    'string'::text THEN CASE WHEN pg_input_is_valid((game_state #>> '{}'::text[]), 'jsonb'::text) THEN ((game_state #>>
-    '{}'::text[]))::jsonb ELSE NULL::jsonb END ELSE game_state END -> 'invited'::text), '[]'::jsonb) ? (( SELECT
-    auth.uid() AS uid))::text)))));
+  USING (((gm_user_id = ( SELECT auth.uid() AS uid)) OR public.is_game_member(id) OR public.is_game_open_to_join(id)));
 
 CREATE POLICY "g1" ON "public"."games"
   FOR ALL
