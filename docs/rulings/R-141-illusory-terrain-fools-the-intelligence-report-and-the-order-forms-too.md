@@ -6,21 +6,20 @@
 - **Enforced by:** [`the-bots-province-checks-read-the-world-as-the-last-turn-ended`](../../tests/unit/the-bots-province-checks-read-the-world-as-the-last-turn-ended.test.ts), [`what-each-realm-may-see-of-the-world`](../../tests/unit/what-each-realm-may-see-of-the-world.test.ts)
 
 A province under another realm's Illusory Terrain shows its false land everywhere that realm reads it: the map,
-the Intelligence report and the order forms, until one of its heroes enters. Example: Varn's mage makes the forest of
+the Intelligence report and the order forms, until one of its heroes enters. The caster's allies are never fooled
+([R-555](R-555-illusory-terrain-never-fools-an-ally-of-the-caster.md)). Example: Varn's mage makes the forest of
 Wendmeadow look like desert. Lady Wren's map, her Intelligence report and her order forms all say desert, until one
 of her heroes walks in.
 
 The question was: the map showed the false land, the report and the forms the true one. Option 1: "the report and the
 order forms show the false land too, as the map does, until one of her heroes enters".
 
-**Note:** the caster's allies are not fooled, by a maintainer's answer of 28 December 2026 ([R-555](R-555-illusory-terrain-never-fools-an-ally-of-the-caster.md)).
-
 In the maintainer's words: "(1)"
 
 **Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". The map, the Intelligence report, the order forms'
-words and move forecasts, and the computer realms read the false land; the caster's realm reads the true land. The
+words and move forecasts, and the computer realms read the false land; the caster's realm and its allies read the true land. The
 maintainer's answer of 21 December 2026: what a realm pays and what the turn works out stay on the true land: wages,
 fees, and the engine's own copies of the land (a druid's wage, The Wood Provides, the yield of an Explore, the checks
 of Trade Pacts and Grow the Wild). A realm's own land under the spell is never fooled
 ([R-450](R-450-illusory-terrain-never-fools-a-realm-about-land-it-holds.md)); the gaps
-left are KD-783 to KD-785.
+left are KD-783 and KD-784.
