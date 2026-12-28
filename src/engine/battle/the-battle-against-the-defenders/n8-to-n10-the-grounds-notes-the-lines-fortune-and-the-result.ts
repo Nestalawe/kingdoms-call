@@ -102,7 +102,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
 ) {
   const {
     G,
-    theAttackerAsTheGuardsReadHim,
     narrative,
     armies,
     defenders,
@@ -365,12 +364,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       cName: atkSide,
     });
   } // 2026-09-23e: only a coast attacked from the sea
-  // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it here.
-  {
-    const _rc: HeroInABattle | undefined = G.characters.find((x) => x.id === c.id); // by his id
-    if (_rc) delete _rc._phantasmalBonus;
-    if (theAttackerAsTheGuardsReadHim) delete c._phantasmalBonus;
-  }
 
   // Fanaticism check: the attacker's chance of zeal its realm's alignment gives (the alignment abilities' registry),
   // and its discoveries' share but for an Undead realm's (R-213); a realm's garrison rolls below (R-164), a

@@ -99,7 +99,6 @@ export function theGoldARealmsNextEarlyWinterBringsAsItsReportForecastsIt(view: 
       theTax: t,
       itStillResentsItsEnslavement: theEnslavedProvinceStillPaysLess(pv, theTurn),
     });
-    if (pv._earthquakeTax) t = Math.max(0, t - (pv._earthquakeTax || 0));
     t += Number(view.books.discoveryTaxGoldOfEachOfItsProvinces[i]);
     t = theTaxOfAProvinceFromTheRealmsWonder({
       theTax: t,

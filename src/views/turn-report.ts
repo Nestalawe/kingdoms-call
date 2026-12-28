@@ -1218,14 +1218,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // Tax Income forecast — mirror the end-of-turn tax-collection engine so the player sees an
   // accurate projection of what they'll actually collect. We include every PERSISTENT modifier the
   // engine applies (discovery bonuses sd11/sd15/sd18, Ring of Wealth, Merchant's Ledger, Merchant
-  // Guilds interest sd12, Neutral's Markets, and any lingering _earthquakeTax reduction). We
+  // Guilds interest sd12 and Neutral's Markets). We
   // deliberately do NOT fold in the two SAME-TURN transient effects (Bless Province / Earthquake
   // no-tax), since those depend on orders not yet given this turn and can't be forecast at turn
   // start.
   // track each income modifier separately so the Tax Income box can itemise WHAT is lifting
   // (or cutting) the realm's revenue — mirroring the end-of-turn collection engine.
   let _sdGrand = 0,
-    _eqReduction = 0,
     _sdCreed = 0,
     _enslaveReduction = 0,
     _consecG = 0;
@@ -1248,7 +1247,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     _rawTaxBase += t; // the bare province tax, before any bonus or penalty
     // Consecrate is PERSISTENT (player.consecratedProvIds — broken only when the province changes
     // hands), not a one-turn effect, so it belongs in the forecast. Same position and rounding as
-    // the collector: after Bless (a transient we still skip), before Enslave / earthquake damage.
+    // the collector: after Bless (a transient we still skip), before Enslave.
     if (isConsecrated(player, pv.id)) {
       const _cb = t;
       t = theTaxOfAProvinceOnConsecratedGround({ theTax: t });
@@ -1262,9 +1261,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       });
       _enslaveReduction += _e0 - t;
     } // EVIL — Enslave resentment (the collector's runner: "turnEnd: a province's tax while a mark lasts")
-    const _t0 = t;
-    if (pv._earthquakeTax) t = Math.max(0, t - (pv._earthquakeTax || 0)); // lingering earthquake damage
-    _eqReduction += _t0 - t; // gold lost to earthquakes (positive)
     // every province-tax discovery (Advanced Agriculture, Mining, Aqueducts … heritage & creed)
     // runs through discTaxAdd, capped exactly as the collector caps it.
     {
@@ -1589,15 +1585,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       taxBonusCutG: _itemTaxR.cut,
       interestBonus,
       neutralTradeBonus,
-      // always 0 (no rule fills them): kept so that a report has the fields it had
-      sdAgri: 0,
-      sdMining: 0,
-      sdAqueduct: 0,
       sdGrand: _sdGrand,
       sdCreed: _sdCreed,
       sdRecords: _sdRecords,
       enslaveReduction: _enslaveReduction,
-      earthquakeReduction: _eqReduction,
       embargoReduction,
       // the last turn whose Early Winter an Embargo on the realm covers, while one holds it (else none)
       embargoedUntil: isARealmUnderAnEmbargo(player, _nextTurn) ? player._embargoedUntil : undefined,

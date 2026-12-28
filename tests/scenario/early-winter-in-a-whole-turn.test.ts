@@ -18,7 +18,7 @@
 // already home, or fallen, or with no lord on record). The taxes: the treasury told (not to a realm with no land, no
 // living hero and no gold), the header first; a province shaken or sabotaged this turn yields nothing (last turn's
 // marks nothing); Bless Province (+60%, or the blessing's own measure), consecration (+50%, told), both; enslavement
-// (−1 to its last turn, never below nothing); earthquake damage; a province-tax discovery and its 5% ceiling; the Free
+// (−1 to its last turn, never below nothing); a province-tax discovery and its 5% ceiling; the Free
 // City Charter; the heroes' tax gold and the Merchant's Ledger under one ceiling; Merchant Guilds' interest (and no
 // collection told without province income); Taxation Records under its ceiling; neutral trade; the Thief network; the
 // Castellan, the Cutpurse and the Champion of the People. The wages: every company in the field and in garrison, every
