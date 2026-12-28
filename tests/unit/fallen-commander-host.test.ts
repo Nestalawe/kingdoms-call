@@ -281,6 +281,27 @@ test.each([
   });
 });
 
+// R-440: a commander slain where his host fights on without him: the levy stays under a captain, the beasts do not. The
+// duel before a battle is the exception: his host fights that battle whole, and the beasts go after it.
+test.each([
+  ['his host left on contested ground: the beasts return to the wild', {}, ['Levy T1']],
+  [
+    'the duel before a battle: his host keeps them for it',
+    { keepArmies: true },
+    ['Levy T1', 'the Grey Pack', 'the Red Pack'],
+  ],
+])('a fallen hero, %s', (_, opts, left) => {
+  const d = { ...dead(enemyProv, { armies: hisHostWithTheHuntsBeasts() }), alive: true, _fellInBattle: true };
+  G.characters = G.characters.filter((c) => c['id'] !== d.id).concat([d]);
+  enemyProv._battleUnresolved = true;
+  try {
+    handleHeroDeath(tc, d, null, opts);
+    expect([d.alive, names(d.armies)]).toEqual([false, left]);
+  } finally {
+    delete enemyProv._battleUnresolved;
+  }
+});
+
 test.each([
   ['on foreign ground: his levy scatters as mercenaries', () => enemyProv],
   ['on his own ground: his levy garrisons it', () => homeProv],

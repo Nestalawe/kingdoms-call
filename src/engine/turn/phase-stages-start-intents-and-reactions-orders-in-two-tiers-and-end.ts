@@ -28,6 +28,7 @@ import {
   anOrderActsInTheMovesTier,
 } from '../rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { theWildHuntsBeastsOfAHeroReturnToTheWild } from '../heroes/the-wild-hunts-beasts-of-a-hero-who-fell-or-was-taken-return-to-the-wild.ts';
 import type { TurnContext, TurnOrder } from './context.ts';
 import {
   reconcileProvinceCharacters,
@@ -403,10 +404,12 @@ export function endPhaseSkillRisesFallenCommandersAndProvinceMemory(
   // stay attached to a corpse for the rest of the turn.
   (asItsGuardReadsIt(G.characters) ?? []).forEach((dc) => {
     if (dc.alive || (asItsGuardReadsIt(dc.armies) ?? []).length === 0) return;
-    // Still contested? The host stays where it is and fights again next phase.
+    // Still contested? The host stays where it is and fights again next phase; the beasts his Wild Hunt bound do not
+    // (R-545): a duel's victim kept them for that battle, as he keeps a summoned company.
     const _here = G.world.provinces[dc.location];
     if (_here?._battleUnresolved) {
       dc._leaderlessHost = true;
+      theWildHuntsBeastsOfAHeroReturnToTheWild(turnContext, dc, 'fallen');
       return;
     }
     delete dc._leaderlessHost;

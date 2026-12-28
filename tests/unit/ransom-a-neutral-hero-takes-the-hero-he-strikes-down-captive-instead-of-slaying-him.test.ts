@@ -29,6 +29,7 @@ import { actingThisPhase } from '../../src/engine/turn/phase-intents-and-depende
 import { runDefendAmbush } from '../../src/engine/units/defend-ride-outs-ambushes-and-reinforcements.ts';
 import { updateProvinceMemory } from '../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { buildTurnReport } from '../../src/views/turn-report.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botVisibleCharsIn } from '../../src/engine/bots/intel.ts';
@@ -143,6 +144,22 @@ describe('handleHeroDeath: a hero struck down by a Neutral hero set to take capt
     expect(S.aldric.location).toBe(S.hale.location);
     const told = S.tc.turnLog.map((l) => (l['fact'] as { kind: string }).kind);
     expect(told).toContain("a captive's leaderless host falls back to his realm's province");
+  });
+  test('R-545: the beasts his Wild Hunt bound return to the wild, and his realm is told; the rest of his host falls back', () => {
+    const S = aFall();
+    own(S.G, S.ashvale, 0);
+    (S.aldric.armies as unknown[]).push({
+      type: 'Dire Wolves',
+      quality: 'Veteran',
+      unitName: 'the Grey Pack',
+      _wildHuntUntilTurn: 9,
+    });
+    strike(S);
+    expect(S.aldric.armies).toEqual([]);
+    expect((S.ashvale.garrisonArmies ?? []).map((a) => a.unitName)).toEqual(['Aldric’s Spears', 'Aldric’s Bows']);
+    expect(S.tc.turnLog.map((l) => theWordsOf(l['fact'] as never))).toContain(
+      "\u{1F43E} With Sir Aldric taken captive, the Wild Hunt's binding breaks: the Grey Pack (Dire Wolves) slips back into the wild.",
+    );
   });
   test.for([
     ['a king', (S: AFall) => Object.assign(S.aldric, { isKing: true })],

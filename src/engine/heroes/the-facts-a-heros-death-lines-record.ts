@@ -76,6 +76,8 @@ export type TheFactOfAHerosDeathsLine =
       kind: "the Wild Hunt's beasts of a hero who fell or fled return to the wild";
       heroName: string;
       heFled: boolean;
+      /** He was taken captive, neither fallen nor fled (R-545). */
+      heWasTakenCaptive?: boolean;
       beasts: AUnitAsDescribeArmyNamesIt[];
     }
   | {
