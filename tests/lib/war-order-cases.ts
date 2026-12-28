@@ -1113,12 +1113,12 @@ export const CHALLENGE_ORDER_CASES: WarOrderCase[] = [
       return champion(b, 7, rival(b));
     },
     check(o, s) {
-      // Melee 7 counts as 5 (the effective level stops at 5) against 2: (5 − 2) × 3 = 9 points, so 8 + 1 wounds
+      // Melee 7 against 2 (R-554: the full level): (7 − 2) × 3 = 15 points, so 8 + 2 wounds
       return {
-        got: { told: told(o, duelLine(s, s.hero, mark(s), 9)), ...afterDuel(o, s) },
+        got: { told: told(o, duelLine(s, s.hero, mark(s), 10)), ...afterDuel(o, s) },
         want: {
           told: { type: 'combat', targets: [0, 1], provinceId: there(s).id, public: true, phase: 0 },
-          hp: [20, 11],
+          hp: [20, 10],
           alive: [true, true],
           merits: 2,
           swords: [0, 1],
@@ -1135,17 +1135,17 @@ export const CHALLENGE_ORDER_CASES: WarOrderCase[] = [
       return champion(b, 7, f);
     },
     check(o, s) {
-      // (5 + 0) × 3 + 20 = 35 against (2 + 3) × 3 + 14 = 29: 6 points, so 8 + 1 wounds
+      // (7 + 0) × 3 + 20 = 41 against (2 + 3) × 3 + 14 = 29: 12 points, so 8 + 2 wounds
       return {
-        got: { said: says(o, duelLine(s, s.hero, mark(s), 9)), hp: afterDuel(o, s).hp },
-        want: { said: true, hp: [20, 5] },
+        got: { said: says(o, duelLine(s, s.hero, mark(s), 10)), hp: afterDuel(o, s).hp },
+        want: { said: true, hp: [20, 4] },
       };
     },
   },
   {
     name: 'an even match goes to the challenger: 8 wounds',
     stage(b) {
-      return champion(b, 7, rival(b, {}, { melee: 5 }));
+      return champion(b, 7, rival(b, {}, { melee: 7 }));
     },
     check(o, s) {
       return {
@@ -1157,15 +1157,15 @@ export const CHALLENGE_ORDER_CASES: WarOrderCase[] = [
   {
     name: 'the challenger loses: he takes the wounds, and wins no merit',
     stage(b) {
-      const s = champion(b, 7, rival(b, {}, { melee: 5 }));
+      const s = champion(b, 7, rival(b, {}, { melee: 7 }));
       s.hero.hp = 10;
       s.hero['hpEarned'] = 0;
       s.hero.maxHp = 15;
       return s;
     },
     check(o, s) {
-      // 35 + 0 against 15 + 20: no, 5 × 3 + 10 = 25 against 5 × 3 + 20 = 35: 10 points, so 8 + 1 wounds to him, held to
-      // 7, half his 15 most HP (R-248)
+      // 7 × 3 + 10 = 31 against 7 × 3 + 20 = 41: 10 points, so 8 + 1 wounds to him, held to 7, half his 15 most HP
+      // (R-248)
       return {
         got: { said: says(o, duelLine(s, mark(s), s.hero, 7)), hp: afterDuel(o, s).hp, merits: afterDuel(o, s).merits },
         want: { said: true, hp: [3, 20], merits: 0 },
@@ -1199,7 +1199,7 @@ export const CHALLENGE_ORDER_CASES: WarOrderCase[] = [
   {
     name: 'a challenger beaten to nothing falls in the duel',
     stage(b) {
-      const s = champion(b, 7, rival(b, {}, { melee: 5 }));
+      const s = champion(b, 7, rival(b, {}, { melee: 7 }));
       s.hero.hp = 7; // R-248: the wounds are held to 7, half his 15 most HP, so 7 HP is what they take to nothing
       s.hero.maxHp = 15;
       s.hero['hpEarned'] = 0;
@@ -1248,7 +1248,7 @@ export const CHALLENGE_ORDER_CASES: WarOrderCase[] = [
     },
     check(o, s) {
       return {
-        got: { told: told(o, duelLine(s, s.hero, mark(s), 9))?.targets, swords: afterDuel(o, s).swords },
+        got: { told: told(o, duelLine(s, s.hero, mark(s), 10))?.targets, swords: afterDuel(o, s).swords },
         want: { told: [0], swords: [0] },
       };
     },
