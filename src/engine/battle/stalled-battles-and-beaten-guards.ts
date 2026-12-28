@@ -636,9 +636,9 @@ export function resolveStalledBattles(
       prov.owner != null &&
       prov.owner !== lone.player &&
       !guard &&
-      (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0 &&
-      lone.alive
+      (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0
     ) {
+      // a host whose hero has fallen storms the garrison too, under a captain (R-546)
       resolveUnitGainInProvince(turnContext, lone, prov, ph);
       turnContext._logCtx = { charId: _ctxCharId, phase: ph };
       return;

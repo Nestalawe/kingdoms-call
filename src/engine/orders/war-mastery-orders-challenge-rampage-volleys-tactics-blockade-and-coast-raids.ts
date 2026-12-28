@@ -21,6 +21,10 @@ import {
   hasAHeroGoneToGroundAfterFleeing,
   isHiddenByInvisibilityFrom,
 } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import {
+  hasAHeroFoughtHisPersonalCombatThisPhase,
+  markBothAsHavingFoughtTheirPersonalCombatThisPhase,
+} from '../heroes/a-hero-fights-one-personal-combat-a-phase.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import {
@@ -166,6 +170,24 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
     });
     return;
   }
+  // a hero fights one personal combat a phase (R-548)
+  if (hasAHeroFoughtHisPersonalCombatThisPhase(foe) || hasAHeroFoughtHisPersonalCombatThisPhase(c)) {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'a Challenge is not fought: one of the two has fought a personal combat this phase',
+        heroName: c.name,
+        foeName: foe.name,
+        theFoeHasFought: hasAHeroFoughtHisPersonalCombatThisPhase(foe),
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+    return;
+  }
+  markBothAsHavingFoughtTheirPersonalCombatThisPhase(c, foe);
   markProvinceCombat(prov, [c.player, foe.player]); // purple swords: a personal duel, not a field battle
   // a sworn hero's vow that lifts his skills against another hero (the Champion) says so, for each side
   for (const theHero of [c, foe]) {
@@ -198,8 +220,11 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
-  const aScore = (A.melee + A.archery) * 3 + (c.hp || 20) + d100() / 4;
-  const bScore = (B.melee + B.archery) * 3 + (foe.hp || 20) + d100() / 4;
+  // each hero's Melee and Archery at their full level, up to 9, as every fight between two heroes reads them (R-554)
+  const theWarSkillOf = (x: ReturnType<typeof pcCharCombatant>) =>
+    (x.meleeRaw ?? x.melee) + (x.archeryRaw ?? x.archery);
+  const aScore = theWarSkillOf(A) * 3 + (c.hp || 20) + d100() / 4;
+  const bScore = theWarSkillOf(B) * 3 + (foe.hp || 20) + d100() / 4;
   const win = aScore >= bScore;
   const winner = win ? c : foe,
     loser = win ? foe : c;

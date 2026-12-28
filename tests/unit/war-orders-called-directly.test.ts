@@ -608,12 +608,12 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
     return { b, h, f };
   };
   test('each side rolls a d100, a quarter of it counting: the challenger first', () => {
-    // 35 + 100/4 = 60 against 26 + 4/4 = 27: 33 points, so 8 + 5 wounds
+    // 41 + 100/4 = 66 against 26 + 4/4 = 27: 39 points, so 8 + 6 wounds
     const a = duel(100, 4);
-    expect([a.h.hp, a.f.hp]).toEqual([20, 7]);
-    // 35 + 1/4 against 26 + 100/4 = 51: 15.75 points, so 8 + 2 wounds to the challenger
+    expect([a.h.hp, a.f.hp]).toEqual([20, 6]);
+    // 41 + 1/4 against 26 + 100/4 = 51: 9.75 points, so 8 + 1 wounds to the challenger
     const c = duel(1, 100);
-    expect([c.h.hp, c.f.hp, merits(c.h)]).toEqual([10, 20, 0]);
+    expect([c.h.hp, c.f.hp, merits(c.h)]).toEqual([11, 20, 0]);
   });
 
   test('a hero with no HP recorded fights at 20, and the wounds take him to 0 at the least', () => {
@@ -624,20 +624,22 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
     rolls([1, 1], () => {
       play(b, h, o('challenge', f.id));
     });
-    expect(f.hp).toBe(11);
+    expect(f.hp).toBe(10);
     const c = duel(100, 1, {}, 3);
     expect(c.f.hp).toBe(0);
   });
 
   test("R-248: wounds over half the loser's most HP are held to half, and the line says so with no figure of it", () => {
-    // 35 + 100/4 = 60 against 26 + 4/4 = 27: 13 wounds, held to 10 of a 20 HP foe
+    // 41 + 100/4 = 66 against 26 + 4/4 = 27: 14 wounds, held to 10 of a 20 HP foe
     const a = duel(100, 4, {}, 20, 20);
     expect(a.f.hp).toBe(10);
     expect(textOf(a.b, a.h)).toContain(
       "takes 10 wounds. The hit is held back: no single hit can take more than half a fighter's strength.",
     );
-    // 35 + 1/4 against 26 + 100/4: 10 wounds of a 20 HP challenger, at the cap and not over it: no such words
-    const c = duel(1, 100);
+    // 41 + 1/4 against a Melee of 4, 32 + 100/4: 10 wounds of a 20 HP challenger, at the cap and not over it: no such
+    // words
+    const c = duel(1, 100, { melee: 4 });
+    expect(c.h.hp).toBe(10);
     expect(textOf(c.b, c.h)).not.toContain('held back');
   });
 
@@ -657,11 +659,44 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
       });
       return { b, h };
     };
-    // 35 + 1/4 against 26 + 92/4 = 49: 13.75 points, 10 wounds; in wrath 38 + 1/4: 10.75 points, 9 wounds
+    // 41 + 1/4 against 26 + 92/4 = 49: 7.75 points, 9 wounds; in wrath 44 + 1/4: 4.75 points, 8 wounds
     const [plain, wrathful] = [crusading(false), crusading(true)];
-    expect([plain.h.hp, wrathful.h.hp]).toEqual([10, 11]);
+    expect([plain.h.hp, wrathful.h.hp]).toEqual([11, 12]);
     expect(textOf(plain.b, plain.h)).not.toContain('Holy wrath');
     expect(textOf(wrathful.b, wrathful.h)).toContain('Holy wrath');
+  });
+
+  test('R-548: a Challenge where either has fought a personal combat this phase is not fought; one fought uses up both heroes’ one', () => {
+    for (const whoHasFought of ['the challenger', 'the challenged', 'neither'] as const) {
+      const b = fresh();
+      const f = rival(b);
+      const h = at(b, { melee: 7 });
+      if (whoHasFought === 'the challenger') h['_foughtAPersonalCombatThisPhase'] = true;
+      if (whoHasFought === 'the challenged') f['_foughtAPersonalCombatThisPhase'] = true;
+      rolls([1, 1], () => {
+        play(b, h, o('challenge', f.id));
+      });
+      const text = textOf(b, h);
+      const notFought = `${h.name}'s Challenge to ${f.name} is not fought: ${whoHasFought === 'the challenger' ? h.name : f.name} has already fought a personal combat this season.`;
+      expect(
+        {
+          fought: text.includes('to single combat!'),
+          toldWhy: text.includes(notFought),
+          hp: [h.hp, f.hp],
+          both: [h['_foughtAPersonalCombatThisPhase'] === true, f['_foughtAPersonalCombatThisPhase'] === true],
+        },
+        whoHasFought,
+      ).toEqual(
+        whoHasFought === 'neither'
+          ? { fought: true, toldWhy: false, hp: [20, 10], both: [true, true] }
+          : {
+              fought: false,
+              toldWhy: true,
+              hp: [20, 20],
+              both: [whoHasFought === 'the challenger', whoHasFought === 'the challenged'],
+            },
+      );
+    }
   });
 
   test('a challenger slain in the duel gives his foe the kill', () => {
@@ -700,9 +735,9 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
           h.hp = aHp;
           h.maxHp = 60;
           h['_unkillable'] = true;
-          const eff = (n: number) => Math.min(5, n);
-          const aScore = (eff(Math.max(7, a)) + eff(aArch)) * 3 + aHp + rA / 4;
-          const bScore = (eff(fm) + eff(fArch)) * 3 + fHp + rB / 4;
+          // R-554: each at his full Melee and Archery, up to 9
+          const aScore = (Math.max(7, a) + aArch) * 3 + aHp + rA / 4;
+          const bScore = (fm + fArch) * 3 + fHp + rB / 4;
           const win = aScore >= bScore;
           const wounds = 8 + Math.floor(Math.abs(aScore - bScore) / 6);
           rolls([rA, rB], () => {

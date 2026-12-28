@@ -48,6 +48,10 @@ import { combatVsChar } from '../battle/battles-between-heroes.ts';
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
 import { stepToward } from '../world/routes-and-distances.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import {
+  hasAHeroFoughtHisPersonalCombatThisPhase,
+  markBothAsHavingFoughtTheirPersonalCombatThisPhase,
+} from './a-hero-fights-one-personal-combat-a-phase.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
@@ -488,7 +492,10 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
         d.id !== quarry.id &&
         d.player === quarry.player &&
         d.location === prov.id &&
-        (asItsGuardReadsIt(d.armies) ?? []).length > 0,
+        (asItsGuardReadsIt(d.armies) ?? []).length > 0 &&
+        // one who has fought a battle this phase stands aside with his host (R-547)
+        d._foughtStalledBattlePhase !== ph &&
+        fieldBattlePhase[d.id] !== ph,
     );
     const combinedAtk = { ...c, armies: [...(asItsGuardReadsIt(c.armies) ?? [])] };
     const combinedDef = {
@@ -643,6 +650,24 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
     // (only the both-armed case above becomes a battle). A King answers a challenge only if he set
     // out after the same man himself.
     //
+    // A hero fights one personal combat a phase (R-548): where either has fought his, the chase waits for the next.
+    if (hasAHeroFoughtHisPersonalCombatThisPhase(quarry) || hasAHeroFoughtHisPersonalCombatThisPhase(c)) {
+      emit(turnContext, {
+        type: 'move',
+        fact: {
+          kind: 'a chaser closes on his quarry but one of the two has fought a personal combat this phase',
+          heroName: c.name,
+          quarryName: quarry.name,
+          provinceName: prov.name,
+          theQuarryHasFought: hasAHeroFoughtHisPersonalCombatThisPhase(quarry),
+        },
+        audience: { actor: c.player, realms: [c.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: prov.id,
+      });
+      return;
+    }
     // BREAKING RANKS. A quarry at the head of a column doesn't refuse the duel outright: the
     // unarmed challenger must get through the pickets to the commander's tent: one roll at
     // ENC_BREAK_RANKS_BASE, less ENC_BREAK_RANKS_PER_UNIT for every unit the quarry leads (a
@@ -787,6 +812,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
       heroes: _duelChars,
     });
     markProvinceCombat(prov, [c.player, quarry.player]); // purple swords: a personal combat, not a field battle
+    markBothAsHavingFoughtTheirPersonalCombatThisPhase(c, quarry);
     const enc = resolveCharVsChar(turnContext, c, quarry, atkPlan, defPlan, rng, G);
     enc.narrative.forEach((line) => {
       emitNarrLine(turnContext, line, {

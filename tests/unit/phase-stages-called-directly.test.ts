@@ -535,6 +535,7 @@ describe('who stands where, and every skill, as the phase opens', () => {
     for (const h of [a, fallen])
       Object.assign(h, {
         _encounteredThisPhase: 5,
+        _foughtAPersonalCombatThisPhase: true,
         _amphibiousAssault: true,
         _foughtStalledBattlePhase: 0,
         _enteredProvThisPhase: 3,
@@ -1570,6 +1571,16 @@ describe('the end of the phase: a watch, and the fallen commanders', () => {
     const calls = endWith(b, 2);
     expect(named(calls)).not.toContain('disperseDeadCharArmies');
     expect([d._leaderlessHost, d.armies.length]).toEqual([true, 2]);
+  });
+
+  test("R-545: a fallen commander's host is kept without the beasts his Wild Hunt bound: they return to the wild", () => {
+    const b = fresh();
+    const d = at(b);
+    const beasts = companies(1, 'Dire Wolves', 'Veteran', 'B').map((a) => ({ ...a, _wildHuntUntilTurn: 9 }));
+    Object.assign(d, { alive: false, armies: [...companies(2), ...beasts] });
+    b.X._battleUnresolved = true;
+    endWith(b, 2);
+    expect(d.armies.map((a) => a.type)).toEqual(['Men-at-Arms', 'Men-at-Arms']);
   });
 
   test('a world with no roll of heroes: no watch ended, no host dispersed', () => {

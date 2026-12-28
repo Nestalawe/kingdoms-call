@@ -332,6 +332,8 @@ export const CharacterSchema = z.object({
   _pendingSkillAllocation: z.number().optional(),
   _fallenOrderNoted: z.boolean().optional(),
   _encounteredThisPhase: z.number().optional(),
+  // he has fought his one personal combat of the phase (R-548); the phase's start wipes it
+  _foughtAPersonalCombatThisPhase: z.boolean().optional(),
   _pursuit: z.object({ targetId: z.number(), active: z.boolean(), setPhase: z.number() }).optional(),
   _masteryOrderUsed: z
     .object({

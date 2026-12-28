@@ -29,6 +29,8 @@ export function theWordsOfTheWarMasteryOrdersLine(fact: TheFactOfTheWarMasteryOr
       return `${fact.heroName}: you are not at war with ${fact.foeName}'s crown — a Challenge would be an act of war. Declare war first.`;
     case 'a hero at the head of an army will not answer a Challenge':
       return `${fact.foeName} is at the head of an army and will not break off to answer ${fact.heroName}'s Challenge.`;
+    case 'a Challenge is not fought: one of the two has fought a personal combat this phase':
+      return `${fact.heroName}'s Challenge to ${fact.foeName} is not fought: ${fact.theFoeHasFought ? fact.foeName : fact.heroName} has already fought a personal combat this season.`;
     case 'a hero calls another to single combat':
       return `⚔ ${fact.heroName} calls ${fact.foeName} to single combat! ${fact.winnerName} has the better of it — ${fact.loserName} takes ${String(fact.wounds)} wounds.${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a hero lacks the Melee mastery to Rampage':

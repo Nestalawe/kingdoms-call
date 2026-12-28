@@ -873,7 +873,7 @@
         <li><strong>Battles too:</strong> when a host he leads wins, he takes the beaten commander if that commander lost half or more of the companies he led into it.</li>
         <li><strong>Never</strong> a king or a neutral chieftain. The fallen hero's Battlefield Surgery and Fellowship of the Table come first.</li>
         <li><strong>The captive</strong> keeps 1 HP and loses one magic item, chosen at random, to his captor. He travels with him, gives no orders and draws no wage. He can't be hunted, assassinated, challenged or named by a spell.</li>
-        <li><strong>His companies</strong> fall back to his realm's nearest province over land, or scatter as mercenary bands with none in reach.</li>
+        <li><strong>His companies</strong> fall back to his realm's nearest province over land, or scatter as mercenary bands with none in reach. Beasts his Wild Hunt bound return to the wild.</li>
         <li><strong>The price:</strong> his realm may pay in the 3 turns after his capture (<em>Pay the Ransom</em>, on his card in its orders): 1g for each level of the skills he has trained, to your treasury, as the turn starts.</li>
         <li><strong>Once paid</strong>, he stands in his realm's home province (or its nearest over land, if that is lost) and gives orders again the turn after.</li>
         <li><strong>Unpaid</strong> at the end of the third turn, or if his own realm falls, he is released where he stands, a wandering hero anyone may hire.</li>
@@ -989,7 +989,7 @@
           <ul>
             <li><strong>Where:</strong> at a usable site, with no company there of a realm that is neither yours nor your ally. The beasts come from the site's own province if it is wild, or one next to it that you name.</li>
             <li><strong>They need no Druid</strong> and draw <strong>no wages</strong>. Their commander's Druid mastery still counts only the levels above their need.</li>
-            <li><strong>They serve until the end of the following turn</strong>, then slip back into the wild. They go at once if the hero who bound them is slain, or flees a fight begging for his life.</li>
+            <li><strong>They serve until the end of the following turn</strong>, then slip back into the wild. They go at once if the hero who bound them is slain, is taken captive, or flees a fight begging for his life.</li>
             <li><strong>One killed in battle</strong> leaves no grave.</li>
           </ul>
         </li>
@@ -1738,7 +1738,7 @@
     <li><strong>Whom he picks</strong>: a king first, then the leader of the largest army, then the best swordsman. <strong>Only a king may ambush a king.</strong></li>
     <li><strong>A quarry next door</strong>: he crosses to him at no movement cost, and stays there.</li>
     <li><strong>No refusing.</strong> The quarry's duel stance doesn't let him decline, and a commander is pulled out of his army to fight. Both use their <a href="#encounter-plan">Encounter Plans</a>.</li>
-    <li><strong>Only those who marched in that phase.</strong> An enemy who was already there is safe.</li>
+    <li><strong>Only those who marched in that phase.</strong> An enemy who was already there is safe. So is one who has already had <a href="#one-personal-combat-a-phase">his one fight of the phase</a>.</li>
   </ul>
   <details class="calc ex"><summary>Example 10: the ambush</summary>
     <p>Your spy-hero Ysra (Spy 3, no army) is on Defend in Ashfen. In phase 2 Korg marches his five units into Stonedown next door.</p>
@@ -1823,7 +1823,7 @@
   <div class="wrap"><table class="tbl">
     <caption>What follows the catch</caption>
     <tr><th></th><th>He leads an army</th><th>He leads none</th></tr>
-    <tr><td><strong>You lead an army</strong></td><td>A full battle. His comrades in the province join him, as in any battle.</td><td>A personal duel</td></tr>
+    <tr><td><strong>You lead an army</strong></td><td>A full battle. His comrades in the province who haven't fought a battle that phase join him.</td><td>A personal duel</td></tr>
     <tr><td><strong>You lead none</strong></td><td>You must first slip through his camp (below), then a personal duel</td><td>A personal duel</td></tr>
   </table></div>
   <p><strong>Slipping through his camp</strong> is one roll. Work out the whole sum first: 60%, less 8% for each unit he leads, plus 5% per level of your Spy, less 5% per level of his Tactical. Then hold it between 5% and 95%.</p>
@@ -1840,6 +1840,7 @@
   <ul>
     <li><strong>Only a king may run down a king.</strong> A hero who corners one is turned away, unless that king is hunting him in the same phase.</li>
     <li><strong>King against king</strong> follows the table above, and needs no mutual challenge. If both lead armies, they fight a full battle, as any two commanders do.</li>
+    <li id="one-personal-combat-a-phase"><strong>One a phase.</strong> A character fights at most one other character in a phase by an Encounter, a chase, an ambush or a call to single combat, whoever began it. If either of you has fought his, your chase waits and goes on in the next phase. A battle's duel, a caught thief's brawl and a Charm turned to blows still happen, and don't count.</li>
     <li><strong>Whoever breaks away from the duel</strong> runs to a neighbouring province with his army and goes to ground for the rest of the turn. The chase ends. See <a href="#personal">personal combat</a>.</li>
   </ul>
 
@@ -1976,7 +1977,7 @@
   </ul>
 
   <h3>Two of your armies against one province</h3>
-  <p>Your heroes may lead two or more armies against the same defended province in one phase. The first to act leads the attack. Each other that hasn't yet stepped or fought this phase rolls at once to join it.</p>
+  <p>Your heroes may lead two or more armies against the same defended province in one phase. The first to act leads the attack. Each other that hasn't yet stepped or fought this phase rolls at once to join it, if its own Move could take it there: it needs a movement point left and a way in by land or sea, and no unfinished battle may hold it. Joining costs that point.</p>
   <div class="wrap"><table class="tbl">
     <caption>Chance that an army joins the attack, by the leading hero's March</caption>
     <tr><th>The joining army starts</th><th>M0</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5+</th></tr>
@@ -2372,6 +2373,7 @@
     <li><strong>Margin and consequences.</strong> <a href="#margin-of-victory">How clear the win was</a> sets the losses. The beaten army falls back if it can.</li>
   </ol>
   <p><strong>If your commander dies in the duel</strong>, his Druid and Archery go with him. Units that need his Druid fight short of it, and your volley gets nothing from his Archery. This, and Breach and Swamp, hold against a province's guards too.</p>
+  <p id="a-fallen-commanders-host"><strong>His army fights on</strong> under a captain, with no hero's skills. Left alone on an enemy realm's province whose garrison still stands, it storms that garrison in the next phase, and takes the province only if it wins.</p>
 
   <h3 id="battle-lines">The battle lines</h3>
   <div class="wrap"><table class="tbl">

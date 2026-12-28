@@ -278,6 +278,65 @@ describe('a friend marching on the same province in the same season may join the
       ]);
     });
   });
+  // R-549: his step is a march like any other, so one his own Move could not make he does not make (no roll is made for
+  // him), and one he makes costs him a move point
+  const HIS_OWN_MOVE_COULD_NOT: [string, (b: Board, friend: Character) => void][] = [
+    [
+      'has no move points left',
+      (b, friend) => {
+        (b.tc['movePoints'] as Record<number, number>)[friend.id] = 0;
+      },
+    ],
+    [
+      'leads a ship, and would go overland',
+      (_b, friend) => {
+        friend.armies.push(...units(1, 'Galleon Fleet', 'Average'));
+      },
+    ],
+    [
+      'would land from the sea with no sea points left',
+      (b, friend) => {
+        const here = must(b.G.world.provinces[friend.location], 'his province');
+        here.terrain = 'sea';
+        (b.tc['seaMovePoints'] as Record<number, number>)[friend.id] = 0;
+      },
+    ],
+    [
+      'is held by an unfinished battle where he stands',
+      (b, friend) => {
+        const here = must(b.G.world.provinces[friend.location], 'his province');
+        hero(b, { player: 1, at: here, troops: 1 });
+        here._battleUnresolved = true;
+      },
+    ],
+  ];
+  describe.each([
+    ['a neutral guard', 'Contingent unify: ', 'cannot link up with'],
+    ['an enemy hero', ' unifies with ', 'misses the timing'],
+  ])('R-549: against %s', (holder, joins, misses) => {
+    test.each(HIS_OWN_MOVE_COULD_NOT)('a friend who %s does not join, and no roll is made', (_, staged) => {
+      const { t, at, friend, friendsOrder } = aFriendMarchesOn(holder, 0, [], undefined, undefined, staged);
+      expect({
+        joins: t.includes(joins),
+        misses: t.includes(misses),
+        friendAt: friend.location,
+        friendsOrderSpent: friendsOrder._unifiedWith,
+      }).toEqual({ joins: false, misses: false, friendAt: at.id, friendsOrderSpent: undefined });
+    });
+    test("a friend who joins spends one of his move points, and leaves his own province's list", () => {
+      let points: Record<number, number> = {};
+      let before = 0;
+      const { to, at, friend } = aFriendMarchesOn(holder, 0, [], undefined, undefined, (b, f) => {
+        points = b.tc['movePoints'] as Record<number, number>;
+        before = must(points[f.id], 'his move points');
+      });
+      expect([points[friend.id], at.characters.includes(friend.id), to.characters.includes(friend.id)]).toEqual([
+        before - 1,
+        false,
+        true,
+      ]);
+    });
+  });
   // R-429: a Forced March he may give is a Move, so he may join on it; one the turn refuses is no march
   test.each(['a neutral guard', 'an enemy hero'])(
     'against %s, a friend on a Forced March joins as one on a Move does, if he has the mastery',
