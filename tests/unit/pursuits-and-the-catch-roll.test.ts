@@ -498,6 +498,30 @@ describe('the catch', () => {
     expect(friend._foughtStalledBattlePhase).toBe(PH);
     expect(q._foughtStalledBattlePhase).toBe(PH);
   });
+  test.each([
+    ['a stalled or chase battle', (_b: Board, friend: Character) => (friend._foughtStalledBattlePhase = PH)],
+    [
+      'an ordinary battle',
+      (b: Board, friend: Character) => ((b.tc['fieldBattlePhase'] as Record<number, number>)[friend.id] = PH),
+    ],
+  ])(
+    'R-547: a companion who has fought %s this phase stands aside with his host; one of an earlier phase stands with the quarry',
+    (_, hasFought) => {
+      const { b, c } = together(1, 12, 1);
+      const tired = hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green' });
+      hasFought(b, tired);
+      const rested = hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green' });
+      rested._foughtStalledBattlePhase = PH - 1;
+      (b.tc['fieldBattlePhase'] as Record<number, number>)[rested.id] = PH - 1;
+      const hisHost = structuredClone(tired.armies);
+      caught(() => {
+        advancePursuit(b.tc, c, PH);
+      });
+      expect(BATTLE.test(allText(b))).toBe(true);
+      expect([tired.armies, tired.location, tired['_retreatedThisTurn']]).toEqual([hisHost, b.X.id, undefined]);
+      expect(rested._foughtStalledBattlePhase).toBe(PH);
+    },
+  );
 });
 
 describe('an unarmed hunter and an armed quarry', () => {
