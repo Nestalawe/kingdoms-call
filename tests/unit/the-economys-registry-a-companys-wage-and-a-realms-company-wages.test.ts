@@ -31,6 +31,8 @@ function everyHost(): (readonly [wage: number, tookTheSpoils: boolean])[][] {
 
 test("a company's wage this turn: the Orcish war-spoils' half, its half golds carried company by company, as Early Winter wrote it", () => {
   let hosts = 0;
+  // 69,904 hosts, up to four companies each: only a company whose wage or carry differs is written down
+  const differ: string[] = [];
   for (const host of everyHost()) {
     hosts += 1;
     let _orcFrac = 0;
@@ -58,10 +60,15 @@ test("a company's wage this turn: the Orcish war-spoils' half, its half golds ca
         theHalfGoldsCarried: theCarry,
       });
       theCarry = got.theHalfGoldsCarried;
-      expect(got.theWage, `${JSON.stringify(host)}: company ${String(i)}'s wage`).toBe(w);
-      expect(theCarry, `${JSON.stringify(host)}: the carry after company ${String(i)}`).toBe(_orcFrac);
+      if (!Object.is(got.theWage, w))
+        differ.push(`${JSON.stringify(host)}: company ${String(i)}'s wage is ${String(got.theWage)}, not ${String(w)}`);
+      if (!Object.is(theCarry, _orcFrac))
+        differ.push(
+          `${JSON.stringify(host)}: the carry after company ${String(i)} is ${String(theCarry)}, not ${String(_orcFrac)}`,
+        );
     });
   }
+  expect(differ.slice(0, 10), `${String(differ.length)} differ (the first ten)`).toEqual([]);
   expect(hosts).toBe(16 + 16 ** 2 + 16 ** 3 + 16 ** 4);
   // the reported case (2026-09-27): four 3g companies and a 4g one, 16g, pay 8g
   let theCarry = 0;

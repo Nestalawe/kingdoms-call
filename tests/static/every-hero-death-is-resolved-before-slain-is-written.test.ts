@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { SRC, callsTo, compactPage, pageScripts } from '../lib/source.ts';
+import { SRC, callsTo, compactPageWhereItWrites, pageScripts } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const GM = 'kingdoms-call-gm-portal.html';
@@ -32,7 +32,9 @@ test(
   'every other personal-combat death (thief, Charm backlash, lair, assassination, duel, shot, ambush, chase) goes through reportHeroFall',
   timeLimitForTheWork({ everyFileReads: 1 }),
   () => {
-    expect((compactPage(GM).match(/reportHeroFall\(/g) ?? []).length).toBeGreaterThanOrEqual(13);
+    expect(
+      (compactPageWhereItWrites(GM, /reportHeroFall/).match(/reportHeroFall\(/g) ?? []).length,
+    ).toBeGreaterThanOrEqual(13);
   },
 );
 

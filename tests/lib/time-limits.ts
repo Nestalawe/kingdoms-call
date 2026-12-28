@@ -3,13 +3,13 @@
 //
 // Vitest's own limit, 5 s (a hook's, 10 s), suits a test that reads a few files or calls a function, or asks ESLint for
 // one file's config or lints one file without types: under a second even on GitHub's runners. A test that builds the
-// site, builds a TypeScript program, runs a tool over the tree, reads every file of src/ or plays a whole matrix game
-// takes longer: on a runner, with the other tests of its job beside it, several times what it takes on a laptop. So it
-// gets an allowance for each piece of that work, about five times the longest the piece has taken on GitHub's runners
-// (each figure below), so a slow runner still passes and a test that hangs still stops. A property test gets an
-// allowance for each input it tries, so KC_FULL's ten times the inputs get ten times the time. A hook or test that
-// plays a whole matrix game must name it (static/a-hook-or-test-that-plays-a-whole-matrix-game-names-it-in-its-time-
-// limit.test.ts).
+// site, builds a TypeScript program, runs a tool over the tree, reads every file of src/, boots a portal in jsdom or
+// plays a whole matrix game takes longer: on a runner, with the other tests of
+// its job beside it, several times what it takes on a laptop. So it gets an allowance for each piece of that work,
+// about five times the longest the piece has taken on GitHub's runners (each figure below), so a slow runner still
+// passes and a test that hangs still stops. A property test gets an allowance for each input it tries, so KC_FULL's ten
+// times the inputs get ten times the time. A hook or test that plays a whole matrix game must name it
+// (static/a-hook-or-test-that-plays-a-whole-matrix-game-names-it-in-its-time-limit.test.ts).
 //
 // A limit, never a retry, a re-run or a smaller run instead (tests/README.md): a test passes the first time or fails.
 // eslint.config.js refuses a `retry`, `retries` or `repeats` in any test file, and tests/setup/each.ts fails a test set
@@ -36,7 +36,11 @@ export const ALLOWANCE_MS = {
   /** Every file of src/ (or of a copy of it, of a page, of the tests or of the repository) copied, removed, or read by
    *  its syntax tree: up to 3.2 s on a runner (three copies of the repository removed went past 10 s once, #239). */
   everyFileReads: 15_000,
-  /** One whole game of the balance matrix played on the engine (every turn up to MAX_TURNS), in the test's process,
+  /** One portal booted in jsdom: its page parsed, every script of it run, its start-up on the fake database, the wait
+   *  a page test gives that (0.9 s) and the few clicks or calls after it: up to 2.7 s on a runner, and past 5 s on a
+   *  Windows laptop at full load. */
+  pagesBooted: 14_000,
+3229  /** One whole game of the balance matrix played on the engine (every turn up to MAX_TURNS), in the test's process,
    *  with what the test checks on each turn: bots-32 with a report for every realm every turn, as the reports test once
    *  played it, took up to 10.1 s on a runner (its hook failed #351 at Vitest's 10 s; 2.8 s on a laptop). */
   matrixGamesPlayed: 50_000,
@@ -52,7 +56,8 @@ export function timeLimitForTheWork(work: TheWork): { timeout: number } {
     (work.typeScriptPrograms ?? 0) * ALLOWANCE_MS.typeScriptPrograms +
     (work.toolRuns ?? 0) * ALLOWANCE_MS.toolRuns +
     (work.everyFileReads ?? 0) * ALLOWANCE_MS.everyFileReads +
-    (work.matrixGamesPlayed ?? 0) * ALLOWANCE_MS.matrixGamesPlayed;
+    (work.pagesBooted ?? 0) * ALLOWANCE_MS.pagesBooted +
+4244    (work.matrixGamesPlayed ?? 0) * ALLOWANCE_MS.matrixGamesPlayed;
   if (!(timeout > 0))
     throw new Error('A test given a time limit names the work it does: Vitest keeps 5 s for the rest.');
   return { timeout: asThisRunGivesIt(timeout) };

@@ -39,7 +39,7 @@ import {
   THE_WILD_CREATURES_BY_TERRAIN,
   THE_WILD_MONSTERS_BY_TERRAIN,
 } from '../../src/content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
-import { compactPage } from '../lib/source.ts';
+import { compactPageWhereItWrites } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const GM = 'kingdoms-call-gm-portal.html';
@@ -193,11 +193,14 @@ describe("the world's land pools and the sea pass", () => {
     THE_WILD_CREATURES_BY_TERRAIN,
     THE_WILD_MONSTERS_BY_TERRAIN,
   };
-  let theGmPagesCode = '';
-  // Every script of the GM page read by its syntax tree (the one layout): the seas by kind's stage (S6) among them.
+  // The GM page's scripts that write each name, read by their syntax trees (the one layout): the seas by kind's stage
+  // (S6) among them. A script that doesn't write the name can't hold the code looked for.
+  let theCodeThatWritesLeviathanPods = '';
+  let theCodeThatWritesKraken = '';
   beforeAll(
     () => {
-      theGmPagesCode = compactPage(GM);
+      theCodeThatWritesLeviathanPods = compactPageWhereItWrites(GM, /Leviathan Pods/);
+      theCodeThatWritesKraken = compactPageWhereItWrites(GM, /Kraken/);
     },
     timeLimitForTheWork({ everyFileReads: 1 }).timeout,
   );
@@ -222,14 +225,15 @@ describe("the world's land pools and the sea pass", () => {
   });
 
   test('the sea pass no longer keys its Veteran guard on Leviathan Pods', () => {
-    expect(theGmPagesCode.length).toBeGreaterThan(10_000);
-    expect(theGmPagesCode).not.toMatch(/isTier5=chosen==='Leviathan Pods'/);
+    expect(theCodeThatWritesLeviathanPods).toContain('Leviathan Pods');
+    expect(theCodeThatWritesLeviathanPods).not.toMatch(/isTier5=chosen==='Leviathan Pods'/);
   });
 
   test('a Kraken sea is still the race "Primal:Kraken"', () => {
-    const afterTheSeaTypes = theGmPagesCode.slice(theGmPagesCode.indexOf('PRIMAL_SEA_TYPES.slice()'));
+    const afterTheSeaTypes = theCodeThatWritesKraken.slice(theCodeThatWritesKraken.indexOf('PRIMAL_SEA_TYPES.slice()'));
     expect(
-      theGmPagesCode.includes("replace('Eldritch Kraken','Kraken')") || afterTheSeaTypes.includes("'Primal:Kraken'"),
+      theCodeThatWritesKraken.includes("replace('Eldritch Kraken','Kraken')") ||
+        afterTheSeaTypes.includes("'Primal:Kraken'"),
     ).toBe(true);
   });
 });

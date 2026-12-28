@@ -176,13 +176,22 @@ test('the bots’ diplomacy names the turn’s world only to make the inputs, ch
   expect(everyUseOfTheWorldOutsideItsPlaces(THE_BOTS_DIPLOMACY, planted)).toHaveLength(1);
 });
 
+/** The files of src/ whose text writes a maker's name: the others can't name one, so their trees aren't made. (An escape
+ *  can write a name too, so a file with one is read in full.) */
+const THE_FILES_THAT_WRITE_A_MAKER = EVERY_FILE_OF_SRC.filter((name) => {
+  const text = fs.readFileSync(path.join(SRC, name), 'utf8');
+  return text.includes('\\u') || [...THE_INPUTS_MAKERS].some((maker) => text.includes(maker));
+});
+
 test('nothing in src/ makes a computer realm’s input but the plan, the diplomacy and the research choice', () => {
-  const makers = EVERY_FILE_OF_SRC.filter(
+  // each of the files that make it writes a maker's name, so the narrowing finds them
+  expect(THE_FILES_THAT_WRITE_A_MAKER).toEqual(expect.arrayContaining([...THE_FILES_THAT_MAKE_THE_INPUT]));
+  const makers = THE_FILES_THAT_WRITE_A_MAKER.filter(
     (name) => everyCallOf(THE_INPUTS_MAKERS, name, fs.readFileSync(path.join(SRC, name), 'utf8')).length > 0,
   );
   expect(makers.filter((name) => !THE_FILES_THAT_MAKE_THE_INPUT.has(name))).toEqual([]);
   // nor names a maker at all elsewhere: an import under another name, or a type worked out from one
-  const naming = EVERY_FILE_OF_SRC.filter(
+  const naming = THE_FILES_THAT_WRITE_A_MAKER.filter(
     (name) =>
       !THE_FILES_THAT_MAKE_THE_INPUT.has(name) &&
       everyUseOf(THE_INPUTS_MAKERS, name, fs.readFileSync(path.join(SRC, name), 'utf8')).length > 0,
