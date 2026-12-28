@@ -43,3 +43,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-480](R-480-invisibility-may-hide-a-hero-of-your-realm-or-an-allys-in-your-province-items-hide-the-wearer-only.md) | Invisibility may be cast on a hero of your realm or an ally's in your province; an item hides its wearer only | 2026-12-21 | Confirmed |
 | [R-482](R-482-oratory-and-phantasmal-armies-reach-an-allied-realms-hero-in-the-province.md) | Oratory and Phantasmal Armies reach an allied realm's hero in the province | 2026-12-21 | Confirmed |
 | [R-555](R-555-illusory-terrain-never-fools-an-ally-of-the-caster.md) | Illusory Terrain never fools an ally of the caster | 2026-12-28 | Confirmed |
+| [R-557](R-557-illusory-terrain-spares-the-casters-allies-in-battle-and-an-ally-does-not-end-it.md) | Illusory Terrain spares the caster's allies in battle, and an ally's hero does not end it | 2026-12-28 | Confirmed |

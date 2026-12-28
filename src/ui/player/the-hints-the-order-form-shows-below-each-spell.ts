@@ -36,7 +36,7 @@ export const SPELL_HINTS = {
   'Telekinetic Storm':
     'Target: an enemy hero leading armies in your province. A number of their units equal to your skill level (counted to 5) are struck: Green units are destroyed, skeletal units shatter outright, and every other struck unit PERMANENTLY drops one experience level. Combat: 12% of the target\u2019s max HP, +3% per Psychic level (15% at 1, 27% at 5), as damage (you take a quarter of that). Battle: halves the enemy commander\u2019s Tactical bonus, on land, if he has any.',
   'Illusory Terrain':
-    'Target: a province you\u2019re in or adjacent to. Cloaks it in a false, ever-shifting terrain: enemies who fight there are disoriented, each unit fighting as if in the worst terrain for its kind (at least \u221215%). An enemy hero who enters dispels it at the end of that turn; 20%/turn natural fade.',
+    'Target: a province you\u2019re in or adjacent to. Cloaks it in a false, ever-shifting terrain: enemies who fight there are disoriented, each unit fighting as if in the worst terrain for its kind (at least \u221215%). An enemy hero who enters dispels it at the end of that turn; 20%/turn natural fade. Your allies see the true land, fight there unhindered and do not dispel it.',
   'Phantasmal Armies':
     'Target: yourself, or a hero of your realm or an allied realm in your province. Spectral duplicates of their humanoid armies \u2014 10% of the host per caster level, counted to level 5, at least one \u2014 march and fight with the real host for the rest of the turn. The doubles never appear in the roster, need no berth aboard ship, and melt away if their originals fall or the force is beaten.',
   'Hide Lairs':
