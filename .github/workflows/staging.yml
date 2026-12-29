@@ -20,6 +20,11 @@
 # kc-config.js pointing at the staging database (variables STAGING_SUPABASE_URL, STAGING_SUPABASE_KEY),
 # all in the "staging" environment. That kc-config.js also names the PR and commit, which every page's
 # footer shows (public/kc-staging-footer.js).
+#
+# Once the site is up, the "tries" job uses it in Chrome as people do (.github/scripts/staging-tries.ts): each page
+# opens, the test GM starts a made-up game and resolves a turn, a player reads the turn's report, and the Overlord signs
+# in. It signs in as the test accounts, with the secret STAGING_TEST_PASSWORD, so it installs nothing: plain Node, and
+# the Chrome GitHub's runner comes with. It may only read; a try that fails turns this check red and leaves the site up.
 name: Staging
 
 on:
@@ -183,3 +188,28 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_SHA: ${{ github.event.pull_request.head.sha }}
           BUILT_SHA: ${{ github.sha }}
+
+  tries:
+    name: staging tries
+    needs: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment:
+      name: staging
+      deployment: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Try the site as the test accounts
+        run: node .github/scripts/staging-tries.ts
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          STAGING_TEST_PASSWORD: ${{ secrets.STAGING_TEST_PASSWORD }}

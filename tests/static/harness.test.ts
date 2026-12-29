@@ -2443,6 +2443,20 @@ describe('CI', () => {
     expect(stagingCommentProblems(buildsHead)).toEqual(['build: checks out another commit']);
   });
 
+  // The automatic tries sign in as staging's test accounts, so they run in a job of their own that may only read and holds
+  // the accounts' password alone: neither staging's database address nor the key its site is published with.
+  test("staging's tries run once the site is up, and may only read, with the test accounts' password alone", () => {
+    const tries = readWorkflow(stagingText).jobs.get('tries') ?? '';
+    expect(tries).toMatch(/^ {4}needs: staging$/m);
+    expect(permissionsAt(tries, 4)).toEqual(['contents: read']);
+    expect(tries).toMatch(/^ {4}environment:\n {6}name: staging\n {6}deployment: false\n/m);
+    expect([...tries.matchAll(/secrets\.(\w+)/g)].map((m) => m[1])).toEqual(['STAGING_TEST_PASSWORD']);
+    expect([...tries.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1])).toEqual([
+      'node .github/scripts/staging-tries.ts',
+    ]);
+    expect(tries).not.toMatch(/continue-on-error|\|\|/);
+  });
+
   // Each TypeScript script a workflow runs with Node says it is a module: its name ends .mts, or the package.json nearest
   // its folder says "type": "module". Otherwise Node parses it as CommonJS first, fails, parses it again as a module and
   // prints MODULE_TYPELESS_PACKAGE_JSON (the deploy's keep step did on every deploy, #187, #188). The repository's own
