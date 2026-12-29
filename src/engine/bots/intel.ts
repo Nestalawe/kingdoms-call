@@ -1463,18 +1463,15 @@ function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
 // them (else the assumed profile): no report shows a rival hero's Druid. His things are those the spies' record
 // names, not those he carries now, and he bears no curse or battle mark (no report shows one); a companion's aura
 // doesn't lift him, as no spy's record of him tells of it.
-/** A commander as the viewer knows him: his own realm's (or anyone's, with no viewer named) as he is; a rival's with
- *  the skills `botSkillsFor` gives, the things the viewer's spies' record of him names (none without one), and no
- *  marks. */
+/** A commander as the viewer (the computer realm planning) knows him: his own realm's (or anyone's, with no viewer
+ *  named) as he is; a rival's, or one of no realm, with the skills `botSkillsFor` gives, the things the viewer's
+ *  spies' record of him names (none without one), and no marks. */
 function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim>(
   input: TheInputAComputerRealmPlansFrom,
   c: C,
   viewerPi: number | null | undefined,
 ): C {
   if (viewerPi == null || c.player === viewerPi) return c;
-  // A commander of no realm (a guard's chieftain) as the view shows him; as he is for a viewer whose view the
-  // input doesn't hold (a realm other than the one planning)
-  if (c.player == null && !theViewARealmShowsTheComputerRealm(input, viewerPi)) return c;
   return {
     ...c,
     race: theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi),
@@ -1488,17 +1485,14 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
 }
 /** R-043: the race realm `viewerPi`'s report shows of hero `c`. A hero of its own, or of no realm (his
  *  race shows wherever he is seen), as he is; another realm's hero as its record of the heroes it has met names it
- *  (seenCharIntel), none without one. With no viewer named, or one whose view the input doesn't hold (a realm other
- *  than the one planning), as he is. */
+ *  (seenCharIntel), none without one. With no viewer named, as he is. */
 function theRaceOfAHeroAsTheViewerKnowsIt(
   input: TheInputAComputerRealmPlansFrom,
   c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'race'>,
   viewerPi: number | null | undefined,
 ): string | null | undefined {
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.race;
-  const view = theViewARealmShowsTheComputerRealm(input, viewerPi);
-  if (!view) return c.race;
-  return view.me.seenCharIntel?.[String(c.id)]?.race;
+  return input.view().me.seenCharIntel?.[String(c.id)]?.race;
 }
 /** R-043: a hero's own alignment as realm `viewerPi`'s report shows it, as his race is shown (above): another
  *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. (The Druid check
@@ -1509,9 +1503,7 @@ function theAlignmentOfAHeroAsTheViewerKnowsIt(
   viewerPi: number | null | undefined,
 ): string | null | undefined {
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.alignment;
-  const view = theViewARealmShowsTheComputerRealm(input, viewerPi);
-  if (!view) return c.alignment;
-  return view.me.seenCharIntel?.[String(c.id)]?.alignment;
+  return input.view().me.seenCharIntel?.[String(c.id)]?.alignment;
 }
 /** R-043: the race realm `viewerPi`'s report shows of realm `j`: its own; none of another realm, as no
  *  report shows a realm's race. */

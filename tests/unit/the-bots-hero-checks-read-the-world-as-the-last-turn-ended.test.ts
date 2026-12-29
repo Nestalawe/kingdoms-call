@@ -12,7 +12,7 @@
 // the middle of the fame band the report tells it in, never its level. A hunter and a duel stance
 // weigh a hero out of sight by the realm and crown the realm's note of him gives. A hunter's duel copy of a
 // rival hero takes his realm's creed as its card shows it and no race no report shows, even where its record of the
-// heroes it has met names his (R-243).
+// heroes it has met names his (R-243). What its spies told it of a rival hero counts for 8 turns, and no longer.
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -31,6 +31,7 @@ import {
   botSeesChar,
   botTargetDefence,
   botVisibleCharsIn,
+  theItemsTheBotsKnowARivalsHeroCarries,
   theCreedOfARealmAsTheComputerRealmKnowsIt,
   theRealmHasWordThatTheHeroFell,
 } from '../../src/engine/bots/intel.ts';
@@ -435,6 +436,30 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 2), 'the realm it never met').toBe(neutral);
     // no relations kept this turn: the rules it asks read the world itself
     expect(botTheWorldWithTheRelationsTheRealmKnows(G, theInputAComputerRealmPlansFrom(G, 0))).toBe(G);
+  });
+
+  test("its spies' record of a rival hero tells his skills and his things 8 turns on, and nothing at 9", () => {
+    const { b, me } = stage(); // turn 10
+    const theRecordOf = (turn: number) => ({ turn, skills: { melee: 4 }, items: ['Crown of Command'] });
+    const eightTurnsAgo = b.hero({ player: 1, at: b.X });
+    const nineTurnsAgo = b.hero({ player: 1, at: b.X });
+    me['_spiedHeroSkills'] = {
+      [String(eightTurnsAgo.id)]: theRecordOf(2),
+      [String(nineTurnsAgo.id)]: theRecordOf(1),
+    };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    const itsWordOf = (h: typeof eightTurnsAgo) => ({
+      skills: botKnownSkills(input, 0, h),
+      things: theItemsTheBotsKnowARivalsHeroCarries(input, 0, h).map((it) => it.name),
+    });
+    expect(itsWordOf(eightTurnsAgo), 'spied 8 turns ago').toEqual({
+      skills: { melee: 4 },
+      things: ['Crown of Command'],
+    });
+    expect(itsWordOf(nineTurnsAgo), 'spied 9 turns ago').toEqual({ skills: null, things: [] });
   });
 
   test("a rival commander: the things its spies' record of him names, no companion's aura (B-17bw)", () => {
