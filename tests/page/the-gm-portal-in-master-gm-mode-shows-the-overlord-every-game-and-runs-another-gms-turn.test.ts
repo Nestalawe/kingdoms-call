@@ -11,6 +11,7 @@
 // the checks (the turn moves on, the game stays its GM's, the GM's log is written) hold on any seed.
 // Level 4 (page): the role the sign-in finds decides the list, the watcher, the backfills and the Run turn now button
 // across the GM portal's files, on the database's answers; no lower level signs in.
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { DB_VERSION } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld, type TheGameMastersWorld } from '../lib/fake-db.ts';
@@ -18,10 +19,12 @@ import {
   bootThePageOnAFakeDatabaseKeepingItsErrors,
   type APageBootedWithItsErrorsKept,
 } from '../lib/a-page-booted-in-jsdom-on-a-fake-database-with-its-errors-kept.ts';
-import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
+import { ALLOWANCE_MS, timeLimitForTheWork, timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 
 const GM = 'kingdoms-call-gm-portal.html';
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+/** How long the Overlord's list is left open: past the watcher's first tick, 3 s after a sign-in that starts one. */
+const PAST_THE_WATCHERS_FIRST_TICK_MS = 3_600;
 /** How long Run turn now may take to resolve the two-bot game, and the hook's limit around it. */
 const RUN_TURN_NOW_WAIT_MS = 30_000;
 
@@ -139,32 +142,37 @@ describe("the Overlord's list", () => {
   const seen: Record<string, unknown> = {};
   let errs: string[] = [];
 
-  beforeAll(async () => {
-    const page = await bootTheGmPortal('ov1', { waitMs: 3600 }); // past the watcher's first tick (3 s)
-    const { S, W, doc } = page;
-    errs = page.errs;
-    seen['listed'] = listed(doc);
-    seen['groups'] = [...doc.querySelectorAll('#games-list .gm-group')].map((g) => g.getAttribute('data-gm')).join('|');
-    seen['newGame'] = shown(doc.getElementById('new-game-btn'));
-    seen['role'] = textOf(doc, 'gm-role-label');
-    const filter = doc.querySelector<HTMLInputElement>('#overlord-filter');
-    seen['filterShown'] = shown(filter);
-    const filterBy = (value: string): string | null => {
-      if (!filter) return null;
-      filter.value = value;
-      // `as`: the page's own Event, so the page's listeners take it
-      filter.dispatchEvent(new (W['Event'] as typeof Event)('input'));
-      return listed(doc);
-    };
-    seen['byGm'] = filterBy('pell');
-    seen['byGame'] = filterBy('MARCH');
-    filterBy('');
-    seen['watcher'] = W.eval('_autoWatcherTimer');
-    seen['g4Turn'] = gameOf(S, 'G4')?.['turn'];
-    seen['gamesSaved'] = writesTo(S, /^games\.update$/);
-    seen['resultsWritten'] = writesTo(S, /^game_results\.(insert|upsert)$/);
-    W.close();
-  });
+  beforeAll(
+    async () => {
+      const page = await bootTheGmPortal('ov1', { waitMs: PAST_THE_WATCHERS_FIRST_TICK_MS });
+      const { S, W, doc } = page;
+      errs = page.errs;
+      seen['listed'] = listed(doc);
+      seen['groups'] = [...doc.querySelectorAll('#games-list .gm-group')]
+        .map((g) => g.getAttribute('data-gm'))
+        .join('|');
+      seen['newGame'] = shown(doc.getElementById('new-game-btn'));
+      seen['role'] = textOf(doc, 'gm-role-label');
+      const filter = doc.querySelector<HTMLInputElement>('#overlord-filter');
+      seen['filterShown'] = shown(filter);
+      const filterBy = (value: string): string | null => {
+        if (!filter) return null;
+        filter.value = value;
+        // `as`: the page's own Event, so the page's listeners take it
+        filter.dispatchEvent(new (W['Event'] as typeof Event)('input'));
+        return listed(doc);
+      };
+      seen['byGm'] = filterBy('pell');
+      seen['byGame'] = filterBy('MARCH');
+      filterBy('');
+      seen['watcher'] = W.eval('_autoWatcherTimer');
+      seen['g4Turn'] = gameOf(S, 'G4')?.['turn'];
+      seen['gamesSaved'] = writesTo(S, /^games\.update$/);
+      seen['resultsWritten'] = writesTo(S, /^game_results\.(insert|upsert)$/);
+      W.close();
+    },
+    timeLimitGivenAsANumber(PAST_THE_WATCHERS_FIRST_TICK_MS + ALLOWANCE_MS.pagesBooted).timeout,
+  );
 
   test('the Overlord sees every game, whoever runs it', () => {
     expect(seen['listed']).toBe('G1,G2,G3,G4,G5,G6');
@@ -206,20 +214,23 @@ describe("a Game Master's portal is as before", () => {
   const seen: Record<string, unknown> = {};
   let errs: string[] = [];
 
-  beforeAll(async () => {
-    const page = await bootTheGmPortal('gm2', { waitMs: 1500 });
-    const { S, W, doc } = page;
-    errs = page.errs;
-    seen['listed'] = listed(doc);
-    seen['newGame'] = shown(doc.getElementById('new-game-btn'));
-    seen['filter'] = shown(doc.getElementById('overlord-filter'));
-    seen['watcher'] = W.eval('_autoWatcherTimer');
-    seen['g5Meta'] = gameOf(S, 'G5')?.['meta'];
-    await W.eval("openGame('G3')");
-    await wait(100);
-    seen['runTurnNow'] = shown(doc.getElementById('detail-run-turn-wrap'));
-    W.close();
-  });
+  beforeAll(
+    async () => {
+      const page = await bootTheGmPortal('gm2', { waitMs: 1500 });
+      const { S, W, doc } = page;
+      errs = page.errs;
+      seen['listed'] = listed(doc);
+      seen['newGame'] = shown(doc.getElementById('new-game-btn'));
+      seen['filter'] = shown(doc.getElementById('overlord-filter'));
+      seen['watcher'] = W.eval('_autoWatcherTimer');
+      seen['g5Meta'] = gameOf(S, 'G5')?.['meta'];
+      await W.eval("openGame('G3')");
+      await wait(100);
+      seen['runTurnNow'] = shown(doc.getElementById('detail-run-turn-wrap'));
+      W.close();
+    },
+    timeLimitForTheWork({ pagesBooted: 1 }).timeout,
+  );
 
   test('a GM sees only their own games', () => {
     expect(seen['listed']).toBe('G2,G3,G4,G5,G6');
@@ -246,18 +257,21 @@ describe("Run turn now on another GM's game", () => {
   const seen: Record<string, unknown> = {};
   let errs: string[] = [];
 
-  beforeAll(async () => {
-    const page = await bootTheGmPortal('ov1');
-    const { W, doc } = page;
-    errs = page.errs;
-    await W.eval("openGame('G3')");
-    await wait(100);
-    seen['name'] = textOf(doc, 'detail-game-name');
-    seen['runTurnNow'] = shown(doc.getElementById('detail-run-turn-wrap'));
-    seen['button'] = textOf(doc, 'detail-run-turn-btn');
-    seen['note'] = shown(doc.getElementById('detail-run-now-note'));
-    W.close();
-  });
+  beforeAll(
+    async () => {
+      const page = await bootTheGmPortal('ov1');
+      const { W, doc } = page;
+      errs = page.errs;
+      await W.eval("openGame('G3')");
+      await wait(100);
+      seen['name'] = textOf(doc, 'detail-game-name');
+      seen['runTurnNow'] = shown(doc.getElementById('detail-run-turn-wrap'));
+      seen['button'] = textOf(doc, 'detail-run-turn-btn');
+      seen['note'] = shown(doc.getElementById('detail-run-now-note'));
+      W.close();
+    },
+    timeLimitForTheWork({ pagesBooted: 1 }).timeout,
+  );
 
   test("the Overlord opens another GM's game", () => {
     expect(seen['name']).toBe('Hollow Reach');
@@ -344,27 +358,30 @@ describe('Stats and ?game=', () => {
   const seen: Record<string, unknown> = {};
   const errs: Record<string, string[]> = {};
 
-  beforeAll(async () => {
-    {
-      const page = await bootTheGmPortal('ov1');
-      const { W, doc } = page;
-      errs['stats'] = page.errs;
-      await W.eval('openStats(true)');
-      await wait(100);
-      seen['stats'] = [...doc.querySelectorAll('#stats-game option')].map((o) => o.textContent);
-      W.close();
-    }
-    for (const me of ['ov1', 'gm1']) {
-      const page = await bootTheGmPortal(me, { query: '?game=G2' });
-      const { W, doc } = page;
-      errs[me] = page.errs;
-      seen[me] = {
-        opened: doc.getElementById('sec-game-detail')?.classList.contains('section-active') ?? false,
-        name: textOf(doc, 'detail-game-name'),
-      };
-      W.close();
-    }
-  });
+  beforeAll(
+    async () => {
+      {
+        const page = await bootTheGmPortal('ov1');
+        const { W, doc } = page;
+        errs['stats'] = page.errs;
+        await W.eval('openStats(true)');
+        await wait(100);
+        seen['stats'] = [...doc.querySelectorAll('#stats-game option')].map((o) => o.textContent);
+        W.close();
+      }
+      for (const me of ['ov1', 'gm1']) {
+        const page = await bootTheGmPortal(me, { query: '?game=G2' });
+        const { W, doc } = page;
+        errs[me] = page.errs;
+        seen[me] = {
+          opened: doc.getElementById('sec-game-detail')?.classList.contains('section-active') ?? false,
+          name: textOf(doc, 'detail-game-name'),
+        };
+        W.close();
+      }
+    },
+    timeLimitForTheWork({ pagesBooted: 3 }).timeout,
+  );
 
   test("Stats names every game's turns", () => {
     expect(seen['stats']).toEqual(expect.arrayContaining([expect.stringMatching(/Fenmoor/)]));

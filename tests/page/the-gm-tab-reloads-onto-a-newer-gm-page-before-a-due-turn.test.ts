@@ -20,8 +20,13 @@
 // Level 4: the decision reads the booted page's metas, address and session storage. Red on its base (which
 // read the footer's stamp) and with the comparison or the 10-minute wait planted out (in the PR). No fake database
 // (`lib/fake-db.ts`): a client that answers "no session"
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { expect, test } from 'vitest';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each test boots the GM portal once. */
+const ONE_BOOT = timeLimitForTheWork({ pagesBooted: 1 });
 
 const GM = 'kingdoms-call-gm-portal.html';
 const START = Date.parse('2026-10-22T10:00:00Z');
@@ -137,7 +142,7 @@ async function bootTab(): Promise<Tab> {
   };
 }
 
-test('the page knows its own fingerprint, the one version.json names for it', async () => {
+test('the page knows its own fingerprint, the one version.json names for it', ONE_BOOT, async () => {
   const t = await bootTab();
   expect(t.mine).toMatch(/^[0-9a-f]{12}$/);
   expect(t.atLoad, 'the reload banner reads version.json once as the page loads').toEqual(['version.json no-store']);
@@ -146,7 +151,7 @@ test('the page knows its own fingerprint, the one version.json names for it', as
   t.W.close();
 });
 
-test('the same GM page in version.json: no reload, however long it has been', async () => {
+test('the same GM page in version.json: no reload, however long it has been', ONE_BOOT, async () => {
   const t = await bootTab();
   t.set(t.answer(t.mine));
   expect(await t.refresh('G1', 3)).toBe(false);
@@ -158,29 +163,33 @@ test('the same GM page in version.json: no reload, however long it has been', as
   t.W.close();
 });
 
-test('another GM page: a reload once it has been known for 10 minutes, and only once for a game and turn', async () => {
-  const t = await bootTab();
-  t.set(t.answer('aaaaaaaaaaaa'));
-  expect(await t.refresh('G1', 3), 'first seen now').toBe(false);
-  t.at(10 * MINUTE - 1000);
-  expect(await t.refresh('G1', 3), 'seen 9 minutes 59 seconds ago').toBe(false);
-  expect(t.reloads).toEqual([]);
-  t.at(10 * MINUTE);
-  expect(await t.refresh('G1', 3), 'seen 10 minutes ago').toBe(true);
-  expect(t.reloads).toHaveLength(1);
-  expect(t.reloads[0]).toContain('location.reload()');
-  expect(t.status()).toContain('a newer build of the GM portal is ready (build c0ffee1)');
-  expect(t.status()).toContain('reloading this tab before running The Long Winter Turn 3');
-  t.at(20 * MINUTE);
-  expect(await t.refresh('G1', 3), 'the same game and turn again').toBe(false);
-  expect(t.reloads).toHaveLength(1);
-  expect(await t.refresh('G1', 4), 'the next turn').toBe(true);
-  expect(t.reloads).toHaveLength(2);
-  expect(t.errors).toEqual([]);
-  t.W.close();
-});
+test(
+  'another GM page: a reload once it has been known for 10 minutes, and only once for a game and turn',
+  ONE_BOOT,
+  async () => {
+    const t = await bootTab();
+    t.set(t.answer('aaaaaaaaaaaa'));
+    expect(await t.refresh('G1', 3), 'first seen now').toBe(false);
+    t.at(10 * MINUTE - 1000);
+    expect(await t.refresh('G1', 3), 'seen 9 minutes 59 seconds ago').toBe(false);
+    expect(t.reloads).toEqual([]);
+    t.at(10 * MINUTE);
+    expect(await t.refresh('G1', 3), 'seen 10 minutes ago').toBe(true);
+    expect(t.reloads).toHaveLength(1);
+    expect(t.reloads[0]).toContain('location.reload()');
+    expect(t.status()).toContain('a newer build of the GM portal is ready (build c0ffee1)');
+    expect(t.status()).toContain('reloading this tab before running The Long Winter Turn 3');
+    t.at(20 * MINUTE);
+    expect(await t.refresh('G1', 3), 'the same game and turn again').toBe(false);
+    expect(t.reloads).toHaveLength(1);
+    expect(await t.refresh('G1', 4), 'the next turn').toBe(true);
+    expect(t.reloads).toHaveLength(2);
+    expect(t.errors).toEqual([]);
+    t.W.close();
+  },
+);
 
-test('a third GM page, deployed after the second was seen: it waits its own 10 minutes', async () => {
+test('a third GM page, deployed after the second was seen: it waits its own 10 minutes', ONE_BOOT, async () => {
   const t = await bootTab();
   t.set(t.answer('aaaaaaaaaaaa'));
   expect(await t.refresh('G1', 3)).toBe(false);
@@ -195,7 +204,7 @@ test('a third GM page, deployed after the second was seen: it waits its own 10 m
   t.W.close();
 });
 
-test('version.json unreadable: no reload, and nothing in the console', async () => {
+test('version.json unreadable: no reload, and nothing in the console', ONE_BOOT, async () => {
   const t = await bootTab();
   t.set(t.answer('aaaaaaaaaaaa'));
   expect(await t.refresh('G1', 3)).toBe(false);

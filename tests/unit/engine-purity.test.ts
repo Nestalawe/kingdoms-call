@@ -376,15 +376,20 @@ describe('a fault planted in a copy of src/ turns it red', () => {
 });
 
 describe('Claude’s turn tool replays the matrix’s own game (B-17aj)', () => {
-  test('a bot realm’s report for turn 8 hashes as every realm’s baseline holds the report turn 7 wrote', () => {
-    const read = aRealmsTurnReplayed(theGameToReplay(GAME.id), 1, 8);
-    const kept = readReports('A').find((g) => g.id === GAME.id)?.turns[6];
-    const report = withoutStamps(read.report);
-    expect(kept?.split(' ').find((each) => each.startsWith('1:'))).toBe(`1:${playHash(report)}/${proseHash(report)}`);
-    expect(read.isBot).toBe(true);
-    expect(read.view['realm']).toBe(1);
-    expect(read.view['turn']).toBe(read.report['turnNumber']);
-  });
+  // (the first seven turns of one of the matrix's games)
+  test(
+    'a bot realm’s report for turn 8 hashes as every realm’s baseline holds the report turn 7 wrote',
+    timeLimitForTheWork({ matrixGamesPlayed: 1 }),
+    () => {
+      const read = aRealmsTurnReplayed(theGameToReplay(GAME.id), 1, 8);
+      const kept = readReports('A').find((g) => g.id === GAME.id)?.turns[6];
+      const report = withoutStamps(read.report);
+      expect(kept?.split(' ').find((each) => each.startsWith('1:'))).toBe(`1:${playHash(report)}/${proseHash(report)}`);
+      expect(read.isBot).toBe(true);
+      expect(read.view['realm']).toBe(1);
+      expect(read.view['turn']).toBe(read.report['turnNumber']);
+    },
+  );
 });
 
 describe('a recorded game replays exactly (B-17ak2)', () => {
@@ -392,8 +397,8 @@ describe('a recorded game replays exactly (B-17ak2)', () => {
     ROOT,
     'tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-realm-0-turns-2-to-7-played-by-claude-with-the-skill-that-plays-a-realm.json',
   );
-  // Three tests, one replay each: the three replays together ran past one test's time limit.
-  test('the committed recording ends on its hash', () => {
+  // Three tests, one replay each (a matrix game's first turns): the three together ran past one test's time limit.
+  test('the committed recording ends on its hash', timeLimitForTheWork({ matrixGamesPlayed: 1 }), () => {
     const recording = theRecordingIn(file);
     expect(theRecordingAsText(recording)).toBe(fs.readFileSync(file, 'utf8'));
     const replayed = theRecordingReplayed(recording);
@@ -402,7 +407,7 @@ describe('a recorded game replays exactly (B-17ak2)', () => {
       recording.savedGameHash,
     );
   });
-  test('without one turn’s orders the recording ends elsewhere', () => {
+  test('without one turn’s orders the recording ends elsewhere', timeLimitForTheWork({ matrixGamesPlayed: 1 }), () => {
     const recording = theRecordingIn(file);
     const [one, two, three, ...rest] = recording.turns;
     if (!one || !two || !three) throw new Error('the recording holds fewer than three turns');
@@ -410,7 +415,7 @@ describe('a recorded game replays exactly (B-17ak2)', () => {
     const dropped = theRecordingReplayed({ ...recording, turns: [one, two, { ...three, sent }, ...rest] });
     expect(dropped.savedGameHash).not.toBe(recording.savedGameHash);
   });
-  test('a renamed hero is a misfit', () => {
+  test('a renamed hero is a misfit', timeLimitForTheWork({ matrixGamesPlayed: 1 }), () => {
     const recording = theRecordingIn(file);
     const [one, two, three, ...rest] = recording.turns;
     if (!one || !two || !three) throw new Error('the recording holds fewer than three turns');

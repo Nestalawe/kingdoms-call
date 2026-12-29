@@ -214,6 +214,11 @@ describe('the compiler', () => {
 
 describe('the lint rules', () => {
   const eslint = new ESLint({ cwd: ROOT });
+  // The first config asked for loads eslint.config.js and every plugin; the cases after it only read what is loaded.
+  beforeAll(
+    () => theLintConfigEslintGivesAFile(eslint, path.join(ROOT, 'tests/static/harness.test.ts')),
+    timeLimitForTheWork({ toolRuns: 1 }).timeout,
+  );
   const level = (v: Linter.RuleEntry | undefined): number => {
     const s = Array.isArray(v) ? v[0] : v;
     return s === 'error' || s === 2 ? 2 : s === 'warn' || s === 1 ? 1 : 0;
@@ -717,15 +722,20 @@ describe('the lint rules', () => {
       expect(await restrictedFindings(file, code)).toEqual(expected);
     },
   );
-  test('a Math.random() and a new Date() planted in the real run-turn.ts are found', async () => {
-    const file = 'src/engine/run-turn.ts';
-    const real = read(file);
-    const before = await restrictedFindings(file, real);
-    const planted = await restrictedFindings(file, real + '\nexport const _x = Math.random(), _t = new Date();\n');
-    const line = String(real.split('\n').length + 1);
-    expect(before).toEqual([]);
-    expect(planted).toEqual([`${line} no-restricted-properties`, `${line} no-restricted-globals`]);
-  });
+  // ESLint builds the file's program for each of the two texts.
+  test(
+    'a Math.random() and a new Date() planted in the real run-turn.ts are found',
+    timeLimitForTheWork({ typeScriptPrograms: 2 }),
+    async () => {
+      const file = 'src/engine/run-turn.ts';
+      const real = read(file);
+      const before = await restrictedFindings(file, real);
+      const planted = await restrictedFindings(file, real + '\nexport const _x = Math.random(), _t = new Date();\n');
+      const line = String(real.split('\n').length + 1);
+      expect(before).toEqual([]);
+      expect(planted).toEqual([`${line} no-restricted-properties`, `${line} no-restricted-globals`]);
+    },
+  );
   // Each name the engine may not read, planted in an engine file: refused. In each exception's own file its one name
   // passes and another is still refused (the test above pins each file's whole list).
   test.for(NOT_IN_THE_ENGINE)('typeof %s planted in the engine is refused', async (name) => {
@@ -824,6 +834,20 @@ describe('the lint rules', () => {
     // and each at error, as every rule is (below)
     expect(notAtError(playwright.configs['flat/recommended'].rules ?? {}, rules)).toEqual(allowedOff);
   });
+
+  // The tests' helpers wait for the page's own signal too: a fixed wait planted in the screen tours' file or in a spec
+  // is refused whatever the page is called (the plugin's own rule knows it only as `page`). Each file's program is built.
+  test.for(['tests/lib/screens.ts', 'tests/browser/started.ts'])(
+    '%s: a planted fixed wait is an error',
+    timeLimitForTheWork({ typeScriptPrograms: 1 }),
+    async (file) => {
+      const code = `${read(file)}\nexport const planted = (p: Page) => p.waitForTimeout(300);\n`;
+      const [result] = await eslint.lintText(code, { filePath: path.join(ROOT, file) });
+      expect(fatalOf(result), file).toEqual([]);
+      const refused = (result?.messages ?? []).filter((m) => m.ruleId === 'no-restricted-properties');
+      expect(refused.map((m) => [m.severity, m.line])).toEqual([[2, code.split('\n').length - 1]]);
+    },
+  );
 
   // No rule is at warn: a warning passes the lint run, so every finding is an error, held
   // only in ESLint's suppressions. Read from every file ESLint lints.
@@ -1164,7 +1188,8 @@ describe('the test run', () => {
   // A test that builds the site, builds a TypeScript program, runs a tool or reads every file of src/ gets a time limit
   // sized to that work, and a property test one sized to its run count (tests/lib/time-limits.ts): only a limit, the
   // sum of the work's allowances. The static tests take every limit from it, none typed in as a number.
-  test("a test's time limit is sized to its work, and is only a limit", () => {
+  const READS_EVERY_UNIT_AND_SCENARIO_TEST = timeLimitForTheWork({ everyFileReads: 1 }); // by its syntax tree
+  test("a test's time limit is sized to its work, and is only a limit", READS_EVERY_UNIT_AND_SCENARIO_TEST, () => {
     const three = timeLimitForTheWork({ siteBuilds: 3 });
     expect(Object.keys(three)).toEqual(['timeout']);
     expect(three.timeout).toBe(3 * ALLOWANCE_MS.siteBuilds);

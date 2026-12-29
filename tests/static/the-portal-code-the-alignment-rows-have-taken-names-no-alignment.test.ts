@@ -26,6 +26,10 @@ import {
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
 import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-holds.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** Each function (or a file's top level) of the portal, the views or the shared rules the alignment rows have taken,
  *  by its file, from the row that took it: each row adds what it takes. */
@@ -109,7 +113,7 @@ test.for([
   ['src/views/every-realms-report-and-the-lines-each-realm-reads.ts', "return ['Evil', 'Undead'];", 2],
   ['src/shared/the-engines-rules-the-player-portal-shares.ts', "return 'Divine';", 1],
   ['src/engine/grand-design.ts', "return 'Pagan';", 0],
-] as const)('%s: %s raises alignmentChecksOutsideTheEngine by %i', ([file, body, rise]) => {
+] as const)('%s: %s raises alignmentChecksOutsideTheEngine by %i', EACH_COUNTS_THE_TREE_TWICE, ([file, body, rise]) => {
   const files = theCodeFiles();
   const asTheyAre = { ...readBaseline(), alignmentChecksOutsideTheEngine: alignmentChecksOutsideTheEngine(files) };
   expect(asTheyAre.alignmentChecksOutsideTheEngine, 'alignmentChecksOutsideTheEngine on the tree as it is').toBe(

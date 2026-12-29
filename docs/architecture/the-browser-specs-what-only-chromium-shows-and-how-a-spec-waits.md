@@ -15,11 +15,14 @@ image's `onerror` really firing). They are not part of `npm test`.
 - **The same answer every time**, as in Vitest: the Node check (`setup/global.ts`), the time zone and locale
   (`setup/fixed.mts`, in Node and in the browser), `KC_SEED` with the same default. No retries, and a `.only` fails
   the run. A failing spec keeps its trace in `test-results/` (in CI, the run's `playwright-traces` download).
-- **Wait for what happens, never a fixed time.** ESLint makes `waitForTimeout` an error in the specs, as well as a
-  focused or skipped spec (`eslint-plugin-playwright`). A spec waits for the page to finish starting
-  (`browser/started.ts`: the last thing each page's own start-up does), and checks with `expect.poll` or web-first
-  assertions, which retry until they pass or time out. Where a check is "it happens promptly", the poll's timeout is
+- **Wait for what happens, never a fixed time.** ESLint makes `waitForTimeout` an error in the specs and in the
+  tests' helpers (`lib/`), and a focused or skipped spec an error too (`eslint-plugin-playwright`). A spec waits for
+  the page to finish starting (`browser/started.ts`: the last thing each page's own start-up does), and checks with
+  `expect.poll` or web-first assertions, which retry until they pass or time out. Where a check is "it happens promptly", the poll's timeout is
   that time (`dispatches-badge`). Code a spec runs inside the page is passed as text when it uses the page's own
   globals.
+- **A screen tour in Chromium** (`lib/screens.ts`'s `runChromium`) reads each screen once it has settled: none of the
+  page's timers of 300 ms or less still to run, every image loaded or failed, every request answered, for three frames
+  together.
 - **The hostile-name tests are in two halves:** the jsdom half is one page test for each page
   (`page/the-*-hostile-names-show-as-text-…`), the Chromium half is `hostile-names.spec.ts`, one test per page and mode.

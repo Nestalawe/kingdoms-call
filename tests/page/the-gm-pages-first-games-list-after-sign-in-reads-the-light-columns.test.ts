@@ -5,8 +5,10 @@
 // Level 4 (page): onSignedIn ties the sign-in's probes to the list's read across five of the GM page's files, on the
 // page's own elements; the GM portal is booted in jsdom on a stand-in client that records each read's table and columns,
 // with a Game Master's session kept in the browser, so it signs in as it loads.
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { describe, expect, test } from 'vitest';
 import { bootJsdom, readPage } from '../lib/boot.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 /** A Supabase client with a Game Master signed in, whose reads answer nothing but the `games.meta` probe, which answers
  *  `theProbesError`; each read's table and columns are kept in `reads`, in order. */
@@ -62,7 +64,7 @@ async function theFirstGamesListAfterSignIn(
   return { list: reads[at], before: reads.slice(0, Math.max(at, 0)) };
 }
 
-describe("the GM page's first games list after sign-in", () => {
+describe("the GM page's first games list after sign-in", timeLimitForTheWork({ pagesBooted: 1 }), () => {
   test('the meta column there: the list asks for the light columns, never every game whole', async () => {
     const { list, before } = await theFirstGamesListAfterSignIn(null);
     expect(before).toContain('games:id,meta');

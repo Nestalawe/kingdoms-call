@@ -28,6 +28,10 @@ import {
   readBaseline,
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';
@@ -185,19 +189,23 @@ test.for([
   ['src/engine/bots/x.ts', 1],
   ['src/engine/rules/x.ts', 0],
   ['src/ui/gm/x.ts', 0],
-] as const)('a key planted in %s raises alignmentOrderChecksInEngine by %i', ([file, rise]) => {
-  const files = theCodeFiles();
-  const asTheyAre = { ...readBaseline(), alignmentOrderChecksInEngine: alignmentOrderChecksInEngine(files) };
-  expect(asTheyAre.alignmentOrderChecksInEngine).toBe(readBaseline()['alignmentOrderChecksInEngine']);
-  const planted = {
-    ...asTheyAre,
-    alignmentOrderChecksInEngine: alignmentOrderChecksInEngine([
-      ...files,
-      [file, "export const planted = (o: { action: string }): boolean => o.action === 'broker';\n"],
-    ]),
-  };
-  expect(planted.alignmentOrderChecksInEngine).toBe(asTheyAre.alignmentOrderChecksInEngine + rise);
-  const { rose } = compare(asTheyAre, planted);
-  expect(rose).toHaveLength(rise);
-  expect(rose.filter((r) => /^alignmentOrderChecksInEngine rose from \d+ to \d+\./.test(r))).toEqual(rose);
-});
+] as const)(
+  'a key planted in %s raises alignmentOrderChecksInEngine by %i',
+  EACH_COUNTS_THE_TREE_TWICE,
+  ([file, rise]) => {
+    const files = theCodeFiles();
+    const asTheyAre = { ...readBaseline(), alignmentOrderChecksInEngine: alignmentOrderChecksInEngine(files) };
+    expect(asTheyAre.alignmentOrderChecksInEngine).toBe(readBaseline()['alignmentOrderChecksInEngine']);
+    const planted = {
+      ...asTheyAre,
+      alignmentOrderChecksInEngine: alignmentOrderChecksInEngine([
+        ...files,
+        [file, "export const planted = (o: { action: string }): boolean => o.action === 'broker';\n"],
+      ]),
+    };
+    expect(planted.alignmentOrderChecksInEngine).toBe(asTheyAre.alignmentOrderChecksInEngine + rise);
+    const { rose } = compare(asTheyAre, planted);
+    expect(rose).toHaveLength(rise);
+    expect(rose.filter((r) => /^alignmentOrderChecksInEngine rose from \d+ to \d+\./.test(r))).toEqual(rose);
+  },
+);

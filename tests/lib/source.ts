@@ -690,6 +690,20 @@ export function compactPage(page: string, opts: SourceOptions = {}): string {
     .join('\n');
 }
 
+/** compactPage of the page's scripts whose text matches `words`, for a check of code that must write one of them. The
+ *  others can't hold such code, so their canonical trees aren't made (nearly all of the time, as callsTo says; as there,
+ *  a file with a Unicode escape is read in full). */
+export function compactPageWhereItWrites(page: string, words: RegExp, opts: SourceOptions = {}): string {
+  return pageScripts(page)
+    .filter((f) => !f.endsWith('.css'))
+    .filter((f) => {
+      const text = fs.readFileSync(fullPath(f, opts.src), 'utf8');
+      return words.test(text) || text.includes('\\u');
+    })
+    .map((f) => compactOf(f, opts))
+    .join('\n');
+}
+
 /** Every call of the function `name` in `file` (`name(…)`), in order: the function it is made in and its arguments.
  *  A file whose text never writes the name holds no call of it, so its canonical tree is not made (its types
  *  stripped, printed and parsed again: nearly all of the time of a check of every file of a page, which names the

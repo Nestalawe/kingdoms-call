@@ -28,6 +28,10 @@ import {
   THE_BATTLES_FUNCTIONS_OUTSIDE_ITS_FILES,
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** The top level of a file: what no function or table holds. */
 const TOP = '(top)';
@@ -603,7 +607,7 @@ test.for([
   ],
   ['src/engine/bots/intel.ts', 'botMarginFor', 'battleNumbersInTheBots', 1],
   ['src/engine/bots/intel.ts', 'aPlantedBotGuess', 'battleNumbersInTheBots', 0],
-] as const)('%s, in %s: a number raises %s by %i', ([file, fn, count, rise]) => {
+] as const)('%s, in %s: a number raises %s by %i', EACH_COUNTS_THE_TREE_TWICE, ([file, fn, count, rise]) => {
   const files = theCodeFiles();
   const theCount = THE_COUNTS[count];
   const asTheyAre = { ...readBaseline(), [count]: theCount(files) };
