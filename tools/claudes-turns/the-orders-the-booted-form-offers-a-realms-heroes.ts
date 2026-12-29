@@ -157,9 +157,9 @@ export type TheFormsVerdict =
 // choice through the form's own second field (a Rite of Blood's through the marks beside each company, which write it),
 // so that each later phase is built on where the earlier ones take him (the form's predicted location). A field that is
 // read-only or disabled is never written to: a target given to its order is refused. An order the form refuses is put
-// back to "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id and his
-// orders (JSON: five phases, each null or { action, target, extra? }; an extra left out or empty leaves the second field
-// as the form has it); returns each phase's verdict (JSON). The card of a hero
+// back to "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id
+// and his orders (JSON: five phases, each null or { action, target, extra? }; an extra left out or empty leaves the
+// second field as the form has it); returns each phase's verdict (JSON). The card of a hero
 // hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is there only once the order that makes
 // it is given, so a card is judged after the heroes; a card no order made has no phase at all ('no card in the form').
 const JUDGE_THE_ORDERS = `(id, phasesJson) => {${THE_FIELDS}
