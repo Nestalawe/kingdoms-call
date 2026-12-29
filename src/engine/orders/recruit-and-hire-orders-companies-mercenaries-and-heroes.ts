@@ -98,7 +98,8 @@ interface OrdersHeldForAHeroToBeHired {
   readonly player?: unknown;
   readonly orders?: (TurnOrder | null | undefined)[] | null | undefined;
 }
-/** The state as the hire's written orders read it: with the turn's lists of the orders held for a hero a realm means to hire and the plans held for him. */
+/** The state as the hire's written orders read it: with the turn's lists of the orders held for a hero a realm
+ *  means to hire and the plans held for him. */
 export type TheStateAsTheHireReadsIt = GameState & {
   _pendingHireOrders?: readonly OrdersHeldForAHeroToBeHired[] | undefined;
   _pendingSynthPlans?: unknown;

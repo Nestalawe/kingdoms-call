@@ -38,7 +38,8 @@ export interface OrdersHeldForAHero {
   readonly orders?: (TurnOrder | null | undefined)[] | null | undefined;
 }
 /** The state as the Cast Spell order reads it: its heroes and provinces as it marks them, the graveyard as a guard
- *  reads it (an older save may lack it), and the turn's lists of the heroes raised and the orders held for a hero a realm means to raise or charm. */
+ *  reads it (an older save may lack it), and the turn's lists of the heroes raised and the orders held
+ *  for a hero a realm means to raise or charm. */
 export type TheStateAsTheCastReadsIt = Omit<GameState, 'characters' | 'world' | 'heroGraveyard'> & {
   characters: AHeroAsTheCastMarksHim[];
   world: Omit<GameState['world'], 'provinces'> & { provinces: AProvinceAsTheCastMarksIt[] };
