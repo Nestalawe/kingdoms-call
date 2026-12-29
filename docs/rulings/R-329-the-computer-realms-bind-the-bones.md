@@ -16,4 +16,6 @@ confirmed by a maintainer on 17 December 2026 with B-50m's plan).
 Example: a computer Grimholt's King Morth, at home with three Average skeletal companies and 20g to spare, binds them
 for 6g.
 
+**Note:** since 30 December 2026 he binds once he can pay for three, though more may rise ([R-568](R-568-an-undead-computer-king-binds-the-bones-once-he-can-pay-for-three.md)).
+
 In the maintainer's words: "yes computer realms should use Bind the Bones, as they should use all abilities that human players use"

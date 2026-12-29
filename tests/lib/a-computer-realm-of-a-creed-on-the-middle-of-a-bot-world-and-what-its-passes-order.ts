@@ -6,6 +6,7 @@
 import { aBotBoard, type Character, type Province } from './the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { BOT_HEX_DIRS } from '../../src/engine/bots/intel.ts';
 import { theBlightsComeAfterTheCompaniesRaisedThere } from '../../src/engine/bots/the-blight-a-realm-lays-only-after-the-companies-raised-there.ts';
+import { anUndeadRealmsHeroesPractiseNecromancyFirst } from '../../src/engine/bots/the-necromancy-an-undead-realms-heroes-practise-before-any-other-skill.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
 import { runBotMovement } from '../../src/engine/bots/movement.ts';
 import { theHeroesAloneAreGivenAJob } from '../../src/engine/bots/the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts';
@@ -101,6 +102,7 @@ export function theOrders(
     else theHeroesAloneAreGivenAJob(inputs);
   }
   theBlightsComeAfterTheCompaniesRaisedThere(inputs);
+  anUndeadRealmsHeroesPractiseNecromancyFirst(inputs);
   return (c: Character): Orders => turnOrders[String(c.id)] ?? [];
 }
 /** An order's action and target, as one line. */

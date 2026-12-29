@@ -866,6 +866,26 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theMostTaxOfLandAnUndeadRealmBlights: z.number(),
   /** The most provinces a necromancer of an Undead realm with nothing to do walks to raise the dead. */
   theProvincesAwayANecromancerGoesToTheDead: z.number(),
+  /** Each hero of an Undead realm but its king practises Necromancy to this trained level before any other skill. */
+  theNecromancyAnUndeadRealmsHeroesPractiseTo: z.number(),
+  /** An Undead king binds the bones once he can pay for this many companies, though more may rise. */
+  theCompaniesAnUndeadKingBindsForThoughMoreMayRise: z.number(),
+  /** Once an Undead king leads this many companies or more, the best free commander raises a second host. */
+  theCompaniesAnUndeadKingLeadsFromWhichASecondHostIsRaised: z.number(),
+  /** An Undead realm's second host stays at a barrow, raising the dead, until it has this many companies. */
+  theCompaniesAnUndeadRealmsSecondHostGathersAtABarrow: z.number(),
+  /** The most provinces an Undead realm's hero with nothing to do walks to blight poor land. */
+  theProvincesAwayALoneHeroGoesToBlightLand: z.number(),
+  /** An Undead realm keeps the gold for this many blights back before its hosts raise living companies. */
+  theBlightsAnUndeadRealmKeepsGoldBackFor: z.number(),
+  /** What a barrow an Undead realm knows of and doesn't hold adds to its province's score as its hosts' target. */
+  theWorthOfABarrowToAnUndeadHost: z.number(),
+  /** What land on the way to the nearest such barrow adds to its score as their target, before the way is counted. */
+  theWorthOfLandOnTheWayToABarrow: z.number(),
+  /** What each province from there to that barrow takes off the worth of land on the way. */
+  whatEachProvinceToABarrowTakesOffThatWorth: z.number(),
+  /** What its own unexplored land adds to its score as an Undead realm's scout's target: a barrow may lie unfound there. */
+  theWorthOfItsOwnUnexploredLandToAnUndeadRealmsScout: z.number(),
   /** The most provinces a Divine realm's host with no fight ahead marches to raise its companies on holy ground. */
   theProvincesAwayAHostGoesToRecruitOnHolyGround: z.number(),
   /** The most provinces a Good realm's hero with nothing to do walks to garrison empty land. */

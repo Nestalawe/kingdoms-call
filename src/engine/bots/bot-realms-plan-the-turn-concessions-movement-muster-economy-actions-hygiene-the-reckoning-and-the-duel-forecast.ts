@@ -3,6 +3,7 @@ import { KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES } from '../../content/kingdom
 import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { runBotConcessions } from './missions.ts';
 import { theBlightsComeAfterTheCompaniesRaisedThere } from './the-blight-a-realm-lays-only-after-the-companies-raised-there.ts';
+import { anUndeadRealmsHeroesPractiseNecromancyFirst } from './the-necromancy-an-undead-realms-heroes-practise-before-any-other-skill.ts';
 import { theHeroesAloneAreGivenAJob } from './the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts';
 import { runBotMovement } from './movement.ts';
 import { theKingsFightPlansAreWritten } from './the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts';
@@ -231,6 +232,8 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   theHeroesAloneAreGivenAJob(theInputs);
   // A BLIGHT COMES LAST: after every company raised there this turn, by whichever pass.
   theBlightsComeAfterTheCompaniesRaisedThere(theInputs);
+  // NECROMANCY FIRST: an Undead realm's heroes practise it before any other skill, whichever pass asked for the practice.
+  anUndeadRealmsHeroesPractiseNecromancyFirst(theInputs);
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(theInputs);

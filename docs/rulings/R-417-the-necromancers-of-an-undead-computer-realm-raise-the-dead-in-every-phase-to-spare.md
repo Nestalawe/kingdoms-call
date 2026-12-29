@@ -13,4 +13,6 @@ The realm raises no more than it can pay the wages of, and keeps those wages bac
 
 Example: King Oswin waits a season at home, beside his barrow. He raises skeletons in the phases he used to hold or practise.
 
+**Note:** since 30 December 2026 they cast wherever graves may lie, on any land, and walk up to three provinces ([R-565](R-565-an-undead-computer-realms-necromancers-cast-wherever-graves-may-lie.md)).
+
 In the maintainer's words: "Go, as recommended"

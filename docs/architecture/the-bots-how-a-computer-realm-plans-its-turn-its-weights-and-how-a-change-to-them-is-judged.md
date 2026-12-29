@@ -61,12 +61,20 @@ checks as a player. Each turn it works in this order, and what comes first has f
 - **Evil:** its lone heroes with no other job lay Terror, on its enemies' land first
   ([R-426](../rulings/R-426-every-lone-hero-of-an-evil-computer-realm-lays-terror-its-enemies-land-first.md)). It goes
   to war more readily, as an Undead realm does.
-- **Undead:** garrisons poor land, then blights it
-  ([R-415](../rulings/R-415-an-undead-computer-realm-blights-any-land-taxed-five-or-less.md),
-  [R-416](../rulings/R-416-a-computer-realm-garrisons-poor-land-before-it-blights-it-and-consecrates-a-conquest-the-turn-it-falls.md)).
-  Its necromancers raise the dead in every phase to spare
-  ([R-417](../rulings/R-417-the-necromancers-of-an-undead-computer-realm-raise-the-dead-in-every-phase-to-spare.md)),
-  and its king binds the bones ([R-329](../rulings/R-329-the-computer-realms-bind-the-bones.md)).
+- **Undead:** its hosts make for the nearest barrow they know of
+  ([R-563](../rulings/R-563-an-undead-computer-realm-makes-for-the-nearest-barrow-first.md)).
+  Its heroes practise Necromancy to level 3 first
+  ([R-564](../rulings/R-564-an-undead-computer-realms-heroes-practise-necromancy-to-level-three-first.md)),
+  cast wherever graves may lie
+  ([R-565](../rulings/R-565-an-undead-computer-realms-necromancers-cast-wherever-graves-may-lie.md))
+  and bring the dead they raise to the king
+  ([R-566](../rulings/R-566-an-undead-computer-realms-heroes-bring-their-dead-to-the-king.md)).
+  He binds the bones once he can pay for three
+  ([R-568](../rulings/R-568-an-undead-computer-king-binds-the-bones-once-he-can-pay-for-three.md)).
+  A second host starts at four companies, at a barrow
+  ([R-567](../rulings/R-567-an-undead-computer-realms-second-host-starts-at-four-and-gathers-at-a-barrow.md)).
+  Its lone heroes garrison poor land, then blight it
+  ([R-569](../rulings/R-569-an-undead-computer-realms-lone-heroes-go-to-its-poor-land-to-blight-it.md)).
 
 **An example.** Hollowmere, a Pagan computer realm, holds a ritual site that isn't woken, and has 9 gold. Huntsman Odo
 leads no companies: he walks to the site and wakes it for 5 gold. Only then does King Brannoc raise companies, with
@@ -126,6 +134,7 @@ earlier one left free, so the order is the priority.
 | Spring's orders | What must happen before an enemy can move goes in the first phase, such as a Flood that pins a host | `phase-one.ts`, `runBotPhaseOne` at stage `'order'` |
 | A job for each hero alone | A hero with no companies and phases to spare: cast for a host, lay Terror, go home, practise beside a better hero | `the-job-a-hero-alone-…ts` |
 | Blights last | No blight before the last company raised there | `the-blight-a-realm-lays-…ts` |
+| Necromancy first | An Undead realm's heroes practise it to level 3 (R-564) | `the-necromancy-an-undead-realms-…ts` |
 | The order check | Drops or mends an order that can't work, fills its phase again, and pairs heroes who practise in the same place | `economy.ts`, `runBotOrderHygiene` |
 | Ransoms | The captives it pays for, cheapest first, while the chest still holds its last wage bill | `economy.ts` |
 | The Reckoning | A king who may call it, calls it | `src/engine/titles/reckoning.ts`, `runBotReckoning` |
@@ -137,7 +146,7 @@ passes him by. Step 8 may still put an order in a phase to spare, or make a marc
 
 1. **The realm's notes:** duel stances, the Victor's Choice, the land it gained lately, then its **ledger**
    (`botLedger`: the gold it may spend and the wages it may owe) and its **roles** (`botRoles`: who leads a host, the
-   admiral, the flying general, who defends, the second host's commander of R-414).
+   admiral, the flying general, who defends, the second host's commander of R-414 and R-567).
 2. **What outranks a march:** word of a rival king, the host that guards bought land, the way home of a halved host.
 3. **Assaults together** (`botPlanAssaults`): hosts that win only as one.
 4. **Gold kept back** before a company is raised: the wages of the dead a realm will raise, the price of a crusade and
@@ -315,7 +324,7 @@ Every file of `src/engine/bots/` has a row here
 | `the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts` | Which land is threatened, and the host that guards bought land |
 | `the-hero-who-hires-the-bands-waiting-at-his-realms-capital.ts` | The bands at the capital (Neutral) |
 | `the-way-home-of-a-host-that-lost-half-its-companies.ts` | A halved host goes home |
-| `the-second-host-a-realm-raises-once-its-king-leads-six-companies.ts` | The second host (R-414) |
+| `the-second-host-a-realm-raises-once-its-king-leads-six-companies.ts` | The second host (R-414, the Undead realm's R-567) |
 | `the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts` | The king's fight plan (R-413) |
 | `the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts` | Work for a hero with no companies |
 | `the-holy-war-of-a-divine-realm-its-crusade-before-an-attack-its-conquests-consecrated-and-its-companies-raised-on-holy-ground.ts` | The Divine realm's crusade, consecrations and holy ground (R-416, R-418, R-419) |
@@ -324,4 +333,8 @@ Every file of `src/engine/bots/` has a row here
 | `the-terror-an-evil-realms-lone-heroes-go-to-lay-on-its-enemies-land-first.ts` | The Evil realm's Terror (R-426) |
 | `the-night-attack-an-evil-king-gives-for-his-first-step-into-land-he-attacks.ts` | The Evil king's Night Attack (R-464) |
 | `the-blight-a-realm-lays-only-after-the-companies-raised-there.ts` | The Undead realm's blights, after its companies (R-415, R-416) |
-| `the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts` | The dead its necromancers raise (R-417) |
+| `the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts` | The dead its necromancers raise (R-417, R-565) |
+| `the-barrows-an-undead-realm-makes-for-first-and-looks-for-in-its-own-land.ts` | The Undead realm's way to its barrows (R-563) |
+| `the-necromancy-an-undead-realms-heroes-practise-before-any-other-skill.ts` | Its heroes' Necromancy (R-564) |
+| `the-skeletal-companies-an-undead-realms-heroes-bring-to-their-king.ts` | The dead brought to its king (R-566) |
+| `the-poor-land-an-undead-realms-lone-heroes-go-to-blight.ts` | Its lone heroes' blights (R-569) |

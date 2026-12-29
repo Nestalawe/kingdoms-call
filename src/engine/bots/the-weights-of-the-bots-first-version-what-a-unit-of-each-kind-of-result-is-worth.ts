@@ -420,7 +420,17 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What it weighs: the comment on `TheWeightsOfEachAlignmentsOwnOrdersSchema`. */
   creedOrders: {
     theMostTaxOfLandAnUndeadRealmBlights: 5,
-    theProvincesAwayANecromancerGoesToTheDead: 2,
+    theProvincesAwayANecromancerGoesToTheDead: 3,
+    theNecromancyAnUndeadRealmsHeroesPractiseTo: 3,
+    theCompaniesAnUndeadKingBindsForThoughMoreMayRise: 3,
+    theCompaniesAnUndeadKingLeadsFromWhichASecondHostIsRaised: 4,
+    theCompaniesAnUndeadRealmsSecondHostGathersAtABarrow: 4,
+    theProvincesAwayALoneHeroGoesToBlightLand: 3,
+    theBlightsAnUndeadRealmKeepsGoldBackFor: 2,
+    theWorthOfABarrowToAnUndeadHost: 160,
+    theWorthOfLandOnTheWayToABarrow: 80,
+    whatEachProvinceToABarrowTakesOffThatWorth: 20,
+    theWorthOfItsOwnUnexploredLandToAnUndeadRealmsScout: 14,
     theProvincesAwayAHostGoesToRecruitOnHolyGround: 2,
     theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: 2,
     theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: 20,

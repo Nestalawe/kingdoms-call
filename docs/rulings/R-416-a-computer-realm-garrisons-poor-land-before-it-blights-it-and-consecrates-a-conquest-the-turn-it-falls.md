@@ -13,4 +13,6 @@ magic and the realm can pay.
 Example: Sir Aldo, of a Divine realm, takes Thornwick in his second phase and consecrates it in his third. Lady Morwen, of
 an Undead realm, takes Ashmere, raises its garrison next spring and then blights it.
 
+**Note:** a lone hero sent to blight land raises its garrison himself first ([R-569](R-569-an-undead-computer-realms-lone-heroes-go-to-its-poor-land-to-blight-it.md)).
+
 In the maintainer's words: "Go, as recommended"

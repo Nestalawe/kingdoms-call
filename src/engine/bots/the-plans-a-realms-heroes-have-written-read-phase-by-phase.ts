@@ -82,10 +82,12 @@ export function theLandItsHostsMarchInto(input: TheInputAComputerRealmPlansFrom)
 
 /** The plans of a hero and of all who march with him, each a phase later: those who enter the land he enters, in the same
  *  phase (hosts that attack together, which the turn joins only in one phase) or the next (his companion). The last phase
- *  of each comes first, or is left out of his own where it is a step. Null where a plan has no phase that gives way. */
+ *  of each comes first (or in the phase given, the orders before it left as they are), or is left out of his own where it
+ *  is a step. Null where a plan has no phase that gives way. */
 export function theirPlansAPhaseLater(
   input: TheInputAComputerRealmPlansFrom,
   he: Character,
+  from = 0,
 ): { readonly c: Character; readonly was: APhase[]; readonly later: APhase[] }[] | null {
   const theLandEntered = (c: Character): (readonly [number, number])[] => {
     const places = botOrderLocs(input, c, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON + 1);
@@ -100,7 +102,7 @@ export function theirPlansAPhaseLater(
     const theLast = was.at(-1);
     const itIsHisStep = c === he && isAMove(theLast);
     if (!givesWayToHisRealmsOwnOrder(theLast) && !itIsHisStep) return [];
-    return [{ c, was, later: [itIsHisStep ? null : theLast, ...was.slice(0, -1)] }];
+    return [{ c, was, later: [...was.slice(0, from), itIsHisStep ? null : theLast, ...was.slice(from, -1)] }];
   });
   return thePlans.length === theMarch.length ? thePlans : null;
 }

@@ -12,4 +12,6 @@ raises companies. What Blight the Land does is as it was ([R-338](R-338-any-hero
 
 Example: Lady Morwen stands in Ashmere, taxed 5, while her realm also holds Fenwick, taxed 3. She blights Ashmere.
 
+**Note:** since 30 December 2026 lone heroes also go to such land to blight it ([R-569](R-569-an-undead-computer-realms-lone-heroes-go-to-its-poor-land-to-blight-it.md)).
+
 In the maintainer's words: "1 - they can always recruit at their capital, and it is assumed they will have a bunch of tax 6+ provinces to recruit from"

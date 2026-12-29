@@ -26,11 +26,11 @@ const RAISE = 'cast_spell Skeletal Armies';
 const theGraves = (n: number) => Array.from({ length: n }, () => aCompany('Men-at-Arms'));
 
 describe('land taxed 5 or less is blighted where a hero stands', () => {
-  /** A hero alone on land of the tax given, the realm's other land about it poorer. */
-  const onLandTaxed = (tax: number, more: Record<string, unknown> = {}) => {
+  /** A hero alone on land of the tax given, the realm's other land about it poorer unless its tax is given. */
+  const onLandTaxed = (tax: number, more: Record<string, unknown> = {}, theRest = 1) => {
     const s = aRealmOf('Undead');
     const { b, ring } = s;
-    b.ring1.forEach((p) => Object.assign(p, { tax: 1 }));
+    b.ring1.forEach((p) => Object.assign(p, { tax: theRest }));
     Object.assign(ring(0), { tax, ...more });
     b.hero({ player: 0, at: b.X, king: true });
     const hero = b.hero({ player: 0, at: ring(0) });
@@ -38,7 +38,7 @@ describe('land taxed 5 or less is blighted where a hero stands', () => {
   };
   test('at tax 5 though poorer land is held, and never at tax 6', () => {
     expect(onLandTaxed(5)).toContain(BLIGHT);
-    expect(onLandTaxed(6)).not.toContain(BLIGHT);
+    expect(onLandTaxed(6, {}, 6)).not.toContain(BLIGHT); // no poorer land to go to (R-569)
   });
   test('a province with no garrison raises it first, then is blighted', () => {
     const plan = onLandTaxed(4, { garrisonArmies: [], armyTypes: ['Garrison'] });

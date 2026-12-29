@@ -403,11 +403,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'bind-the-bones': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: the king binds the bones once a turn when he can pay for every skeletal company with him that may rise and still meet the wages (R-329)`,
+    thePass: `${THE_SIGNATURE_ORDER}: the king binds the bones once a turn when he can pay for three skeletal companies with him that may rise, or for all where fewer may, and still meet the wages (R-329, R-568)`,
   },
   'blight-the-land': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero blights the garrisoned humanoid province of his realm he stands in, not a capital, taxed 5 or less, when the treasury pays the price beyond the wages (R-338, R-415), after every company raised there this turn (theBlightsComeAfterTheCompaniesRaisedThere)`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero blights the garrisoned humanoid province of his realm he stands in, not a capital, taxed 5 or less, when the treasury pays the price beyond the wages (R-338, R-415), after every company raised there this turn (theBlightsComeAfterTheCompaniesRaisedThere); its lone heroes go to such land to do so (itsLoneHeroesBlightItsPoorLand, R-569)`,
   },
   'hidden-paths': {
     how: 'chosen by a pass of the plan',

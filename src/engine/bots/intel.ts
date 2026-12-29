@@ -254,6 +254,9 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     /** The wages kept back, before its hosts raise companies, for the dead its necromancers may raise, and how much less
      *  gold that left it to spend. */
     keptForTheDead?: { readonly theWages: number; readonly theGold: number } | undefined;
+    /** The gold kept back, before its hosts raise companies, for the blights it may lay this turn, less what its blights
+     *  have taken of it. */
+    keptForItsBlights?: number | undefined;
     /** The gold kept back, before its hosts raise companies, for a crusade and a conquest's consecration. */
     keptForTheHolyWar?: { readonly theCrusades: number; readonly theConsecrations: number } | undefined;
     /** The provinces where a hero of the realm performs a rite this turn: wakes or supplants a ritual site, or
