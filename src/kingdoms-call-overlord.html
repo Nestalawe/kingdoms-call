@@ -12,7 +12,7 @@
   let shown = false;
   function hint(m) {
     if (/being updated/i.test(m))
-      return 'Nothing was read or saved. Reload in a few minutes; if it keeps happening, tell Theo what the message above says.';
+      return 'Nothing was read or saved. Reload in a few minutes; if it keeps happening, tell a maintainer what the message above says.';
     if (/supabase is not defined/i.test(m))
       return 'The Supabase library (supabase-js, part of this site) did not load. Check your internet connection and hard-reload (Ctrl/Cmd+Shift+R); if it persists, report the message above.';
     return 'Hard-reload the page (Ctrl/Cmd+Shift+R). If it persists, report the message above.';
