@@ -305,15 +305,29 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
       return invader?.alive && (asItsGuardReadsIt(invader.armies) ?? []).length > 0 && invader.location === inv.fromId;
     });
   if (!invasions.length) return;
-  // Group incoming strength by target province.
-  const threat = new Map<number | null, TheThreatToAProvince>();
-  invasions.forEach((inv) => {
-    const cur = threat.get(inv.toId) ?? { prov: inv.dest, str: 0, names: [], players: new Set<number | null>() };
-    cur.str += armyTotalStr(turnContext, inv.c, theProvinceInvaded(inv));
-    cur.names.push(inv.c.name);
-    cur.players.add(inv.player);
-    threat.set(inv.toId, cur);
-  });
+  // Each column's strength, once, before any general rides.
+  const theColumns = invasions.map((inv) => ({
+    inv,
+    str: armyTotalStr(turnContext, inv.c, theProvinceInvaded(inv)),
+  }));
+  // The threats a realm's generals answer: the columns of the realms at war with it alone, their strength grouped by
+  // target province. Each realm's is worked out once.
+  const theThreatsToARealm = new Map<number, ReadonlyMap<number | null, TheThreatToAProvince>>();
+  const theThreatsTo = (realm: number): ReadonlyMap<number | null, TheThreatToAProvince> => {
+    const known = theThreatsToARealm.get(realm);
+    if (known) return known;
+    const threat = new Map<number | null, TheThreatToAProvince>();
+    theColumns.forEach(({ inv, str }) => {
+      if (!areEnemies(turnContext, realm, inv.player)) return;
+      const cur = threat.get(inv.toId) ?? { prov: inv.dest, str: 0, names: [], players: new Set<number | null>() };
+      cur.str += str;
+      cur.names.push(inv.c.name);
+      cur.players.add(inv.player);
+      threat.set(inv.toId, cur);
+    });
+    theThreatsToARealm.set(realm, threat);
+    return threat;
+  };
 
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c: AHeroOnTheWatch) => {
     if (!c.alive || c.player == null || !c._defend?.active || isAHeroHeldCaptive(c)) return; // a captive keeps no watch (Ransom)
@@ -332,6 +346,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
       return;
     }
 
+    const threat = theThreatsTo(c.player);
     // If his OWN province is under attack he stays and holds it — splitting a single stack
     // between two fronts isn't representable, so the garrison of the spot he stands on wins.
     if (threat.has(c.location)) {
@@ -360,7 +375,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
       const P = t.prov;
       if (!P || ![...t.players].every((pl) => doesAHostOnDefendRideOutToTheLandOf(turnContext, c.player, P.owner, pl)))
         return false;
-      if (t.players.has(c.player)) return false; // not our own troops moving about
+      if (invasions.some((inv) => inv.toId === P.id && inv.player === c.player)) return false; // his realm's own column marches there
       if (theMistKeepsADefendOut(turnContext.G, c.player, P.id)) return false; // a rival's mist covers it (R-382)
       if (!inDefendZone(turnContext, c, P, reach)) return false;
       // AK: a fleet can't march inland; ships never cross land (item 14); a ride beyond next door (R-264) only on a way
