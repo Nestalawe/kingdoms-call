@@ -1124,6 +1124,34 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'muster');
     return actions(b, h.id)[0];
   };
+  test("a rival's host standing in the realm's own province is weighed as the attacker, the realm's own host as its defender", () => {
+    const { b } = fresh(() => ({ bots: [1] }));
+    [b.X, must(b.ring1[0], 'a neighbour')].forEach((p) => {
+      b.own(p, 1);
+    });
+    const theRivals = standAHero(b, { player: 0, at: b.X, troops: 12 });
+    const itsOwn = standAHero(b, { player: 1, at: b.X, troops: 1 });
+    plans(b)[itsOwn.id] = [hold(), hold(), hold(), hold(), hold()];
+    const weighed = vi.spyOn(theBotsIntel, 'botBattleForce');
+    try {
+      runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'muster');
+      /** The sides the pass weighed the hero's host on: each once, however often it was weighed. */
+      const theSidesOf = (h: Character) => [
+        ...new Set(
+          weighed.mock.calls
+            .filter(([, c]) => c?.id === h.id)
+            .map(([, , , , opts]) => (opts?.defending ? 'defending' : 'attacking')),
+        ),
+      ];
+      expect({ theRivals: theSidesOf(theRivals), itsOwn: theSidesOf(itsOwn) }).toEqual({
+        theRivals: ['attacking'],
+        itsOwn: ['defending'],
+      });
+      expect(actions(b, itsOwn.id)[0], 'outmatched all the same').toMatch(/^move\|dir:\w+\|Withdraw from /);
+    } finally {
+      weighed.mockRestore();
+    }
+  });
   test('an outmatched host withdraws, but not when his first order is a march of his own', () => {
     expect([triaged(hold()), triaged(anOrder('move', 'dir:NW', '', 'Scout'))]).toEqual([
       expect.stringMatching(/^move\|dir:\w+\|Withdraw from /),
@@ -3134,8 +3162,8 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         fn('botCanBeatGuardian')(c, m, theInputOf(world, 0), ...more);
     expect(
       results([
-        () => fn('botOffensiveMagic')({}),
-        () => fn('botOffensiveMagic')({ skills: { elemental: 1, psychic: 2 } }),
+        () => fn('botOffensiveMagic')(theInputOf(G, 0), {}, []),
+        () => fn('botOffensiveMagic')(theInputOf(G, 0), { skills: { elemental: 1, psychic: 2 } }, []),
         () => fn('botDuelRating')({ maxHp: 20 }),
         () => fn('botDuelRating')({ maxHp: 20, temper: 'Berserk', items: [{}], skills: { melee: 1 } }),
         () => fn('botDuelRating')({ hp: 0, maxHp: 30, temper: 'Brave' }),
@@ -4141,6 +4169,37 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       '[null,{"action":"give_item","target":"0","extra":"2","desc":"Send kit to Hero2"},{"action":"give_item","target":"0","extra":"3","desc":"Send kit to Hero3"}]',
     );
   });
+  test('a scout sends the fleets’ relic and horn (an old copy of the relic too) to the admiral, and the admiral keeps them', () => {
+    const relic = { id: 41, name: 'Kraken Figurehead', effect: { stat: 'fleetQuality', bonus: 1 }, tier: 4 };
+    const theOldCopy = { ...relic, id: 42, effect: { stat: 'navalBonus', bonus: 1 }, tier: 3 };
+    const horn = { id: 43, name: "Tide-Caller's Horn", effect: { stat: 'navalMove', bonus: 1 }, tier: 1 };
+    const aHero = (id: number, items: unknown[], more: Record<string, unknown>) => ({
+      id,
+      name: `Hero${String(id)}`,
+      player: 0,
+      alive: true,
+      location: 0,
+      race: 'Human',
+      skills: {},
+      items,
+      armies: [],
+      ...more,
+    });
+    const admiral = (items: unknown[]) => aHero(2, items, { _botRole: 'admiral', armies: units(3) });
+    const scout = (items: unknown[]) => aHero(1, items, { _botRole: 'scout' });
+    const roles = { leaders: [2], admiralId: 2 };
+    const given = (giver: Record<string, unknown>, other: Record<string, unknown>) => {
+      const order = fn('botItemPre')(theInputOf(aWorld({ characters: [giver, other] }), 0), giver, roles) as {
+        action?: string;
+        extra?: string;
+      } | null;
+      return order?.action === 'give_item' ? order.extra : null;
+    };
+    for (const item of [relic, theOldCopy, horn]) {
+      expect(given(scout([item]), admiral([])), `${item.name} (${item.effect.stat}), the scout's`).toBe('2');
+      expect(given(admiral([item]), scout([])), `${item.name} (${item.effect.stat}), the admiral's`).toBe(null);
+    }
+  });
   test('R-158: a lair seeker who leads no armies casts Invisibility before the lair; one who leads armies does not', () => {
     const seeker = {
       id: 1,
@@ -4205,6 +4264,72 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       himselfWhenTheKingIsHidden: '',
       himselfWhenTheKingIsElsewhere: '',
       himselfWithNoKing: '',
+    });
+  });
+  /** The mark of the Invisibility a mage's plan casts before the lair ('' himself, '2' the king standing with him), by
+   *  the plans the realm's heroes hold (the mage is 1, his king 2, a comrade 3) and the orders the cast comes after. */
+  const theMarkOfAMagesCastBesideHisKing = (turnOrders: Record<string, unknown>, pre: unknown[] = []) => {
+    const hero = { player: 0, alive: true, location: 0, skills: {}, items: [], armies: [] };
+    const mage = { ...hero, id: 1, skills: { melee: 9, illusory: 1 }, _botLairKills: { Weak: 2 } };
+    const den = { name: 'Den', monster: {}, discovered: true, cleared: false };
+    const G = aWorld({
+      characters: [mage, { ...hero, id: 2, name: 'King Aldo', isKing: true }, { ...hero, id: 3 }],
+      world: { provinces: [aProvince({ features: [den] })] },
+      turnOrders,
+    });
+    const orders = fn('botLairPlan')(theInputOf(G, 0), mage, pre, { budget: 10, upkeep: 0 }) as
+      readonly ({ action?: string; target?: string; extra?: string } | null)[] | null;
+    return (orders ?? []).find((o) => o?.action === 'cast_spell' && o.target === 'Invisibility')?.extra;
+  };
+  test('R-481: a computer mage passes over his king when another hero of the realm already hides him this turn, in whichever phase', () => {
+    const cast = (extra: string) => ({
+      action: 'cast_spell',
+      target: 'Invisibility',
+      extra,
+      desc: 'Cast Invisibility',
+    });
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    expect({
+      // another hero names the king, first or later in his plan: the mage hides himself
+      himselfWhenAnotherHidesTheKingFirst: theMarkOfAMagesCastBesideHisKing({ 3: [cast('2'), hold] }),
+      himselfWhenAnotherHidesTheKingLater: theMarkOfAMagesCastBesideHisKing({ 3: [hold, null, cast('2')] }),
+      // the other hides himself, or some other hero, or casts another spell on the king: the king is still to hide
+      theKingWhenAnotherHidesHimself: theMarkOfAMagesCastBesideHisKing({ 3: [cast('')] }),
+      theKingWhenAnotherHidesAThird: theMarkOfAMagesCastBesideHisKing({ 3: [cast('1')] }),
+      theKingWhenAnotherCastsAnotherSpell: theMarkOfAMagesCastBesideHisKing({ 3: [{ ...cast('2'), target: 'Haste' }] }),
+      // his own plan so far, which this one replaces, counts for nothing
+      theKingWhenHisOwnOldPlanNamedHim: theMarkOfAMagesCastBesideHisKing({ 1: [cast('2')] }),
+    }).toEqual({
+      himselfWhenAnotherHidesTheKingFirst: '',
+      himselfWhenAnotherHidesTheKingLater: '',
+      theKingWhenAnotherHidesHimself: '2',
+      theKingWhenAnotherHidesAThird: '2',
+      theKingWhenAnotherCastsAnotherSpell: '2',
+      theKingWhenHisOwnOldPlanNamedHim: '2',
+    });
+  });
+  test('R-481: a computer mage passes over a king who marches in a phase before the cast, not one who marches in its phase or later', () => {
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    const train = { action: 'practice', target: 'melee', extra: '', desc: 'Practice Melee' };
+    const march = (action = 'move') => ({ action, target: 'dir:1', extra: '', desc: 'March' });
+    expect({
+      // a cast resolves before a march of its own phase, so the king is still beside the mage
+      theKingWhenHeMarchesInItsPhase: theMarkOfAMagesCastBesideHisKing({ 2: [march()] }),
+      theKingWhenHeMarchesInItsLaterPhase: theMarkOfAMagesCastBesideHisKing({ 2: [hold, march()] }, [train]),
+      theKingWhenHeMarchesAfterIt: theMarkOfAMagesCastBesideHisKing({ 2: [null, hold, march()] }, [train]),
+      theKingWhenHeStays: theMarkOfAMagesCastBesideHisKing({ 2: [hold, hold] }, [train]),
+      himselfWhenTheKingMarchesBeforeIt: theMarkOfAMagesCastBesideHisKing({ 2: [march()] }, [train]),
+      himselfWhenTheKingForcesHisMarch: theMarkOfAMagesCastBesideHisKing({ 2: [hold, march('forced_march')] }, [
+        train,
+        train,
+      ]),
+    }).toEqual({
+      theKingWhenHeMarchesInItsPhase: '2',
+      theKingWhenHeMarchesInItsLaterPhase: '2',
+      theKingWhenHeMarchesAfterIt: '2',
+      theKingWhenHeStays: '2',
+      himselfWhenTheKingMarchesBeforeIt: '',
+      himselfWhenTheKingForcesHisMarch: '',
     });
   });
   test('the lair ladder: strength for the grade above, tiers of no ladder, candidates of no features or grade', () => {

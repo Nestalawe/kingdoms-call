@@ -105,6 +105,7 @@ import {
   botDuelSkill,
   botEnemyChars,
   botEnemyIntel,
+  theSchoolLevelAHeroCastsAtAfterTheseOrders,
   botFleetOnly,
   botGarrisonTarget,
   botGarrisonType,
@@ -1295,17 +1296,33 @@ export function botSignaturePre(
     // his ally's, when the treasury pays its price beyond the wages
     const thePact = theTradePactABotsHeroMakes(input, P, L);
     if (thePact !== null) return thePact;
-    // BROKER first, then EMBARGO: the king, once a turn each, on what the Broker leaves him
+    // BROKER first, then EMBARGO: the king, once a turn each, on what the Broker leaves him; both in one turn, in two
+    // phases (theEmbargoABotsKingLaysAfterHisBroker)
     const theBrokersOrder = theBrokerABotsKingGives(input, c, L, sig);
     if (theBrokersOrder !== null) return theBrokersOrder;
-    const theEmbargo = sig.embargo ? null : theEmbargoABotsKingLays(input, c, L.budget);
-    if (theEmbargo !== null) {
-      sig.embargo = true;
-      botSpend(L, THE_PRICE_OF_AN_EMBARGO, 0);
-    }
-    return theEmbargo;
+    return theEmbargoHePaysFor(input, c, L);
   }
   return null;
+}
+/** The Embargo a bot's king lays, its price claimed from the ledger: once a turn. */
+function theEmbargoHePaysFor(input: TheInputAComputerRealmPlansFrom, king: Character, L: ABotRealmsLedger) {
+  const sig = (L.sig ??= {});
+  const theEmbargo = sig.embargo ? null : theEmbargoABotsKingLays(input, king, L.budget);
+  if (theEmbargo !== null) {
+    sig.embargo = true;
+    botSpend(L, THE_PRICE_OF_AN_EMBARGO, 0);
+  }
+  return theEmbargo;
+}
+/** The Embargo a bot's king lays in the phase after his Broker's order, `theSignature` botSignaturePre gave him, on the
+ *  gold it leaves him: he gives both in one turn. None after any other order. */
+export function theEmbargoABotsKingLaysAfterHisBroker(
+  input: TheInputAComputerRealmPlansFrom,
+  king: Character,
+  L: ABotRealmsLedger,
+  theSignature: { readonly action: string } | null,
+) {
+  return theSignature?.action === THE_ALIGNMENT_ORDERS.broker.key ? theEmbargoHePaysFor(input, king, L) : null;
 }
 /** BROKER, bought from a rival king's province before a host attacks him there: the king's once a turn, its price
  *  already paid (howItGetsWordOfTheKingsItsHostsCouldReach); none when there is no such king, or once it is given. */
@@ -1762,6 +1779,7 @@ export function botItemRoleOf(
 }
 /** The duelling kit's stats, which content lists. */
 export const _BOT_DUEL_KIT = THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER;
+// `navalBonus` is what a copy of the Kraken Figurehead dealt before 12 September 2026 carries for `fleetQuality`
 export const BOT_ROLE_ITEM_STATS = {
   general: new Set([
     ..._BOT_DUEL_KIT,
@@ -1775,7 +1793,7 @@ export const BOT_ROLE_ITEM_STATS = {
     'druid',
   ]),
   slayer: new Set(_BOT_DUEL_KIT),
-  admiral: new Set([..._BOT_DUEL_KIT, 'naval', 'fleet', 'tactical']),
+  admiral: new Set([..._BOT_DUEL_KIT, 'naval', 'fleetQuality', 'navalBonus', 'navalMove', 'tactical']),
   skygeneral: new Set([..._BOT_DUEL_KIT, 'druid', 'tactical', 'march']),
   defender: new Set([..._BOT_DUEL_KIT, 'tactical', 'homeDefBonus', 'armyBonus']),
   mage: new Set([
@@ -1789,7 +1807,7 @@ export const BOT_ROLE_ITEM_STATS = {
     'armour',
     'combatUse',
   ]),
-  scholar: new Set(['sage', 'castSpell', 'practice']),
+  scholar: new Set(['sage', 'castSpell']),
   scout: new Set(['explorer', 'spyAuto', 'oracle']),
   spy: new Set(['spy', 'untargetable', 'hidden', 'spyAuto', 'oracle']),
   thief: new Set(['thief', 'untargetable', 'hidden']),
@@ -1799,7 +1817,7 @@ export const BOT_ROLE_ITEM_STATS = {
 export const BOT_ROLE_ITEM_PRIMARY = {
   general: new Set(['tactical', 'march', 'armyBonus', 'aura', 'undeadBonus', 'siegeBonus']),
   slayer: new Set(_BOT_DUEL_KIT),
-  admiral: new Set(['naval', 'fleet']),
+  admiral: new Set(['naval', 'fleetQuality', 'navalBonus', 'navalMove']),
   skygeneral: new Set(['druid']),
   mage: new Set(['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'castSpell']),
   scholar: new Set(['sage']),
@@ -2193,7 +2211,7 @@ export function botLairPlan(
       const theKing = theKingAComputerMageHidesWithInvisibility(input, c, [...pre, ...mv]);
       if (
         searches === 0 &&
-        (Number(sk.illusory) || 0) >= 1 &&
+        theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'illusory', pre) >= 1 && // his items' levels too
         (invisibilityWouldHideTheHeroNow(c) || theKing !== null) &&
         left() >= theLairPlan.theOrdersAHeroMustHaveLeftToCastThePreHuntSpell
       )

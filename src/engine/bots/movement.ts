@@ -84,6 +84,7 @@ import {
   botSpend,
   botUnderAttack,
   botSchoolLevelTheOrderCounts,
+  theSchoolLevelAHeroCastsAtAfterTheseOrders,
 } from './strategy.ts';
 import {
   botChainHops,
@@ -118,6 +119,7 @@ import {
   botSetDuelStances,
   botSetVictorsChoices,
   botSignaturePre,
+  theEmbargoABotsKingLaysAfterHisBroker,
   botSpareBerths,
   theWordOfAKingABotsKingBuys,
   theLeyABotsHeroTakes,
@@ -591,6 +593,12 @@ export function runBotMovement(
         if (theGarrison) pre.push(theGarrison);
         const sig = botSignaturePre(input, c, P, L);
         if (sig) pre.push(sig);
+        // his Broker's order leaves a Neutral king his Embargo, in the next phase, while a phase is left after it
+        const theEmbargo =
+          pre.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1
+            ? theEmbargoABotsKingLaysAfterHisBroker(input, c, L, sig)
+            : null;
+        if (theEmbargo) pre.push(theEmbargo);
         // THE RITE OF THE LEY (R-380, R-381): a Pagan hero with no signature order steps along the ley,
         // home when a host threatens his capital and the two can beat it, else to a fight he can win where none is ahead
         // (R-425); he marches no further this turn. A host that stepped along it last turn and fought no battle
@@ -1062,7 +1070,7 @@ export function runBotMovement(
               return;
             }
             // RAIDER: walk into enemy land and cast; Invisibility first if the school allows.
-            if (botOffensiveMagic(c) >= 1) {
+            if (botOffensiveMagic(input, c, pre) >= 1) {
               const raid = botRaidTarget(input, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
               if (raid) {
                 const path = botPathAny(input, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
@@ -1086,7 +1094,7 @@ export function runBotMovement(
                 const theKing = theKingAComputerMageHidesWithInvisibility(input, c, pre);
                 const cloak =
                   inEnemy &&
-                  (Number(theSkillsOf(c).illusory) || 0) >= 1 &&
+                  theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'illusory', pre) >= 1 && // his items' levels too
                   (invisibilityWouldHideTheHeroNow(c) || theKing !== null) && // R-158: it waits while he leads armies
                   pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
                     ? [
@@ -1412,10 +1420,13 @@ export function runBotMovement(
         return;
       }
       // WORD OF A KING: the host that would attack a king it has no word of Defends where it stands until it has;
-      // told he is stronger, it Defends here on its own land, else on the nearest of it
+      // told he is stronger, it Defends here on its own land (land it buys here this turn is its own: R-411), else on the
+      // nearest of it
       if (itWaitsForWordOfAKing || theKingIsStronger) {
+        const isItOnItsOwnLand =
+          (L.sig?.bought ?? []).includes(P.id) || whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
         const theOwnLand =
-          theKingIsStronger && !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)
+          theKingIsStronger && !isItOnItsOwnLand
             ? botNearestOf(
                 input,
                 c,

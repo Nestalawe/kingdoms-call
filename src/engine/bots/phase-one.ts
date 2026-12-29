@@ -424,19 +424,14 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           let foe = onEnemy ? botTargetDefence(input, P) : 0;
           if (!onEnemy)
             here.forEach((e) => {
-              // each seen host as the realm's report shows it, here and next door
+              // each seen host as the realm's report shows it, here and next door; it is the attacker here: its
+              // realm is at war with this one, and the province's holder is not
               foe += botBattleForce(
                 input,
                 e,
                 theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e),
                 theLandOf(input, P),
-                {
-                  defending: true,
-                  viewerPi: pi,
-                  theOwnerOfTheProvinceItDefends: theHolderHere,
-                  theProvinceItDefends: P.id,
-                  theRealmItFights: pi,
-                },
+                { viewerPi: pi, theRealmItFights: pi },
               );
             });
           if (foe > 0 && mineStr < foe * BOT_P1.retreatRatio) {
@@ -611,10 +606,11 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         // its garrison in Spring (orders that don't move resolve before anyone marches), with the emergency levy, and leaves
         // in the second phase. With an enemy host already here he leaves (or cloaks) at once: no phase is spent in its reach.
         const levy = valuable(P) && !here.length ? botGarrisonLevy(input, c, P, L) : null;
-        // R-481: the cast comes first, so a king standing with him is hidden instead, where it would hide the king now
-        const theKing = theKingAComputerMageHidesWithInvisibility(input, c, []);
+        // R-481: the cast comes first, or after the levy, so a king standing with him is hidden instead, where it would
+        // hide the king now
+        const theKing = theKingAComputerMageHidesWithInvisibility(input, c, levy ? [levy] : []);
         if (
-          (Number(asItsGuardReadsIt(c.skills)?.illusory) || 0) >= 1 &&
+          botSchoolLevelTheOrderCounts(input, c, 'illusory') >= 1 && // its items' levels too
           (invisibilityWouldHideTheHeroNow(c) || theKing !== null) && // R-158: it waits while he leads armies, so a leader leaves instead
           !o.some((x) => x?.target === theNameOfTheSpell('invisibility'))
         ) {
