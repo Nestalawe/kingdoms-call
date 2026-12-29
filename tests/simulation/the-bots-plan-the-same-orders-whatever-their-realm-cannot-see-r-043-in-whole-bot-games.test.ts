@@ -296,7 +296,9 @@ const VARIATIONS: readonly AVariation[] = [
   {
     // the same host, by his band alone: one company fewer, or one more where he leads the band's least, so his band
     // stays the one the report names; every company made Elite, so his strength moves too (the notes and the reads
-    // after the estimates). Never a host on its own land, where its report counts his companies.
+    // after the estimates). Never a host on its own land, where its report counts his companies. A realm-turn whose
+    // Titles card the company more or fewer moves is skipped (a host's size wins a minor title, and the card names every
+    // minor title's holder to every realm).
     name: 'the number of companies of a host it sees by his band alone, within the band',
     at: ['plan'],
     apply: ({ G }, s) => {
@@ -313,6 +315,7 @@ const VARIATIONS: readonly AVariation[] = [
       );
       const first = c?.armies?.[0];
       if (!c?.armies || !first) return false;
+      const theCardBefore = s.theTitlesCardItSeesIn(G);
       const n = c.armies.length;
       const B = THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES;
       const theBandsLeast = [1, B.aSmallEscort + 1, B.aModestBand + 1, B.aSizeableHost + 1, B.aLargeHost + 1]
@@ -320,7 +323,7 @@ const VARIATIONS: readonly AVariation[] = [
         .at(-1);
       const theHost = n === theBandsLeast ? [...c.armies, { ...first }] : c.armies.slice(0, -1);
       c.armies = theHost.map((a) => ({ ...a, quality: 'Elite' }));
-      return true;
+      return s.theTitlesCardItSeesIn(G) === theCardBefore;
     },
   },
   {
