@@ -16159,14 +16159,6 @@ export const KC_SKILL_LABELS = {
 };
 export const KC_ITEM_UNCAPPED_SKILLS = ['melee', 'archery', 'white', 'psychic', 'illusory', 'elemental', 'necromancy'];
 export const KC_ITEM_SLOT_CAP = { weapon: 1, armour: 1, shield: 1, cloak: 1, helm: 1, ring: 2, amulet: 1, combat: 2 };
-export const KC_ITEM_RACE_ALIAS = {
-  Elf: 'Elven',
-  Elves: 'Elven',
-  Dwarf: 'Dwarven',
-  Dwarves: 'Dwarven',
-  Orc: 'Orcish',
-  Orcs: 'Orcish',
-};
 export const KC_RUMOUR_COST_BY_POWER = { Weak: 1, Moderate: 2, Powerful: 3, Legendary: 4 };
 // Berths a carrier offers land units (a hull not listed offers one; light foot take half a berth). 2026-10-13 (Creatures
 // and Monsters VI): the Great Turtles' Island Back carries two.

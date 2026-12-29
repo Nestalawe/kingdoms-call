@@ -8,11 +8,10 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The values: the balance matrix's game scripted-05, played with the engine's modules imported directly (its scripted
 // realm's report after every turn, and the state it was built from), and a staged world handed through the report's own
-// projection (`buildTurnReport`): every catalogue item (and each race-bound one under the race's old name), held by a
-// hero of every race and alignment; every unit type at every quality, plain, skeletal, summoned for the turn or of the
-// Wild Hunt; every column of one to three units of each kind, led with and without Naval 8 (and at Naval 7). For the 9
+// projection (`buildTurnReport`): every catalogue item, held by a hero of every race and alignment; every unit type at every quality, plain, skeletal, summoned for the turn or of the
+// Wild Hunt; every column of one to three units of each kind, led with and without Naval 8 (and at Naval 7). For the 8
 // rules whose value the report makes from the state (`unitTypeOf`, `unitBaseStrength`, `isLegendaryItem`, `itemSlot`,
-// `itemRaceOf`, `itemUsableBy`, `topSkillOf` with `skillFameLabelM`, `isAirCarriable`, `getFlyCapability`), for
+// `itemUsableBy`, `topSkillOf` with `skillFameLabelM`, `isAirCarriable`, `getFlyCapability`), for
 // `countsAgainstBeastCommand` (on the report's unit, its flags as the realm sees them, against
 // `beastCommandCount` on the state's) and for `seaLiftOfAColumn` (on every column under its leader, against
 // `getSeaCapability` on the state's), the engine's function on the report's value and on the state's: the same answer,
@@ -84,9 +83,9 @@ test("the values reach every catalogue item and every unit type at every quality
   expect(values.heroes.filter((h) => h.state).length).toBeGreaterThan(500);
 });
 
-describe('the 11 rules the portal calls the engine for whose value the report makes from the state (P1-11a4, P1-11b3, P1-11b4)', () => {
-  test('there are 11', () => {
-    expect(PROJECTIONS).toHaveLength(11);
+describe('the 10 rules the portal calls the engine for whose value the report makes from the state (P1-11a4, P1-11b3, P1-11b4)', () => {
+  test('there are 10', () => {
+    expect(PROJECTIONS).toHaveLength(10);
   });
   test.each(PROJECTIONS.map((p) => [`${p.engine} (for ${p.retiredCopy})`, p] as const))(
     "%s: the engine's function on the report's value and on the state's: the same answer",

@@ -38,7 +38,6 @@ import {
   KC_DRUID_LEVELS,
   KC_HEX_DIRS,
   KC_HUMANOID_RACES,
-  KC_ITEM_RACE_ALIAS,
   KC_MAGIC_SCHOOLS,
   KC_PHASE_NAMES,
   KC_QUALITY_TIERS,
@@ -54,7 +53,6 @@ import { seaLiftOfAColumn } from '../../src/engine/rules-on-plain-values/ships-a
 import { perkTier } from '../../src/engine/titles/perks.ts';
 import {
   isLegendaryItem,
-  itemRaceOf,
   itemSlot,
   itemUsableBy,
 } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -528,18 +526,11 @@ export function stagedWorld(): { state: Obj; report: Obj } {
   king['armies'] = Object.keys(KC_UNIT_TYPE).flatMap((type) =>
     KC_QUALITY_TIERS.flatMap((quality) => flags.map((f) => ({ type, quality, unitName: type, ...f }))),
   );
-  // A hero of every race and alignment holds every item bound to a race or an alignment, and each race-bound item as
-  // an older save holds it, tagged with an old name of the race ('Elf', 'Dwarves', …: the data file's
-  // KC_ITEM_RACE_ALIAS, which both read).
-  const aliases: Record<string, string> = KC_ITEM_RACE_ALIAS;
+  // A hero of every race and alignment holds every item bound to a race or an alignment.
   const bound = catalogue().filter((it) => {
     if (it['race']) return it['race'];
     return it['alignment'];
   });
-  const oldNames = Object.entries(aliases).flatMap(([old, race]) =>
-    bound.filter((it) => it['race'] === race).map((it) => ({ ...it, race: old })),
-  );
-  bound.push(...oldNames);
   for (const race of ['Human', 'Elven', 'Dwarven', 'Orcish'])
     for (const alignment of KC_ALIGNMENTS) hero({ race, alignment, items: bound.map(item) });
   // A hero leads each staged column, without and with the naval mastery that doubles a hull (Naval 8), elsewhere; and
@@ -904,15 +895,6 @@ export const PROJECTIONS: Projection[] = [
     on: "every item of the realm's heroes",
     cases: (s) =>
       withState(s.items).map((i) => project(i.report, engineOn(itemSlot, [i.report]), engineOn(itemSlot, [i.state]))),
-  },
-  {
-    engine: 'itemRaceOf',
-    retiredCopy: 'itemRaceOfP',
-    on: "every item of the realm's heroes",
-    cases: (s) =>
-      withState(s.items).map((i) =>
-        project(i.report, engineOn(itemRaceOf, [i.report]), engineOn(itemRaceOf, [i.state])),
-      ),
   },
   {
     engine: 'itemUsableBy',

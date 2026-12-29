@@ -387,14 +387,9 @@ export function resolveEncounter(
     // hoardItems — it is treasure for whoever finally clears the lair, and the guardian wields it
     // in every later fight (the wield block above rebuilds from hoardItems on each encounter).
     {
-      // read as the guards read them (a hero or a world an untyped caller stages may hold no id or list)
-      const theHeroAsGuarded: { readonly id?: Character['id'] | null | undefined } = c;
-      const theStateAsGuarded: { readonly characters?: readonly (Character | null | undefined)[] | null | undefined } =
-        G;
-      const theRealHero =
-        theHeroAsGuarded.id != null ? (theStateAsGuarded.characters ?? []).find((r) => r?.id === c.id) : undefined;
-      const _realC: AHeroAsTheRoutsDropGuardsHim = theRealHero ?? c; // a hero found is an object: `||` gave him
-      const _pool = transferableItems(_realC.items ?? []);
+      // (he is the hero of the world himself, as the Search hands him: what he drops leaves his own pack)
+      const theRunner: AHeroAsTheRoutsDropGuardsHim = c;
+      const _pool = transferableItems(theRunner.items ?? []);
       if (_pool.length) {
         const _roll = d100(),
           _chance = Math.round(DUEL_FLEE_DROP * 100);
@@ -407,12 +402,8 @@ export function resolveEncounter(
         if (_roll <= _chance) {
           const _it = _pool[Math.floor(kcRng() * _pool.length)];
           if (!_it) throw new TypeError('Cannot convert undefined or null to object'); // the index is within the pool
-          _realC.items = (_realC.items ?? []).filter((x) => x !== _it);
-          normaliseEquipment(_realC); // his items changed: put in order
-          if (c !== _realC && Array.isArray(c.items))
-            c.items = c.items.filter(
-              (x: Item | null | undefined) => x !== _it && !(x?.name === _it.name && x.tier === _it.tier),
-            );
+          theRunner.items = (theRunner.items ?? []).filter((x) => x !== _it);
+          normaliseEquipment(theRunner); // his items changed: put in order
           delete _it.equipped;
           ensureLairHoard(feature, G);
           feature.hoardItems = (feature.hoardItems ?? []).concat([_it]);

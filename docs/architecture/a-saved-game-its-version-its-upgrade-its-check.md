@@ -44,7 +44,7 @@ turn reads it.
   check, once, on a save below version 2: each shape an older build wrote is given the value its reader works out
   today (a `{ gold }` treasure, a guardian's single `passive`, a special with no `dmgW` and no range that deals damage,
   a lair's `lairItems` and a stocked lair's `_clearGold`, a missing `_hoardGoldOrig`, a grave with no `served`, an
-  item's lore, old race name and stale inline slot, a missing `botDiplomacy`, "normal"). A special's range that deals
+  item's lore and stale inline slot, a missing `botDiplomacy`, "normal"). A special's range that deals
   damage has no such value (the dice roll it): it is left, and the check names it. The readers of the treasure, the
   perk, the special's weight, the fallen's items and the first hoard read only today's shape: the step alone mends the
   older one. The grave's, the items' and the diplomacy's readers read both (tests stage graves without `served`; the

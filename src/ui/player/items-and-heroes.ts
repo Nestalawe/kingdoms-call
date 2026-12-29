@@ -2,7 +2,7 @@ import { kcArg, kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 
 import { KC_GRAND_DESIGNS, KC_ITEM_SLOT_CAP, KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import type { TheEffectOfADiscovery } from '../../content/discovery-effects-their-kinds-numbers-and-words.ts';
-import { itemRaceOf, itemSlot, itemUsableBy } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
+import { itemSlot, itemUsableBy } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
   SKILL_LABELS,
@@ -194,7 +194,7 @@ export function itemBoundTag(
   c: AHeroAsTheListsReadHim | null | undefined,
 ): KcSafeHtml | '' {
   if (!it || (!it.race && !it.alignment)) return '';
-  const who = it.race ? `${String(itemRaceOf(it))} characters` : `${String(it.alignment)} characters`;
+  const who = it.race ? `${it.race} characters` : `${String(it.alignment)} characters`;
   return itemUsableBy(it, c)
     ? ''
     : kcHtml` <span style="color:#7a1010;font-size:.72rem">[${who} only — unusable by this character]</span>`;

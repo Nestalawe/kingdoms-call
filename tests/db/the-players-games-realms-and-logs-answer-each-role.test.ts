@@ -451,26 +451,20 @@ describe('the games: read by their GM, their players and the Overlord, and in se
       marchwood: reads(role, 'Marchwood') ? [3, 'active'] : undefined,
     });
   });
-  test.for(THE_ROLES)('%s: the four games for their cards, and on a database without the meta column', async (role) => {
+  test.for(THE_ROLES)('%s: the four games for their cards', async (role) => {
     const db = dbOf(role);
     const cards = await db.thePlayersGames.theseGamesForTheirCards(everyGame());
-    const whole = await db.thePlayersGames.theseGamesEveryColumn(everyGame());
     expect({
-      errors: [itsError(cards), itsError(whole)],
+      error: itsError(cards),
       cards: theGamesOf(cards.data),
-      whole: theGamesOf(whole.data),
       cardsFields: Object.keys(cards.data?.[0] ?? {}).sort(),
-      // on a database without the meta column, the columns the cards read there
-      wholeFields: Object.keys(whole.data?.[0] ?? {}).sort(),
     }).toEqual({
-      errors: [theErrorFor(role), theErrorFor(role)],
+      error: theErrorFor(role),
       cards: theGamesEachRoleReads(role),
-      whole: theGamesEachRoleReads(role),
       cardsFields:
         role === 'signed out'
           ? []
           : ['created_at', 'gm_user_id', 'id', 'max_players', 'meta', 'name', 'status', 'turn'],
-      wholeFields: role === 'signed out' ? [] : ['game_state', 'id', 'name', 'status', 'turn'],
     });
   });
   test.for(THE_ROLES)('%s: the games in setup', async (role) => {

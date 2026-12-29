@@ -1,8 +1,8 @@
 import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
-  theGoldARealmsNextEarlyWinterBringsAsItsReportForecastsIt,
-  theWagesARealmsNextEarlyWinterChargesAsItsReportForecastsThem,
-} from './the-gold-and-the-wages-a-computer-realm-forecasts-for-early-winter-as-its-report-does.ts';
+  theGoldOfARealmsNextEarlyWinterEachPart,
+  theWagesOfARealmsNextEarlyWinterEachPart,
+} from '../sight/the-gold-and-the-wages-a-realms-next-early-winter-brings-each-part-as-its-view-forecasts-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
 import {
@@ -505,9 +505,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const view = input.view();
   const T = botTuning(input, pi),
     playersGold = view.me.gold;
-  // its income: the gold its next Early Winter brings it, as its report forecasts it from its view: its
+  // its income: the gold its next Early Winter brings it, by the forecast its report itemises from its view: its
   // provinces' tax after their lasting marks and the discoveries', the items', the titles', the Thief's and the rest
-  const income = theGoldARealmsNextEarlyWinterBringsAsItsReportForecastsIt(view);
+  const income = view.me._eliminated ? 0 : theGoldOfARealmsNextEarlyWinterEachPart(view).taxIncome;
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
@@ -1685,9 +1685,8 @@ export function botRecruitableTypes(
   // else exists.
   if (cmdr?._botRole === 'defender') return all; // a posted defender never marches: Mountain Guns are welcome
   const mobile = all.filter(
-    (t) =>
-      ((ARMY_SPEED_MASTER[t] ?? 0) || theMusters.theSpeedAUnitOfNoWrittenSpeedIsTakenToHave) >=
-      theMusters.theLeastSpeedFromWhichAUnitCountsAsMobile,
+    // (the table's type gives every humanoid unit a speed, and the wild's units take their rows')
+    (t) => (ARMY_SPEED_MASTER[t] ?? 0) >= theMusters.theLeastSpeedFromWhichAUnitCountsAsMobile,
   );
   return mobile.length ? mobile : all;
 }
@@ -1697,7 +1696,8 @@ export function botRecruitableTypes(
 // hero-wage discoveries, its king and a captive (R-406) drawing none. The war spoils of a battle not yet fought are
 // left out, as the report leaves them out.
 export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
-  return theWagesARealmsNextEarlyWinterChargesAsItsReportForecastsThem(input.view());
+  const { armyWages, heroWages } = theWagesOfARealmsNextEarlyWinterEachPart(input.view());
+  return armyWages + heroWages;
 }
 /** The wages the realm expects to owe this year: its own sum (botUpkeep), or the bill its last Early Winter
  *  charged it where that is less, for the bill has the war spoils its sum leaves out. */

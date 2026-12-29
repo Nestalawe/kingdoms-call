@@ -6,9 +6,6 @@ import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts'
 import { isAList, theDateOf, theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { _msgArr, _msgNum, msgChannelKeyOf, _activeSectionId, fetchGameSlots } from './dispatches.ts';
 import type {
-  ADatabaseAnswer,
-  AGameForItsCard,
-  AGameForItsCardWithoutTheMetaColumn,
   AGameOpenToJoin,
   ARealm,
   ARealmForItsGameCard,
@@ -160,7 +157,7 @@ async function theListOfMyGamesLoaded(el: HTMLElement | null, accountId: string)
   // Step 2: fetch each game separately (avoids RLS join issue). Disk-IO (2026-09-25): light columns
   // only — the cards need name / turn / status and the meta summary, never the world.
   const gameIds = mySlots.map((s) => s.game_id);
-  const { data: games, error: gErr } = await fetchGamesLite(gameIds);
+  const { data: games, error: gErr } = await thePagesDb.thePlayersGames.theseGamesForTheirCards(gameIds);
   if (gErr) {
     theElementFound(el).innerHTML = String(kcHtml`<div class="msg-error">${gErr.message}</div>`);
     return;
@@ -349,15 +346,6 @@ export const parseGameStateP = theSavedWorldOfTheGame;
 export function gameArchivedP(g: { readonly meta?: unknown; readonly game_state?: unknown }) {
   return whetherTheGameIsArchived(gameMetaOf(g), g);
 }
-// Light read of games by id; if the meta column does not exist yet (the GM has not run the
-// one-line migration) the query errors on the unknown column and we fall back to the columns the
-// cards read there, the world among them (its settings).
-export async function fetchGamesLite(ids: readonly string[]) {
-  let r: ADatabaseAnswer<AGameForItsCard[]> | ADatabaseAnswer<AGameForItsCardWithoutTheMetaColumn[]> =
-    await thePagesDb.thePlayersGames.theseGamesForTheirCards(ids);
-  if (r.error && /meta/i.test(r.error.message || '')) r = await thePagesDb.thePlayersGames.theseGamesEveryColumn(ids);
-  return r;
-}
 export function realmExemptInP(g: { readonly meta?: unknown; readonly game_state?: unknown }, idx: number) {
   return realmExemptInTheRow(gameMetaOf(g), () => parseGameStateP(g), idx);
 }
@@ -382,14 +370,7 @@ export function ordersInTextP(
 // The GM chooses manual / automatic / automatic-with-deadline. Players are shown the deadline (in
 // their own local time), and the COUNT of realms whose orders are in — never which ones.
 export function turnModeOfGame(g: { readonly meta?: unknown; readonly game_state?: unknown }) {
-  let gs: unknown = gameMetaOf(g);
-  if (!gs) {
-    try {
-      gs = typeof g.game_state === 'string' ? theStateParsed(g.game_state) : thisOrElse(g.game_state, {});
-    } catch {
-      gs = {};
-    }
-  }
+  const gs: unknown = gameMetaOf(g) ?? parseGameStateP(g);
   const held = gs ? theField(gs, 'turnMode') : gs;
   const tm = held && typeof held === 'object' ? held : {};
   const mode: unknown = Reflect.get(tm, 'mode');
@@ -473,12 +454,7 @@ export async function loadOpenGames() {
     p10: '10 realms (16×11)',
   };
   const gameInfo = (g: AGameOpenToJoin) => {
-    let cfg: unknown = {};
-    try {
-      cfg = typeof g.game_state === 'string' ? theStateParsed(g.game_state) : thisOrElse(g.game_state, {});
-    } catch {
-      // a state that isn't JSON reads as no settings
-    }
+    const cfg = parseGameStateP(g); // (a world that isn't JSON reads as no settings)
     // 2026-09-25: the GM's sea share (20–80%); games made before the setting read as the 35% default.
     const _sp = parseInt(String(theField(cfg, 'seaPct')));
     const seaPct = Number.isFinite(_sp) ? Math.max(20, Math.min(80, _sp)) : 35;
@@ -490,12 +466,7 @@ export async function loadOpenGames() {
   // Human-joinable capacity = max players minus GM bot realms (bots stay hidden from players). An
   // all-bot game has capacity 0 and never appears as joinable.
   const humanCapOf = (g: AGameOpenToJoin) => {
-    let cfg: unknown = {};
-    try {
-      cfg = typeof g.game_state === 'string' ? theStateParsed(g.game_state) : thisOrElse(g.game_state, {});
-    } catch {
-      // a state that isn't JSON reads as no settings
-    }
+    const cfg = parseGameStateP(g); // (a world that isn't JSON reads as no settings)
     const maxP = g.max_players || 4;
     if (theField(cfg, 'allBot') === true) return 0;
     const bots = Math.max(0, Math.min(parseInt(String(theField(cfg, 'botCount'))) || 0, maxP));
@@ -508,12 +479,7 @@ export async function loadOpenGames() {
   // UI-level gate matching the existing client-side capacity filter — see note in DEV_LOG about
   // tightening with RLS later.
   const visOf = (g: AGameOpenToJoin) => {
-    let cfg: unknown = {};
-    try {
-      cfg = typeof g.game_state === 'string' ? theStateParsed(g.game_state) : thisOrElse(g.game_state, {});
-    } catch {
-      // a state that isn't JSON reads as no settings
-    }
+    const cfg = parseGameStateP(g); // (a world that isn't JSON reads as no settings)
     const isPrivate = theField(cfg, 'visibility') === 'private';
     const invited = isPrivate ? theField(cfg, 'invited') : undefined;
     return { private: isPrivate, invited: isPrivate && isAList(invited) ? invited : [] };

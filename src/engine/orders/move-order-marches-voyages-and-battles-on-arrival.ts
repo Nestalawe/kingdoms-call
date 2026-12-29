@@ -1,4 +1,7 @@
-import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
+import {
+  A_PROVINCES_FULL_MAP,
+  theShareOfAProvinceExploredAtWhichAFeatureShows,
+} from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
 import { kcRng } from '../rng.ts';
@@ -715,13 +718,12 @@ export function resolveMoveOrder(
     // Check if any features are now discoverable
     const totalF = (asItsGuardReadsIt(toProv.features) ?? []).length;
     if (totalF > 0) {
-      const thresh = A_PROVINCES_FULL_MAP / totalF;
       const _spotted: ProvinceFeature[] = [];
       toProv.features.forEach((f, idx) => {
         if (
           !featDiscovered(f, c.player) &&
           !(f._hidden && f._hiddenBy !== c.player) &&
-          toProv.explored >= thresh * (idx + 1)
+          toProv.explored >= theShareOfAProvinceExploredAtWhichAFeatureShows(idx, totalF)
         ) {
           discoverFeat(f, c.player);
           _spotted.push(f);

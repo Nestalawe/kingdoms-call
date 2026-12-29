@@ -47,7 +47,6 @@ const answers: Record<string, () => AnAnswer> = {
   myFlags: () => ok([]),
   myGames: () => ok([]),
   cards: () => ok([]),
-  everyColumn: () => ok([]),
   turnAndState: () => ok([]),
   setup: () => ok([]),
   slots: () => ok([]),
@@ -143,7 +142,6 @@ function theFakeDb(): Db {
     thePlayersGames: {
       ...bare.thePlayersGames,
       theseGamesForTheirCards: answering('cards'),
-      theseGamesEveryColumn: answering('everyColumn'),
       theTurnAndStateOfTheseGames: answering('turnAndState'),
       theGamesInSetup: answering('setup'),
     },
@@ -242,16 +240,15 @@ describe('My Games', () => {
     await call('loadMyGames');
     expect(textOf('my-games-list')).toBe('the games are not there');
   });
-  test('no realm says so; a database without the meta column is read again, every column', async () => {
+  test('no realm says so; a refusal that names the meta column is told as any other, and the games are asked for once', async () => {
     answers['myRealms'] = () => ok([]);
     await call('loadMyGames');
     expect(textOf('my-games-list')).toContain('You are not enrolled in any games yet.');
     answers['myRealms'] = () => ok([aRealm('R1', 'G1')]);
     answers['cards'] = () => refused('column games.meta does not exist');
-    answers['everyColumn'] = () => ok([aGame('G1', { game_state: '{}' })]);
     await call('loadMyGames');
-    expect(theAsked('everyColumn')).toEqual([[['G1']]]);
-    expect(textOf('my-games-list')).toContain('Game G1');
+    expect(theAsked('cards')).toEqual([[['G1']]]);
+    expect(textOf('my-games-list')).toBe('column games.meta does not exist');
   });
   test('the tally leaves out bots and the exempt (from the meta, else the world), and the joining realm has no name yet', async () => {
     answers['myRealms'] = () => ok([aRealm('R1', 'G1', { display_name: '' }), aRealm('R2', 'G2')]);
@@ -267,7 +264,6 @@ describe('My Games', () => {
     };
     answers['cards'] = () =>
       ok([aGame('G1', { meta: { v: 1, exempt: [1] } }), aGame('G2', { turn: 0, game_state: JSON.stringify(world) })]);
-    answers['everyColumn'] = () => ok([]);
     answers['slots'] = () =>
       ok([
         aSlot('G1', 0, { orders_submitted: true }),

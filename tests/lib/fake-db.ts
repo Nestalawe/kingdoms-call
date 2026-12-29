@@ -285,7 +285,6 @@ export function makeAFakeDb(versions: readonly [TheFakeVersionAnswer, ...TheFake
     thePlayersGames: {
       theTurnAndStateOfTheseGames: answering('from:games', none),
       theseGamesForTheirCards: answering('from:games', none),
-      theseGamesEveryColumn: answering('from:games', none),
       theGamesInSetup: answering('from:games', none),
       thisGamesWorldAndState: answering('from:games', noSuchRow),
       thisGameForItsReport: answering('from:games', noSuchRow),
@@ -1031,7 +1030,6 @@ export function makeAFakeDbHoldingThePlayersWorld(version: string, world: ThePla
       ...fake.db.thePlayersGames,
       theTurnAndStateOfTheseGames: answering('from:games', (ids: readonly string[]) => rows(gamesAmong(ids))),
       theseGamesForTheirCards: answering('from:games', (ids: readonly string[]) => rows(gamesAmong(ids))),
-      theseGamesEveryColumn: answering('from:games', (ids: readonly string[]) => rows(gamesAmong(ids))),
       theGamesInSetup: answering('from:games', () => rows(copies(world.games.filter((g) => g.status === 'setup')))),
       thisGamesWorldAndState: answering('from:games', (id: string) => oneRow(gameOf(id))),
       thisGameForItsReport: answering('from:games', (id: string) => oneRow(gameOf(id))),
@@ -1740,12 +1738,6 @@ export function makeAFakeDbHoldingTheGameMastersWorld(version: string, world: Th
         table: 'games',
         op: 'select',
         columns: 'id,name,gm_user_id,status,turn,max_players,created_at,meta',
-        filters: [inList('id', games)],
-      })),
-      theseGamesEveryColumn: query('from:games', (games: readonly string[]) => ({
-        table: 'games',
-        op: 'select',
-        columns: 'id,name,status,turn,game_state',
         filters: [inList('id', games)],
       })),
       theGamesInSetup: query('from:games', () => ({

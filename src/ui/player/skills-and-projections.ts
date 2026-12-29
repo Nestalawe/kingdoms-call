@@ -28,6 +28,7 @@ import {
   theShareOfAHullALandUnitTakesAboard,
   theStrengthAUnitHasBeforeTheGroundAndTheFoe,
   doOpenRanksLeadACompanyOfThisRaceWithNoDruid,
+  doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages,
   theHostLeadersCut,
   theWageABeastPaysUnderADruid,
   theWildsSubRaceOf,
@@ -460,7 +461,7 @@ export function theArmyCardsFiguresOfAColumn(
   const theWagesTheReportGives = arr.flatMap((a) => (a.theWageItPays === undefined ? [] : [a.theWageItPays]));
   if (theWagesTheReportGives.length === arr.length) {
     const theirSum = theWagesTheReportGives.reduce((s, w) => s + w, 0);
-    const heIsTheHostLeader = (c.minorHeld ?? []).some((t) => t?.key === 'hostleader');
+    const heIsTheHostLeader = doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages(c.minorHeld);
     totalCost = heIsTheHostLeader ? theHostLeadersCut(theirSum, theWagesTheReportGives).theWagesLeft : theirSum;
   }
   return { druLevel, units, totalStr, totalCost, druidUnits, druidShort };

@@ -19,7 +19,7 @@
     "economyNumbersInTheBots": 0,
     "titleChecksInEngine": 0,
     "worldMakingNumbersInEngine": 21,
-    "worldMakingListsInEngine": 11,
+    "worldMakingListsInEngine": 10,
     "raceChecksInEngine": 0,
     "temperChecksInEngine": 0,
     "orderKindChecksInEngine": 0,
@@ -30,7 +30,7 @@
     "battleNumbersInTheBots": 0,
     "sightNumbersInEngine": 0,
     "alignmentChecksOutsideTheEngine": 0,
-    "eslintSuppressions": 187,
+    "eslintSuppressions": 185,
     "knownArchitectureViolations": 0,
     "unusedCode": 5
   }

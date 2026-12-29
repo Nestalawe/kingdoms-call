@@ -30,6 +30,7 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   theCompaniesBindTheBonesRaises,
   theDruidAMasteryReads,
+  doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages,
   theHostLeadersCut,
   theLevelAHerosSkillCountsAt,
   theNameTheFormWritesOfTheAlignmentOrder,
@@ -604,7 +605,7 @@ export function theTreasuryLedgerOnTheseOrders(
             masteryLvlP(leader, 'druid', k.alignment) >= 6,
             () => !!k.itsDruidicWonderHalvesItsBeastsWages,
           );
-          const heIsTheHostLeader = (leader.minorHeld ?? []).some((t) => t?.key === 'hostleader');
+          const heIsTheHostLeader = doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages(leader.minorHeld);
           // (where they muster: the province he stands in, its own if the realm holds it)
           const mustersOnItsOwnGround = loc != null && theOwnedProvinces.has(loc.id);
           // (one company's: each draws on the upkeep discoveries' room in turn)

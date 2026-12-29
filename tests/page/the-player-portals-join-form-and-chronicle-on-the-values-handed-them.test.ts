@@ -64,7 +64,6 @@ const answers: Record<string, () => AnAnswer> = {
   myFlags: () => ok([]),
   myGames: () => ok([]),
   cards: () => ok([]),
-  everyColumn: () => ok([]),
   turnAndState: () => ok([]),
   setup: () => ok([]),
   slots: () => ok([]),
@@ -115,7 +114,6 @@ function theFakeDb(): Db {
     thePlayersGames: {
       ...bare.thePlayersGames,
       theseGamesForTheirCards: answering('cards'),
-      theseGamesEveryColumn: answering('everyColumn'),
       theTurnAndStateOfTheseGames: answering('turnAndState'),
       theGamesInSetup: answering('setup'),
       thisGamesWorldAndState: answering('world'),

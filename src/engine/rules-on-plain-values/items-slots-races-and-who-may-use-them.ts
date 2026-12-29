@@ -2,7 +2,7 @@
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
 // share them.
-import { KC_ITEM_RACE_ALIAS, _ITEM_NAME_ALTS } from '../../content/kingdoms-call-data.ts';
+import { _ITEM_NAME_ALTS } from '../../content/kingdoms-call-data.ts';
 import {
   MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS,
   THE_SHIELDS_KNOWN_BY_THEIR_BASE_NAMES,
@@ -85,17 +85,10 @@ export function itemSlot(it: ItemOfTheseRules | null | undefined): string | null
 }
 
 // Which race / alignment an item is bound to, if any; an item a character cannot use is inert in
-// their hands. Characters carry 'Elven'/'Dwarven'/'Orcish' and the item data uses those names; this
-// alias map reads the short tags 'Elf'/'Dwarf'/'Orc' that items rolled into older saved games carry, so
-// those items work in their own race's hands.
-export const _ITEM_RACE_ALIAS: Record<string, string> = { ...KC_ITEM_RACE_ALIAS };
-export function itemRaceOf(it: ItemOfTheseRules | null | undefined): string | null | undefined {
-  const r = it && it.race;
-  return r ? _ITEM_RACE_ALIAS[r] || r : r;
-}
+// their hands. Characters and items name a race alike ('Elven', 'Dwarven', 'Orcish').
 export function itemUsableBy(it: ItemOfTheseRules | null | undefined, c: RaceAndAlignment | null | undefined): boolean {
   if (!it) return false;
-  if (it.race && (!c || c.race !== itemRaceOf(it))) return false;
+  if (it.race && (!c || c.race !== it.race)) return false;
   if (it.alignment && (!c || c.alignment !== it.alignment)) return false;
   return true;
 }

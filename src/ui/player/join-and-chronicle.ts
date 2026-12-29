@@ -31,6 +31,7 @@ import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-
 import { armyLabel } from './skills-and-projections.ts';
 import { fetchGameSlots } from './dispatches.ts';
 import { SKILL_COLUMNS } from './move-analysis.ts';
+import { theSavedWorldOfTheGame } from '../shared/a-games-saved-world-and-whether-it-is-archived-read-from-its-row.ts';
 import { loadAllGames, thePlayerIsSignedOut, theStateParsed } from './game-lists.ts';
 import { isAList, theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import {
@@ -329,12 +330,7 @@ export async function doJoinGame(gameId: string) {
   // invited player, even if they somehow reached this flow without seeing the (hidden) card.
   {
     const { data: gRow } = await thePagesDb.thePlayersGames.thisGamesWorldAndState(gameId);
-    let cfg: unknown = {};
-    try {
-      cfg = typeof gRow?.game_state === 'string' ? theStateParsed(gRow.game_state) : thisOrElse(gRow?.game_state, {});
-    } catch {
-      // a state that isn't JSON reads as no settings
-    }
+    const cfg = theSavedWorldOfTheGame(gRow); // (a world that isn't JSON reads as no settings)
     if (gRow?.status === 'setup' && theField(cfg, 'visibility') === 'private') {
       const invited = theField(cfg, 'invited');
       const inv = isAList(invited) ? invited : [];

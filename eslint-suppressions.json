@@ -188,7 +188,7 @@
       "count": 1
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 5
+      "count": 4
     },
     "@typescript-eslint/prefer-optional-chain": {
       "count": 4
@@ -320,9 +320,6 @@
     }
   },
   "src/views/turn-report.ts": {
-    "no-empty": {
-      "count": 1
-    },
     "no-var": {
       "count": 1
     }

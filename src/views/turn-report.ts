@@ -21,14 +21,6 @@ import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-a
 import { mayARealmRaiseAFallenHeroOfThisCreed } from '../engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { theCreedAFallenHeroRisesIn } from '../engine/rules-on-plain-values/the-fallen-rise-undead-a-hero-of-an-undead-realm-raises-the-fallen-in-its-creed.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import {
-  doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
-  theGiftOfFriendshipInTheTurn,
-} from '../engine/rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
-import {
-  doesARealmOfThisAlignmentTakeTheTributeOfFear,
-  theTributeOfFearARealmTakes,
-} from '../engine/rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
 import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
@@ -45,33 +37,20 @@ import {
 import { garrisonMoveRate, marchSpeedBonus, navalSpeedBonus } from '../engine/units/movement.ts';
 import { theRaceARecruitedCompanyTakes } from '../engine/rules-on-plain-values/the-race-a-recruited-company-takes-its-provinces-or-the-wilds.ts';
 import { getFlyCapability } from '../engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
-import {
-  THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL,
-  aCompanyDrawsNoWage,
-  aCompanyIsABeastADruidHalves,
-  aLeadersBeastsPayHalfWages,
-  doesTheWoodProvideForACompany,
-  theWagesOfTheCompaniesTheHostLeaderSavesOn,
-} from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import { neutralTradeGold } from '../engine/grand-design.ts';
+import { THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL } from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import {
   isARealmUnderAnEmbargo,
-  theTaxAnEmbargoCuts,
   thePriceOfACompanyUnderAnEmbargo,
 } from '../engine/rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
-import { twoATurn } from '../engine/world/tables.ts';
+import {
+  theGoldOfARealmsNextEarlyWinterEachPart,
+  theWagesOfARealmsNextEarlyWinterEachPart,
+} from '../engine/sight/the-gold-and-the-wages-a-realms-next-early-winter-brings-each-part-as-its-view-forecasts-it.ts';
+import { theMostOfATypeAProvinceRaisesInATurn } from '../engine/world/tables.ts';
 import { itemLore, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../engine/items/tiers-and-hoards.ts';
-import {
-  isConsecrated,
-  theEnslavedProvinceStillPaysLess,
-} from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
-import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
-import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
+import { isConsecrated } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems, effTemper } from '../engine/items/equipment.ts';
-import {
-  theSpysItemsMakeHisSpySure,
-  theTaxTheHeroesItemsAdd,
-} from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import { theSpysItemsMakeHisSpySure } from '../engine/rules/the-registry-of-magic-item-effects.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { effSkillOf, skillBonusBreakdown } from '../engine/heroes/skills-and-hp.ts';
 import { lairRumourKey } from '../engine/rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
@@ -81,23 +60,13 @@ import {
   thePriceOfAMercenaryBand,
   theWageOfACompany,
 } from '../engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import {
-  RECKONING_MIN_TURN,
-  TITLES_PUBLIC_FROM_TURN,
-  itemAcquiredThisTurn,
-  perkTier,
-  theDruidMasteryTierOf,
-  theTitlePerksAreOn,
-  theTrainedLevelAMasteryReads,
-} from '../engine/titles/perks.ts';
+import { RECKONING_MIN_TURN, TITLES_PUBLIC_FROM_TURN, itemAcquiredThisTurn } from '../engine/titles/perks.ts';
 import {
   theFavourOfTheOldGods,
-  theGoldARealmsWokenRitualSitesPayIt,
   theRitesAreOpenToARealm,
   theRitualSitesTheLeyReaches,
   theWildProvincesAWildHuntMayBindFrom,
 } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
-import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { MINOR_TITLES } from '../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
@@ -106,7 +75,6 @@ import { aHerosPriceThenHisWage } from '../engine/rules-on-plain-values/a-wage-a
 import {
   DISC_BY_ID,
   RESEARCH_HIDDEN_CATS,
-  capItemTaxGold,
   discBlockedIds,
   discEligible,
   discMayBeOffered,
@@ -115,12 +83,9 @@ import {
   discUpkeepWage,
   realmRecruitCost,
   taxBonusCap,
-  taxRecordsGold,
 } from '../engine/discoveries.ts';
 import { aCopyMadeThroughJson } from '../engine/rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import {
-  doARealmsDiscoveriesAddToTheRealmsTax,
-  whatARealmsDiscoveriesEarnInInterest,
   whatARealmsDiscoveriesAddToAMarch,
   whatARealmsDiscoveriesAddToAMercenaryBandsPrice,
   whatARealmsDiscoveriesAddToASpysChance,
@@ -135,20 +100,8 @@ import {
   doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
   theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy,
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
-  theTaxOfAProvinceOnConsecratedGround,
-  theWageOfACompanyOnItsRealmsOwnGround,
 } from '../engine/rules/the-registry-of-alignment-abilities.ts';
 import {
-  theCompanyWagesUnderTheHostLeader,
-  theGoldAHerosMasteriesAddBeyondTheTax,
-  theGoldAHerosMinorTitlesAddBeyondTheTax,
-  theTaxOfAProvinceFromTheRealmsWonder,
-  theTaxOfAProvinceWhileAMarkLasts,
-  theWageOfACompanyUnderItsLeader,
-} from '../engine/rules/the-registry-of-the-economys-rules.ts';
-import {
-  aHerosTitlesCutHisRealmsCompanyWages,
-  heHoldsAMinorTitleThatGivesHisRealmTheGold,
   theLevelsAHerosTitlesAddToHisSageInResearch,
   theMovePointsAHerosTitlesAddToHisPool,
 } from '../engine/rules/the-registry-of-the-minor-titles-perks.ts';
@@ -1218,284 +1171,29 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
 
   const worldMeta = worldMetaOf(view);
 
-  // Tax Income forecast — mirror the end-of-turn tax-collection engine so the player sees an
-  // accurate projection of what they'll actually collect. We include every PERSISTENT modifier the
-  // engine applies (discovery bonuses sd11/sd15/sd18, Ring of Wealth, Merchant's Ledger, Merchant
-  // Guilds interest sd12 and Neutral's Markets). We
-  // deliberately do NOT fold in the two SAME-TURN transient effects (Bless Province / Earthquake
-  // no-tax), since those depend on orders not yet given this turn and can't be forecast at turn
-  // start.
-  // track each income modifier separately so the Tax Income box can itemise WHAT is lifting
-  // (or cutting) the realm's revenue — mirroring the end-of-turn collection engine.
-  let _sdGrand = 0,
-    _sdCreed = 0,
-    _enslaveReduction = 0,
-    _consecG = 0;
-  let _rawTaxBase = 0;
-  // The box is a NEXT-turn projection, so it counts what the collector counts: the Enslave resentment (1g less
-  // tax this turn and the next 3, persistent) and every heritage / creed `tax` and `interest` discovery. Any base
-  // difference shifts the floor(base x 20%) Neutral bonus by a gold too. All of those are persistent, so they belong
-  // in the forecast; the deliberate omissions are only the SAME-TURN transients (Bless, Consecrate, Earthquake
-  // no-tax, Sabotage). Keep this loop and the end-of-turn collector in step.
-  // the 5%-of-base ceiling every tax-gold source shares. Base = the bare province tax of the land
-  // held now, before any bonus or penalty — computed up front so the loop below can cap as it goes.
-  // (the base and each province's discovery gold are worked out from the world: the view's books)
-  const _baseTaxR = view.books.baseTax,
-    _taxCapR = taxBonusCap(_baseTaxR);
+  // The Tax Income box: next Early Winter's gold, each part, one line a source. The sum is the engine's own forecast from
+  // the realm's view (the computer realms' purse reads it too): it counts every lasting mark, and leaves out what hangs on
+  // orders not yet given (Bless, an earthquake's no-tax, Sabotage). rawTaxBase + bonuses − reductions === taxIncome (the
+  // tax ledger's test).
   const _nextTurn = view.turn || 0; // reports are built AFTER the turn counter advances, so the turn is already the turn whose end-of-turn collection this forecasts
-  const provTaxIncome = (asItsGuardReadsIt(player.provinces) ?? []).reduce((s, pid, _i) => {
-    const pv = view.provinces[pid];
-    if (!pv) return s;
-    let t = Number(pv.tax) || 0;
-    _rawTaxBase += t; // the bare province tax, before any bonus or penalty
-    // Consecrate is PERSISTENT (player.consecratedProvIds — broken only when the province changes
-    // hands), not a one-turn effect, so it belongs in the forecast. Same position and rounding as
-    // the collector: after Bless (a transient we still skip), before Enslave.
-    if (isConsecrated(player, pv.id)) {
-      const _cb = t;
-      t = theTaxOfAProvinceOnConsecratedGround({ theTax: t });
-      _consecG += t - _cb;
-    }
-    {
-      const _e0 = t;
-      t = theTaxOfAProvinceWhileAMarkLasts({
-        theTax: t,
-        itStillResentsItsEnslavement: theEnslavedProvinceStillPaysLess(pv, _nextTurn),
-      });
-      _enslaveReduction += _e0 - t;
-    } // EVIL — Enslave resentment (the collector's runner: "turnEnd: a province's tax while a mark lasts")
-    // every province-tax discovery (Advanced Agriculture, Mining, Aqueducts … heritage & creed)
-    // runs through discTaxAdd, capped exactly as the collector caps it.
-    {
-      const _dt = view.books.discoveryTaxGoldOfEachOfItsProvinces[_i];
-      t += Number(_dt); // (none for a missing province: `+ null` added nothing)
-      _sdCreed += Number(_dt);
-    }
-    {
-      const _w0 = t;
-      t = theTaxOfAProvinceFromTheRealmsWonder({
-        theTax: t,
-        itKeepsAGarrison: (pv.garrison ?? []).length > 0,
-        theFreeCityCharterStands: () => view.books.wonderBlesses.Good,
-      });
-      _sdGrand += t - _w0;
-    } // GRAND DESIGN — Good: +2 tax per garrisoned province (only while the Wonder's province is held) (the collector's
-    // runner: "turnEnd: a province's tax from the realm's Wonder")
-    // blighted land pays the row's tax, whatever would add to it (R-339), as the collector
-    t = theTaxOfAProvinceOnBlightedLand({ theTax: t, isItBlighted: !!pv.blighted });
-    return s + t;
-  }, 0);
-  const _pChars = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
-  // item tax gold (Ring of Wealth & co, Merchant's Ledger) — together capped at 5% of base tax. Which items pay, and
-  // how much: the items' registry, as Early Winter asks it (the Ledger's gold a province is its row's)
-  const theHeroesItems = theTaxTheHeroesItemsAdd(_pChars.map((c) => activeItems(c)));
-  const _taxBonusRaw = _pChars.reduce((s, c) => s + (c.taxBonus || 0), 0) + theHeroesItems.theGold;
-  const _perProvRaw = theHeroesItems.theGoldForEachProvince
-    ? view.books.provincesItHoldsByTheirRecord * theHeroesItems.theGoldForEachProvince
-    : 0;
-  const _itemTaxR = capItemTaxGold(_taxBonusRaw, _perProvRaw, _taxCapR);
-  const taxBonus = _itemTaxR.taxBonus,
-    perProvBonus = _itemTaxR.perProvBonus;
-  // Merchant Guilds + creed interest discoveries (as collected: the discoveries' registry's, "turnEnd:
-  // a realm's discoveries earn interest", the collector's rule)
-  const interestBonus = whatARealmsDiscoveriesEarnInInterest(player, {
-    theTreasury: player.gold || 0,
-    theCeiling: _taxCapR,
-  });
-  // sd14 Taxation Records — keep in step with the collector (whether the realm holds it: the registry's)
-  const _sdRecords = doARealmsDiscoveriesAddToTheRealmsTax(player) ? taxRecordsGold(provTaxIncome, _taxCapR) : 0;
-  const neutralTradeBonus = neutralTradeGold(player, provTaxIncome);
-  // Embargo (R-391): the collector's cut, while an Embargo holds the realm at the Early Winter forecast
-  const embargoReduction = isARealmUnderAnEmbargo(player, _nextTurn) ? theTaxAnEmbargoCuts(provTaxIncome) : 0;
-  // title perks that add tax-season gold (mirrors the end-of-turn collection). computeStandings /
-  // computeMinorTitles are module-level and already used above, so the report builder can read the
-  // live holders without runTurn's G-scoped helpers. Each perk is tracked separately for
-  // itemisation. The Throne and the Vaultkeeper are intel titles and pay no gold.
-  let cutpurseG = 0,
-    championG = 0,
-    castellanG = 0,
-    _hostLeaderChar: Character | null = null;
-  try {
-    // Title perks (their tax gold too) take effect only once the Titles are revealed at turn 5, matching the gated
-    // end-of-turn collection; nor while the title perks are switched off, as the turn gives no holder then.
-    if (_titlesPublic && theTitlePerksAreOn()) {
-      const _min = view.titles.minor ?? {};
-      const _charHasMinor = (key: string) => {
-        const h = _min[key];
-        return !!(h && _pChars.some((c) => c.id === h.charId));
-      };
-      // (how much each gives: the collector's runner, "turnEnd: a realm's gold beyond its tax from a hero's
-      // minor title", handed the realm's heroes as one, since one hero holds a title; which title gives it: the minor
-      // titles' registry's, the collector's runner; whether one holds it: _charHasMinor)
-      const _titlesGold = new Map(
-        theGoldAHerosMinorTitlesAddBeyondTheTax({
-          heHoldsATitleThatGivesIt: (theGold) => heHoldsAMinorTitleThatGivesHisRealmTheGold(theGold, _charHasMinor),
-          theProvincesHisRealmHolds: () => view.books.provincesItHoldsByTheirRecord,
-        }),
-      );
-      cutpurseG = _titlesGold.get('the-cutpurses-gold') ?? 0;
-      championG = _titlesGold.get('the-champion-of-the-peoples-gold') ?? 0;
-      castellanG = _titlesGold.get('the-castellans-gold') ?? 0;
-      // wage forecast mirror (which title cuts the wages: the minor titles' registry's, the collector's runner)
-      _hostLeaderChar =
-        _pChars.find((c) => aHerosTitlesCutHisRealmsCompanyWages((theTitle) => _min[theTitle]?.charId === c.id)) ??
-        null;
-    }
-  } catch {}
-  const titlePerkGold = cutpurseG + championG + castellanG;
-  const baseTaxIncome = provTaxIncome; // province tax after persistent modifiers (before the flat bonuses)
-  // THIEF L6: +5g income per Thief-6 character (the collector's runner: "turnEnd: a realm's gold beyond its
-  // tax from a hero's mastery")
-  const thiefStipend = _pChars.reduce(
-    (sm, ch) => sm + theGoldAHerosMasteriesAddBeyondTheTax({ heHoldsTheThiefNetwork: perkTier(ch, 'thief') > 0 }),
-    0,
-  );
-  // R-278, the collector's mirror: next turn's gifts of friendship, from each ally of an alliance with
-  // a Good realm, as the realm's view records its first allied turn (neither realm eliminated)
-  const giftsOfFriendshipG = player._eliminated
-    ? 0
-    : view.realms.reduce((theGifts, r) => {
-        if (r.index === playerIndex || r.eliminated || r.relation !== THE_STATES_TWO_REALMS_STAND_IN.allied)
-          return theGifts;
-        if (r.theFirstTurnOfItsAlliance == null) return theGifts;
-        if (!doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship(player.alignment, r.alignment)) return theGifts;
-        return theGifts + theGiftOfFriendshipInTheTurn(view.turn, r.theFirstTurnOfItsAlliance);
-      }, 0);
-  // R-315, the collector's mirror: next turn's Tribute of Fear, from each province the realm's Terror grips that
-  // it doesn't hold, as its view shows the Terror (an Evil realm sees it on every province); the realm gains it whatever
-  // the holder's treasury holds
-  const tributeOfFearG =
-    player._eliminated || !doesARealmOfThisAlignmentTakeTheTributeOfFear(player.alignment)
-      ? 0
-      : theTributeOfFearARealmTakes(
-          playerIndex,
-          view.provinces.map((pv) => ({
-            id: pv.id,
-            _terrorStacks: pv.terror?._terrorStacks,
-            _terrorisedBy: pv.terror?._terrorisedBy,
-            owner: pv.seen.owned ? playerIndex : null,
-          })),
-        ).theGold;
-  // The collector's mirror: next turn's Grave Goods, from each blighted province the realm holds, as its
-  // view shows the blight
-  const graveGoodsG = player._eliminated
-    ? 0
-    : theGraveGoodsARealmTakes(
-        playerIndex,
-        player.alignment,
-        view.provinces.map((pv) => ({ id: pv.id, owner: pv.seen.owned ? playerIndex : null })),
-        (id) => !!view.provinces[id]?.blighted,
-      ).theGold;
-  // The collector's mirror: next turn's Healers' fees, a fee for each hero of the realm in a humanoid
-  // province, as its view shows the province's marks (where it stands now)
-  const healersFeesG = player._eliminated
-    ? 0
-    : view.ownHeroes
-        .filter((c) => c.player === playerIndex && c.alive)
-        .reduce((theFees, c) => {
-          const pv = view.provinces[c.location];
-          return (
-            theFees +
-            (pv
-              ? theHealersFeeAHeroEarns(player.alignment, theTrainedLevelAMasteryReads(c, 'druid'), {
-                  terrain: pv.terrain,
-                  race: pv.race,
-                  isItConsecrated: !!pv.consecrated,
-                  // (the turn's rule, terrorLingersOnAProvince, as the realm's view tells it where its heroes stand)
-                  isItUnderTerror: !!pv.terrorLingersWhereItsHeroStands,
-                  isItBlighted: !!pv.blighted,
-                })
-              : 0)
-          );
-        }, 0);
-  // The collector's mirror (R-369): next turn's gold from the woken ritual sites sacred to the realm, as its
-  // view knows them, wherever they are
-  const ritualSitesG = player._eliminated
-    ? 0
-    : theGoldARealmsWokenRitualSitesPayIt(
-        view.provinces.map((pv) => ({ features: pv.features })),
-        playerIndex,
-      ).theGold;
-  const taxIncome =
-    ritualSitesG +
-    healersFeesG +
-    giftsOfFriendshipG +
-    tributeOfFearG +
-    graveGoodsG +
-    provTaxIncome +
-    taxBonus +
-    perProvBonus +
-    interestBonus +
-    neutralTradeBonus +
-    _sdRecords +
-    titlePerkGold +
-    thiefStipend -
-    embargoReduction;
-  // Tax Income box ledger: bare base, then one line per SOURCE. Every Sage discovery that pays gold
-  // (Agriculture, Mining, Aqueducts, Taxation Records, Merchant Guilds interest, heritage / creed tax
-  // and interest discoveries) is rolled into ONE total. Must satisfy
-  // rawTaxBase + bonuses − reductions === taxIncome (asserted by the tax ledger test).
-  const sageDiscG = _sdCreed + _sdRecords + interestBonus;
-  const playerCharsForWages = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
-  const allArmiesForWages = playerCharsForWages.flatMap((c) => asItsGuardReadsIt(c.armies) ?? []);
-  const garrisonArmiesForWages = view.books.unitsGarrisonedInTheProvincesItHolds;
+  const theGold = theGoldOfARealmsNextEarlyWinterEachPart(view);
+  // every discovery that pays gold (Agriculture, Mining, Aqueducts, Taxation Records, Merchant Guilds' interest, and the
+  // heritage and creed ones) is rolled into ONE line
+  const sageDiscG = theGold.theProvincesDiscoveriesGold + theGold.theTaxationRecordsGold + theGold.theInterest;
   // Build structured data for order dropdowns availableHeroes: per province, wandering heroes
   // visible to this player
   const availableHeroesByProv = availableHeroesByProvOf(view);
 
   const provinceOrderData = provinceOrderDataOf(view, availableHeroesByProv);
 
-  const _druidHalfWageR = new Set();
-  playerCharsForWages.forEach((ch) => {
-    if (
-      aLeadersBeastsPayHalfWages(
-        theDruidMasteryTierOf(ch, player.alignment) > 0,
-        () => view.books.wonderBlesses.Druidic,
-      )
-    )
-      (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
-        if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWageR.add(a);
-      });
-    // THE WOOD PROVIDES (R-358, report mirror): one half at most (R-359)
-    const theGroundHeStandsOn = view.provinces[ch.location]?.terrain;
-    (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
-      if (doesTheWoodProvideForACompany(player.alignment, theGroundHeStandsOn, a.type)) _druidHalfWageR.add(a);
-    });
-  }); // DRUID L6 + GRAND DESIGN Druidic (report mirror)
-  // SHIELD OF THE REALM (R-472, report mirror): the companies stationed in a province the realm owns with no
-  // hero leading them (its garrisons) pay the cut its alignment gives, the half golds carried from company to company
-  // in the collector's order; the carry left is handed to the order form's ledger
-  const _onItsOwnGroundR = new Set<unknown>(garrisonArmiesForWages);
-  let _shieldFracR = 0;
-  const _upkAccR = new Map();
-  const _theWageEachPaysR = new Map<AUnitAsTheReportReadsIt, number>(); // the Host-Leader's cut reads it (R-172)
-  let armyWages = [...allArmiesForWages, ...garrisonArmiesForWages].reduce((s: number, a: AUnitAsTheReportReadsIt) => {
-    if (aCompanyDrawsNoWage(a)) {
-      _theWageEachPaysR.set(a, 0);
-      return s;
-    } /* Wild Hunt beasts serve the old gods, not a paymaster */
-    if (a._isSkeletal) {
-      /* skeletons are a flat 1g everywhere */ _theWageEachPaysR.set(a, theWageOfACompany(a));
-      return s + theWageOfACompany(a);
-    }
-    let w = thePriceOfACompanyOfAType(a.type);
-    w = theWageOfACompanyUnderItsLeader({ theWage: w, itIsABeastADruidHalves: _druidHalfWageR.has(a) }); // the collector's runner
-    if (_onItsOwnGroundR.has(a)) {
-      const theCut = theWageOfACompanyOnItsRealmsOwnGround(player.alignment, {
-        theWage: w,
-        theHalfGoldsCarried: _shieldFracR,
-      });
-      w = theCut.theWage;
-      _shieldFracR = theCut.theHalfGoldsCarried;
-    } // the collector's runner
-    w = discUpkeepWage(player, a, w, _upkAccR, _taxCapR); // `upkeep` discoveries (mirrors the collector)
-    _theWageEachPaysR.set(a, w);
-    return s + w;
-  }, 0);
+  // next Early Winter's wages, each part: the engine's own forecast (the computer realms' purse reads it too), every
+  // lasting cut counted; the war spoils of a battle not yet fought are left out
+  const theWages = theWagesOfARealmsNextEarlyWinterEachPart(view);
+  let { armyWages, heroWages, hostLeaderG, heroWageDisc } = theWages;
   // each company a hero leads, at the wage it pays after its own cuts (R-446): the army card adds its column's up, and
   // takes the Host-Leader's cut off his own
   theCompanyEachShownIs.forEach((theCompany, shown) => {
-    const theWage = _theWageEachPaysR.get(theCompany);
+    const theWage = theWages.theWageEachPays.get(theCompany);
     if (theWage !== undefined) shown.theWageItPays = theWage;
   });
   // each upkeep discovery's cut on a unit of each type and its room left under its cap, once the roster's wages above
@@ -1503,44 +1201,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   const theUpkeepDiscoveriesCutsAndTheirRoom = theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom(
     player,
     Object.keys(ARMY_COST_MASTER),
-    _upkAccR,
-    _taxCapR,
+    theWages.theUpkeepDiscoveriesSoFar,
+    theWages.theCeiling,
   );
-  // The forecast counts three PERSISTENT discounts the collector applies — the
-  // Host-Leader minor title (−1g per unit he leads, none below 1g: R-172), Granaries sd17 (−1g per
-  // hero) and every heritage/creed `heroWage` discovery (−Ng per hero), all with the collector's
-  // max(1,…) floor. The only wage effect left out on purpose is the same-turn Orc war-spoils
-  // half-wage (depends on a battle not yet fought). Keep in step with ~17220.
-  let hostLeaderG = 0;
-  if (_hostLeaderChar) {
-    const led = theWagesOfTheCompaniesTheHostLeaderSavesOn(
-      asItsGuardReadsIt(_hostLeaderChar.armies) ?? [],
-      (a) => _theWageEachPaysR.get(a) ?? 0,
-    );
-    const theCut = theCompanyWagesUnderTheHostLeader({
-      theCompanyWages: armyWages,
-      theWagesOfTheCompaniesHeSavesOn: led,
-    }); // the collector's runner
-    hostLeaderG = theCut.theGoldSaved;
-    armyWages = theCut.theWagesLeft;
-  }
-  const _hwAccR = new Map(); // heroWage / heroWageCap discoveries (Granaries, Inspiring Leadership, creeds) — mirrors the collector
-  let heroWageDisc = 0;
-  let heroWages = playerCharsForWages
-    .filter((c) => !c.isKing && !isAHeroHeldCaptive(c)) // a captive draws no wage (R-406)
-    .reduce((s, h) => {
-      const raw = h.pay || 0;
-      const w = discHeroWage(player, h, raw, _hwAccR, _taxCapR);
-      heroWageDisc += Math.max(0, raw - w);
-      return s + w;
-    }, 0);
   // each hero-wage discovery's cut on a hero of each alignment, or its ceiling, and its room left under its cap, once
   // the heroes' wages above have drawn on it: the treasury ledger counts a hired hero's wage with them
   const theHeroWageDiscoveriesCutsCeilingsAndRoom = theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(
     player,
     KC_ALIGNMENTS,
-    _hwAccR,
-    _taxCapR,
+    theWages.theHeroWageDiscoveriesSoFar,
+    theWages.theCeiling,
   );
   // When this report follows a resolved turn, "Your Realm" shows the wages the
   // collector ACTUALLY charged (stamped in p._lastWages) — identical to the Realm Events line by
@@ -1572,33 +1242,30 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       eliminated: !!player._eliminated,
       gold: player.gold,
       merits: player.merits,
-      taxIncome,
-      baseTaxIncome,
-      rawTaxBase: _rawTaxBase,
+      taxIncome: theGold.taxIncome,
+      baseTaxIncome: theGold.provTaxIncome, // province tax after its lasting marks (before the flat bonuses)
+      rawTaxBase: theGold.rawTaxBase,
       sageDiscG,
-      thiefStipend,
-      giftsOfFriendshipG,
-      tributeOfFearG,
-      graveGoodsG,
-      healersFeesG,
-      ritualSitesG,
-      taxBonus,
-      perProvBonus,
-      taxBonusCapG: _taxCapR,
-      taxBonusCutG: _itemTaxR.cut,
-      interestBonus,
-      neutralTradeBonus,
-      sdGrand: _sdGrand,
-      sdCreed: _sdCreed,
-      sdRecords: _sdRecords,
-      enslaveReduction: _enslaveReduction,
-      embargoReduction,
+      thiefStipend: theGold.thiefStipend,
+      giftsOfFriendshipG: theGold.giftsOfFriendshipG,
+      tributeOfFearG: theGold.tributeOfFearG,
+      graveGoodsG: theGold.graveGoodsG,
+      healersFeesG: theGold.healersFeesG,
+      ritualSitesG: theGold.ritualSitesG,
+      taxBonus: theGold.theItemsGold.taxBonus,
+      perProvBonus: theGold.theItemsGold.perProvBonus,
+      taxBonusCapG: theWages.theCeiling,
+      taxBonusCutG: theGold.theItemsGold.cut,
+      neutralTradeBonus: theGold.neutralTradeBonus,
+      sdGrand: theGold.sdGrand,
+      enslaveReduction: theGold.enslaveReduction,
+      embargoReduction: theGold.embargoReduction,
       // the last turn whose Early Winter an Embargo on the realm covers, while one holds it (else none)
       embargoedUntil: isARealmUnderAnEmbargo(player, _nextTurn) ? player._embargoedUntil : undefined,
-      cutpurseG,
-      championG,
-      castellanG,
-      consecG: _consecG,
+      cutpurseG: theGold.cutpurseG,
+      championG: theGold.championG,
+      castellanG: theGold.castellanG,
+      consecG: theGold.consecG,
       hostLeaderG,
       heroWageDisc,
       orcSpoilsG,
@@ -1643,7 +1310,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // the half golds Shield of the Realm carries past its companies on its own ground, for the ledger's new
       // companies there; none where its alignment cuts no such wage
       theHalfGoldsCarriedOnItsOwnGround: doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(player.alignment)
-        ? _shieldFracR
+        ? theWages.theHalfGoldsCarried
         : null,
       theUpkeepDiscoveriesCutsAndTheirRoom,
       // and each hero-wage discovery's cut or ceiling and room
@@ -1964,7 +1631,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     orderPrices: (() => {
       const unitWage: Partial<Record<string, number>> = {};
       Object.keys(ARMY_COST_MASTER).forEach((t) => {
-        unitWage[t] = discUpkeepWage(player, { type: t }, thePriceOfACompanyOfAType(t), new Map(), _taxCapR);
+        unitWage[t] = discUpkeepWage(player, { type: t }, thePriceOfACompanyOfAType(t), new Map(), theWages.theCeiling);
       });
       return {
         unitWage,
@@ -2618,7 +2285,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
             cost: isARealmUnderAnEmbargo(view.me, view.turn)
               ? thePriceOfACompanyUnderAnEmbargo(realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), at)
               : realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)),
-            maxPerTurn: twoATurn(at) || isHome ? 2 : 1, // the same gate as getRecruitLimit (garrisons, fleets, Goblin Hordes; two of anything at the founder's capital)
+            maxPerTurn: theMostOfATypeAProvinceRaisesInATurn(at, isHome === true), // the turn's own gate asks it too (getRecruitLimit)
             // R-245: its move in the realm, as the company would be raised here (its race the recruit's), led by no
             // hero: the base speed and the realm's move discoveries, how it moves (land, air or sea)
             ...garrisonMoveRate({ type: at, race: theRaceARecruitedCompanyTakes(at, p.race) }, view.me),
