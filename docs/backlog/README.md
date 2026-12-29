@@ -158,7 +158,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 5. **Who may join a game** (the database): built.
 6. **The computer realms' choices:** built.
 7. **The computer realms measured again, then tuned:** 826, 827.
-8. **One rule written once, and dead code out:** 901, 895, 792, 766, 889, 891, 941, 919, 762, 160, 179.
+8. **One rule written once, and dead code out:** built.
 9. **Names and comments:** 684, 696, 908, 875, 870, 180, 218, 219, 224, 225, 226.
 10. **The last lint exceptions:** 290, 339, 928; then 369, one type for a turn's orders.
 11. **Tests that fail only on a busy computer:** built.
