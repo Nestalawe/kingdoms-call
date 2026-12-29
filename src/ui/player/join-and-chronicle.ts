@@ -18,7 +18,7 @@ import {
 } from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import { thePagesDb } from './startup.ts';
 import { GUARD_POWER_COLORS_P } from './items-and-heroes.ts';
-import { show } from './init.ts';
+import { SIGNED_OUT_MID_LOAD, show, theSignInScreenSaying } from './init.ts';
 import { roundReportNumbers, unitEmoji } from './order-chances.ts';
 import { updateAlignmentDesc, updateRaceDesc, updateTemperDesc } from './briefing-and-submit.ts';
 import { CHIEFTAIN_MARKER_COLOR, reportColour } from './map-symbols.ts';
@@ -31,7 +31,7 @@ import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-
 import { armyLabel } from './skills-and-projections.ts';
 import { fetchGameSlots } from './dispatches.ts';
 import { SKILL_COLUMNS } from './move-analysis.ts';
-import { loadAllGames, theSignedInAccountsId, theStateParsed } from './game-lists.ts';
+import { loadAllGames, thePlayerIsSignedOut, theStateParsed } from './game-lists.ts';
 import { isAList, theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import {
   whereEachNameStandsInTheWords,
@@ -267,6 +267,12 @@ export let _joinInFlight = false;
 // One sentence for "you are already in this game", wherever it is detected — portal check or
 // database constraint. Kept in one place so the three guards can never word it differently.
 export const JOIN_DUP_MSG = kcHtml`You have already joined this game — a player may hold only one realm in any game. Open it from <strong>My Games</strong> instead.`;
+/** The join stopped for a player signed out: the sign-in screen says why (R-294), and Join may be pressed again. */
+function theJoinGivesWayToSigningIn(msg: HTMLElement | null): void {
+  _joinInFlight = false;
+  theMessageBox(msg).innerHTML = '';
+  theSignInScreenSaying(SIGNED_OUT_MID_LOAD);
+}
 export async function doJoinGame(gameId: string) {
   if (_joinInFlight) return;
   const kingName = theElementWithTheId('join-king-name', HTMLInputElement).value.trim();
@@ -275,6 +281,11 @@ export async function doJoinGame(gameId: string) {
   const alignment = theElementWithTheId('join-alignment', HTMLSelectElement).value;
   const temper = theElementWithTheId('join-temper', HTMLSelectElement).value;
   const msg = document.getElementById('join-msg');
+  if (currentUser === null) {
+    theJoinGivesWayToSigningIn(msg);
+    return;
+  }
+  const theAccountsId = currentUser.id;
 
   // Re-check alignment uniqueness at submit time (in case someone bypassed the dropdown)
   const UNIQUE_ALIGNS_CHECK = theAlignmentsOnlyOneRealmAGameMayHold();
@@ -292,9 +303,13 @@ export async function doJoinGame(gameId: string) {
   {
     const { data: mine, error: meErr } = await thePagesDb.thePlayersRealms.thisAccountsRealmsInThisGame(
       gameId,
-      theSignedInAccountsId(),
+      theAccountsId,
     );
     if (meErr) {
+      if (await thePlayerIsSignedOut()) {
+        theJoinGivesWayToSigningIn(msg);
+        return;
+      }
       theMessageBox(msg).innerHTML = String(kcHtml`<div class="msg-error">${meErr.message}</div>`);
       return;
     }
@@ -323,7 +338,7 @@ export async function doJoinGame(gameId: string) {
     if (gRow?.status === 'setup' && theField(cfg, 'visibility') === 'private') {
       const invited = theField(cfg, 'invited');
       const inv = isAList(invited) ? invited : [];
-      if (!inv.includes(theSignedInAccountsId())) {
+      if (!inv.includes(theAccountsId)) {
         // latched true for the life of the page — every later Join click then hit
         // `if(_joinInFlight)
         // return;` and did nothing at all, with no message to say why. Clear it on every exit path.
@@ -338,6 +353,10 @@ export async function doJoinGame(gameId: string) {
   // Find next available player_index
   const { data: existingSlots, error: slotsErr } = await fetchGameSlots([gameId]);
   if (slotsErr) {
+    if (await thePlayerIsSignedOut()) {
+      theJoinGivesWayToSigningIn(msg);
+      return;
+    }
     _joinInFlight = false;
     theMessageBox(msg).innerHTML = '<div class="msg-error"></div>';
     theFirstChildOf(theMessageBox(msg)).textContent = slotsErr.message;
@@ -356,13 +375,17 @@ export async function doJoinGame(gameId: string) {
   const playerSetup = { kingName, kingdomName, race, alignment, temper, skills: joinSkills };
   const { error } = await thePagesDb.thePlayersRealms.joinWithThisRealm({
     game_id: gameId,
-    user_id: theSignedInAccountsId(),
+    user_id: theAccountsId,
     player_index: nextIndex,
     display_name: kingdomName,
     orders_submitted: false,
     turn_report: JSON.stringify({ playerSetup, status: 'joined', waitingForTurn0: true }),
   });
 
+  if (error && (await thePlayerIsSignedOut())) {
+    theJoinGivesWayToSigningIn(msg);
+    return;
+  }
   _joinInFlight = false;
   if (error) {
     // ── 2026-09-16: the database's own guard speaking ────

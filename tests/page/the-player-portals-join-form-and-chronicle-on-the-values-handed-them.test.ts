@@ -88,10 +88,21 @@ const answering =
     return Promise.resolve(answer() as never);
   };
 
+/** Whether the browser still keeps the player's session (signing out in another tab takes it away). */
+const theBrowser = { keepsTheSession: true };
+
 function theFakeDb(): Db {
   const bare = makeAFakeDb(['20261010000000']).db;
   return {
     ...bare,
+    signingIn: {
+      ...bare.signingIn,
+      theSessionKeptInThisBrowser: () =>
+        Promise.resolve({
+          data: { session: theBrowser.keepsTheSession ? { user: { id: 'U1', user_metadata: {} } } : null },
+          error: null,
+        }),
+    },
     thePlayersRealms: {
       ...bare.thePlayersRealms,
       everyRealmOfThisAccount: answering('myRealms'),
@@ -155,6 +166,7 @@ beforeEach(() => {
   heldTimers.length = 0;
   Object.assign(answers, fresh);
   asked.length = 0;
+  theBrowser.keepsTheSession = true;
   stage('currentUser = { id: "U1" }; currentGamePlayer = null; currentReport = null; viewingReport = null;');
   stage('viewedTurn = null;');
 });
@@ -330,6 +342,39 @@ describe('the join form', () => {
     answers['join'] = () => refused('violates unique constraint game_players_one_per_user');
     await call('doJoinGame', 'G2');
     expect(textOf('join-msg')).toContain('You have already joined this game');
+  });
+});
+
+describe('Join pressed by a player signed out since (R-294)', () => {
+  const theScreen = () => [
+    textOf('auth-msg'),
+    theElement('sec-auth').classList.contains('section-active'),
+    textOf('join-msg'),
+  ];
+  const SIGNED_OUT = ['You were signed out. Please sign in again.', true, ''];
+  const no = () => refused('permission denied for table game_players');
+  test.each([
+    ['here', 'mine', () => ok([])],
+    ['in another tab, as their realms are read', 'mine', no],
+    ['in another tab, as the slots are read', 'slots', no],
+    ['in another tab, as they join', 'join', no],
+  ])('signed out %s: the sign-in screen, saying why; pressed again signed in, they join', async (how, what, answer) => {
+    await theJoinFormOpen();
+    theFormFilled('Aldric', 'Thornmere');
+    theElement('auth-msg').innerHTML = '';
+    if (how === 'here') stage('currentUser = null;');
+    theBrowser.keepsTheSession = false;
+    answers[what] = answer;
+    await call('doJoinGame', 'G2');
+    expect(theScreen()).toEqual(SIGNED_OUT);
+    Object.assign(answers, fresh);
+    theBrowser.keepsTheSession = true;
+    stage('currentUser = { id: "U1" };');
+    await theJoinFormOpen();
+    theFormFilled('Aldric', 'Thornmere');
+    asked.length = 0;
+    await call('doJoinGame', 'G2');
+    expect(theAsked('join').length).toBe(1);
   });
 });
 

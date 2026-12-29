@@ -354,15 +354,17 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(mound?.tagName, 'a drawn shape, not a font glyph').toBe('g');
     expect(mound?.querySelector('path')?.getAttribute('d')).toBe(String(stage('MAP_SYM.barrow.path')));
     expect(mound?.textContent ?? '', 'no letter or emoji of a font').toBe('');
-    const across = (cls: string): number =>
-      Number(
-        /translate\(([-\d.]+)/.exec(
-          doc.querySelector(`#map-fullscreen-modal .${cls}`)?.getAttribute('transform') ?? '',
-        )?.[1],
-      );
+    const across = (cls: string): number => {
+      const mark = doc.querySelector(`#map-fullscreen-modal .${cls}`);
+      return Number(mark?.getAttribute('x') ?? /translate\(([-\d.]+)/.exec(mark?.getAttribute('transform') ?? '')?.[1]);
+    };
+    // all five marks stand here: seven apart, so that the fifth stays inside its hex; four stay nine apart, as
+    // the case above says
     const ritualX = Number(doc.querySelector('#map-fullscreen-modal .sym-ritual')?.getAttribute('x'));
-    expect(across('sym-barrow'), 'after the ritual site, nine on').toBe(ritualX + 9);
-    expect(across('sym-dead'), 'the fallen hero still first').toBe(ritualX - 27);
+    expect(across('sym-barrow'), 'after the ritual site, seven on').toBe(ritualX + 7);
+    expect(across('sym-wonder'), 'the Wonder before the ritual site').toBe(ritualX - 7);
+    expect(across('sym-flag'), 'the banner before the Wonder').toBe(ritualX - 14);
+    expect(across('sym-dead'), 'the fallen hero still first').toBe(ritualX - 21);
 
     const hex = doc.querySelector('#map-fullscreen-modal g[data-prov="1"]');
     hex?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('click', { bubbles: true, clientX: 5, clientY: 5 }));

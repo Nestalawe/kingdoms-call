@@ -1185,7 +1185,7 @@ export async function reviseOrders(): Promise<void> {
   const theFormsTurn = (currentReport?._liveTurn ?? 0) || (currentReport?.turn ?? 0) || 1;
   const { error } = await thePagesDb.theOrders.reopenThisRealmsOrders(String(gp.game_id), theFormsTurn);
   if (error) {
-    showTheRefusalOfASaveInTheOrderForm(error.message);
+    await showTheRefusalOfASaveInTheOrderForm(error.message);
     return;
   }
   // Update local state and rebuild form with existing orders pre-filled

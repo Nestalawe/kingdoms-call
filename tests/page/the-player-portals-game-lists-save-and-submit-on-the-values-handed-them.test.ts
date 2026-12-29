@@ -118,10 +118,21 @@ const saving =
     return save(...args);
   };
 
+/** Whether the browser still keeps the player's session (signing out in another tab takes it away). */
+const theBrowser = { keepsTheSession: true };
+
 function theFakeDb(): Db {
   const bare = makeAFakeDb(['20261010000000']).db;
   return {
     ...bare,
+    signingIn: {
+      ...bare.signingIn,
+      theSessionKeptInThisBrowser: () =>
+        Promise.resolve({
+          data: { session: theBrowser.keepsTheSession ? { user: { id: 'U1', user_metadata: {} } } : null },
+          error: null,
+        }),
+    },
     thePlayersRealms: {
       ...bare.thePlayersRealms,
       everyRealmOfThisAccount: answering('myRealms'),
@@ -183,6 +194,7 @@ beforeEach(() => {
   Object.assign(answers, fresh);
   asked.length = 0;
   errored.length = 0;
+  theBrowser.keepsTheSession = true;
   ordersWorld.games.splice(0, Infinity, theRunningGame());
   ordersWorld.realms.splice(0, Infinity, theSeatsRealm());
   for (const what of Object.keys(whileSaving)) Reflect.deleteProperty(whileSaving, what);
@@ -424,6 +436,12 @@ describe('My Games', () => {
 });
 
 describe('Open Games', () => {
+  test('signed out, neither the open games nor the Game Master offer is asked for, and nothing stops', async () => {
+    stage('currentUser = null;');
+    await call('loadAllGames');
+    expect(textOf('auth-msg')).toBe('You were signed out. Please sign in again.');
+    expect([theAsked('myGames'), theAsked('setup'), theAsked('offer')]).toEqual([[], [], []]);
+  });
   test("a refused read says so in the database's words; none, or none to join, says so", async () => {
     answers['setup'] = () => refused('the open games are not there');
     await call('loadOpenGames');
@@ -724,6 +742,26 @@ describe('Save and Submit', () => {
     expect(stage('currentGamePlayer.orders')).toBe('old');
     expect(textOf('orders-msg')).toBe(`Error: ${REFUSED.late}`);
     expect(theRealmNow().orders).toBeNull();
+  });
+  test('signed out in another tab, Save, Submit and Revise say so on the order form, and what was typed stays (R-294)', async () => {
+    stage(`currentReport = ${JSON.stringify({ _liveTurn: 3, characters: [hero] })};`);
+    stage('currentGamePlayer = { id: "R1", game_id: "G1", orders: "old" };');
+    form('<input id="po-target-h1-0" value="12">');
+    call('show', 'sec-report');
+    // the game holds no realm for an account that isn't signed in, as the database's function finds it
+    ordersWorld.realms.splice(0, Infinity);
+    for (const fn of ['doSaveOrders', 'doSubmitOrders', 'reviseOrders']) {
+      theBrowser.keepsTheSession = false;
+      theElement('orders-msg').innerHTML = '';
+      await call(fn);
+      expect(textOf('orders-msg'), fn).toBe('You were signed out. Please sign in again.');
+      expect(theElement('sec-report').classList.contains('section-active'), `${fn}: still on the form`).toBe(true);
+      expect(doc.getElementById('po-target-h1-0')?.getAttribute('value'), fn).toBe('12');
+      expect(stage('currentGamePlayer.orders'), fn).toBe('old');
+      theBrowser.keepsTheSession = true;
+      await call(fn);
+      expect(textOf('orders-msg'), `${fn}: still signed in, the database's words`).toMatch(/^Error: /);
+    }
   });
   test("Submit on a form whose turn has moved on is refused in the function's words; with no seat it asks nothing; each rebuilds the button", async () => {
     stage(`currentReport = ${JSON.stringify({ _liveTurn: 3, characters: [] })};`);

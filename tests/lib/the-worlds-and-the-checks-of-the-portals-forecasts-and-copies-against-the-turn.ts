@@ -282,14 +282,14 @@ export function theForecastsImported(): TheForecasts {
       );
       return isObj(at) ? at['id'] : null;
     },
-    // what he will carry, each item by its name in the order of his pack
+    // what he will carry, each item by its name, and whether he wears it, in the order of his pack
     predictedItemsOn: (report, orders, heroId, upTo) => {
       const items: unknown = whatAHeroCarriesAsAPhaseBegins(
         ...([report, theOrders(report, orders), heroId, upTo] as unknown as Parameters<
           typeof whatAHeroCarriesAsAPhaseBegins
         >),
       );
-      return objects(items).map((it) => it['name']);
+      return objects(items).map(anItemInAPack);
     },
     projectedLedArmiesOn: (report, orders, heroId, upTo) => {
       const led: unknown = whatAHeroLeadsAsAPhaseBegins(
@@ -435,6 +435,8 @@ export function scripted05(): { state: Obj; report: Obj }[] {
 
 /** The catalogue as the engine holds it once loaded (it re-tiers the data file's lists in place, and adds the
  *  alternates): every lair item, every legendary relic, and Mithril Armour. */
+/** An item in a hero's pack, as both sides are read: its name, and "(worn)" when he wears it. */
+export const anItemInAPack = (it: Obj): string => `${String(it['name'])}${it['equipped'] === true ? ' (worn)' : ''}`;
 const catalogue = (): Obj[] => [...objects(ALL_MAGIC_ITEMS_P), ...objects(LEGENDARY_ITEMS_P), copyOf(MITHRIL_ARMOUR)];
 
 /** One type of each kind of unit a column can hold, for the staged columns. */
@@ -2527,6 +2529,12 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'a beast handed to a Druid 1 comrade who recruits a beast that season',
   // (R-446: the garrison's step in the turn's order, from each column as its hero acts)
   'a company handed to a comrade who leaves every company in the garrison that season',
+  // (what each wears once an item changes hands, as the turn settles it)
+  'a worn item handed to a comrade who wears one of its slot',
+  // (the turn hands companies only to a comrade who stands beside the giver as he acts, and whose vow lets him lead)
+  'a company handed to a comrade who marched away the season before',
+  'a company handed to a comrade marching in that season',
+  'a company handed to a comrade sworn to the Vow of Mercy',
 ] as const;
 export type AKindOfHolding = (typeof THE_HOLDINGS_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it: its action, its target and its extra (a
@@ -3183,19 +3191,154 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       },
     );
   }
+  // (the comrade keeps his own on, the item handed him goes in his pack; the giver puts on the other he holds)
+  {
+    const p = aProvince();
+    const oneOfASlotOfOne = (it: Obj) => {
+      const slot = itemSlot(it as never);
+      return slot === 'cloak' && itemUsableBy(it as never, king);
+    };
+    const cloaks = items.filter(oneOfASlotOfOne);
+    const giver = at(p, {
+      items: [
+        { ...anItem(cloaks[0]), equipped: true },
+        { ...anItem(cloaks[1]), equipped: false },
+      ],
+    });
+    const comrade = at(p, { items: [{ ...anItem(cloaks[2]), equipped: true }] });
+    stage(
+      'a worn item handed to a comrade who wears one of its slot',
+      'items',
+      null,
+      { giver, comrade },
+      { [id(giver)]: [send('0', comrade)] },
+    );
+  }
+  // (the comrade the hand-over names, no longer or not yet beside the giver)
+  {
+    const giver = at(meeting, { armies: [unit('Men-at-Arms')] });
+    const comrade = at(meeting, { armies: [unit('Yeoman Longbows')] });
+    stage(
+      'a company handed to a comrade who marched away the season before',
+      'companies',
+      null,
+      { giver, comrade },
+      {
+        [id(giver)]: [rest, leave('all', id(comrade))],
+        [id(comrade)]: [{ action: 'Move', target: `prov:${id(nextDoor['id'])}` }],
+      },
+    );
+  }
+  {
+    const giver = at(meeting, { armies: [unit('Men-at-Arms')] });
+    const comrade = at(nextDoor, { armies: [unit('Yeoman Longbows')] });
+    stage(
+      'a company handed to a comrade marching in that season',
+      'companies',
+      null,
+      { giver, comrade },
+      {
+        [id(giver)]: [leave('all', id(comrade))],
+        [id(comrade)]: [{ action: 'Move', target: `prov:${id(meeting['id'])}` }],
+      },
+    );
+  }
+  {
+    const p = aProvince();
+    const [giver, comrade] = [at(p, { armies: [unit('Men-at-Arms')] }), at(p, { vow: 'mercy' })];
+    stage(
+      'a company handed to a comrade sworn to the Vow of Mercy',
+      'companies',
+      null,
+      { giver, comrade },
+      { [id(giver)]: [leave('all', id(comrade))] },
+    );
+  }
   return { world: quietly(() => savedAndReported(g)), holdings };
 }
-/** What the heroes of `holding` and its province's garrison hold in the state `G`: each item's name, or each
- *  company. */
+/** The share of a province realm 0 has mapped once the turn has played the heroes' orders (theTurnPlaysThePhases), from
+ *  none of it. */
+function theShareTheTurnsPhasesMap(
+  state: Obj,
+  orders: Readonly<Record<string, readonly AnOrderInItsFields[]>>,
+  mapped: unknown,
+): { share: number; facts: Obj[] } {
+  const from = copyOf(state);
+  const inIt = (G: Obj) => objects(isObj(G['world']) ? G['world']['provinces'] : []).find((x) => x['id'] === mapped);
+  Object.assign(inIt(from) ?? {}, { exploredBy: {}, explored: 0 });
+  const { G, facts } = theTurnPlaysThePhases(from, orders);
+  const by = inIt(G)?.['exploredBy'];
+  const share = isObj(by) ? by['0'] : undefined;
+  return { share: typeof share === 'number' ? share : 0, facts };
+}
+/** Two heroes of realm 0, of Explorer 4 and 1, exploring one province of its own in the same season: for each, what his
+ *  Explore note counts as mapped before him, and what the turn has mapped as he acts (the quicker acts first). */
+export function twoExploresOfOneSeasonAgainstTheTurn(c: Copies): { note: unknown; turn: number }[] {
+  const { g, land, hero } = aWorldToStageIn();
+  const p = land.find((x) => x['owner'] === 0) ?? land[0];
+  if (!p) throw new Error('the staged world has no land for two Explores');
+  Object.assign(p, { owner: 0, npcArmies: [], neutralDefenders: [], features: [], exploredBy: {}, explored: 0 });
+  const heroes = [4, 1].map((explorer) => hero({ location: p['id'], skills: { explorer } }));
+  p['characters'] = heroes.map((h) => h['id']);
+  const { state, report } = quietly(() => savedAndReported(g));
+  const explore = [{ action: 'Explore', target: '' }];
+  const of = (list: readonly Obj[]) => Object.fromEntries(list.map((h) => [String(h['id']), explore]));
+  const alone = (h: Obj) => theShareTheTurnsPhasesMap(state, of([h]), p['id']).share;
+  // the order they act in, from the lines the turn writes of the two
+  const { facts } = theShareTheTurnsPhasesMap(state, of(heroes), p['id']);
+  const acted = [...new Set(facts.map((f) => f['heroName']))].filter((n) => heroes.some((h) => h['name'] === n));
+  return heroes.map((h) => ({
+    note: c.exploreQueuedOn(report, of(heroes), h['id'], 0, p['id']),
+    turn: heroes
+      .filter((o) => acted.indexOf(o['name']) < acted.indexOf(h['name']))
+      .reduce((sum, o) => sum + alone(o), 0),
+  }));
+}
+/** A Traveller's Cloak handed to a comrade beside the giver in the season the comrade marches out (the giver acts
+ *  first): the share of the province he marches into the form counts his march as mapping, and the share the turn maps. */
+export function aCloakHandedOverInTheSeasonHeMarchesAgainstTheTurn(c: Copies): { form: unknown; turn: number } {
+  const { g, hero } = aWorldToStageIn();
+  const map = isObj(g['world']) ? g['world'] : {};
+  const provinces = objects(map['provinces']);
+  const isLand = (p: Obj) => p['terrain'] !== 'sea';
+  const [from, to] =
+    provinces.filter(isLand).flatMap((p) =>
+      getNeighborsP(
+        { row: Number(p['row']), col: Number(p['col']) },
+        Number(map['cols']),
+        Number(map['rows']),
+        provinces,
+      )
+        .map((q) => provinces.find((x) => x['id'] === q['id']) ?? {})
+        .filter((q) => 'id' in q && isLand(q))
+        .map((q) => [p, q] as const),
+    )[0] ?? [];
+  if (!from || !to) throw new Error('the staged world has no two land provinces next door');
+  for (const p of [from, to]) Object.assign(p, { owner: 0, npcArmies: [], neutralDefenders: [], features: [] });
+  const cloak = catalogue().find((it) => it['name'] === "Traveller's Cloak");
+  if (!cloak) throw new Error("the catalogue has no Traveller's Cloak");
+  const giver = hero({ location: from['id'], items: [{ ...copyOf(cloak), id: 64_000, equipped: true }] });
+  const marcher = hero({ location: from['id'] });
+  from['characters'] = [giver['id'], marcher['id']];
+  const { state, report } = quietly(() => savedAndReported(g));
+  const orders = {
+    [String(giver['id'])]: [{ action: 'Send Item', target: '0', extra: String(marcher['id']) }],
+    [String(marcher['id'])]: [{ action: 'Move', target: `prov:${String(to['id'])}` }],
+  };
+  const hisCard = objects(report['characters']).find((h) => h['id'] === marcher['id']);
+  return {
+    form: c.exploreMoveGainOn(report, orders, hisCard, 1, to['id']),
+    turn: theShareTheTurnsPhasesMap(state, orders, to['id']).share,
+  };
+}
+/** What the heroes of `holding` and its province's garrison hold in the state `G`: each item's name and whether it is
+ *  worn, or each company. */
 function whatTheyHoldIn(G: Obj, holding: AStagedHolding): WhatTheyHold {
   const heroes = new Map(objects(G['characters']).map((h) => [h['id'], h]));
   const out: WhatTheyHold = {};
   for (const [part, heroId] of Object.entries(holding.heroes)) {
     const h = heroes.get(heroId) ?? {};
-    out[part] =
-      holding.reads === 'items'
-        ? objects(h['items']).map((it) => String(it['name']))
-        : objects(h['armies']).map(aCompany);
+    out[part] = holding.reads === 'items' ? objects(h['items']).map(anItemInAPack) : objects(h['armies']).map(aCompany);
   }
   if (holding.province != null) {
     const p = objects(isObj(G['world']) ? G['world']['provinces'] : []).find((x) => x['id'] === holding.province);
@@ -3344,9 +3487,13 @@ export function theSendItemFieldWithAMithrilSuitAgainstTheTurn(c: Copies): {
   if (!holding) throw new Error('no staged holding of a Mithril suit sent with "all"');
   const card = objects(world.report['characters']).find((h) => h['id'] === holding.heroes['giver']);
   if (!card) throw new Error("the staged report has no giver's card");
-  const pack = objects(card['items']).map((it) => String(it['name']));
+  const theName = (it: Obj) => String(it['name']);
+  const pack = objects(card['items']).map(theName);
   const [order] = holding.orders[String(holding.heroes['giver'])] ?? [];
   if (!order) throw new Error("the staged holding has no giver's order");
+  const handed = objects(theTurnPlaysTheHolding(world.state, holding)['characters']).find(
+    (h) => h['id'] === holding.heroes['comrade'],
+  );
   const field = String(c.theTargetFieldOn(world.report, holding.orders, card, 0, order));
   // each item's box: its value is its place in his pack ("all" is the box above them), a box he can't tick disabled
   const boxes = [...field.matchAll(/<input type="checkbox" value="(\d+)"([^>]*)>/g)].map((m) => ({
@@ -3356,7 +3503,7 @@ export function theSendItemFieldWithAMithrilSuitAgainstTheTurn(c: Copies): {
   return {
     listed: boxes.map((b) => b.item),
     ticked: boxes.filter((b) => !b.disabled).map((b) => b.item),
-    turn: whatTheyHoldIn(theTurnPlaysTheHolding(world.state, holding), holding)['comrade'] ?? [],
+    turn: objects(handed?.['items']).map(theName),
   };
 }
 /** The Send Item field of the staged giver of a Mithril suit, his order's items ticked as `target` writes them
@@ -4730,7 +4877,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     const markup = field_(neutral, kingId, 'Broker', target);
     const option = theOptionsOf(markup).find((o) => o.value === target);
     const [inTheOption] = /\((\d+)g — full Spy result\)/.exec(option?.words ?? '')?.slice(1) ?? ['(not offered)'];
-    const [inTheNote] = words(markup, /a guaranteed Spy report on any province the realm has seen — (\d+)g/);
+    const [inTheNote] = words(markup, /a guaranteed Spy report on any province it holds, .* — (\d+)g/);
     const goldOf = (G: Obj) => Number(realmZeroOf(G)['gold']);
     const spent = goldOf(neutral.state) - goldOf(theTurnPlaysTheOrder(neutral.state, kingId, 'Broker', target).G);
     const row = theRowsNumber('broker', 'thePriceOfWordFromAProvince');

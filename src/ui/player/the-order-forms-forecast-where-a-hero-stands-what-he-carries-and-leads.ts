@@ -41,9 +41,12 @@ import {
   theWildHuntSourceAnOrderBindsFrom,
   doesTheOrderNameTheRiteOfTheLey,
   theProvinceALeyOrderNames,
+  normaliseEquipment,
   putOnTheItemsAnEquipItemsOrderNames,
+  settleTheItemsGainedAmongThoseHeCarries,
   anItemIsAPhilosophersStone,
   thePhilosophersStoneFindsACompanyToRaise,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 // The order form's forecasts: where a hero will stand, what he will carry and what he will lead, and what a
@@ -121,6 +124,8 @@ export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormRe
   readonly alive?: boolean | undefined;
   readonly alignment?: string | null | undefined;
   readonly race?: string | null | undefined;
+  /** the vow he holds (a Good hero's: one may forbid him to lead companies) */
+  readonly vow?: string | null | undefined;
   readonly hiredInPhase?: number | null | undefined;
   readonly effectiveSpeed?: unknown;
   readonly effectiveSeaSpeed?: unknown;
@@ -1262,12 +1267,7 @@ function theFormsReplayOfThePhasesBefore(
   // the garrison of each province an order has touched, by the province's id as predictedLocation gives it
   const garrisons = new Map<unknown, ACompanyAsTheFormCarriesIt[]>();
   for (let p = 0; p < upToPhaseExclusive; p++) {
-    // (the realm's companies as the phase begins, which a Philosopher's Stone used reads: those its heroes lead and those
-    // its provinces hold unled)
-    const theRealmsCompanies = () => [
-      ...[...armies.values()].flat(),
-      ...(report.ownedProvinces ?? []).flatMap((x) => garrisons.get(x.id) ?? theGarrisonTheReportShows(report, x.id)),
-    ];
+    const theRealmsCompanies = theCompaniesTheRealmHoldsIn(report, armies, garrisons);
     theItemsAPhasesOrdersHandOver(report, orders, characters, items, byKey, p, theRealmsCompanies);
     // the beasts the phase's Pick Ups take past a leader's beast command, which go back to the garrison
     const goBack = new Map<unknown, ACompanyAsTheFormCarriesIt[]>();
@@ -1284,6 +1284,19 @@ function theFormsReplayOfThePhasesBefore(
     armies = columns;
   }
   return { items, armies, garrisons };
+}
+
+// The realm's companies as the replay holds them when a phase begins, which a Philosopher's Stone used reads: those its
+// heroes lead and those its provinces hold unled.
+function theCompaniesTheRealmHoldsIn(
+  report: TheReportAsTheFormsForecastsReadIt,
+  armies: ReadonlyMap<AHeroAsTheFormsForecastsReadHim, readonly ACompanyAsTheFormCarriesIt[]>,
+  garrisons: ReadonlyMap<unknown, readonly ACompanyAsTheFormCarriesIt[]>,
+): () => readonly ACompanyAsTheFormCarriesIt[] {
+  return () => [
+    ...[...armies.values()].flat(),
+    ...(report.ownedProvinces ?? []).flatMap((x) => garrisons.get(x.id) ?? theGarrisonTheReportShows(report, x.id)),
+  ];
 }
 
 // The realm's heroes who act in the phase `p`, in the order the turn has them act (R-129): the turn's
@@ -1360,11 +1373,25 @@ function theHeroesInTheOrderTheTurnHasThemActInAPhase(
   return theOrderTheHeroesActInAPhase(heroes, theHeroesWhoMustActFirstInAPhase(intents)).map((h) => h.hero);
 }
 
+/** The realm's heroes who act before the hero `charId` in the phase `p`, in the turn's order of the phase; every one who
+ *  acts in it, where that order doesn't name him. */
+export function theHeroesWhoActBeforeHimInAPhase(
+  theReport: TheReportAsTheFormsForecastsReadIt | null | undefined,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  charId: unknown,
+  p: number,
+): AHeroAsTheFormsForecastsReadHim[] {
+  const report = theReport ?? {};
+  const inOrder = theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, report.characters ?? [], p);
+  const his = inOrder.findIndex((x) => String(x.id) === String(charId));
+  return his < 0 ? inOrder : inOrder.slice(0, his);
+}
+
 // Each character's item list through the phase `p`, by replaying its Send Item orders exactly as the GM engine resolves
 // them (splice from giver, push to recipient — so item INDICES stay aligned with what the engine will see at resolution
 // time). This lets a character who RECEIVES an item in an earlier phase pass it on in a later one. The heroes hand over
 // in the turn's order, so a comrade who acts before the giver stands where the phase leaves him: a comrade
-// marching in to take it has arrived, and is handed it at once.
+// marching in to take it has arrived, and is handed it at once. With `untilHeActs`, the walk stops as that hero acts.
 function theItemsAPhasesOrdersHandOver(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -1373,6 +1400,7 @@ function theItemsAPhasesOrdersHandOver(
   byKey: ReadonlyMap<string, AHeroAsTheFormsForecastsReadHim>,
   p: number,
   theRealmsCompanies: () => readonly ACompanyAsTheFormCarriesIt[],
+  untilHeActs?: string,
 ): void {
   const sends = (x: AHeroAsTheFormsForecastsReadHim) => theOrderField(orders, 'action', x.id, p)?.value === 'Send Item';
   // (R-446: an Equip Items order puts on and takes off as the turn does, in the same walk)
@@ -1384,12 +1412,13 @@ function theItemsAPhasesOrdersHandOver(
   const actedBefore = new Set<AHeroAsTheFormsForecastsReadHim>();
   const whereHeStandsAsTheGiverActs = (x: AHeroAsTheFormsForecastsReadHim) =>
     whereAHeroStandsAfterTheOrdersBefore(report, orders, x.id, actedBefore.has(x) ? p + 1 : p);
-  theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, p).forEach((x) => {
+  for (const x of theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, p)) {
+    if (String(x.id) === untilHeActs) return;
     if (sends(x)) theItemsAHeroHandsOver(report, orders, x, items, byKey, p, whereHeStandsAsTheGiverActs);
     if (equips(x)) theItemsAHeroPutsOn(orders, x, items, p);
     if (uses(x)) theStoneAHeroUses(orders, x, items, p, theRealmsCompanies);
     actedBefore.add(x);
-  });
+  }
 }
 // The items the hero `x` wears once his Equip Items order of the phase `p` is carried out, by the turn's own rule
 // (src/shared/: putOnTheItemsAnEquipItemsOrderNames), on copies of his items (the report's are never written).
@@ -1430,7 +1459,8 @@ function theStoneAHeroUses(
   );
 }
 // The items the hero `x` hands over in the phase `p` (his Send Item), as he acts; `whereHeStandsAsTheGiverActs` is where
-// his comrade stands then.
+// his comrade stands then. Both packs are settled by the turn's own rules, on copies (the report's items are never
+// written): the giver puts on what he still holds, and the comrade wears what he is handed only where its slot has room.
 function theItemsAHeroHandsOver(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -1443,7 +1473,8 @@ function theItemsAHeroHandsOver(
   // a Send Item order can hand over MULTIPLE items (comma-separated indices, or
   // "all"). Splice high→low so earlier removals don't shift the indices still to be moved.
   const recipKey = String(theFieldOrNoWords(theOrderField(orders, 'extra', x.id, p)?.value)).trim();
-  const arr = items.get(String(x.id)) ?? [];
+  const copiesOf = (key: string) => (items.get(key) ?? []).map((it) => (it ? { ...it } : it));
+  const arr = copiesOf(String(x.id));
   if (!recipKey || !items.has(recipKey)) return;
   const recipCh = byKey.get(recipKey);
   if (!recipCh) return;
@@ -1458,10 +1489,14 @@ function theItemsAHeroHandsOver(
   // cross-province send leaves the giver now but arrives with the recipient only at turn's end.
   const _same =
     whereAHeroStandsAfterTheOrdersBefore(report, orders, x.id, p)?.id === whereHeStandsAsTheGiverActs(recipCh)?.id;
-  uniq.forEach((i) => {
-    const [it] = arr.splice(i, 1);
-    if (_same) (items.get(recipKey) ?? []).push(it);
-  });
+  if (!uniq.length) return;
+  const given = uniq.flatMap((i) => arr.splice(i, 1));
+  normaliseEquipment({ race: x.race, alignment: x.alignment, items: arr });
+  items.set(String(x.id), arr);
+  if (!_same) return;
+  const theirs = [...copiesOf(recipKey), ...given];
+  settleTheItemsGainedAmongThoseHeCarries({ race: recipCh.race, alignment: recipCh.alignment, items: theirs }, given);
+  items.set(recipKey, theirs);
 }
 
 // The unled GARRISON of a province, replayed from this player's orders in the SAME order the GM engine resolves them —
@@ -1593,8 +1628,30 @@ function theCompaniesEachHeroLeadsAfterAPhase(
   const givesAnArmyOrder = (x: AHeroAsTheFormsForecastsReadHim) =>
     theArmyOrders.includes(theFieldOrNoWords(theOrderField(orders, 'action', x.id, prevPh)?.value));
   if (!characters.some(givesAnArmyOrder)) return { columns, added };
+  const actedBefore = new Set<AHeroAsTheFormsForecastsReadHim>();
+  // (a comrade who acts before the giver stands where the phase leaves him; where the marches aren't read, where it finds
+  // him)
+  const whereHeStandsAsTheGiverActs = (x: AHeroAsTheFormsForecastsReadHim) =>
+    whereAHeroStandsAfterTheOrdersBefore(
+      report,
+      orders,
+      x.id,
+      theMarchesRead && actedBefore.has(x) ? prevPh + 1 : prevPh,
+    );
   theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, prevPh, theMarchesRead).forEach((x) => {
-    theCompaniesAHeroMovesAsHeActs(report, orders, columns, garrisons, added, x, prevPh, goBack, ways);
+    theCompaniesAHeroMovesAsHeActs(
+      report,
+      orders,
+      columns,
+      garrisons,
+      added,
+      x,
+      prevPh,
+      goBack,
+      ways,
+      whereHeStandsAsTheGiverActs,
+    );
+    actedBefore.add(x);
   });
   return { columns, added };
 }
@@ -1616,8 +1673,8 @@ function theGarrisonIsAddedTo(
 }
 // What the order of the hero `char` in the phase `prevPh` does to the columns (`columns`, each as the heroes who acted
 // before him have left it): a Recruit musters into his column or the comrade's it names, a Leave/Transfer or a Disband
-// takes from his, a hand-over gives the comrade what he takes of it (the rest stays with the giver), a Pick Up takes from
-// the garrison.
+// takes from his, a hand-over gives the comrade what he takes of it (the rest stays with the giver; all of it, where the
+// turn refuses the comrade), a Pick Up takes from the garrison.
 function theCompaniesAHeroMovesAsHeActs(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -1628,6 +1685,7 @@ function theCompaniesAHeroMovesAsHeActs(
   prevPh: number,
   goBack: Map<unknown, ACompanyAsTheFormCarriesIt[]>,
   ways: ACompanysWayToAComrade[],
+  whereHeStandsAsTheGiverActs: (x: AHeroAsTheFormsForecastsReadHim) => WhereAHeroStands | null,
 ): void {
   const charId = char.id;
   const columnOf = (x: AHeroAsTheFormsForecastsReadHim) => theColumnTheReplayGivesHim(columns, x);
@@ -1710,6 +1768,22 @@ function theCompaniesAHeroMovesAsHeActs(
     // (a company is taken up only where he stands: `left` and `back` hold none where `ploc` is none)
     if ((left.length || back.length) && ploc) goBack.set(ploc.id, [...(goBack.get(ploc.id) ?? []), ...left, ...back]);
   } else if (prevAction === 'Leave/Transfer Army' || prevAction === 'Disband Army') {
+    // handed to a comrade: he takes what the turn gives him, and the beasts past his beast command stay with the giver,
+    // at the end of his column
+    const extra = prevAction === 'Leave/Transfer Army' ? theOrderField(orders, 'extra', charId, prevPh)?.value : '';
+    const recipient =
+      extra !== '' && extra != null && inWords(extra) !== '-1'
+        ? (report.characters ?? []).find((x) => String(x.id) === inWords(extra))
+        : null;
+    // the turn hands companies only to a comrade standing beside the giver as he acts, and to none whose vow forbids him
+    // to lead them: the companies stay where they are
+    if (
+      recipient &&
+      (whereAHeroStandsAfterTheOrdersBefore(report, orders, charId, prevPh)?.id !==
+        whereHeStandsAsTheGiverActs(recipient)?.id ||
+        theVowWhoseBondForbidsAHeroToLeadCompanies(recipient) !== null)
+    )
+      return;
     const led = columnOf(char);
     const ledBefore = led.slice();
     let removed: ACompanyAsTheFormCarriesIt[] = [];
@@ -1724,13 +1798,6 @@ function theCompaniesAHeroMovesAsHeActs(
           const idx = theCompanyANameOfAHandOverOrADisbandTakes(led, val);
           if (idx >= 0) removed.push(...led.splice(idx, 1));
         });
-    // handed to a comrade: he takes what the turn gives him, and the beasts past his beast command stay with the giver,
-    // at the end of his column
-    const extra = prevAction === 'Leave/Transfer Army' ? theOrderField(orders, 'extra', charId, prevPh)?.value : '';
-    const recipient =
-      extra !== '' && extra != null && inWords(extra) !== '-1'
-        ? (report.characters ?? []).find((x) => String(x.id) === inWords(extra))
-        : null;
     const comrades = recipient ? columns.get(recipient) : undefined;
     // out on open water the turn refuses a hand-over either column's ships couldn't carry: both stay as they were (R-171)
     if (
@@ -1762,6 +1829,23 @@ export function whatAHeroCarriesAsAPhaseBegins(
 ): AnItemAHeroCarries[] {
   if (!report) return [];
   return theFormsReplayOfThePhasesBefore(report, orders, upToPhaseExclusive).items.get(String(charId)) ?? [];
+}
+
+/** The items the hero `charId` carries as he acts in the phase `p`: the replay's as the phase begins, with what the
+ *  heroes who act before him in it have handed over. */
+export function whatAHeroCarriesAsHeActsInAPhase(
+  report: TheReportAsTheFormsForecastsReadIt | null | undefined,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  charId: unknown,
+  p: number,
+): AnItemAHeroCarries[] {
+  if (!report) return [];
+  const characters = report.characters ?? [];
+  const { items, armies, garrisons } = theFormsReplayOfThePhasesBefore(report, orders, p);
+  const byKey = new Map(characters.map((x) => [String(x.id), x]));
+  const theRealmsCompanies = theCompaniesTheRealmHoldsIn(report, armies, garrisons);
+  theItemsAPhasesOrdersHandOver(report, orders, characters, items, byKey, p, theRealmsCompanies, String(charId));
+  return items.get(String(charId)) ?? [];
 }
 
 // the unled GARRISON of a province at a given phase: the replay's as the phase begins (theGarrisonsAfterAPhase), with,
