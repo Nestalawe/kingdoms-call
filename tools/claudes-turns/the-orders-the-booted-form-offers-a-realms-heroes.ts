@@ -3,7 +3,8 @@
 // pure function (theOrdersTheFormOffersAHero); each order's targets from the portal itself, booted in jsdom on a
 // stand-in client that holds one game and one realm's slot (no database, no network), the report opened and each
 // order chosen in the hero's first phase as a player chooses it (its select, then onActionChange), the target field
-// then read: a list's choices, the Recruit Armies boxes, or a field the player types in. Only the first phase is
+// then read: a list's choices, its tick boxes, or a field the player types in, and the order's second field if it has
+// one (the province a spell is cast on, the hero who takes a company). Only the first phase is
 // read: a later phase's targets hang on where the earlier phases' orders take the hero (the form's predicted
 // location), so an orders file's check (`judge`) gives the form each hero's orders phase by phase. What the
 // form then sends (`sends`): the orders file's choices given to it as a player gives them, and the payload its
@@ -22,13 +23,17 @@ import { theOrdersTheFormOffersAHero } from '../../src/ui/player/the-order-forms
 export interface ATargetTheFormOffers {
   value: string;
   label: string;
+  /** A spell's or a spell item's own second choices: the provinces or heroes it may be cast on. */
+  second?: ATargetTheFormOffers[];
 }
-/** What the form's target field is for an order: a list of choices (a select, or the Recruit Armies boxes), a field
- *  the player types in, or none (the order takes no target); 'not in the form' when the hero's order list doesn't
- *  hold the name the form's function gave (the two disagree: never, so far). */
+/** What the form's target field is for an order: a list of choices (a select, or tick boxes: Recruit Armies' units,
+ *  Hunting Rumours' lairs, the companies of a hand-over or a pick-up), with the order's second choices where it has a
+ *  second list (who takes the companies, say); a field the player types in; or none (the order takes no target: no
+ *  field, or one that is read-only or disabled); 'not in the form' when the hero's order list doesn't hold the name the
+ *  form's function gave (the two disagree: never, so far). */
 export type TheTargetsOfAnOrder =
-  | { kind: 'a list'; choices: ATargetTheFormOffers[] }
-  | { kind: 'boxes'; choices: ATargetTheFormOffers[] }
+  | { kind: 'a list'; choices: ATargetTheFormOffers[]; second?: ATargetTheFormOffers[] }
+  | { kind: 'boxes'; choices: ATargetTheFormOffers[]; second?: ATargetTheFormOffers[] }
   | { kind: 'typed'; field: string }
   | { kind: 'none' }
   | { kind: 'not in the form' };
@@ -92,26 +97,44 @@ function aClientOnTwoRows(): unknown {
   };
 }
 
+// An order's fields in the page, as both functions below read them: its place, its tick boxes wherever they are drawn in
+// it, whether a field can be typed in, and a list's choices. Written into each function's text.
+const THE_FIELDS = `
+  const byId = (x) => document.getElementById(x);
+  const boxesOf = (id, ph) => [...(byId('po-target-wrap-' + id + '-' + ph)?.querySelectorAll('input[type=checkbox]') ?? [])];
+  const canBeTypedIn = (field) => !!field && field.tagName !== 'SELECT' && field.type !== 'hidden' && !field.readOnly && !field.disabled;
+  const choicesOf = (list) => [...list.options].filter((o) => !o.disabled && (o.value !== '' || !/^\u2014.*\u2014$/.test(o.textContent.trim()))).map((o) => ({ value: o.value, label: o.textContent.trim() }));
+`;
+
 // Each order chosen in the hero's first phase, its target field read, the choice then put back. A list's choices are
 // its options but the disabled ones and the form's own "pick one" line, which it writes as an empty value framed by
 // dashes ("— Choose target —"); an empty value with other words is a real choice the form sends as it is ("Spy on the
-// province", Research's "Any field of study"). A function in the
-// page, given the hero's id and the order names (JSON); returns each order's targets (JSON).
-const READ_THE_TARGETS = `(id, namesJson) => {
-  const byId = (x) => document.getElementById(x);
+// province", Research's "Any field of study"). A field that is read-only or disabled only tells the player
+// something ("Rest — no target needed"): the order takes no target. A spell's second field hangs on the spell (the form
+// builds it again for each), so each spell is chosen in turn. A function in the page, given the hero's id
+// and the order names (JSON); returns each order's targets (JSON).
+const READ_THE_TARGETS = `(id, namesJson) => {${THE_FIELDS}
   const sel = byId('po-action-' + id + '-0');
   if (!sel) return '[]';
   const was = sel.value;
+  const second = () => { const f = byId('po-extra-' + id + '-0'); return f && f.tagName === 'SELECT' ? { second: choicesOf(f) } : {}; };
   const out = JSON.parse(namesJson).map((order) => {
     sel.value = order; onActionChange(id, 0, 99); window.__kcRun();
     if (sel.value !== order) return { order, targets: { kind: 'not in the form' } };
-    const wrap = byId('po-target-wrap-inner-' + id + '-0');
-    const boxes = [...(wrap ? wrap.querySelectorAll('input[type=checkbox]') : [])];
-    if (boxes.length) return { order, targets: { kind: 'boxes', choices: boxes.map((b) => ({ value: b.value, label: (b.closest('label')?.textContent ?? '').trim() })) } };
+    const boxes = boxesOf(id, 0);
+    if (boxes.length) return { order, targets: { kind: 'boxes', choices: boxes.map((b) => ({ value: b.value, label: (b.closest('label')?.textContent ?? '').trim() })), ...second() } };
     const field = byId('po-target-' + id + '-0');
-    if (field && field.tagName === 'SELECT')
-      return { order, targets: { kind: 'a list', choices: [...field.options].filter((o) => !o.disabled && (o.value !== '' || !/^\u2014.*\u2014$/.test(o.textContent.trim()))).map((o) => ({ value: o.value, label: o.textContent.trim() })) } };
-    if (field && field.type !== 'hidden') return { order, targets: { kind: 'typed', field: field.type } };
+    if (field && field.tagName === 'SELECT') {
+      const choices = choicesOf(field);
+      if (!(field.getAttribute('onchange') ?? '').startsWith('onSpellChange')) return { order, targets: { kind: 'a list', choices, ...second() } };
+      const each = choices.map((c) => {
+        const spells = byId('po-target-' + id + '-0');
+        spells.value = c.value; spells.dispatchEvent(new Event('change'));
+        return { ...c, ...second() };
+      });
+      return { order, targets: { kind: 'a list', choices: each } };
+    }
+    if (canBeTypedIn(field)) return { order, targets: { kind: 'typed', field: field.type } };
     return { order, targets: { kind: 'none' } };
   });
   sel.value = was; onActionChange(id, 0, 99); window.__kcRun();
@@ -119,19 +142,59 @@ const READ_THE_TARGETS = `(id, namesJson) => {
 }`;
 
 /** What the form says of one phase's order, given as a player gives it after the phases before: taken, or refused
- *  because the hero's order list doesn't hold it, or because its target field doesn't offer the target. */
+ *  because the hero's order list doesn't hold it, or because its target field or its second field doesn't offer the
+ *  choice. */
 export type TheFormsVerdict =
-  'taken' | 'not in his orders' | 'not a target the form offers' | 'a locked phase' | 'no card in the form';
+  | 'taken'
+  | 'not in his orders'
+  | 'not a target the form offers'
+  | 'not a second choice the form offers'
+  | 'a locked phase'
+  | 'no card in the form';
 
 // A hero's orders given phase by phase, as a player gives them: each order through its select and onActionChange, its
-// target through its field and the field's change (or the Recruit Armies box ticked), so that each later phase is
-// built on where the earlier ones take him (the form's predicted location). An order the form refuses is put back to
-// "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id and his
-// orders (JSON: five phases, each null or { action, target }); returns each phase's verdict (JSON). The card of a hero
+// target through its field and the field's change (or its boxes ticked, wherever the form draws them), then its second
+// choice through the form's own second field (a Rite of Blood's through the marks beside each company, which write it),
+// so that each later phase is built on where the earlier ones take him (the form's predicted location). A field that is
+// read-only or disabled is never written to: a target given to its order is refused. An order the form refuses is put
+// back to "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id
+// and his orders (JSON: five phases, each null or { action, target, extra? }; an extra left out or empty leaves the
+// second field as the form has it); returns each phase's verdict (JSON). The card of a hero
 // hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is there only once the order that makes
 // it is given, so a card is judged after the heroes; a card no order made has no phase at all ('no card in the form').
-const JUDGE_THE_ORDERS = `(id, phasesJson) => {
-  const byId = (x) => document.getElementById(x);
+const JUDGE_THE_ORDERS = `(id, phasesJson) => {${THE_FIELDS}
+  const give = (field, value) => {
+    if (field && field.tagName === 'SELECT') {
+      if (![...field.options].some((x) => x.value === value && !x.disabled)) return false;
+    } else if (!canBeTypedIn(field)) return value === '' || (!!field && field.value === value);
+    field.value = value; field.dispatchEvent(new Event('change'));
+    return true;
+  };
+  // the values a list of choices names, in one order; where recruits muster ('to:…') is no box
+  const listed = (text) => text.split(',').filter((v) => v && !v.startsWith('to:')).sort().join(',');
+  const tick = (ph, target) => {
+    // the form sends the boxes ticked, their values joined by commas: one free box a unit
+    const wanted = target.split(',').filter(Boolean);
+    for (const value of wanted) {
+      const box = boxesOf(id, ph).find((b) => b.value === value && !b.disabled && !b.checked);
+      if (!box) return false;
+      box.click();
+    }
+    return wanted.length > 0 && listed(byId('po-target-' + id + '-' + ph).value) === listed(wanted.join(','));
+  };
+  const sides = (text) => text.split('|').map((part) => { const [side, places = ''] = part.split(':'); return side + ':' + listed(places); }).sort().join('|');
+  const giveTheSecond = (ph, extra) => {
+    const marks = [...document.querySelectorAll('select.bo-sel[data-cid="' + id + '"][data-ph="' + ph + '"]')];
+    if (!marks.length) return give(byId('po-extra-' + id + '-' + ph), extra);
+    for (const part of extra.split('|')) {
+      const [side, places = ''] = part.split(':');
+      for (const place of places.split(',').filter(Boolean)) {
+        const mark = marks.find((m) => m.getAttribute('data-idx') === place);
+        if (!mark || !give(mark, side)) return false;
+      }
+    }
+    return sides(byId('po-extra-' + id + '-' + ph).value) === sides(extra);
+  };
   const run = () => window.__kcRun();
   const aCard = /^(hired|resurrect|charm)_/.test(id) && !document.querySelector('[id^="po-action-' + id + '-"]');
   return JSON.stringify(JSON.parse(phasesJson).map((o, ph) => {
@@ -142,32 +205,18 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {
     const putBack = (why) => { sel.value = ''; onActionChange(id, ph, 99); run(); return why; };
     sel.value = o.action; onActionChange(id, ph, 99); run();
     if (sel.value !== o.action) return putBack('not in his orders');
-    const wrap = byId('po-target-wrap-inner-' + id + '-' + ph);
-    const boxes = [...(wrap ? wrap.querySelectorAll('input[type=checkbox]') : [])];
-    const field = byId('po-target-' + id + '-' + ph);
-    if (boxes.length) {
-      // the form sends the boxes ticked, their values joined by commas: one free box a unit
-      const units = o.target.split(',').filter(Boolean);
-      if (!units.length) return putBack('not a target the form offers');
-      for (const unit of units) {
-        const box = boxes.find((b) => b.value === unit && !b.disabled && !b.checked);
-        if (!box) return putBack('not a target the form offers');
-        box.click();
-      }
-    } else if (field && field.tagName === 'SELECT') {
-      if (![...field.options].some((x) => x.value === o.target && !x.disabled)) return putBack('not a target the form offers');
-      field.value = o.target; field.dispatchEvent(new Event('change'));
-    } else if (field && field.type !== 'hidden') {
-      field.value = o.target; field.dispatchEvent(new Event('change'));
-    } else if (o.target !== '' && !(field && field.value === o.target)) return putBack('not a target the form offers');
+    if (!(boxesOf(id, ph).length ? tick(ph, o.target) : give(byId('po-target-' + id + '-' + ph), o.target))) return putBack('not a target the form offers');
+    run();
+    if (o.extra && !giveTheSecond(ph, o.extra)) return putBack('not a second choice the form offers');
     run();
     return 'taken';
   }));
 }`;
 
 // The rest of the realm's choices given to the form as a player gives them: each hero's plan (each tactic through its
-// button, the school through its picker, the battle cry, the duel stance, an Evil realm's doctrine), the research
-// leads and the declarations through their buttons. A function in the page, given the choices (JSON).
+// button, one that casts a named spell through the form's own list of spells, the school through its picker, the battle
+// cry, the duel stance, the Victor's Choice, Take captives), the research leads and the declarations through their
+// buttons. A function in the page, given the choices (JSON).
 const GIVE_THE_REST = `(choseJson) => {
   const chose = JSON.parse(choseJson);
   const byId = (x) => document.getElementById(x);
@@ -176,7 +225,16 @@ const GIVE_THE_REST = `(choseJson) => {
     if (!tactics) continue;
     while (tactics.value.split(',').filter(Boolean).length) removeEncounterTactic(id, 0);
     const buttons = [...tactics.previousElementSibling.querySelectorAll('button')];
-    for (const code of p.tactics) buttons.find((b) => b.textContent.trim() === '+ ' + code)?.click();
+    for (const tactic of p.tactics) {
+      const spell = tactic.startsWith('CA:') ? tactic.slice(3) : '';
+      buttons.find((b) => b.textContent.trim() === '+ ' + (spell ? 'CA' : tactic))?.click();
+      if (!spell) continue;
+      // the form asks which spell: its own button for the one named, or none (the picker is then put away)
+      const picker = byId('ep-spell-picker-' + id);
+      const asks = (b) => (b.getAttribute('onclick') || '').startsWith('confirmEPSpell(') && b.getAttribute('onclick').includes(JSON.stringify(spell));
+      [...(picker ? picker.querySelectorAll('button') : [])].find(asks)?.click();
+      byId('ep-spell-picker-' + id)?.remove();
+    }
     clearPreSchool(id);
     if (p.school) {
       openPreSchoolPicker(id);
@@ -185,6 +243,9 @@ const GIVE_THE_REST = `(choseJson) => {
     }
     const notes = byId('ep-notes-' + id); if (notes) notes.value = p.notes;
     const duel = byId('ep-duel-' + id); if (duel) duel.value = p.duelStance;
+    const choose = (field, value) => { if (field && [...field.options].some((o) => o.value === value)) field.value = value; };
+    if (p.victorsChoice !== undefined) choose(byId('ep-victors-choice-' + id), p.victorsChoice);
+    if (p.takeCaptives !== undefined) choose(byId('ep-take-captives-' + id), p.takeCaptives ? 'take' : 'slay');
   }
   window.__kcRun();
   for (const [key, lead] of Object.entries(chose.discoveryChoices))
@@ -265,6 +326,7 @@ export async function theBootedOrderForm(): Promise<{
   const judgeTheOrders = W.eval(JUDGE_THE_ORDERS) as (id: string, phasesJson: string) => string;
   /** Opens the report on the form, its fields fresh. */
   async function open(report: Record<string, unknown>, turn: number): Promise<void> {
+    await new Promise((r) => setTimeout(r, 0)); // a draft the last report's form was saving lands before its row is cleared
     game['turn'] = turn;
     Object.assign(slot, {
       turn_report: JSON.stringify(report),

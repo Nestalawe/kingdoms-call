@@ -7,10 +7,10 @@ Each tool gets a section here as it is built. Built today: a realm's turn shown,
 and a played game recorded and replayed.
 
 **What every tool here keeps to.** It sees only what the realm sees (R-043): its output folder holds the realm's
-report, its view, the orders its form offers, a digest and the orders the realm itself gave, never the saved game, which stays in the tool's memory. It
-plays only the balance matrix's seeded games, with made-up names, and reads no database, no Supabase and no network
-(BOT-C6; a static test reads its files for it). It runs only by hand, on a maintainer's or a session's machine: no CI
-job runs it.
+report, its view, the orders its form offers, a digest and the orders the realm itself gave, never the saved game,
+which stays in the tool's memory. It plays only the balance matrix's seeded games, with made-up names, and reads no
+database, no Supabase and no network (BOT-C6; a static test reads its files for it). It runs only by hand, on a
+maintainer's or a session's machine: no CI job runs it.
 
 ## A realm's turn: its report, its view and the orders its form offers
 
@@ -24,32 +24,37 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
 
 | File | What it holds |
 |---|---|
-| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies; a fallen one only as fallen, and where his body lies if the report says), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
+| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies; a fallen one only as fallen, and where their body lies if the report says; a skeletal company marked), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
 | `report.json` | The report the realm reads, as its slot holds it (50 to 400 KB a turn) |
 | `view.json` | What the realm may see of the world: `playerView`'s output (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`), from which the report is built. BOT-V1 decides what a bot reads; until it does, this is the view |
 | `offered.json` | Each hero's orders by name, with their targets, as the player portal's form offers them in his first phase |
 | `bot.json` | A bot realm only: the orders it gave on turn 9 (as the turn's statistics keep them) and the bots' record of their choices |
 
-- `--game` takes any id of the matrix (`bots-00` to `bots-47`, `scripted-00` to `scripted-11`), on set A's seed (set B's ids are
-  the same); `--seed N` plays the same set-up with other dice. The turn is 2 or later (the first turn's report is made
-  with the world, by no turn). In a scripted game realm 0 plays the matrix's scripted orders and the rest are bots.
+- `--game` takes any id of the matrix (`bots-00` to `bots-47`, `scripted-00` to `scripted-11`), on set A's seed (set
+  B's ids are the same); `--seed N` plays the same set-up with other dice. The turn is 2 or later (the first turn's
+  report is made with the world, by no turn). In a scripted game realm 0 plays the matrix's scripted orders and the
+  rest are bots.
 - **The orders and their targets come from the form itself** (no copy of it): the names from the form's own function
   (`theOrdersTheFormOffersAHero`), the targets from the player portal booted in jsdom on a stand-in client that holds
   only this game and this realm. Each order is chosen in the hero's first phase as a player chooses it and its target
-  field read: a list (`"a list"`), the Recruit Armies boxes (`"boxes"`), a field the player types in (`"typed"`), or no
-  target (`"none"`). A later phase's targets hang on where the earlier phases take the hero, so only the first phase
-  is read here.
+  field read: a list (`"a list"`), tick boxes (`"boxes"`: Recruit Armies' units, Hunting Rumours' lairs, the companies
+  of a pick-up or a hand-over), a field the player types in (`"typed"`), or no target (`"none"`: Rest, or Pick Up Army
+  where no garrison stands, whose field is read-only or disabled). An order with a second field lists its choices as
+  `second`: who takes the companies, or, on each spell, where it may be cast. A later phase's targets hang on where the
+  earlier phases take the hero, so only the first phase is read here.
 - **How the view is caught:** in the vm, `playerView` is stood in by a wrapper that keeps each realm's view as the
   report's builder asks for it; nothing in the engine changes, and the report and view come from the same turn.
-- **Its time here:** 1 to 2 s to replay a game to its turn; the form 1.4 to 4.2 s, growing with the realm's heroes;
-  3 to 6 s in all (5.3 s for a realm of 18 heroes). A run on `bots-05`, realm 2, turn 9 wrote `report.json` 127 KB, `view.json` 107 KB, `offered.json`
-  50 KB, `bot.json` 12 KB and `sheet.md` 15 KB; a quiet turn's sheet is shorter (`scripted-05`, realm 0, turn 12: 4 KB).
+- **Its time here:** 1 to 2 s to replay a game to its turn; the form 1.4 to 4.2 s, growing with the realm's heroes; 3
+  to 6 s in all (5.3 s for a realm of 18 heroes). A run on `bots-05`, realm 2, turn 9 wrote `report.json` 127 KB,
+  `view.json` 107 KB, `offered.json` 50 KB, `bot.json` 12 KB and `sheet.md` 15 KB; a quiet turn's sheet is shorter
+  (`scripted-05`, realm 0, turn 12: 4 KB).
 - **Its code** is in `tools/claudes-turns/`: the replay (`a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts`),
   the booted form (`the-orders-the-booted-form-offers-a-realms-heroes.ts`), the sheet
-  (`the-sheet-a-person-or-claude-reads-first-of-a-realms-turn.ts`) and the command (`claude-turn.ts`). Each part has its
-  test at the lowest level that can hold it ([the list of tests](../../tests/every-test-its-level-and-what-it-checks.md),
-  "claudes-turn"); the replay's is a case in `tests/unit/engine-purity.test.ts`, which already plays a game in the vm:
-  a bot realm's report hashes as the matrix's every-realm baseline holds it.
+  (`the-sheet-a-person-or-claude-reads-first-of-a-realms-turn.ts`) and the command (`claude-turn.ts`). Each part has
+  its test at the lowest level that can hold it ([the list of
+  tests](../../tests/every-test-its-level-and-what-it-checks.md), "claudes-turn"); the replay's is a case in
+  `tests/unit/engine-purity.test.ts`, which already plays a game in the vm: a bot realm's report hashes as the matrix's
+  every-realm baseline holds it.
 
 ## An orders file: checked as the form would check it, then played
 
@@ -71,20 +76,21 @@ hero's name beside his id, as the writer read it in the report:
   "plans": {}, "heirPoints": {}, "discoveryChoices": {}, "diplomacy": {} }
 ```
 
-Each phase holds an order by its name in the form, with the value of its target field (as `offered.json` lists them),
-or `null` for a phase left at "— Choose —". The file is parsed strictly: a misspelt field stops the tool.
+Each phase holds an order by its name in the form, with the value of its target field and, as `extra`, of its second
+field (as `offered.json` lists them), or `null` for a phase left at "— Choose —". The file is parsed strictly: a
+misspelt field stops the tool.
 
 **What is refused**, each with its reason in the game's words (`refused.json`, and on the screen):
 
 - a hero who is not one of the realm's, or who has fallen: all his orders, his plan and an heir's points;
 - a hero whose name in the file is not his name in the report: the same. In a game that has drifted from the one the
   orders were written for, hero 7 can be another man, and his orders are not played on him;
-- one phase's order that is not in the hero's order list in that phase, or whose target the form does not offer
-  there. The form judges it (the booted player portal, as for `offered.json`: no copy of its rules), phase by phase,
-  each order given as a player gives it after the phases before it, so a target is judged from where the earlier
-  orders take the hero. A Recruit Armies target names its units joined by commas, as the form sends the boxes
-  ticked: one free box a unit. That phase alone is refused, and reads "— Choose —": the turn plays it as Defend. An
-  order in a phase the form locks (before a hero hired this turn may act) is refused the same way;
+- one phase's order that is not in the hero's order list in that phase, or whose target or `extra` the form does not
+  offer there. The form judges it (the booted player portal, as for `offered.json`: no copy of its rules), phase by
+  phase, each order given as a player gives it after the phases before it, so a target is judged from where the earlier
+  orders take the hero. A target of tick boxes names the boxes joined by commas, as the form sends them: one free box
+  each (a unit named twice takes two). That phase alone is refused, and reads "— Choose —": the turn plays it as
+  Defend. An order in a phase the form locks (before a hero hired this turn may act) is refused the same way;
 - the orders of a hero hired, raised or charmed this turn, under his card's id (`hired_<hero>_via_<hirer>_ph<phase>`,
   `resurrect_…`, `charm_…`, as the form names it), are judged the same way, once the order that makes the card is
   given; a card no order made is refused. A card's name is not checked: the report lists no such hero yet.
@@ -102,11 +108,12 @@ played: what the booted form sent).
 
 - **The other choices:** the plans, an heir's points, the research leads and the declarations are given to the form as
   a player gives them. Each one the form doesn't take is in `refused.json` with its reason (its `choice` says which),
-  and the rest is played as the form sent it: a tactic, school, duel stance or doctrine it doesn't offer the hero, a
-  point past an heir's limits (4 in all, 2 in one skill), a lead or a declaration it doesn't offer that turn (none on
-  turn 1). The turn then checks them as it checks any realm's
-  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
-  A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
+  and the rest is played as the form sent it: a tactic, its spell, a school, duel stance, Victor's Choice or Take
+  captives it doesn't offer the hero, a point past an heir's limits (4 in all, 2 in one skill), a lead or a declaration
+  it doesn't offer that turn (none on turn 1). The turn then checks them as it checks any realm's
+  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`). A target the player types
+  in is taken as typed, as the form takes it; one given to an order that takes none (a Rest with a province) is
+  refused.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of its two heroes, one of them sent to a province that isn't on his list, played with the one refusal:
   `Move "prov:99999" is not a choice the form offers Draven the Damned in Late Summer`.
@@ -146,17 +153,18 @@ So a game is played a turn at a time, each command one turn further on.
 
 **`--replay <file>`** makes the game again from its seed, sends the recorded orders for each turn as they were sent,
 lets the bots play as they do, and says whether it ends on the recorded hash (on the same engine it does, with nobody
-choosing). A recorded hero whose name is not his name in the replayed game is reported as a misfit: in a game that has
-drifted, his id may be another man's. `--update` rewrites the hash, unless there is a misfit: then the recording no
-longer fits the game, and a new hash would hide it.
+choosing). A recorded hero whose name is not his name in the replayed game is reported as a misfit (a card's name is
+not looked for, as in the check): in a game that has drifted, his id may be another man's. `--update` rewrites the
+hash, unless there is a misfit: then the recording no longer fits the game, and a new hash would hide it.
 
 - **The committed recording**
   (`tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-realm-0-turns-2-to-7-played-by-claude-with-the-skill-that-plays-a-realm.json`,
   16 KB, outside `tests/balance/`, so a new recording alone plays no balance matrix) is seven turns of `scripted-05`'s
   realm 0: turn 1 the matrix's scripted orders, turns 2 to 7 played by Claude with [the skill that plays a
-  realm](#the-skill-that-plays-a-realm), each with its reason. A case in `tests/unit/engine-purity.test.ts` replays it to its hash, and checks that with turn
-  3's orders taken out the replay ends on another hash, so the replay is sending the recorded orders, not the
-  scripted ones; that a hero renamed in it is reported as a misfit; and that it is written out again byte for byte. It was made on Windows; CI replays it on Linux, so the replay is the same on two machines.
+  realm](#the-skill-that-plays-a-realm), each with its reason. A case in `tests/unit/engine-purity.test.ts` replays it
+  to its hash, and checks that with turn 3's orders taken out the replay ends on another hash, so the replay is sending
+  the recorded orders, not the scripted ones; that a hero renamed in it is reported as a misfit; and that it is written
+  out again byte for byte. It was made on Windows; CI replays it on Linux, so the replay is the same on two machines.
 - **The hash moves with play.** An engine change that changes any seeded game changes the replay's end too, as it
   changes the matrix's baselines: `npm run balance:update` rewrites it with them (after the baselines, it runs
   `npm run claude-turn:update`, `--replay` on the committed recording with `--update`), and the PR commits it. The
@@ -198,9 +206,9 @@ line saying why) and `theBotsRecord` (the bots' own record of their choices). It
 rulebook gives them (`src/kingdoms-call-rules.html`). It never reads the saved game, the engine's code or the bots'
 code while it judges: the realm's own folder is what a player would have.
 
-**Reading `bot.json`.** Each phase's order in `theOrdersItGave.chars.<hero>.ph` holds `a` (the order's key: `move`, `recruit`,
-`give_item` and the rest), `t` (its target), `x` (a second target, where the order takes one) and `d` (the bots' line
-saying why). Two need a key:
+**Reading `bot.json`.** Each phase's order in `theOrdersItGave.chars.<hero>.ph` holds `a` (the order's key: `move`,
+`recruit`, `give_item` and the rest), `t` (its target), `x` (a second target, where the order takes one) and `d` (the
+bots' line saying why). Two need a key:
 
 - **`plans`** holds each hero's plan by his id: the tactics he uses, one a round in turn, in a personal fight (a duel, a
   lair, an ambush: the player rulebook's "Your encounter plan"; once they are spent he strikes in melee), and the
@@ -298,14 +306,27 @@ turn:
   ```
 
   Every target is a string: a list's value as `offered.json` gives it (`prov:3`, a lair's number, a skill's key), the
-  Recruit Armies boxes ticked, their values joined by commas (`Forest Wardens|1,Forest Wardens|1` for two), a "typed"
-  target as the player types it (a rite's name), and `""` for an order with no target (Defend, Explore, Rest). `null`
-  leaves a phase at "— Choose —", played as Defend. `offered.json` gives each hero's first phase only: a later phase's
-  targets hang on where the earlier phases leave him (a Move goes to a province next to that one: each province's
-  `neighbours` in `view.json`), and the check judges each phase from there. A hero hired this turn takes his orders
-  under his card's id, `hired_<hero>_via_<hirer>_ph<phase>`, from the phase after the hire. The `reason` is one or two
-  sentences on why, in game terms (BOT-C4); the recording keeps it as the turn's `reason`, and it lives in the
-  recording only, never in the saved game.
+  boxes ticked, their values joined by commas (`Forest Wardens|1,Forest Wardens|1` for two), a "typed" target as the
+  player types it, and `""` for an order with no target (Defend, Explore, Rest). `null` leaves a phase at "— Choose —",
+  played as Defend. An order with a `second` list takes one of its values as `extra`: `{ "action": "Cast Spell",
+  "target": "Bless Province", "extra": "4" }` blesses province 4; left out, or `""`, it stays as the form has it. The
+  Rite of Blood's (`Perform Rite`, `Blood Offering`) marks the hero's companies, counted from 0 in his `armies`:
+  `S:0,2|E:1` sacrifices the first and third and gives the second the rite's strength. `offered.json` gives each hero's
+  first phase only: a later phase's targets hang on where the earlier phases leave him (a Move goes to a province next
+  to that one: each province's `neighbours` in `view.json`), and the check judges each phase from there. A hero hired
+  this turn takes his orders under his card's id, `hired_<hero>_via_<hirer>_ph<phase>`, from the phase after the hire.
+  The `reason` is one or two sentences on why, in game terms (BOT-C4); the recording keeps it as the turn's `reason`,
+  and it lives in the recording only, never in the saved game.
+- **A fight plan** goes under the hero's id in `plans`, whole: its `tactics` in order, by the form's codes (`FL`, `ME`,
+  `CA:Holy Symbol` to cast Holy Symbol), its pre-battle `school` (`""` for none), its `notes` (the battle cry) and its
+  `duelStance` (`refuse`, `accept` or `challenge`). Two more may be left out: a Good realm's `victorsChoice` (`mercy`,
+  `parole` or `tend-the-wounded`) and a Neutral realm's `takeCaptives` (`true` or `false`):
+
+  ```json
+  { "2": { "tactics": ["FL", "CA:Holy Symbol", "ME"], "school": "white", "notes": "Hold the ford!", "duelStance": "accept",
+           "victorsChoice": "mercy" } }
+  ```
+
 - **Check and play it into a copy.** The check and the turn are one command, and an order the form refuses is played as
   "— Choose —", that is Defend: the turn is played and recorded all the same. So the session copies the game to
   `trial.json` and plays into the copy. When `t3/refused.json` lists a refusal, it fixes the orders file and plays again
