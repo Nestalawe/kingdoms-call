@@ -133,7 +133,7 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   - **wording only:** every game played out the same (the state, the log's structure, the telemetry, the results, the
     scripted report's structure), and only words differ (if the database writes changed too, it says so);
   - **writes only**: every game played out the same, in the same words, and only what the turns wrote to the
-    database differs. It lists the games and the first turn that wrote differently, and replays nothing. Only a
+    database differs. It lists the games and their first such turn, and replays nothing. Only a
     change to saving does it; a move of these writes keeping what they send must come out "no change";
   - **statistics only:** only figures differ, nothing else: it names each, its games, and where it is counted;
   - **a reshape:** at least 90% of the games played out differently (`RESHAPE_SHARE`), as when the order of the dice
@@ -142,10 +142,13 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   - **a rule change:** fewer games played out differently, and the rest are identical. It's judged by where the
     changed games first differ and by every figure and slice beyond the noise.
 
+  When only the saved state differs (a field added to the save), the headline says so. The class stays, as a change to
+  play can show in no line.
+
   Then: where the changed games first played out differently (up to 12, replayed on both sides to their first
   differing turn: the base's side on a copy of its site from `git archive`, through `KC_SITE`), the figures that
   moved, biggest first, each with one fixed label (`labels.ts`), the slices that moved, how sure each is, and the
-  scripted cases' counts. With no report (no engine path changed, or the job stopped first) the posting workflow says
+  scripted cases' counts. With no report the posting workflow says
   so in an earlier report's comment, and posts nothing on a pull request that never had one. It also warns (never blocking)
   while a pull request whose report isn't "no change", "writes only" or "statistics only" has no "What changes in play" section. A base
   baseline without a column is compared on the rest, and the report says what wasn't compared.
