@@ -14,8 +14,9 @@ province she spied this turn, her map shows him, and she is warned of him.
 
 **Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". The maintainer's answers of 21 December 2026:
 the warnings are worked out at each phase's end, from the realm's sight as the turn runs, and the records an older
-save already holds stay. Inside the turn, that sight counts the realm's land, its heroes and the provinces it has
-spied so far, but not yet every source the map counts (KD-786).
+save already holds stay. Inside the turn, that sight counts the realm's land, its heroes, the provinces it has
+spied so far, its watch-fires and the sight an ally shares ([R-276](R-276-a-good-realm-and-its-ally-share-their-sight-of-a-realm-both-are-at-war-with-and-have-met.md)).
+The warnings count the ancestors' watch too; the record of heroes seen never does ([R-510](R-510-the-ancestors-watch-meets-the-realms-it-shows.md)).
 
 The question was: (a) an invisible hero, or a lurker the spotting roll missed, enters a realm's Clairvoyance list and
 its record of realms met; (b) a lurker the map shows is warned of only if the spotting roll finds him. Option 1: "the

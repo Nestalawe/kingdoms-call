@@ -22,6 +22,8 @@ import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-o
 import { doesAKingOfThisAlignmentRiseByLichdom } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
 import { theSkillAKingOfTheAlignmentStartsWith } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import type { Army, Character, Mercenary, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
+import { realmHasMet } from '../realms/relations-and-captures.ts';
+import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { theBarrowsARealmHoldsAndHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 import { theStacksOfTerrorPastTheirLastTurnFade } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 
@@ -124,7 +126,7 @@ function theRiseQueuedThere(queued: unknown): ARiseTheIronThroneQueued {
 //   2b. an Undead king awaiting his rise loses it if his realm holds no barrow (Lichdom, R-343);
 //   3. a realm whose king has fallen crowns an heir in its wealthiest province (his skills to allocate), or, with no
 //      province left, its dynasty ends; a Divine king still awaiting his return, or an Undead one his rise, is not
-//      replaced;
+//      replaced; and an extinguished realm that holds land again is back in the game first (R-562);
 //   4. what was summoned for the turn leaves: temporary companies (on heroes, in garrisons, among the mercenaries) and
 //      Wild Hunt bindings past their last turn; a hero hired this turn acts from every phase; the one-turn spell marks on
 //      heroes, companies and provinces end (Illusory Terrain and hidden lairs may fade; Part Sea and Flood give the
@@ -181,6 +183,26 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
 
   // 7b. King succession — crown an heir for any player whose king has died.
   G.players.forEach((p, pi) => {
+    // R-562: an extinguished realm whose hero has taken a province is back: no longer marked, so war, treaties and gifts
+    // are open to it again. It and the realms that have met it are told (not of one that conceded: it is out still).
+    if (p._eliminated && (asItsGuardReadsIt(p.provinces) ?? []).length > 0) {
+      delete p._eliminated;
+      delete p._eliminatedTurn;
+      if (!whetherTheRealmHasConceded(p))
+        emit(turnContext, {
+          type: 'system',
+          fact: { kind: 'an extinguished realm holds land again and is back in the game', realmName: p.name },
+          audience: {
+            actor: pi,
+            realms: [
+              pi,
+              ...G.players.map((_, other) => other).filter((o) => o !== pi && realmHasMet(turnContext, o, pi)),
+            ],
+          },
+          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        });
+    }
     const aliveKing = G.characters.find((c) => c.isKing && c.player === pi && c.alive);
     if (aliveKing) return; // reigning king is fine
     //a Divine king awaiting divine return is NOT replaced by an heir (while the realm holds land).

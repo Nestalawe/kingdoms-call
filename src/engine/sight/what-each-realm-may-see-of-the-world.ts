@@ -47,10 +47,6 @@ import {
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
-  THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ,
-  type APartOfTheViewOnlySomeCreedsReadsSlug,
-} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import {
   computeMinorTitles,
   computeStandings,
   extraSkillBonuses,
@@ -71,19 +67,20 @@ import {
   encounterUntargetableReason,
   enemyCharVisibleTo,
   featDiscovered,
-  theProvincesTheWatchFiresReach,
   theWatchFiresShowHim,
 } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import type { SightContext } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
+  doesARealmOfTheAlignmentReadThePart,
   theProvincesAnAllysSightReaches,
   theProvincesARealmHasVisited,
+  theProvincesARealmsOwnWatchFiresReach,
   theProvincesInSightNow,
   theSightContextOfARealm,
+  theSightEachAllyShares,
 } from './the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { theProvincesTheAncestorsWatch } from './the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts';
 import { theMistHidesWhatStandsThereFrom } from './the-mist-a-pagan-king-calls-over-the-ritual-sites-sacred-to-his-realm.ts';
-import { theAlliesWhoseSightARealmShares } from '../rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import { garrisonMoveRate } from '../units/movement.ts';
 import type {
   Army,
@@ -578,16 +575,7 @@ const thePlacesOfTheHexesNextToAProvince = (
 ): number[] =>
   KC_HEX_DIRS.map((dir) => theHexNextToAProvinceInADirection(prov, dir, cols, rows)).filter((at) => at !== null);
 
-/** Whether a realm of the alignment reads a part of the view only the realms of some creeds read: the part's
- *  row (THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ) holds the alignment; one no row holds, or none, doesn't. The view
- *  and the turn's report both ask it. */
-export const doesARealmOfTheAlignmentReadThePart = (
-  thePart: APartOfTheViewOnlySomeCreedsReadsSlug,
-  theAlignment: unknown,
-): boolean =>
-  THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ[thePart].theCreedsWhoseRealmsReadIt.some(
-    (theCreed) => theCreed === theAlignment,
-  );
+export { doesARealmOfTheAlignmentReadThePart };
 
 /** What a realm reads where a realm it has not met would be named (R-046). */
 const AN_UNMET_REALM = 'an unknown realm';
@@ -629,35 +617,16 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const mem = player._provMemory ?? {};
   // its watch-fires (R-274), for a realm whose creed reads them: the provinces they reach, by its memory
   const itReadsTheWatchFires = doesARealmOfTheAlignmentReadThePart('the-watch-fires', player.alignment);
-  const withinTheWatchFires = itReadsTheWatchFires
-    ? theProvincesTheWatchFiresReach(state, ownedProvIds, new Set(Object.keys(mem).map(Number)))
-    : new Set<number>();
+  const withinTheWatchFires = theProvincesARealmsOwnWatchFiresReach(state, realm);
   /** How the realm stands to another, as the world records the pair. */
   const itsRelationTo = (i: number) =>
     world.relations?.[realm < i ? `${String(realm)}-${String(i)}` : `${String(i)}-${String(realm)}`];
   // the allies whose sight it shares (R-276): each by its own sources, as the ally's own view reads them, and
   // the provinces it has visited (where it sees the garrison)
-  const theAlliesItSharesSightWith = theAlliesWhoseSightARealmShares(state, realm).map(({ ally, theRealmsItShows }) => {
-    const theAlly = asSaved(state.players[ally]);
-    const itsLand = new Set<number>(theAlly?.provinces ?? []);
-    const itsMemory = new Set(Object.keys(theAlly?._provMemory ?? {}).map(Number));
-    return {
-      ally,
-      sources: {
-        owned: itsLand,
-        heroesThere: new Set<number>([
-          ...characters.filter((c) => c.alive && c.player === ally).map((c) => c.location),
-          ...theProvincesTheAncestorsWatch(state, ally),
-        ]),
-        spied: new Set<number>(theAlly?._spiedProvincesThisTurn ?? []),
-      },
-      withinTheWatchFires: doesARealmOfTheAlignmentReadThePart('the-watch-fires', theAlly?.alignment)
-        ? theProvincesTheWatchFiresReach(state, itsLand, itsMemory)
-        : new Set<number>(),
-      theRealmsItShows,
-      visited: theProvincesARealmHasVisited(state, ally),
-    };
-  });
+  const theAlliesItSharesSightWith = theSightEachAllyShares(state, realm, true).map((a) => ({
+    ...a,
+    visited: theProvincesARealmHasVisited(state, a.ally),
+  }));
   const sharesAnAllysSight = theAlliesItSharesSightWith.length > 0;
   const mapSight = {
     ...theSightContextOfARealm(state, sightSources, theAlliesItSharesSightWith),

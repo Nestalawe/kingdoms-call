@@ -384,7 +384,7 @@ export const WAR_ACADEMY_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'the home is the first province the realm holds, in the map’s order, with a tax of 10 or more: not its seat at a tax of 5, nor a richer one further on',
+    name: 'the Academy drills in the founding capital, whatever its tax: not in another province the realm holds with a tax of 10, nor in a richer one (R-560)',
     dice: DRILLS,
     stage(b) {
       knows(b, 0, 'sd08');
@@ -394,31 +394,36 @@ export const WAR_ACADEMY_CASES: NewTurnCase[] = [
       leads(kingOf(b, 0), [unit('Seat', 'Men-at-Arms')]);
       const a = standing(b, 0, first, [unit('First', 'Men-at-Arms')]);
       const c = standing(b, 0, richer, [unit('Richer', 'Men-at-Arms')]);
-      return { hero: kingOf(b, 0), others: [a, c], there: first, orders: [] };
+      return { hero: kingOf(b, 0), others: [a, c], there: home(b), orders: [] };
     },
     check(o, s) {
       return {
         got: { seat: grades(o, hero(s)), first: grades(o, other(s, 0)), richer: grades(o, other(s, 1)), said: said(o) },
         want: {
-          seat: ['Seat (Average)'],
-          first: ['First (Veteran)'],
+          seat: ['Seat (Veteran)'],
+          first: ['First (Average)'],
           richer: ['Richer (Average)'],
-          said: [[[0], drilled(unit('First', 'Men-at-Arms'), there(s), 'Veteran')]],
+          said: [[[0], drilled(unit('Seat', 'Men-at-Arms'), there(s), 'Veteran')]],
         },
       };
     },
   },
   {
-    name: 'a realm holding no province with a tax of 10 or more has no home to drill in: nothing is said',
+    name: 'a realm that has lost its founding capital drills nobody, there or in a province of tax 10 it still holds: nothing is said (R-560)',
     dice: DRILLS,
     stage(b) {
       knows(b, 0, 'sd08');
-      holdsOnly(b, 0, [home(b), 9]);
+      const kept = ring2(b, 1);
+      holdsOnly(b, 0, [kept, 10]);
       const k = leads(kingOf(b, 0), [unit('Lances', 'Free Lances')]);
-      return { hero: k, orders: [] };
+      const a = standing(b, 0, kept, [unit('Kept', 'Men-at-Arms')]);
+      return { hero: k, others: [a], orders: [] };
     },
     check(o, s) {
-      return { got: { king: grades(o, hero(s)), said: said(o) }, want: { king: ['Lances (Average)'], said: [] } };
+      return {
+        got: { king: grades(o, hero(s)), kept: grades(o, other(s, 0)), said: said(o) },
+        want: { king: ['Lances (Average)'], kept: ['Kept (Average)'], said: [] },
+      };
     },
   },
   {

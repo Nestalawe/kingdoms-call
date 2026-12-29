@@ -356,3 +356,75 @@ test.for([
     recorded,
   ]);
 });
+
+// R-182: the warnings count every source the map counts: an ally's sight the realm shares (R-276), and the ancestors'
+// watch a Pagan realm keeps, its own or such an ally's (R-384). A lone lurker the roll misses stands in realm 0's
+// capital, its heroes gone. The record of heroes it has seen counts an ally's sight too, but no ancestors' watch (R-510).
+// Without the source, the same lurker is neither warned of nor recorded.
+test.for([
+  ["an ally's hero beside him", { ally: 'Pagan', hero: true, grave: null }, [true, true]],
+  ["the realm's own ancestors' watch over a grave there", { ally: null, hero: false, grave: 0 }, [true, false]],
+  ["an ally's ancestors' watch over a grave there", { ally: 'Pagan', hero: false, grave: 2 }, [true, false]],
+] as const)('R-182: a lurker the roll misses, shown by %s', async ([, by, [warned, recorded]]) => {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { createTurnContext } = await import('../../src/engine/turn/context.ts');
+  const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
+  const { updateProvinceMemory } = await import('../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+  const spotting = await import('../../src/engine/heroes/fame-and-consecration.ts');
+  const { S } = sc.world({ realms: 3 });
+  const G = S as unknown as World & { heroGraveyard?: unknown[] };
+  const P = G.world.provinces;
+  const home = P[G.players[0]?.homeProvinceId ?? -1];
+  const alliesHome = P[G.players[2]?.homeProvinceId ?? -1];
+  const away =
+    home && getNeighborsP<Province>(home as never, G.world.cols, G.world.rows, P).find((p) => p.terrain !== 'sea');
+  const lurker = G.characters.filter((c) => c.alive && c.player === 1)[1];
+  const alliesHero = G.characters.filter((c) => c.alive && c.player === 2)[1];
+  if (!home || !alliesHome || !away || !lurker || !alliesHero)
+    throw new Error('could not stage: two capitals, land beside one, a lurker and a hero of realm 2');
+  const moveTo = (c: Character, p: Province) => {
+    for (const q of P) q.characters = q.characters.filter((id) => id !== c.id);
+    p.characters.push(c.id);
+    c.location = p.id;
+  };
+  G.characters
+    .filter((c) => c.alive && c.player !== 1)
+    .forEach((c) => {
+      moveTo(c, c.player === 2 ? alliesHome : away);
+    });
+  moveTo(lurker, home);
+  Object.assign(lurker, { name: 'Lurka Testshade', armies: [] });
+  G.heroGraveyard = [];
+  G.relations = { '0-1': 'enemy', '1-2': 'enemy' };
+  // realm 0 is Good (so it shares an ally's sight), or Pagan where it is its own grave that watches; all have met
+  G.players.forEach((pl, pi) =>
+    Object.assign(pl, {
+      alignment: pi === 0 && by.grave !== 0 ? 'Good' : pi === 1 ? 'Neutral' : 'Pagan',
+      seenCharIntel: {},
+      _encountered: [0, 1, 2].filter((other) => other !== pi),
+    }),
+  );
+  vi.spyOn(spotting, 'spotEnemyInOwnedProvince').mockReturnValue(false); // the roll misses him, whenever asked
+  const warnedRecordedAndShown = async () => {
+    const [forTheWarnings, forTheRecord] = [structuredClone(G), structuredClone(G)];
+    const alerts = await theWarningsRealm0IsGiven(forTheWarnings);
+    updateProvinceMemory(createTurnContext(forTheRecord, [], 3) as never, 0);
+    const itsRecord = (forTheRecord.players[0] as { seenCharIntel?: Record<string, unknown> }).seenCharIntel ?? {};
+    const onItsMap = playerView(G as never, 0).provinces.find((p) => p.id === home.id);
+    return {
+      warned: alerts.some((t) => t.includes(lurker.name)),
+      recorded: String(lurker.id) in itsRecord,
+      onItsMap: JSON.stringify(onItsMap).includes(lurker.name),
+    };
+  };
+  const without = await warnedRecordedAndShown();
+  if (by.ally !== null) G.relations = { ...G.relations, '0-2': 'allied' };
+  if (by.hero) moveTo(alliesHero, home);
+  if (by.grave !== null)
+    G.heroGraveyard = [{ id: 900, name: 'Huntsman Odo', player: by.grave, killedOnTurn: 1, location: home.id }];
+  expect([without, await warnedRecordedAndShown()]).toEqual([
+    { warned: false, recorded: false, onItsMap: false },
+    { warned, recorded, onItsMap: true },
+  ]);
+});

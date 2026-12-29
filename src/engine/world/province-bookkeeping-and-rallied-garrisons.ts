@@ -10,7 +10,7 @@ import {
 import { theProvincesTheAncestorsWatch } from '../sight/the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts';
 import { theSightContextOfARealmAsTheTurnRuns } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { getNeighborsP } from './map-helpers.ts';
-import { areEnemies } from '../realms/relations-and-captures.ts';
+import { areEnemies, doesTheIllusoryTerrainWorkOnTheRealm } from '../realms/relations-and-captures.ts';
 import { refreshMovePool } from '../units/movement-pools.ts';
 import { SKILLGAIN_STD, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import {
@@ -28,6 +28,13 @@ import type { TurnContext } from '../turn/context.ts';
 type AProvinceAsItIsRemembered = Omit<NonNullable<Realm['_provMemory']>[string], 'ownerName' | 'ownerColor'> & {
   ownerName: string | null | undefined;
   ownerColor: string | null | undefined;
+};
+/** A province as a realm's memory reads its land: with the realms whose heroes marched in under its Illusory Terrain this
+ *  turn, as the Move order marks them. */
+type AProvinceAsItsLandIsRemembered = Pick<Province, 'terrain' | 'owner'> & {
+  readonly _illusoryTerrain?:
+    | (NonNullable<Province['_illusoryTerrain']> & { readonly _theRealmsWhoseHeroesEntered?: readonly number[] })
+    | undefined;
 };
 /** A hero a realm has seen, as its record holds him. */
 type AHeroAsARealmHasSeenHim = NonNullable<Realm['seenCharIntel']>[string];
@@ -145,6 +152,19 @@ export function reconcileProvinceCharacters(turnContext: Pick<TurnContext, 'G'>)
   });
 }
 
+/** The land of a province as it looks to realm `pi` now, which is the land it remembers (R-141): the false land, where
+ *  an Illusory Terrain works on the realm; the true land, where it holds the province (R-450) or a hero of its own has
+ *  marched in under the spell, which stands until the turn's end. */
+function theLandAsItLooksToTheRealm(
+  turnContext: Pick<TurnContext, 'G'>,
+  pv: AProvinceAsItsLandIsRemembered,
+  pi: number,
+): string {
+  const theSpell = pv._illusoryTerrain;
+  if (!theSpell || pv.owner === pi || !doesTheIllusoryTerrainWorkOnTheRealm(turnContext, pv, pi)) return pv.terrain;
+  return theSpell._theRealmsWhoseHeroesEntered?.includes(pi) ? pv.terrain : theSpell.fake;
+}
+
 // per-player province memory. Called at the end of each phase — snapshots the observable state of
 // every province a player can currently see (owned, occupied, their neighbours, or spied that
 // phase) into player._provMemory. Latest observation wins, so the map shows phase-accurate "last
@@ -214,10 +234,11 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
     // occupies right now is recorded into a persistent per-player intel record. Clairvoyance
     // targets "any character seen at any point in the game" — this is that record.
     // R-182: another realm's hero only as the realm's map shows him (the sight rule, on the phase's positions and the
-    // provinces it has spied so far, the spotting roll made for the report's turn: R-428): not one under Invisibility,
-    // nor one a mist hides, nor a lone lurker its people fail to spot. The realms it has met are read from this record
-    // (below), so it meets no realm through a hero it wasn't shown. A record already made stays.
-    const itsSight = theSightContextOfARealmAsTheTurnRuns(G, pi);
+    // provinces it has spied so far, with the sight its allies share, the spotting roll made for the report's turn:
+    // R-428): not one under Invisibility, nor one a mist hides, nor a lone lurker its people fail to spot. The realms it
+    // has met are read from this record (below), so it meets no realm through a hero it wasn't shown. A record already
+    // made stays.
+    const itsSight = theSightContextOfARealmAsTheTurnRuns(G, pi, { theAncestorsWatchCounts: false });
     pl.seenCharIntel ??= {};
     const hisIntel = pl.seenCharIntel;
     (asItsGuardReadsIt(G.characters) ?? []).forEach((sc) => {
@@ -308,7 +329,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
         turn: G.turn,
         phase: ph,
         name: pv.name,
-        terrain: pv.terrain,
+        terrain: theLandAsItLooksToTheRealm(turnContext, pv, pi),
         race: pv.race,
         tax: pv.tax,
         armyTypes: (asItsGuardReadsIt(pv.armyTypes) ?? []).slice(),

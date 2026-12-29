@@ -153,7 +153,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 
 1. **The battles and the generals on Defend:** built.
 2. **The order form and the report say what the turn will do:** built.
-3. **What a realm sees, and a fallen realm:** 777, 066, 783, 786, 787, 893.
+3. **What a realm sees, and a fallen realm:** built.
 4. **The words players read:** 810, 925, 937, 769, 872.
 5. **Who may join a game** (the database): built.
 6. **The computer realms' choices:** 822, 894, 899, 900, 898, 833, 834.
@@ -168,7 +168,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
 16. **CI and staging:** 942, 349, 693, 314.
 
-**The order:** 3 and 4 as one stack; then 6, 7, 8, 9 and 10. Batches 11 to 16
+**The order:** 4, on top of 3; then 6, 7, 8, 9 and 10. Batches 11 to 16
 change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then

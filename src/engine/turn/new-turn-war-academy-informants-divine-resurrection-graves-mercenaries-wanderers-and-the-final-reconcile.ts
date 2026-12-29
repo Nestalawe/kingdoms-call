@@ -23,6 +23,7 @@ import {
   DISC_BY_ID,
   theRateARealmsDiscoveriesLetTheGravesRotAt,
 } from '../rules/the-registry-of-discovery-effects.ts';
+import { homeProvinceIdFor } from '../grand-design.ts';
 import { reconcileProvinceCharacters } from '../world/province-bookkeeping-and-rallied-garrisons.ts';
 import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 import { isHiddenByInvisibilityFrom } from '../heroes/effective-skills-and-hidden-heroes.ts';
@@ -72,7 +73,8 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
 // ── THE NEW TURN, SECOND PART ─────────────────────────────────────────────────────────────────────────────────────
 // Once the new turn's first part is done (new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts:
 // the counter moved on, heirs crowned, the turn's summons and spells ended), the rest of the new turn, in this order:
-//   1. the War Academy (sd08) may drill each company a realm's heroes keep in its home province up a grade;
+//   1. the War Academy (sd08) may drill each company a realm's heroes keep in its founding capital up a grade, while
+//      the realm holds it (R-560);
 //   2. Physick Gardens and Royal Physicians (`regen` discoveries) mend the realm's wounded;
 //   3. the Informant Network (sd22) names one captain of another realm the realm can't see; the Arcane Observatory
 //      (sd39) charts in full one province the realm hasn't mapped;
@@ -97,13 +99,15 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   turnContext: TurnContext,
 ): void {
   const { G }: { readonly G: TheStateAsTheNewTurnClearsIt } = turnContext;
-  // 7c3. sd08 War Academy: promote one random army in each player's home province (the discoveries' registry's:
+  // 7c3. sd08 War Academy: each company in each realm's founding capital, only while the realm holds it (R-560), may
+  // train up a grade (the discoveries' registry's:
   // "turnEnd: a realm's discoveries promote the capital's armies", its chance or nothing)
   G.players.forEach((p, pi) => {
     const _waChance = theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(G.players[pi]);
     if (_waChance === null) return;
-    const homeProv = G.world.provinces.find((pv) => pv.owner === pi && pv.tax >= 10);
-    if (!homeProv) return;
+    const homeId = homeProvinceIdFor(G, pi);
+    const homeProv = homeId === null ? undefined : G.world.provinces[homeId];
+    if (homeProv?.owner !== pi) return;
     const charsAtHome = G.characters.filter((c) => c.alive && c.player === pi && c.location === homeProv.id);
     const allArmies = charsAtHome.flatMap((c) => asItsGuardReadsIt(c.armies) ?? []);
     const tiers = QUALITY_TIERS.slice();

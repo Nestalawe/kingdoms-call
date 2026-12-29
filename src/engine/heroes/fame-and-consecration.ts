@@ -234,7 +234,9 @@ export function spotEnemyInOwnedProvince(
   );
   let friendlySpy = 0;
   (prov.characters ?? []).forEach((cid) => {
-    const f = gs.characters[cid];
+    // the hero of that id: he stands at that place in the list as a rule, and is searched for only when he doesn't
+    const atThatPlace = gs.characters[cid];
+    const f = atThatPlace?.id === cid ? atThatPlace : gs.characters.find((h) => h.id === cid);
     if (!f || !f.alive || f.player == null) return;
     const friendly =
       f.player === viewerPi || relOfReport(gs, viewerPi, f.player) === THE_STATES_TWO_REALMS_STAND_IN.allied;

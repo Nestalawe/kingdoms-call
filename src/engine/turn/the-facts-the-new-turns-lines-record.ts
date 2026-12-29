@@ -1,7 +1,7 @@
 // ── THE FACTS THE NEW TURN'S LINES RECORD ──
 // The lines the new turn writes, in its two parts: the first (turn/new-turn-counter-king-succession-summons-and-spells-
-// end-and-the-grand-designs.ts): a Divine king who cannot return, a dynasty extinguished, an heir crowned, the summoned
-// elementals and the Wild Hunt's beasts released, the Grand Library's discovery or its end; the second
+// end-and-the-grand-designs.ts): a Divine king who cannot return, a dynasty extinguished, a realm back in the game, an
+// heir crowned, the summoned elementals and the Wild Hunt's beasts released, the Grand Library's discovery or its end; the second
 // (turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts): the
 // War Academy's drills, the physick gardens' healing, the Informant Network's and the Arcane Observatory's reports, a
 // Divine hero's return or its grace lost, a mercenary band retired, and the GM's lines of the save's repairs and its
@@ -35,6 +35,11 @@ export type TheFactOfANewTurnsLine =
     }
   | {
       kind: "a realm's king has fallen with no lands left and the dynasty is extinguished";
+      realmName: string;
+    }
+  | {
+      /** R-562: told to it and to the realms that have met it. */
+      kind: 'an extinguished realm holds land again and is back in the game';
       realmName: string;
     }
   | {
@@ -181,6 +186,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_NEW_TURNS_LINE: Readonly<
   'a Divine king cannot return with no consecrated ground left': "its event's",
   'an Undead king cannot rise with no barrow held': "its event's",
   "a realm's king has fallen with no lands left and the dynasty is extinguished": "its event's",
+  'an extinguished realm holds land again and is back in the game': "its event's",
   'an heir is crowned': "its event's",
   'summoned elementals are released as the season turns': "its event's",
   "the Wild Hunt's beasts slip the binding": "its event's",

@@ -101,9 +101,15 @@ import type { TurnContext, TurnOrder } from '../turn/context.ts';
 import type { EventButItsWords, NarrativeLine } from '../turn/events-and-their-audiences.ts';
 
 /** A province as the Move order reads it: a province, a Flood's mark (the Cast Spell order's), and the mark a step
- *  into it sets on an Illusory Terrain cast there (an enemy has entered it: the new turn lifts the illusion). */
+ *  into it sets on an Illusory Terrain cast there (an enemy has entered it: the new turn lifts the illusion; and the
+ *  realms whose heroes have, which remember the true land: updateProvinceMemory). */
 type AProvinceAsTheMarchReadsIt = AProvinceAsTheCastMarksIt & {
-  _illusoryTerrain?: (NonNullable<Province['_illusoryTerrain']> & { _enteredByEnemy?: boolean }) | undefined;
+  _illusoryTerrain?:
+    | (NonNullable<Province['_illusoryTerrain']> & {
+        _enteredByEnemy?: boolean;
+        _theRealmsWhoseHeroesEntered?: number[];
+      })
+    | undefined;
 };
 /** A hero's order as the Move order marks it: the turn's order, and the hero whose battle he joined this phase (the
  *  dispatch then supersedes the order). */
@@ -618,6 +624,7 @@ export function resolveMoveOrder(
   // this turn (the illusion holds for the rest of the turn they arrive, then lifts).
   if (toProv._illusoryTerrain && doesTheIllusoryTerrainWorkOnTheRealm(turnContext, toProv, c.player)) {
     toProv._illusoryTerrain._enteredByEnemy = true;
+    (toProv._illusoryTerrain._theRealmsWhoseHeroesEntered ??= []).push(c.player);
   }
   // Skill gains from movement: March (land move leading an army) / Naval (sea move with a
   // fleet). 2026-10-14: a passenger learns no Naval (rollNavalVoyage).
@@ -805,9 +812,6 @@ export function resolveMoveOrder(
     const friendlyReinforcements = theFriendsWhoJoinAnAssaultOnDefenders(turnContext, c, prov, toProv, ph);
     const theHost = theOneHostTheyFightAs(turnContext, c, friendlyReinforcements, toProv);
 
-    // Give province the neutral guard's armies as defenders for this battle
-    const _savedNeutralDefs = toProv.neutralDefenders;
-    toProv.neutralDefenders = [...(asItsGuardReadsIt(neutralGuard.armies) ?? [])];
     if (_fmSlip && kcRng() < 0.5) {
       toProv._battleUnresolved = true;
       emit(turnContext, {
@@ -824,6 +828,9 @@ export function resolveMoveOrder(
       });
       return;
     } // MARCH L7 slip
+    // Give province the neutral guard's armies as defenders for this battle, now that there is one (a slip gave none)
+    const _savedNeutralDefs = toProv.neutralDefenders;
+    toProv.neutralDefenders = [...(asItsGuardReadsIt(neutralGuard.armies) ?? [])];
     const battle = combatVsNPC(turnContext, theHost.inTheBattle, toProv, neutralGuard);
     // The guard may have been slain in the pre-battle duel — if so their surviving troops
     // fight on and remain as a LEADERLESS neutral garrison of the province, never as the dead
@@ -1607,10 +1614,6 @@ export function resolveMoveOrder(
         c._attackedFrom = prov.id; // so combatVsNPC retreats him the way he came
         // the other heroes ordered here this phase may join him, and they fight as one host, as against a hero (R-558)
         const theFriends = theFriendsWhoJoinAnAssaultOnDefenders(turnContext, c, prov, toProv, ph);
-        const _savedDefs = toProv.neutralDefenders;
-        const _savedNpcCount = toProv.npcArmies;
-        toProv.neutralDefenders = [...garrisonArmies];
-        // No commander: no Tactical, no duel, no battle magic on the defending side.
         if (_fmSlip && kcRng() < 0.5) {
           toProv._battleUnresolved = true;
           emit(turnContext, {
@@ -1627,6 +1630,11 @@ export function resolveMoveOrder(
           });
           return;
         } // MARCH L7 slip
+        // No commander: no Tactical, no duel, no battle magic on the defending side. The garrison stands in as the
+        // province's defenders now that there is a battle (a slip gave none).
+        const _savedDefs = toProv.neutralDefenders;
+        const _savedNpcCount = toProv.npcArmies;
+        toProv.neutralDefenders = [...garrisonArmies];
         const theHost = theOneHostTheyFightAs(turnContext, c, theFriends, toProv);
         const garBattle = combatVsNPC(turnContext, theHost.inTheBattle, toProv, null);
         // combatVsNPC writes the survivors back to prov.neutralDefenders in BOTH branches.

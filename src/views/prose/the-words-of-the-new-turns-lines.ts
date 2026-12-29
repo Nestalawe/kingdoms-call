@@ -33,6 +33,8 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
       return `💀 The realm holds no barrow, and ${fact.kingName} cannot rise from the grave. An heir takes the crown.`;
     case "a realm's king has fallen with no lands left and the dynasty is extinguished":
       return `⚠ ${fact.realmName}'s king has fallen and no lands remain — their dynasty is extinguished.`;
+    case 'an extinguished realm holds land again and is back in the game':
+      return `⚑ ${fact.realmName} is back in the game: once extinguished, it holds land again. War, treaties and gifts are open to it, and with it, once more.`;
     case 'an heir is crowned':
       return `👑 With the old king fallen, ${fact.heirName} is crowned in ${fact.provinceName}. Name them, choose their Temper and allocate their 4 remaining skill points before submitting orders.`;
     case 'summoned elementals are released as the season turns': {
