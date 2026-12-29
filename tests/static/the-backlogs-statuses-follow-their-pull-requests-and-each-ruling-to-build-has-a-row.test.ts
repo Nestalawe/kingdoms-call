@@ -68,14 +68,16 @@ const backlogFiles = fs
 const read = backlogFiles.map((f) => theRowsIn(f, fs.readFileSync(path.join(ROOT, f), 'utf8')));
 const ROWS = read.flatMap((r) => r.rows);
 
-const RULINGS_TO_BUILD = fs
+/** Each ruling's id and the status its file gives, or none where the file's status line can't be read. */
+const STATUS_OF_EACH_RULING = fs
   .readdirSync(path.join(ROOT, RULINGS))
   .filter((f) => /^R-\d{3}-.*\.md$/.test(f))
-  .filter((f) =>
-    /^- \*\*Status:\*\* Decided, not built\s*$/m.test(fs.readFileSync(path.join(ROOT, RULINGS, f), 'utf8')),
-  )
-  .map((f) => f.slice(0, 5))
-  .sort();
+  .sort()
+  .map((f) => ({
+    id: f.slice(0, 5),
+    status: /^- \*\*Status:\*\* (.+?)\s*$/m.exec(fs.readFileSync(path.join(ROOT, RULINGS, f), 'utf8'))?.[1] ?? null,
+  }));
+const RULINGS_TO_BUILD = STATUS_OF_EACH_RULING.filter((r) => r.status === 'Decided, not built').map((r) => r.id);
 
 describe("the backlog's statuses follow their pull requests, and each ruling to build has a row", () => {
   test('the check finds a stale status and a ruling with no row (a check that finds nothing proves nothing)', () => {
@@ -100,7 +102,9 @@ describe("the backlog's statuses follow their pull requests, and each ruling to 
     expect(backlogFiles).toContain(`${BACKLOG}/README.md`);
     expect(read.flatMap((r) => r.tablesMissingAColumn)).toEqual([]);
     expect(ROWS.length).toBeGreaterThan(40);
-    expect(RULINGS_TO_BUILD.length).toBeGreaterThan(0);
+    // (every ruling may be built, so none waiting is no misreading: each file's status must be read instead)
+    expect(STATUS_OF_EACH_RULING.length).toBeGreaterThan(400);
+    expect(STATUS_OF_EACH_RULING.filter((r) => r.status === null).map((r) => r.id)).toEqual([]);
   });
 
   test('no row that lists a pull request reads "not started"', () => {

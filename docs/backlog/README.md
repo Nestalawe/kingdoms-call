@@ -146,9 +146,8 @@ A batch of docs only, or of tests only, may run beside an engine batch.
 
 ### 7. Clearing the known defects
 
-A maintainer approved this plan on 29 December 2026: every open known defect is in one of sixteen batches, one pull
-request each (batch 10 is two), but four already being built (603, 054, 046, 009) and KD-657, which waits for P2-06 and
-P2-07. A batch's rows are given by number
+A maintainer approved this plan on 29 December 2026: every known defect open that day is in one of sixteen batches, one
+pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07. A batch's rows are given by number
 (850 is KD-850); a number with no row left is done. Each row was read against the code on that day, and
 [those closed without a change](finished-steps-the-known-defects-closed-without-a-change.md) are listed with their reasons.
 
@@ -169,7 +168,7 @@ P2-07. A batch's rows are given by number
 15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
 16. **CI and staging:** 942, 349, 693, 314.
 
-**The order:** 1, 3 and 4 as one stack, after the six rulings being built; then 6, 7, 8, 9 and 10. Batches 11 to 16
+**The order:** 1, 3 and 4 as one stack; then 6, 7, 8, 9 and 10. Batches 11 to 16
 change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then

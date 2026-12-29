@@ -3,7 +3,7 @@
 // defenders: a province held by its neutral defenders with no guard to lead them, nor by a realm's garrison with none,
 // that repels the attacker (the line and the defenders' casualties name "the defenders of <province>" and "the garrison
 // of <province>", and so do the clause of whom the attacker's company faced, "facing the defenders of <province>'s
-// Company 0", and the defenders' force header, "The defenders of <province>" or "<realm>'s garrison at <province>"); an
+// Company 0", the defenders' force header, "the garrison of <province> (<realm>)", and the onlookers' summary: R-233); an
 // attacker storming ashore in a Raid the Coast; his Control Undead turning a defending unit.
 // Also a line the matrix reaches but no other test reads: the attacker's company
 // cut down in the rout when the province's defenders repel him and he has nowhere to retreat (no retreat, stood in;
@@ -115,6 +115,8 @@ const companies = (n: number, quality: string, type = 'Men-at-Arms'): ArmyInABat
  *  of realm 1 and of its province. */
 interface WhatTheBattleShows {
   readonly words: readonly string[];
+  /** The one line an onlooker reads of a battle against a province's defenders. */
+  readonly summary: string;
   readonly atk: string;
   readonly def: string;
   readonly realm1: string;
@@ -184,22 +186,21 @@ function aBattle(
   const was = kcRng.use(() =>
     fed.count !== null && fed.count < dice.length ? (dice[fed.count++] ?? stream()) : stream(),
   );
-  let narrative: NarrativeLine[];
+  let narrative: NarrativeLine[], summaryText: NarrativeLine | undefined;
   try {
-    narrative = (
-      (hosts.def
+    ({ narrative, summaryText } = (
+      hosts.def
         ? combatVsChar(...([tc, atk, def, field] as unknown as Parameters<typeof combatVsChar>))
         : combatVsNPC(
             ...([tc, atk, field, hosts.ledByRealm1sKing ? def : null] as unknown as Parameters<typeof combatVsNPC>),
-          )) as {
-        narrative: NarrativeLine[];
-      }
-    ).narrative;
+          )
+    ) as { narrative: NarrativeLine[]; summaryText?: NarrativeLine });
   } finally {
     kcRng.use(was);
   }
   return {
     words: narrative.map((l) => theWordsOf(l)),
+    summary: summaryText ? theWordsOf(summaryText) : '',
     atk: atk.name,
     def: def.name,
     realm1: G.players[1]?.name ?? '',
@@ -250,8 +251,8 @@ describe.each([false, true])('a battle against a province with no guard, the att
         `🛡 **the defenders of ${shown.province}'s forces** (defender):`,
       ]),
     );
-    // the defenders' force header names them as "The defenders of <province>" (no game reaches it)
-    expect(theHeadersNames(shown.words)).toContain(`The defenders of ${shown.province}`);
+    // the defenders' force header names them alike (no game reaches it)
+    expect(theHeadersNames(shown.words)).toContain(`the defenders of ${shown.province}`);
   });
 
   test("held by a realm's garrison, it repels the attacker as the garrison of the province", () => {
@@ -269,8 +270,32 @@ describe.each([false, true])('a battle against a province with no guard, the att
         `🛡 **the garrison of ${shown.province}'s forces** (defender):`,
       ]),
     );
-    // and the garrison's force header as "<realm>'s garrison at <province>"
-    expect(theHeadersNames(shown.words)).toContain(`${shown.realm1}'s garrison at ${shown.province}`);
+    // and the garrison's force header alike, its realm in brackets as a hero's header gives his
+    expect(theHeadersNames(shown.words)).toContain(`the garrison of ${shown.province} (${shown.realm1})`);
+  });
+
+  // R-233: one name for each force, with the same small letter whether it holds or is beaten, in the force's header, the
+  // report's lines, the casualties' header and the onlookers' summary.
+  test.each([
+    ['its neutral defenders', 'the defenders of', 'the garrison of', null],
+    ["a realm's garrison", 'the garrison of', 'the defenders of', 1],
+  ] as const)('held by %s, every line names them "%s" the province, never "%s" it', (_, name, never, owner) => {
+    for (const [atk, defenders] of [
+      [companies(1, 'Green'), companies(8, 'Elite')],
+      [companies(9, 'Elite'), companies(3, 'Green')],
+    ] as const) {
+      vi.restoreAllMocks(); // the battle before stood the spell's choice in
+      const shown = aBattle({ atk: [...atk], defenders: [...defenders] }, slain, (_G, _atk, _def, f) => {
+        f.owner = owner;
+      });
+      const itsName = `${name} ${shown.province}`;
+      const all = [...shown.words, shown.summary];
+      expect(shown.words).toContain(`🛡 **${itsName}'s forces** (defender):`);
+      expect(shown.summary).toContain(itsName);
+      expect(all.filter((w) => w.toLowerCase().includes(`${never} ${shown.province}`.toLowerCase()))).toEqual([]);
+      // a capital only where the name opens a sentence of its own
+      expect(all.filter((w) => new RegExp(`.The (?:defenders|garrison) of ${shown.province}`).test(w))).toEqual([]);
+    }
   });
 
   // Whom the attacker's company faced (battleFacedClauses, read at the deploy and handed to rollUnitFates as `faced`):

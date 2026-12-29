@@ -118,7 +118,6 @@ describe("a victory's verb follows what the beaten side lost", () => {
       theDefenders: {
         kind: 'the defenders of a province with no guard to lead them',
         provName: 'Ashvale',
-        capitalised: false,
       },
       provName: 'Ashvale',
     });

@@ -27,9 +27,10 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-166](R-166-the-rout-rules-work-against-guards-as-between-heroes.md) | The rout rules work against a province's guards as between heroes | 2026-11-15 | Confirmed |
 | [R-199](R-199-whale-cohorts-roll-after-both-sides-volleys.md) | Whale Cohorts roll after both sides' volleys | 2026-12-05 | Confirmed |
 | [R-200](R-200-a-garrisons-whales-roll-to-sink-an-attackers-ships-too.md) | A garrison's whales roll to sink an attacker's ships too | 2026-12-05 | Confirmed |
-| [R-211](R-211-a-commander-slain-in-the-duel-still-leads-his-own-races-companies-freely.md) | A commander slain in the duel still leads his own race's companies freely | 2026-12-05 | Decided, not built |
+| [R-211](R-211-a-commander-slain-in-the-duel-still-leads-his-own-races-companies-freely.md) | A commander slain in the duel still leads his own race's companies freely | 2026-12-05 | Confirmed |
 | [R-439](R-439-the-winner-of-a-stalled-battle-on-an-enemys-province-storms-its-garrison-the-next-phase.md) | The winner of a stalled battle on an enemy's province storms its garrison the next phase | 2026-12-19 | Confirmed |
-| [R-524](R-524-heroes-who-attack-defenders-with-no-commander-in-one-phase-fight-as-one-host.md) | Heroes who attack defenders with no commander in one phase fight as one host | 2026-12-26 | Decided, not built |
+| [R-524](R-524-heroes-who-attack-defenders-with-no-commander-in-one-phase-fight-as-one-host.md) | Heroes who attack defenders with no commander in one phase fight as one host | 2026-12-26 | Confirmed |
 | [R-543](R-543-two-kings-who-both-lead-armies-fight-a-full-battle-and-only-a-king-may-run-down-a-king.md) | Two kings who both lead armies fight a full battle, and only a king may run down a king | 2026-12-28 | Confirmed |
 | [R-546](R-546-a-host-whose-hero-has-fallen-storms-the-garrison-too.md) | A host whose hero has fallen storms the garrison too | 2026-12-28 | Confirmed |
 | [R-547](R-547-in-a-chases-battle-a-quarrys-friends-who-have-fought-that-phase-stand-aside.md) | In a chase's battle, a quarry's friends who have fought that phase stand aside | 2026-12-28 | Confirmed |
+| [R-558](R-558-heroes-who-attack-a-rival-realms-garrison-with-no-hero-in-one-phase-fight-as-one-host.md) | Heroes who attack a rival realm's garrison with no hero in one phase fight as one host | 2026-12-29 | Confirmed |

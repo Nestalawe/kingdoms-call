@@ -71,7 +71,11 @@ import {
 } from '../terrain-and-unit-strength.ts';
 import type { CommandMultiplier } from '../terrain-and-unit-strength.ts';
 import type { BattleGrid } from '../lines.ts';
-import { druidShortfallLine, terrainNoteList } from '../battle-report-lines-and-force-markers.ts';
+import {
+  druidShortfallLine,
+  terrainNoteList,
+  theDefendersWithNoGuardToLeadThem,
+} from '../battle-report-lines-and-force-markers.ts';
 import { raidLandedHere } from '../raid-the-coast-and-landing-parties.ts';
 import {
   THE_LINE_OF_A_GARRISONS_WHOLE_FORCE_FACTOR,
@@ -587,9 +591,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // plain name, " (wandering)" cut, never "X's leaderless host".
   const _facedDefNm: TheDefendersOfAProvince = defHero
     ? { kind: 'the defenders led by their guard', guardName: defHero.name.replace(' (wandering)', '') }
-    : prov.owner != null && !neutralGuardHero
-      ? { kind: "a realm's garrison of a province with no guard to lead it", provName: prov.name }
-      : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: false };
+    : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero);
   const _facedA = battleFacedClauses(_dep.gA, _facedDefNm),
     _facedD = battleFacedClauses(_dep.gD, {
       heroName: (c.name || cName || '').replace(' (wandering)', ''),
@@ -606,7 +608,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // the defenders of the province with no guard to lead them; the grid names a side with no guard "Guards".
   const _defSideStat: TheDefendersOfAProvince = defHero
     ? { kind: 'the defenders led by their guard', guardName: defHero.name }
-    : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: false };
+    : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero);
   narrate(narrative, battleWidthLine(prov.terrain, lineWidth));
   narrate(narrative, battleScoutLine(_dep, atkSide, _defSideStat, _explA, _explD));
   {

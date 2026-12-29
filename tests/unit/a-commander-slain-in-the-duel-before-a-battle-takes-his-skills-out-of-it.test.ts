@@ -1,5 +1,6 @@
 // A commander slain in the duel before a battle takes his skills out of it (R-161): in both kinds of
-// battle his companies fight without his Druid, and his Archery adds nothing to his bowmen's volley. Each case is
+// battle his companies fight without his Druid, and his Archery adds nothing to his bowmen's volley; his own race's
+// companies still follow him as if at Druid 1 (R-211). Each case is
 // played in both kinds of battle on one staged field: realm 0's king attacks a free plain, either its guards
 // (combatVsNPC), led by realm 1's king made a warlord of no realm, or realm 1's king's own host (combatVsChar). Both
 // realms and both kings are Neutral (no alignment waives a beast's Druid), and carry no items. The duel's outcome is
@@ -109,6 +110,8 @@ function aBattle(
     readonly theDefendersHost?: readonly ArmyInABattle[];
     readonly theirSkills?: Readonly<Record<string, number>>;
     readonly theDuelSlaysTheirCommander?: boolean;
+    /** Both realms' alignment (Neutral, unless given). */
+    readonly alignment?: string;
   },
 ): WhatTheBattleShows {
   const G = JSON.parse(THE_WORLD) as World;
@@ -116,7 +119,7 @@ function aBattle(
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations['0-1'] = 'enemy';
-  for (const realm of G.players) realm.alignment = 'Neutral';
+  for (const realm of G.players) realm.alignment = staging.alignment ?? 'Neutral';
   const [atk, def] = [0, 1].map((p) => G.characters.find((c) => c.alive && c.player === p && c.isKing));
   // a free plain, emptied: no one else stands there, and it holds nothing of its own
   const field = G.world.provinces.find((p) => p.terrain === 'plain' && p.owner === null);
@@ -193,6 +196,10 @@ function aBattle(
 }
 
 const BATTLES = ['against the guards', 'between two hosts'] as const;
+/** The attacker's race, as the staged world makes him, and another people's. */
+const HIS_RACE = ((JSON.parse(THE_WORLD) as World).characters.find((c) => c.player === 0 && c.isKing)?.['race'] ??
+  '') as string;
+const ANOTHER_RACE = HIS_RACE === 'Dwarven' ? 'Elven' : 'Dwarven';
 
 /** The reasons the strength ladder gives for the attacker's units' strength, read from its lines on his side. */
 const theReasonsOnHisUnits = (shown: WhatTheBattleShows) => {
@@ -214,6 +221,20 @@ describe.for(BATTLES)('A commander slain in the duel takes his Druid out of the 
   test('his Cave Trolls (Druid 4 to lead) fight under his Druid 5 while he lives, and without it once he is slain', () => {
     expect(theReasonsOnHisTrolls(false)).toEqual(["the commander's druid mastery"]);
     expect(theReasonsOnHisTrolls(true)).toEqual(["its commander's Druid falls short"]);
+  });
+  // R-211: his skills go, but any commander leads his own race's companies as if at Druid 1, a slain one too
+  test("a slain commander's companies of his own race (Druid 1 to lead) fight at full strength, another race's short", () => {
+    const theReasonsOnHisSpearmen = (ofHisOwnRace: boolean) =>
+      theReasonsOnHisUnits(
+        aBattle(battle, {
+          theAttackersHost: [aCompany('Men-at-Arms', ofHisOwnRace ? HIS_RACE : ANOTHER_RACE, 'the Fen Spears')],
+          hisSkills: { druid: 3 },
+          theDuelSlaysHim: true,
+          alignment: 'Good', // a Neutral realm leads any people's companies with no Druid (Open ranks)
+        }),
+      );
+    expect(theReasonsOnHisSpearmen(true)).not.toContain("its commander's Druid falls short");
+    expect(theReasonsOnHisSpearmen(false)).toContain("its commander's Druid falls short");
   });
 });
 

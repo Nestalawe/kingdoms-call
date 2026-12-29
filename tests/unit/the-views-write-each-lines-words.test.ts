@@ -230,11 +230,11 @@ describe("a fact's words are the engine's words before P1-12c3", () => {
       [THE_CHIEFTAIN_OF_GREYFORD, 'The Chieftain of Greyford'],
       [
         { kind: "a realm's garrison at a province", ownerName: 'Blue', provName: 'Greyford' },
-        "Blue's garrison at Greyford",
+        'the garrison of Greyford (Blue)',
       ],
       [
         { kind: "a province's own defenders with no one to lead them", provName: 'Greyford' },
-        'The defenders of Greyford',
+        'the defenders of Greyford',
       ],
     ];
     for (const [force, name] of forms) {

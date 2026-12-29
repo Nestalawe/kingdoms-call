@@ -155,7 +155,7 @@ export function resolveStalledBattles(
           attackersHostName: theSideOfAForce(attacker),
           defendersName: guard
             ? { kind: 'the defenders led by their guard', guardName: guard.name.replace(' (wandering)', '') }
-            : { kind: 'a leaderless garrison' },
+            : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name },
         },
         audience: { actor: attacker.player, realms: [attacker.player], seen: 'battle' },
         hero: _ctxCharId,

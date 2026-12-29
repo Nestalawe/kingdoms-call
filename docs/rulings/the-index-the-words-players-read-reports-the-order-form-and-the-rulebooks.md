@@ -38,7 +38,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-224](R-224-the-order-form-shows-a-dash-for-a-hero-hired-this-turns-maximum-hp.md) | The order form shows a dash for the maximum HP of a hero hired this turn | 2026-12-05 | Confirmed |
 | [R-231](R-231-the-rulebook-names-the-five-elementals-with-their-strength.md) | The rulebook names the five Elementals with their strength | 2026-12-05 | Confirmed |
 | [R-232](R-232-every-hire-line-and-the-hired-heros-card-give-the-price-then-the-wage.md) | Every hire line and the hired hero's card give the price, then the wage | 2026-12-05 | Confirmed |
-| [R-233](R-233-a-battle-names-a-realms-garrison-and-a-provinces-neutral-defenders-one-way-each.md) | A battle names a realm's garrison and a province's neutral defenders one way each | 2026-12-05 | Decided, not built |
+| [R-233](R-233-a-battle-names-a-realms-garrison-and-a-provinces-neutral-defenders-one-way-each.md) | A battle names a realm's garrison and a province's neutral defenders one way each | 2026-12-05 | Confirmed |
 | [R-234](R-234-they-crumble-when-two-or-more-skeletal-companies-crumble.md) | "They crumble" when two or more skeletal companies crumble | 2026-12-05 | Confirmed |
 | [R-245](R-245-the-recruit-armies-list-shows-each-units-move-in-your-realm.md) | The Recruit Armies list shows each unit's move in your realm | 2026-12-07 | Confirmed |
 | [R-249](R-249-a-heros-maximum-hp-changing-outside-a-fight-names-its-cause.md) | A hero's maximum HP changing outside a fight names its cause | 2026-12-07 | Confirmed |

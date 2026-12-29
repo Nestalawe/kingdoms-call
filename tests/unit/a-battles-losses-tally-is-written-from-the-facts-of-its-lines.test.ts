@@ -253,19 +253,18 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
     ).toBe('⚰ Losses — **Al**: 1 of 1 unit lost (Shieldwall Levies) · **Alan**: 1 of 1 unit lost (Goblin Horde).');
   });
 
-  test("a company named with its name first is credited by its owner; the defenders' label must be the header's to the letter", () => {
-    const theDefenders = (capitalised: boolean): TheDefendersOfAProvince => ({
+  test("a company named with its name first is credited by its owner, the defenders' by the one name their header gives them (R-233)", () => {
+    const theDefenders: TheDefendersOfAProvince = {
       kind: 'the defenders of a province with no guard to lead them',
       provName: 'Thornfield',
-      capitalised,
-    });
+    };
     expect(
       theTallyOf([
         aForce('Aldric', 'attacker', [['Free Lances', 'the Red Hand']]),
         theAttackersList('Aldric'),
-        theDefendersList(theDefenders(false)),
+        theDefendersList(theDefenders),
         dies(aUnit(side('Aldric'), 'the Red Hand', 'Free Lances')),
-        dies(aUnit(theDefenders(true), 'Ford Watch', 'Men-at-Arms')),
+        dies(aUnit(theDefenders, 'Ford Watch', 'Men-at-Arms')),
       ]),
     ).toBe(
       '⚰ Losses — **Aldric**: 1 of 1 unit lost (Free Lances) · **the defenders of Thornfield**: 1 unit lost (Men-at-Arms).',

@@ -128,6 +128,12 @@ function theSidesOrTheDefendersOwn(side: ASideOfABattle | TheDefendersOfAProvinc
   return 'kind' in side ? `${thePossessiveOfASide(side)} ${what}` : theSidesOwn(side, what);
 }
 
+/** The defenders of a province, as a line that names only the province gives them: its realm's garrison with no guard to
+ *  lead it, or its defenders (R-233). */
+function theDefendersOf(fact: { readonly provName: string; readonly aRealmsGarrison?: boolean }): string {
+  return `the ${fact.aRealmsGarrison ? 'garrison' : 'defenders'} of ${fact.provName}`;
+}
+
 /** The defenders of a province, as a battle against them names them: their guard's name, with the words the line
  *  follows it with ("and their forces", "and the local defenders"), or the defenders with no guard to lead them, or the
  *  realm that holds the province (a battle against a province's defenders, a stalled battle, and the beaten guard of
@@ -137,7 +143,7 @@ function theLabelOfTheDefenders(defenders: TheDefendersOfAProvince, afterTheGuar
     case 'the defenders led by their guard':
       return defenders.guardName + afterTheGuardsName;
     case 'the defenders of a province with no guard to lead them':
-      return `${defenders.capitalised ? 'The' : 'the'} defenders of ${defenders.provName}`;
+      return `the defenders of ${defenders.provName}`;
     case "a realm's garrison of a province with no guard to lead it":
       return `the garrison of ${defenders.provName}`;
     case "a realm's garrison with no guard to lead it":
@@ -254,10 +260,10 @@ function theNameOfTheForceAHeaderNames(
       name = theForce.guardName;
       break;
     case "a realm's garrison at a province":
-      name = `${theForce.ownerName}'s garrison at ${theForce.provName}`;
+      name = `the garrison of ${theForce.provName} (${theForce.ownerName})`;
       break;
     case "a province's own defenders with no one to lead them":
-      name = `The defenders of ${theForce.provName}`;
+      name = `the defenders of ${theForce.provName}`;
       break;
   }
   name = name.replace(' (wandering)', '');
@@ -1345,9 +1351,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's Tactical command does not apply at sea":
       return `📊 ${theLabelOfASide(fact.cName)}'s Tactical command does not apply in sea terrain.`;
     case 'the defenders of a province defend ground held justly':
-      return `🛡 Shield of the Realm — the defenders of ${fact.provName} hold their realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
+      return `🛡 Shield of the Realm — ${theDefendersOf(fact)} ${fact.aRealmsGarrison ? "holds its realm's" : "hold their realm's"} own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
     case 'the defenders of a province defend holy ground':
-      return `✨ Holy defence — the defenders of ${fact.provName} hold their realm's consecrated ground (×${theStrengthOfHolyDefence()} defence).`;
+      return `✨ Holy defence — ${theDefendersOf(fact)} ${fact.aRealmsGarrison ? "holds its realm's" : "hold their realm's"} consecrated ground (×${theStrengthOfHolyDefence()} defence).`;
     case 'the Last Rites lay the dead of a battle to rest':
       return `✨ The Last Rites — ${fact.theCompanies === 1 ? 'the company' : `the ${String(fact.theCompanies)} companies`} that fell on the holy ground of ${fact.provName} ${fact.theCompanies === 1 ? 'is' : 'are'} laid to rest, and leave${fact.theCompanies === 1 ? 's' : ''} no grave.`;
     case 'the defenders fight on home soil':
@@ -1477,11 +1483,11 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's free lances ride down the defenders' broken companies":
       return `🐎 ${theLabelOfASide(fact.cName)}'s Free Lances ride down the broken companies across open ground (+${String(fact.extraLossesPct)}% losses).`;
     case 'the defenders have nowhere to retreat and hold a shield fort':
-      return `🛡 ${theNameOfTheAbility('shield-fort')} — the defenders of ${fact.provName} have nowhere to retreat, so they lock shields where they stand. None are cut down.`;
+      return `🛡 ${theNameOfTheAbility('shield-fort')} — ${theDefendersOf(fact)} ${fact.aRealmsGarrison ? 'has' : 'have'} nowhere to retreat, so they lock shields where they stand. None are cut down.`;
     case 'the defenders have nowhere to retreat and take further losses':
       return fact.theCompaniesCutDown === 0
-        ? `The defenders of ${fact.provName} have nowhere to retreat; pinned against their own ground, they lose no company more.`
-        : `The defenders of ${fact.provName} have nowhere to retreat — they are pinned against their own ground and take further losses!`;
+        ? `T${theDefendersOf(fact).slice(1)} ${fact.aRealmsGarrison ? 'has' : 'have'} nowhere to retreat; pinned against their own ground, they lose no company more.`
+        : `T${theDefendersOf(fact).slice(1)} ${fact.aRealmsGarrison ? 'has' : 'have'} nowhere to retreat — they are pinned against their own ground and take further losses!`;
     case "the guard's host is destroyed and he is a masterless hero":
       return `— but every soldier of ${fact.guardName}'s band lies dead. With no host left to command, they are ${fact.provName}'s guardian no more — a masterless hero now.`;
     case "the attacker's dwarven guard leave the defenders' free lances no broken backs":

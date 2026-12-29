@@ -1,4 +1,4 @@
-# R-558: An extinguished realm whose hero takes a province is back in the game
+# R-562: An extinguished realm whose hero takes a province is back in the game
 
 - **Decided:** 2026-12-29, a maintainer
 - **Status:** Decided, not built
