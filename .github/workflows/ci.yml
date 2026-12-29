@@ -402,10 +402,11 @@ jobs:
   # new baseline (npm run balance:update). A pull request labelled refactor-only fails at the first step of each job if
   # it changes the baseline at all. Only the branch is played in full: the base branch's figures are its committed
   # baseline (the report replays a few of its games).
+  # Most parts take 5 to 8 minutes, but one took 9 min 45 s to play on a slow runner: hence 15.
   balance-part:
     name: balance matrix, part ${{ matrix.part }} of 3
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

@@ -1780,6 +1780,9 @@ describe('CI', () => {
 
   test('the balance matrix is played in three parts side by side, each deciding first, judging nothing', () => {
     const job = jobs.get('balance-part') ?? '';
+    // On a slow runner a part took 9 min 45 s to play its games, so a limit of 10 minutes cancelled the job as it
+    // closed, with every step passed; most parts take 5 to 8.
+    expect(field('balance-part', 'timeout-minutes')).toBe('15');
     expect(job).toMatch(/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}part: \[1, 2, 3\]\n/m);
     expect(runs('balance-part')).toEqual([
       'node tools/balance/engine-paths.ts',
@@ -2462,6 +2465,20 @@ describe('CI', () => {
     expect(stagingCommentProblems(buildsHead)).toEqual(['build: checks out another commit']);
   });
 
+  // The automatic tries sign in as staging's test accounts, so they run in a job of their own that may only read and holds
+  // the accounts' password alone: neither staging's database address nor the key its site is published with.
+  test("staging's tries run once the site is up, and may only read, with the test accounts' password alone", () => {
+    const tries = readWorkflow(stagingText).jobs.get('tries') ?? '';
+    expect(tries).toMatch(/^ {4}needs: staging$/m);
+    expect(permissionsAt(tries, 4)).toEqual(['contents: read']);
+    expect(tries).toMatch(/^ {4}environment:\n {6}name: staging\n {6}deployment: false\n/m);
+    expect([...tries.matchAll(/secrets\.(\w+)/g)].map((m) => m[1])).toEqual(['STAGING_TEST_PASSWORD']);
+    expect([...tries.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1])).toEqual([
+      'node .github/scripts/staging-tries.ts',
+    ]);
+    expect(tries).not.toMatch(/continue-on-error|\|\|/);
+  });
+
   // Each TypeScript script a workflow runs with Node says it is a module: its name ends .mts, or the package.json nearest
   // its folder says "type": "module". Otherwise Node parses it as CommonJS first, fails, parses it again as a module and
   // prints MODULE_TYPELESS_PACKAGE_JSON (the deploy's keep step did on every deploy, #187, #188). The repository's own
@@ -2762,6 +2779,34 @@ describe('the nightly run', () => {
     ]);
     // The same seed, sizes and number of files at once as on any computer: a red Windows night is Windows's.
     for (const setting of ['KC_SEED', 'KC_FULL', 'KC_JOBS']) expect(windows, setting).not.toContain(setting);
+  });
+});
+
+// Supabase pauses staging's free project after a week in which its database was asked too little: "a few user requests
+// to the database each day" keep it awake (its docs). So a workflow asks it something several times a day.
+describe('the call that keeps staging awake', () => {
+  const wf = read('.github/workflows/keep-staging-awake.yml');
+
+  test('it runs four times a day, every day, and by hand', () => {
+    expect(wf).toMatch(/^on:\n {2}schedule:\n {4}- cron: '\d+ \*\/6 \* \* \*'\n {2}workflow_dispatch:\n\n/m);
+  });
+
+  test("it may only read, makes no deployment, and holds staging's public address and key, no secret", () => {
+    expect(wf).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+    expect(wf.match(/^ *permissions:/gm)).toHaveLength(1);
+    expect(wf).toMatch(/^ {4}environment:\n {6}name: staging\n {6}deployment: false\n/m);
+    expect(wf).not.toMatch(/\bsecrets\b\s*[.[]/);
+    expect([...wf.matchAll(/\$\{\{ (.+?) \}\}/g)].map((m) => m[1])).toEqual([
+      'vars.STAGING_SUPABASE_URL',
+      'vars.STAGING_SUPABASE_KEY',
+    ]);
+  });
+
+  test('it asks by the staging script, and lets no failure through', () => {
+    expect([...wf.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1])).toEqual([
+      'node .github/scripts/staging.ts keep-awake',
+    ]);
+    expect(wf).not.toMatch(/continue-on-error|\|\|/);
   });
 });
 
