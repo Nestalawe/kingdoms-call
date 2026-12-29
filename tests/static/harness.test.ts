@@ -2169,7 +2169,8 @@ describe('CI', () => {
       'diff -u src/db/database.types.ts -';
     expect(db).toContain(`        shell: bash\n        run: ${fresh}\n`);
     expect(runs('db')).toContain('npm run test:db');
-    expect(read('package.json')).toContain('"test:db": "KC_DB=1 vitest run --project db"');
+    // No variable set in front: Windows' own shell, which npm uses there, can't.
+    expect(read('package.json')).toContain('"test:db": "vitest run --project db"');
   });
 
   // The deploy (deploy.yml) and staging (staging.yml): a build job installs (npm ci --ignore-scripts) and builds

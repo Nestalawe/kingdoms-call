@@ -5,7 +5,7 @@
 // computer. tools/starting-a-program/ starts them as Node running the program's own file instead.
 // Level 0 (static): it reads the TypeScript of tests/, tools/, .github/scripts/ and the configs at the root as text,
 // and runs nothing.
-// - No file starts npm by name through execFileSync, execFile, spawnSync or spawn.
+// - No file starts npm or npx by name through execFileSync, execFile, spawnSync or spawn.
 // - No file builds a path into node_modules/.bin (a program there is started through packageProgram instead).
 // - No file stops a process group (`process.kill(-pid)`, which Windows doesn't have) but
 //   tools/starting-a-program/stopping-a-program-and-all-it-started.ts, which does so on macOS and Linux only.
@@ -19,8 +19,8 @@ import { describe, expect, test } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const THIS_FILE = 'tests/static/every-program-is-started-in-a-way-windows-can-run-too.test.ts';
 
-// npm started by name: what Windows can't start without a shell.
-const NPM_BY_NAME = /\b(?:execFileSync|execFile|spawnSync|spawn)\(\s*['"`]npm['"`]/;
+// npm or npx started by name: what Windows can't start without a shell.
+const NPM_BY_NAME = /\b(?:execFileSync|execFile|spawnSync|spawn)\(\s*['"`]np[mx]['"`]/;
 // A path built into node_modules/.bin.
 const INTO_DOT_BIN = /['"`]node_modules['"`]\s*,\s*['"`]\.bin['"`]/;
 // A process group stopped: a negative process id.
@@ -40,8 +40,8 @@ function theFiles(): string[] {
     .sort();
 }
 
-/** "<file>: <the line>" for each line of `text` that starts npm by name, builds a path into node_modules/.bin, or (but
- *  in STOPS_A_GROUP) stops a process group. */
+/** "<file>: <the line>" for each line of `text` that starts npm or npx by name, builds a path into node_modules/.bin, or
+ *  (but in STOPS_A_GROUP) stops a process group. */
 function theLinesWindowsCantRun(file: string, text: string): string[] {
   return text
     .split('\n')
@@ -54,7 +54,7 @@ function theLinesWindowsCantRun(file: string, text: string): string[] {
 }
 
 describe('every program is started in a way Windows can run too', () => {
-  test('no file starts npm by name or a program in node_modules/.bin by its path, or stops a process group itself', () => {
+  test('no file starts npm or npx by name or a program in node_modules/.bin by its path, or stops a process group itself', () => {
     const files = theFiles();
     expect(files).toContain('tests/setup/global.ts');
     expect(files).toContain('tools/checking-the-code/check.ts');
@@ -69,6 +69,7 @@ describe('every program is started in a way Windows can run too', () => {
     expect(theLinesWindowsCantRun('a.ts', "const bin = path.join(ROOT, 'node_modules', '.bin', 'knip');")).toHaveLength(
       1,
     );
+    expect(theLinesWindowsCantRun('a.ts', "execFileSync('npx', ['supabase@1.2.3', 'status']);")).toHaveLength(1);
     // what this branch writes instead, and git, which Windows starts as it is
     expect(theLinesWindowsCantRun('a.ts', "const build = npm(['run', '--silent', 'build']);")).toEqual([]);
     expect(theLinesWindowsCantRun('a.ts', "packageProgram(ROOT, 'knip', 'knip', ['--no-progress'])")).toEqual([]);

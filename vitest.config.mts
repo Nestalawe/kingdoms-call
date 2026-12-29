@@ -68,14 +68,17 @@ const project = (level: Level | 'quarantine'): TestProjectInlineConfiguration =>
 });
 
 // The access layer's tests (plan P1-17, Decision 6): tests/db/, against the local Supabase, so never in npm test (the
-// project has no files without KC_DB=1, and then its setup never runs); CI's db job runs them beside pgTAP. Its own
-// setup finds the local Supabase (tests/setup/the-local-supabase.ts), after the run's (the Node pin, the build). One
-// file at a time: each makes its own made-up accounts, and a database has one Overlord.
+// project has no files unless the run names it, and then its setup never runs); CI's db job runs them beside pgTAP. Its
+// own setup finds the local Supabase (tests/setup/the-local-supabase.ts), after the run's (the Node pin, the build).
+// One file at a time: each makes its own made-up accounts, and a database has one Overlord.
+const theDbProjectIsNamed = process.argv.some(
+  (a, i, all) => a === '--project=db' || (a === '--project' && all[i + 1] === 'db'),
+);
 const theAccessLayersProject: TestProjectInlineConfiguration = {
   extends: true,
   test: {
     name: 'db',
-    include: process.env['KC_DB'] === '1' ? ['tests/db/**/*.test.ts'] : [],
+    include: theDbProjectIsNamed ? ['tests/db/**/*.test.ts'] : [],
     globalSetup: ['tests/setup/the-local-supabase.ts'],
     fileParallelism: false,
   },
