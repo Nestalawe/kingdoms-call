@@ -139,7 +139,8 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
 6. The computer realms' weaknesses: built (the batch of 20 December). They are not tuned again for
    [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md).
 7. The sweeps of [Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps): the
-   tests and the tools (B-31), the docs (B-32), the other maintainers-only defects (B-33, done), the dead code (B-30).
+   tests and the tools (B-31), the docs (B-32), the other maintainers-only defects (B-33, done), the dead code (B-30,
+   done).
 8. Phase 1's later rows, then the later phases.
 
 A batch of docs only, or of tests only, may run beside an engine batch.
@@ -159,7 +160,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 6. **The computer realms' choices:** built.
 7. **The computer realms measured again, then tuned:** 826, 827.
 8. **One rule written once, and dead code out:** built.
-9. **Names and comments:** 684, 696, 908, 875, 870, 180, 218, 219, 224, 225, 226.
+9. **Names and comments:** built.
 10. **The last lint exceptions:** 290, 339, 928; then 369, one type for a turn's orders.
 11. **Tests that fail only on a busy computer:** built.
 12. **Tests that would miss a fault:** built.
