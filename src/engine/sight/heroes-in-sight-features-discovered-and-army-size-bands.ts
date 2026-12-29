@@ -39,7 +39,8 @@ export interface SightContext {
    *  context (with no ally's sight of its own: sight is shared one step, never on), and the realms whose heroes it
    *  shows; none: it shares no ally's sight, or the question doesn't ask it. */
   theAlliesSight?: readonly TheSightOfAnAllyItShares[] | undefined;
-  /** The turn the spotting roll of a lone lurker in the realm's land is made for (R-428): the report's turn. None: the
+  /** The turn the sight is for: a lone lurker's spotting roll in the realm's land is made for it (R-428), and a
+   *  wanderer's cloak is read for it: the report's turn. None: the
    *  world's turn, as the report reads it once the counter has moved on. Inside the turn (the warnings, the record of
    *  heroes seen: R-182) it is the turn to come, so all of them follow one roll. */
   theTurnTheSpottingRollIsFor?: number | undefined;
@@ -232,7 +233,7 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
     return spotEnemyInOwnedProvince(gs, viewerPi, p, c, ctx.theTurnTheSpottingRollIsFor);
   }
   if (c.player == null || !ownHere) {
-    if (c._unspottedTurn === gs.turn) return false; // flat unspotted cloak
+    if (c._unspottedTurn === (ctx.theTurnTheSpottingRollIsFor ?? gs.turn)) return false; // flat unspotted cloak
   }
   return true;
 }

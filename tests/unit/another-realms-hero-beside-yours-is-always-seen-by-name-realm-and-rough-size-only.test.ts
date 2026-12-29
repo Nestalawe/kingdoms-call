@@ -207,6 +207,22 @@ test('a hero under Invisibility who leads no armies is not seen, even beside you
   ).toBe(false);
 });
 
+test("a wanderer's chance to slip by is read for the turn the sight is for, as a lurker's spotting roll is", async () => {
+  const { G, T, wander, wild, enemyCharVisibleTo } = await stage();
+  /** Whether realm 0, its hero beside him, sees the wanderer who slipped by on turn `slippedBy`, in a sight for `forTurn`. */
+  const seen = (slippedBy: number, forTurn?: number) => {
+    wander._unspottedTurn = slippedBy;
+    return enemyCharVisibleTo(G as never, 0, wander as never, {
+      ownedProvIds: new Set(),
+      ownCharLocs: new Set([wild.id]),
+      spiedThisTurn: new Set(),
+      theTurnTheSpottingRollIsFor: forTurn,
+    });
+  };
+  // a sight that names no turn is for the world's turn (the report's); inside the turn it is for the turn to come
+  expect([seen(T), seen(T - 1), seen(T, T + 1), seen(T + 1, T + 1)]).toEqual([false, true, true, false]);
+});
+
 test('an intruder leading troops in your land, with none of your heroes there, is seen by name, realm and rough size', async () => {
   const { G, theirs, wild, home0, moveTo, report } = await stage();
   // every hero of the realm stays out of its capital (in the wild province), so none of them stands beside the intruder
