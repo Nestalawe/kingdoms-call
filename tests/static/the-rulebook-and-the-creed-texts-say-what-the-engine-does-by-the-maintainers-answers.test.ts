@@ -710,3 +710,15 @@ test('R-544: the rulebook says a challenger the sentries turn away may try again
   expect(FULL).toContain('You may try again in a later phase of the same turn, with a new Encounter order.');
   expect(FULL).not.toMatch(/you can't try that duel again/);
 });
+
+// The engine's part is unit/research-and-practice-orders-called-directly ("the hidden fields may yield to it too"). The
+// rulebook hints at the mastery and doesn't name it (R-114).
+test("R-226: the Sage's level-7 line, the order form and the rulebook say a sure discovery may be of a field no one can ask for", () => {
+  expect(MASTERY_UNLOCKS.sage[7], "Sage 7's line").toMatch(/a Heroic or Special one included/);
+  expect(source('src/ui/player/l79-orders.ts'), "the Research Breakthrough order's hint").toMatch(
+    /a guaranteed scholarly discovery this turn, a Heroic or Special one included/,
+  );
+  expect(FULL, "the rulebook's Research section").toContain(
+    "A Research may also turn up a find from a field you can't ask for, and deep Sage mastery can bring one too",
+  );
+});

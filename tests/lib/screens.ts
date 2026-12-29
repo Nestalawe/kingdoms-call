@@ -1533,7 +1533,7 @@ const playerPortal = aTourOf({
         characters: [{ name: C.king, isOwn: true }],
       }),
       prov(6, OP.rival, 'plain', { owner: 1, ownerName: R.rival, wealth: 'Rich', isHomeCapitalOfOwner: true, tax: 8 }),
-      prov(7, OP.wild, 'forest', { owner: null }),
+      prov(7, OP.wild, 'forest', { owner: null, explored: 10 }),
       prov(8, N('province', 29), 'hills'),
       prov(9, OP.far, 'plain', { owner: 1, ownerName: R.rival }),
       prov(10, null, null),

@@ -52,7 +52,7 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
     case "a hero's wounds knit in the physick gardens":
       return `🌿 ${theNamesListed(fact.causes)}: ${fact.heroName}'s wounds knit. +${String(fact.healed)} HP (${String(fact.hp)}/${String(fact.maxHp)}).`; // R-459
     case 'the informants surface no enemy captain unseen':
-      return `[Intelligence] Your informants surface nothing new — every enemy captain they could name is already within your sight.`;
+      return `[Intelligence] Your informants surface nothing new — every captain they could name is already within your sight.`;
     case 'the Informant Network names where an unseen enemy captain was last':
       return `[Intelligence] Informant Network reports: ${fact.heroName} of ${String(fact.realmName)} — unseen by your own eyes — was last in ${fact.provinceName ?? 'unknown'}.`;
     case 'the Arcane Observatory finds no uncharted province left':

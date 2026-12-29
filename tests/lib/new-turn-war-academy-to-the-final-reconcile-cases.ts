@@ -3,9 +3,10 @@
 // the new turn. Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts),
 // from plain realms each holding only its seat with a living king there (the first part's `stageCase`), each case with
 // what must be true after it in game terms. The War Academy may drill each company a realm's heroes keep in its home
-// province up a grade; Physick Gardens and Royal Physicians mend the wounded; the Informant Network names one enemy
-// captain the realm can't see and the Arcane Observatory charts one province it hasn't mapped; a Divine realm's hero
-// fallen in the turn just resolved rises on the nearest consecrated ground it holds (spending it), or, with none, never
+// province up a grade; Physick Gardens and Royal Physicians mend the wounded; the Informant Network names one
+// captain of another realm, not an ally's (R-212), whom the realm can't see, and the Arcane Observatory charts one
+// province it hasn't mapped; a Divine realm's hero fallen in the turn just resolved rises on
+// the nearest consecrated ground it holds (spending it), or, with none, never
 // returns; graves on the battlefields rot (on an Undead realm's ground too, never under the Embalmers); the mercenary
 // bands retire or move on; the turn's flags are cleared, the save's repairs are told, stale graves of the living are
 // purged, each realm remembers the graves it can see; wandering heroes recover and may drift; the turn's orders are
@@ -248,7 +249,7 @@ export const noDrill = (p: Province) => `War Academy: the drills in ${p.name} pr
 export const knit = (c: Character, h: number, hp: number, mx: number, by = 'Physick Gardens') =>
   `🌿 ${by}: ${c.name}'s wounds knit. +${String(h)} HP (${String(hp)}/${String(mx)}).`;
 const NOTHING_NEW =
-  '[Intelligence] Your informants surface nothing new — every enemy captain they could name is already within your sight.';
+  '[Intelligence] Your informants surface nothing new — every captain they could name is already within your sight.';
 export const reports = (c: Character, realmName: string, p: Province | string) =>
   `[Intelligence] Informant Network reports: ${c.name} of ${realmName} — unseen by your own eyes — was last in ${typeof p === 'string' ? p : p.name}.`;
 export const ALL_CHARTED =
@@ -570,8 +571,8 @@ export const INFORMANT_CASES: NewTurnCase[] = [
     stage(b) {
       knows(b, 0, 'sd22');
       standing(b, 0, ring1(b, 3));
-      standing(b, 2, ring1(b, 3));
-      standing(b, 2, home(b));
+      standing(b, 1, ring1(b, 3));
+      standing(b, 1, home(b));
       return nothing();
     },
     check(o) {
@@ -586,7 +587,7 @@ export const INFORMANT_CASES: NewTurnCase[] = [
     stage(b) {
       knows(b, 0, 'sd22');
       holdsOnly(b, 0, [home(b), 10], [ring1(b, 3), 5]);
-      standing(b, 2, ring1(b, 3));
+      standing(b, 1, ring1(b, 3));
       return nothing();
     },
     check(o) {
@@ -610,11 +611,11 @@ export const INFORMANT_CASES: NewTurnCase[] = [
       knows(b, 0, 'sd22');
       fallenHero(b, 0, ring1(b, 3), { killedOnTurn: b.G.turn });
       creed(b, 0, 'Pagan');
-      const e = standing(b, 2, ring1(b, 3));
+      const e = standing(b, 1, ring1(b, 3));
       return { hero: e, there: ring1(b, 3), orders: [] };
     },
     check(o, s) {
-      return { got: { said: said(o) }, want: { said: [[[0], reports(hero(s), nameOf(o, 2), there(s))]] } };
+      return { got: { said: said(o) }, want: { said: [[[0], reports(hero(s), nameOf(o, 1), there(s))]] } };
     },
   },
   {
@@ -631,14 +632,28 @@ export const INFORMANT_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'an allied realm’s captain the realm can’t see is named too: the network counts every other realm’s captains',
+    name: 'an allied realm’s captain the realm can’t see is never named (R-212): nothing new',
     stage(b) {
       knows(b, 0, 'sd22');
+      standing(b, 2, ring1(b, 3));
+      return nothing();
+    },
+    check(o) {
+      return { got: { said: said(o) }, want: { said: [[[0], NOTHING_NEW]] } };
+    },
+  },
+  {
+    name: 'a captain of a realm at peace with it is named, and an ally’s beside him passed over (R-212)',
+    dice: dieAt(0),
+    stage(b) {
+      knows(b, 1, 'sd22');
+      b.G.relations['0-1'] = 'allied';
+      standing(b, 0, ring1(b, 4));
       const e = standing(b, 2, ring1(b, 3));
       return { hero: e, there: ring1(b, 3), orders: [] };
     },
     check(o, s) {
-      return { got: { said: said(o) }, want: { said: [[[0], reports(hero(s), nameOf(o, 2), there(s))]] } };
+      return { got: { said: said(o) }, want: { said: [[[1], reports(hero(s), nameOf(o, 2), there(s))]] } };
     },
   },
   {

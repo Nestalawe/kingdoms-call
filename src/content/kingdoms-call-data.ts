@@ -307,7 +307,7 @@ export const MASTERY_UNLOCKS = {
   },
   sage: {
     6: 'Gain +5 gold each time you make a new Sage discovery (discovery chance still caps at 5; your level counts toward the Loremaster title).',
-    7: 'New order — Research Breakthrough: a guaranteed Sage discovery this turn.',
+    7: 'New order — Research Breakthrough: a guaranteed Sage discovery this turn, from every one your realm can still make, a Heroic or Special one included.',
     8: 'Each new Sage discovery permanently raises the tax base of the province you stand in by +1 (max 10), if your realm holds it.',
     9: "New order — Grand Design: realise your alignment's unique realm-wide Wonder.",
   },
@@ -12493,7 +12493,7 @@ export const SAGE_DISCOVERIES_P = [
     id: 'sd22',
     name: 'Informant Network',
     category: 'Espionage',
-    desc: 'Once per turn, you learn the location of one random enemy character you cannot already see.',
+    desc: "Once per turn, you learn the location of one random hero you cannot already see: another realm's hero, not an ally's, and never a king.",
     effect: { kind: 'informants' },
   },
   {
@@ -14646,7 +14646,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: true,
     phase: true,
-    desc: "Action: the target loses 2 skill levels, each drawn from a random owned skill (the two picks may be the same skill). Combat: the opponent can do nothing at all for 1 round, plus 1 per two Psychic levels (3 at Psychic 5), unless a stun ward turns it. Battle magic: negates the enemy commander's Druid skill for the battle.",
+    desc: "Action: the target loses 2 skill levels, each drawn from a random owned skill (the two picks may be the same skill). Combat: the opponent can do nothing at all for 1 round, plus 1 per two Psychic levels (3 at Psychic 5), unless a stun ward turns it. Battle magic: negates the enemy commander's Druid skill for the battle, but units of his own race still follow him freely.",
     fn: 'psychic_blast',
   },
   'Telekinetic Storm': {

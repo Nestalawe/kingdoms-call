@@ -3,7 +3,7 @@ import { kcHtml } from '../shared/kc-safe.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import { thePagesDb } from './startup.ts';
 import { SIGNED_OUT_MID_LOAD, show, theSignInScreenSaying } from './init.ts';
-import { startUpdatePolling, loadAllGames, theSignedInAccountsId } from './game-lists.ts';
+import { startUpdatePolling, loadAllGames, thePlayerIsSignedOut } from './game-lists.ts';
 import { thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { openReport } from './report.ts';
 import { saveMessageReads, stopMessagePolling } from './dispatches.ts';
@@ -129,6 +129,11 @@ export function closeDisplayName() {
   const o = document.getElementById('dn-overlay');
   if (o) o.remove();
 }
+/** The box closed and the sign-in screen shown, saying why (R-294): a name can't be saved signed out. */
+function theDisplayNameBoxGivesWayToSigningIn(): void {
+  closeDisplayName();
+  theSignInScreenSaying(SIGNED_OUT_MID_LOAD);
+}
 export async function submitDisplayName() {
   const msg = theElementWithTheId('dn-msg', HTMLElement);
   const name = (theElementWithTheId('dn-name', HTMLInputElement).value || '').trim();
@@ -136,11 +141,20 @@ export async function submitDisplayName() {
     msg.innerHTML = '<span style="color:#c00">Please give a name of at least two characters.</span>';
     return;
   }
+  if (currentUser === null) {
+    theDisplayNameBoxGivesWayToSigningIn();
+    return;
+  }
+  const theAccountsId = currentUser.id;
   msg.innerHTML = '<span style="color:#231e16">Saving…</span>';
   try {
     // upsert, not update: an account created before the profiles trigger existed has no row yet
-    const { error } = await thePagesDb.theAccountsNames.giveThisAccountItsName(theSignedInAccountsId(), name);
+    const { error } = await thePagesDb.theAccountsNames.giveThisAccountItsName(theAccountsId, name);
     if (error) {
+      if (await thePlayerIsSignedOut()) {
+        theDisplayNameBoxGivesWayToSigningIn();
+        return;
+      }
       msg.innerHTML = String(kcHtml`<span style="color:#c00">${error.message}</span>`);
       return;
     }
@@ -149,7 +163,7 @@ export async function submitDisplayName() {
     } catch {
       // keep the auth copy in step; not fatal
     }
-    currentProfile = Object.assign({}, currentProfile ?? {}, { id: theSignedInAccountsId(), name });
+    currentProfile = Object.assign({}, currentProfile ?? {}, { id: theAccountsId, name });
     const el = document.getElementById('player-name-display');
     if (el) el.textContent = name;
     msg.innerHTML = '<span style="color:#1d5a1d">✓ Saved — this is your name on every game you have played.</span>';

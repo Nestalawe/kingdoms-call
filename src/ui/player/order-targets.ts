@@ -92,7 +92,9 @@ import {
   getOrderTarget,
   orderChanceNote,
   predictedItems,
+  predictedItemsAsHeActs,
   predictedLocation,
+  theHeroesActingBeforeHim,
   projectedGarrison,
   projectedLedArmies,
   projectedMagicLevels,
@@ -325,16 +327,17 @@ function theGroundTheExploreNoteReads(provId: number | null | undefined): string
   return (pd?.terrain ?? '') || (wm?.terrain ?? '') || null;
 }
 // Sum of exploration already queued for a province by EARLIER Explore orders (this hero's earlier
-// phases, and every other hero's orders in this phase or earlier).
+// phases, every other hero's, and those of this phase given by the heroes who act before him in it, in the turn's
+// order).
 export function exploreQueuedBefore(charId: unknown, ph: number, provId: number | null | undefined): number {
   let sum = 0;
   const chars: readonly (AHeroAsTheTargetFieldsReadHim | null | undefined)[] = currentReport?.characters ?? [];
+  const theyActBeforeHim = new Set(theHeroesActingBeforeHim(charId, ph).map((x) => String(x.id)));
   chars.forEach((o) => {
     if (!o || o.alive === false) return;
-    for (let p = 0; p <= 4; p++) {
-      const isSelf = String(o.id) === String(charId);
-      if (isSelf && p >= ph) break;
-      if (!isSelf && p > ph) break;
+    // (his own of this phase is the one the note is under)
+    const upTo = theyActBeforeHim.has(String(o.id)) ? ph : ph - 1;
+    for (let p = 0; p <= upTo; p++) {
       const act = theValueOfTheField(`po-action-${String(o.id)}-${String(p)}`);
       if (act !== 'Explore') continue;
       const loc = predictedLocation(o.id, p);
@@ -347,17 +350,19 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
 // Exploration a character gains simply by MARCHING INTO a province: the turn grants it on every move in, before any
 // Explore order resolves. The forecast (R-128) asks the turn's own rules (src/shared/): 10%, 5% a level
 // of his Explorer as it counts (to 5), the share the items he wears as he marches add (every Traveller's Cloak by its
-// effect: his items as the phase begins, after an Equip Items order earlier in the turn, R-446), and at March 6 or more
+// effect: his items as he acts, after an Equip Items order earlier in the turn and what is handed him that phase before
+// he marches, R-446), and at March 6 or more
 // 2% a company he leads (those he leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
 // column, as the turn counts them: R-169; its earlier phases' guesses, such as the graves a Skeletal Armies is expected
 // to raise, and not the summons the Move note names as uncounted: a forecast limit); and sailing into a sea next to
 // `provId` at Naval 6 leading ships (those he leads as he sails: the Move note's column too), the 5% of each coast
 // beside it the voyage charts. Returns 0 if they do not move in during `upTo` phases.
 /** The share of a province the items the hero `c` wears add to his march into it in the phase `p`, as the turn reads
- *  them (activeItems: put in order, then those he uses) through the items' own runner (src/shared/): his items as the
- *  phase begins, the forecasts' replay (an Equip Items order earlier in the turn put on or took off), on copies. */
+ *  them (activeItems: put in order, then those he uses) through the items' own runner (src/shared/): his items as he
+ *  acts, the forecasts' replay (an Equip Items order earlier in the turn put on or took off; a comrade who acts before
+ *  him that phase hands over), on copies. */
 function theShareTheItemsAHeroWearsAddToAMarchIn(c: AHeroAsTheTargetFieldsReadHim, p: number): number {
-  const copies = predictedItems(c.id, p).map((it) => (it ? { ...it } : it));
+  const copies = predictedItemsAsHeActs(c.id, p).map((it) => (it ? { ...it } : it));
   const asHeMarches = { race: c.race, alignment: c.alignment, items: copies };
   normaliseEquipment(asHeMarches);
   return theExplorationTheMoversItemsAdd(theItemsAHeroUses(copies, asHeMarches));
@@ -1622,8 +1627,14 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theAlignmentOrdersRow('Broker'), c.isKing))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING commands the brokers" disabled>`;
       const thePriceOfWord = theRowsNumber(theAlignmentOrdersRow('Broker'), 'thePriceOfWordFromAProvince'); // its row's
-      const hireOpts = Object.values(provOrderData)
-        .flatMap((pd) => thereOrTheTypeError(pd, "'availableHeroes'").availableHeroes ?? [])
+      // the turn's reach (R-190): a wanderer in a province the realm holds or has visited; word from one it holds, has
+      // visited or has explored
+      const heldOrVisited: ReadonlySet<string> = new Set(
+        [...(report.ownedProvinces ?? []).map((p) => p.id), ...(report.visitedProvinceIds ?? [])].map(String),
+      );
+      const hireOpts = Object.entries(provOrderData)
+        .filter(([provId]) => heldOrVisited.has(provId))
+        .flatMap(([, pd]) => thereOrTheTypeError(pd, "'availableHeroes'").availableHeroes ?? [])
         .map((h) => {
           const w = heroHireWageOfP(h, report);
           if (w == null) return '';
@@ -1631,7 +1642,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         })
         .filter(Boolean);
       const spyOpts = (report.worldMeta?.provinces ?? [])
-        .filter((p) => p.name && p.terrain)
+        .filter((p) => p.name && p.terrain && (heldOrVisited.has(String(p.id)) || Number(p.explored) > 0))
         .map(
           (p) =>
             kcHtml`<option value="spy:${p.id}" ${target === 'spy:' + String(p.id) ? 'selected' : ''}>🕵 Buy word from ${p.name} (${thePriceOfWord}g — full Spy result)</option>`,
@@ -1644,7 +1655,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _bHasPick = typeof target === 'string' && (target.startsWith('hire:') || target.startsWith('spy:'));
       const _bPh = kcHtml`<option value="" ${_bHasPick ? '' : 'selected'}>— choose what the brokers are to buy —</option>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="syncHiredHeroCard(${kcArg(String(c.id))},${kcArg(ph)})">${_bPh}${hireOpts}${spyOpts}</select>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Money moves what armies cannot: hire any wandering hero the realm can see (they stay where they are and act next phase), or buy a guaranteed Spy report on any province the realm has seen — ${thePriceOfWord}g.</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Money moves what armies cannot: hire any wandering hero in a province your realm holds or has visited (they stay where they are and act next phase), or buy a guaranteed Spy report on any province it holds, has visited or has explored — ${thePriceOfWord}g.</div>`;
     }
     // ── GOOD: SWEAR A VOW ── one of the five vows, of those no other living hero of the realm holds; sworn in a
     // province the realm holds, kept until he dies

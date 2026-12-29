@@ -33,7 +33,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-197](R-197-control-undead-and-the-holy-symbol-count-the-same-companies-as-undead.md) | Control Undead and the Holy Symbol count the same companies as undead | 2026-11-24 | Confirmed |
 | [R-218](R-218-a-province-spell-with-no-province-picked-aims-at-the-casters-own.md) | A province spell with no province picked aims at the caster's own | 2026-12-05 | Confirmed |
 | [R-229](R-229-a-psychic-blast-takes-the-commanders-druid-from-his-beasts-strikes-no-more.md) | A Psychic Blast takes the commander's Druid from his beasts' strikes, no more | 2026-12-05 | Confirmed |
-| [R-238](R-238-a-commander-struck-by-a-psychic-blast-keeps-leading-his-own-races-companies.md) | A commander struck by a Psychic Blast keeps leading his own race's companies | 2026-12-07 | Decided, not built |
+| [R-238](R-238-a-commander-struck-by-a-psychic-blast-keeps-leading-his-own-races-companies.md) | A commander struck by a Psychic Blast keeps leading his own race's companies | 2026-12-07 | Confirmed |
 | [R-246](R-246-mirror-images-caster-concentrates-and-takes-no-action-while-it-holds.md) | Mirror Image's caster concentrates and takes no action while it holds | 2026-12-07 | Confirmed |
 | [R-247](R-247-control-undead-grips-as-long-as-a-psychic-blast-stuns.md) | Control Undead grips as long as a Psychic Blast stuns | 2026-12-07 | Confirmed |
 | [R-450](R-450-illusory-terrain-never-fools-a-realm-about-land-it-holds.md) | Illusory Terrain never fools a realm about land it holds | 2026-12-21 | Confirmed |

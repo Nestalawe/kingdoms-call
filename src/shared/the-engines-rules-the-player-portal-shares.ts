@@ -91,11 +91,12 @@ export {
   itemUsableBy,
   theItemsAHeroUses,
 } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
-// the items a hero wears after an Equip Items order, and the share his worn items add to a march in (R-446): the
+// the items a hero wears after an Equip Items order or once an item changes hands, and the share his worn items add to a march in (R-446): the
 // forecasts' replay puts them on, the Explore note reads them at each march
 export {
   normaliseEquipment,
   putOnTheItemsAnEquipItemsOrderNames,
+  settleTheItemsGainedAmongThoseHeCarries,
 } from '../engine/rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 // whether a hero a Charm seizes will hunt a quarry (R-446): the Encounter field greys his own lord's heroes
 export { aHeroACharmSeizesWillNotHuntThisQuarry } from '../engine/rules-on-plain-values/whether-a-hero-a-charm-seizes-will-hunt-a-quarry.ts';
