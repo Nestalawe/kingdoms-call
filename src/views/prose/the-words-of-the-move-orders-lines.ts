@@ -166,7 +166,7 @@ export function theWordsOfTheMoveOrdersLine(fact: TheFactOfTheMoveOrdersLine): s
     case "a contingent joins a hero's assault on a rival's province":
       return `📊 ${fact.allyName} unifies with ${fact.heroName} for the assault on ${fact.provinceName}! (${String(fact.chance)}% → roll ${String(fact.roll)} ✓)`;
     case "a contingent misses the timing against a rival's province":
-      return `${fact.allyName} misses the timing — will attack ${fact.provinceName} separately this phase.`;
+      return `${fact.allyName} misses the timing — will attack ${fact.provinceName} separately this phase. (${String(fact.chance)}% → roll ${String(fact.roll)} ✗)`;
     case 'a defender is reinforced by the heroes beside him':
       return `${fact.heroName} is reinforced by ${fact.reinforcedBy.join(', ')} in the defence of ${fact.provinceName}!`;
     case "a province's standing troops rally to its defender":
