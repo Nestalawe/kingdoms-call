@@ -1237,7 +1237,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1357,7 +1357,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1386,7 +1386,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1415,7 +1415,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1479,7 +1479,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1514,7 +1514,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1543,7 +1543,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1572,7 +1572,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1713,7 +1713,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1742,7 +1742,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1773,7 +1773,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1808,7 +1808,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1843,7 +1843,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1874,7 +1874,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -1940,7 +1940,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2004,7 +2004,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2063,7 +2063,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2098,7 +2098,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2133,7 +2133,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2168,7 +2168,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2197,7 +2197,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2232,7 +2232,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2261,7 +2261,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2290,7 +2290,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2319,7 +2319,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2426,7 +2426,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2502,7 +2502,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2573,7 +2573,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2609,7 +2609,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2719,7 +2719,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2759,7 +2759,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2811,7 +2811,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2847,7 +2847,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -2994,7 +2994,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3030,7 +3030,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3066,7 +3066,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3102,7 +3102,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3138,7 +3138,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3174,7 +3174,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3298,7 +3298,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3365,7 +3365,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3409,7 +3409,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3445,7 +3445,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3517,7 +3517,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3557,7 +3557,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3629,7 +3629,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'necromancy',
       name: 'Death-Marked',
-      desc: 'Necromancy always takes hold against it, and its damage and effects are doubled',
+      desc: 'Necromancy takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3665,7 +3665,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   // ── Powerful ──
@@ -3767,7 +3767,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3816,7 +3816,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3869,7 +3869,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -3971,7 +3971,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4020,7 +4020,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4162,7 +4162,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4260,7 +4260,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4305,7 +4305,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4354,7 +4354,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4400,7 +4400,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4449,7 +4449,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4494,7 +4494,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4592,7 +4592,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4730,7 +4730,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'elemental',
       name: 'Elementally Frail',
-      desc: 'Elemental magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Elemental magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4832,7 +4832,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -4925,7 +4925,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   // ── Legendary ──
@@ -4980,7 +4980,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'psychic',
       name: 'Open Mind',
-      desc: 'Psychic magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Psychic magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -5050,7 +5050,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -5169,7 +5169,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -5235,7 +5235,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -5293,7 +5293,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -5410,7 +5410,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'illusory',
       name: 'Easily Deceived',
-      desc: 'Illusory magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'Illusory magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
   {
@@ -5533,7 +5533,7 @@ export const MONSTERS_P = [
       kind: 'school',
       key: 'white',
       name: 'Hallowed Bane',
-      desc: 'White Magic always takes hold against it, and its damage and effects are doubled',
+      desc: 'White Magic takes hold 95 times in 100 against it, and its damage and effects are doubled',
     },
   },
 ];

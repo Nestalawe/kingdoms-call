@@ -11,7 +11,8 @@
 //     (tests/lib/source.ts), the dice seeded from KC_SEED too;
 //   a coast where nothing else qualifies: the wild-country pass (S10) called directly on a staged map, the
 //     dice fixed: an Evil home on a small island, one Creature province beside it and every cell two steps away sea.
-//     The pass turns the ring's one wild province into a Monster province.
+//     The pass turns the ring's one wild province into a Monster province. With the home's
+//     Poor and Prosperous pair alone beside it, the crown goes without: "where the map allows" (R-561).
 // On both sets: every wild land province's guards are of its
 // own kind (its race); and on the planted worlds, the wild-country pass (the one that turns a cell wild for a crown
 // with none near home) ranks the king's own people last among cells alike, read by a recorder planted around its
@@ -272,7 +273,7 @@ describe('no free neighbour beside a home (a planted copy of src/), from KC_SEED
 });
 
 describe('a coast where nothing else qualifies: the wild-country pass called directly on a staged map', () => {
-  // By a maintainer's rule (item 12, 2026-10-13: always) and answer of 18 December 2026: a 7×5 world, an Evil home at
+  // By a maintainer's rule (item 12, 2026-10-13) and answer of 18 December 2026: a 7×5 world, an Evil home at
   // its centre on a small island. Of the six cells beside home three are land (the home's Poor and Prosperous pair, and
   // one province of Stone Giants, a Creature province) and three are sea, and every cell two steps away is sea. No
   // cell two steps away can be turned, and the ring holds a wild province already, so the pass turns the ring's one
@@ -281,7 +282,7 @@ describe('a coast where nothing else qualifies: the wild-country pass called dir
   const ROWS = 5;
   const HOME = 2 * COLS + 3;
 
-  function theStagedCoast(die: number) {
+  function theStagedCoast(die: number, theGiantsLand: 'land' | 'sea' = 'land') {
     const setUp = theSetUpTheMapsGridAndTheProvincesNames({
       setupPlayers: [{ id: 0, name: 'Highmere', kingName: 'Varn the Grim', race: 'Human', alignment: 'Evil' }],
       sz: { cols: COLS, rows: ROWS },
@@ -290,7 +291,7 @@ describe('a coast where nothing else qualifies: the wild-country pass called dir
     const ring = setUp.neighbourCells(Math.floor(HOME / COLS), HOME % COLS).map((n) => n.id);
     const [thePoor, theProsperous, theGiants] = ring;
     if (thePoor === undefined || theProsperous === undefined || theGiants === undefined) throw new Error('no ring');
-    const land = new Set([HOME, thePoor, theProsperous, theGiants]);
+    const land = new Set([HOME, thePoor, theProsperous, ...(theGiantsLand === 'land' ? [theGiants] : [])]);
     const constraint: Partial<Record<number, ACellsTailoring>> = {};
     for (let id = 0; id < COLS * ROWS; id++)
       constraint[id] = land.has(id) ? { terrain: 'plain', taxBand: 'poor' } : { terrain: 'sea', taxBand: null };
@@ -317,10 +318,12 @@ describe('a coast where nothing else qualifies: the wild-country pass called dir
       const home = province(HOME);
       home.owner = 0;
       home._homePairIds = [thePoor, theProsperous];
-      const giants = province(theGiants);
-      giants.race = 'Primal:Giant';
-      giants.armyTypes = ['Stone Giants'];
-      setUp.theWildBeastsOnTheMap.set('Stone Giants', 1);
+      if (theGiantsLand === 'land') {
+        const giants = province(theGiants);
+        giants.race = 'Primal:Giant';
+        giants.armyTypes = ['Stone Giants'];
+        setUp.theWildBeastsOnTheMap.set('Stone Giants', 1);
+      }
       theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
         ...setUp,
         playerStarts: [home],
@@ -353,4 +356,11 @@ describe('a coast where nothing else qualifies: the wild-country pass called dir
       expect([theBeasts.get('Stone Giants'), theBeasts.get(beast)]).toEqual([0, 1]);
     },
   );
+
+  test("with the home's Poor and Prosperous pair alone beside it, the crown goes without: neither is turned (R-561)", () => {
+    const { provinces, ring, theBeasts } = theStagedCoast(0.5, 'sea');
+    const theLand = provinces.filter((p) => p.terrain !== 'sea').map((p) => [p.id, p.race]);
+    expect(theLand.sort()).toEqual([HOME, ...ring.slice(0, 2)].map((id) => [id, 'Human']).sort());
+    expect(theBeasts.size).toBe(0);
+  });
 });

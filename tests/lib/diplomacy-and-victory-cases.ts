@@ -1402,6 +1402,25 @@ export const CLAIM_CASES: DiplomacyAndVictoryCase[] = [
       };
     },
   },
+  {
+    // The bloc still holds 60% against a bar of 50%, so the line for a bloc below its bar would contradict itself
+    name: 'a claim whose claimant has no land and no living hero left, his ally still holding the bar, collapses on his own share',
+    stage(b) {
+      turnIs(b, 13);
+      relate(b, { '0-1': 'enemy', '0-2': 'allied' });
+      taxes(b, 0, 40, 60);
+      landless(b, 0);
+      claim(b, 0, [0, 2], 14, 50);
+      return sending();
+    },
+    check(o) {
+      const t = cutDown(nm(o, 0), 0, 25);
+      return {
+        got: { said: said(o), line: meta(o, t), claim: claimAfter(o), over: result(o) },
+        want: { said: [[[], t]], line: systemLine([], { public: true }), claim: null, over: null },
+      };
+    },
+  },
 ];
 
 // ── The bar erodes ───────────────────────────────────────────────────────────────────────────────────────────────

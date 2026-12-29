@@ -58,11 +58,11 @@ export function theBarrowsARealmHolds(
 export const doesACapitalOfTheAlignmentOpenBesideTheRitualStones = (theAlignment: unknown): boolean =>
   theAbilitiesOfTheListOf(['a-pagan-capital-opens-beside-the-ritual-stones'], theAlignment).length > 0;
 
-/** Whether a capital of the alignment opens beside Creatures (and has them within two provinces). */
+/** Whether a capital of the alignment opens beside Creatures (and has them within two provinces), where the map allows. */
 export const doesACapitalOfTheAlignmentOpenBesideCreatures = (theAlignment: unknown): boolean =>
   theAbilitiesOfTheListOf(['a-druidic-capital-opens-beside-creatures'], theAlignment).length > 0;
 
-/** Whether a capital of the alignment opens beside Monsters (and has them within two provinces). */
+/** Whether a capital of the alignment opens beside Monsters (and has them within two provinces), where the map allows. */
 export const doesACapitalOfTheAlignmentOpenBesideMonsters = (theAlignment: unknown): boolean =>
   theAbilitiesOfTheListOf(['an-evil-capital-opens-beside-monsters'], theAlignment).length > 0;
 
