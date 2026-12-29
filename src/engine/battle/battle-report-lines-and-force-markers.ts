@@ -39,6 +39,7 @@ import {
 // icon row per unit (same look as "Your Realm"). It returns the fact, and the views write its words
 // ('⚑FORCE⚑' and the header as JSON: src/views/prose/the-words-of-a-battles-lines.ts).
 // theForce: the force the header names, as a record (the prose writes its name). playerIdx null → neutral.
+// opts.itsCommander: the hero the battle names as its commander (none: a garrison or defenders with no one to lead them).
 // role: 'attacker' | 'defender'. howItComesOn: its header's verb as its values (the prose writes the words),
 // or none for an empty verb.
 export function forceMarker(
@@ -48,7 +49,10 @@ export function forceMarker(
   role: string | null | undefined,
   armies: Army[] | null | undefined,
   howItComesOn?: HowAForceComesOnInItsHeader | null,
-  opts?: { guard?: boolean | undefined } | null,
+  opts?: {
+    guard?: boolean | undefined;
+    itsCommander?: Pick<Character, 'name' | 'alive' | '_leaderlessHost'> | null | undefined;
+  } | null,
 ): AForceDrawnUpForBattle {
   const { G } = turnContext;
   const color = playerIdx != null && G.players[playerIdx] ? G.players[playerIdx].color || null : null;
@@ -64,24 +68,11 @@ export function forceMarker(
     wildHuntUntil: a._wildHuntUntilTurn != null ? a._wildHuntUntilTurn : null,
   })); // Wild Hunt tag rides into battle rows too
   // 2026-09-23 (the owner): a host whose commander fell earlier in the battle series fights
-  // on under a captain (_leaderlessHost) — its header must not present the dead man as leading it. The check reads the
-  // name as the header writes it (a copy of the prose's words, below), and the fact holds the fallen
-  // commander it found; the prose writes "<his name>'s leaderless host".
-  const _nm = theNameAForcesHeaderIsCheckedBy(theForce);
-  let fallenCommandersName: string | null = null;
-  {
-    const _dead = (G.characters || []).find(
-      (ch) =>
-        ch &&
-        ch.alive === false &&
-        ch._leaderlessHost &&
-        ch.name &&
-        _nm.startsWith(ch.name.replace(' (wandering)', '')),
-    );
-    if (_dead && !/leaderless/i.test(_nm)) {
-      fallenCommandersName = _dead.name.replace(' (wandering)', '');
-    }
-  }
+  // on under a captain (_leaderlessHost) — its header must not present the dead man as leading it. The battle hands its
+  // side's own commander, so no other hero's name is ever asked; the prose writes "<his name>'s leaderless host".
+  const _cmdr = opts?.itsCommander;
+  const fallenCommandersName =
+    _cmdr && _cmdr.alive === false && _cmdr._leaderlessHost ? _cmdr.name.replace(' (wandering)', '') : null;
   return {
     kind: 'a force drawn up for battle',
     theForce,
@@ -104,29 +95,6 @@ export function theDefendersWithNoGuardToLeadThem(
   return prov.owner != null && !neutralGuardHero
     ? { kind: "a realm's garrison of a province with no guard to lead it", provName: prov.name }
     : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name };
-}
-
-/** The name a force's header gives before the leaderless check, " (wandering)" cut: a copy of the prose's words
- *  (theNameOfTheForceAHeaderNames, src/views/prose/the-words-of-a-battles-lines.ts) for forceMarker's leaderless check
- *  alone, word for word (the realm's brackets only for a hero who serves one). A unit case pins it to the prose's words over every form (the views test); it goes with the Parked fix of
- *  the check (the battle telling forceMarker its side is leaderless). */
-export function theNameAForcesHeaderIsCheckedBy(theForce: TheForceABattlesHeaderNames): string {
-  let name: string;
-  switch (theForce.kind) {
-    case 'a hero, with the realm he serves':
-      name = `${theForce.heroName}${theForce.servesARealm ? ` (${String(theForce.realmName)})` : ''}`;
-      break;
-    case "a province's guard at the head of its force":
-      name = theForce.guardName;
-      break;
-    case "a realm's garrison at a province":
-      name = `the garrison of ${theForce.provName} (${theForce.ownerName})`;
-      break;
-    case "a province's own defenders with no one to lead them":
-      name = `the defenders of ${theForce.provName}`;
-      break;
-  }
-  return name.replace(' (wandering)', '');
 }
 
 // A character's Encounter-Plan "battlecry" — the words they shout at an enemy (a monster in a

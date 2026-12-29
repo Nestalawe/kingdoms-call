@@ -356,6 +356,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
         'attacker',
         atkArmies,
         theHeaders.attacker,
+        { itsCommander: atk },
       ),
     );
     theHeaders.defender = {
@@ -379,6 +380,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
         'defender',
         defArmies,
         theHeaders.defender,
+        { itsCommander: def },
       ),
     );
   }

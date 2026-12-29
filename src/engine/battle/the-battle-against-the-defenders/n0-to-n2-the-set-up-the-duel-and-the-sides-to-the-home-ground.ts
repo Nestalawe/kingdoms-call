@@ -230,6 +230,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
           armyStrength: _aS,
           tacticalLevel: null,
         },
+        { itsCommander: c },
       ),
     ); // realm named, as in PvP
     // 2026-09-24 (the owner): the defending side's header carries its own post-modifier strength
@@ -268,7 +269,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
             armyStrength: _dS,
             tacticalLevel: null,
           },
-          { guard: true },
+          { guard: true, itsCommander: neutralGuardHero },
         ),
       );
     } else {

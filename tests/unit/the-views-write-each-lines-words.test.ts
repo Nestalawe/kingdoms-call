@@ -13,7 +13,7 @@
 // drawn up for battle is the header's machine form, its keys in their order (a chieftain's
 // force too; its verb written from its values, and empty for a force with none; its name
 // written from the force's record in every form, the leaderless check's copy of those words the same, and a fallen
-// commander's host named "<his name>'s leaderless host" as the check finds him), and the place of a battle's tally has no words of its own; `theTurnsLinesInWords` gives a battle's lines
+// commander's host named "<his name>'s leaderless host", and no living hero's whose name his begins), and the place of a battle's tally has no words of its own; `theTurnsLinesInWords` gives a battle's lines
 // their kinds' tiers (a casualty list's line 'k' before the first header and 'd' after, the fortune 'd'
 // when a side brings no strength, whatever words the names hold; a line of a kind no table lists 'k') and puts its losses tally
 // where its casualty lists begin, every line with the fight's audience, hero and place; a battle with nothing to tally has no tally line, one whose lines are all for one realm
@@ -23,11 +23,7 @@
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
-import {
-  emitBattle,
-  forceMarker,
-  theNameAForcesHeaderIsCheckedBy,
-} from '../../src/engine/battle/battle-report-lines-and-force-markers.ts';
+import { emitBattle, forceMarker } from '../../src/engine/battle/battle-report-lines-and-force-markers.ts';
 import type {
   AForceDrawnUpForBattle,
   TheForceABattlesHeaderNames,
@@ -208,12 +204,11 @@ describe("a fact's words are the engine's words before P1-12c3", () => {
     );
   });
 
-  // The force a header names is a record, and the prose writes its name; forceMarker's leaderless check reads
-  // a copy of those words (theNameAForcesHeaderIsCheckedBy), pinned here to the prose's over every form.
+  // The force a header names is a record, and the prose writes its name.
   const theNameInTheHeader = (fact: AForceDrawnUpForBattle): unknown =>
     (JSON.parse(theWordsOf(fact).slice('⚑FORCE⚑'.length)) as { name: unknown }).name;
 
-  test('each force a header names: the name the battles composed, and the check reads the same words', () => {
+  test('each force a header names: the name the battles composed', () => {
     const tc = newContext();
     const forms: [TheForceABattlesHeaderNames, string][] = [
       [ALDRIC_OF_RED, 'Aldric (Red)'],
@@ -241,38 +236,46 @@ describe("a fact's words are the engine's words before P1-12c3", () => {
       const fact = forceMarker(tc, force, null, 'defender', []);
       expect(fact.fallenCommandersName).toBeNull();
       expect(theNameInTheHeader(fact)).toBe(name);
-      expect(theNameAForcesHeaderIsCheckedBy(force)).toBe(name);
     }
   });
 
-  test("a host whose commander fell: its header names his leaderless host, as the check finds him in the header's words", () => {
+  test('a host whose commander fell: its header names his leaderless host, and no other hero whose name his begins', () => {
     const tc = newContext();
-    // three heroes who fell: two whose hosts fight on leaderless, and one whose host does not
-    tc.G.characters.push(
-      ...([
-        { id: 9, name: 'Garreth (wandering)', player: null, alive: false, _leaderlessHost: true },
-        { id: 10, name: 'Bran', player: 1, alive: false, _leaderlessHost: true },
-        { id: 11, name: 'Osric', player: 1, alive: false },
-      ] as unknown as Character[]),
-    );
-    const aHeroOf = (heroName: string, realmName: string | null): TheForceABattlesHeaderNames => ({
-      kind: 'a hero, with the realm he serves',
-      heroName,
-      servesARealm: realmName !== null,
-      realmName: realmName ?? undefined,
-    });
-    const header = (force: TheForceABattlesHeaderNames) => forceMarker(tc, force, null, 'attacker', []);
+    // three heroes who fell, two whose hosts fight on leaderless and one whose host does not, and one who lives
+    const [garreth, bran, osric, brannoc] = [
+      { id: 9, name: 'Garreth (wandering)', player: null, alive: false, _leaderlessHost: true },
+      { id: 10, name: 'Bran', player: 1, alive: false, _leaderlessHost: true },
+      { id: 11, name: 'Osric', player: 1, alive: false },
+      { id: 12, name: 'Brannoc', player: 1, alive: true },
+    ] as unknown as [Character, Character, Character, Character];
+    tc.G.characters.push(garreth, bran, osric, brannoc);
+    const header = (itsCommander: Character, realmName: string | null) =>
+      forceMarker(
+        tc,
+        {
+          kind: 'a hero, with the realm he serves',
+          heroName: itsCommander.name,
+          servesARealm: realmName !== null,
+          realmName: realmName ?? undefined,
+        },
+        null,
+        'attacker',
+        [],
+        null,
+        { itsCommander },
+      );
     // " (wandering)" cut on both sides
-    const garreth = header(aHeroOf('Garreth (wandering)', null));
-    expect(garreth.fallenCommandersName).toBe('Garreth');
-    expect(theNameInTheHeader(garreth)).toBe("Garreth's leaderless host");
+    expect(header(garreth, null).fallenCommandersName).toBe('Garreth');
+    expect(theNameInTheHeader(header(garreth, null))).toBe("Garreth's leaderless host");
     // a realm's hero: the realm's brackets stay after the rename
-    expect(theNameInTheHeader(header(aHeroOf('Bran', 'Blue')))).toBe("Bran's leaderless host (Blue)");
-    // the check finds the fallen by the start of the header's name (Parked: a living Brannoc is renamed as today)
-    expect(theNameInTheHeader(header(aHeroOf('Brannoc', 'Blue')))).toBe("Bran's leaderless hostnoc (Blue)");
-    // a name that says "leaderless" already is left as it is, and a hero who fell with no leaderless host renames none
-    expect(header(aHeroOf('Bran the Leaderless', 'Blue')).fallenCommandersName).toBeNull();
-    expect(header(aHeroOf('Osric', 'Blue')).fallenCommandersName).toBeNull();
+    expect(theNameInTheHeader(header(bran, 'Blue'))).toBe("Bran's leaderless host (Blue)");
+    // the living Brannoc leads his own host, though the fallen Bran's name begins his
+    expect(theNameInTheHeader(header(brannoc, 'Blue'))).toBe('Brannoc (Blue)');
+    // a hero who fell with no host fighting on renames none
+    expect(header(osric, 'Blue').fallenCommandersName).toBeNull();
+    // a province named as the fallen is no host of his
+    const garrison = { kind: "a province's own defenders with no one to lead them", provName: 'Bran' } as const;
+    expect(forceMarker(tc, garrison, null, 'defender', []).fallenCommandersName).toBeNull();
   });
 
   test("the place of a battle's tally has no words of its own", () => {

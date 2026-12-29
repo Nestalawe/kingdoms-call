@@ -757,8 +757,7 @@ export interface AUnitOfAForceDrawnUp {
  *  hero, with the realm he serves in brackets only when he serves one ("Aldric (Westmarch)", "Aldric"), a
  *  province's guard ("The Chieftain of Greyford"), a realm's garrison at a province ("the garrison of
  *  Greyford (Westmarch)"), or a province's own defenders with no one to lead them ("the defenders of Greyford"). The prose writes
- *  the name (theNameOfTheForceAHeaderNames); the engine keeps a copy of its words for the leaderless check alone
- *  (theNameAForcesHeaderIsCheckedBy, battle-report-lines-and-force-markers.ts). */
+ *  the name (theNameOfTheForceAHeaderNames). */
 export type TheForceABattlesHeaderNames =
   | {
       readonly kind: 'a hero, with the realm he serves';
@@ -778,9 +777,8 @@ export interface AForceDrawnUpForBattle {
   kind: 'a force drawn up for battle';
   /** The force its header names. */
   theForce: TheForceABattlesHeaderNames;
-  /** The commander who fell earlier in the battle series and whose host this is (forceMarker's leaderless check: his
-   *  name, " (wandering)" cut), or null: the header then names "<his name>'s leaderless host" (2026-09-23, the
-   *  owner). */
+  /** The force's own commander where he fell earlier in the battle series and his host fights on (his name,
+   *  " (wandering)" cut), or null: the header then names "<his name>'s leaderless host" (2026-09-23, the owner). */
   fallenCommandersName: string | null;
   color: string | null;
   neutral: boolean;

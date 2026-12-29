@@ -245,8 +245,7 @@ function thePossessiveOfASide(side: ASideAsABattlesReportLinesNameIt): string {
 /** The name a force's header gives (as battles-between-heroes.ts and battles-against-province-defenders.ts record it,
  *  the realm's brackets only for a hero who serves one, and forceMarker the leaderless host): the hero and his realm,
  *  the guard, a realm's garrison at the province, or the province's defenders, " (wandering)" cut; "<his name>'s
- *  leaderless host" in place of the fallen commander's name where forceMarker found one. forceMarker's leaderless check
- *  reads a copy of these words (theNameAForcesHeaderIsCheckedBy). */
+ *  leaderless host" in place of the commander's name where he fell and his host fights on. */
 function theNameOfTheForceAHeaderNames(
   theForce: TheForceABattlesHeaderNames,
   fallenCommandersName: string | null,
