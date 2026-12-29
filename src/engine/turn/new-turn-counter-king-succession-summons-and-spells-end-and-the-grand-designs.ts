@@ -194,7 +194,10 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
           fact: { kind: 'an extinguished realm holds land again and is back in the game', realmName: p.name },
           audience: {
             actor: pi,
-            realms: [pi, ...G.players.map((_, other) => other).filter((o) => o !== pi && realmHasMet(turnContext, o, pi))],
+            realms: [
+              pi,
+              ...G.players.map((_, other) => other).filter((o) => o !== pi && realmHasMet(turnContext, o, pi)),
+            ],
           },
           hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
