@@ -15,7 +15,12 @@
 //   - the home's wild neighbour wins (the homes' pass, S9, called directly after S0, S3 and S4): one Evil
 //     realm on a 7×5 map of plain land, every cell beside home touching a Monster province two steps out; whatever
 //     the dice, the home has its Monster neighbour, and each Monster province that neighbour would touch is an
-//     ordinary province of a people.
+//     ordinary province of a people;
+//   - what never gives way to it (R-441; the same pass, two realms on a 9×7 map): another crown's only wild province
+//     of the kind within two provinces of its home, and one beside an earlier home; the home goes without. The same
+//     maps with a second such province, or with that home made later: it gives way. A cell that takes both of
+//     another crown's two is within two provinces of that crown's home itself, so it has the home's new neighbour (on
+//     every map size: two provinces such a cell further off could take together would touch each other).
 //
 // Level 1 (unit): generateNewGame called directly on the engine's modules, no turn played; and the province pass called
 // directly on the set-up's (S0's) tables, with every cell's terrain and tailoring staged and the dice fixed
@@ -340,4 +345,182 @@ describe("the home's wild neighbour wins: the homes' pass called directly on a s
       ).toEqual([]);
     },
   );
+});
+
+describe("what never gives way to the home's wild neighbour (R-441): the homes' pass called directly, two realms", () => {
+  // A 9×7 world of plain land. Realm "the taker" is Evil, its home at row 3, column 2; five cells of its ring are taken
+  // up (its Poor and Prosperous neighbours, and three of sea), so its one free cell is the one to the east, and a
+  // Monster province beside that cell would touch the neighbour it wants. The other realm's home lies further east.
+  const COLS = 9;
+  const ROWS = 7;
+  const at = (r: number, c: number) => r * COLS + c;
+  const THE_TAKERS_HOME = at(3, 2);
+  const THE_FREE_CELL = at(3, 3);
+  const THE_MONSTERS = at(3, 4);
+  /** A tax in neither the Poor nor the Prosperous band: a home never picks the cell for its pair. */
+  const NO_BAND = 10;
+
+  /** The world after the homes' pass, on the die `die`: the homes in the order they are made, and the staged Monster
+   *  provinces. */
+  function theStagedWorld(
+    die: number,
+    homes: readonly { cell: number; alignment: 'Evil' | 'Good' }[],
+    theMonsters: readonly number[],
+  ) {
+    const setupPlayers = homes.map(({ alignment }, id) => ({
+      id,
+      name: `Realm${String(id)}`,
+      kingName: `King${String(id)}`,
+      race: 'Human' as const,
+      alignment,
+      temper: 'Brave' as const,
+    }));
+    const setUp = theSetUpTheMapsGridAndTheProvincesNames({
+      setupPlayers,
+      sz: { cols: COLS, rows: ROWS },
+      genOpts: null,
+    });
+    const beside = (id: number) => setUp.neighbourCells(Math.floor(id / COLS), id % COLS).map((n) => n.id);
+    const constraint: Partial<Record<number, ACellsTailoring>> = {};
+    for (let id = 0; id < COLS * ROWS; id++) constraint[id] = { terrain: 'plain', taxBand: 'poor' };
+    for (const { cell } of homes) constraint[cell] = { terrain: 'plain', taxBand: null, isHome: true };
+    const theDiceBefore = kcRng.use(() => die);
+    try {
+      everyProvinceMadeItsTerrainTaxArmiesAndLairs({
+        ...setUp,
+        seaTarget: 0,
+        pickLand: () => 'plain',
+        constraint,
+        SEA_BASE_RATE: 0,
+        SEA_CLUSTER_RATE: 0,
+      });
+      theRacesDealtToTheirHeartlandsInEqualShares(setUp);
+      const province = (id: number) => {
+        const p = setUp.provinces[id];
+        if (!p) throw new Error(`no province ${String(id)}`);
+        return p;
+      };
+      for (const p of setUp.provinces) p.tax = NO_BAND;
+      // each home's Poor and Prosperous neighbours: two cells no staged Monster province is on; the taker's others: sea
+      for (const { cell } of homes) {
+        const [poor, prosperous, ...others] = beside(cell).filter(
+          (id) => id !== THE_FREE_CELL && !theMonsters.includes(id),
+        );
+        province(poor ?? -1).tax = 2;
+        province(prosperous ?? -1).tax = 5;
+        if (cell === THE_TAKERS_HOME) for (const id of others) province(id).terrain = 'sea';
+      }
+      for (const id of theMonsters) {
+        province(id).race = 'Primal:Troll';
+        province(id).armyTypes = ['Cave Trolls'];
+        setUp.theWildBeastsOnTheMap.set('Cave Trolls', (setUp.theWildBeastsOnTheMap.get('Cave Trolls') ?? 0) + 1);
+      }
+      eachHomeTailoredAndItsKingAndHeroesMade({
+        ...setUp,
+        setupPlayers,
+        homeCells: homes.map(({ cell }) => ({ r: Math.floor(cell / COLS), c: cell % COLS, id: cell })),
+      });
+      const isAMonsterProvince = (id: number) => kindOf(province(id)) === 'Monster';
+      return { beside, isAMonsterProvince };
+    } finally {
+      kcRng.use(theDiceBefore);
+    }
+  }
+  const theTaker = { cell: THE_TAKERS_HOME, alignment: 'Evil' } as const;
+  /** Another Evil home two provinces beyond the staged Monster province, made after the taker's. */
+  const anotherCrown = { cell: at(3, 6), alignment: 'Evil' } as const;
+  /** A Good home beside the staged Monster province: no wild country is owed to it. */
+  const aGoodHome = { cell: at(3, 5), alignment: 'Good' } as const;
+
+  test.each([0, 0.5, 0.999])(
+    "on the die %s: another crown's only Monster province within two provinces stays, and the home goes without",
+    (die) => {
+      const { isAMonsterProvince } = theStagedWorld(die, [theTaker, anotherCrown], [THE_MONSTERS]);
+      expect(isAMonsterProvince(THE_MONSTERS), "the other crown's only one").toBe(true);
+      expect(isAMonsterProvince(THE_FREE_CELL), "the home's one free cell").toBe(false);
+    },
+  );
+
+  test.each([0, 0.5, 0.999])(
+    'on the die %s: with a second one within two provinces of that crown, the first gives way',
+    (die) => {
+      const theSecond = at(3, 8);
+      const { isAMonsterProvince } = theStagedWorld(die, [theTaker, anotherCrown], [THE_MONSTERS, theSecond]);
+      expect(isAMonsterProvince(THE_MONSTERS), 'one of its two').toBe(false);
+      expect(isAMonsterProvince(theSecond), 'the other').toBe(true);
+      expect(isAMonsterProvince(THE_FREE_CELL), "the home's neighbour").toBe(true);
+    },
+  );
+
+  test.each([0, 0.5, 0.999])(
+    'on the die %s: a Monster province beside an earlier home stays, and the home goes without; beside a later one it gives way',
+    (die) => {
+      const earlier = theStagedWorld(die, [aGoodHome, theTaker], [THE_MONSTERS]);
+      expect(earlier.isAMonsterProvince(THE_MONSTERS), 'beside an earlier home').toBe(true);
+      expect(earlier.isAMonsterProvince(THE_FREE_CELL), "the home's one free cell").toBe(false);
+      const later = theStagedWorld(die, [theTaker, aGoodHome], [THE_MONSTERS]);
+      expect(later.isAMonsterProvince(THE_MONSTERS), 'beside a later home').toBe(false);
+      expect(later.isAMonsterProvince(THE_FREE_CELL), "the home's neighbour").toBe(true);
+    },
+  );
+
+  test.each([0, 0.5, 0.999])(
+    "on the die %s: a neighbour that takes both of another crown's two is that crown's wild country in their place",
+    (die) => {
+      // the other home three provinces off: the free cell is two from it, and so are two cells beside the free cell
+      const theOtherHome = at(3, 5);
+      const both = [at(2, 3), at(2, 4), at(4, 3), at(4, 4)];
+      const { beside } = theStagedWorld(die, [theTaker], []);
+      const withinTwo = new Set(beside(theOtherHome).flatMap((id) => [id, ...beside(id)]));
+      const theTwo = both.filter(
+        (id) => beside(THE_FREE_CELL).includes(id) && withinTwo.has(id) && !beside(THE_TAKERS_HOME).includes(id),
+      );
+      expect(theTwo, 'staged: two of them, not touching').toHaveLength(2);
+      expect(beside(theTwo[0] ?? -1)).not.toContain(theTwo[1]);
+      const { isAMonsterProvince } = theStagedWorld(die, [theTaker, { cell: theOtherHome, alignment: 'Evil' }], theTwo);
+      expect(theTwo.filter(isAMonsterProvince), 'both gave way').toEqual([]);
+      expect(isAMonsterProvince(THE_FREE_CELL), "the taker's neighbour").toBe(true);
+      expect(withinTwo.has(THE_FREE_CELL), 'within two provinces of the other home').toBe(true);
+    },
+  );
+
+  test('on every map size: of the cells a cell could take within two provinces of a home further off, each touches the others', () => {
+    // So a wild province of a kind taken with another there would have touched it, which no map has (R-253): one cell
+    // never takes the last two or more of a crown's unless it is itself within two provinces of that crown's home.
+    const apart: string[] = [];
+    let looked = 0;
+    for (const [cols, rows] of [
+      [7, 5],
+      [8, 5],
+      [8, 7],
+      [9, 7],
+      [12, 7],
+      [15, 7],
+      [16, 11],
+      [20, 12],
+    ] as const) {
+      const { neighbourCells } = theSetUpTheMapsGridAndTheProvincesNames({
+        setupPlayers: [],
+        sz: { cols, rows },
+        genOpts: null,
+      });
+      const beside = Array.from({ length: cols * rows }, (_, id) =>
+        neighbourCells(Math.floor(id / cols), id % cols).map((n) => n.id),
+      );
+      beside.forEach((itsRing, home) => {
+        const withinTwo = new Set([home, ...itsRing, ...itsRing.flatMap((id) => beside[id] ?? [])]);
+        beside.forEach((itsNeighbours, cell) => {
+          if (withinTwo.has(cell)) return;
+          const couldTake = itsNeighbours.filter((id) => withinTwo.has(id));
+          looked += couldTake.length > 1 ? 1 : 0;
+          for (const a of couldTake)
+            for (const b of couldTake)
+              if (a < b && !beside[a]?.includes(b))
+                apart.push(`${String(cols)}x${String(rows)}: ${String(a)}, ${String(b)}`);
+        });
+      });
+    }
+    expect(looked, 'cells that could take two').toBeGreaterThan(0);
+    expect(apart).toEqual([]);
+  });
 });
