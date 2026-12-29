@@ -1413,10 +1413,13 @@ export function runBotMovement(
         return;
       }
       // WORD OF A KING: the host that would attack a king it has no word of Defends where it stands until it has;
-      // told he is stronger, it Defends here on its own land, else on the nearest of it
+      // told he is stronger, it Defends here on its own land (land it buys here this turn is its own: R-411), else on the
+      // nearest of it
       if (itWaitsForWordOfAKing || theKingIsStronger) {
+        const isItOnItsOwnLand =
+          (L.sig?.bought ?? []).includes(P.id) || whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
         const theOwnLand =
-          theKingIsStronger && !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)
+          theKingIsStronger && !isItOnItsOwnLand
             ? botNearestOf(
                 input,
                 c,
