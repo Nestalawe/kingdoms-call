@@ -21,6 +21,8 @@ import {
   type LineFact,
   type LogLine,
 } from '../../src/engine/turn/events-and-their-audiences.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { theHerosInvisibilityHidesHimNow } from '../../src/engine/rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import {
@@ -204,21 +206,48 @@ function privateLines(t: Turn): string[] {
   return out;
 }
 
+/** The heroes realm `realm`'s own sight shows it in the world `s`, by id: its view (the engine's playerView) of a world
+ *  with no relations, so with no ally whose sight it shares (R-276). */
+function theHeroesItsOwnSightShows(s: SavedState, realm: number): Set<unknown> {
+  // (a world an ally stands in is a whole save: only the made-up worlds of the check's own test hold less)
+  const view = playerView({ ...(s as unknown as GameState), relations: {} }, realm);
+  return new Set(
+    [
+      ...view.heroesItSees,
+      ...view.heroesBesideItsOwn,
+      ...view.provinces.flatMap((p) => [...(p.heroesOnTheMap ?? []), ...(p.heroesInItsProvinceIntelligence ?? [])]),
+      ...(view.watchedByClairvoyance ? [view.watchedByClairvoyance.hero] : []),
+    ].map((h) => h.id),
+  );
+}
+
 /** The realms of the heroes `r` sees (its SIGHTINGS, less the list of its own provinces' heroes, which the map's
- *  repeats: a realm is met through the map). */
+ *  repeats: a realm is met through the map). Where the reader has an ally, a hero of a realm it hasn't met counts only
+ *  if its own sight shows him: an ally's sight shows only realms the reader has met already (R-276), so it meets none. */
 function realmsSeen(s: SavedState, r: RealmReport): unknown[] {
+  const metBefore = s.players?.[r.realm]?._encountered ?? [];
+  const itHasAnAlly = Object.entries(record(record(s)['relations'])).some(
+    ([pair, stand]) => stand === THE_STATES_TWO_REALMS_STAND_IN.allied && pair.split('-').map(Number).includes(r.realm),
+  );
+  let itsOwnSight: Set<unknown> | undefined;
+  const itMeetsHim = (c: Character) =>
+    !itHasAnAlly ||
+    c.player === r.realm ||
+    (typeof c.player === 'number' && metBefore.includes(c.player)) ||
+    (itsOwnSight ??= theHeroesItsOwnSightShows(s, r.realm)).has(c.id);
   return SIGHTINGS.filter((path) => !path.startsWith('ownedProvinces'))
     .flatMap((path) => select(r.report, path))
-    .map(({ value }) => {
+    .flatMap(({ value }) => {
       const v = record(value);
-      return s.characters.find((c) => (v['id'] != null ? c.id === v['id'] : c.name === v['name']))?.player;
-    })
-    .filter((p) => p != null);
+      const c = s.characters.find((x) => (v['id'] != null ? x.id === v['id'] : x.name === v['name']));
+      return c?.player != null && itMeetsHim(c) ? [c.player] : [];
+    });
 }
 
 /** Before the game is over, no report names a realm its reader hasn't met, other than in a chronicle line the reader
  *  is a party to (R-046). Met: the state's _encountered after the turn, and the realms of the heroes the report shows
- *  it now (seeing a realm's hero meets that realm; the engine records it at its next look, a phase or a turn later).
+ *  it now by the reader's own sight (seeing a realm's hero meets that realm; the engine records it at its next look, a
+ *  phase or a turn later; a hero only an ally's sight shows meets no one: realmsSeen).
  *  A name shared with a met realm, or inside one, is no secret. */
 function unmetRealms(t: Turn): string[] {
   const s = t.after;

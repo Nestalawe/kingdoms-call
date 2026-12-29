@@ -40,9 +40,12 @@
 // the audience check) run them over games. TypeScript, in `unit/`
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
+import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { checkLeaks, checkTurn, type SavedState, type Turn } from '../lib/invariants.ts';
 import { THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { LEAK_CHECKS, type EventAsEmitted, type Perception, type RealmReport } from '../lib/report-leaks.ts';
+
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
 // Three realms. Ashmark (0) and Brightvale (1) have met; neither has met Coldharbour (2), whose hero Corin cast
 // Invisibility in phase 1 of the turn just played (turn 7: the state after it is turn 8). Ashmark and Brightvale have
@@ -276,9 +279,6 @@ describe('what each leak check allows', () => {
     expect(leaks(turn((t, r) => (charmed(t, r, [0]), delete char(t.after, 11)._charmedTurn)))).toEqual([
       "another realm's private line",
     ]);
-  });
-
-  test('a name two heroes share is not checked, a wanderer\'s "(wandering)" aside', () => {
     // The caster gave him no order: the line of the Charm that seized him says whose he was (R-449).
     const seizedBy = (caster: number, whom: string) => (t: Turn, r: RealmReport[]) => {
       char(t.after, 11)._charmedTurn = 7;
@@ -293,6 +293,9 @@ describe('what each leak check allows', () => {
     expect(leaks(turn(seizedBy(0, 'Dorn the Red'))), 'a Charm on another hero').toEqual([
       "another realm's private line",
     ]);
+  });
+
+  test('a name two heroes share is not checked, a wanderer\'s "(wandering)" aside', () => {
     const twin = (t: Turn, name: string) =>
       t.after.characters.push({ id: 15, name, player: 0, alive: true, hp: 5, maxHp: 5, location: 0 });
     expect(
@@ -331,6 +334,47 @@ describe('what each leak check allows', () => {
         { id: 1, characters: [{ id: 13, name: 'Dorn the Red', ownerName: 'Coldharbour' }] },
       ]);
     expect(leaks(turn((_, r) => owned(r)))).toEqual(['an unmet realm']);
+  });
+
+  test("a hero of an unmet realm the reader sees only through its ally's eyes does not meet it (R-046, R-276)", () => {
+    // Realm 0 (Good) and realm 1 are allied, both at war with realm 2, whom realm 0 has never met. A hero of realm 1
+    // stands beside one of realm 2, far from realm 0's land; its report lists him and names his realm.
+    const theReportListsHim = (withAHeroOfItsOwnThere: boolean) => {
+      const b = aBotBoard(SEED);
+      const [reader, ally, rival] = b.G.players;
+      if (!reader || !ally || !rival) throw new Error('could not stage: three realms');
+      reader['alignment'] = 'Good';
+      b.G.relations = { '0-1': 'allied', '0-2': 'enemy', '1-2': 'enemy' };
+      reader['_encountered'] = [1];
+      ally['_encountered'] = [0, 2];
+      rival['_encountered'] = [1];
+      // the reader holds no land and stands nowhere but where the case puts him: its own sight shows it nothing else
+      b.G.world.provinces
+        .filter((p) => p.owner === 0)
+        .forEach((p) => {
+          b.own(p, null);
+        });
+      b.G.characters
+        .filter((c) => c.player === 0)
+        .forEach((c) => {
+          c.alive = false;
+        });
+      b.hero({ player: 1, at: b.X });
+      const him = b.hero({ player: 2, at: b.X, troops: 6 });
+      if (withAHeroOfItsOwnThere) b.hero({ player: 0, at: b.X });
+      const state = b.state() as unknown as SavedState;
+      const listed = { id: him.id, name: him.name, ownerName: rival.name };
+      return checkLeaks({
+        before: state,
+        after: state,
+        gmLog: [],
+        telemetry: [],
+        players: [],
+        reports: [{ realm: 0, report: { worldMeta: { provinces: [{ id: b.X.id, characters: [listed] }] } } }],
+      });
+    };
+    expect(theReportListsHim(false).map((x) => x.check)).toEqual(['an unmet realm']);
+    expect(theReportListsHim(true), 'a hero of its own beside him: its own eyes meet his realm').toEqual([]);
   });
 
   test("a province's owner in the intelligence: an unmet realm is “an unknown realm”, never its name (R-046)", () => {
