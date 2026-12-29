@@ -35,7 +35,7 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
   own. Its heading, under "The groups" of its file, says what it delivers and holds its decisions in force; its rows
   sit wherever the order puts them. A step with work of its own beside its rows gives that work a lettered row.
 - **Folded in:** a known defect that is the same fault as another row is no row of its own. That row's What names it
-  ("Folds in KD-503"), so the id still leads somewhere.
+  ("Folds in KD-451"), so the id still leads somewhere.
 - **Rescoping:** when a row has delivered part of what it says, the id keeps what was delivered, and goes to the
   finished list; the rest is a new row, with a new id.
 - **What:** what the row delivers. A row that must wait for another says so at its end ("After P1-16q").
@@ -148,7 +148,7 @@ A batch of docs only, or of tests only, may run beside an engine batch.
 
 A maintainer approved this plan on 29 December 2026: every known defect open that day is in one of sixteen batches, one
 pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07. A batch's rows are given by number
-(850 is KD-850); a number with no row left is done. Each row was read against the code on that day, and
+(657 is KD-657); a number with no row left is done. Each row was read against the code on that day, and
 [those closed without a change](finished-steps-the-known-defects-closed-without-a-change.md) are listed with their reasons.
 
 1. **The battles and the generals on Defend:** built.
