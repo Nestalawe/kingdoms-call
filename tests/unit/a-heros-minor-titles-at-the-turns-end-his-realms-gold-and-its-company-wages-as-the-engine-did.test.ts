@@ -79,9 +79,10 @@ test("the cut: he cuts his realm's company wages where he holds the Host-Leader,
 // values), so they ask each title's row: a second title that cut the wages in one and not the other fails here.
 test("the cut the player's page asks each title's row for is the registry's, for every title a hero holds alone or none", () => {
   for (const held of EACH_TITLE_ALONE_OR_NONE)
-    expect(doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages(held === null ? [] : [{ key: held }]), String(held)).toBe(
-      aHerosTitlesCutHisRealmsCompanyWages((theTitle) => theTitle === held),
-    );
+    expect(
+      doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages(held === null ? [] : [{ key: held }]),
+      String(held),
+    ).toBe(aHerosTitlesCutHisRealmsCompanyWages((theTitle) => theTitle === held));
 });
 
 test("the entries: each title's gold and cut names a rule of the economy's matching stage, each gold rule named once", () => {
