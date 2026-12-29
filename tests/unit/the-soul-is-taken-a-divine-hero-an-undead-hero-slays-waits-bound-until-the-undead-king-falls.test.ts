@@ -125,6 +125,49 @@ describe("a Divine hero slain by an Undead realm's hero: his soul is bound (R-34
   });
 });
 
+describe('a charmed hero is his own realm’s, for his soul and for the blight (R-559)', () => {
+  /** `c` under the Charm of a hero of realm `charmer`: he fights as its hero for the turn, his own realm remembered. */
+  const charm = (c: Stage['aldo'], charmer: number) =>
+    Object.assign(c, { _charmTempControl: true, _charmOriginalPlayer: c.player, player: charmer });
+  const theSoulsLines = (s: Stage) => s.b.lines().filter((l) => l.text.includes('soul'));
+
+  test.each([
+    ['a realm of another creed', 2],
+    ["the slayer's own realm", 0],
+  ])(
+    'Sir Aldo, charmed by %s and slain by Captain Vesk: his soul is bound, and Esterhold is told',
+    (_whose, charmer) => {
+      const s = stage();
+      Object.assign(must(s.b.G.players[2], 'realm 2'), { name: 'Westmarch', alignment: 'Evil' });
+      charm(s.aldo, charmer);
+      slain(s, s.aldo, s.vesk);
+      expect(theGraveOf(s, s.aldo)).toMatchObject({ _soulBoundBy: 0 });
+      expect(theSoulsLines(s).map((l) => (l as unknown as { targets: number[] }).targets)).toEqual([[0, 1]]);
+    },
+  );
+  test('a hero of an Evil realm a Divine realm has charmed keeps his soul from Captain Vesk', () => {
+    const s = stage();
+    Object.assign(must(s.b.G.players[2], 'realm 2'), { name: 'Westmarch', alignment: 'Evil' });
+    Object.assign(s.aldo, { player: 2 });
+    charm(s.aldo, 1);
+    slain(s, s.aldo, s.vesk);
+    expect(theGraveOf(s, s.aldo)).not.toHaveProperty('_soulBoundBy');
+    expect(theSoulsLines(s)).toEqual([]);
+  });
+  test("on blighted land, the grace is lost to a Divine realm's hero under an Evil Charm, and never to an Evil realm's under a Divine one", () => {
+    const theGraceLost = (own: number, charmer: number) => {
+      const s = stage();
+      Object.assign(must(s.b.G.players[2], 'realm 2'), { name: 'Westmarch', alignment: 'Evil' });
+      Object.assign(s.b.G.world, { blightedProvIds: [s.varnsFord.id] });
+      Object.assign(s.aldo, { player: own });
+      charm(s.aldo, charmer);
+      slain(s, s.aldo, null);
+      return '_divineLost' in must(theGraveOf(s, s.aldo), 'his grave');
+    };
+    expect([theGraceLost(1, 2), theGraceLost(2, 1)]).toEqual([true, false]);
+  });
+});
+
 describe('a Divine king whose soul is bound (R-348), and a Divine hero slain on blighted land', () => {
   test('King Odo bound: his heir is crowned; freed, he returns as a hero of Esterhold, not its king', () => {
     const s = stage();

@@ -860,21 +860,23 @@ export function handleHeroDeath(
 
   // THE SOUL TAKEN (R-344 to R-348): a hero of a realm Divine Grace returns, slain by a hero of another realm whose
   // creed binds the souls it slays (Undead), is bound to the slayer's realm until its king falls; and Divine Grace never
-  // reaches a hero slain on blighted land. Both are marked on his grave, below.
-  const theFallensRealm = deadChar.player != null ? G.players[deadChar.player] : null;
+  // reaches a hero slain on blighted land. Both are marked on his grave, below. Under an enemy's Charm he is still his
+  // own realm's for both, as on his grave (R-559).
+  const theFallensOwnRealm = theRealmAHeroIsHisOwn(deadChar);
+  const theFallensRealm = theFallensOwnRealm != null ? G.players[theFallensOwnRealm] : null;
   const theFallensRealmRaisesItsFallen = theReturnARealmsAlignmentGivesItsFallen(theFallensRealm?.alignment) !== null;
   const theSlayersRealm = killerChar?.player ?? null;
   // THE SLAYERS (R-486, R-487): the realm whose hero struck the killing blow or spell is kept on the
   // fallen hero's record, and so on his grave; raised by that realm, he serves it at double wages. A lair's guardian, a
   // neutral guard or a hero of his own realm makes no realm his slayer: under an enemy's Charm, his own is the realm the
   // Charm took him from, as on his grave, so the charmer's hero is his slayer and his own realm's is not.
-  if (theSlayersRealm != null && theSlayersRealm !== theRealmAHeroIsHisOwn(deadChar)) {
+  if (theSlayersRealm != null && theSlayersRealm !== theFallensOwnRealm) {
     noteTheRealmWhoseHeroSlewHim(deadChar, theSlayersRealm);
   }
   const theSoulIsTaken = isTheSoulOfTheFallenTaken({
     theFallensRealmRaisesItsFallen,
     theSlayersAlignment: theSlayersRealm != null ? G.players[theSlayersRealm]?.alignment : undefined,
-    theSlayerServesAnotherRealm: theSlayersRealm != null && theSlayersRealm !== deadChar.player,
+    theSlayerServesAnotherRealm: theSlayersRealm != null && theSlayersRealm !== theFallensOwnRealm,
   });
   const theGraceIsLostOnBlight =
     theFallensRealmRaisesItsFallen && !doesDivineGraceReachAHeroSlainThere(isBlighted(G.world, deadChar.location));
@@ -999,7 +1001,7 @@ export function handleHeroDeath(
           slayerName: killerChar?.name ?? '',
           wasKing: deadChar.isKing,
         },
-        audience: { actor: theSlayersRealm, realms: [theSlayersRealm, deadChar.player] },
+        audience: { actor: theSlayersRealm, realms: [theSlayersRealm, theFallensOwnRealm] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: asItsGuardReadsIt(deadChar.location) ?? undefined,
@@ -1008,7 +1010,7 @@ export function handleHeroDeath(
       emit(turnContext, {
         type: 'system',
         fact: { kind: 'a Divine hero slain on blighted land is beyond Divine Grace', heroName: deadChar.name },
-        audience: { actor: deadChar.player, realms: [deadChar.player] },
+        audience: { actor: theFallensOwnRealm, realms: [theFallensOwnRealm] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: asItsGuardReadsIt(deadChar.location) ?? undefined,
@@ -1018,10 +1020,10 @@ export function handleHeroDeath(
   // turn's start as if just fallen (R-346, R-347), even when Lichdom raises him again
   if (
     deadChar.isKing &&
-    deadChar.player != null &&
+    theFallensOwnRealm != null &&
     doesAHeroOfThisAlignmentTakeTheSoulsHeSlays(theFallensRealm?.alignment)
   ) {
-    const theFreed = (asItsGuardReadsIt(G.heroGraveyard) ?? []).filter((g) => g._soulBoundBy === deadChar.player);
+    const theFreed = (asItsGuardReadsIt(G.heroGraveyard) ?? []).filter((g) => g._soulBoundBy === theFallensOwnRealm);
     theFreed.forEach((g) => {
       delete g._soulBoundBy;
       g._soulFreedOnTurn = G.turn;
@@ -1035,8 +1037,8 @@ export function handleHeroDeath(
           heroNames: theFreed.map((g) => g.name),
         },
         audience: {
-          actor: deadChar.player,
-          realms: [deadChar.player, ...theFreed.flatMap((g) => (g.player != null ? [g.player] : []))],
+          actor: theFallensOwnRealm,
+          realms: [theFallensOwnRealm, ...theFreed.flatMap((g) => (g.player != null ? [g.player] : []))],
         },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
