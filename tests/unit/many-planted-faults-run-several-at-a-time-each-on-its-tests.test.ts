@@ -1,6 +1,6 @@
 // The runner of a row's planted faults (tools/proof/many-planted-faults-on-their-tests.ts, npm run proof:plants), on a
 // made-up repository in a temporary folder whose `vitest` is a small Node script: it is red when the planted file holds
-// RED, times out on SLOW, can't compile on BROKEN, never ends on HANG, and runs no test when its test file is missing.
+// RED, fails in a hook on HOOK, times out on SLOW, can't compile on BROKEN, never ends on HANG, and runs no test when its test file is missing.
 // - each plant gets its verdict (red, GREEN, missing, broken, timed out), in the plants' order, from copies working
 //   side by side; each plant's file is put back before the next plant in its copy, so a plant never sees another's
 //   change; a run that never ends is stopped at the limit; the working tree is left as it was, and the copies removed;
@@ -11,7 +11,8 @@
 // - the plants file: shared tests, a plant's own tests winning, and every fault named (a plant mixing Vitest tests and
 //   browser specs too);
 // - a plant's text replaced at the occurrence named, and the verdict read from Vitest's JSON report (a time limit as
-//   Vitest 5 writes it, its error's name first, reads timed out: B-31's sweep).
+//   Vitest 5 writes it, its error's name first, reads timed out: B-31's sweep; a test file that failed to load, or in
+//   a hook, with no failed test, reads broken, never red).
 // Level 1 (unit): it runs the runner on a made-up repository and small scripts (vitest, playwright, the build); no real
 // test runs. Static can't: it
 // runs code and processes.
@@ -73,6 +74,11 @@ if (src.includes('HANG')) {
 }
 else if (!files.length) done({ testResults: [] }, 1);
 else if (src.includes('BROKEN')) done(report('failed', [], 'Transform failed with 1 error:\\nsrc/rule.js:1:5: ERROR'), 1);
+else if (src.includes('HOOK')) {
+  // As Vitest reports a hook inside a describe: no message in the JSON; its words only from the default reporter.
+  if (args.includes('--reporter=default')) console.log('Error: Hook timed out in 45000ms.');
+  done(report('failed', one('skipped', []), ''), 1);
+}
 else if (src.includes('SLOW')) done(report('failed', one('failed', ['TestTimeoutError: Test timed out in 5000ms.\\nIf this is'])), 1);
 else if (src.includes('RED')) done(report('failed', one('failed', ['AssertionError: expected 2 to be 1'])), 1);
 else done(report('passed', one('passed', [])), 0);
@@ -149,6 +155,7 @@ describe('the runner', () => {
         plant('a run that never ends', 'rule = 1', 'rule = HANG'),
         plant('the tests named are not there', 'rule = 1', 'rule = 2', { tests: ['tests/nothing.test.ts'] }),
         plant('another unguarded line', 'rule = 1', 'rule = 3'),
+        plant('a hook that fails', 'rule = 1', 'rule = HOOK'),
       ];
       const here = path.join(tmp, 'results');
       const heard: string[] = [];
@@ -172,7 +179,9 @@ describe('the runner', () => {
         ['a run that never ends', 'timed out'],
         ['the tests named are not there', 'broken'],
         ['another unguarded line', 'GREEN'],
+        ['a hook that fails', 'broken'],
       ]);
+      expect(fs.readFileSync(path.join(here, '012-a-hook-that-fails.log'), 'utf8')).toContain('Hook timed out');
       expect(results[0]?.red).toEqual(['the rule holds']);
       expect(results[8]?.note).toBe('stopped at the limit');
       expect(results[9]?.note).toMatch(/^no test ran/);
@@ -184,8 +193,8 @@ describe('the runner', () => {
       expect([...cwds].map((c) => path.basename(c)).sort()).toEqual(copies.map((c) => path.basename(c)).sort());
       for (const copy of copies) expect(fs.existsSync(copy)).toBe(false);
       expect(fs.readFileSync(path.join(repo, 'src/rule.js'), 'utf8')).toBe(RULE);
-      expect(fs.readdirSync(here).filter((f) => f.endsWith('.log'))).toHaveLength(8);
-      expect(summaryOf(results).split('\n')[0]).toBe('red 2 of 11');
+      expect(fs.readdirSync(here).filter((f) => f.endsWith('.log'))).toHaveLength(9);
+      expect(summaryOf(results).split('\n')[0]).toBe('red 2 of 12');
     },
   );
 });
@@ -358,13 +367,42 @@ describe('the verdict from a run', () => {
     expect(verdictOf(hook, 1, false, '/copy').verdict).toBe('timed out');
   });
 
-  test('red when the file fails to load for another reason; broken when it does not compile or nothing reports', () => {
+  test('broken, never red, when a test file fails with no failed test: at load, in a hook, or because it does not compile', () => {
     expect(verdictOf(file('failed', [], 'Error: the rule threw at load'), 1, false, '/copy')).toEqual({
-      verdict: 'red',
-      red: ['tests/a.test.ts: Error: the rule threw at load'],
-      note: '',
+      verdict: 'broken',
+      red: [],
+      note: 'tests/a.test.ts: Error: the rule threw at load',
+    });
+    // a hook's failure leaves the file's tests skipped, and one in a describe's hook gives the file no message
+    const inAHook = [{ status: 'skipped' }, { status: 'passed' }];
+    expect(verdictOf(file('failed', inAHook, "EPERM: can't copy src/"), 1, false, '/copy').verdict).toBe('broken');
+    expect(verdictOf(file('failed', inAHook, ''), 1, false, '/copy')).toEqual({
+      verdict: 'broken',
+      red: [],
+      note: 'tests/a.test.ts: failed outside its tests, see its log',
     });
     expect(verdictOf(file('failed', [], 'SyntaxError: Unexpected token'), 1, false, '/copy').verdict).toBe('broken');
+  });
+
+  test('red when a test failed in one file though another failed to run, which the note says', () => {
+    const both = JSON.stringify({
+      testResults: [
+        {
+          name: '/copy/tests/a.test.ts',
+          status: 'failed',
+          assertionResults: [{ fullName: 'the rule holds', status: 'failed', failureMessages: ['AssertionError: no'] }],
+        },
+        { name: '/copy/tests/b.test.ts', status: 'failed', message: 'Error: at load', assertionResults: [] },
+      ],
+    });
+    expect(verdictOf(both, 1, false, '/copy')).toEqual({
+      verdict: 'red',
+      red: ['the rule holds'],
+      note: "1 test file didn't run: tests/b.test.ts: Error: at load",
+    });
+  });
+
+  test('broken when nothing reports, or the run fails with every test passing', () => {
     expect(verdictOf(null, 1, false, '/copy').verdict).toBe('broken');
     expect(verdictOf('not json', 1, false, '/copy').verdict).toBe('broken');
     expect(verdictOf(file('passed', [{ status: 'passed' }]), 1, false, '/copy')).toEqual({
