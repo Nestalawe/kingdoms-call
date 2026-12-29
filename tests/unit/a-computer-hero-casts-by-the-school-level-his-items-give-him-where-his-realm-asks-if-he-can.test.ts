@@ -23,7 +23,9 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { kcRng } from '../../src/engine/rng.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
-type Orders = readonly ({ readonly action?: unknown; readonly target?: unknown; readonly desc?: unknown } | null | undefined)[];
+type Orders = readonly (
+  { readonly action?: unknown; readonly target?: unknown; readonly desc?: unknown } | null | undefined
+)[];
 
 /** A staff that lifts a school three levels, worn. */
 const aStaffOf = (school: string) => ({
