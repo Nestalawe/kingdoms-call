@@ -46,3 +46,10 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-495](R-495-computer-realms-and-kings-keep-clear-of-the-players-names.md) | Computer realms and kings keep clear of the players' names | 2026-12-21 | Confirmed |
 | [R-506](R-506-bots-weigh-zeal-by-its-average.md) | Computer realms weigh zeal by its average | 2026-12-24 | Confirmed |
 | [R-522](R-522-computer-realms-alignments-are-even-across-all-realms-and-a-lone-divine-or-undead-has-its-opposite.md) | Computer realms' alignments are even across all realms, and a lone Divine or Undead has its opposite | 2026-12-26 | Confirmed |
+| [R-563](R-563-an-undead-computer-realm-makes-for-the-nearest-barrow-first.md) | An Undead computer realm makes for the nearest barrow first | 2026-12-30 | Confirmed |
+| [R-564](R-564-an-undead-computer-realms-heroes-practise-necromancy-to-level-three-first.md) | An Undead computer realm's heroes practise Necromancy to level 3 first | 2026-12-30 | Confirmed |
+| [R-565](R-565-an-undead-computer-realms-necromancers-cast-wherever-graves-may-lie.md) | An Undead computer realm's necromancers cast wherever graves may lie | 2026-12-30 | Confirmed |
+| [R-566](R-566-an-undead-computer-realms-heroes-bring-their-dead-to-the-king.md) | An Undead computer realm's heroes bring their dead to the king | 2026-12-30 | Confirmed |
+| [R-567](R-567-an-undead-computer-realms-second-host-starts-at-four-and-gathers-at-a-barrow.md) | An Undead computer realm's second host starts at four and gathers at a barrow | 2026-12-30 | Confirmed |
+| [R-568](R-568-an-undead-computer-king-binds-the-bones-once-he-can-pay-for-three.md) | An Undead computer king binds the bones once he can pay for three | 2026-12-30 | Confirmed |
+| [R-569](R-569-an-undead-computer-realms-lone-heroes-go-to-its-poor-land-to-blight-it.md) | An Undead computer realm's lone heroes go to its poor land to blight it | 2026-12-30 | Confirmed |

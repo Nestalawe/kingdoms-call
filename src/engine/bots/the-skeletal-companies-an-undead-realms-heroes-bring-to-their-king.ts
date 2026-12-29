@@ -7,7 +7,6 @@
 // into a province the king's host is still to win.
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import { botTheProvinceOnTheMap } from './intel.ts';
@@ -105,7 +104,3 @@ export function theDeadAreBroughtToTheKing(input: TheInputAComputerRealmPlansFro
     writeThePlanOfAHero(input, c, orders);
   }
 }
-
-/** Whether a hero carries only skeletal companies for his king: no general of his own host. */
-export const doesHeCarryTheDeadToHisKing = (input: TheInputAComputerRealmPlansFrom, c: Character): boolean =>
-  isItsCreedTheOneOfTheDead(input) && !c.isKing && (asItsGuardReadsIt(c.armies) ?? []).length > 0 && botOnlySkeletal(c);

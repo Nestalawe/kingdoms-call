@@ -562,7 +562,7 @@ test("each alignment's own orders' weights are the numbers the maintainer's answ
     theCompaniesAnUndeadKingBindsForThoughMoreMayRise: 3,
     theCompaniesAnUndeadKingLeadsFromWhichASecondHostIsRaised: 4,
     theCompaniesAnUndeadRealmsSecondHostGathersAtABarrow: 4,
-    theProvincesAwayALoneHeroGoesToBlightLand: 4,
+    theProvincesAwayALoneHeroGoesToBlightLand: 3,
     theBlightsAnUndeadRealmKeepsGoldBackFor: 2,
     theWorthOfABarrowToAnUndeadHost: 160,
     theWorthOfLandOnTheWayToABarrow: 80,

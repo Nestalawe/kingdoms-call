@@ -20,4 +20,6 @@ before.
 Example: King Oswin leads six companies at the Ford. Lady Wren walks to the Muster Field and raises two. Oswin raises
 none until she leads as many as he does.
 
+**Note:** an Undead realm's starts once its king leads four, and gathers at a barrow ([R-567](R-567-an-undead-computer-realms-second-host-starts-at-four-and-gathers-at-a-barrow.md)).
+
 In the maintainer's words: "Go, as recommended"
