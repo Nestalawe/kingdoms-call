@@ -1685,9 +1685,8 @@ export function botRecruitableTypes(
   // else exists.
   if (cmdr?._botRole === 'defender') return all; // a posted defender never marches: Mountain Guns are welcome
   const mobile = all.filter(
-    (t) =>
-      ((ARMY_SPEED_MASTER[t] ?? 0) || theMusters.theSpeedAUnitOfNoWrittenSpeedIsTakenToHave) >=
-      theMusters.theLeastSpeedFromWhichAUnitCountsAsMobile,
+    // (the table's type gives every humanoid unit a speed, and the wild's units take their rows')
+    (t) => (ARMY_SPEED_MASTER[t] ?? 0) >= theMusters.theLeastSpeedFromWhichAUnitCountsAsMobile,
   );
   return mobile.length ? mobile : all;
 }

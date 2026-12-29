@@ -992,8 +992,6 @@ const TheWeightsOfStrategyHostsAndMustersSchema = z.object({
   theStrengthAUnitOfNoWrittenStrengthIsRankedBy: z.number(),
   /** A general passes over a muster of a grudge race only when a province of his own realm that can raise other units lies within this many hops of it. */
   theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster: z.number(),
-  /** A kind of unit with no speed in the table is taken to move this fast when a muster is sorted into mobile and slow units. */
-  theSpeedAUnitOfNoWrittenSpeedIsTakenToHave: z.number(),
   /** A unit with at least this speed counts as mobile; a muster keeps the mobile units whenever any exist. */
   theLeastSpeedFromWhichAUnitCountsAsMobile: z.number(),
 });

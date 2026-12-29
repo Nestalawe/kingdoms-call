@@ -518,7 +518,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfAMonarchsBodyAmongTheFallenToRaise: 100,
     theStrengthAUnitOfNoWrittenStrengthIsRankedBy: 4,
     theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster: 2,
-    theSpeedAUnitOfNoWrittenSpeedIsTakenToHave: 3,
     theLeastSpeedFromWhichAUnitCountsAsMobile: 2,
   },
   /** What it weighs: the comment on `TheWeightsOfStrategyPracticeSchema`. */
