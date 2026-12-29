@@ -532,13 +532,19 @@ export function resolveUnitGainInProvince(
     emitBattle(turnContext, battle, prov, ph, [c.player], { actor: c.player });
   } else {
     const _savedDefs = prov.neutralDefenders;
+    const _savedNpcCount = prov.npcArmies;
     prov.neutralDefenders = [...garrison];
     // the Last Rites of the battle, decided as it begins, before the capture breaks the ground's holiness (R-303):
     // the garrison overwhelmed as the province falls is laid to rest too
     const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
     battle = combatVsNPC(turnContext, c, prov, null);
     creditBattle(turnContext, c, null, battle, prov); // breaking an enemy realm's garrison pays merit
+    // The battle leaves the companies still standing on the defenders' side there, won or lost: thrown back, they are the
+    // garrison, as when a host marches in (move handler). A fallen company, or one the raiser's Control Undead turned,
+    // is not among them.
+    const _garrisonLeft = [...(asItsGuardReadsIt(prov.neutralDefenders) ?? [])];
     prov.neutralDefenders = _savedDefs;
+    prov.npcArmies = _savedNpcCount;
     if (battle.won) markOrcAttackWin(c, G, battle); // 2026-09-27 (the owner): storming a rival's garrison is an attacking win and pays war-spoils
     emitBattle(
       turnContext,
@@ -550,8 +556,10 @@ export function resolveUnitGainInProvince(
     );
     if (battle.won) {
       // combatVsNPC set._died (and narrated + graved) on the garrison units that fell IN the
-      // fighting. Announce the overrun and grave only those not already recorded.
-      const _overrun = garrison.filter((a) => !a._died);
+      // fighting. Announce the overrun and grave only those not already recorded, and none the raiser's Control
+      // Undead turned: it marches in his host.
+      const _hisHost = asItsGuardReadsIt(c.armies) ?? [];
+      const _overrun = garrison.filter((a) => !a._died && !_hisHost.includes(a));
       if (_overrun.length > 0) {
         emit(turnContext, {
           type: 'combat',
@@ -584,7 +592,7 @@ export function resolveUnitGainInProvince(
           });
       }
       prov.garrisonArmies = [];
-    }
+    } else prov.garrisonArmies = _garrisonLeft;
   }
   delete c._resumeBattle; // clear the already-here flag — a genuine march later still prints its moves-into line
   delete c._openingClash;
