@@ -2,7 +2,7 @@
 // src/engine/bots/missions.ts) is one an item carries: an item of the treasury, an older copy still in a running game
 // (the stat its effect's row in the items' registry names for it), or the granted Mithril Armour, which is kept out of
 // the treasury. A stat no item carries matches nothing, so the realm would leave the items meant for that role with
-// whoever found them (KD-899: the admiral's 'fleet', the scholar's 'practice').
+// whoever found them (the admiral's 'fleet', the scholar's 'practice').
 // Level 0 (static): the roles' tables against the items' tables; nothing of the game runs.
 import { expect, test } from 'vitest';
 import '../lib/the-whole-engine.ts';

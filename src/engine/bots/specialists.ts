@@ -85,6 +85,7 @@ import {
   botCastLimit,
   botSkillsUnknown,
   botSchoolLevelTheOrderCounts,
+  theSchoolLevelAHeroCastsAtAfterTheseOrders,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
@@ -347,7 +348,7 @@ export function botSpecialistRoles(
         : 0) + aChasedTitleWantsMore('spy'),
     thief: met || turn >= theCourt.theTurnFromWhichTheCourtWantsAThiefWithNoRealmMet ? 1 : 0,
     mage:
-      heroes.some((c) => BOT_SCHOOLS.some((k) => (Number(theSkillsOf(c)[k]) || 0) >= 1)) ||
+      heroes.some((c) => BOT_SCHOOLS.some((k) => botSchoolLevelTheOrderCounts(input, c, k) >= 1)) || // items' levels too
       turn >= theCourt.theTurnFromWhichTheCourtWantsAMageWithNoHeroKnowingASchool
         ? 1 + (land >= theCourt.theProvincesFromWhichTheCourtWantsASecondMage ? 1 : 0)
         : 0, // 2026-09-26 (a maintainer): a mage from the first hero who knows a school
@@ -762,7 +763,12 @@ export function botCloakPre(
   pre: readonly AnOrderAsThePassesReadIt[],
   destProv: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
-  if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
+  // his Illusory as the order counts it: his items' levels too
+  if (
+    theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'illusory', pre) < 1 ||
+    pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1
+  )
+    return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
   if (whetherTheProvinceIsItsOwnAsItsViewShows(input, destProv)) return pre; // its own land from its view

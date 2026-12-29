@@ -609,7 +609,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         // R-481: the cast comes first, so a king standing with him is hidden instead, where it would hide the king now
         const theKing = theKingAComputerMageHidesWithInvisibility(input, c, []);
         if (
-          (Number(asItsGuardReadsIt(c.skills)?.illusory) || 0) >= 1 &&
+          botSchoolLevelTheOrderCounts(input, c, 'illusory') >= 1 && // its items' levels too
           (invisibilityWouldHideTheHeroNow(c) || theKing !== null) && // R-158: it waits while he leads armies, so a leader leaves instead
           !o.some((x) => x?.target === theNameOfTheSpell('invisibility'))
         ) {

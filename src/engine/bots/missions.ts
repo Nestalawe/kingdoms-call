@@ -105,6 +105,7 @@ import {
   botDuelSkill,
   botEnemyChars,
   botEnemyIntel,
+  theSchoolLevelAHeroCastsAtAfterTheseOrders,
   botFleetOnly,
   botGarrisonTarget,
   botGarrisonType,
@@ -2194,7 +2195,7 @@ export function botLairPlan(
       const theKing = theKingAComputerMageHidesWithInvisibility(input, c, [...pre, ...mv]);
       if (
         searches === 0 &&
-        (Number(sk.illusory) || 0) >= 1 &&
+        theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'illusory', pre) >= 1 && // his items' levels too
         (invisibilityWouldHideTheHeroNow(c) || theKing !== null) &&
         left() >= theLairPlan.theOrdersAHeroMustHaveLeftToCastThePreHuntSpell
       )

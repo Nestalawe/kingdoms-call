@@ -84,6 +84,7 @@ import {
   botSpend,
   botUnderAttack,
   botSchoolLevelTheOrderCounts,
+  theSchoolLevelAHeroCastsAtAfterTheseOrders,
 } from './strategy.ts';
 import {
   botChainHops,
@@ -1062,7 +1063,7 @@ export function runBotMovement(
               return;
             }
             // RAIDER: walk into enemy land and cast; Invisibility first if the school allows.
-            if (botOffensiveMagic(c) >= 1) {
+            if (botOffensiveMagic(input, c, pre) >= 1) {
               const raid = botRaidTarget(input, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
               if (raid) {
                 const path = botPathAny(input, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
@@ -1086,7 +1087,7 @@ export function runBotMovement(
                 const theKing = theKingAComputerMageHidesWithInvisibility(input, c, pre);
                 const cloak =
                   inEnemy &&
-                  (Number(theSkillsOf(c).illusory) || 0) >= 1 &&
+                  theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'illusory', pre) >= 1 && // his items' levels too
                   (invisibilityWouldHideTheHeroNow(c) || theKing !== null) && // R-158: it waits while he leads armies
                   pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
                     ? [

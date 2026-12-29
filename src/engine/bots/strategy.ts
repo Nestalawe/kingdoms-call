@@ -1479,6 +1479,20 @@ export function botSchoolLevelTheOrderCounts(
     ),
   ); // a hero's figure, a number (effSkillOf gives none only for no hero)
 }
+/** The level hero `c` casts the school at once his orders before the cast are done, as his plan counts it: the level the
+ *  order counts (botSchoolLevelTheOrderCounts); but his trained level alone where one of those orders sends his items
+ *  to a comrade or changes what he wears, since the item that lifts the school may be gone by then. */
+export function theSchoolLevelAHeroCastsAtAfterTheseOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  school: string,
+  theOrdersBefore: readonly ({ readonly action?: unknown } | null | undefined)[],
+): number {
+  const hisKitChanges = theOrdersBefore.some(
+    (o) => o?.action === THE_HERO_ORDERS.give_item.key || o?.action === THE_HERO_ORDERS.equip_items.key,
+  );
+  return hisKitChanges ? skillLevel(c, school) : botSchoolLevelTheOrderCounts(input, c, school);
+}
 export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
   const l = botSchoolLevelTheOrderCounts(input, c, school, practised);
   // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell

@@ -54,6 +54,7 @@ import {
   botCastLimit,
   botSkillsUnknown,
   botSchoolLevelTheOrderCounts,
+  theSchoolLevelAHeroCastsAtAfterTheseOrders,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -412,10 +413,17 @@ export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l
   }
   return null;
 }
-// Which schools make a character a RAIDER (offensive action magic worth carrying into enemy land).
-export function botOffensiveMagic(c: Character) {
-  const s = asItsGuardReadsIt(c.skills) ?? {};
-  return (Number(s.elemental) || 0) + (Number(s.necromancy) || 0) + (Number(s.psychic) || 0);
+// Which schools make a character a RAIDER (offensive action magic worth carrying into enemy land), each at the level he
+// casts it at after the orders his plan already holds: his items' levels too.
+export function botOffensiveMagic(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  theOrdersBefore: Parameters<typeof theSchoolLevelAHeroCastsAtAfterTheseOrders>[3],
+) {
+  return ['elemental', 'necromancy', 'psychic'].reduce(
+    (sum, school) => sum + theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, school, theOrdersBefore),
+    0,
+  );
 }
 /** A hero's worth in a duel by his temper, as the weights of the seat in play weigh it (their `temper`), by the
  *  temper's name: a temper none of these names, or none, adds nothing. */

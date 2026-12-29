@@ -3162,8 +3162,8 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         fn('botCanBeatGuardian')(c, m, theInputOf(world, 0), ...more);
     expect(
       results([
-        () => fn('botOffensiveMagic')({}),
-        () => fn('botOffensiveMagic')({ skills: { elemental: 1, psychic: 2 } }),
+        () => fn('botOffensiveMagic')(theInputOf(G, 0), {}, []),
+        () => fn('botOffensiveMagic')(theInputOf(G, 0), { skills: { elemental: 1, psychic: 2 } }, []),
         () => fn('botDuelRating')({ maxHp: 20 }),
         () => fn('botDuelRating')({ maxHp: 20, temper: 'Berserk', items: [{}], skills: { melee: 1 } }),
         () => fn('botDuelRating')({ hp: 0, maxHp: 30, temper: 'Brave' }),
