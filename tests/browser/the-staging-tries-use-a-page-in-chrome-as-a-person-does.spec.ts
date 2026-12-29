@@ -46,6 +46,9 @@ test("the staging tries' hands use a page as a person does, and say what a page 
     await made.press('button', 'Send it');
     await made.waitFor('the words sent', "document.getElementById('said').textContent === 'sent for Testmark'");
     expect(made.errors).toEqual([]);
+    // Words given beside the code reach it as they are, whatever they hold.
+    const awkward = `"'\`</script>\\\u2028\${1}`;
+    expect(await made.read('given[0] + given[1]', awkward, '!')).toBe(`${awkward}!`);
     await made.press('button', 'Break');
     await expect.poll(() => made.errors.join()).toContain('a made-up fault');
 

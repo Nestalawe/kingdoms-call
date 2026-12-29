@@ -28,10 +28,10 @@ const after = (ms: number) =>
 export interface APage {
   /** Opens an address and waits until the page has loaded. */
   open(url: string): Promise<void>;
-  /** The value of a JavaScript expression in the page. */
-  read(expression: string): Promise<unknown>;
+  /** The value of a JavaScript expression in the page. Words it needs go beside it, never into it: `given[0]` on. */
+  read(expression: string, ...given: string[]): Promise<unknown>;
   /** Waits until the expression is truthy, and answers its value; `what` names it when it never is. */
-  waitFor(what: string, expression: string): Promise<unknown>;
+  waitFor(what: string, expression: string, ...given: string[]): Promise<unknown>;
   /** Writes in the field, as typed. The words are never logged. */
   write(selector: string, words: string): Promise<void>;
   /** Presses the first thing on show that matches the selector and holds the words. */
@@ -42,8 +42,8 @@ export interface APage {
 
 /** Chrome, running with no window on the screen. */
 export interface AChrome {
-  aNewPage(): Promise<APage>;
-  close(): Promise<void>;
+  aNewPage: () => Promise<APage>;
+  close: () => Promise<void>;
 }
 
 /** Waits until `look` answers something, looking again every LOOK_EVERY_MS; stops with `why` after `waitMs`. */
@@ -192,10 +192,18 @@ export async function chromeAt(address: string, waitMs = WAIT_MS): Promise<AChro
     await ask('Page.enable', {}, session);
     await ask('Runtime.enable', {}, session);
 
-    const read = async (expression: string): Promise<unknown> => {
+    const read = async (expression: string, ...given: string[]): Promise<unknown> => {
+      const page = fieldOf(await ask('Runtime.evaluate', { expression: 'globalThis' }, session), 'result');
       const answer = await ask(
-        'Runtime.evaluate',
-        { expression, awaitPromise: true, returnByValue: true, userGesture: true },
+        'Runtime.callFunctionOn',
+        {
+          objectId: fieldOf(page, 'objectId'),
+          functionDeclaration: `function (...given) { return (${expression}); }`,
+          arguments: given.map((value) => ({ value })),
+          awaitPromise: true,
+          returnByValue: true,
+          userGesture: true,
+        },
         session,
       );
       const thrown = fieldOf(answer, 'exceptionDetails');
@@ -203,18 +211,18 @@ export async function chromeAt(address: string, waitMs = WAIT_MS): Promise<AChro
         throw new Error(String(fieldOf(fieldOf(thrown, 'exception'), 'description') ?? fieldOf(thrown, 'text')));
       return fieldOf(fieldOf(answer, 'result'), 'value');
     };
-    const waitFor = async (what: string, expression: string): Promise<unknown> => {
+    const waitFor = async (what: string, expression: string, ...given: string[]): Promise<unknown> => {
       let lastError = '';
       return until(
         async () => {
           try {
-            const seen = await read(expression);
-            return seen ? seen : undefined;
+            const seen = await read(expression, ...given);
+            if (seen) return seen;
           } catch (e) {
             // the page is loading, or doesn't hold it yet
             lastError = ` (${messageOf(e).split('\n')[0] ?? ''})`;
-            return undefined;
           }
+          return undefined;
         },
         waitMs,
         async () => {
@@ -236,14 +244,17 @@ export async function chromeAt(address: string, waitMs = WAIT_MS): Promise<AChro
       write: async (selector, words) => {
         await waitFor(
           `the field ${selector}`,
-          `(() => { const f = document.querySelector(${JSON.stringify(selector)}); if (!f?.checkVisibility()) return false; f.focus(); f.select(); return document.activeElement === f; })()`,
+          '(() => { const f = document.querySelector(given[0]); if (!f?.checkVisibility()) return false; f.focus(); f.select(); return document.activeElement === f; })()',
+          selector,
         );
         await ask('Input.insertText', { text: words }, session);
       },
       press: async (selector, words) => {
         await waitFor(
           `"${words}" to press (${selector})`,
-          `(() => { const b = [...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => x.checkVisibility() && !x.disabled && x.textContent.includes(${JSON.stringify(words)})); if (!b) return false; setTimeout(() => b.click(), 0); return true; })()`,
+          '(() => { const b = [...document.querySelectorAll(given[0])].find((x) => x.checkVisibility() && !x.disabled && x.textContent.includes(given[1])); if (!b) return false; setTimeout(() => b.click(), 0); return true; })()',
+          selector,
+          words,
         );
       },
     };

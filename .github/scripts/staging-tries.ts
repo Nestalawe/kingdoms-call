@@ -45,8 +45,9 @@ export interface ATry {
   readonly run: (chrome: AChrome, told: WhatTheTriesAreTold) => Promise<void>;
 }
 
-const holding = (selector: string, words: string) =>
-  `[...document.querySelectorAll(${JSON.stringify(selector)})].some((x) => x.checkVisibility() && x.textContent.includes(${JSON.stringify(words)}))`;
+/** Whether something on show matches a selector (given first) and holds some words (given second). */
+const HOLDS =
+  '[...document.querySelectorAll(given[0])].some((x) => x.checkVisibility() && x.textContent.includes(given[1]))';
 
 /** Stops when the page has thrown a script error. */
 function noErrorOn(page: APage, name: string): void {
@@ -74,7 +75,8 @@ export const THE_TRIES: readonly ATry[] = [
         await page.open(SITE + file);
         await page.waitFor(
           `the staging line naming ${sha.slice(0, 7)} on ${file}`,
-          `document.getElementById('kc-staging-footer')?.textContent.includes(${JSON.stringify(sha.slice(0, 7))})`,
+          "document.getElementById('kc-staging-footer')?.textContent.includes(given[0])",
+          sha.slice(0, 7),
         );
         noErrorOn(page, file);
       }
@@ -87,10 +89,10 @@ export const THE_TRIES: readonly ATry[] = [
       await page.press('.game-card', THE_TRIES_GAME);
       await page.press('button', 'Run Turn 0');
       await page.press('button', 'Generate World');
-      await page.waitFor('Turn 0 complete', holding('#detail-msg', 'Turn 0 complete!'));
+      await page.waitFor('Turn 0 complete', HOLDS, '#detail-msg', 'Turn 0 complete!');
       await page.press('#detail-run-turn-btn', 'Resolve Turn');
-      await page.waitFor('Turn 1 resolved', holding('#detail-msg', 'Turn 1 resolved!'));
-      if (await page.read(holding('#detail-msg .msg-error', '')))
+      await page.waitFor('Turn 1 resolved', HOLDS, '#detail-msg', 'Turn 1 resolved!');
+      if (await page.read(HOLDS, '#detail-msg .msg-error', ''))
         throw new Error(
           `the turn resolved with a warning: ${String(await page.read("document.querySelector('#detail-msg').innerText"))}`,
         );
@@ -101,10 +103,10 @@ export const THE_TRIES: readonly ATry[] = [
     name: "A player signs in, sees his games and reads the turn's report",
     run: async (chrome, { password }) => {
       const page = await signedIn(chrome, 'kingdoms-call-player-portal.html', 'player1', password);
-      await page.waitFor('his other game', holding('#my-games-list .game-card', 'Staging test: Two Realms'));
+      await page.waitFor('his other game', HOLDS, '#my-games-list .game-card', 'Staging test: Two Realms');
       await page.press('#my-games-list .game-card', THE_TRIES_GAME);
-      await page.waitFor("Turn 2's report", holding('#report-title', `${THE_TRIES_GAME} — Turn 2`));
-      await page.waitFor('his realm in the report', holding('#sec-report', THE_PLAYERS_REALM));
+      await page.waitFor("Turn 2's report", HOLDS, '#report-title', `${THE_TRIES_GAME} — Turn 2`);
+      await page.waitFor('his realm in the report', HOLDS, '#sec-report', THE_PLAYERS_REALM);
       await page.waitFor('his provinces', "document.querySelector('#report-provinces').children.length > 0");
       await page.waitFor('the map', "document.querySelector('#report-map-svg').children.length > 0");
       noErrorOn(page, "the player's page");
@@ -114,8 +116,8 @@ export const THE_TRIES: readonly ATry[] = [
     name: 'The Overlord signs in and sees the accounts and the games',
     run: async (chrome, { password }) => {
       const page = await signedIn(chrome, 'kingdoms-call-overlord.html', 'overlord', password);
-      await page.waitFor('the test accounts', holding('#accounts', 'Test Player 1'));
-      await page.waitFor('the games', holding('#games', THE_TRIES_GAME));
+      await page.waitFor('the test accounts', HOLDS, '#accounts', 'Test Player 1');
+      await page.waitFor('the games', HOLDS, '#games', THE_TRIES_GAME);
       noErrorOn(page, "the Overlord's page");
     },
   },
