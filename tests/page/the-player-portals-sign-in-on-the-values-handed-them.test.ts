@@ -61,6 +61,9 @@ const answering =
     return Promise.resolve(answer(...args) as never);
   };
 
+/** Whether the browser still keeps the player's session (signing out in another tab takes it away). */
+const theBrowser = { keepsTheSession: true };
+
 function theFakeDb(): Db {
   const bare = makeAFakeDb(['20261010000000']).db;
   return {
@@ -70,6 +73,11 @@ function theFakeDb(): Db {
       signInWithEmailAndPassword: answering('signIn'),
       signUpWithEmailPasswordAndName: answering('signUp'),
       changeTheNameKeptWithTheSignIn: answering('keepName'),
+      theSessionKeptInThisBrowser: () =>
+        Promise.resolve({
+          data: { session: theBrowser.keepsTheSession ? { user: { id: 'U1', user_metadata: {} } } : null },
+          error: null,
+        }),
     },
     theAccountsNames: {
       ...bare.theAccountsNames,
@@ -112,6 +120,7 @@ beforeAll(async () => {
 beforeEach(() => {
   Object.assign(answers, fresh);
   asked.length = 0;
+  theBrowser.keepsTheSession = true;
   stage('currentUser = { id: "U1" }; currentProfile = null; currentGamePlayer = null; currentReport = null;');
   stage('history.replaceState(null, "", location.pathname);');
 });
@@ -249,6 +258,30 @@ describe('the display name box', () => {
     expect(textOf('dn-msg')).toContain('✓ Saved');
     expect(stage('JSON.stringify(currentProfile)')).toBe('{"id":"U1","name":"Osric"}');
     expect(textOf('player-name-display')).toBe('Osric');
+    call('closeDisplayName');
+  });
+  test('signed out while the box is open, or in another tab: the box closes on the sign-in screen, saying why (R-294)', async () => {
+    for (const how of ['here', 'in another tab']) {
+      call('show', 'sec-games');
+      theElement('auth-msg').innerHTML = '';
+      stage('currentUser = { id: "U1" };');
+      call('changeDisplayName');
+      theField('dn-name').value = 'Osric';
+      if (how === 'here') stage('currentUser = null;');
+      theBrowser.keepsTheSession = false;
+      answers['giveName'] = () => ({ data: null, error: { message: 'permission denied for table profiles' } });
+      expect(await whatItThrew(call('submitDisplayName')), how).toBe('resolved');
+      expect(textOf('auth-msg'), how).toBe('You were signed out. Please sign in again.');
+      expect(theElement('sec-auth').classList.contains('section-active'), how).toBe(true);
+      expect(doc.getElementById('dn-overlay'), how).toBeNull();
+    }
+  });
+  test("still signed in, a name refused says the database's words in the box", async () => {
+    answers['giveName'] = () => ({ data: null, error: { message: 'that name is too long' } });
+    call('changeDisplayName');
+    theField('dn-name').value = 'Osric';
+    await call('submitDisplayName');
+    expect(textOf('dn-msg')).toBe('that name is too long');
     call('closeDisplayName');
   });
   test('a failure with no words says it could not save; one with words says them', async () => {

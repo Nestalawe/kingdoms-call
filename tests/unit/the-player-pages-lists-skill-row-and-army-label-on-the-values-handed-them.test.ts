@@ -28,12 +28,12 @@ import {
   realmOfP,
   renderConcede,
   renderPreSchool,
-  setConcede,
   setDiscoveryChoice,
   unseenSuffixP,
   updateEquipTarget,
   updateRumourTarget,
 } from '../../src/ui/player/items-and-heroes.ts';
+import { setConcede } from '../../src/ui/player/map-symbols.ts';
 import { L79_ORDERS } from '../../src/ui/player/l79-orders.ts';
 import { castChanceNote, roundReportNumbers } from '../../src/ui/player/order-chances.ts';
 import {

@@ -985,6 +985,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // map tooltip and the Fallen Heroes card through `player`; and whether this realm's hero ever slew him, so raised
       // by it he serves at double wages (R-486). Another realm's kills are never shown.
       slainByYourRealm: g.slainByItsRealm,
+      // an Undead realm holds his soul bound, so no Resurrect reaches him (R-345); which realm, the report never says
+      ...(g.soulBound ? { theSoulIsHeldBound: true } : {}),
       // this realm's creed bars its Resurrect from him (R-490), or changes the creed he would rise in (R-489)
       theCreedBarsYourResurrect: !g._monarch && theRealmsCreedBarsHim(g),
       risesAs: g._monarch ? null : theCreedHeWouldRiseInIfItChanges(g),
@@ -1010,7 +1012,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     )
     .map((g) => {
       const locId = g.location; // a monarch's resting place is fixed at death (see monarchRestProvId)
-      // Why this body may or may not be raised — mirrors the guards in `white_resurrect` exactly.
+      // Why this body may or may not be raised — mirrors the guards in `white_resurrect` exactly, in their order.
       let raisable = true,
         whyNot = '';
       if (g._monarch) {
@@ -1024,7 +1026,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       } else if (g.isKing) {
         raisable = false;
         whyNot = 'kings cannot be resurrected';
-      } else if (theRealmsCreedBarsHim(g)) {
+      }
+      // a soul an Undead realm holds bound, a monarch's too (R-345); then the realm's creed (R-490), which bars no monarch
+      if (raisable && g.soulBound) {
+        raisable = false;
+        whyNot = 'their soul is held bound until an Undead king falls';
+      } else if (raisable && !g._monarch && theRealmsCreedBarsHim(g)) {
         raisable = false;
         whyNot = `a ${theRealmsCreed} realm cannot raise a hero of the ${theCreedHeWouldRiseIn(g)} creed`;
       }

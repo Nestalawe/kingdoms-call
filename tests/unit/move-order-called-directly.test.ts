@@ -24,6 +24,8 @@
 // defender, or standing in a defender's line and staying or falling back with him (the slain struck off, no mark
 // kept); a leaderless neutral garrison beaten and fleeing, beaten and holding, or throwing the march back; a coastal
 // raid naming the realm it plundered.
+// A garrison that holds beside a hero of its realm loses the mark an older save's battle left on it, on fixed dice for
+// each ending: back in the garrison, or fighting on at the hero's side.
 // A friend who joined the assault on a guarded province is told whether he himself fell there, when
 // only he falls and when only the column's hero does; and a hero on Defend beside the beaten defender of a rival's
 // province loses his watch, and his realm is told.
@@ -600,6 +602,45 @@ describe('what a battle on arrival leaves', () => {
         marked: rallied.filter(marked).map((u) => u.unitName),
         notInTheSave: rallied.flatMap((u) => strictIssues(ArmySchema, u)),
       }).toEqual({ battle: false, at: to.id, rallied: 4, marked: [], notInTheSave: [] });
+    },
+  );
+  // An older save's battle left its mark (_fromGarrison) on the garrison's companies. The defence wins; whether the
+  // attacker's one company lives decides where they stand. Every die the same, far from where the ending turns (between
+  // 0.5 and 0.6), so no draw added or removed changes it.
+  test.each([
+    ["the attacker's company falls: they stand in the garrison again", 0.1, false],
+    ["the attacker's company lives to fight on: they stay at the hero's side, posted from the province", 0.9, true],
+  ] as const)(
+    "a garrison that holds beside a hero of its realm loses an older save's mark, and %s",
+    (_, die, fightsOn) => {
+      const b = board(engine, world, 0);
+      const to = ring1(b, 0);
+      b.own(to, 1);
+      const watch = units(8, 'Men-at-Arms', 'Elite').map((u) => Object.assign(u, { _fromGarrison: true }));
+      to.garrisonArmies = [...watch];
+      const D = hero(b, { player: 1, at: to, troops: 1 });
+      const A = hero(b, { player: 0, at: b.X, troops: 1, quality: 'Green' });
+      startTheTurn(b);
+      withDice(engine, [die], () => {
+        move(b, A, to.id);
+      });
+      expect({
+        owner: to.owner,
+        attackersLeft: A.armies.length,
+        contested: !!to._battleUnresolved,
+        inTheGarrison: to.garrisonArmies.length,
+        besideTheHero: D.armies.filter((u) => watch.some((w) => w.unitName === u.unitName)).length,
+        postedFrom: [...to.garrisonArmies, ...D.armies].flatMap((u) => u['_garrisonOf'] ?? []),
+        marked: [...to.garrisonArmies, ...D.armies].filter(marked).length,
+      }).toEqual({
+        owner: 1,
+        attackersLeft: fightsOn ? 1 : 0,
+        contested: fightsOn,
+        inTheGarrison: fightsOn ? 0 : 8,
+        besideTheHero: fightsOn ? 8 : 0,
+        postedFrom: fightsOn ? watch.map(() => to.id) : [],
+        marked: 0,
+      });
     },
   );
   test('a leaderless neutral garrison still fights: beaten, it yields the province, or rallies and contests it', () => {

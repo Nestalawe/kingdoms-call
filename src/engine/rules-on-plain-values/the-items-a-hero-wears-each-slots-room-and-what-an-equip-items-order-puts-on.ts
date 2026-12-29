@@ -83,6 +83,19 @@ export function normaliseEquipment<AnItem extends AnItemAsTheSlotsHoldIt>(
   });
 }
 
+/** The items a hero has just gained, already in his pack, settled among those he carries: whether their last owner wore
+ *  them no longer counts, so each is put on where its slot has room, and what he wore stays on. The turn asks it for every
+ *  item gained (settleTheItemsAHeroGained), the order form's replay for one handed over. */
+export function settleTheItemsGainedAmongThoseHeCarries<AnItem extends AnItemAsTheSlotsHoldIt>(
+  c: AHeroAsHisSlotsAreRead<AnItem>,
+  gained: readonly (AnItem | null | undefined)[],
+): void {
+  gained.forEach((it) => {
+    if (it) delete it.equipped;
+  });
+  normaliseEquipment(c);
+}
+
 /** The items a hero uses (he may use them, and each is worn or needs no slot), as they are once his items are in order
  *  (normaliseEquipment), read without writing to them: activeItems, the one gate every effect read goes through. */
 export function theItemsAHeroUsesInOrder<AnItem extends AnItemAsTheSlotsHoldIt>(

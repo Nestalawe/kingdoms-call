@@ -119,6 +119,7 @@ type AFallenHeroAsTheListReadsHim = NonNullable<TheReportTheFormHolds['visibleDe
   readonly killedOnTurn?: number | undefined;
   readonly topSkill?: { readonly skill: string; readonly level: number } | null | undefined;
   readonly slainByYourRealm?: unknown;
+  readonly theSoulIsHeldBound?: unknown;
   readonly theCreedBarsYourResurrect?: unknown;
   readonly risesAs?: string | null | undefined;
   readonly inVisibleProv?: unknown;
@@ -430,9 +431,18 @@ const THIS_REPORT_COULD_NOT_BE_READ = "This report couldn't be read: tell the GM
 function theReportScreensBody(): HTMLElement {
   return theElementWithTheId('rp-layout', HTMLElement);
 }
-/** The report screen's body shown again, as it was before a plain error stood in its place. */
+/** The "← Current Turn" button beside a past turn's plain error: the banner that holds the other one is hidden with the
+ *  body. */
+function theWayBackBesideTheError(): HTMLElement {
+  return theElementWithTheId('back-to-the-current-turn', HTMLElement);
+}
+/** The report screen's body and its title shown again, as they were before a plain error stood in their place. */
 function theReportScreenShownAgain(): void {
   const body = theReportScreensBody();
+  theWayBackBesideTheError().style.display = 'none';
+  const theTitleWas = body.dataset['kcTitleWas'];
+  if (theTitleWas !== undefined) theElementWithTheId('report-title', HTMLElement).textContent = theTitleWas;
+  delete body.dataset['kcTitleWas'];
   const was = body.dataset['kcShownAs'];
   if (was === undefined) return;
   body.style.display = was;
@@ -445,7 +455,9 @@ function theReportScreenCouldNotBeRead(cause: unknown): void {
   const body = theReportScreensBody();
   body.dataset['kcShownAs'] ??= body.style.display;
   body.style.display = 'none';
-  theElementWithTheId('report-title', HTMLElement).textContent = THIS_REPORT_COULD_NOT_BE_READ;
+  const title = theElementWithTheId('report-title', HTMLElement);
+  body.dataset['kcTitleWas'] ??= title.textContent;
+  title.textContent = THIS_REPORT_COULD_NOT_BE_READ;
 }
 
 // ── TURN REPORT ────
@@ -1019,13 +1031,15 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
       <strong>${h.name}</strong> <span style="color:#701010">(dead)</span>${h.race || h.alignment ? ` (${[h.race, h.alignment].filter(Boolean).join(', ')})` : ''} ${deadHeroRealmTagP(h, report)} when they fell — body lies in ${h.locationName} (fell turn ${h.killedOnTurn})<br>
       <span style="font-size:.78rem">${h.topSkill ? kcHtml`${skillFameLabelM(h.topSkill.level)} <span style="color:var(--gold)">${(theSkillsNames[h.topSkill.skill] ?? '') || h.topSkill.skill}</span>` : 'No notable skills'}</span><br>
       ${
-        h.theCreedBarsYourResurrect
-          ? kcHtml`<span style="font-size:.72rem;color:#701010">⛔ Of the ${h.alignment ?? ''} creed — your realm's Resurrect cannot raise them.</span>`
-          : kcHtml`${h.slainByYourRealm ? kcHtml`<span style="font-size:.72rem;color:#701010">⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages.</span><br> ` : ''}${h.risesAs ? kcHtml`<span style="font-size:.72rem;color:#46275f">Raised by your Resurrect, they rise ${h.risesAs}.</span><br> ` : ''}${
-              h.inVisibleProv
-                ? kcHtml`<span style="font-size:.72rem;color:#46275f">💀 A hero with the Resurrect spell can raise them from this province.</span>`
-                : kcHtml`<span style="font-size:.72rem;color:#332c20">Last known location — send a caster with the Resurrect spell to their province to raise them.</span>`
-            }`
+        h.theSoulIsHeldBound
+          ? kcHtml`<span style="font-size:.72rem;color:#701010">⛔ Their soul is held bound until an Undead king falls — no Resurrect can raise them.</span>`
+          : h.theCreedBarsYourResurrect
+            ? kcHtml`<span style="font-size:.72rem;color:#701010">⛔ Of the ${h.alignment ?? ''} creed — your realm's Resurrect cannot raise them.</span>`
+            : kcHtml`${h.slainByYourRealm ? kcHtml`<span style="font-size:.72rem;color:#701010">⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages.</span><br> ` : ''}${h.risesAs ? kcHtml`<span style="font-size:.72rem;color:#46275f">Raised by your Resurrect, they rise ${h.risesAs}.</span><br> ` : ''}${
+                h.inVisibleProv
+                  ? kcHtml`<span style="font-size:.72rem;color:#46275f">💀 A hero with the Resurrect spell can raise them from this province.</span>`
+                  : kcHtml`<span style="font-size:.72rem;color:#332c20">Last known location — send a caster with the Resurrect spell to their province to raise them.</span>`
+              }`
       }
     </div>`,
       ),
@@ -1551,6 +1565,7 @@ export async function loadPastReport(gameId: string, playerIndex: number, turn: 
     await thePastTurnShown(gameId, playerIndex, turn);
   } catch (e) {
     theReportScreenCouldNotBeRead(e);
+    theWayBackBesideTheError().style.display = '';
   }
 }
 async function thePastTurnShown(gameId: string, playerIndex: number, turn: number) {
@@ -1660,6 +1675,7 @@ async function thePastTurnShown(gameId: string, playerIndex: number, turn: numbe
 }
 
 export function returnToCurrentReport() {
+  theReportScreenShownAgain(); // a past turn that couldn't be read had hidden it
   viewedTurn = null;
   refreshTurnNavHighlight();
   theElementWithTheId('prev-report-banner', HTMLElement).style.display = 'none';

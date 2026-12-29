@@ -373,17 +373,6 @@ export function renderConcede(): void {
     ? `<div style="background:#fdeaea;border:1px solid var(--crimson);border-radius:3px;padding:6px 8px">\u{1F3F3} <strong>You will CONCEDE the game with these orders.</strong> This cannot be undone once the turn runs. <button type="button" onclick="setConcede(false)" style="margin-left:6px;font-size:.7rem;padding:2px 8px;cursor:pointer">Cancel</button></div>`
     : `<button type="button" onclick="setConcede(true)" style="font-family:'Cinzel',serif;font-size:.66rem;padding:4px 10px;border:1px solid #999;background:#f4f0e6;color:#2a2419;border-radius:2px;cursor:pointer" title="Withdraw your realm from the game">\u{1F3F3} Concede the game\u2026</button>`;
 }
-export function setConcede(v: unknown): void {
-  if (
-    v &&
-    !confirm(
-      'Concede the game?\n\nYour realm withdraws for good: from the turn this is submitted your heroes will only Defend, you send no private dispatches until the game is over, and you can never rejoin. If every other realm has conceded, or all those left are one alliance, the game ends at once and the results are shown.\n\nSubmit your orders to confirm.',
-    )
-  )
-    return;
-  concedeGame = !!v;
-  renderConcede();
-}
 // Track recruit orders already placed in earlier phases (client-side) Compass direction from one
 // province to another on the offset-hex map, used to label an as-yet unexplored target province as
 // e.g. "Unknown province (West)" instead of a meaningless internal number. Rows shift by half a

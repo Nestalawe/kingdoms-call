@@ -2,7 +2,8 @@ import { theTakeCaptivesTheFormSends } from '../../shared/the-engines-rules-the-
 import { kcHtml } from '../shared/kc-safe.ts';
 import { thePagesDb } from './startup.ts';
 import { SEASONS } from './items-and-heroes.ts';
-import { collectMessages } from './init.ts';
+import { collectMessages, SIGNED_OUT_MID_LOAD } from './init.ts';
+import { thePlayerIsSignedOut } from './game-lists.ts';
 import { setMobileView } from './layout.ts';
 import { currentHeroOrderP } from './move-analysis.ts';
 import { bulletizeDesc } from './map-symbols.ts';
@@ -172,11 +173,11 @@ export function cancelSubmit() {
   restoreSubmitWrap('Submit');
 }
 
-/** Shows a save of the orders refused, in the database's words, in the order form's message line. */
-export function showTheRefusalOfASaveInTheOrderForm(message: string): void {
-  theElementWithTheId('orders-msg', HTMLElement).innerHTML = String(
-    kcHtml`<div class="msg-error">Error: ${message}</div>`,
-  );
+/** Shows a save of the orders refused in the order form's message line: in the database's words, or, to a player who is
+ *  signed out, in R-294's. The form stays as it is, so nothing typed is lost. */
+export async function showTheRefusalOfASaveInTheOrderForm(message: string): Promise<void> {
+  const words = (await thePlayerIsSignedOut()) ? SIGNED_OUT_MID_LOAD : `Error: ${message}`;
+  theElementWithTheId('orders-msg', HTMLElement).innerHTML = String(kcHtml`<div class="msg-error">${words}</div>`);
 }
 
 export async function doSaveOrders(): Promise<void> {
@@ -247,7 +248,7 @@ export async function doSaveOrders(): Promise<void> {
   // Saved for the turn the form shows: a form left open while the turn ran is refused, never saved onto the new turn.
   const { error: saveErr } = await thePagesDb.theOrders.saveThisRealmsDraft(String(gp.game_id), _draftTurn, _payload);
   if (saveErr) {
-    showTheRefusalOfASaveInTheOrderForm(saveErr.message);
+    await showTheRefusalOfASaveInTheOrderForm(saveErr.message);
     return;
   }
   if (currentGamePlayer) currentGamePlayer.orders = _payload; // keep the in-memory draft fresh for light re-renders
@@ -429,7 +430,7 @@ export async function doSubmitOrders(): Promise<void> {
     _subPayload,
   );
   if (error) {
-    showTheRefusalOfASaveInTheOrderForm(error.message);
+    await showTheRefusalOfASaveInTheOrderForm(error.message);
     restoreSubmitWrap('Submit');
     return; // rebuild a live #submit-btn (the Submit-Anyway path removed it)
   }

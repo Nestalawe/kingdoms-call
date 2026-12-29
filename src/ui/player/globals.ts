@@ -1,4 +1,4 @@
-import { setConcede, setDiscoveryChoice, updateEquipTarget, updateRumourTarget } from './items-and-heroes.ts';
+import { setDiscoveryChoice, updateEquipTarget, updateRumourTarget } from './items-and-heroes.ts';
 import { jumpToReportSection, show } from './init.ts';
 import { setMobileView, locateOnMap } from './layout.ts';
 import {
@@ -68,7 +68,7 @@ import {
 } from './briefing-and-submit.ts';
 import { PRIMAL_ARMY_SPEEDS, druidNeedP } from './skills-and-projections.ts';
 import { buildTargetField, leaveToggleAll, updateLeaveTarget, updateRecruitTarget } from './order-targets.ts';
-import { _renderDiplomacyInto, renderDiplomacy, applyMapSymLegend, MAP_SYM } from './map-symbols.ts';
+import { _renderDiplomacyInto, renderDiplomacy, setConcede, applyMapSymLegend, MAP_SYM } from './map-symbols.ts';
 import {
   _closeMapTip,
   highlightMapProv,
@@ -166,7 +166,7 @@ Object.assign(window, {
   reviseOrders, // ui/player/orders-form.ts
   sendMessage, // ui/player/dispatches.ts
   setAuthTab, // ui/player/sign-in.ts
-  setConcede, // ui/player/items-and-heroes.ts
+  setConcede, // ui/player/map-symbols.ts
   setDeskView, // ui/player/dispatches.ts
   setDiploChoice, // ui/player/report.ts
   setDiscoveryChoice, // ui/player/items-and-heroes.ts
