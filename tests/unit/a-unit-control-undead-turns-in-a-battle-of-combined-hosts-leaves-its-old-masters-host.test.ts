@@ -92,6 +92,7 @@ function aBattleOfCopies(
   theCasters: 'realm 0 only' | 'both realms',
   bothHoldUndead: boolean,
   theCasterIsAtAnotherPlace = false,
+  theBoneWatchRalliedFromTheGarrison = false,
 ) {
   const G = JSON.parse(THE_WORLD) as World;
   const tc = createTurnContext(G, [], 3);
@@ -103,6 +104,7 @@ function aBattleOfCopies(
   if (!atk || !def || !field) throw new Error('the world has no king in realm 0 or 1, or no free plain');
   Object.assign(field, { characters: [], features: [], garrisonArmies: [], npcArmies: 0 });
   const theUndead = [aCompany('the Bone Watch', true), ...(bothHoldUndead ? [aCompany('the Barrow Guard', true)] : [])];
+  if (theBoneWatchRalliedFromTheGarrison) Object.assign(theUndead[0] ?? {}, { _garrisonOf: field.id });
   atk.armies = [...theUndead.slice(1), aCompany('the Grey Riders')];
   def.armies = [theUndead[0] ?? aCompany('none'), aCompany('the Mill Watch')];
   for (const [king, casts] of [
@@ -176,6 +178,7 @@ function aBattleOfCopies(
         ),
       ]),
     ),
+    markedOfAGarrison: theUndead.filter((u) => '_garrisonOf' in u).map((u) => u.unitName),
   };
 }
 
@@ -192,6 +195,17 @@ describe('Control Undead in a battle fought on copies of the heroes', () => {
     expect(shown.whoHoldsEach).toEqual({
       'the Bone Watch': ["realm 0's king"],
       'the Barrow Guard': ["realm 1's king"],
+    });
+  });
+
+  // A company that rallied from the province's garrison to the defender remembers its home, where it goes back after the
+  // battle; turned, it is the caster's, and has no home to go back to.
+  test("a company that rallied from the garrison, turned, is the caster's own: no longer the garrison's", () => {
+    const shown = aBattleOfCopies('realm 0 only', false, false, true);
+    expect({ turned: shown.turned, who: shown.whoHoldsEach, marked: shown.markedOfAGarrison }).toEqual({
+      turned: ['the Bone Watch'],
+      who: { 'the Bone Watch': ["realm 0's king"] },
+      marked: [],
     });
   });
 
