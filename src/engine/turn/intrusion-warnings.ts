@@ -13,10 +13,10 @@ import type { TurnContext } from './context.ts';
 
 // ── INTRUSION WARNINGS ────
 // After each phase, the warnings a realm gets of enemy heroes in its land or beside its own heroes, each one its map
-// would show (R-182: the sight rule, enemyCharVisibleTo, on the phase's positions and the provinces it has spied so far:
-// Invisibility, a mist and a lone lurker's spotting roll hide him; a province spied beside his shows him). It takes the turn's
-// context first (src/engine/turn/context.ts): the state, the seasons' names and the turn's warnings so far
-// (_intrusionAcc), which flushIntrusionNotifications (below) writes into the log after the phases, each line a fact
+// would show (R-182: the sight rule, enemyCharVisibleTo, on the phase's positions and the provinces it has spied so far,
+// with its watch-fires, the sight its allies share and the ancestors' watch: Invisibility, a mist and a lone lurker's
+// spotting roll hide him; a province spied beside his shows him). It takes the turn's context first
+// (src/engine/turn/context.ts): the state, the seasons' names and the turn's warnings so far (_intrusionAcc), which flushIntrusionNotifications (below) writes into the log after the phases, each line a fact
 // (the-facts-the-intrusion-warnings-lines-record.ts), its words written in the views.
 // ── INTRUSION NOTIFICATIONS ────
 // After each phase resolves, scan for situations where players need to be notified about things
@@ -29,7 +29,7 @@ export function generateIntrusionNotifications(turnContext: TurnContext, ph: num
     const targetCharProvs = new Set(characters.filter((c) => c.player === targetPi && c.alive).map((c) => c.location));
     const targetKnownProvs = new Set([...targetOwnedProvs, ...targetCharProvs]);
     // what its map would show as the phase ends (R-182), the spotting roll made for the report's turn (R-428)
-    const itsSight = theSightContextOfARealmAsTheTurnRuns(G, targetPi);
+    const itsSight = theSightContextOfARealmAsTheTurnRuns(G, targetPi, { theAncestorsWatchCounts: true });
 
     // Check every other player's characters
     G.players.forEach((actingPlayer, actingPi) => {
