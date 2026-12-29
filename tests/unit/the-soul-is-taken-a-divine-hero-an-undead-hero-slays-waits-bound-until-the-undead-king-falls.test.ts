@@ -2,7 +2,8 @@
 // realm has his soul bound. A bound soul blocks Divine Grace and every realm's Resurrect. Any death of the Undead realm's
 // king frees the souls it bound: they return by Divine Grace as if just fallen, at the start of the turn after the one
 // they are freed in (R-528). A Divine king whose soul is bound is succeeded; freed, he returns as a hero of his realm,
-// not its king. And a Divine hero slain on blighted land never returns by Divine Grace.
+// not its king. And a Divine hero slain on blighted land never returns by Divine Grace. A charmed hero is his own
+// realm's in all of it, whoever holds him (R-559).
 // Sir Aldo of Esterhold (realm 1, Divine, holy ground at Ashvale) falls at Varn's Ford to Captain Vesk of Grimholt
 // (realm 0, Undead, King Morth); Brother Osric of Esterhold stands over the body with Resurrect.
 // Level 1 (unit): the hero's death (handleHeroDeath), both parts of the new turn and Resurrect's work called as the

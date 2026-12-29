@@ -9,6 +9,8 @@
 // asks, after the battle, how many of the world's heroes hold each skeletal company. The caster's own
 // record is found by his id: a case swaps his place in the world's list with another hero's, who gained the company
 // before.
+// A company that rallied from the province's garrison and is turned loses the mark that would send it back to its post:
+// it stays the caster's.
 // The dice that decide are fed in order from the moment the first spell is chosen (pickBattleSpell, stood in by
 // vi.spyOn, which calls the real one): the cast roll 0 succeeds and the draw 0 takes the first undead; every other die
 // is a seeded stream's.

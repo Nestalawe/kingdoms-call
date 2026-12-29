@@ -14,7 +14,8 @@
 // Trolls fight at full strength; with the Crown elsewhere, or its wearer gone by the battle's phase (a maintainer's
 // proviso: a cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two
 // levels short, ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does
-// (R-159): his Druid 4, his Titan Warbeasts ×0.8.
+// (R-159): his Druid 4, his Titan Warbeasts ×0.8. The side's shortfall line names each unit a battle's Curse or
+// Psychic Blast leaves under-led, as the battle counts it.
 // And the War Drum of the Ancients, which no matrix game's commander carries into a battle: the items' registry lifts
 // each unit its bearer leads a quality tier on a die under its 20%, one die a unit however many Drums he carries, and
 // draws none for a commander without one (its runner handed dice that count their draws).

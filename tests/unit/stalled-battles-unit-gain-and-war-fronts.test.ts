@@ -43,7 +43,8 @@
 //   naval split's lines and their phase, a war front's realms, its second column and its one province.
 // - A province claimed with no defender left is not contested, though the battle had pinned the
 //   survivors who then fled (a stalled battle, a host gained); a host of a realm at war with him there keeps it so.
-// - A garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
+// - A garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone, and is not
+//   told as overrun; a garrison that throws the raiser back keeps the companies left standing, not those that fell.
 // - A war front's second column assaults in its turn once the first is thrown back and the fight is
 //   settled, not left hanging.
 import '../lib/the-whole-engine.ts';

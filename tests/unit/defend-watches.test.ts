@@ -13,6 +13,9 @@
 // - runDefendReactions: a general rides out at most once a phase, only into a province of his realm next door (a Good
 //   realm's, up to 2 provinces away: R-470) that an enemy column is marching into, the heaviest such threat, spending a
 //   point for each province of the way; one whose own province is the target holds it.
+//   Only the columns of realms at war with his own count, their strength alone (staged too: a realm at peace with his
+//   marching beside the foe); a way he has no point of the right kind for is no way, so a lighter threat he can reach
+//   calls him, in both passes.
 //   Where the heaviest threat is one he can't ride to and a lighter one is, he rides to the lighter (R-512); staged too,
 //   for columns marching in and for hosts standing in his watch.
 //   Each of the two properties gives the realms their creeds, and always plays a few boards of its own first, so that
