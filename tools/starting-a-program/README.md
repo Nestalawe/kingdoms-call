@@ -4,6 +4,8 @@ A library, not a command. It starts npm, npx, and a package's program from `node
 
 It also stops a program together with every program it started, even once the program itself has ended: by its process group on macOS and Linux, and on Windows, which has none, by `taskkill` and by what Windows records as each leftover's parent ([`stopping-a-program-and-all-it-started.ts`](stopping-a-program-and-all-it-started.ts)).
 
+And it unpacks a tar archive with whichever `tar` comes first, in the archive's own folder ([`unpacking-an-archive-with-whichever-tar-comes-first.ts`](unpacking-an-archive-with-whichever-tar-comes-first.ts)): Git Bash's `tar`, on Windows, can't be given a path such as `C:\...`.
+
 ## Its command
 
 - None: it is a library.
