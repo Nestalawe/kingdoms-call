@@ -37,7 +37,7 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
   (`theOrdersTheFormOffersAHero`), the targets from the player portal booted in jsdom on a stand-in client that holds
   only this game and this realm. Each order is chosen in the hero's first phase as a player chooses it and its target
   field read: a list (`"a list"`), the Recruit Armies boxes (`"boxes"`), a field the player types in (`"typed"`), or no
-  target (`"none"`). A later phase's targets hang on where the earlier phases take the hero, so only the first phase
+  target (`"none"`: Rest, or Pick Up Army where no garrison stands, whose field is read-only or disabled). A later phase's targets hang on where the earlier phases take the hero, so only the first phase
   is read here.
 - **How the view is caught:** in the vm, `playerView` is stood in by a wrapper that keeps each realm's view as the
   report's builder asks for it; nothing in the engine changes, and the report and view come from the same turn.
@@ -106,7 +106,8 @@ played: what the booted form sent).
   point past an heir's limits (4 in all, 2 in one skill), a lead or a declaration it doesn't offer that turn (none on
   turn 1). The turn then checks them as it checks any realm's
   (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
-  A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
+  A target the player types in is taken as typed, as the form takes it; one given to an order that takes none (a Rest
+  with a province) is refused.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of its two heroes, one of them sent to a province that isn't on his list, played with the one refusal:
   `Move "prov:99999" is not a choice the form offers Draven the Damned in Late Summer`.
@@ -299,7 +300,7 @@ turn:
 
   Every target is a string: a list's value as `offered.json` gives it (`prov:3`, a lair's number, a skill's key), the
   Recruit Armies boxes ticked, their values joined by commas (`Forest Wardens|1,Forest Wardens|1` for two), a "typed"
-  target as the player types it (a rite's name), and `""` for an order with no target (Defend, Explore, Rest). `null`
+  target as the player types it, and `""` for an order with no target (Defend, Explore, Rest). `null`
   leaves a phase at "— Choose —", played as Defend. `offered.json` gives each hero's first phase only: a later phase's
   targets hang on where the earlier phases leave him (a Move goes to a province next to that one: each province's
   `neighbours` in `view.json`), and the check judges each phase from there. A hero hired this turn takes his orders

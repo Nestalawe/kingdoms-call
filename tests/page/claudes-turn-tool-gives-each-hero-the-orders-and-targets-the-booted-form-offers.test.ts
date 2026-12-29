@@ -8,7 +8,8 @@
 // the province, Research in any field); a made-up wandering hero who will serve, beside the king, is in his Hire Hero
 // list and its "— choose a hero to hire —" line is not; and no page error. An order a hero's list lacks (Steal, for
 // a hero who isn't a thief, and a name no order has), asked of the form, comes back "not in the form". Then the same
-// form judges a second report (a hero moved): his Move targets follow him.
+// form judges a second report (a hero moved): his Move targets follow him. An order whose field is read-only (Rest)
+// or disabled (Pick Up Army where no garrison stands) takes no target: it is none, never a field to type in.
 // Level 4 (page): the targets live only in the form's page code, which builds them as HTML from the report and the
 // orders drafted before (src/ui/player/order-targets.ts); only the booted portal can say what it offers.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -77,6 +78,16 @@ describe('each hero gets the orders and targets the booted form offers', () => {
     const king = offered.find((h) => heroesOf(report).find((x) => x['id'] === h.id)?.['isKing'] === true);
     expect(targetsOf(king, 'Recruit Armies')?.kind).toBe('boxes');
     expect(valuesOf(targetsOf(king, 'Recruit Armies')).length).toBeGreaterThan(0);
+  });
+
+  test('an order whose field is read-only or disabled takes no target: never a field to type in', async () => {
+    // Rest's field is read-only; Pick Up Army's is disabled where no garrison stands
+    const staged = structuredClone(world);
+    for (const p of staged.world.provinces) p.garrisonArmies = [];
+    for (const h of await form.offers(reportOn(staged), 1)) {
+      expect(targetsOf(h, 'Rest'), `${h.name}: Rest`).toEqual({ kind: 'none' });
+      expect(targetsOf(h, 'Pick Up Army'), `${h.name}: Pick Up Army`).toEqual({ kind: 'none' });
+    }
   });
 
   test('no choice is a list’s “pick one” line, and an empty value the form sends as a choice is kept', () => {

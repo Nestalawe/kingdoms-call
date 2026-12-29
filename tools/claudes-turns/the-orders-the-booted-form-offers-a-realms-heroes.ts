@@ -24,7 +24,7 @@ export interface ATargetTheFormOffers {
   label: string;
 }
 /** What the form's target field is for an order: a list of choices (a select, or the Recruit Armies boxes), a field
- *  the player types in, or none (the order takes no target); 'not in the form' when the hero's order list doesn't
+ *  the player types in, or none (the order takes no target: no field, or one that is read-only or disabled); 'not in the form' when the hero's order list doesn't
  *  hold the name the form's function gave (the two disagree: never, so far). */
 export type TheTargetsOfAnOrder =
   | { kind: 'a list'; choices: ATargetTheFormOffers[] }
@@ -95,7 +95,8 @@ function aClientOnTwoRows(): unknown {
 // Each order chosen in the hero's first phase, its target field read, the choice then put back. A list's choices are
 // its options but the disabled ones and the form's own "pick one" line, which it writes as an empty value framed by
 // dashes ("— Choose target —"); an empty value with other words is a real choice the form sends as it is ("Spy on the
-// province", Research's "Any field of study"). A function in the
+// province", Research's "Any field of study"). A field that is read-only or disabled only tells the player something
+// ("Rest — no target needed"): the order takes no target. A function in the
 // page, given the hero's id and the order names (JSON); returns each order's targets (JSON).
 const READ_THE_TARGETS = `(id, namesJson) => {
   const byId = (x) => document.getElementById(x);
@@ -111,7 +112,7 @@ const READ_THE_TARGETS = `(id, namesJson) => {
     const field = byId('po-target-' + id + '-0');
     if (field && field.tagName === 'SELECT')
       return { order, targets: { kind: 'a list', choices: [...field.options].filter((o) => !o.disabled && (o.value !== '' || !/^\u2014.*\u2014$/.test(o.textContent.trim()))).map((o) => ({ value: o.value, label: o.textContent.trim() })) } };
-    if (field && field.type !== 'hidden') return { order, targets: { kind: 'typed', field: field.type } };
+    if (field && field.type !== 'hidden' && !field.readOnly && !field.disabled) return { order, targets: { kind: 'typed', field: field.type } };
     return { order, targets: { kind: 'none' } };
   });
   sel.value = was; onActionChange(id, 0, 99); window.__kcRun();
@@ -125,7 +126,8 @@ export type TheFormsVerdict =
 
 // A hero's orders given phase by phase, as a player gives them: each order through its select and onActionChange, its
 // target through its field and the field's change (or the Recruit Armies box ticked), so that each later phase is
-// built on where the earlier ones take him (the form's predicted location). An order the form refuses is put back to
+// built on where the earlier ones take him (the form's predicted location). A field that is read-only or disabled is
+// never written to: a target given to its order is refused. An order the form refuses is put back to
 // "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id and his
 // orders (JSON: five phases, each null or { action, target }); returns each phase's verdict (JSON). The card of a hero
 // hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is there only once the order that makes
@@ -157,7 +159,7 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {
     } else if (field && field.tagName === 'SELECT') {
       if (![...field.options].some((x) => x.value === o.target && !x.disabled)) return putBack('not a target the form offers');
       field.value = o.target; field.dispatchEvent(new Event('change'));
-    } else if (field && field.type !== 'hidden') {
+    } else if (field && field.type !== 'hidden' && !field.readOnly && !field.disabled) {
       field.value = o.target; field.dispatchEvent(new Event('change'));
     } else if (o.target !== '' && !(field && field.value === o.target)) return putBack('not a target the form offers');
     run();
