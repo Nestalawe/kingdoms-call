@@ -421,6 +421,10 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   creedOrders: {
     theMostTaxOfLandAnUndeadRealmBlights: 5,
     theProvincesAwayANecromancerGoesToTheDead: 2,
+    theWorthOfABarrowToAnUndeadHost: 160,
+    theWorthOfLandOnTheWayToABarrow: 80,
+    whatEachProvinceToABarrowTakesOffThatWorth: 20,
+    theWorthOfItsOwnUnexploredLandToAnUndeadRealmsScout: 14,
     theProvincesAwayAHostGoesToRecruitOnHolyGround: 2,
     theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: 2,
     theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: 20,

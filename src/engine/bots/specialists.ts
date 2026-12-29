@@ -10,6 +10,10 @@ import {
   theProvincesAHostOnDefendRidesOutAcross,
 } from '../units/defend-ride-outs-ambushes-and-reinforcements.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import {
+  theWorthOfGoingTowardsABarrow,
+  theWorthOfLookingForABarrowInItsOwnLand,
+} from './the-barrows-an-undead-realm-makes-for-first-and-looks-for-in-its-own-land.ts';
 import { theWayOfAMageToTheDead } from './the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
@@ -674,7 +678,7 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     const sc =
       (A_PROVINCES_FULL_MAP - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
       wild +
-      (itsOwn ? theWork.theWorthOfOwnGroundToAScout : 0) -
+      (itsOwn ? theWork.theWorthOfOwnGroundToAScout + theWorthOfLookingForABarrowInItsOwnLand(input) : 0) -
       d * theWork.whatEachStepAwayTakesOffAScoutsTarget;
     if (!best || sc > best.sc) best = { X, d, sc };
   }
@@ -2049,7 +2053,8 @@ export function botScanTargets(
       }
     }
     let score =
-      botTheWealthItKnowsOf(input, N) * T.taxScoreWeight - // as last seen
+      botTheWealthItKnowsOf(input, N) * T.taxScoreWeight + // as last seen
+      theWorthOfGoingTowardsABarrow(input, N.id) - // R-563: an Undead realm's alone
       targetStr +
       (enemyTarget ? T.rivalBias : 0) +
       ec.value +
@@ -2227,7 +2232,8 @@ export function botDistantStrike(
               : 0;
           // its wealth as the realm's picture of it holds it, seen now or as last seen
           const v =
-            botTheWealthItKnowsOf(input, X) * T.taxScoreWeight -
+            botTheWealthItKnowsOf(input, X) * T.taxScoreWeight +
+            theWorthOfGoingTowardsABarrow(input, X.id) -
             tStr +
             (enemyTarget ? T.rivalBias : 0) +
             ec.value +
