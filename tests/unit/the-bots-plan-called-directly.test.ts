@@ -4266,6 +4266,48 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       himselfWithNoKing: '',
     });
   });
+  /** The mark of the Invisibility a mage's plan casts before the lair ('' himself, '2' the king standing with him), by
+   *  the plans the realm's heroes hold (the mage is 1, his king 2, a comrade 3) and the orders the cast comes after. */
+  const theMarkOfAMagesCastBesideHisKing = (turnOrders: Record<string, unknown>, pre: unknown[] = []) => {
+    const hero = { player: 0, alive: true, location: 0, skills: {}, items: [], armies: [] };
+    const mage = { ...hero, id: 1, skills: { melee: 9, illusory: 1 }, _botLairKills: { Weak: 2 } };
+    const den = { name: 'Den', monster: {}, discovered: true, cleared: false };
+    const G = aWorld({
+      characters: [mage, { ...hero, id: 2, name: 'King Aldo', isKing: true }, { ...hero, id: 3 }],
+      world: { provinces: [aProvince({ features: [den] })] },
+      turnOrders,
+    });
+    const orders = fn('botLairPlan')(theInputOf(G, 0), mage, pre, { budget: 10, upkeep: 0 }) as
+      readonly ({ action?: string; target?: string; extra?: string } | null)[] | null;
+    return (orders ?? []).find((o) => o?.action === 'cast_spell' && o.target === 'Invisibility')?.extra;
+  };
+  test('R-481: a computer mage passes over his king when another hero of the realm already hides him this turn, in whichever phase', () => {
+    const cast = (extra: string) => ({
+      action: 'cast_spell',
+      target: 'Invisibility',
+      extra,
+      desc: 'Cast Invisibility',
+    });
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    expect({
+      // another hero names the king, first or later in his plan: the mage hides himself
+      himselfWhenAnotherHidesTheKingFirst: theMarkOfAMagesCastBesideHisKing({ 3: [cast('2'), hold] }),
+      himselfWhenAnotherHidesTheKingLater: theMarkOfAMagesCastBesideHisKing({ 3: [hold, null, cast('2')] }),
+      // the other hides himself, or some other hero, or casts another spell on the king: the king is still to hide
+      theKingWhenAnotherHidesHimself: theMarkOfAMagesCastBesideHisKing({ 3: [cast('')] }),
+      theKingWhenAnotherHidesAThird: theMarkOfAMagesCastBesideHisKing({ 3: [cast('1')] }),
+      theKingWhenAnotherCastsAnotherSpell: theMarkOfAMagesCastBesideHisKing({ 3: [{ ...cast('2'), target: 'Haste' }] }),
+      // his own plan so far, which this one replaces, counts for nothing
+      theKingWhenHisOwnOldPlanNamedHim: theMarkOfAMagesCastBesideHisKing({ 1: [cast('2')] }),
+    }).toEqual({
+      himselfWhenAnotherHidesTheKingFirst: '',
+      himselfWhenAnotherHidesTheKingLater: '',
+      theKingWhenAnotherHidesHimself: '2',
+      theKingWhenAnotherHidesAThird: '2',
+      theKingWhenAnotherCastsAnotherSpell: '2',
+      theKingWhenHisOwnOldPlanNamedHim: '2',
+    });
+  });
   test('the lair ladder: strength for the grade above, tiers of no ladder, candidates of no features or grade', () => {
     const c = { id: 1, player: 0, alive: true, location: 0, skills: { melee: 6 }, items: [] };
     const lairs = (features: unknown) => aWorld({ characters: [c], world: { provinces: [aProvince({ features })] } });
