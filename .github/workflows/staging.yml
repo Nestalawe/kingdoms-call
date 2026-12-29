@@ -22,9 +22,10 @@
 # footer shows (public/kc-staging-footer.js).
 #
 # Once the site is up, the "tries" job uses it in Chrome as people do (.github/scripts/staging-tries.ts): each page
-# opens, the test GM starts a made-up game and resolves a turn, a player reads the turn's report, and the Overlord signs
-# in. It signs in as the test accounts, with the secret STAGING_TEST_PASSWORD, so it installs nothing: plain Node, and
-# the Chrome GitHub's runner comes with. It may only read; a try that fails turns this check red and leaves the site up.
+# opens, the test GM starts a made-up game, its players send orders, the GM resolves the turn, a player reads its
+# report, and the Overlord signs in. It signs in as the test accounts, with the secret STAGING_TEST_PASSWORD, so it
+# installs nothing: plain Node, and the Chrome GitHub's runner comes with. It may only read; a try that fails turns this
+# check red and leaves the site up.
 name: Staging
 
 on:

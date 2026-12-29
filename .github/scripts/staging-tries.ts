@@ -3,9 +3,11 @@
 // They use the site in Chrome as people do, signed in as staging's test accounts, so that a maintainer's list on a
 // pull request holds only what a person must judge:
 //   1. each page opens with no script error, and its footer names the pull request's commit
-//   2. the Game Master signs in, starts the tries' own game (Turn 0) and resolves its first turn
-//   3. a player signs in, sees his games and reads that turn's report
-//   4. the Overlord signs in and sees the accounts and the games
+//   2. the Game Master signs in and starts the tries' own game (Turn 0)
+//   3. each player signs in, sees his games, reads the first turn's report and sends his orders
+//   4. the Game Master resolves the turn, which the page allows once every player's orders are in
+//   5. a player reads the next turn's report
+//   6. the Overlord signs in and sees the accounts and the games
 // They play "Staging test: The Automatic Tries" (supabase/seeds/staging.sql), so the games a maintainer tries by hand
 // stay as they were made. A try that fails turns the "staging tries" check red, saying what the page showed instead;
 // the site stays up.
@@ -19,9 +21,12 @@ import { appendFileSync } from 'node:fs';
 import { chromeStarted, type AChrome, type APage } from './a-page-in-chrome.ts';
 import { deployedIn, messageOf, orWhenEmpty, SITE, stagingRef, waitForThePages } from './staging.ts';
 
-/** The game the tries play, as the seed names it, and the realm of the player who reads its report. */
+/** The game the tries play, as the seed names it, and its players: each one's account and realm. */
 const THE_TRIES_GAME = 'Staging test: The Automatic Tries';
-const THE_PLAYERS_REALM = 'Testmark';
+const THE_PLAYERS = [
+  ['player1', 'Testmark'],
+  ['player2', 'Trialholme'],
+] as const;
 
 const THE_PAGES = [
   'index.html',
@@ -62,7 +67,36 @@ async function signedIn(chrome: AChrome, file: string, account: string, password
   stagingRef(String(database)); // stops at any other address, the live one's too
   await page.write('#si-email', `${account}@kingdoms-call.test`);
   await page.write('#si-password', password);
-  await page.press('#sec-auth button', 'Sign');
+  await page.press('#sec-auth .btn', 'Sign');
+  return page;
+}
+
+/** Signs the Game Master in and opens the tries' game. */
+async function theGmsGame(chrome: AChrome, password: string): Promise<APage> {
+  const page = await signedIn(chrome, 'kingdoms-call-gm-portal.html', 'gm', password);
+  await page.press('.game-card', THE_TRIES_GAME);
+  return page;
+}
+
+/** Signs a player in, opens the tries' game, and waits for all of a turn's report: its realm, provinces and map. */
+async function aPlayersReport(
+  chrome: AChrome,
+  [account, realm]: (typeof THE_PLAYERS)[number],
+  turn: number,
+  password: string,
+): Promise<APage> {
+  const page = await signedIn(chrome, 'kingdoms-call-player-portal.html', account, password);
+  await page.waitFor('his other game', HOLDS, '#my-games-list .game-card', 'Staging test: Two Realms');
+  await page.press('#my-games-list .game-card', THE_TRIES_GAME);
+  await page.waitFor(
+    `Turn ${String(turn)}'s report`,
+    HOLDS,
+    '#report-title',
+    `${THE_TRIES_GAME} — Turn ${String(turn)}`,
+  );
+  await page.waitFor('his realm in the report', HOLDS, '#sec-report', realm);
+  await page.waitFor('his provinces', "document.querySelector('#report-provinces').children.length > 0");
+  await page.waitFor('the map', "document.querySelector('#report-map-svg').children.length > 0");
   return page;
 }
 
@@ -83,13 +117,37 @@ export const THE_TRIES: readonly ATry[] = [
     },
   },
   {
-    name: 'The Game Master signs in, starts a game (Turn 0) and resolves its first turn',
+    name: 'The Game Master signs in and starts a game (Turn 0)',
     run: async (chrome, { password }) => {
-      const page = await signedIn(chrome, 'kingdoms-call-gm-portal.html', 'gm', password);
-      await page.press('.game-card', THE_TRIES_GAME);
+      const page = await theGmsGame(chrome, password);
       await page.press('button', 'Run Turn 0');
       await page.press('button', 'Generate World');
       await page.waitFor('Turn 0 complete', HOLDS, '#detail-msg', 'Turn 0 complete!');
+      noErrorOn(page, "the GM's page");
+    },
+  },
+  {
+    name: "Each player signs in, reads the first turn's report and sends his orders",
+    run: async (chrome, { password }) => {
+      for (const player of THE_PLAYERS) {
+        const page = await aPlayersReport(chrome, player, 1, password);
+        await page.waitFor('his order form', "document.querySelector('#orders-form').children.length > 0");
+        await page.press('#orders-submit-wrap button', 'Submit Orders');
+        // With a season left without an order the page asks first; he sends them as they are.
+        const said = await page.waitFor(
+          'his orders sent, or the question whether to send them unfinished',
+          "document.querySelector('#orders-card').textContent.match(/Submit Anyway|Orders submitted/)?.[0]",
+        );
+        if (said === 'Submit Anyway') await page.press('#orders-submit-wrap button', 'Submit Anyway');
+        await page.waitFor('his orders sent', HOLDS, '#orders-card', 'Orders submitted');
+        noErrorOn(page, `${player[0]}'s page`);
+      }
+    },
+  },
+  {
+    name: "The Game Master resolves the turn, every player's orders in",
+    run: async (chrome, { password }) => {
+      const page = await theGmsGame(chrome, password);
       await page.press('#detail-run-turn-btn', 'Resolve Turn');
       await page.waitFor('Turn 1 resolved', HOLDS, '#detail-msg', 'Turn 1 resolved!');
       if (await page.read(HOLDS, '#detail-msg .msg-error', ''))
@@ -100,15 +158,9 @@ export const THE_TRIES: readonly ATry[] = [
     },
   },
   {
-    name: "A player signs in, sees his games and reads the turn's report",
+    name: "A player reads the next turn's report",
     run: async (chrome, { password }) => {
-      const page = await signedIn(chrome, 'kingdoms-call-player-portal.html', 'player1', password);
-      await page.waitFor('his other game', HOLDS, '#my-games-list .game-card', 'Staging test: Two Realms');
-      await page.press('#my-games-list .game-card', THE_TRIES_GAME);
-      await page.waitFor("Turn 2's report", HOLDS, '#report-title', `${THE_TRIES_GAME} — Turn 2`);
-      await page.waitFor('his realm in the report', HOLDS, '#sec-report', THE_PLAYERS_REALM);
-      await page.waitFor('his provinces', "document.querySelector('#report-provinces').children.length > 0");
-      await page.waitFor('the map', "document.querySelector('#report-map-svg').children.length > 0");
+      const page = await aPlayersReport(chrome, THE_PLAYERS[0], 2, password);
       noErrorOn(page, "the player's page");
     },
   },

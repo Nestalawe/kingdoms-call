@@ -34,9 +34,9 @@ pages before and after the change). If a maintainer finds a problem on staging, 
    request into its base, so its seven letters and digits differ from the staging line's. The "On staging" comment
    names both: the pull request's commit (the staging line) and the commit built (the build line).
 3. The check **"staging tries"** then uses the site by itself, in Chrome, signed in as the test accounts: every page
-   opens without a script error and names this pull request's commit; the test GM starts a game and resolves its first
-   turn; a player reads that turn's report; the Overlord sees the accounts and the games. Red: its run's page says
-   which try failed and what the page showed instead. The checklist needn't repeat any of these.
+   opens without a script error and names this pull request's commit; the test GM starts a game, its
+   two players send orders, the GM resolves the turn, and a player reads its report; the Overlord sees the accounts
+   and the games. Red: its run's page says which try failed and what the page showed instead. The checklist needn't repeat any of these.
 4. Open the staging site, sign in with a test account (below), and follow the pull request's **"What to try
    on staging"** checklist.
 5. Works → talk it through if needed, then merge. Doesn't → say what went wrong on the pull request; new
