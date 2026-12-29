@@ -8,7 +8,7 @@ Serves the pages with Vite's dev server while you work, against your local datab
 
 ## What it uses, and what uses it
 
-- It uses: [`building-the-site/`](../building-the-site/README.md) (the same options as the build).
+- It uses: [`building-the-site/`](../building-the-site/README.md) (the same options as the build) and [`starting-a-program/`](../starting-a-program/README.md) (the Supabase CLI, for `config`).
 - Used by: no tool.
 
 ## How to use it
