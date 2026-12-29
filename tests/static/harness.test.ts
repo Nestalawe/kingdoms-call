@@ -88,8 +88,8 @@
 // `Math.random()`, `Math['random']`, `window.Math.random`, a passed `Math.random`, `new Date()`, `Date.now()`, and the
 // same in the real `run-turn.ts`) are found and its quiet ones aren't; ESLint's suppressions: the list is the one
 // ESLint's command line reads by default, `npm run lint` is `eslint --concurrency=auto .` (in workers, each under
-// Node's memory limit), nothing lints with another list or lets a stale entry through, and on the smallest file the
-// list names, a finding the list lacks fails (exit 1) and an entry the file no longer holds fails (exit 2); no ratchet
+// Node's memory limit), nothing lints with another list or lets a stale entry through, and with a finding planted in a
+// real file, a finding the list lacks fails (exit 1) and an entry the file no longer holds fails (exit 2); no ratchet
 // count has risen, and the ratchet counts the engine's checks of a unit by its type's name outside the rule registry
 // (`unitNameChecksInEngine`: a comparison planted in `src/engine/battle/` raises it by one and fails the ratchet, one
 // in `src/engine/rules/` or a page's code isn't counted), ESLint's suppressions and `public/`'s two scripts and the
@@ -868,9 +868,10 @@ describe('the lint rules', () => {
 
 // ESLint's bulk suppressions: what the rules found when they came in, per file and
 // rule with a count, in the file ESLint's command line reads by default (npm run lint, npm run check, the edit hook)
-// and the ratchet counts (eslintSuppressions). Shown here on the smallest file the list names, with the list written
-// to a temporary file: a finding the list doesn't hold fails (exit 1), as a new one would; a list that holds more than
-// the file has fails too (exit 2), as a fixed finding left in it would, until `npx eslint --prune-suppressions`.
+// and the ratchet counts (eslintSuppressions). The list is empty, so what it does is shown here on a finding planted in
+// a real file (a rule given on the command line, which the file breaks once), with the list written to a temporary
+// file: a finding the list doesn't hold fails (exit 1), as a new one would; a list that holds more than the file has
+// fails too (exit 2), as a fixed finding left in it would, until `npx eslint --prune-suppressions`.
 describe("ESLint's suppressions", () => {
   const list = JSON.parse(read(ESLINT_SUPPRESSIONS_FILE)) as Record<string, Record<string, { count: number }>>;
 
@@ -897,31 +898,33 @@ describe("ESLint's suppressions", () => {
     'a finding the list lacks fails, and so does an entry the file no longer holds',
     timeLimitForTheWork({ toolRuns: 3 }),
     async () => {
-      const [file = ''] = Object.keys(list).sort(
-        (a, b) => fs.statSync(path.join(ROOT, a)).size - fs.statSync(path.join(ROOT, b)).size || a.localeCompare(b),
-      );
-      const own = list[file] ?? {};
-      const [rule = ''] = Object.keys(own);
+      // the rule refuses a file's whole program, so any file breaks it exactly once
+      const file = 'src/engine/clock.ts';
+      const rule = 'no-restricted-syntax';
+      const planted = JSON.stringify({ [rule]: ['error', 'Program'] });
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-suppressions-'));
       const exitOf = (name: string, suppressions: unknown) =>
         new Promise<number>((resolve) => {
           const at = path.join(dir, name);
           fs.writeFileSync(at, JSON.stringify(suppressions));
-          const eslint = packageProgram(ROOT, 'eslint', 'eslint', ['--suppressions-location', at, file]);
+          const eslint = packageProgram(ROOT, 'eslint', 'eslint', [
+            '--rule',
+            planted,
+            '--suppressions-location',
+            at,
+            file,
+          ]);
           execFile(eslint.file, eslint.args, { cwd: ROOT }, (e) => {
             resolve(e ? Number((e as { code?: unknown }).code) : 0);
           });
         });
-      const withoutRule = Object.fromEntries(Object.entries(own).filter(([r]) => r !== rule));
       const [asListed, findingNotListed, oneMoreThanHeld] = await Promise.all([
-        exitOf('as-listed.json', { [file]: own }),
-        exitOf('finding-not-listed.json', { [file]: withoutRule }),
-        exitOf('one-more.json', { [file]: { ...own, [rule]: { count: (own[rule]?.count ?? 0) + 1 } } }),
+        exitOf('as-listed.json', { [file]: { [rule]: { count: 1 } } }),
+        exitOf('finding-not-listed.json', {}),
+        exitOf('one-more.json', { [file]: { [rule]: { count: 2 } } }),
       ]);
       fs.rmSync(dir, { recursive: true, force: true });
-      expect({ file, rule, asListed, findingNotListed, oneMoreThanHeld }).toEqual({
-        file,
-        rule,
+      expect({ asListed, findingNotListed, oneMoreThanHeld }).toEqual({
         asListed: 0,
         findingNotListed: 1,
         oneMoreThanHeld: 2,
@@ -2889,7 +2892,15 @@ describe('the ratchet', () => {
   test("it counts ESLint's suppressions and public/'s two scripts", () => {
     const now = counted;
     expect(now['eslintSuppressions']).toBe(eslintSuppressions());
-    expect(now['eslintSuppressions']).toBeGreaterThan(0);
+    // the list is empty, so that it counts is shown on a planted one: the sum of the counts, not the entries
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-suppressions-counted-'));
+    const planted = path.join(dir, 'planted.json');
+    fs.writeFileSync(
+      planted,
+      JSON.stringify({ 'a.ts': { x: { count: 3 }, y: { count: 1 } }, 'b.ts': { x: { count: 2 } } }),
+    );
+    expect(eslintSuppressions(planted)).toBe(6);
+    fs.rmSync(dir, { recursive: true, force: true });
     expect(now).not.toHaveProperty('eslintWarnings');
     expect(now['sourceJavascriptFiles']).toBe(2);
   });
@@ -2900,7 +2911,9 @@ describe('the ratchet', () => {
     const now = counted;
     const known = JSON.parse(read(KNOWN_ARCHITECTURE_VIOLATIONS_FILE)) as unknown[];
     expect(now['knownArchitectureViolations']).toBe(known.length);
-    expect(now['unusedCode']).toBeGreaterThan(0);
+    // (that unusedCode counts what knip finds: tests/static/the-architecture-rules-refuse-planted-imports-cycles-and-
+    // unused-code.test.ts, on planted unused code)
+    expect(now['unusedCode']).toBeTypeOf('number');
     for (const key of ['knownArchitectureViolations', 'unusedCode']) expect(readBaseline()[key], key).toBeDefined();
   });
 });
