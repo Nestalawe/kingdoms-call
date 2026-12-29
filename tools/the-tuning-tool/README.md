@@ -7,6 +7,15 @@ Proposes a better weights file for one alignment's bots. It draws candidate weig
 - `npm run tune -- --weights <entries> --seed N --candidates K --out <folder>`. Run without options, it prints the
   rest of its options.
 
+## What it exits with
+
+The league's codes ([the league](../the-league/README.md#what-it-exits-with)):
+
+- `0`: it proposed a weights file that holds the competence bar in the full league and isn't worse there.
+- `1`: its proposal fails the bar in the full league, or the full league calls it worse. Its files are written.
+- `2`: refused before any league game: an option missing or wrong, or a weights file or weight it can't read.
+- `3`: it failed once a league had begun: a league game failed, or a file couldn't be written.
+
 ## What it uses, and what uses it
 
 - It uses: [`the-league/`](../the-league/README.md) and [`the-seeded-games-their-setup-and-their-figures/`](../the-seeded-games-their-setup-and-their-figures/README.md).
