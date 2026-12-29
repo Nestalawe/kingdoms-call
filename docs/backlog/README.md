@@ -158,7 +158,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 4. **The words players read:** built.
 5. **Who may join a game** (the database): built.
 6. **The computer realms' choices:** built.
-7. **The computer realms measured again:** built; 827 waits for question 450.
+7. **The computer realms measured again:** built.
 8. **One rule written once, and dead code out:** built.
 9. **Names and comments:** built.
 10. **The last lint exceptions:** built.

@@ -7,7 +7,6 @@
 // only in the plan the pass writes.
 import { describe, expect, test } from 'vitest';
 import {
-  aCompany,
   aRealmOf,
   inWords,
   theOrders,

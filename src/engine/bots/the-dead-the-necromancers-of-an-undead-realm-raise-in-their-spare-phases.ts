@@ -186,7 +186,7 @@ export function theNecromancersRaiseTheDead(input: TheInputAComputerRealmPlansFr
   };
   const alone = new Set(theHeroesAloneWithNothingToDo(input).map((c) => c.id));
   // the king first: the dead are for his host
-  for (const c of [...theNecromancersNow].sort((a, b) => Number(!!b.isKing) - Number(!!a.isKing))) {
+  for (const c of [...theNecromancersNow].sort((a, b) => Number(b.isKing) - Number(a.isKing))) {
     if (!leadsNoCompanies(c)) hisHostWaitsForHisCasts(c);
     const plan = thePlanOfAHero(input, c);
     const places = botOrderLocs(input, c);
