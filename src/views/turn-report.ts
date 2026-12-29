@@ -59,7 +59,7 @@ import {
   theTaxAnEmbargoCuts,
   thePriceOfACompanyUnderAnEmbargo,
 } from '../engine/rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
-import { twoATurn } from '../engine/world/tables.ts';
+import { theMostOfATypeAProvinceRaisesInATurn } from '../engine/world/tables.ts';
 import { itemLore, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../engine/items/tiers-and-hoards.ts';
 import {
   isConsecrated,
@@ -2618,7 +2618,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
             cost: isARealmUnderAnEmbargo(view.me, view.turn)
               ? thePriceOfACompanyUnderAnEmbargo(realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), at)
               : realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)),
-            maxPerTurn: twoATurn(at) || isHome ? 2 : 1, // the same gate as getRecruitLimit (garrisons, fleets, Goblin Hordes; two of anything at the founder's capital)
+            maxPerTurn: theMostOfATypeAProvinceRaisesInATurn(at, isHome === true), // the turn's own gate asks it too (getRecruitLimit)
             // R-245: its move in the realm, as the company would be raised here (its race the recruit's), led by no
             // hero: the base speed and the realm's move discoveries, how it moves (land, air or sea)
             ...garrisonMoveRate({ type: at, race: theRaceARecruitedCompanyTakes(at, p.race) }, view.me),
