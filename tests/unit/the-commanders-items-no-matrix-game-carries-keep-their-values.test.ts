@@ -212,4 +212,26 @@ describe("the battle's Druid check counts a commander's Druid as every rule does
     const c = commander(8, { _curseHalveStat: 'druid' });
     expect(theDruidMultiplier(aTurnWith([c]), c, 'Titan Warbeasts')).toBeCloseTo(0.8, 9);
   });
+  // What a battle's spell takes of his Druid is not on his sheet: the line names every unit the battle weakens, and at
+  // the multiplier the battle fights it with.
+  test.each([
+    ['a Curse', commander(8, { _curseHalveStat: 'druid' }), 0.8],
+    ['a Psychic Blast', commander(8, { _druidNegated: true }), null],
+    ['neither', commander(8), 1],
+  ])("the side's Druid shortfall line names his Titan Warbeasts as the battle counts them after %s", (_spell, c, x) => {
+    const turn = aTurnWith([c]);
+    const theBattles = theDruidMultiplier(turn, c, 'Titan Warbeasts');
+    if (x === null) expect(theBattles).toBeLessThan(0.8);
+    else expect(theBattles).toBeCloseTo(x, 9);
+    const line = druidShortfallLine(
+      turn,
+      { kind: "a hero's host in the battle", heroName: 'Testcommander' },
+      c,
+      [unit('Titan Warbeasts')],
+      'Neutral',
+    );
+    expect(line?.shortfalls ?? []).toEqual(
+      theBattles < 1 ? [{ unitType: 'Titan Warbeasts', penalty: theBattles }] : [],
+    );
+  });
 });

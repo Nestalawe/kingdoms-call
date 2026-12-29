@@ -1,5 +1,4 @@
 import { druIdPenaltyMult } from '../world/tables.ts';
-import { getDruidLevel } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { dragonTamed } from '../discoveries.ts';
 import {
   emit,
@@ -10,7 +9,6 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   seenThereInItsProvinceElseByTheWorld,
 } from '../turn/events-and-their-audiences.ts';
-import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { seaPenalty, terrainMod } from './terrain-and-unit-strength.ts';
 import { KC_THE_GROUNDS_FACTORS_A_BATTLES_NOTE_NAMES_A_UNIT_FOR } from '../../content/kingdoms-call-data.ts';
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
@@ -151,8 +149,8 @@ export function pushBattlecry(narrative: NarrativeLine[], ch: Character, foeName
 // (non-fighting) hero in the province at the battle's phase reads it, and nothing else of the
 // battle, whoever fought it (R-138; the gate reads the tier).
 // Druid shortfall for one side — ONE line naming every under-led unit (2026-09-23d). The same test
-// both paths use: a unit short of its Druid requirement whose penalty actually
-// bites (skeletal / exempt / tamed units return 1.0 and are left out).
+// both paths use, the battle's own: a unit whose Druid penalty bites, what a Curse or a Psychic Blast took of its
+// commander's Druid before the battle counted (skeletal / exempt / tamed units return 1.0 and are left out).
 export function druidShortfallLine(
   turnContext: TurnContext,
   sideName: ASideAsABattlesReportLinesNameIt,
@@ -161,12 +159,9 @@ export function druidShortfallLine(
   align: string,
 ): Extract<NarrativeLine, { kind: "a side's Druid cannot fully command its units" }> | null {
   if (!ch) return null;
-  const lvl = effStat(turnContext, ch, 'druid');
   const shortfalls: AUnitsDruidShortfall[] = [];
   (force || []).forEach((a) => {
     if (!a || a._phantom) return;
-    const req = getDruidLevel(a.type);
-    if (Math.max(0, req - lvl) <= 0) return;
     const pen = druIdPenaltyMult(ch, a, align, dragonTamed(turnContext, ch, a), turnContext.G.characters);
     if (!(pen < 1)) return;
     shortfalls.push({ unitType: a.type, penalty: pen });
