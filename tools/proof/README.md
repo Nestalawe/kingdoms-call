@@ -107,8 +107,8 @@ the tests that guard its line, with no matrix (and no build, but for a browser s
 over the shared ones; a plain list of plants, each with its `tests`, works too. It makes `--jobs` copies of the working
 tree (a quarter of the cores unless given), and each copy takes the next plant: the file planted, `vitest run <its
 tests>`, the file put back. Each plant ends **red** (a test failed on it), **GREEN** (none did: the line needs a unit
-case, or a reason by name), **missing** (the old text isn't there), **broken** (the file no longer compiles, or no test
-ran) or **timed out** (only time limits failed, or it ran past `--limit`, 300 s by default). A plant that timed out isn't
+case, or a reason by name), **missing** (the old text isn't there), **broken** (the file no longer compiles, no test
+ran, or a test file failed at load or in a hook with no failed test: its log says why) or **timed out** (only time limits failed, or it ran past `--limit`, 300 s by default). A plant that timed out isn't
 caught: run it again with `--jobs 1`; the runner never runs a plant twice by itself. It prints a line a plant as each
 ends, then the counts, and keeps `result.json` and each plant's log in the folder it names. The copies are removed
 after (`--keep` keeps them).

@@ -28,6 +28,7 @@ import {
   plantAPatch,
   theFilesOfTheWorkingTree,
 } from '../../tools/proof/copies-of-the-tree.ts';
+import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kc-proof-plant-test-')));
 afterAll(() => {
@@ -154,8 +155,12 @@ describe('a copy of the tree', () => {
   });
 });
 
+// One run of the runner starts about fifteen small programs in turn (git, npm and Node): about 2 s on a Windows laptop,
+// and 10.7 s there at full load.
+const ONE_RUN = timeLimitGivenAsANumber(30_000);
+
 describe('the planted-fault runner', () => {
-  test('names the games and the reports a plant changes, in both sets, and the tests it turns red', () => {
+  test('names the games and the reports a plant changes, in both sets, and the tests it turns red', ONE_RUN, () => {
     const here = path.join(tmp, 'results-plant');
     const o = whatAPlantChanges({
       repo,
@@ -181,7 +186,7 @@ describe('the planted-fault runner', () => {
     expect(describeOutcome(o).join('\n')).toContain('set B: 1 game(s) differ, 1 game(s) with a report that differs');
   });
 
-  test('finds nothing when the patch leaves the game alone', () => {
+  test('finds nothing when the patch leaves the game alone', ONE_RUN, () => {
     const o = whatAPlantChanges({
       repo,
       patch: path.join(repo, 'words.patch'),

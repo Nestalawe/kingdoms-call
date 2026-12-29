@@ -21,6 +21,7 @@ import {
   withRulesChanged,
   withVersion,
 } from '../building-the-site/build.ts';
+import { theLocalSupabasesStatus } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 
 /** The dev server's config, served as /kc-config.js. */
 export const DEV_CONFIG = path.join(ROOT, 'public', 'dev', 'kc-config.js');
@@ -118,9 +119,11 @@ export async function startDevServer(config = DEV_CONFIG, port?: number): Promis
 const entry = process.argv[1];
 if (entry && fs.realpathSync(entry) === fs.realpathSync(import.meta.filename)) {
   if (process.argv[2] === 'config') {
-    const status = JSON.parse(
-      execFileSync('npx', ['supabase@2.120.0', 'status', '-o', 'json'], { encoding: 'utf8', cwd: ROOT }),
-    ) as Record<string, string | undefined>;
+    const { file, args } = theLocalSupabasesStatus();
+    const status = JSON.parse(execFileSync(file, args, { encoding: 'utf8', cwd: ROOT })) as Record<
+      string,
+      string | undefined
+    >;
     const url = status['API_URL'];
     const key = status['PUBLISHABLE_KEY'] ?? status['ANON_KEY'];
     if (!url || !key) throw new Error('npm run dev -- config: supabase status gave no API_URL or key');

@@ -21,8 +21,8 @@ In this order:
 5. **Its reading list:** the lists below for its kind of work, and any section the work needs beyond them.
 6. **The lessons so far** in the run, what to report, and when to stop and ask.
 7. **Its checks:** before each commit, the tests its work touches and the static level
-   (`npx vitest run <its test files> tests/static`). The whole of `npm test`, `npm run lint` and `npx playwright test`
-   run once, before the push ([CLAUDE.md's commands](../../CLAUDE.md#commands)), by the session that pushes.
+   (`npx vitest run <its test files> tests/static`). The checks before a push
+   ([CLAUDE.md's commands](../../CLAUDE.md#commands)) run once, whole, by the session that pushes.
 
 ## One helper for a batch
 

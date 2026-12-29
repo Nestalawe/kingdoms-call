@@ -145,7 +145,7 @@ describe('the class of change', () => {
       i < 8 ? g : { ...g, turns: Array.from({ length: 20 }, (_, t) => `t${String(t)} ${'x '.repeat(6)}`.trim()) };
     const base = BASE.map(long);
     // 8 games of 5 turns ended long before; 50 of the other 52 change from turn 18.
-    const late = base.map((g, i) => (i >= 10 ? alter(g, ['state'], 18) : g));
+    const late = base.map((g, i) => (i >= 10 ? alter(g, ['state', 'log'], 18) : g));
     expect(classify(compareGames(base, late), base)).toBe('reshape');
     const r = buildReport({ base, head: late });
     expect(r.games).toMatchObject({ changed: 50, total: 60, running: 52, from: 18 });
@@ -501,6 +501,61 @@ describe("the headline tells a change to play from a change to the GM log's fiel
 
 // Every realm's report, the branch's run against the base's committed reports.json, in one line under the
 // verdict.
+// A field added to the saved game moves the state's hash every turn, though no turn plays differently.
+describe('the headline says when only the saved game differs', () => {
+  const FIRST = 'Only the saved game differs, in 60 of 60 games:';
+  const altered = (cols: TurnColumn[], n = 60) => BASE.map((g, i) => (i < n ? alter(g, cols) : g));
+  const verdictOf = (head: KeptGame[]) => buildReport({ base: BASE, head }).verdict;
+
+  test('the state alone, or with the writes it goes into: said first, with care, and not as games played differently', () => {
+    for (const cols of [['state'], ['state', 'writes']] as TurnColumn[][]) {
+      const r = buildReport({ base: BASE, head: altered(cols) });
+      expect(r.verdict).toBe(
+        `${FIRST} the GM log, the telemetry, the scripted realm's report, the figures and every word are the same, ` +
+          'turn by turn. That is expected of a change to what the game keeps. But it can also be a change to play that ' +
+          'shows in no line, so say in the pull request which it is.',
+      );
+      const text = renderReport(r);
+      expect(text).toContain('In 60 of 60 games, only the saved game differs.');
+      expect(text).toContain('### Where the games first differ\n');
+      expect(text).not.toMatch(
+        /\d games played out differently|first played out differently|the order of the dice changes/,
+      );
+    }
+    expect(verdictOf(altered(['state'], 3))).toMatch(/^Only the saved game differs, in 3 of 60 games:/);
+  });
+
+  test('its class is still the one a change to play has, so it is judged no more lightly', () => {
+    expect(buildReport({ base: BASE, head: altered(['state']) }).class).toBe('reshape');
+    expect(buildReport({ base: BASE, head: altered(['state'], 3) }).class).toBe('rule change');
+  });
+
+  test('anything else that differs in one game: a change to play, as before', () => {
+    const last = (change: (g: KeptGame) => KeptGame) => altered(['state']).map((g, i) => (i === 59 ? change(g) : g));
+    const others: [string, (g: KeptGame) => KeptGame][] = [
+      ...(['log', 'telemetry', 'report', 'prose', 'logText', 'reportText'] as const).map(
+        (c): [string, (g: KeptGame) => KeptGame] => [c, (g) => alter(g, [c])],
+      ),
+      ['the figures', (g) => ({ ...g, stats: stats(1) })],
+      ['the results', (g) => ({ ...g, results: 'other' })],
+      ['the length', (g) => ({ ...g, turns: g.turns.slice(0, 4) })],
+      ['the scripted cases', (g) => ({ ...g, cases: { encounter: 1, battleChase: 0 } })],
+      ['a report section', (g) => ({ ...g, report: { lastTurnLog: ['p', 'w'] } })],
+    ];
+    for (const [what, change] of others) expect(verdictOf(last(change)), what).not.toContain('Only the saved game');
+    expect(verdictOf(altered(['state']).slice(1)), 'a game missing').not.toContain('Only the saved game');
+  });
+
+  test("a realm's report that differs, of every realm's: a change to play, as before", () => {
+    const everyRealm = (differ: { id: string; line: string }[]) =>
+      ({ played: true, reports: 10, games: 60, compared: true, differ }) as const;
+    const verdict = (differ: { id: string; line: string }[]) =>
+      buildReport({ base: BASE, head: altered(['state']), everyRealm: everyRealm(differ) }).verdict;
+    expect(verdict([])).toContain(FIRST);
+    expect(verdict([{ id: 'bots-00', line: 'from turn 1' }])).not.toContain('Only the saved game');
+  });
+});
+
 describe("every realm's report", () => {
   const reports = (id: string, turns = ['0:a/b 1:c/d 2:e/f', '0:g/h 1:i/j 2:k/l']): ReportsGame => ({
     id,

@@ -29,6 +29,7 @@ import { STILL_IN_THE_GAME_AT_TURN } from '../the-seeded-games-their-setup-and-t
 import {
   theCompetenceBar,
   theCompetenceBarInMarkdown,
+  theLeaguesExitCode,
   THE_FIGURES_TODAYS_BOTS_MISS,
   type AFigureTodaysBotsMiss,
 } from '../the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
@@ -65,6 +66,16 @@ export const THE_SEARCHS_SPREAD = 0.5;
 export const THE_SEARCHS_FINALISTS = 2;
 /** The turn survival is read at: the league's last land check. */
 const SURVIVAL = `${STILL_IN_THE_GAME_AT_TURN}20`;
+
+/** What `npm run tune` exits with, in the league's codes (the tool's README lists them): 0 when the proposal holds the
+ *  bar in the full league and the league doesn't call it worse, 1 when it fails the bar or is worse, 2 when the search is
+ *  refused before any league game, and 3 when it fails once a league has begun. */
+export function theTuningToolsExitCode(
+  howItEnded: Pick<ACandidatesStanding, 'bar' | 'answer'> | 'refused' | 'failed',
+): ReturnType<typeof theLeaguesExitCode> {
+  if (typeof howItEnded === 'string') return theLeaguesExitCode(howItEnded);
+  return theLeaguesExitCode(howItEnded.bar === 'fails' || howItEnded.answer === 'worse' ? 'fails' : 'passes');
+}
 
 /** One weight the search moves: where it is, its value today and its range. */
 export interface AWeightTheSearchMoves {
