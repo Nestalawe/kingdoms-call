@@ -189,7 +189,7 @@ export function pcHitChance(
   const _guardCap = Math.max(0, temperOf(defender.temper).defence || 0);
   return Math.max(PC_HIT_MIN, Math.min(PC_HIT_MAX - _guardCap, dispFloor(chance))); // hard ceiling, applied AFTER every modifier
 }
-export function pcMeleeDamage(attacker: AFighterAsHisBlowIsRead, defender: unknown) {
+export function pcMeleeDamage(attacker: AFighterAsHisBlowIsRead) {
   // Blows scale with the striker's OWN skill (+ceil(Melee/2)), with no bonus for out-skilling the foe: that shows
   // only in the hit chance, not in damage per blow.
   // For characters the bonus reads the RAW skill level (1–9, `meleeRaw`) — combat hit-chance

@@ -2100,7 +2100,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
   // R-043: a note stands until the realm has word of his death (else it lapses with its age)
   [I.generals, I.heroes].forEach((M) => {
     Object.keys(M).forEach((k) => {
-      if (theRealmHasWordThatTheHeroFell(input, Number(k))) delete M[k];
+      if (theRealmHasWordThatTheHeroFell(input, Number(k))) Reflect.deleteProperty(M, k);
     });
   });
   // each rival hero it sees, as its view shows him
@@ -2120,15 +2120,15 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
     };
     if (rec.units) {
       I.generals[e.id] = rec;
-      delete I.heroes[e.id];
+      Reflect.deleteProperty(I.heroes, e.id);
     } else {
       I.heroes[e.id] = rec;
-      delete I.generals[e.id];
+      Reflect.deleteProperty(I.generals, e.id);
     }
   });
   [I.generals, I.heroes].forEach((M) => {
     Object.entries(M).forEach(([k, rec]) => {
-      if (turn - rec.turn > theReach.theTurnsANoteOnAnEnemyCharacterIsKept) delete M[k];
+      if (turn - rec.turn > theReach.theTurnsANoteOnAnEnemyCharacterIsKept) Reflect.deleteProperty(M, k);
     });
   });
   // R-043: the notes are the realm's own; an ally's notes on a realm it is at war with are not copied in

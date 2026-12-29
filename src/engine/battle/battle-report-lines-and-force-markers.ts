@@ -56,8 +56,8 @@ export function forceMarker(
 ): AForceDrawnUpForBattle {
   const { G } = turnContext;
   const color = playerIdx != null && G.players[playerIdx] ? G.players[playerIdx].color || null : null;
-  const guard = !!(opts && opts.guard); // a local chieftain's force — the player portal tints it chieftain-brown
-  const arr = (armies || []).map((a) => ({
+  const guard = !!opts?.guard; // a local chieftain's force — the player portal tints it chieftain-brown
+  const arr = (armies ?? []).map((a) => ({
     type: a.type,
     quality: a.quality,
     unitName: a.unitName || '',
@@ -65,14 +65,14 @@ export function forceMarker(
     phantom: !!a._phantom,
     skeletal: !!a._isSkeletal,
     wildHunt: a._wildHuntUntilTurn != null,
-    wildHuntUntil: a._wildHuntUntilTurn != null ? a._wildHuntUntilTurn : null,
+    wildHuntUntil: a._wildHuntUntilTurn ?? null,
   })); // Wild Hunt tag rides into battle rows too
   // 2026-09-23 (the owner): a host whose commander fell earlier in the battle series fights
   // on under a captain (_leaderlessHost) — its header must not present the dead man as leading it. The battle hands its
   // side's own commander, so no other hero's name is ever asked; the prose writes "<his name>'s leaderless host".
   const _cmdr = opts?.itsCommander;
   const fallenCommandersName =
-    _cmdr && _cmdr.alive === false && _cmdr._leaderlessHost ? _cmdr.name.replace(' (wandering)', '') : null;
+    _cmdr && !_cmdr.alive && _cmdr._leaderlessHost ? _cmdr.name.replace(' (wandering)', '') : null;
   return {
     kind: 'a force drawn up for battle',
     theForce,
@@ -80,7 +80,7 @@ export function forceMarker(
     color,
     neutral: playerIdx == null,
     guard,
-    role: role || '',
+    role: role ?? '',
     howItComesOn: howItComesOn ?? null,
     armies: arr,
   };
@@ -101,7 +101,7 @@ export function theDefendersWithNoGuardToLeadThem(
 // feature, or a rival character) as combat/duel begins. Stored in encounterPlan.notes by the
 // player portal's "Describe your battlecry" field.
 export function battlecryOf(ch: Character | null | undefined) {
-  const n = ch && ch.encounterPlan && ch.encounterPlan.notes;
+  const n = ch?.encounterPlan?.notes;
   return typeof n === 'string' ? n.trim() : '';
 }
 export function pushBattlecry(narrative: NarrativeLine[], ch: Character, foeName: string) {
@@ -128,8 +128,8 @@ export function druidShortfallLine(
 ): Extract<NarrativeLine, { kind: "a side's Druid cannot fully command its units" }> | null {
   if (!ch) return null;
   const shortfalls: AUnitsDruidShortfall[] = [];
-  (force || []).forEach((a) => {
-    if (!a || a._phantom) return;
+  (force ?? []).forEach((a) => {
+    if (a._phantom) return;
     const pen = druIdPenaltyMult(ch, a, align, dragonTamed(turnContext, ch, a), turnContext.G.characters);
     if (!(pen < 1)) return;
     shortfalls.push({ unitType: a.type, penalty: pen });
@@ -147,8 +147,8 @@ export function druidShortfallLine(
 // together).
 export function terrainNoteList(force: Army[] | null | undefined, terrain: string): AUnitTheTerrainMarks[] | null {
   const marked: AUnitTheTerrainMarks[] = [];
-  (force || []).forEach((a) => {
-    if (!a || a._phantom) return;
+  (force ?? []).forEach((a) => {
+    if (a._phantom) return;
     const combined = terrainMod(a.type, terrain) * seaPenalty(a.type, terrain);
     if (
       combined < KC_THE_GROUNDS_FACTORS_A_BATTLES_NOTE_NAMES_A_UNIT_FOR.below ||
@@ -173,22 +173,18 @@ export function emitBattle(
     summaryText?: AFactNotForOneRealmAlone | undefined;
   } | null,
 ) {
-  opts = opts || {};
-  const parts = (participants || []).filter((x) => x != null);
+  opts = opts ?? {};
+  const parts = (participants ?? []).filter((x) => x != null);
   // Every line of the battle, told to those who fought in it (and to the realm whose battle it is), in its province
   // and at its phase. A battle with no province would be seen by the world (R-187: a sight in a battle names its
   // province; no battle has none today).
-  const provinceId = prov && prov.id;
+  const provinceId = prov?.id;
   const fight: FightLine = {
     type: 'combat',
-    ...seenThereInItsProvinceElseByTheWorld(
-      { realms: parts, actor: opts.actor != null ? opts.actor : null },
-      'battle',
-      provinceId,
-    ),
+    ...seenThereInItsProvinceElseByTheWorld({ realms: parts, actor: opts.actor ?? null }, 'battle', provinceId),
     phase: ph ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     hero: opts.charId ?? THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-    heroes: opts.charIds || null,
+    heroes: opts.charIds ?? null,
   };
   // 2026-09-23d (the owner): every line is tagged with this battle's id and its tier, and a
   // losses tally is added (short view only) where the casualty sections begin — see
@@ -198,7 +194,7 @@ export function emitBattle(
   // place after them, with the fight's event (its audience, hero and place, as the tally had). A tally is made from lines for everyone in the fight (the casualty lists, a breach), so a battle with none
   // has no place for one.
   const _bid = ++turnContext._battleSeq;
-  const _lines = (battle && battle.narrative) || [];
+  const _lines = battle?.narrative ?? [];
   _lines.forEach((line) => {
     emitNarrLine(turnContext, line, {
       ...fight,

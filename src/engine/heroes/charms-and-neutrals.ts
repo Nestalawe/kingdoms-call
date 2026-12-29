@@ -181,7 +181,7 @@ export function progressNeutralHeroes(
       nearby = false;
     // 1. TEACHING FIRST — own province, then adjacent ones.
     const here = (byProv.get(c.location) ?? []).filter((o) => o !== c);
-    let ring: AHeroAsTheseRead[] = [];
+    const ring: AHeroAsTheseRead[] = [];
     _neutralAdjIds(gs, provs[c.location]).forEach((nid) => {
       (byProv.get(nid) ?? []).forEach((o) => {
         if (o !== c) ring.push(o);

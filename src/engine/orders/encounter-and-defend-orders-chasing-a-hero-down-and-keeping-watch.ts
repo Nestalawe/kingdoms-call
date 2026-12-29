@@ -1,3 +1,4 @@
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { aHeroACharmSeizesWillNotHuntThisQuarry } from '../rules-on-plain-values/whether-a-hero-a-charm-seizes-will-hunt-a-quarry.ts';
 import { defendSpentThisPhase } from '../turn/mercenary-ids-and-battle-records.ts';
@@ -42,7 +43,7 @@ export function resolveEncounterCharacterOrder(
   // one you spied). The chase + catch + duel is resolved in advancePursuit below.
   const targetId = parseInt(target);
   // R-119: a quarry whose Invisibility holds leaves this realm no trail at all (the same line as no quarry)
-  const quarry = (G.characters || []).find(
+  const quarry = (asItsGuardReadsIt(G.characters) ?? []).find(
     (x) =>
       x.alive &&
       x.id === targetId &&
@@ -188,14 +189,14 @@ export function resolveDefendOrder(turnContext: TurnContext, c: Character, o: Tu
         kind: 'a defender keeps the watch he set in an earlier season',
         heroName: c.name,
         provinceName: prov.name,
-        hasNoColumn: (c.armies || []).length === 0,
+        hasNoColumn: (asItsGuardReadsIt(c.armies) ?? []).length === 0,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
-  } else if ((c.armies || []).length === 0) {
+  } else if ((asItsGuardReadsIt(c.armies) ?? []).length === 0) {
     emit(turnContext, {
       type: 'move',
       fact: { kind: 'a defender with no column lies in wait to ambush', heroName: c.name, provinceName: prov.name },

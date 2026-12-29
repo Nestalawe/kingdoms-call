@@ -24,7 +24,7 @@ const THE_BANDS_A_HEROS_FAME_IS_TOLD_IN: readonly (typeof THE_LOWEST_BAND_A_HERO
   THE_LOWEST_BAND_A_HEROS_FAME_IS_TOLD_IN,
 ];
 function theBandAHerosFameIsToldIn(level: number | null | undefined) {
-  const l = level || 0;
+  const l = level ?? 0;
   return (
     THE_BANDS_A_HEROS_FAME_IS_TOLD_IN.find((band) => l >= band.theLeastLevel) ?? THE_LOWEST_BAND_A_HEROS_FAME_IS_TOLD_IN
   );
@@ -38,7 +38,7 @@ export function theLevelTheBotsReadAHerosFameAs(level: number | null | undefined
   return theBandAHerosFameIsToldIn(level).theLevelTheBotsReadItAs;
 }
 export function topSkillOf(char: HeroWithSkills | null | undefined): { skill: string; level: number } | null {
-  const skills = Object.entries((char && char.skills) || {}).filter(([, v]) => v > 0);
+  const skills = Object.entries(char?.skills ?? {}).filter(([, v]) => v > 0);
   if (!skills.length) return null;
   const maxLevel = Math.max(...skills.map(([, v]) => v));
   const tied = skills.filter(([, v]) => v === maxLevel);

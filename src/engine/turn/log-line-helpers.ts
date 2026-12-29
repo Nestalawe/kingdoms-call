@@ -147,23 +147,21 @@ export const telSpell = (
   roll: number,
   ctx: string,
 ) => {
-  try {
-    if (ch?.player != null)
-      recordForTheStatistics(turnContext, {
-        kind: 'a spell worked in a battle or a duel, for the statistics',
-        record: {
-          ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
-          pi: ch.player,
-          charId: ch.id,
-          spell,
-          school,
-          lvl,
-          chance,
-          ok: roll <= chance,
-          ctx,
-        },
-      });
-  } catch (_te) {}
+  if (ch?.player != null)
+    recordForTheStatistics(turnContext, {
+      kind: 'a spell worked in a battle or a duel, for the statistics',
+      record: {
+        ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
+        pi: ch.player,
+        charId: ch.id,
+        spell,
+        school,
+        lvl,
+        chance,
+        ok: roll <= chance,
+        ctx,
+      },
+    });
 };
 
 // ── NO SILENT SEASON (a maintainer's decision of 9 October 2026) ────

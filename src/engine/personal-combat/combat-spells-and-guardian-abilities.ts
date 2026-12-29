@@ -544,9 +544,7 @@ export function pcMonsterSpecial(
   const _w = sp.dmgW ?? null;
   if (_w !== 0) {
     let d =
-      _w != null
-        ? Math.max(1, Math.round(pcMeleeDamage(actor, foe) * _w))
-        : rng(...aDamageRangeAsTheDiceReadIt(sp.dmg));
+      _w != null ? Math.max(1, Math.round(pcMeleeDamage(actor) * _w)) : rng(...aDamageRangeAsTheDiceReadIt(sp.dmg));
     if (/hits twice/i.test(eff)) d *= 2;
     dealt = pcTakeHit(turnContext, foe, d, narrative, actor.name, sp.name);
     if (dealt)

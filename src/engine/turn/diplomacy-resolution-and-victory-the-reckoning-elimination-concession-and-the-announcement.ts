@@ -252,7 +252,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
             });
           continue;
         }
-        if (next === THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN) delete G.relations[key];
+        if (next === THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN) Reflect.deleteProperty(G.relations, key);
         else G.relations[key] = next;
         // R-278: the turn the pair's alliance began, recorded as it begins (the next turn) and taken away as it ends
         theTurnThePairsAllianceBeganKeptInStep(G, key);

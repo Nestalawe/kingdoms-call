@@ -77,9 +77,6 @@ export function playerEvents(
   // The lines of the turn the realm reads, each with how it reaches it: the gate's.
   const theLinesItReads = theLinesOfTheTurnTheRealmReads(turnLog, G, pi, sight, theAudienceOfEachLine);
   const playerOwnedProvs = new Set(G.players[pi]?.provinces ?? []);
-  const playerCharProvs = new Set(
-    (asItsGuardReadsIt(G.characters) ?? []).filter((c) => c.player === pi && c.alive).map((c) => c.location),
-  );
   // Build the full set of province IDs this player can see
   const playerVisitedProvs = new Set([...playerOwnedProvs]);
   G.world.provinces.forEach((p) => {

@@ -25,7 +25,7 @@ import type {
 export function fmtRoll(chance: number, roll: number) {
   const c = Math.max(0, Math.min(100, dispFloor(chance)));
   const r = dispFloor(roll);
-  return `${c}% [roll ${r} ${r <= c ? '✓' : '✗'}]`;
+  return `${String(c)}% [roll ${String(r)} ${r <= c ? '✓' : '✗'}]`;
 }
 export function describeArmy(armies: readonly AUnitAsDescribeArmyNamesIt[] | null | undefined) {
   if (!armies || armies.length === 0) return 'no armies';
@@ -39,10 +39,10 @@ export function describeArmy(armies: readonly AUnitAsDescribeArmyNamesIt[] | nul
       named.push(`${a.unitName} (${a.type}, ${a.quality})`);
     } else {
       const key = `${a.quality} ${a.type}`;
-      unnamed[key] = (unnamed[key] || 0) + 1;
+      unnamed[key] = (unnamed[key] ?? 0) + 1;
     }
   });
-  const unnamedStrs = Object.entries(unnamed).map(([k, n]) => (n > 1 ? `${n}× ${k}` : k));
+  const unnamedStrs = Object.entries(unnamed).map(([k, n]) => (n > 1 ? `${String(n)}× ${k}` : k));
   return [...named, ...unnamedStrs].join(', ') || 'no armies';
 }
 /** The words of a skill shown, " (Spy 3)", or none. */

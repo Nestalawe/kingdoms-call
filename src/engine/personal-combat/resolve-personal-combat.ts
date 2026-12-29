@@ -397,7 +397,7 @@ export function resolvePersonalCombat(
     // ── Mirror Image: while an illusion fights, the victim battles their own phantom and the
     // caster concentrates (no other actions). Each round the victim may disbelieve.
     if (state.mirror) {
-      const { caster, victim, phantasm } = state.mirror;
+      const { caster, victim } = state.mirror;
       // Disbelief chance (the spells' registry): a hero's by all his skill levels together; a guardian,
       // tougher, harder to fool; a Mirror Shard's half (the items' registry).
       const theVictimsHero = asItsGuardReadsIt<AHeroAsTheFightReadsHim>(victim.ref);
@@ -455,7 +455,7 @@ export function resolvePersonalCombat(
       while (free > 0 && foe.hp > 0 && state.range === 'melee') {
         const hit = pcHitChance(turnContext, actor, foe);
         if (kcRng() * 100 < hit) {
-          const dmg = pcMeleeDamage(actor, foe);
+          const dmg = pcMeleeDamage(actor);
           narrate(narrative, {
             kind: 'a fighter takes a free strike at the foe',
             actorName: actor.name,
@@ -569,7 +569,7 @@ export function resolvePersonalCombat(
   // step marks) says where that blow began in the narrative. Granted → the blow is stayed: the
   // lines of the blow are dropped (private skill-rise markers are kept) and the coward escapes.
   // Refused → the plea is spliced in before the blow, which then falls as already written.
-  let _mercyShift: [index: number, inserted: number][] = []; // [index, lines inserted] — keeps a second combatant's mark true after a splice
+  const _mercyShift: [index: number, inserted: number][] = []; // [index, lines inserted] — keeps a second combatant's mark true after a splice
   const _mercyAt = (fm: AFatalMark | null | undefined) => {
     let at = fm?.arr === narrative && fm.idx <= narrative.length ? fm.idx : narrative.length;
     _mercyShift.forEach(([ix, n]) => {

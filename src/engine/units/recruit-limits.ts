@@ -29,10 +29,13 @@ export function canRecruit(
   playerIndex: number | null,
 ) {
   const { recruitedThisTurn } = turnContext;
-  return (recruitedThisTurn[`${provId}:${armyType}`] || 0) < getRecruitLimit(turnContext, armyType, prov, playerIndex);
+  return (
+    (recruitedThisTurn[`${String(provId)}:${armyType}`] ?? 0) <
+    getRecruitLimit(turnContext, armyType, prov, playerIndex)
+  );
 }
 export function recordRecruit(turnContext: TurnContext, armyType: string, provId: number, qty?: number | null) {
   const { recruitedThisTurn } = turnContext;
-  const key = `${provId}:${armyType}`;
-  recruitedThisTurn[key] = (recruitedThisTurn[key] || 0) + (qty != null ? qty : 1);
+  const key = `${String(provId)}:${armyType}`;
+  recruitedThisTurn[key] = (recruitedThisTurn[key] ?? 0) + (qty ?? 1);
 }

@@ -510,7 +510,7 @@ export function armStr(
           : Math.max(1, _tmod);
     } // MARCH L8: terrain bonuses doubled, no terrain penalties
     if (army._laNoTerrain && _tmod > 1) _tmod = 1; // MARCH L9 Lightning Advance: the ambushed side gets no terrain bonus
-    let terrainMultFinal = _tmod * sp;
+    const terrainMultFinal = _tmod * sp;
     // (Home-of-the-Wild forest/jungle ×1.5 for Creatures is applied ONCE, below, keyed on the
     // realm — a duplicate copy that lived here caused a ×2.25 double-dip for Druidic-aligned
     // commanders and has been removed.)

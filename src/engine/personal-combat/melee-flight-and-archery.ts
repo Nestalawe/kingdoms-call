@@ -120,7 +120,7 @@ export function pcTryCounter(
   if (roll < hit) {
     hero._didMelee = true;
     pcCombatXP(turnContext, hero, 'melee');
-    const dmg = pcMeleeDamage(hero, foe);
+    const dmg = pcMeleeDamage(hero);
     // announce the riposte BEFORE the blow is resolved: pcTakeHit writes any ward / armour / parry line as it computes
     // the damage, so an announcement after it would sit an armour line under the missed blow it answers. The order is
     // announce → armour → damage, the same as an ordinary strike ("attacks … ✓" → armour → "strikes … for N").
@@ -182,7 +182,7 @@ export function pcMeleeStrike(
   if (roll <= hitI) {
     actor._didMelee = true;
     pcCombatXP(turnContext, actor, 'melee');
-    const dmg = pcMeleeDamage(actor, foe);
+    const dmg = pcMeleeDamage(actor);
     const dealt = pcTakeHit(turnContext, foe, dmg, narrative, actor.name, 'blow');
     if (dealt)
       narrate(narrative, {
@@ -304,7 +304,7 @@ export function pcFreeStrike(
   if (roll <= hitI) {
     actor._didMelee = true;
     pcCombatXP(turnContext, actor, 'melee');
-    const dealt = pcTakeHit(turnContext, foe, pcMeleeDamage(actor, foe), narrative, actor.name, 'free strike');
+    const dealt = pcTakeHit(turnContext, foe, pcMeleeDamage(actor), narrative, actor.name, 'free strike');
     if (dealt)
       narrate(narrative, {
         kind: 'a fighter lands the free strike',

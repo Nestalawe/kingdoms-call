@@ -122,7 +122,7 @@ export function noteGraveIntel(
   // Standing in the province and finding it bare is knowledge too: forget the old record rather
   // than keep promising graves the character can see are not there. (Never on a partial reading.)
   if (list?.length === 0) {
-    if (!partial) delete pl._graveIntel[provId];
+    if (!partial) Reflect.deleteProperty(pl._graveIntel, provId);
     return;
   }
   const prev: Partial<AGraveRecord> = pl._graveIntel[provId] ?? {};
@@ -172,7 +172,7 @@ export function takeBestGrave(
     try {
       if (!g) return 0; // (no grave: the read below threw, and the catch gave 0)
       return unitBaseStrength({ type: g.type, quality: g.quality || 'Average' });
-    } catch (e) {
+    } catch {
       return 0;
     }
   };

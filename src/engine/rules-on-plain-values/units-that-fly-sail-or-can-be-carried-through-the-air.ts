@@ -52,7 +52,7 @@ export function isAirCarriable(a: UnitOfAType | null | undefined): boolean {
 // primal winged beasts). Any grounded unit that can be neither carried nor fly on its own — a
 // horse, a fleet, a walking creature/monster — anchors the column to the earth.
 export function getFlyCapability(armies: readonly (UnitOfAType | null | undefined)[] | null | undefined): boolean {
-  armies = (armies || []).filter((a) => a && !a._phantom); // spectral doubles are weightless — never carried, never counted
+  armies = (armies ?? []).filter((a) => a && !a._phantom); // spectral doubles are weightless — never carried, never counted
   if (armies.length === 0) return false;
   let carriers = 0,
     carried = 0,

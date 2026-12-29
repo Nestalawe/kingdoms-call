@@ -47,7 +47,6 @@ export const HeirChoicesSchema = z.object({
   temper: z.string(),
   base: SkillLevelsSchema,
 });
-export type HeirChoices = z.infer<typeof HeirChoicesSchema>;
 
 /** A dispatch to other realms: to every realm (`'all'`) or to the realms listed by index. */
 export const DispatchSchema = z.object({

@@ -331,22 +331,20 @@ export function resolveCastSpellOrder(
     }
   }
   const castRoll = d100();
-  try {
-    recordForTheStatistics(turnContext, {
-      kind: 'a spell cast by the Cast Spell order, for the statistics',
-      record: {
-        ph,
-        pi: c.player,
-        charId: c.id,
-        spell: spellName,
-        school,
-        lvl: spellLevel,
-        chance: castChance,
-        ok: castRoll <= castChance,
-        item: !!_itemCast,
-      },
-    });
-  } catch (_te) {}
+  recordForTheStatistics(turnContext, {
+    kind: 'a spell cast by the Cast Spell order, for the statistics',
+    record: {
+      ph,
+      pi: c.player,
+      charId: c.id,
+      spell: spellName,
+      school,
+      lvl: spellLevel,
+      chance: castChance,
+      ok: castRoll <= castChance,
+      item: !!_itemCast,
+    },
+  });
   if (_itemCast) {
     emit(turnContext, {
       type: 'system',

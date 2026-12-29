@@ -479,12 +479,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     });
     const effSpd = thePools.land,
       effSeaSpd = thePools.sea;
+    let _effAirSpd = 0;
     {
       const canFlyRep = getFlyCapability(armies) && !armies.every((a) => AERIAL_UNIT_TYPES.has(a.type));
       // the force's FLYING pace for the army summary line — the slowest flyer when the whole column
       // takes to the air (all winged, or the flyers carry every foot soldier); 0 when anything is
       // left on the ground.
-      var _effAirSpd = 0;
       if (armies.length > 0 && (canFlyRep || armies.every((a) => AERIAL_UNIT_TYPES.has(a.type)))) {
         const _fs = armies.filter((a) => AERIAL_UNIT_TYPES.has(a.type)).map((a) => repSpd(a));
         if (_fs.length) _effAirSpd = Math.min(..._fs);

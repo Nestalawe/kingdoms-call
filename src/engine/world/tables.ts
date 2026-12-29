@@ -3,7 +3,6 @@ import {
   KC_HUMANOID_RACES,
   KC_TEMPERS,
   KC_THE_GOLD_A_LAIRS_HOARD_HOLDS_BY_ITS_GUARDIANS_POWER,
-  KC_TERRAIN_COLORS,
   KC_UNIT_CLASS,
   KC_UNIT_TYPES_RAISED_TWO_A_TURN_BESIDE_THE_GARRISONS_AND_THE_HUMANOID_FLEETS,
   PROVINCE_ARMIES_P,
@@ -121,7 +120,6 @@ interface TheStateAsTheBackfillReadsIt {
 // Self-contained mini game engine for the portal
 // (mirrors the logic in kingdoms-call-gm.html / game.js)
 
-export const TERRAIN_COLORS_P = { ...KC_TERRAIN_COLORS };
 export const RACES_P = KC_HUMANOID_RACES.slice();
 // The four playable humanoid races, as a Set, for world-gen membership tests (a province race is
 // either one of these, null for open sea, or a 'Primal:<sub-race>' string).

@@ -22,8 +22,9 @@ of `src/` gets typescript-eslint's two type-aware sets too, `strictTypeChecked` 
 tests and tools do: TypeScript checks every file, since `ban-ts-comment`, as those sets set it, refuses the line that
 switches its check off (`// @ts-nocheck`) in every TypeScript file. Only one rule of those
 sets is off: `non-nullable-type-assertion-style`, which asks for `x!` where `no-non-null-assertion` forbids it.
-**Every rule is an error; none warns**. The findings the rules let through are listed in
-`eslint-suppressions.json`, ESLint's own bulk suppressions, per file and rule with a count. The command line reads it
+**Every rule is an error; none warns**. A finding the rules let through would be listed
+in `eslint-suppressions.json`, ESLint's own bulk suppressions, per file and rule with a count: the list is empty, and the
+ratchet keeps it so. The command line reads it
 (`npm run lint`, `npm run check`, the edit hook): a new finding fails, and a listed one that no longer occurs fails too
 until it is taken out of the list (`npx eslint --prune-suppressions`,
 [traps.md](../traps.md#a-fixed-lint-finding-must-leave-the-suppressions)). Four rules are the site's own. `consistent-type-assertions` (no `as` but `as const`) and
@@ -212,8 +213,8 @@ to the real one: a spy on `d100` reaches thousands of calls in a few bot turns a
 
 ## A fixed lint finding must leave the suppressions
 
-Every lint rule is an error. The findings the rules let through are listed in
-`eslint-suppressions.json`: ESLint's bulk suppressions, which say, per file and rule, how many findings that file may
+Every lint rule is an error. A finding the rules let through would be listed in
+`eslint-suppressions.json`, which is empty today: ESLint's bulk suppressions, which say, per file and rule, how many findings that file may
 hold. ESLint's command line reads it (`npm run lint`, `npm run check`, the edit hook); its API (`new ESLint()`, as
 `tests/static/harness.test.ts` uses) doesn't. The ratchet counts the list (`eslintSuppressions`), so it only falls.
 

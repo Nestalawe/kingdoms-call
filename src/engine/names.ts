@@ -192,9 +192,9 @@ export function nextHeroName(alignment: string) {
   // Theoretical safety net (never reached while pools exceed the hero count): mint a unique variant
   // by appending a numeral so the FULL name still can't collide.
   if (!first) {
+    const base = ALL_HERO_FIRSTS[0] ?? 'Wanderer';
     let n = 2,
-      cand: string,
-      base = ALL_HERO_FIRSTS[0] ?? 'Wanderer';
+      cand: string;
     do {
       cand = `${base} ${_toRoman(n)}`;
       n++;
@@ -203,9 +203,9 @@ export function nextHeroName(alignment: string) {
     _usedHeroFirsts.add(first);
   }
   if (!ep) {
+    const base = ALL_HERO_EPITHETS[0] ?? 'the Unknown';
     let n = 2,
-      cand: string,
-      base = ALL_HERO_EPITHETS[0] ?? 'the Unknown';
+      cand: string;
     do {
       cand = `${base} ${_toRoman(n)}`;
       n++;

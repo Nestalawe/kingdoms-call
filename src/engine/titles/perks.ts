@@ -81,16 +81,14 @@ export function noteEspionage(
   kind: AnActOfEspionageTheSpymastersLedgerNotes,
 ) {
   if (!G || !c || provId == null) return;
-  try {
-    (G._espionageLedger ??= []).push({
-      byPi: c.player ?? null,
-      charId: c.id,
-      charName: c.name,
-      isKing: !!c.isKing,
-      provId,
-      kind,
-    });
-  } catch (_e) {}
+  (G._espionageLedger ??= []).push({
+    byPi: c.player ?? null,
+    charId: c.id,
+    charName: c.name,
+    isKing: !!c.isKing,
+    provId,
+    kind,
+  });
 }
 // TITLE MERIT: Cartographer. Banks the percentage points of ground a character's own marching and
 // exploring actually ADDED \u2014 the delta after the 100% clamp, never the raw roll, so grinding

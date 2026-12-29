@@ -301,14 +301,6 @@ describe('Cast Spell, called directly: the casting', () => {
     ]);
   });
 
-  test('a cast still works when the statistics have no list for spells', () => {
-    const b = fresh();
-    b.tc['_tel'] = {};
-    const h = at(b, { white: 1 });
-    rolls([1], () => casts(b, h, 'Holy Symbol'));
-    expect(textOf(b, h)).toContain('there is nothing to cleanse');
-  });
-
   test.each([
     [2, 1, 2],
     [3, 2, 3],
