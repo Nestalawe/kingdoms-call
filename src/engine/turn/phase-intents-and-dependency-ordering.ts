@@ -30,7 +30,8 @@ import {
 import { aKingsOrderOfThisKindWasGivenThisTurn } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import type { HeroInABattle } from '../army-tables.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from './context.ts';
+import type { TurnContext } from './context.ts';
+import type { TurnOrder } from '../../schemas/orders-a-realm-submits.ts';
 
 /** What a hero acting this phase intends (buildPhaseIntents): his order and its kind, whether he leads a column, his
  *  initiative, where he stands and where a march takes him; the interlocks and the reinforcements cancel it, saying
@@ -53,11 +54,6 @@ export interface APhaseIntent {
 }
 /** The phase's intents, by hero. */
 export type ThePhasesIntents = ReadonlyMap<number, APhaseIntent>;
-/** The heroes' orders for the turn as the pipeline reads them while the turn runs (the saved state holds them
- *  cleared, as nulls): by hero (or none), then by phase (or none). */
-type TheTurnsOrdersAsThePipelineReadsThem = Readonly<
-  Partial<Record<string, readonly (TurnOrder | null | undefined)[]>>
->;
 
 // ── THE PHASE PIPELINE: INTENTS, DEPENDENCY ORDERING, MOVEMENT INTERLOCKS ────
 // Before anyone acts in a phase: what every acting character intends to do (buildPhaseIntents), the order they act in
@@ -187,9 +183,8 @@ export function hisOrderIsAMove(
 export function buildPhaseIntents(turnContext: TurnContext, ph: number): Map<number, APhaseIntent> {
   const { G } = turnContext;
   const intents = new Map<number, APhaseIntent>();
-  const turnOrders: TheTurnsOrdersAsThePipelineReadsThem = G.turnOrders;
   actingThisPhase(turnContext, ph).forEach((c) => {
-    const order = (turnOrders[c.id] ?? [])[ph] ?? null;
+    const order = (G.turnOrders[c.id] ?? [])[ph] ?? null;
     // a Night Attack the king may give is a Move by night (R-314): the phase reads it as a Move, marked by night
     const byNight =
       normaliseAction(order) === THE_HERO_ORDERS.night_attack.key && aNightAttackHeMayGive(turnContext, c, order);
@@ -289,11 +284,10 @@ export function phaseInitCompare(
   ph: number,
 ): (a: Pick<Character, 'id' | 'skills'>, b: Pick<Character, 'id' | 'skills'>) => number {
   const { G } = turnContext;
-  const turnOrders: TheTurnsOrdersAsThePipelineReadsThem = G.turnOrders;
   return (a, b) =>
     whichOfTwoHeroesActsFirstInAPhase(
-      { id: a.id, action: normaliseAction((turnOrders[a.id] ?? [])[ph]), skills: theSkillsAHeroCounts(a) },
-      { id: b.id, action: normaliseAction((turnOrders[b.id] ?? [])[ph]), skills: theSkillsAHeroCounts(b) },
+      { id: a.id, action: normaliseAction((G.turnOrders[a.id] ?? [])[ph]), skills: theSkillsAHeroCounts(a) },
+      { id: b.id, action: normaliseAction((G.turnOrders[b.id] ?? [])[ph]), skills: theSkillsAHeroCounts(b) },
     );
 }
 
@@ -305,10 +299,9 @@ export function orderPhaseActors(
   intents: ThePhasesIntents,
 ): Character[] {
   const { G } = turnContext;
-  const turnOrders: TheTurnsOrdersAsThePipelineReadsThem = G.turnOrders;
   const heroes = [...intents.values()].map(({ c }) => ({
     id: c.id,
-    action: normaliseAction((turnOrders[c.id] ?? [])[ph]),
+    action: normaliseAction((G.turnOrders[c.id] ?? [])[ph]),
     // each hero's skills as he counts them (a lent King's Arm among them: R-473)
     skills: theSkillsAHeroCounts(c),
     c,

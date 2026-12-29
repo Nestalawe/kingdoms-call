@@ -21,7 +21,7 @@ import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const TURN = 12;
-type Orders = ({ action?: string; target?: string } | null)[];
+type Orders = ({ action?: string; target?: string } | null | undefined)[];
 
 /** Realm 0 (Good, at peace) holds the middle province, which raises nothing, and, two steps off, its capital, which raises
  *  Men-at-Arms. Beside the middle lies the Ford, nobody's, held by two companies. */

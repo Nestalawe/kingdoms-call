@@ -161,7 +161,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 7. **The computer realms measured again:** built; 827 waits for question 450.
 8. **One rule written once, and dead code out:** built.
 9. **Names and comments:** built.
-10. **The last lint exceptions:** built; then 369, one type for a turn's orders.
+10. **The last lint exceptions:** built.
 11. **Tests that fail only on a busy computer:** built.
 12. **Tests that would miss a fault:** built.
 13. **The backlog's check, the tests' words and the closings:** built.
@@ -169,7 +169,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
 16. **CI and staging:** 942, 349, 693, 314.
 
-**The order:** 9 and 10. Batches 11 to 16
+**The order:** batches 11 to 16
 change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then

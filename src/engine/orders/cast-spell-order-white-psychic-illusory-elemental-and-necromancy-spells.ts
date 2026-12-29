@@ -45,10 +45,10 @@ import { servesARealm } from './spells/what-an-action-spell-of-the-cast-spell-or
 import type {
   AHeroAsTheCastMarksHim,
   AProvinceAsTheCastMarksIt,
-  AnOrderAsTheCastMarksIt,
   TheStateAsTheCastReadsIt,
   ASpellAsTheCastReadsIt,
 } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
+import type { TurnOrder } from '../../schemas/orders-a-realm-submits.ts';
 import { theBarrowsARealmHoldsAndHasFound } from '../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
 
 // ── THE CAST SPELL ORDER ──
@@ -76,7 +76,7 @@ function theIdOfTheHeroASpellsMarkNames(G: TheStateAsTheCastReadsIt, extra: stri
 export function resolveCastSpellOrder(
   turnContext: TurnContext,
   c: AHeroAsTheCastMarksHim,
-  o: AnOrderAsTheCastMarksIt,
+  o: TurnOrder,
   ph: number,
   target: string,
   extra: string | null | undefined,

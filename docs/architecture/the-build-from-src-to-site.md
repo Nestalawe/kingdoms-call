@@ -87,8 +87,9 @@ ES modules, built by Vite; every file is TypeScript (`.ts`).
     both built from the hero orders' rows in content):
     `processOrder` reads an order's action as one, so a kind with no resolver in the hero orders' registry fails to compile. TypeScript
     checks these types and the map's `satisfies`, and every file that reads them against them (a line's `targets` may
-    hold null: callers pass `[c.player]`). Beside them in
-    `context.ts`: `TurnOrder` (a hero's order for a phase as the turn holds it); in the events file
+    hold null: callers pass `[c.player]`). In
+    `src/schemas/orders-a-realm-submits.ts`: `TurnOrder` (a hero's order for a phase as the turn holds it) and
+    `TheTurnsOrders` (every hero's, `GameState.turnOrders`); in the events file
     (`engine/turn/events-and-their-audiences.ts`), `NarrativeLine` (a line of a fight's narrative: its words, or the
     fact they are written from). Engine files declare a few shapes of their own
     (`LadderRow` in `battle/ladder.ts`, `SightContext` in

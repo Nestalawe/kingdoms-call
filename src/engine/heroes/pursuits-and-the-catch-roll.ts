@@ -54,7 +54,7 @@ import {
 } from './a-hero-fights-one-personal-combat-a-phase.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { TurnContext } from '../turn/context.ts';
 
 /** A unit of a province's garrison as the chase's claim reads it: the realm whose hulls a naval retreat left ashore
  *  there (the sea lift's mark), or none. */
@@ -64,9 +64,6 @@ type AGarrisonUnitAsTheClaimReadsIt = ArmyInABattle & { readonly _navalHold?: nu
 function whetherItsBattleIsUnresolvedNow(prov: Pick<Province, '_battleUnresolved'>): boolean | undefined {
   return prov._battleUnresolved;
 }
-/** The heroes' orders for the turn as the chase reads them while the turn runs (the saved state holds them cleared,
- *  as nulls): by hero (or none), then by phase (or none). */
-type TheTurnsOrdersAsTheChaseReadsThem = Readonly<Partial<Record<string, readonly (TurnOrder | null | undefined)[]>>>;
 
 // ── PURSUITS AND THE CATCH ROLL ────
 // A hero on a Pursue or Encounter Character order chases his quarry from province to province for the rest of the
@@ -760,8 +757,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
     // so a KING who runs a rival king to ground gets his duel, not "the King rides on" (2026-09-21):
     // only a commoner is refused.
     if (quarry.isKing && !c.isKing) {
-      const turnOrders: TheTurnsOrdersAsTheChaseReadsThem = G.turnOrders;
-      const _their = (turnOrders[quarry.id] ?? [])[ph];
+      const _their = (G.turnOrders[quarry.id] ?? [])[ph];
       const _mutual =
         normaliseAction(_their) === THE_HERO_ORDERS.encounter.key && parseInt(String(_their?.target)) === c.id;
       if (!_mutual) {

@@ -3,7 +3,8 @@
 // of 14 names each spell takes.
 import type { ArmyInABattle, HeroInABattle } from '../../army-tables.ts';
 import type { GameState, Grave, Province, Realm } from '../../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../../turn/context.ts';
+import type { TurnContext } from '../../turn/context.ts';
+import type { TurnOrder } from '../../../schemas/orders-a-realm-submits.ts';
 
 /** A hero as the Cast Spell order marks him: a hero in a turn (the battle's marks: Oratory's tiers, the Charm's
  *  seizure), his companies as a battle marks them (the Telekinetic Storm's), and the turn's marks only the spells write.
@@ -28,9 +29,6 @@ export type AProvinceAsTheCastMarksIt = Province & {
   /** A Flood: the terrain it had, and the turn. */
   _flood?: { orig: string; turn: number };
 };
-/** A hero's order as the Cast Spell order marks it: the turn's order, and whether it was refused before it was worked
- *  (it spends no casting slot). */
-export type AnOrderAsTheCastMarksIt = TurnOrder & { _castNotWorked?: boolean };
 /** A realm's orders for a hero it means to raise or charm, held by the merge until the spell takes (each field compared
  *  as it is; the orders a list of the phases', with gaps). */
 export interface OrdersHeldForAHero {
@@ -40,14 +38,11 @@ export interface OrdersHeldForAHero {
   readonly orders?: (TurnOrder | null | undefined)[] | null | undefined;
 }
 /** The state as the Cast Spell order reads it: its heroes and provinces as it marks them, the graveyard as a guard
- *  reads
- *  it (an older save may lack it), the heroes' orders for the turn (the saved state holds them cleared), and the turn's
- *  lists of the heroes raised and the orders held for a hero a realm means to raise or charm. */
-export type TheStateAsTheCastReadsIt = Omit<GameState, 'characters' | 'world' | 'heroGraveyard' | 'turnOrders'> & {
+ *  reads it (an older save may lack it), and the turn's lists of the heroes raised and the orders held for a hero a realm means to raise or charm. */
+export type TheStateAsTheCastReadsIt = Omit<GameState, 'characters' | 'world' | 'heroGraveyard'> & {
   characters: AHeroAsTheCastMarksHim[];
   world: Omit<GameState['world'], 'provinces'> & { provinces: AProvinceAsTheCastMarksIt[] };
   heroGraveyard?: Grave[] | undefined;
-  turnOrders: Record<string, (AnOrderAsTheCastMarksIt | null | undefined)[] | undefined>;
   _resurrectedThisTurn?: number[];
   _pendingResurrectOrders?: readonly OrdersHeldForAHero[] | undefined;
   _pendingCharmOrders?: readonly OrdersHeldForAHero[] | undefined;

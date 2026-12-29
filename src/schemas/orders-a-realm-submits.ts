@@ -24,6 +24,19 @@ export const PhaseOrderSchema = z.object({
   prov: z.number().optional(),
 });
 export type PhaseOrder = z.infer<typeof PhaseOrderSchema>;
+/** A hero's order for one phase as the turn holds it: his realm's order, or one the engine writes, and the turn's marks
+ *  on it. */
+export type TurnOrder = PhaseOrder & {
+  /** A march the invasion interlock cancelled, written again as a Defend. */
+  _pinned?: boolean | undefined;
+  /** The hero whose battle he joined this phase (the dispatch then supersedes the order). */
+  _unifiedWith?: number;
+  /** A cast refused before it was worked (it spends no casting slot). */
+  _castNotWorked?: boolean;
+};
+/** The heroes' orders for the turn while it runs (`GameState.turnOrders`): by hero (or none), then by phase (or none).
+ *  The saved state holds them cleared, as nulls. */
+export type TheTurnsOrders = Record<string, (TurnOrder | null | undefined)[] | undefined>;
 
 /** A hero's plan for a fight: his tactics in order (`ME`, …, `CS:<school>` for a spell of a school cast first, and
  *  `CA:<spell>` for a spell named), the player's notes, whether he accepts a duel, an older form's Evil conquest

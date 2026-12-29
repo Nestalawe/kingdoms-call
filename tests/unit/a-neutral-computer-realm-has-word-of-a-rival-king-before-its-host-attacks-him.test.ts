@@ -24,7 +24,7 @@ import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const TURN = 12;
 const BROKER = THE_ALIGNMENT_ORDERS.broker.key;
-type Orders = ({ action?: string; target?: string; desc?: string } | null)[];
+type Orders = ({ action?: string; target?: string; desc?: string } | null | undefined)[];
 
 interface Staged {
   creed?: string;

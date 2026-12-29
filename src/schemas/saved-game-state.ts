@@ -20,6 +20,7 @@
 import { z } from 'zod';
 import type { KC_ITEM_SLOT_CAP } from '../content/kingdoms-call-data.ts';
 import { CharacterIdSchema, ProvinceIdSchema, RealmIndexSchema } from './ids-of-provinces-heroes-and-realms.ts';
+import type { TheTurnsOrders } from './orders-a-realm-submits.ts';
 
 export const SkillLevelsSchema = z.object({
   melee: z.number().optional(),
@@ -1137,6 +1138,7 @@ export const GameStateSchema = z.object({
   archived: z.boolean().optional(),
   archivedAt: z.string().optional(),
 });
-export type GameState = z.infer<typeof GameStateSchema>;
+/** A game's state: as its save's schema has it, but for the heroes' orders, which the turn fills while it runs. */
+export type GameState = Omit<z.infer<typeof GameStateSchema>, 'turnOrders'> & { turnOrders: TheTurnsOrders };
 /** A minor title's key (`duelist`, …), as the turn keeps its holder. */
 export type MinorTitleKey = keyof NonNullable<GameState['_minorHolders']>;

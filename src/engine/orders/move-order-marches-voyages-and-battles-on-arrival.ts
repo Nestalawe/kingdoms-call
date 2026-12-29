@@ -100,7 +100,7 @@ import type {
 } from './the-facts-the-move-orders-lines-record.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { Army, Character, GameState, Province, ProvinceFeature, Realm } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { TurnContext } from '../turn/context.ts';
 import type { EventButItsWords, NarrativeLine } from '../turn/events-and-their-audiences.ts';
 
 /** A province as the Move order reads it: a province, a Flood's mark (the Cast Spell order's), and the mark a step
@@ -114,14 +114,9 @@ type AProvinceAsTheMarchReadsIt = AProvinceAsTheCastMarksIt & {
       })
     | undefined;
 };
-/** A hero's order as the Move order marks it: the turn's order, and the hero whose battle he joined this phase (the
- *  dispatch then supersedes the order). */
-type AnOrderAsTheMarchMarksIt = TurnOrder & { _unifiedWith?: number };
-/** The state as the Move order reads it: its provinces as it marks them, and the heroes' orders for the turn (the
- *  saved state holds them cleared, as nulls): by hero (or none), then by phase (or none). */
-type TheStateAsTheMarchReadsIt = Omit<GameState, 'world' | 'turnOrders'> & {
+/** The state as the Move order reads it: its provinces as it marks them. */
+type TheStateAsTheMarchReadsIt = Omit<GameState, 'world'> & {
   world: Omit<GameState['world'], 'provinces'> & { provinces: AProvinceAsTheMarchReadsIt[] };
-  turnOrders: Record<string, (AnOrderAsTheMarchMarksIt | null | undefined)[] | undefined>;
 };
 /** A unit as the Move order marks it in a battle on arrival: a unit in a battle, the mark an older save may
  *  hold on a garrison's company (nothing reads it: it comes off at the battle's end), and the realm whose hulls a naval retreat left ashore (navalHeldIn reads it; deleted at the battle's end). */

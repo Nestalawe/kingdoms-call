@@ -77,7 +77,8 @@ import type {
   WhyACompanyWasNotRaised,
 } from './the-facts-the-recruit-and-hire-orders-lines-record.ts';
 import type { Army, Character, GameState, Province, Realm } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { TurnContext } from '../turn/context.ts';
+import type { TurnOrder } from '../../schemas/orders-a-realm-submits.ts';
 
 // ── THE RECRUIT AND HIRE ORDERS ──
 // Recruit Armies (companies raised in a province the realm holds, and mercenary bands hired where they roam) and Hire
@@ -97,10 +98,8 @@ interface OrdersHeldForAHeroToBeHired {
   readonly player?: unknown;
   readonly orders?: (TurnOrder | null | undefined)[] | null | undefined;
 }
-/** The state as the hire's written orders read it: the heroes' orders for the turn (the saved state holds them
- *  cleared), and the turn's lists of the orders held for a hero a realm means to hire and the plans held for him. */
-export type TheStateAsTheHireReadsIt = Omit<GameState, 'turnOrders'> & {
-  turnOrders: Record<string, (TurnOrder | null | undefined)[] | undefined>;
+/** The state as the hire's written orders read it: with the turn's lists of the orders held for a hero a realm means to hire and the plans held for him. */
+export type TheStateAsTheHireReadsIt = GameState & {
   _pendingHireOrders?: readonly OrdersHeldForAHeroToBeHired[] | undefined;
   _pendingSynthPlans?: unknown;
 };

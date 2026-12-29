@@ -20,8 +20,8 @@ import {
 } from '../units/a-friend-joins-an-assault-only-where-his-own-move-could-take-him.ts';
 import { provDistance } from '../world/routes-and-distances.ts';
 import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
-import type { Character, GameState, Province } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { Character, Province } from '../../schemas/saved-game-state.ts';
+import type { TurnContext } from '../turn/context.ts';
 
 // ── A HERO'S FRIENDS JOIN HIS ASSAULT ON A PROVINCE'S DEFENDERS, AND FIGHT AS ONE HOST ────
 // A hero marches on a province its defenders hold with no hero of a realm to lead them: unclaimed land, under a chieftain
@@ -32,13 +32,6 @@ import type { TurnContext, TurnOrder } from '../turn/context.ts';
 
 /** A hero of a realm: only one marches (the Move order turns any other away). */
 type AHeroOnTheMarch = Character & { player: number };
-/** A hero's order as a join marks it: the turn's order, and the hero whose battle he joined this phase (the dispatch then
- *  supersedes the order). */
-type AnOrderAsAJoinMarksIt = TurnOrder & { _unifiedWith?: number };
-/** The state as a join reads it: the heroes' orders for the turn, by hero (or none), then by phase (or none). */
-type TheStateAsAJoinReadsIt = Omit<GameState, 'turnOrders'> & {
-  turnOrders: Record<string, (AnOrderAsAJoinMarksIt | null | undefined)[] | undefined>;
-};
 /** The heroes who fight as one host, the one who commands it, and the copy of him, leading every company, that the
  *  battle is fought on. */
 interface TheOneHost {
@@ -72,7 +65,7 @@ export function theFriendsWhoJoinAnAssaultOnDefenders(
   toProv: Province,
   ph: number,
 ): Character[] {
-  const { G }: { readonly G: TheStateAsAJoinReadsIt } = turnContext;
+  const { G } = turnContext;
   const phOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   const theFriends: Character[] = [];
   G.characters.forEach((ally) => {

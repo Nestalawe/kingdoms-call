@@ -18,7 +18,7 @@ import { kcRng } from '../../src/engine/rng.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
-type Orders = ({ action?: string; target?: string; extra?: string; desc?: string } | null)[];
+type Orders = ({ action?: string; target?: string; extra?: string; desc?: string } | null | undefined)[];
 
 /** Realm 0 holds the middle province, its capital, and all the land about it, rich enough to pay many companies; only
  *  the capital and the Muster Field beside it raise any. No other realm is in sight. */

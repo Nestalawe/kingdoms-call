@@ -66,7 +66,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 import { servesARealm, theOneThePickFell } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { Character, Province, Realm } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { TurnContext } from '../turn/context.ts';
 import type { TheReasonForAPracticesChance } from './the-facts-the-research-and-practice-orders-lines-record.ts';
 
 // ── THE RESEARCH AND PRACTICE ORDERS ──
@@ -95,9 +95,6 @@ interface AHeroAsPracticeReadsHisLevel {
   readonly id: number;
   readonly skills?: Character['skills'] | null | undefined;
 }
-/** The heroes' orders for the turn as Practice reads its comrades' (the saved state holds them cleared, as nulls): by
- *  hero (or none), then by phase (or none). */
-type TheTurnsOrdersAsPracticeReadsThem = Readonly<Partial<Record<string, readonly (TurnOrder | null | undefined)[]>>>;
 /** A hero as a practice's rise closes his phase: the rises from the field waiting to be drawn this phase, which the
  *  turn holds (the save holds none: they are drawn before it is written). */
 type AHeroAsAPracticesRiseClosesHisPhase = Omit<Character, '_sgPending'> & {
@@ -414,14 +411,13 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     // Group training bonus: find all other characters in the same province who are also
     // practising the same skill in this same phase Find co-trainers: same province, same phase,
     // same skill Orders may be stored as 'practice', 'Practice Skill', etc — normalise
-    const turnOrders: TheTurnsOrdersAsPracticeReadsThem = G.turnOrders;
     const coTrainers = (asItsGuardReadsIt(G.characters) ?? []).filter((other) => {
       if (!other.alive || other.id === c.id || other.location !== c.location) return false;
       // Only FRIENDLY characters train together: an enemy (or neutral wanderer) drilling in the
       // same province is no mentor and no training partner — soldiers do not share their drills
       // with the other side's officers.
       if (other.player !== c.player) return false;
-      const otherOrder = turnOrders[other.id]?.[ph];
+      const otherOrder = G.turnOrders[other.id]?.[ph];
       if (!otherOrder) return false;
       const otherAction = (otherOrder.action || '').toLowerCase().replace(/[^a-z]/g, '');
       const isPractice =

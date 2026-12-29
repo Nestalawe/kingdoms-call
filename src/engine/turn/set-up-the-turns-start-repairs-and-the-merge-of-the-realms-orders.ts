@@ -8,7 +8,7 @@ import { DUEL_STANCES_P } from '../personal-combat/speed-encounter-plans-and-com
 import { TEMPERS_P } from '../world/tables.ts';
 import { noteServedRealm } from '../heroes/charms-and-neutrals.ts';
 import { isAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
-import type { TurnContext, TurnOrder } from './context.ts';
+import type { TurnContext } from './context.ts';
 import type { Character, GameState, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
 import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
@@ -43,23 +43,22 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 // row's player index) and the orders its row holds, and fills the collectors. The first three bodies keep
 // resolveTurn's indent.
 
-/** The save as the swords' clearing reads it (a province may be missing from the list: the body's guard). */
-interface TheSaveAsTheSwordsClearingReadsIt {
-  readonly world: {
-    readonly provinces: readonly (Pick<Province, '_hadBattleThisTurn' | '_combatPlayersThisTurn'> | null | undefined)[];
-  };
-}
-/** The state as the turn's start writes it: the heroes' orders for the turn (the saved state holds them cleared), and
- *  the turn's lists of the heroes raised and of the orders and plans held for a hero a realm means to raise, charm or
- *  hire (none in the saved state's schema; each filled by the merge and read by the orders). */
-type TheStateAsTheTurnsStartWritesIt = Omit<GameState, 'turnOrders'> & {
-  turnOrders: Record<string, (TurnOrder | null | undefined)[] | undefined>;
+/** The state as the turn's start writes it: with the turn's lists of the heroes raised and of the orders and plans held
+ *  for a hero a realm means to raise, charm or hire (none in the saved state's schema; each filled by the merge and read
+ *  by the orders). */
+type TheStateAsTheTurnsStartWritesIt = GameState & {
   _resurrectedThisTurn?: unknown[];
   _pendingResurrectOrders?: unknown[];
   _pendingCharmOrders?: unknown[];
   _pendingHireOrders?: unknown[];
   _pendingSynthPlans?: unknown[];
 };
+/** The save as the swords' clearing reads it (a province may be missing from the list: the body's guard). */
+interface TheSaveAsTheSwordsClearingReadsIt {
+  readonly world: {
+    readonly provinces: readonly (Pick<Province, '_hadBattleThisTurn' | '_combatPlayersThisTurn'> | null | undefined)[];
+  };
+}
 /** The world's characters, where the code tests the list for a gap in it. */
 function theCharactersOf(G: Pick<GameState, 'characters'>): readonly (Character | null | undefined)[] {
   return G.characters;

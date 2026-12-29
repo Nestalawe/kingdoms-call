@@ -257,7 +257,7 @@ describe('the bots', () => {
     G.turnOrders = {};
     kcRng.seed(SEED);
     runBotMovement(theInputsOfTheComputerRealms(G, new Set([0])), {});
-    const theKings: readonly ({ action?: string } | null)[] = G.turnOrders[String(king.id)] ?? [];
+    const theKings: readonly ({ action?: string } | null | undefined)[] = G.turnOrders[String(king.id)] ?? [];
     return theKings.map((o) => String(o?.action)).filter((action) => action === 'broker' || action === 'embargo');
   }
   test('its king buys word by the Broker and lays an Embargo in one turn, a phase each, while his land is safe and he can pay for both', () => {
