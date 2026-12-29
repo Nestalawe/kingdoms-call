@@ -60,7 +60,8 @@ and the views only: `kc/narrative-lines-go-through-emit` and `kc/the-views-read-
 ## The hooks, the quick check and the ratchet
 
 The harness runs itself. Claude Code hooks, committed in `.claude/settings.json`, check each edited file
-(`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s) and run the quick check before an agent may
+(`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s, in the checkout that holds the file, a
+worktree too) and run the quick check before an agent may
 finish (`tools/hooks/before-stop.ts`), if its session edited a file git keeps with an edit tool: a conductor,
 or a session that only reads, stops without it. `npm run check` (`tools/checking-the-code/check.ts`) is the quick check
 (the type check, ESLint and Prettier on the changed files, the import rules over all of `src/` with `npm run lint:arch`,

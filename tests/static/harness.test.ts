@@ -1408,7 +1408,7 @@ describe('the Claude Code hooks', () => {
       expect(commands('PostToolUse', tool).join('\n'), tool).toContain('tools/hooks/after-edit.ts');
     }
     expect(commands('Stop').join('\n')).toContain('tools/hooks/before-stop.ts');
-    expect(read('tools/hooks/after-edit.ts')).toMatch(/typecheck\(\), lint\(\[rel\]\), format\(\[rel\]\)/);
+    expect(read('tools/hooks/after-edit.ts')).toMatch(/typecheck\(at\), lint\(\[rel\], at\), format\(\[rel\], at\)/);
     expect(read('tools/hooks/before-stop.ts')).toContain('export const theStopHooksCheck = runQuickCheck;');
     expect(read('tools/hooks/before-stop.ts')).toContain('await theStopHooksCheck()');
   });
