@@ -215,13 +215,13 @@ describe('the competence bar', () => {
     ]);
   });
 
-  const embargo: AFigureTodaysBotsMiss[] = [{ ability: 'embargo', mode: 'normal', row: 'KD-822' }];
+  const embargo: AFigureTodaysBotsMiss[] = [{ ability: 'embargo', mode: 'normal', row: 'KD-823' }];
   test('a listed figure passes below its bar unless clearly worse than the version it replaces', () => {
     expect(
       theBarOf({ old: { embargo: inNormalGames(30) }, new: { embargo: inNormalGames(30) } }, embargo).verdict,
     ).toBe('passes');
     expect(theBarOf({ old: { embargo: inGames(100) }, new: { embargo: inNormalGames(30) } }, embargo).failures).toEqual(
-      [expect.stringMatching(/listed \(KD-822\), but clearly worse than the version it replaces/)],
+      [expect.stringMatching(/listed \(KD-823\), but clearly worse than the version it replaces/)],
     );
   });
 
@@ -232,7 +232,7 @@ describe('the competence bar', () => {
     });
     expect(theBarOf(inBoth(60), embargo).failures).toEqual([]);
     expect(theBarOf(inBoth(90), embargo).failures).toEqual([
-      expect.stringMatching(/it clearly meets its bar, so it leaves the list \(KD-822\)/),
+      expect.stringMatching(/it clearly meets its bar, so it leaves the list \(KD-823\)/),
     ]);
   });
 

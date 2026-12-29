@@ -156,7 +156,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 3. **What a realm sees, and a fallen realm:** built.
 4. **The words players read:** built.
 5. **Who may join a game** (the database): built.
-6. **The computer realms' choices:** 822, 894, 899, 900, 898, 833, 834.
+6. **The computer realms' choices:** built.
 7. **The computer realms measured again, then tuned:** 826, 827.
 8. **One rule written once, and dead code out:** 901, 895, 792, 766, 889, 891, 941, 919, 762, 160, 179.
 9. **Names and comments:** 684, 696, 908, 875, 870, 180, 218, 219, 224, 225, 226.
@@ -168,7 +168,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
 16. **CI and staging:** 942, 349, 693, 314.
 
-**The order:** 6, 7, 8, 9 and 10. Batches 11 to 16
+**The order:** 7, 8, 9 and 10. Batches 11 to 16
 change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then

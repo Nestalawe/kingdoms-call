@@ -40,6 +40,8 @@ interface Staged {
   oneHost?: boolean;
   /** The host stands beside the Ford on land no realm holds. */
   abroad?: boolean;
+  /** That land is of no humanoid people, so no Trade Pact buys it. */
+  landNoneMayBuy?: boolean;
 }
 /** Realm 0 holds its capital, the middle province and all about it but one, the Ford, which realm 1 holds and where its king stood last
  *  turn. Its own king, alone, is at the capital; a hero of it leads eight companies in the middle province, beside the
@@ -82,6 +84,7 @@ function stage(opts: Staged = {}) {
     'land beside the Ford',
   );
   if (opts.abroad) b.own(abroad, null);
+  if (opts.landNoneMayBuy) abroad['race'] = null;
   const general = b.hero({ player: 0, at: opts.abroad ? abroad : b.X, troops: 8 });
   const theRichest = b.must(b.ring1[3], 'the land its guard stands on');
   if (!opts.oneHost) {
@@ -147,13 +150,25 @@ describe('a rival king beside its host', () => {
     expect(general.map((o) => o?.action)).toContain('defend');
   });
   test('told so on land that is not its own, it goes to the nearest that is, and Defends there', () => {
+    const s = stage({ word: true, theirs: 16, abroad: true, landNoneMayBuy: true });
+    const { general } = s.orders();
+    expect(general.slice(0, 2).map((o) => o?.action)).toEqual(['move', 'defend']);
+    const to = s.b.nbrs(s.abroad)[BOT_HEX_DIRS.indexOf(String(general[0]?.target).slice('dir:'.length))];
+    expect(to?.owner).toBe(0);
+  });
+  test('told so on land it has just bought by Trade Pact, it Defends there: the land is its own now', () => {
     const s = stage({ word: true, theirs: 16, abroad: true });
     const { general } = s.orders();
-    // with the gold its report forecasts, it first buys by Trade Pact the land no realm holds where it stands, then
-    // marches off it the same turn: a known defect, KD-894
-    expect(general.slice(0, 3).map((o) => o?.action)).toEqual(['trade_pact', 'move', 'defend']);
-    const to = s.b.nbrs(s.abroad)[BOT_HEX_DIRS.indexOf(String(general[1]?.target).slice('dir:'.length))];
-    expect(to?.owner).toBe(0);
+    expect(general.slice(0, 2).map((o) => o?.action)).toEqual(['trade_pact', 'defend']);
+    expect(marches(general)).toBe(false);
+  });
+  test('with a fight it can win ahead, it buys the land it stands on and still marches to the fight', () => {
+    const s = stage({ word: true, abroad: true });
+    const { general } = s.orders();
+    const whatFollows = general.slice(general.findIndex((o) => o?.action === 'trade_pact'));
+    expect(whatFollows.slice(0, 2).map((o) => o?.action)).toEqual(['trade_pact', 'move']);
+    const to = s.b.nbrs(s.abroad)[BOT_HEX_DIRS.indexOf(String(whatFollows[1]?.target).slice('dir:'.length))];
+    expect(to?.id).toBe(s.theFord.id);
   });
   test('a host no king leads is attacked without word, and so is a king by a realm of another creed', () => {
     for (const opts of [{ kingIsThere: false }, { creed: 'Good' }]) {

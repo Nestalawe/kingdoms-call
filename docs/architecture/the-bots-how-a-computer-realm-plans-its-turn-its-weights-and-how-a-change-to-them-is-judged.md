@@ -50,7 +50,8 @@ checks as a player. Each turn it works in this order, and what comes first has f
   the bands waiting at its capital. It seeks word of a rival king before it attacks him
   ([R-411](../rulings/R-411-a-neutral-computer-realm-has-word-of-a-rival-king-before-its-host-attacks-him.md)), and
   lays an Embargo only while its land is safe
-  ([R-412](../rulings/R-412-a-neutral-computer-realm-lays-an-embargo-only-while-its-land-is-safe.md)).
+  ([R-412](../rulings/R-412-a-neutral-computer-realm-lays-an-embargo-only-while-its-land-is-safe.md)),
+  in the phase after the Broker's order when its king gives both.
 - **Pagan:** wakes its ritual sites before it raises companies
   ([R-423](../rulings/R-423-a-pagan-computer-realm-wakes-its-ritual-sites-before-it-raises-companies.md)). A lone hero
   calls the Wild Hunt only to win land

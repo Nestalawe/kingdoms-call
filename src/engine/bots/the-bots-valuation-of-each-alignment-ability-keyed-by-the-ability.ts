@@ -363,7 +363,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   embargo: {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can spare its price, lays an Embargo on a realm at war with his that his crown has met and no Embargo holds, one that fields Creature or Monster companies first, while no rival's host that may strike is within two provinces of his land (theEmbargoABotsKingLays, isItsLandSafe, B-50l)`,
+    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can spare its price, lays an Embargo on a realm at war with his that his crown has met and no Embargo holds, one that fields Creature or Monster companies first, while no rival's host that may strike is within two provinces of his land (theEmbargoABotsKingLays, isItsLandSafe, B-50l); in the phase after his Broker's order when he gives both (theEmbargoABotsKingLaysAfterHisBroker)`,
   },
   'trade-pact': {
     how: 'chosen by a pass of the plan',
