@@ -4,9 +4,9 @@
 // where a hero of the realm fought last turn; and on land he has just entered, where his own fight leaves dead, or where
 // no hero of the realm has been and a people lives (a new world lays graves there, R-350). He casts in a phase to spare,
 // and his host, with all who march with it, waits a phase for a cast where its plan ends in a phase to spare: no step of
-// a march is given up for one. One with no companies and nothing to do walks to the dead: to a barrow first, else to a battlefield. Each
-// company raised draws a wage, so the realm raises no more than it can pay, and keeps those wages back before its
-// hosts raise living companies.
+// a march is given up for one. One with no companies and nothing to do walks to the dead: to a barrow first, else to a
+// battlefield. Each company raised draws a wage, so the realm raises no more than it can pay, and keeps those wages back
+// before its hosts raise living companies.
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';

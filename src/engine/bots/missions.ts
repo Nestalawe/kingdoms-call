@@ -684,8 +684,9 @@ export function theKingsArmABotsKingLends(
   };
 }
 /** BIND THE BONES (R-329, R-568): the order a bot's king gives, or none: when he can pay for three companies that may
- *  rise, or for all where fewer may, of the skeletal companies with him (his host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there,
- *  as the turn raises them, the strongest first: R-327), and still meet the wages. */
+ *  rise, or for all where fewer may, of the skeletal companies with him (his host, the garrison of a province his view
+ *  shows his realm holds, and his realm's other heroes' hosts there, as the turn raises them, the strongest first:
+ *  R-327), and still meet the wages. */
 function theBindingABotsKingGives(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,

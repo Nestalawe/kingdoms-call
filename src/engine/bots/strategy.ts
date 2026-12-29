@@ -298,10 +298,9 @@ export function botGeneralship(c: Character) {
   );
 } // a sticky bonus: handing a host to a marginally better general cost a turn of conquest every time a hero was hired
 /** The hero who commands a realm's second host once its king leads enough companies (fewer for an Undead king: R-567), or
- *  raises it (R-414): of
- *  those free to command, the one who leads the most companies, the best general of two who lead as many; for an
- *  Undead realm, a hero who can raise the dead before any who can't. The admiral,
- *  the flying general, a defender and a hero whose vow forbids him companies are not free. None before then. */
+ *  raises it (R-414): of those free to command, the one who leads the most companies, the best general of two who lead
+ *  as many; for an Undead realm, a hero who can raise the dead before any who can't. The admiral, the flying general, a
+ *  defender and a hero whose vow forbids him companies are not free. None before then. */
 function theCommanderOfTheSecondHost(
   input: TheInputAComputerRealmPlansFrom,
   all: readonly Character[],

@@ -4,6 +4,7 @@
 // of it by turn 18.
 // Level 1 (unit): the passes called on the middle of a bot world. Not lower: the skill shows only in the plan written.
 import { expect, test } from 'vitest';
+import { BOT_SKILL_BUILD } from '../../src/engine/bots/setup.ts';
 import {
   aRealmOf,
   inWords,
@@ -32,4 +33,7 @@ test('Necromancy first, from none and up to level 3, then the skill he would hav
 test("the king's practice is his own, and another creed's heroes keep theirs", () => {
   expect(whatTheyPractise('Undead', { melee: 2 }).theKings).toEqual(['practice melee']);
   expect(whatTheyPractise('Evil', { melee: 2 }).his).toEqual(['practice melee']);
+});
+test('the king starts the game with two levels of Necromancy, of his four', () => {
+  expect(BOT_SKILL_BUILD.Undead).toEqual({ necromancy: 2, melee: 1, tactical: 1 });
 });
