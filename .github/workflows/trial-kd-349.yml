@@ -1,6 +1,7 @@
 # KD-349's trial, on this branch only (never merged): CI's test jobs with 3, then 4, test files at once, three runs
 # each. It measures; each run's "Near its limit" footer is what counts. Seven jobs at a time, so the pull requests'
-# own checks keep their runners.
+# own checks keep their runners. This second push is the control: the unit half that failed, at 2 at once as CI runs
+# it, and the static tests again with no KC_COVERAGE_RUN set (the first push set it empty, which fails one of them).
 name: Trial of KD-349
 on:
   push:
@@ -14,18 +15,17 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 4
       matrix:
-        jobs: [3, 4]
+        jobs: [2, 3, 4]
         run: [1, 2, 3]
         part:
           - { name: static, args: '--project static' }
-          - { name: unit and scenario 1, args: '--project unit --project scenario --shard 1/2' }
           - { name: unit and scenario 2, args: '--project unit --project scenario --shard 2/2' }
-          - { name: simulation, args: '--project simulation' }
-          - { name: page, args: '--project page' }
-          - { name: coverage 1, args: '--project unit --project scenario --shard 1/2 --coverage', coverage: '1' }
-          - { name: coverage 2, args: '--project unit --project scenario --shard 2/2 --coverage', coverage: '1' }
+        exclude:
+          - { jobs: 3, part: { name: unit and scenario 2 } }
+          - { jobs: 4, part: { name: unit and scenario 2 } }
+          - { jobs: 2, part: { name: static } }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,4 +39,3 @@ jobs:
       - run: npm test -- ${{ matrix.part.args }}
         env:
           KC_JOBS: ${{ matrix.jobs }}
-          KC_COVERAGE_RUN: ${{ matrix.part.coverage }}
