@@ -3,8 +3,8 @@
 // from it (tests/lib/report-leaks.ts). A kind whose audience is "its event's" is read by whoever its caller names: the
 // tables say nothing more of it, so a new one written for the world to see, that was one realm's business, passed
 // every check. The pinned table (tests/lib/the-form-of-the-audience-a-line-is-filed-with.ts) holds each such kind with
-// the forms its audience takes in the pinned games, and this test holds the table to the engine's kinds: a new kind
-// fails here until it is pinned, where a reviewer reads who it is filed for.
+// the forms its audience takes, and this test holds the table to the engine's kinds: a new
+// kind fails here until it is pinned, where a reviewer reads who it is filed for.
 //
 // Level 1 (unit): the engine's list of kinds and the table are plain values, and a form is a function of an audience;
 // a static test could read the table but not the engine's list, which is made from every area's table. The forms the
@@ -12,7 +12,7 @@
 // pinned-form-in-whole-bot-games.test.ts).
 //
 // Its checks: the table's kinds are the engine's kinds whose audience is their event's, each once, in the alphabet's
-// order; each pinned form is a form an audience can take, each once a kind, in order; and a form names an audience's
+// order, each with a form pinned (a kind no game files too: a person reads its form in its callers); each pinned form is a form an audience can take, each once a kind, in order; and a form names an audience's
 // grants (told, actor, seen, except) in that order, an audience with none being the GM's alone.
 import { describe, expect, test } from 'vitest';
 import '../lib/the-whole-engine.ts';
@@ -57,13 +57,20 @@ describe(`the pinned table (${THE_PINNED_TABLES_FILE})`, () => {
     expect(theEngines.length, 'the engine has kinds whose caller gives their audience').toBeGreaterThan(0);
     expect(
       theEngines.filter((kind) => !(kind in pinned)),
-      'kinds the table doesn’t hold yet: add each with [] and run the simulation, which names the forms to pin',
+      'kinds the table doesn’t hold yet: add each with the form its callers file it with',
     ).toEqual([]);
     expect(
       Object.keys(pinned).filter((kind) => !theEngines.includes(kind)),
       'kinds the table holds that the engine no longer files by its event’s audience: take each out',
     ).toEqual([]);
     expect(Object.keys(pinned), 'the kinds, in the alphabet’s order').toEqual(theEngines);
+  });
+
+  test('pins a form for each kind', () => {
+    expect(
+      Object.keys(pinned).filter((kind) => pinned[kind]?.length === 0),
+      'kinds with no form pinned: read who their callers file them for, and pin that',
+    ).toEqual([]);
   });
 
   test('pins only forms an audience can take, each once a kind and in order', () => {

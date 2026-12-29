@@ -71,6 +71,7 @@ import {
 import { plainRealms } from '../lib/recruit-hire-and-realm-works-order-cases.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
+import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -991,6 +992,10 @@ describe('a failed Charm brings the hero down on the caster (charmBacklash), cal
 
 // ── Properties ──────────────────────────────────────────────────────────────────────────────────────────────────
 const seed = Number(process.env['KC_SEED']) >>> 0 || 1;
+/** The inputs a property tries: `runs` of them, ten times as many in the nightly's KC_FULL run. */
+const theRuns = (runs: number): number => (process.env['KC_FULL'] === '1' ? runs * 10 : runs);
+/** What each input may take: a world staged and played on the engine's modules. */
+const MS_AN_INPUT = 150;
 const TIERS = ['Green', 'Average', 'Veteran', 'Crack', 'Elite'];
 const tier = (q: unknown) => TIERS.indexOf(String(q));
 const LIMIT = (level: number) => (level >= 4 ? 3 : level >= 3 ? 2 : 1);
@@ -1007,174 +1012,206 @@ const raise = (spec: { quality: string; skeletal: boolean }[], label = 'Foe'): U
     ...(x.skeletal ? { _isSkeletal: true } : {}),
   }));
 describe('Cast Spell, called directly: properties', () => {
-  test('the casting limit: of k casts of one school in a turn, min(k, 1 / 2 / 3 by level) are rolled; the level shown and the chance count it to 5, with 10% more at level 8', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 1, max: 9 }), fc.integer({ min: 1, max: 5 }), (level, k) => {
-        const b = fresh();
-        const h = at(b, { white: level });
-        rolls([1, 1, 1, 1, 1], () => {
-          for (let ph = 0; ph < k; ph++) casts(b, h, 'Holy Symbol', '', ph);
-        });
-        const rolled = linesOf(b, h).filter((l) => l.text.startsWith(`📊 ${h.name} casts`));
-        expect(rolled.length).toBe(Math.min(k, LIMIT(level)));
-        expect(
-          rolled.every((l) =>
-            l.text.includes(`(White Magic ${String(Math.min(5, level))}): ${String(CHANCE(level))}% chance`),
-          ),
-        ).toBe(true);
-      }),
-      { seed, numRuns: 60 },
-    );
-  });
-
-  test('a cast lands exactly when its roll is within the chance, and only then does the spell work', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 1, max: 9 }), fc.integer({ min: 1, max: 100 }), (level, roll) => {
-        const b = fresh();
-        const h = at(b, { white: level });
-        rolls([roll], () => casts(b, h, 'Bless Province', b.X.id));
-        expect(b.X['_blessedTurn'] === b.G.turn).toBe(roll <= CHANCE(level));
-      }),
-      { seed, numRuns: 80 },
-    );
-  });
-
-  test('Curse: each skill is halved, rounded down, cast after cast; the skills themselves never change', () => {
-    fc.assert(
-      fc.property(
-        fc.dictionary(fc.constantFrom('melee', 'tactical', 'march', 'spy', 'sage'), fc.integer({ min: 0, max: 9 })),
-        fc.integer({ min: 1, max: 3 }),
-        (skills, k) => {
+  test(
+    'the casting limit: of k casts of one school in a turn, min(k, 1 / 2 / 3 by level) are rolled; the level shown and the chance count it to 5, with 10% more at level 8',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 9 }), fc.integer({ min: 1, max: 5 }), (level, k) => {
           const b = fresh();
-          const m = rival(b);
-          m.skills = { ...skills };
-          const h = at(b, { necromancy: 5 });
-          rolls([1, 1, 1], () => {
-            for (let ph = 0; ph < k; ph++) casts(b, h, 'Curse', m.id, ph);
-          });
-          const curses = (m['_curses'] as Record<string, number> | undefined) ?? {};
-          for (const [sk, v] of Object.entries(skills)) {
-            let now = v;
-            for (let i = 0; i < k; i++) now = Math.floor(now / 2);
-            expect(v - (curses[sk] ?? 0)).toBe(v > 0 ? now : v);
-          }
-          expect(m.skills).toEqual(skills);
-        },
-      ),
-      { seed, numRuns: 60 },
-    );
-  });
-
-  test('Psychic Blast: the skills fall by two levels in all (or all there are), none below 0', () => {
-    fc.assert(
-      fc.property(
-        fc.dictionary(fc.constantFrom('melee', 'tactical', 'march', 'spy', 'sage'), fc.integer({ min: 0, max: 3 })),
-        fc.double({ min: 0, max: 0.99999, noNaN: true }),
-        (skills, die) => {
-          const b = fresh();
-          const m = rival(b);
-          m.skills = { ...skills };
-          const h = at(b, { psychic: 1 });
-          const sum = (x: Record<string, number>) => Object.values(x).reduce((a, v) => a + v, 0);
-          rolls([1], () => casts(b, h, 'Psychic Blast', m.id), die);
-          expect(sum(skills) - sum(m.skills)).toBe(Math.min(2, sum(skills)));
-          expect(Object.values(m.skills).every((v) => v >= 0)).toBe(true);
-        },
-      ),
-      { seed, numRuns: 80 },
-    );
-  });
-
-  test('Telekinetic Storm: min(level to 5, companies) are caught; each drops one tier, the Green and the dead are gone; no other changes', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 9 }),
-        fc.array(aCompany, { minLength: 1, maxLength: 8 }),
-        fc.double({ min: 0, max: 0.99999, noNaN: true }),
-        (level, spec, die) => {
-          const b = fresh();
-          const m = rival(b);
-          m.armies = raise(spec);
-          const before = new Map(m.armies.map((u) => [u.unitName, { ...u }]));
-          const h = at(b, { psychic: level });
-          rolls([1], () => casts(b, h, 'Telekinetic Storm', m.id), die);
-          const n = Math.min(Math.min(level, 5), spec.length);
-          // each company struck, as what became of it: gone (only the Green and the dead may go) or one tier down
-          const struck = [...before].flatMap(([name, u]) => {
-            const now = m.armies.find((x) => x.unitName === name);
-            if (!now) return [u['_isSkeletal'] === true || u.quality === 'Green' ? 'gone' : 'gone wrongly'];
-            if (now.quality === u.quality) return [];
-            return [tier(now.quality) === tier(u.quality) - 1 ? 'down a tier' : 'changed wrongly'];
-          });
-          expect(struck.length).toBe(n);
-          expect(struck.filter((x) => x.endsWith('wrongly'))).toEqual([]);
-        },
-      ),
-      { seed, numRuns: 80 },
-    );
-  });
-
-  test('Dominate: a quarter (at least one) of his companies change hands, none made or lost', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 12 }),
-        fc.integer({ min: 0, max: 3 }),
-        fc.double({ min: 0, max: 0.99999, noNaN: true }),
-        (n, own, die) => {
-          const b = fresh();
-          const m = rival(b);
-          m.armies = companies(n, 'Men-at-Arms', 'Veteran', 'Foe');
-          const h = at(b, { psychic: 9 }, { troops: own });
-          const theHostGained = vi.spyOn(theHostsGained, 'resolveUnitGainInProvince').mockImplementation(() => false); // (Dominate reads nothing it returns)
-          try {
-            rolls([1], () => casts(b, h, 'Dominate', m.id), die);
-          } finally {
-            theHostGained.mockRestore();
-          }
-          const take = Math.max(1, Math.floor(n * 0.25));
-          expect([m.armies.length, h.armies.length]).toEqual([n - take, own + take]);
-        },
-      ),
-      { seed, numRuns: 60 },
-    );
-  });
-
-  test('Chain Lightning: of three tenths of his companies caught, those blasted are gone, no more', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 1, max: 20 }), fc.double({ min: 0, max: 0.99999, noNaN: true }), (n, die) => {
-        const b = fresh();
-        const m = rival(b);
-        m.armies = companies(n);
-        const h = at(b, { elemental: 7 });
-        rolls([1], () => casts(b, h, 'Chain Lightning', m.id), die);
-        const pool = Math.floor(n * 0.3);
-        const killed = n - m.armies.length;
-        expect(killed).toBe(die < 0.5 ? pool : 0);
-      }),
-      { seed, numRuns: 60 },
-    );
-  });
-
-  test('Divine Judgment: 10 and 3 a level (to 5) of damage, never below 1 HP; 2 and one each two levels of companies smitten', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 9, max: 12 }),
-        fc.integer({ min: 1, max: 60 }),
-        fc.integer({ min: 0, max: 8 }),
-        (level, hp, n) => {
-          const b = fresh();
-          const m = rival(b, { hp });
-          m.armies = companies(n);
           const h = at(b, { white: level });
-          rolls([1], () => casts(b, h, 'Divine Judgment', m.id));
-          // R-248: the 25 is held to half his most HP (rival's hp is his most HP too), rounded down, and at least 1
-          const theHit = Math.min(25, Math.max(1, Math.floor(hp / 2)));
-          expect([m.hp, m.armies.length]).toEqual([Math.max(1, hp - theHit), n - Math.min(n, 4)]);
-        },
-      ),
-      { seed, numRuns: 40 },
-    );
-  });
+          rolls([1, 1, 1, 1, 1], () => {
+            for (let ph = 0; ph < k; ph++) casts(b, h, 'Holy Symbol', '', ph);
+          });
+          const rolled = linesOf(b, h).filter((l) => l.text.startsWith(`📊 ${h.name} casts`));
+          expect(rolled.length).toBe(Math.min(k, LIMIT(level)));
+          expect(
+            rolled.every((l) =>
+              l.text.includes(`(White Magic ${String(Math.min(5, level))}): ${String(CHANCE(level))}% chance`),
+            ),
+          ).toBe(true);
+        }),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
+
+  test(
+    'a cast lands exactly when its roll is within the chance, and only then does the spell work',
+    timeLimitForPropertyRuns(theRuns(80), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 9 }), fc.integer({ min: 1, max: 100 }), (level, roll) => {
+          const b = fresh();
+          const h = at(b, { white: level });
+          rolls([roll], () => casts(b, h, 'Bless Province', b.X.id));
+          expect(b.X['_blessedTurn'] === b.G.turn).toBe(roll <= CHANCE(level));
+        }),
+        { seed, numRuns: theRuns(80) },
+      );
+    },
+  );
+
+  test(
+    'Curse: each skill is halved, rounded down, cast after cast; the skills themselves never change',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.dictionary(fc.constantFrom('melee', 'tactical', 'march', 'spy', 'sage'), fc.integer({ min: 0, max: 9 })),
+          fc.integer({ min: 1, max: 3 }),
+          (skills, k) => {
+            const b = fresh();
+            const m = rival(b);
+            m.skills = { ...skills };
+            const h = at(b, { necromancy: 5 });
+            rolls([1, 1, 1], () => {
+              for (let ph = 0; ph < k; ph++) casts(b, h, 'Curse', m.id, ph);
+            });
+            const curses = (m['_curses'] as Record<string, number> | undefined) ?? {};
+            for (const [sk, v] of Object.entries(skills)) {
+              let now = v;
+              for (let i = 0; i < k; i++) now = Math.floor(now / 2);
+              expect(v - (curses[sk] ?? 0)).toBe(v > 0 ? now : v);
+            }
+            expect(m.skills).toEqual(skills);
+          },
+        ),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
+
+  test(
+    'Psychic Blast: the skills fall by two levels in all (or all there are), none below 0',
+    timeLimitForPropertyRuns(theRuns(80), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.dictionary(fc.constantFrom('melee', 'tactical', 'march', 'spy', 'sage'), fc.integer({ min: 0, max: 3 })),
+          fc.double({ min: 0, max: 0.99999, noNaN: true }),
+          (skills, die) => {
+            const b = fresh();
+            const m = rival(b);
+            m.skills = { ...skills };
+            const h = at(b, { psychic: 1 });
+            const sum = (x: Record<string, number>) => Object.values(x).reduce((a, v) => a + v, 0);
+            rolls([1], () => casts(b, h, 'Psychic Blast', m.id), die);
+            expect(sum(skills) - sum(m.skills)).toBe(Math.min(2, sum(skills)));
+            expect(Object.values(m.skills).every((v) => v >= 0)).toBe(true);
+          },
+        ),
+        { seed, numRuns: theRuns(80) },
+      );
+    },
+  );
+
+  test(
+    'Telekinetic Storm: min(level to 5, companies) are caught; each drops one tier, the Green and the dead are gone; no other changes',
+    timeLimitForPropertyRuns(theRuns(80), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 1, max: 9 }),
+          fc.array(aCompany, { minLength: 1, maxLength: 8 }),
+          fc.double({ min: 0, max: 0.99999, noNaN: true }),
+          (level, spec, die) => {
+            const b = fresh();
+            const m = rival(b);
+            m.armies = raise(spec);
+            const before = new Map(m.armies.map((u) => [u.unitName, { ...u }]));
+            const h = at(b, { psychic: level });
+            rolls([1], () => casts(b, h, 'Telekinetic Storm', m.id), die);
+            const n = Math.min(Math.min(level, 5), spec.length);
+            // each company struck, as what became of it: gone (only the Green and the dead may go) or one tier down
+            const struck = [...before].flatMap(([name, u]) => {
+              const now = m.armies.find((x) => x.unitName === name);
+              if (!now) return [u['_isSkeletal'] === true || u.quality === 'Green' ? 'gone' : 'gone wrongly'];
+              if (now.quality === u.quality) return [];
+              return [tier(now.quality) === tier(u.quality) - 1 ? 'down a tier' : 'changed wrongly'];
+            });
+            expect(struck.length).toBe(n);
+            expect(struck.filter((x) => x.endsWith('wrongly'))).toEqual([]);
+          },
+        ),
+        { seed, numRuns: theRuns(80) },
+      );
+    },
+  );
+
+  test(
+    'Dominate: a quarter (at least one) of his companies change hands, none made or lost',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 1, max: 12 }),
+          fc.integer({ min: 0, max: 3 }),
+          fc.double({ min: 0, max: 0.99999, noNaN: true }),
+          (n, own, die) => {
+            const b = fresh();
+            const m = rival(b);
+            m.armies = companies(n, 'Men-at-Arms', 'Veteran', 'Foe');
+            const h = at(b, { psychic: 9 }, { troops: own });
+            const theHostGained = vi.spyOn(theHostsGained, 'resolveUnitGainInProvince').mockImplementation(() => false); // (Dominate reads nothing it returns)
+            try {
+              rolls([1], () => casts(b, h, 'Dominate', m.id), die);
+            } finally {
+              theHostGained.mockRestore();
+            }
+            const take = Math.max(1, Math.floor(n * 0.25));
+            expect([m.armies.length, h.armies.length]).toEqual([n - take, own + take]);
+          },
+        ),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
+
+  test(
+    'Chain Lightning: of three tenths of his companies caught, those blasted are gone, no more',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 20 }), fc.double({ min: 0, max: 0.99999, noNaN: true }), (n, die) => {
+          const b = fresh();
+          const m = rival(b);
+          m.armies = companies(n);
+          const h = at(b, { elemental: 7 });
+          rolls([1], () => casts(b, h, 'Chain Lightning', m.id), die);
+          const pool = Math.floor(n * 0.3);
+          const killed = n - m.armies.length;
+          expect(killed).toBe(die < 0.5 ? pool : 0);
+        }),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
+
+  test(
+    'Divine Judgment: 10 and 3 a level (to 5) of damage, never below 1 HP; 2 and one each two levels of companies smitten',
+    timeLimitForPropertyRuns(theRuns(40), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 9, max: 12 }),
+          fc.integer({ min: 1, max: 60 }),
+          fc.integer({ min: 0, max: 8 }),
+          (level, hp, n) => {
+            const b = fresh();
+            const m = rival(b, { hp });
+            m.armies = companies(n);
+            const h = at(b, { white: level });
+            rolls([1], () => casts(b, h, 'Divine Judgment', m.id));
+            // R-248: the 25 is held to half his most HP (rival's hp is his most HP too), rounded down, and at least 1
+            const theHit = Math.min(25, Math.max(1, Math.floor(hp / 2)));
+            expect([m.hp, m.armies.length]).toEqual([Math.max(1, hp - theHit), n - Math.min(n, 4)]);
+          },
+        ),
+        { seed, numRuns: theRuns(40) },
+      );
+    },
+  );
 
   test('R-248: Divine Judgment on a 20 HP hero takes 10, not 25, and the line says the hit was held back', () => {
     const b = fresh();
@@ -1187,81 +1224,93 @@ describe('Cast Spell, called directly: properties', () => {
     );
   });
 
-  test("Skeletal Armies and Death's Dominion raise as many as their level allows (never more than lie there), the best dead first; none are lost", () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 9 }),
-        fc.array(fc.constantFrom(...TIERS), { maxLength: 7 }),
-        fc.boolean(),
-        (level, qualities, dominion) => {
-          const b = fresh();
-          b.own(b.X, 0);
-          b.X['battleGraves'] = qualities.map((q, k) => ({
-            type: 'Men-at-Arms',
-            quality: q,
-            race: 'Human',
-            unitName: `Dead c${String(k)}`,
-          }));
-          const h = at(b, { necromancy: dominion ? Math.max(9, level) : level });
-          rolls([1], () => casts(b, h, dominion ? "Death's Dominion" : 'Skeletal Armies'));
-          const want = dominion ? Math.min(5, Math.max(9, level)) : level >= 5 ? 3 : level >= 3 ? 2 : 1;
-          const raised = Math.min(qualities.length, want);
-          const left = (b.X['battleGraves'] as Unit[]).map((g) => tier(g.quality));
-          expect([h.armies.length, left.length]).toEqual([raised, qualities.length - raised]);
-          const taken = [...qualities]
-            .map(tier)
-            .sort((a, c) => c - a)
-            .slice(0, raised);
-          expect(Math.min(...taken, 9)).toBeGreaterThanOrEqual(Math.max(...left, -1));
-        },
-      ),
-      { seed, numRuns: 80 },
-    );
-  });
+  test(
+    "Skeletal Armies and Death's Dominion raise as many as their level allows (never more than lie there), the best dead first; none are lost",
+    timeLimitForPropertyRuns(theRuns(80), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 1, max: 9 }),
+          fc.array(fc.constantFrom(...TIERS), { maxLength: 7 }),
+          fc.boolean(),
+          (level, qualities, dominion) => {
+            const b = fresh();
+            b.own(b.X, 0);
+            b.X['battleGraves'] = qualities.map((q, k) => ({
+              type: 'Men-at-Arms',
+              quality: q,
+              race: 'Human',
+              unitName: `Dead c${String(k)}`,
+            }));
+            const h = at(b, { necromancy: dominion ? Math.max(9, level) : level });
+            rolls([1], () => casts(b, h, dominion ? "Death's Dominion" : 'Skeletal Armies'));
+            const want = dominion ? Math.min(5, Math.max(9, level)) : level >= 5 ? 3 : level >= 3 ? 2 : 1;
+            const raised = Math.min(qualities.length, want);
+            const left = (b.X['battleGraves'] as Unit[]).map((g) => tier(g.quality));
+            expect([h.armies.length, left.length]).toEqual([raised, qualities.length - raised]);
+            const taken = [...qualities]
+              .map(tier)
+              .sort((a, c) => c - a)
+              .slice(0, raised);
+            expect(Math.min(...taken, 9)).toBeGreaterThanOrEqual(Math.max(...left, -1));
+          },
+        ),
+        { seed, numRuns: theRuns(80) },
+      );
+    },
+  );
 
-  test('Bless Province: the ward is 50% and 5% a counted White level to 5 (a Divine realm counts one more, R-280); the tax rises by 60 for every creed and caster (B-09d: the Divine blessing is gone)', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 9 }),
-        fc.constantFrom('Divine', 'Neutral', 'Undead'),
-        fc.boolean(),
-        (level, alignment, king) => {
-          const b = fresh();
-          realm(b)['alignment'] = alignment;
-          const h = at(b, { white: level }, { king });
-          rolls([1], () => casts(b, h, 'Bless Province', b.X.id));
-          expect(b.X['_blessWardPct']).toBe(50 + 5 * Math.min(5, level + (alignment === 'Divine' ? 1 : 0)));
-          expect(b.X['_blessedMult']).toBe(1.6);
-        },
-      ),
-      { seed, numRuns: 60 },
-    );
-  });
+  test(
+    'Bless Province: the ward is 50% and 5% a counted White level to 5 (a Divine realm counts one more, R-280); the tax rises by 60 for every creed and caster (B-09d: the Divine blessing is gone)',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 1, max: 9 }),
+          fc.constantFrom('Divine', 'Neutral', 'Undead'),
+          fc.boolean(),
+          (level, alignment, king) => {
+            const b = fresh();
+            realm(b)['alignment'] = alignment;
+            const h = at(b, { white: level }, { king });
+            rolls([1], () => casts(b, h, 'Bless Province', b.X.id));
+            expect(b.X['_blessWardPct']).toBe(50 + 5 * Math.min(5, level + (alignment === 'Divine' ? 1 : 0)));
+            expect(b.X['_blessedMult']).toBe(1.6);
+          },
+        ),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
 
-  test("a hostile spell on another realm's hero never touches a hero of his own realm", () => {
-    const SPELLS = [
-      'Psychic Blast',
-      'Telekinetic Storm',
-      'Curse',
-      'Charm',
-      'Control Undead',
-      'Mass Confusion',
-      'Dominate',
-      'Chain Lightning',
-      'Divine Judgment',
-    ];
-    fc.assert(
-      fc.property(fc.constantFrom(...SPELLS), (spell) => {
-        const b = fresh();
-        const f = at(b, { melee: 3 }, { troops: 4 });
-        const before = JSON.stringify(f);
-        const h = at(b, { white: 9, psychic: 9, necromancy: 9, elemental: 9 });
-        rolls([1, 1], () => casts(b, h, spell, f.id));
-        expect(JSON.stringify(f)).toBe(before);
-      }),
-      { seed, numRuns: 30 },
-    );
-  });
+  test(
+    "a hostile spell on another realm's hero never touches a hero of his own realm",
+    timeLimitForPropertyRuns(theRuns(30), MS_AN_INPUT),
+    () => {
+      const SPELLS = [
+        'Psychic Blast',
+        'Telekinetic Storm',
+        'Curse',
+        'Charm',
+        'Control Undead',
+        'Mass Confusion',
+        'Dominate',
+        'Chain Lightning',
+        'Divine Judgment',
+      ];
+      fc.assert(
+        fc.property(fc.constantFrom(...SPELLS), (spell) => {
+          const b = fresh();
+          const f = at(b, { melee: 3 }, { troops: 4 });
+          const before = JSON.stringify(f);
+          const h = at(b, { white: 9, psychic: 9, necromancy: 9, elemental: 9 });
+          rolls([1, 1], () => casts(b, h, spell, f.id));
+          expect(JSON.stringify(f)).toBe(before);
+        }),
+        { seed, numRuns: theRuns(30) },
+      );
+    },
+  );
 });
 
 // ── What the planted faults asked for: details only a direct call shows ────────────────────────────────────────

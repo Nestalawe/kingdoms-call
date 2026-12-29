@@ -154,7 +154,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 1. **The battles and the generals on Defend:** built.
 2. **The order form and the report say what the turn will do:** built.
 3. **What a realm sees, and a fallen realm:** built.
-4. **The words players read:** 810, 925, 937, 769, 872, and the two comments in S9 that call a home wild country.
+4. **The words players read:** 810, 925, 937, 769, 872.
 5. **Who may join a game** (the database): built.
 6. **The computer realms' choices:** 822, 894, 899, 900, 898, 833, 834.
 7. **The computer realms measured again, then tuned:** 826, 827.
@@ -162,7 +162,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 9. **Names and comments:** 684, 696, 908, 875, 870, 180, 218, 219, 224, 225, 226.
 10. **The last lint exceptions:** 290, 339, 928; then 369, one type for a turn's orders.
 11. **Tests that fail only on a busy computer:** built.
-12. **Tests that would miss a fault:** 643, 854, 904, 921, 482, 492, 710, 852, 789, 701, 906, 263, 776, 943.
+12. **Tests that would miss a fault:** built.
 13. **The backlog's check, the tests' words and the closings:** built.
 14. **The tools Claude plays a realm with:** 732, 733, 734, 735, 736.
 15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
