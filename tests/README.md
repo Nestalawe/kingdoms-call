@@ -31,8 +31,8 @@ npx playwright test -g "map"           # only browser specs whose name matches "
 npx playwright show-trace test-results/<spec>/trace.zip   # step through a failed spec (kept on failure)
 npm run balance             # the balance matrix: 60 seeded games, and every realm's report, against the baseline (minutes): see below
 npm run balance:update      # rewrite the balance baselines, in the PR that changes play
-npm run balance -- battle   # a named scenario (a file in balance/scenarios/, e.g. battle, lair) on main's site and here (about 1 min)
-npm run balance:report -- --base main --head <file>   # the balance report of a run (from npm run balance -- --out <file>) against main
+npm run balance -- battle   # a named scenario (a file in balance/scenarios/, e.g. battle, lair) on origin/main's site and here (about 1 min)
+npm run balance:report -- --base origin/main --head <file>   # the balance report of a run (from npm run balance -- --out <file>) against main
 npm run proof:coverage      # the proof tools, npm run proof:* (9 scripts, local only): what a change does where the matrix can't (tools/proof/README.md)
 npm run mutants -- <folder>  # score the mutant patches in <folder> (tools/mutants/run.ts): local only, never in CI
 npm run mutants -- <folder> --resume  # carry on a scoring run that stopped, from its results.json

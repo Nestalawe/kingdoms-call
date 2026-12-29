@@ -160,10 +160,10 @@ rule's direct effect in one staged scene; the matrix, the knock-on effects in wh
 `balance/scenarios/`: a scene staged through `lib/scenario.ts`, its number of runs (400), and the figures it
 reports, named and labelled as the matrix's statistics. Run *n* plays on a fresh page with seed *n* and the matrix's
 clock, so the base's runs and the branch's pair by seed and the noise rule judges them. The base's side plays a copy
-of `main`'s site (`-- --base REF` for another; `git archive`, through `KC_SITE`), then this side plays this site
+of `origin/main`'s site (`-- --base REF` for another; `git archive`, through `KC_SITE`), then this side plays this site
 (or `KC_SITE`'s), each with every core. The result is a table to paste into a pull request: each figure before and
 after with its own 95% range and the cases behind it, the change with its range and how sure it is, and the runs it
-changed in. `-- --runs N` plays fewer runs. Not in CI or `npm test`: about 45 s a side on 14 cores.
+changed in. `-- --runs N` plays fewer runs. Not in CI or `npm test`: about 45 s a side.
 
 A scenario may also **require** figures (`requires`): each in every run or in some run. Such a scenario is
 played by every `npm run balance` too, before the games (once with `--update`), on this site or `KC_SITE`'s, with every core,

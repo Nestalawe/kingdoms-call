@@ -23,7 +23,7 @@
 // another copy of the site instead, as it is. A game fails on the save's check (play.ts): with KC_SITE, its
 // `[Save check]` lines are that copy's and the last save's check is this checkout's.
 // npm run balance -- <scenario> plays a named scenario on the base branch's site and on this one instead (scenario-run.ts;
-// options --base REF, --runs N, --jobs N).
+// options --base REF (origin/main unless given: git fetch first), --runs N, --jobs N).
 // Then its second half, every realm's report (every-realm.ts): the same games in the engine's vm, with a report
 // for every realm every turn, against tests/balance/baseline/reports.json, the leak checks run on every report; it
 // fails if a report differs, if a leak check breaks, or if a game's saved states aren't the page's. A game of it that
@@ -297,22 +297,23 @@ export const pageSources = (): string[] => [
 /** The files the matrix's page is built from that aren't engine paths. */
 export const unlistedPageFiles = (): string[] => pageSources().filter((f) => !isEnginePath(f));
 
+/** The options npm run balance takes. A scenario's base is GitHub's main, as last fetched, unless --base names another: the
+ *  local main can lag behind it, and would show changes the branch didn't make. */
+export const THE_RUNS_OPTIONS = {
+  base: { type: 'string', default: 'origin/main' },
+  runs: { type: 'string' },
+  update: { type: 'boolean', default: false },
+  set: { type: 'string', default: 'A' },
+  jobs: { type: 'string' },
+  only: { type: 'string' },
+  out: { type: 'string' },
+  against: { type: 'string' },
+  shard: { type: 'string' },
+  join: { type: 'string' },
+} as const;
+
 async function main(): Promise<number> {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    options: {
-      base: { type: 'string', default: 'main' },
-      runs: { type: 'string' },
-      update: { type: 'boolean', default: false },
-      set: { type: 'string', default: 'A' },
-      jobs: { type: 'string' },
-      only: { type: 'string' },
-      out: { type: 'string' },
-      against: { type: 'string' },
-      shard: { type: 'string' },
-      join: { type: 'string' },
-    },
-  });
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: THE_RUNS_OPTIONS });
   const jobs = Number(values.jobs) || os.availableParallelism();
   const sets: SeedSet[] = values.update ? ['A', 'B'] : [values.set === 'B' ? 'B' : 'A'];
   const only = values.only?.split(',');
