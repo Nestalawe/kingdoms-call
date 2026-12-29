@@ -29,7 +29,7 @@ import {
 } from '../rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { theWildHuntsBeastsOfAHeroReturnToTheWild } from '../heroes/the-wild-hunts-beasts-of-a-hero-who-fell-or-was-taken-return-to-the-wild.ts';
-import type { TurnContext, TurnOrder } from './context.ts';
+import type { TurnContext } from './context.ts';
 import {
   reconcileProvinceCharacters,
   settleRalliedGarrisons,
@@ -68,10 +68,6 @@ import { processOrder } from '../orders/order-dispatch-the-checks-before-a-hero-
 // Each takes the turn's context first (src/engine/turn/context.ts), then the loop's values it reads: the phase, the
 // intents, where every hero stood as the phase began. The bodies keep the loop's indent. Each line they write is a fact
 // (the-facts-a-phases-lines-record.ts), its words written in the views.
-
-/** The heroes' orders for the turn as the stages read and write them while the turn runs (the saved state holds them
- *  cleared, as nulls): by hero (or none), then by phase (or none). */
-type TheTurnsOrdersAsTheStagesHoldThem = Partial<Record<string, (TurnOrder | null | undefined)[]>>;
 
 export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnContext, ph: number): void {
   const { SEASONS, G, presenceByPhase, hiddenByInvisibilityByPhase, _warFrontProvs } = turnContext;
@@ -180,7 +176,6 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
 
 export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, intents: ThePhasesIntents): void {
   const { G } = turnContext;
-  const turnOrders: TheTurnsOrdersAsTheStagesHoldThem = G.turnOrders;
   // ── STAGE 1b: battle-lock pin (AK: you are stuck in a province until its battle is decided) ──
   // resolveStalledBattles(ph) has just re-fought every contested province. Any province that is
   // STILL flagged _battleUnresolved has an unresolved battle whose outcome pins the forces in it:
@@ -225,9 +220,9 @@ export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, 
   intents.forEach((it) => {
     if (!it.cancelled) return;
     const pinnedsId = it.id; // (a plain name as the key: the compiler sees his orders made sure below)
-    turnOrders[pinnedsId] ??= aSeasonsPhasesWithNoOrderYet();
+    G.turnOrders[pinnedsId] ??= aSeasonsPhasesWithNoOrderYet();
     const _pinDesc = it.cancelReason === 'battleLocked' ? 'Locked in ongoing battle' : 'Defend (held in place)';
-    turnOrders[pinnedsId][ph] = { action: 'defend', target: '', extra: '', desc: _pinDesc, _pinned: true };
+    G.turnOrders[pinnedsId][ph] = { action: 'defend', target: '', extra: '', desc: _pinDesc, _pinned: true };
     it.action = THE_HERO_ORDERS.defend.key;
     it.toId = null;
     it.dest = null;
@@ -257,8 +252,8 @@ export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, 
   intents.forEach((it) => {
     if (!it.cancelled || it.cancelReason !== 'reinforced') return;
     const reinforcersId = it.id; // (a plain name as the key: the compiler sees his orders made sure below)
-    turnOrders[reinforcersId] ??= aSeasonsPhasesWithNoOrderYet();
-    turnOrders[reinforcersId][ph] = {
+    G.turnOrders[reinforcersId] ??= aSeasonsPhasesWithNoOrderYet();
+    G.turnOrders[reinforcersId][ph] = {
       action: 'defend',
       target: '',
       extra: '',
@@ -277,7 +272,6 @@ export function resolvePhaseOrdersInTwoTiersAroundTheDefendStep(
   intents: ThePhasesIntents,
 ): void {
   const { G } = turnContext;
-  const turnOrders: TheTurnsOrdersAsTheStagesHoldThem = G.turnOrders;
   // ── STAGE 3: resolve orders, in initiative order adjusted for AK's [3.0] exceptions ──
   const sorted = orderPhaseActors(turnContext, ph, intents);
   // ── THE DEFEND STEP ── sits between the two order tiers. Every non-relocating order (casting,
@@ -309,7 +303,7 @@ export function resolvePhaseOrdersInTwoTiersAroundTheDefendStep(
   };
   sorted.forEach((c) => {
     if (turnContext._tier0Open) {
-      const _a = normaliseAction((turnOrders[c.id] ?? [])[ph]);
+      const _a = normaliseAction((G.turnOrders[c.id] ?? [])[ph]);
       if (anOrderActsAfterTheOrdersThatStayPut(_a) || c._pursuit?.active) flushDefendStep(); // the Moves' tier or the Defend's
     }
     turnContext._combatSkillProv = null; // between independent actors, no battle-series context is active
@@ -333,7 +327,7 @@ export function resolvePhaseOrdersInTwoTiersAroundTheDefendStep(
       turnContext._logCtx = { charId: null, phase: null };
       return;
     }
-    const o = (turnOrders[c.id] ?? [])[ph];
+    const o = (G.turnOrders[c.id] ?? [])[ph];
     // 2026-09-21: processOrder returns silently for a dead character, so a hero killed in an
     // earlier phase simply stopped mid-Chronicle with no explanation for the orders his player
     // had submitted. Say it plainly instead.
@@ -375,7 +369,6 @@ export function endPhaseSkillRisesFallenCommandersAndProvinceMemory(
   _phaseStartLoc: Parameters<typeof noteSilentHeroes>[2],
 ): void {
   const { G } = turnContext;
-  const turnOrders: TheTurnsOrdersAsTheStagesHoldThem = G.turnOrders;
   // all this phase's actions have resolved — now report any incidental skill-rises they earned
   // (Explorer on a move, March on a march, etc.) as the last lines of the phase, so each reads as
   // a consequence of the action that caused it rather than interrupting it.
@@ -388,7 +381,7 @@ export function endPhaseSkillRisesFallenCommandersAndProvinceMemory(
   // A Move order in a later phase cancels a standing Defend (AK [3.15]).
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     if (!c._defend?.active) return;
-    const nxt = (turnOrders[c.id] ?? [])[ph + 1];
+    const nxt = (G.turnOrders[c.id] ?? [])[ph + 1];
     if (!nxt) return;
     const a = normaliseAction(nxt);
     if (anOrderActsInTheMovesTier(a)) c._defend.active = false; // a later Encounter (the Moves' tier) cancels a standing Defend

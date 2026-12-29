@@ -199,8 +199,8 @@ form is added under its kind.
 - **`Array.isArray` on a `readonly` list type** narrows it to `any[]`: it is read through a predicate that keeps the
   element's type (`isAListOf<T>(x: readonly T[] | null | undefined): x is readonly T[]`, the compass's), so a typed
   caller can hand a `readonly` list.
-- **A list the saved state holds empty but a turn fills** (`G.turnOrders`) is read through a local typed as the turn
-  holds it; a list read both guarded and unguarded keeps the schema's type, and the guarded reads go through a reader
+- **A list the saved state holds empty but a turn fills** (`G.turnOrders`) has its turn's type in `GameState` itself
+  (`TheTurnsOrders`), beside the schema that checks the save; a list read both guarded and unguarded keeps the schema's type, and the guarded reads go through a reader
   typed as wide as the guard (`provincesOrNone`).
 - **A load-time pass that marks a content table** reads it through one wide shape, the same array; a derived table is
   filled through a local typed the same way. A spread of an element of a big content table goes through a small

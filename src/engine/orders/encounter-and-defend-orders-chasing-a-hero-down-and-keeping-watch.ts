@@ -9,7 +9,8 @@ import {
 } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { advancePursuit } from '../heroes/pursuits-and-the-catch-roll.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { TurnContext } from '../turn/context.ts';
+import type { TurnOrder } from '../../schemas/orders-a-realm-submits.ts';
 import {
   emit,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,

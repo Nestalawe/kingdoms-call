@@ -15,7 +15,7 @@
 // resolveTurn's two-space indent.
 // TurnContext, below the function, is the context's type; ALineAsEmitFilesIt, the type of a line of the log, is the
 // events file's.
-import type { Dispatch, PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
+import type { Dispatch } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type {
   AFactNotForOneRealmAlone,
@@ -199,10 +199,6 @@ export interface TheGamesSlotRow {
   orders?: unknown;
   turn_report?: unknown;
 }
-
-/** A hero's order for one phase as the turn holds it (G.turnOrders, by hero, then by phase): his realm's order, or one
- *  the engine writes (a march the invasion interlock cancelled becomes a Defend, `_pinned`). */
-export type TurnOrder = PhaseOrder & { _pinned?: boolean | undefined };
 
 /** The turn's telemetry: each realm's situation and orders before anything happens (snapshots, by realm), and the
  *  facts for the statistics in the turn's order (recordForTheStatistics files them; the views build the lists

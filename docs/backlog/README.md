@@ -139,8 +139,8 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
 6. The computer realms' weaknesses: built (the batch of 20 December). They are not tuned again for
    [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md).
 7. The sweeps of [Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps): the
-   tests and the tools (B-31), the docs (B-32), the other maintainers-only defects (B-33, done), the dead code (B-30,
-   done).
+   tests and the tools (B-31, done), the docs (B-32), the other maintainers-only defects (B-33, done), the dead code
+   (B-30, done).
 8. Phase 1's later rows, then the later phases.
 
 A batch of docs only, or of tests only, may run beside an engine batch.
@@ -161,7 +161,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 7. **The computer realms measured again:** built; 827 waits for question 450.
 8. **One rule written once, and dead code out:** built.
 9. **Names and comments:** built.
-10. **The last lint exceptions:** built; then 369, one type for a turn's orders.
+10. **The last lint exceptions:** built.
 11. **Tests that fail only on a busy computer:** built.
 12. **Tests that would miss a fault:** built.
 13. **The backlog's check, the tests' words and the closings:** built.
@@ -169,8 +169,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 15. **The tools (Windows, the league, the proofs):** built.
 16. **CI and staging:** built.
 
-**The order:** 10. Batches 11 to 16
-change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
+**What is left:** every batch is built. KD-827 waits for question 450, and KD-657 for P2-06 and P2-07.
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then
 what only the maintainers see.

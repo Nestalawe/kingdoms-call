@@ -38,7 +38,7 @@ import { theVowWhoseBondForbidsTheOrder } from '../rules/the-registry-of-alignme
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { isAHeroLockedInAnUnresolvedBattle } from '../units/a-friend-joins-an-assault-only-where-his-own-move-could-take-him.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { TurnContext } from '../turn/context.ts';
 
 /** An order's province as the dispatch guards it (an older order may hold it as words, or as none). */
 interface AnOrdersProvinceAsTheDispatchGuardsIt {
@@ -51,11 +51,6 @@ interface AnItemAsTheSpellItemReadsIt {
   readonly name: string;
   readonly effect?: Pick<Item['effect'], 'stat' | 'spell'> | null | undefined;
 }
-/** The heroes' orders for the turn as the dispatch reads them while the turn runs (the saved state holds them
- *  cleared, as nulls): by hero (or none), then by phase (or none). */
-type TheTurnsOrdersAsTheDispatchReadsThem = Readonly<
-  Partial<Record<string, readonly (TurnOrder | null | undefined)[]>>
->;
 /** A hero's skills as the dispatch reads them by any skill's name (a season's snapshot, or his own). */
 type SkillsByAnyName = Readonly<Partial<Record<string, number>>>;
 /** A level in a skill named by any name, from a hero's skills: `|| 0` (a missing one, or NaN, is 0). */
@@ -130,8 +125,7 @@ export function processOrder(
           t.player === c.player &&
           t.location === c.location &&
           (() => {
-            const turnOrders: TheTurnsOrdersAsTheDispatchReadsThem = G.turnOrders;
-            const k = (turnOrders[t.id] ?? [])[ph];
+            const k = (G.turnOrders[t.id] ?? [])[ph];
             return (
               k &&
               normaliseAction(k) === THE_HERO_ORDERS.practice.key &&

@@ -89,7 +89,8 @@ import {
   resolveSnipersMarkOrder,
 } from './war-mastery-orders-challenge-rampage-volleys-tactics-blockade-and-coast-raids.ts';
 import type { Character, Province, Realm } from '../../schemas/saved-game-state.ts';
-import type { TurnContext, TurnOrder } from '../turn/context.ts';
+import type { TurnContext } from '../turn/context.ts';
+import type { TurnOrder } from '../../schemas/orders-a-realm-submits.ts';
 
 /** A hero's order as the dispatch reads it: the turn's order, with the marks the engine and a bot's plan write on it
  *  (the hero whose battle he joined, a bot's least share of his hit points for a Search, the rumour's band a bot's
