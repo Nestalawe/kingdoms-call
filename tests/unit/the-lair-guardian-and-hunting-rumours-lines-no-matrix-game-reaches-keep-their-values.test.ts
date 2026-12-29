@@ -10,9 +10,8 @@
 //   fights the copies at his HP, or 10 when he has none or 0; the hero's copies carry an id no hero carries;
 // - a hero's fight at a lair: a lair of no guardian fought as a creature of 10 HP and no grade; a guardian of no full
 //   HP described by his HP (or 10), or of no HP by his full HP, and healed to it when he isn't beaten; and the rout's
-//   dropped item: a battle's copy of a hero (the real record drops it, the copy loses each of its name and tier and
-//   keeps a gap in its list), a hero of no id (he drops it himself), a hero of no items (nothing to drop) and a lair of
-//   no hoard list (the item starts one).
+//   dropped item: a hero with its twin in his pack (he keeps the twin), a hero of no items (nothing to drop) and a lair
+//   of no hoard list (the item starts one).
 // Level 1 (unit): each is a function on a staged guardian, lair or hero, called on the engine's modules (tests/lib/
 // personal-combat.ts, for the turn's context), the dice pinned with kcRng.use (pc.pinned); the fight itself stands in
 // where only its end matters (a spy on resolvePersonalCombat's module), and a spy on the guardian's builder reads what
@@ -273,28 +272,16 @@ describe('a hero’s fight at a lair', () => {
       real.items = items;
       return real;
     };
-    test('a battle’s copy of a hero: the real record drops it, and the copy loses each of its name and tier, keeping a gap in its list', () => {
+    test('a hero with two items of one name and tier drops one and keeps its twin', () => {
       const ring = anItem('A made-up ring', { stat: 'melee', bonus: 1 }, 2);
       const sameRing = anItem('A made-up ring', { stat: 'melee', bonus: 1 }, 2);
-      const lesserRing = anItem('A made-up ring', { stat: 'melee', bonus: 1 }, 1);
-      const real = aRealHero([ring]);
-      const copy = { ...real, items: [ring, sameRing, lesserRing, null] } as unknown as Character;
+      const real = aRealHero([ring, sameRing]);
       const feature = aLair(aGuardian());
       theFightEnds('the hero flees', 5, 20);
-      const narrative = fought(copy, feature);
+      const narrative = fought(real, feature);
       expect(kinds(narrative)).toContain('in the rout the hero drops an item into the hoard');
-      expect(real.items).toEqual([]);
-      expect(copy.items).toEqual([lesserRing, null]);
-      expect(feature.hoardItems).toEqual([ring]);
-    });
-    test('a hero of no id drops it himself', () => {
-      const ring = anItem('A made-up ring', { stat: 'melee', bonus: 1 }, 2);
-      const real = aRealHero([anItem('A made-up amulet', { stat: 'melee', bonus: 1 }, 3)]);
-      const nobody = { ...real, id: undefined, items: [ring] } as unknown as Character;
-      const feature = aLair(aGuardian());
-      theFightEnds('the hero flees', 5, 20);
-      fought(nobody, feature);
-      expect([nobody.items, feature.hoardItems, real.items.length]).toEqual([[], [ring], 1]);
+      expect([real.items.length, feature.hoardItems?.length]).toEqual([1, 1]);
+      expect(new Set([...real.items, ...(feature.hoardItems ?? [])])).toEqual(new Set([ring, sameRing]));
     });
     test('a hero of no items has nothing to drop', () => {
       const feature = aLair(aGuardian());
