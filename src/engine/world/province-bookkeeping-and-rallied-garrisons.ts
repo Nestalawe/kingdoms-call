@@ -235,8 +235,9 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
     // targets "any character seen at any point in the game" — this is that record.
     // R-182: another realm's hero only as the realm's map shows him (the sight rule, on the phase's positions and the
     // provinces it has spied so far, with the sight its allies share, the spotting roll made for the report's turn:
-    // R-428): not one under Invisibility, nor one a mist hides, nor a lone lurker its people fail to spot. The realms it has met are read from this record
-    // (below), so it meets no realm through a hero it wasn't shown. A record already made stays.
+    // R-428): not one under Invisibility, nor one a mist hides, nor a lone lurker its people fail to spot. The realms it
+    // has met are read from this record (below), so it meets no realm through a hero it wasn't shown. A record already
+    // made stays.
     const itsSight = theSightContextOfARealmAsTheTurnRuns(G, pi, { theAncestorsWatchCounts: false });
     pl.seenCharIntel ??= {};
     const hisIntel = pl.seenCharIntel;

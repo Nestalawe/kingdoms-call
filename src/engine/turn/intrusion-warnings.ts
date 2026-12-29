@@ -16,7 +16,8 @@ import type { TurnContext } from './context.ts';
 // would show (R-182: the sight rule, enemyCharVisibleTo, on the phase's positions and the provinces it has spied so far,
 // with its watch-fires, the sight its allies share and the ancestors' watch: Invisibility, a mist and a lone lurker's
 // spotting roll hide him; a province spied beside his shows him). It takes the turn's context first
-// (src/engine/turn/context.ts): the state, the seasons' names and the turn's warnings so far (_intrusionAcc), which flushIntrusionNotifications (below) writes into the log after the phases, each line a fact
+// (src/engine/turn/context.ts): the state, the seasons' names and the turn's warnings so far (_intrusionAcc), which
+// flushIntrusionNotifications (below) writes into the log after the phases, each line a fact
 // (the-facts-the-intrusion-warnings-lines-record.ts), its words written in the views.
 // ── INTRUSION NOTIFICATIONS ────
 // After each phase resolves, scan for situations where players need to be notified about things

@@ -1,7 +1,7 @@
 // ── THE FACTS THE NEW TURN'S LINES RECORD ──
 // The lines the new turn writes, in its two parts: the first (turn/new-turn-counter-king-succession-summons-and-spells-
-// end-and-the-grand-designs.ts): a Divine king who cannot return, a dynasty extinguished, a realm back in the game, an heir crowned, the summoned
-// elementals and the Wild Hunt's beasts released, the Grand Library's discovery or its end; the second
+// end-and-the-grand-designs.ts): a Divine king who cannot return, a dynasty extinguished, a realm back in the game, an
+// heir crowned, the summoned elementals and the Wild Hunt's beasts released, the Grand Library's discovery or its end; the second
 // (turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts): the
 // War Academy's drills, the physick gardens' healing, the Informant Network's and the Arcane Observatory's reports, a
 // Divine hero's return or its grace lost, a mercenary band retired, and the GM's lines of the save's repairs and its
