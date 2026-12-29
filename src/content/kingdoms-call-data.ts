@@ -8509,7 +8509,7 @@ export const ALL_MAGIC_ITEMS_P = [
     tier: 1,
   },
   // ── 2026-09-11: 41 further combat items, so the Combat Item slot is as deep as every worn slot
-  // (90). One name per effect, as ruled in 84.3 — these are new DESIGNS, not renamed copies.
+  // (90). One name per effect: these are new designs, not renamed copies.
   {
     name: 'Draught of the Badger',
     desc: 'Combat use: recover 6 HP once per fight (drunk when below 60% health).',
@@ -15003,7 +15003,7 @@ export const KC_SEA_BEASTS_RAISED_AS_THE_PRIMAL_RACE_WHOEVER_RAISES_THEM: readon
 // about, in this order (the owner's decision of 2026-10-13: the Shark Shoals are the Monsters' weak sea-beast as the
 // Whale Cohort is the Creatures'). The prosperous seas deal the primal sea beasts (KC_UNIT_CLASS.primalSea) without
 // these.
-export const KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS: readonly {
+export const KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS: readonly {
   readonly type: UnitType;
   readonly raceTag: string;
 }[] = [
@@ -15475,7 +15475,7 @@ export const KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS = {
 export const KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE = {
   theShareOfTheShootersStrengthAVolleyStrikes: 0.3,
   theRiseEachLevelOfTheCommandersArcheryGivesAVolley: 0.1,
-  theMostShareOfItsStrengthATargetLosesToVolleys: 0.4, // the owner's decision of 2026-10-11
+  theMostShareOfItsStrengthATargetLosesToVolleys: 0.4, // the owner's decision of 2026-09-24
   theStrengthOfAShooterNoUnitIsNamedFor: 10,
   theTimesAWingedRiderIsHit: 2,
   theRiseEachLevelOfTheCommandersArcheryGivesHisMissileUnits: 0.05,

@@ -20,7 +20,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../turn/events-and-their-audiences.ts';
 import { theProvinceIsHanded } from '../recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
-import { whyAHeroMayNotConsecrateAProvince } from '../../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { whyAHeroMayNotConsecrateAProvince } from '../../rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { Character, Province, Realm } from '../../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../../turn/context.ts';

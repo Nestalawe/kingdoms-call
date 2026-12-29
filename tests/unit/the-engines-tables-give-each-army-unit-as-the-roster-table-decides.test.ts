@@ -11,7 +11,7 @@
 // text, and the rule is computed.
 //
 // The checks on the booted pages (each page's unitTypeOf for the new units, the player page's getDruidLevel,
-// backfillHomeRosters, and each page booting) are page checks, in
+// giveACoastalHomeItsMissingFleet, and each page booting) are page checks, in
 // tests/page/the-gm-and-player-pages-type-druid-strike-and-home-roster-rules-answer-as-the-rosters-decide.test.ts, which says why.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

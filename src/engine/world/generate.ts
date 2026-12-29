@@ -31,7 +31,7 @@ export function generateNewGame(
     { run: everyCoastalHumanoidProvinceOffersItsRacesFleet },
     { run: everyNeutralProvincesDefendersBroughtInsideItsTaxsBand },
     { run: everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits },
-    { run: everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince },
+    { run: everyNeutralProvinceOfAPeopleGetsItsGuardHeroAndGarrethHisProvince },
     { run: theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn },
   ] = THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN;
   // S0 to S2, each in its own file (src/engine/world/the-worlds-making/): the set-up, the capitals, each home's ring
@@ -147,7 +147,7 @@ export function generateNewGame(
 
   // S16 and S17, each in its own file: the neutral heroes and Garreth's province, then the world named and
   // handed on (the naming pass, the turn orders, the state, the mithril, the lairs' grades, names and hoards, the HP)
-  everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({ provinces, allChars });
+  everyNeutralProvinceOfAPeopleGetsItsGuardHeroAndGarrethHisProvince({ provinces, allChars });
   return theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
     sz,
     maxTurns,

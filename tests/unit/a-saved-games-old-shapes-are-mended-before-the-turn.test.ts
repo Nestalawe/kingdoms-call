@@ -380,7 +380,7 @@ const OLD_SHAPES: OldShape[] = [
   },
   {
     name: "a realm's home that lacks a unit of its people's whole list is left without it (R-519)",
-    pass: 'backfillHomeRosters',
+    pass: 'giveACoastalHomeItsMissingFleet',
     stage(s) {
       const realm = must(s.players[0], 'realm 0');
       const home = homeOf(s, 0);

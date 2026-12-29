@@ -83,10 +83,8 @@ function aDamageRangeAsTheDiceReadIt(range: readonly number[] | null | undefined
 // ── PERSONAL COMBAT: COMBAT SPELLS AND GUARDIAN ABILITIES ────
 // A spell cast in a personal fight (pcCastCombatSpell, with the spell-balance figures above it) and a guardian's
 // special ability (pcMonsterSpecial). Both take the turn's context first (src/engine/turn/context.ts).
-// --- Combat spell dispatch (per-school CSV effects slot in here) ------------- Returns true if
+// --- Combat spell dispatch, by the caster's school ------------- Returns true if
 // the spell resolved (successfully cast), false if it fizzled/was invalid.
-// NOTE: school-by-school CSV combat effects will be implemented here. For now it reproduces the
-// previous encounter behaviour so nothing regresses while schools are migrated.
 // ── PERSONAL-COMBAT SPELL BALANCE ────
 // Measured across the whole bestiary at hero level 6, the five schools were not close: Elemental
 // 80%, Necromancy 78%, Illusory 74%, Psychic 72%, White 66% — against 72% for a plain Blade with

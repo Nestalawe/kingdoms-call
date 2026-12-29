@@ -192,7 +192,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         return nb?.terrain === 'sea';
       });
       // 2026-09-25 (a maintainer's decision): a coastal capital ALWAYS offers its race's fleet, at every
-      // sea share. backfillHomeRosters applies the same rule to games already running.
+      // sea share. giveACoastalHomeItsMissingFleet applies the same rule to games already running.
       if (homeCoastal) {
         const homeFleets: Readonly<Partial<Record<string, readonly string[]>>> =
           THE_FLEETS_A_HUMANOID_RACE_BUILDS_ON_A_COAST; // by any race's name

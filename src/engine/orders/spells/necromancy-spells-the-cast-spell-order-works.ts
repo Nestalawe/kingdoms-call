@@ -247,7 +247,7 @@ export function workSkeletalArmies({ turnContext, c, ph, prov }: TheNamesAnActio
   const qualityUp: Readonly<Partial<Record<string, string>>> = KC_QUALITY_UP;
   for (let _sk = 0; _sk < _skN && (prov.battleGraves ?? []).length > 0; _sk++) {
     const grave = takeBestGrave(prov); // the most experienced dead answer first
-    if (!grave) break;
+    if (!grave) break; // never: the loop has just seen a grave; its type allows none
     const skel = {
       type: grave.type,
       quality: _uTier ? (qualityUp[grave.quality] ?? '') || grave.quality : grave.quality,

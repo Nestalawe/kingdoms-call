@@ -43,7 +43,7 @@ import { renderPlayerMap } from './map.ts';
 // from_index to be the realm the signed-in account actually holds in that game, and from_user_id to
 // be auth.uid(). The "must have met them" rule, by contrast, is enforced only in this UI — a
 // determined player could address an unmet realm straight through the API. That leaks nothing (they
-// still cannot READ anything not addressed to them) and is recorded in DEV_LOG as a known limit.
+// still cannot READ anything not addressed to them) and is a known limit.
 export const MSG_POLL_MS = 8000; // tick length while the Dispatches view is open
 export const MSG_SLOW_EVERY = 4; // … and one tick in four when it is not (≈32s, for the unread badge)
 export const MSG_MAX_LEN = 500; // the database refuses longer (ruling D-05)

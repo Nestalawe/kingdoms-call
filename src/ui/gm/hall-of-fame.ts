@@ -33,7 +33,7 @@ import type { TheStatisticsOfTheTurn } from '../../views/the-statistics-of-the-t
 //
 // WHY A PRECOMPUTED TABLE and not "the leaderboard reads turn_events". turn_events is 3–10 KB per
 // realm per turn; a season of games is tens of MB, and the board would be opened by every player.
-// That is the 2026-09-25 Disk-IO fault (DEV_LOG §182) waiting to happen again. One ~12 KB row per
+// That is the 2026-09-25 Disk-IO fault waiting to happen again. One ~12 KB row per
 // game is read instead, and the sweep over turn_events happens once, in the GM's tab, when a game
 // ends (or when the GM presses Rebuild).
 //

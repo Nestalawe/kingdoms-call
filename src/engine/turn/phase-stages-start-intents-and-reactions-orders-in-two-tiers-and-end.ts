@@ -90,7 +90,8 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
   // regeneration. (The share: the discoveries' registry's, "turnStart: a realm's discoveries dress
   // a fighter's wounds", asked last, as the check of its id was, or nothing.)
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
-    // (his HP and his snapshot read once: nothing between the test and the sums changes them)
+    // (his HP and his snapshot read once: nothing between the test and the sums changes them. Each is asked for null
+    // because null would compare as 0, and the least heal of 1 is the rule's own, though no share today rounds to 0.)
     const hpNow = asItsGuardReadsIt(c.hp);
     const hpAtStart = c._hpAtPhaseStart;
     const _herbalShare =

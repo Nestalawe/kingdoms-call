@@ -22,7 +22,7 @@ import { theNeutralRacesRebalancedToWithinOneProvince } from './s11-the-neutral-
 import { everyCoastalHumanoidProvinceOffersItsRacesFleet } from './s13-every-coastal-humanoid-province-offers-its-races-fleet.ts';
 import { everyNeutralProvincesDefendersBroughtInsideItsTaxsBand } from './s14-every-neutral-provinces-defenders-brought-inside-its-taxs-band.ts';
 import { everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits } from './s15-every-neutral-province-fields-the-strongest-mix-of-its-own-units.ts';
-import { everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince } from './s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts';
+import { everyNeutralProvinceOfAPeopleGetsItsGuardHeroAndGarrethHisProvince } from './s16-every-neutral-province-of-a-people-gets-its-guard-hero-and-garreth-his-province.ts';
 import { theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn } from './s17-the-world-named-its-realms-states-lairs-and-hit-points-set-and-handed-on.ts';
 
 /** A stage of the world's making as the list holds it: its id (S0 to S17, with no S12), what it makes in game terms, and its
@@ -107,7 +107,7 @@ export const THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN = [
     stage: 'S16',
     inGameTerms:
       "every neutral province of a people gets its guard hero, and Garreth his province; a sea's and the wild's defenders hold theirs with no commander",
-    run: everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince,
+    run: everyNeutralProvinceOfAPeopleGetsItsGuardHeroAndGarrethHisProvince,
   },
   {
     stage: 'S17',

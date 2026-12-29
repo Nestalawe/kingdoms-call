@@ -476,8 +476,7 @@ export async function loadOpenGames() {
   // Visibility gate: a Private game (game_state.visibility==='private') is only visible to the
   // players in its `invited` list. Games with no `visibility` key (all pre-existing games, and
   // every game once it goes active) read as Public, so running games are unaffected. This is a
-  // UI-level gate matching the existing client-side capacity filter — see note in DEV_LOG about
-  // tightening with RLS later.
+  // gate of the page alone, as the capacity filter is.
   const visOf = (g: AGameOpenToJoin) => {
     const cfg = parseGameStateP(g); // (a world that isn't JSON reads as no settings)
     const isPrivate = theField(cfg, 'visibility') === 'private';

@@ -263,8 +263,8 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "P1-19bb5, a ritual site walked: the words for Perform Rite's creed, from its row",
   ],
   [
-    'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
-    'everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince',
+    'src/engine/world/the-worlds-making/s16-every-neutral-province-of-a-people-gets-its-guard-hero-and-garreth-his-province.ts',
+    'everyNeutralProvinceOfAPeopleGetsItsGuardHeroAndGarrethHisProvince',
     "P1-19bb5, Garreth the Independent: his creed, from the content's constant",
   ],
   [

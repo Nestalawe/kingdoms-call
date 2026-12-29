@@ -812,6 +812,7 @@ export function resolveStealOrder(
       // the victim's realm, as JavaScript reads it by his realm's index (a hero of none was turned away above)
       const victimsRealm = victim.player === null ? undefined : G.players[victim.player];
       const purse = (victimsRealm?.gold ?? 0) || 0;
+      // never more than he has: the save allows a purse of less than one gold, where the least theft of 1 is too much
       const take = Math.min(purse, Math.max(1, Math.floor(purse * 0.05)));
       if (purse <= 0) {
         emit(turnContext, {

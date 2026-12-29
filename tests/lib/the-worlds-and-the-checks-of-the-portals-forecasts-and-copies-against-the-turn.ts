@@ -71,7 +71,7 @@ import {
   countsAgainstBeastCommand,
   unitAsItsRealmSeesIt,
 } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
-import { aBloodOfferingMayTakeTheCompany } from '../../src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { aBloodOfferingMayTakeTheCompany } from '../../src/engine/rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { beastCommandCount, druIdPenaltyMult } from '../../src/engine/world/tables.ts';
 import { armStr, druidMasteryGain } from '../../src/engine/battle/terrain-and-unit-strength.ts';
 import { resolveCastSpellOrder } from '../../src/engine/orders/cast-spell-order-white-psychic-illusory-elemental-and-necromancy-spells.ts';

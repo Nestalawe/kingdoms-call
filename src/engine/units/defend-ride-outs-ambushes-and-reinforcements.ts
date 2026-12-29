@@ -1132,8 +1132,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
 // do, he is walked in during this pre-pass and is standing in the line when the invader arrives.
 //
 // NOTE: this covers defenders arriving in time. Full end-of-phase battle resolution (one battle
-// per province, after every order in the phase) is NOT implemented — see DEV_LOG "flagged /
-// open".
+// per province, after every order in the phase) is not implemented.
 export function runReinforcementArrivals(turnContext: TurnContext, ph: number, intents: ThePhasesIntents): void {
   const { seaCap, G, seaMovePoints, movePoints } = turnContext;
   const invasions = [...intents.values()].filter((it) => isHostileInvasion(turnContext, it));

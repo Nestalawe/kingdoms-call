@@ -7,7 +7,7 @@
 // - A new world (the world's making called on fixed seeds, three sizes): each home offers exactly three land types
 //   of its race, its garrison, and a fleet where it touches the sea; the king's two companies of his race are of two
 //   of the three.
-// - A running game (`backfillHomeRosters`, the pass at each turn's start): a home keeps the types it holds, three or
+// - A running game (`giveACoastalHomeItsMissingFleet`, the pass at each turn's start): a home keeps the types it holds, three or
 //   the whole list of an older world; a coastal home with no fleet is still given its race's.
 // Level 1 (unit): the draw and the pass are functions on plain values, and the world's making is called directly, no
 // turn played. Not lower: what a home offers is worked out inside the world's making. Not higher: no turn is needed
@@ -20,7 +20,7 @@ import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import {
   SEA_TYPES_GEN,
-  backfillHomeRosters,
+  giveACoastalHomeItsMissingFleet,
   fullRaceLandRoster,
   theLandTypesAHomeOffers,
 } from '../../src/engine/world/tables.ts';
@@ -178,20 +178,20 @@ describe("a running game's home at the turn's start", () => {
     test(`${race}: a home that offers three keeps its three`, () => {
       const three = theLandTypesAHomeOffers(race, diceFrom(7));
       const state = theStateWith(race, three.slice(), false);
-      backfillHomeRosters(state);
+      giveACoastalHomeItsMissingFleet(state);
       expect(state.world.provinces[0]?.armyTypes).toEqual(three);
     });
     test(`${race}: a home of an older world keeps the whole list it holds`, () => {
       const whole = fullRaceLandRoster(race);
       const state = theStateWith(race, whole.slice(), false);
-      backfillHomeRosters(state);
+      giveACoastalHomeItsMissingFleet(state);
       expect(state.world.provinces[0]?.armyTypes).toEqual(whole);
     });
   }
   test("a coastal home with no fleet is given its race's, and its land types stay", () => {
     const three = theLandTypesAHomeOffers('Elven', diceFrom(7));
     const state = theStateWith('Elven', three.slice(), true);
-    backfillHomeRosters(state);
+    giveACoastalHomeItsMissingFleet(state);
     expect(state.world.provinces[0]?.armyTypes).toEqual([...three, 'Elven Galleys']);
   });
 });

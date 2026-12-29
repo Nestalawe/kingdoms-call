@@ -20,7 +20,7 @@ import {
   type Line,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { plainRealms } from '../lib/recruit-hire-and-realm-works-order-cases.ts';
-import { whyAHeroMayNotConsecrateAProvince } from '../../src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { whyAHeroMayNotConsecrateAProvince } from '../../src/engine/rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);

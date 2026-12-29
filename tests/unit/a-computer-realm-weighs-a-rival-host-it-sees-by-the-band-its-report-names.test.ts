@@ -440,7 +440,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       // the rival's host in a province realm 0's spies saw: his companies (Human) made out
       theSpiedHost = aRivalHostInSight('Average', { provinceSpied: true });
       // the rival, personally Druidic, his realm Neutral, leading Stone Giants in a province realm 0's spies saw
-      // (R-304: an Evil leader has no waiver for Monsters; a Druidic leader's for Creatures stays)
+      // (R-351: no creed waives a Creature's Druid)
       theGiantsHost = aRivalHostInSight('Average', {
         provinceSpied: true,
         more: (b) => {
@@ -533,7 +533,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     });
 
     test("a rival hero's own alignment, met or not, changes nothing for a Druidic leader's giants (R-351, R-352)", () => {
-      /** His host of Stone Giants (a Creature, which a Druidic leader doesn't lead with no Druid) in a province its
+      /** His host of Stone Giants (a Creature, whose Druid a Druidic leader needs like any other) in a province its
        *  spies saw, he Druidic, his realm Neutral, weighed by realm 0. */
       const hisForce = (itsRecordNamesHim: boolean) => {
         const { G, him, X } = aCopyOf(theGiantsHost, (world, hisId, theMiddle) => {

@@ -390,7 +390,7 @@ export function reportColour<Colour>(hex: Colour) {
 // same icon" has to mean on two different backgrounds. 2026-09-17: EVERY map marker now lives here,
 // not only the two from item 1 — because the legend and the icon-toggle bar were hand-written HTML
 // repeating these glyphs with no symbol font and no variation selector, which is the 2026-09-07
-// mobile fault (DEV_LOG 107.7) in a different place: the hex drew a red TEXT sword while the legend
+// mobile fault in a different place: the hex drew a red TEXT sword while the legend
 // beside it asked for a bare ⚔ and a phone answered with a colour emoji, and the capital's ♛ was
 // requested in Cinzel — a LATIN-ONLY face that carries no such glyph, so a phone fell through to
 // its emoji font and ignored the realm colour entirely.

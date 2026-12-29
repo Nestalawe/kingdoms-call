@@ -14,7 +14,7 @@
 // its own check, saying what leaked; what they allow (Clairvoyance, the phase an invisible hero leads a force into a battle (R-158), a line the reader is a party to, a realm met
 // through its hero (but not through one only its ally's sight shows), the game over, a Charm's caster (one who gave the hero no order too), a namesake, the longest name first, lines before the cast, the
 // hero's deeds on the reader and what follows, title intelligence); in spy activity (R-118) another realm's hit-point
-// rise breaks it, as in the chronicle, and a rival's deed (his Call to Arms) doesn't, though two chronicles reading it
+// rise breaks it, as in the chronicle, and a rival's deed (his garrison's drill) doesn't, though two chronicles reading it
 // do; a line of the reader's own order naming an invisible hero breaks it as any other line does (R-119); a hero
 // another hero hid (R-480) is hidden from the line that hid him, whoever wove it: a rival's line before it in the phase
 // passes, and a line after it, a later phase, a sighting, or a spell woven about a namesake or by him about another do not. The
@@ -166,10 +166,10 @@ describe('each planted leak breaks its check, and only that one', () => {
       "another realm's private line",
       'a line naming no hero, read by two realms',
       (_, r) => {
-        line(r, 0, '📯 Call to Arms! The folk of Fenwick answer their king.');
-        line(r, 1, '📯 Call to Arms! The folk of Fenwick answer their king.');
+        line(r, 0, '🎖 Garrison drills in Fenwick: a Spearmen Green → **Average**.');
+        line(r, 1, '🎖 Garrison drills in Fenwick: a Spearmen Green → **Average**.');
       },
-      /^realms 0, 1 all read "📯 Call to Arms!/,
+      /^realms 0, 1 all read "🎖 Garrison drills in Fenwick/,
     ],
     [
       'an unmet realm',
@@ -245,7 +245,7 @@ describe('what each leak check allows', () => {
     const t = turn((x, r) => {
       x.after.characters.push({ id: 14, name: 'Old Hask', player: null, alive: true, hp: 5, maxHp: 5, location: 0 });
       line(r, 1, '💪 Old Hask is hardened by the victory — maximum HP +1 → 6.');
-      line(r, 1, '📯 Call to Arms! The folk of Brightford answer their king.');
+      line(r, 1, '🎖 Garrison drills in Brightford: a Spearmen Green → **Average**.');
     });
     expect(leaks(t)).toEqual([]);
   });
@@ -442,7 +442,7 @@ describe('what each leak check allows', () => {
 
 // R-118 (the check reads every part of a report): a spy who stays in a province reads what rival heroes do
 // there, never their realm's own news. Another realm's hit-point rise in spy activity breaks the check, as in the
-// chronicle; a rival's deed read through the spy (his Call to Arms) is no private line, though two chronicles reading
+// chronicle; a rival's deed read through the spy (his garrison's drill) is no private line, though two chronicles reading
 // it still are.
 test("another realm's hit-point rise in spy activity breaks the check; a rival's deed read through a spy does not", () => {
   const spied = (text: string) => (_: Turn, r: RealmReport[]) =>
@@ -453,7 +453,7 @@ test("another realm's hit-point rise in spy activity breaks the check; a rival's
   ]);
   expect(leaks(turn(spied(HARDENED)))).toEqual(["another realm's private line"]);
   expect(leaks(turn((_, r) => line(r, 1, HARDENED)))).toEqual(["another realm's private line"]);
-  const call = '📯 Call to Arms! The folk of Fenwick answer their king.';
+  const call = '🎖 Garrison drills in Fenwick: a Spearmen Green → **Average**.';
   expect(leaks(turn((t, r) => (line(r, 0, call), spied(call)(t, r))))).toEqual([]);
   expect(leaks(turn((_, r) => (line(r, 0, call), line(r, 1, call))))).toEqual(["another realm's private line"]);
 });

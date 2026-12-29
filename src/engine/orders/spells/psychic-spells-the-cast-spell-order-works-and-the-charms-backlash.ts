@@ -732,6 +732,7 @@ export function workPsychicBlast({ turnContext, c, ph, prov, targetChar }: TheNa
     );
     if (owned.length === 0) break;
     const sk = theOneThePickFell(owned[Math.floor(kcRng() * owned.length)]);
+    // (never below 0: the skill picked is above 0, but the save allows a level that isn't whole)
     theSkills[sk] = Math.max(0, (Number(theSkills[sk]) || 0) - 1);
     _pbDrops.push(sk);
   }

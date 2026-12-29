@@ -4,8 +4,7 @@
 // them. Two creed orders' rules, which their resolvers ask (Consecrate in src/engine/orders/realm-works-orders-…ts, the
 // Blood Offering in src/engine/orders/explore-and-search-orders-…ts), so the order form's notes can ask the turn's own:
 // the companies a Blood Offering may take, and the ones it gives and raises; and why a hero may not consecrate a
-// province (any hero of a Divine realm may, with no limit on how many). (The file's name keeps the company a Call to
-// Arms mustered: Call to Arms is a removed order the turn refuses, and no rule of it is here.)
+// province (any hero of a Divine realm may, with no limit on how many).
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsItsRealmSeesIt } from './beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 

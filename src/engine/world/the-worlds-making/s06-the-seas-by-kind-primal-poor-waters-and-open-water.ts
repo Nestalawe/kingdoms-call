@@ -3,7 +3,7 @@
 // primal (prosperous, a primal beast's defenders), poor waters (whale or shark waters) or open water (no armies, tax 1),
 // in place on the provinces' list. A primal sea's beast and a poor sea's are each dealt the least dealt first (R-252).
 import {
-  KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
+  KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS,
   KC_UNIT_CLASS,
   THE_RACE_OF_THE_WILD,
 } from '../../../content/kingdoms-call-data.ts';
@@ -39,7 +39,7 @@ export function theSeasByKindPrimalPoorWatersAndOpenWater({
   // waters, the one dealt least so far, so every world gets an even share — 2026-10-13, a maintainer: the Shark
   // Shoals are the Monsters' weak sea-beast as the Whale Cohort is the Creatures'), 60% open water
   // (no armies, tax 1). A primal sea's beast is dealt the same way, of the prosperous seas' three (R-252).
-  const POOR_SEAS = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS;
+  const POOR_SEAS = KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS;
   const PRIMAL_SEA_TYPES = KC_UNIT_CLASS.primalSea.filter((t) => !POOR_SEAS.some((sea) => sea.type === t)); // the prosperous seas' beasts; the Shark Shoals are the poor seas' (below)
   const POOR_SEAS_BEASTS = POOR_SEAS.map((sea) => sea.type);
   provinces
