@@ -14,7 +14,7 @@
 // The staged lines are made by the save's check's own words (whatTheSavesCheckFoundInWords), so a change to them that the
 // matrix's reading misses turns this red.
 // Level 1 (unit): both checks are functions of a log and of a save (the upgrade and the strict parse of the fixture take
-// about a second); a static test can't parse a save. The matrix's run is the row's proof, not a test.
+// about a second); a static test can't parse a save. The matrix's own run shows it on whole games.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The matrix's failure on the save's check (`tools/balance/a-game-fails-on-the-save-check.ts`, which
@@ -30,7 +30,7 @@
 // prefix). Planted on the module, each red: the line check
 // taken out, the last save not checked, a count let through, the known list ignored, an entry matched by its path
 // alone, the places not split, the full stop kept. Level 1: both checks are functions of a log and of a save; a static
-// test can't parse a save. The matrix's run is the row's proof, not a test. TypeScript, in `unit/`
+// test can't parse a save. The matrix's own run shows it on whole games. TypeScript, in `unit/`
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';

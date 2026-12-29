@@ -495,7 +495,7 @@ export type UnitAbilitySlug = keyof typeof UNIT_ABILITIES_THE_REGISTRY_HOLDS;
 // Every humanoid land unit has a MATCHUP ability (what it does to the unit it meets in the battle line,
 // or shoots over its fighter at) and ONE more; the fleets have theirs (the owner's decision of 2026-10-11, the unit
 // abilities). Kept in step with battleFaceSide / abilityFront / abilityBack, the volley helpers and
-// rollUnitFates in the GM portal;
+// rollUnitFates (src/engine/battle/);
 // tests/static/each-unit-abilitys-name-and-numbers-are-in-both-books.test.ts holds the names to the rulebook's roster.
 export const UNIT_ABILITIES = {
   'Shieldwall Levies':
@@ -555,7 +555,7 @@ export const UNIT_ABILITIES = {
   // ── Creature / Monster / primal army abilities ── Each carries an always-on signature multiplier
   // PLUS a pre-battle strike (fires in the pre-battle magic phase; its chance rises with the
   // commanding hero’s Druid skill — 30% base, +10% per level, hard cap 90%; see primalStrikeChance (the winged riders’ own strikes: a flat 50%)
-  // in the GM portal.
+  // in src/engine/chances-and-lair-grades.ts.
   // (The Noble Griffons' blurb is with the other human units above: a second key here would silently replace it.)
   Thunderbirds:
     'Storm Wings — every enemy unit in the air fights ×0.85. Lightning Strike: a pre-battle strike on one enemy unit (4–8). Storm-birds of the high crags that fight from the air, taking no place in the line.',

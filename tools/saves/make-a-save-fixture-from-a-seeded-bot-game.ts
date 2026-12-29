@@ -20,9 +20,7 @@ import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { resolveTurn } from '../../src/engine/run-turn.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 
-/** The game's seed: its world, and through the dice each turn's seed. Chosen so the three turns release no hero (a
- *  released hero's `_releasedBy` is a field the schema doesn't know yet: STATUS, Parked), so a fixture's strict parse
- *  says whether the upgrade brings it to today's shape. */
+/** The game's seed: its world, and through the dice each turn's seed. */
 const SEED = 15;
 /** Three realms, on the GM page's map for three (Turn 0's `sizemap`), a fifth of it sea. */
 const REALMS = 3;

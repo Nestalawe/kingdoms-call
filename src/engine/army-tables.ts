@@ -187,7 +187,7 @@ export const SKILL_LABELS = { ...KC_SKILL_LABELS };
 // are lair-only and dropped). FI / FIRE / ARROW is ARCHERY — the code the player portal writes for
 // "Fire Arrow" and that autoEncounterPlan writes for every ranged hero. Four of the five copies of
 // this list omitted it, so an archer's shots were silently deleted from Encounter Character,
-// breaking-ranks, caught-thief and failed-charm duels (DEV_LOG §277). AR / ARCHERY are not engine
+// breaking-ranks, caught-thief and failed-charm duels. AR / ARCHERY are not engine
 // codes (pcAct has no case for them — they fall through to melee); kept so an old plan still acts.
 export const COMBAT_ONLY_TACTICS = new Set([
   'ME',

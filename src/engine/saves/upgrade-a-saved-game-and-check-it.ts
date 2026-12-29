@@ -450,7 +450,7 @@ export const THE_NUMBERED_STEPS_OF_THE_UPGRADE: readonly ANumberedStepOfTheUpgra
   // The step is the stamp alone.
   { version: 1, upgrade: () => undefined },
   // Version 2 (2026-11-08): an older save's shapes the schema refuses, or a reader still works out, given the
-  // value the reader works out (version-2-an-older-saves-shapes-mended-once.ts); the bots' diplomacy required since.
+  // value the reader works out (version-2-an-older-saves-shapes-mended-once.ts). From this version on a save must hold the bots' diplomacy.
   { version: 2, upgrade: anOlderSavesShapesMendedOnce },
   // Version 3 (2026-12-11): the records of the diplomacy an older save is given
   // (version-3-the-records-of-the-diplomacy-an-older-save-is-given.ts): the turn each alliance began (R-278).
