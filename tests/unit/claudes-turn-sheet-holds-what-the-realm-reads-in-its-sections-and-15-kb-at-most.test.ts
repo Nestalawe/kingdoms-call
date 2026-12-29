@@ -5,8 +5,9 @@
 // many more report.json holds; a section of the bot's orders for a bot realm only. Each section has its room, and one
 // that runs past it (eighteen heroes and more) keeps its lines whole and ends with how many it left out and where to
 // read them; a line past 1,000 bytes is cut on a whole character (never inside one), with '…'. A fallen hero gets one
-// short line: fallen, and where his body lies if the report's fallen list says; never the place and health
-// the report still holds for him, as if he lived.
+// short line: fallen, and where their body lies if the report's fallen list says; never the place and health
+// the report still holds for them, as if they lived. A skeletal company is marked so: it is no company of the living,
+// though its kind and quality read the same.
 // Level 1 (unit): the sheet is a pure function of a report and the offered orders, so a staged report (made-up names)
 // pins it; no game needs to be played.
 import { describe, expect, test } from 'vitest';
@@ -103,6 +104,7 @@ describe('the sheet of a realm’s turn', () => {
       '## The turn before, as the realm read it',
     ]);
     expect(sheet).toContain('# bots-99 (seed 4242), realm 1, the orders for turn 6');
+    expect(sheet).toContain('Realm of Fenwold, the realm played.');
     expect(sheet).toContain('gold 40');
     expect(sheet).toContain(
       '- 3 King Aldric, king: at Mossreach; hp 15/15; melee 3, tactical 2; armies: Elven Bowmen (Crack)',
@@ -118,6 +120,7 @@ describe('the sheet of a realm’s turn', () => {
 
   test('a bot realm’s sheet adds the orders it gave; another realm’s has none', () => {
     const bot = theSheetOfARealmsTurn(aStagedTurn(3, true));
+    expect(bot).toContain('Realm of Fenwold, a bot realm.');
     expect(headings(bot)).toContain('## The orders it gave');
     expect(bot).toContain('- 3 King Aldric: Move — Thornfield / Defend');
     expect(headings(theSheetOfARealmsTurn(aStagedTurn(3)))).not.toContain('## The orders it gave');
@@ -185,7 +188,7 @@ describe('the sheet of a realm’s turn', () => {
     expect(section('The turn before').length, 'the turn before keeps some room').toBeGreaterThan(3);
   });
 
-  test('a fallen hero gets one short line: fallen, and where his body lies if the report says; no place or health', () => {
+  test('a fallen hero gets one short line: fallen, and where their body lies if the report says; no place or health', () => {
     const turn = aStagedTurn(1);
     turn.report['characters'] = [
       {
@@ -227,10 +230,22 @@ describe('the sheet of a realm’s turn', () => {
       .filter((l) => l.startsWith('- '));
     expect(heroes).toEqual([
       '- 3 King Aldric, king: at Mossreach; hp 15/15; melee 3, tactical 2; armies: Elven Bowmen (Crack); items 0',
-      '- 7 Brin the Quiet, fallen; his body lies at Thornfield',
+      '- 7 Brin the Quiet, fallen; their body lies at Thornfield',
       '- 9 Odo Fernsby, king, fallen',
       '- 11 Wenna Marsh, fallen',
     ]);
+  });
+
+  test('a skeletal company is marked, beside a living one of the same kind', () => {
+    const turn = aStagedTurn(1);
+    const company = { type: 'Elven Bowmen', quality: 'Crack' };
+    const [king] = turn.report['characters'] as Record<string, unknown>[];
+    if (!king) throw new Error('the staged report has no king');
+    king['armies'] = [
+      { ...company, skeletal: true },
+      { ...company, skeletal: false },
+    ];
+    expect(theSheetOfARealmsTurn(turn)).toContain('; armies: Elven Bowmen (Crack, skeletal), Elven Bowmen (Crack); ');
   });
 
   test('a line past 1,000 bytes is cut on a whole character, with an ellipsis', () => {

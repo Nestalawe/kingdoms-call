@@ -13,17 +13,18 @@
 // - a hero who is not one of the realm's (his id is not in the report's list), or who has fallen: all his orders, his
 //   plan and an heir's points;
 // - a hero whose name in the file is not his name in the report: the same;
-// - one phase's order that is not in the hero's order list in that phase, or whose target is not one the form offers
-//   there, the phases before it given as the file gives them: that phase alone, which then reads "— Choose —" (the
-//   turn plays it as Defend, as it does any phase left unchosen); an order in a phase the form locks (before a hero
+// - one phase's order that is not in the hero's order list in that phase, or whose target or second choice (its `extra`:
+//   the province a spell is cast on, the hero who takes a company) is not one the form offers there, the phases before
+//   it given as the file gives them: that phase alone, which then reads "— Choose —" (the turn plays it as Defend, as it
+//   does any phase left unchosen); an order in a phase the form locks (before a hero
 //   hired this turn may act) is refused the same way;
 // - the orders of a hero hired, raised or charmed this turn (his card: `hired_…`, `resurrect_…`, `charm_…`) are
 //   judged the same way, after the heroes' (the order that makes the card comes first); a card no order made is
 //   refused phase by phase. His name isn't checked: the report lists no such hero yet;
 // - after the form has sent them: each plan, heir's point, research lead or declaration the file gives that the form
-//   didn't take (a tactic, school, duel stance or doctrine it doesn't offer the hero, a point past an heir's limits, a
-//   lead or a declaration it doesn't offer this turn), each with its reason. The rest of that choice is played as the
-//   form sent it.
+//   didn't take (a tactic, its spell, a school, duel stance, Victor's Choice or Take captives it doesn't offer the
+//   hero, a point past an heir's limits, a lead or a declaration it doesn't offer this turn), each with its reason.
+//   The rest of that choice is played as the form sent it.
 import { z } from 'zod';
 import type {
   AnOrderPicked,
@@ -33,13 +34,17 @@ import { KC_PHASE_NAMES } from '../../src/content/kingdoms-call-data.ts';
 import { OrdersARealmSubmitsSchema } from '../../src/schemas/orders-a-realm-submits.ts';
 import type { TheFormsVerdict } from './the-orders-the-booted-form-offers-a-realms-heroes.ts';
 
-const AnOrderPickedSchema = z.object({ action: z.string(), target: z.string() }).strict();
+const AnOrderPickedSchema = z
+  .object({ action: z.string(), target: z.string(), extra: z.string().exactOptional() })
+  .strict();
 const APlanSetSchema = z
   .object({
     tactics: z.array(z.string()),
     school: z.string(),
     notes: z.string(),
     duelStance: z.string(),
+    victorsChoice: z.string().exactOptional(),
+    takeCaptives: z.boolean().exactOptional(),
   })
   .strict();
 /** An orders file: what the realm chose in the form, and each ordered hero's name as the writer read it; and, for a
@@ -72,8 +77,9 @@ export interface ARefusal {
 /** The parts of a report the check reads: the realm's heroes, as its order column lists them. */
 type AReportsHero = Record<string, unknown>;
 
-/** The ids the form gives a hero hired, raised or charmed this turn, before he lands. */
-const A_CARD = /^(hired|resurrect|charm)_/;
+/** The ids the form gives a hero hired, raised or charmed this turn, before he lands: no hero of the game or the report
+ *  yet, so neither this check nor a recording's replay looks for his name there. */
+export const A_CARD = /^(hired|resurrect|charm)_/;
 
 /** The phase's name as the form shows it. */
 const phaseName = (ph: number) => KC_PHASE_NAMES[ph] ?? `phase ${String(ph + 1)}`;
@@ -125,6 +131,7 @@ export function thePhasesRefused(file: AnOrdersFile, verdicts: Record<string, Th
       const order = file.orders[id]?.[ph];
       if (verdict === 'taken' || !order) return;
       const who = file.names[id] ?? `hero ${id}`;
+      const theOrder = order.target ? `${order.action} "${order.target}"` : order.action;
       refused.push({
         hero: id,
         phase: ph,
@@ -136,7 +143,9 @@ export function thePhasesRefused(file: AnOrdersFile, verdicts: Record<string, Th
               ? `${who} can give no order in ${phaseName(ph)}: the form locks it`
               : verdict === 'no card in the form'
                 ? `${who} has no orders in the form: no order this turn hires, raises or charms him`
-                : `${order.action} "${order.target}" is not a choice the form offers ${who} in ${phaseName(ph)}`,
+                : verdict === 'not a second choice the form offers'
+                  ? `${theOrder} with "${order.extra ?? ''}" is not a choice the form offers ${who} in ${phaseName(ph)}`
+                  : `${order.action} "${order.target}" is not a choice the form offers ${who} in ${phaseName(ph)}`,
       });
     });
   return refused;
@@ -170,6 +179,10 @@ export function theChoicesTheFormDidntTake(
     if (plan.duelStance !== (p.duelStance || 'refuse'))
       no(`the duel stance "${p.duelStance}" is not one the form offers`);
     if (plan.notes !== p.notes) no('the battle cry was not taken');
+    if (p.victorsChoice !== undefined && plan.victorsChoice !== p.victorsChoice)
+      no(`the Victor's Choice "${p.victorsChoice}" is not one the form offers him`);
+    if (p.takeCaptives !== undefined && plan.takeCaptives !== p.takeCaptives)
+      no('the form offers him no Take captives choice');
   }
   for (const [id, points] of Object.entries(given.heirPoints)) {
     if (!points.length) continue;

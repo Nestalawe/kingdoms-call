@@ -39,10 +39,12 @@ export interface StateTheFormReads {
   players: { alignment?: string; heroOrder?: string[] }[];
 }
 
-/** One phase's order as the player picks it: the order's name in the form and the value of its target field. */
+/** One phase's order as the player picks it: the order's name in the form, the value of its target field, and the value
+ *  of its second field where it has one (left out: as the form has it). */
 export interface AnOrderPicked {
   action: string;
   target: string;
+  extra?: string;
 }
 /** A hero's plan as the player sets it: the tactics in order (the form's codes), the pre-battle school (`''` for none),
  *  the battle cry and the duel stance. */

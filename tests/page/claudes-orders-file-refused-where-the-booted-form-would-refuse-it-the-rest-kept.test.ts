@@ -8,7 +8,8 @@
 // each, is taken. Then the same file with a hero named otherwise than the report names him; and an order in a locked
 // phase and the orders of a hire card no order made, each refused with its reason (a card's name is not checked: the
 // report lists no such hero yet). The file's declaration, which the form doesn't offer on turn 1, is refused once the
-// form has sent the rest. Every other order is kept to be played, and a refused phase is left at "— Choose —".
+// form has sent the rest. A target given to an order that takes none (Rest, whose field is read-only) is refused, not
+// written into the field. Every other order is kept to be played, and a refused phase is left at "— Choose —".
 // Level 4 (page): the refusals by order list and target are the form's own verdicts, which only the booted portal can
 // give (its order lists and target fields are page code, src/ui/player/order-targets.ts); the ones a hero's id and
 // name decide are held in the same file, on the same staged report.
@@ -78,6 +79,7 @@ let toPlay: WhatTheRealmChose;
 let file: AnOrdersFile;
 let misnamed: ARefusal[];
 let unoffered: ARefusal[];
+let aRestWithATarget: ARefusal[];
 const valuesIn = (list: Offered, h: Report, order: string) => {
   const t = list.find((o) => o.id === h['id'])?.orders.find((o) => o.order === order)?.targets;
   return t && 'choices' in t ? t.choices.map((c) => c.value) : [];
@@ -147,6 +149,13 @@ beforeAll(async () => {
     orders: { [idOf(third)]: [pick('Recruit Armies', 'No Such Unit|1'), null, null, null, null] },
   };
   unoffered = (await theOrdersFileChecked(form, report, 1, aRecruit)).refused;
+  // the third hero resting with a target, then with none
+  const rests = {
+    ...file,
+    orders: { [idOf(third)]: [pick('Rest', 'prov:4'), pick('Rest'), null, null, null] },
+    diplomacy: {},
+  };
+  aRestWithATarget = (await theOrdersFileChecked(form, report, 1, rests)).refused;
 }, 60_000);
 afterAll(() => {
   form.close();
@@ -176,6 +185,12 @@ describe('an orders file is refused where the booted form would refuse it, the r
       [0, `Recruit Armies "No Such Unit|1" is not a choice the form offers ${nameOf(third)} in Spring`],
       // the file's declaration, which no realm may make on turn 1: the form doesn't take it
       [undefined, 'the declaration "enemy" toward realm 2 is not one the form offers this turn'],
+    ]);
+  });
+
+  test('a target given to an order whose field is read-only: refused; the same order with none is taken', () => {
+    expect(aRestWithATarget.map((r) => [r.phase, r.why])).toEqual([
+      [0, `Rest "prov:4" is not a choice the form offers ${nameOf(third)} in Spring`],
     ]);
   });
 
