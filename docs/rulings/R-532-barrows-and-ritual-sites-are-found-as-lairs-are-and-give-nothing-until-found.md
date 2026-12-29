@@ -14,7 +14,8 @@ Until its holder has found it:
 - a barrow raises no Necromancy ([R-335](R-335-each-barrow-an-undead-realm-holds-raises-its-necromancers-a-level-up-to-nine.md)), fills no graves, keeps no standing dead
   ([R-341](R-341-the-standing-dead-keep-in-a-barrow-or-blighted-province-their-realm-holds.md)), and no fallen Undead king rises there ([R-343](R-343-the-undead-king-rises-as-divine-grace-returns-a-hero-and-no-heir-is-crowned-while-he-waits.md));
 - a ritual site cannot be woken or supplanted, hosts no rite, and gives no Ground of the Old Gods
-  ([R-374](R-374-ground-of-the-old-gods-the-higher-of-x1-5-and-favour-defending-a-ritual-site-province.md)). Favour already counted found sites only.
+  ([R-374](R-374-ground-of-the-old-gods-the-higher-of-x1-5-and-favour-defending-a-ritual-site-province.md)). Favour counts found
+  sites only ([R-372](R-372-a-pagan-realms-favour-counts-its-ritual-site-provinces-and-those-woken-for-it.md)).
 
 An order to perform a rite at an unfound site is answered as where there is no site, so it tells nothing.
 

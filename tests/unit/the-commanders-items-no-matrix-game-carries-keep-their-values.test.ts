@@ -14,7 +14,8 @@
 // Trolls fight at full strength; with the Crown elsewhere, or its wearer gone by the battle's phase (a maintainer's
 // proviso: a cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two
 // levels short, ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does
-// (R-159): his Druid 4, his Titan Warbeasts ×0.8.
+// (R-159): his Druid 4, his Titan Warbeasts ×0.8. The side's shortfall line names each unit a battle's Curse or
+// Psychic Blast leaves under-led, as the battle counts it.
 // And the War Drum of the Ancients, which no matrix game's commander carries into a battle: the items' registry lifts
 // each unit its bearer leads a quality tier on a die under its 20%, one die a unit however many Drums he carries, and
 // draws none for a commander without one (its runner handed dice that count their draws).
@@ -211,5 +212,26 @@ describe("the battle's Druid check counts a commander's Druid as every rule does
     // The check halves his whole Druid (8 to 4), as the mastery does: it doesn't stop it at 5 first.
     const c = commander(8, { _curseHalveStat: 'druid' });
     expect(theDruidMultiplier(aTurnWith([c]), c, 'Titan Warbeasts')).toBeCloseTo(0.8, 9);
+  });
+  // What a battle's spell takes of his Druid is not on his sheet: the line names every unit the battle weakens, and at
+  // the multiplier the battle fights it with.
+  test.each([
+    ['a Curse', commander(8, { _curseHalveStat: 'druid' }), 0.8],
+    ['a Psychic Blast', commander(8, { _druidNegated: true }), 0.1], // five levels short: the least a shortfall leaves
+    ['neither', commander(8), 1],
+  ])("the side's Druid shortfall line names his Titan Warbeasts as the battle counts them after %s", (_spell, c, x) => {
+    const turn = aTurnWith([c]);
+    const theBattles = theDruidMultiplier(turn, c, 'Titan Warbeasts');
+    expect(theBattles).toBeCloseTo(x, 9);
+    const line = druidShortfallLine(
+      turn,
+      { kind: "a hero's host in the battle", heroName: 'Testcommander' },
+      c,
+      [unit('Titan Warbeasts')],
+      'Neutral',
+    );
+    expect(line?.shortfalls ?? []).toEqual(
+      theBattles < 1 ? [{ unitType: 'Titan Warbeasts', penalty: theBattles }] : [],
+    );
   });
 });

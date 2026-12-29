@@ -1,5 +1,6 @@
 import type { TurnContext } from '../turn/context.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
+import { liftABattlesSpellsFromItsCommanders } from './a-battles-marks-on-its-units-wiped-at-its-end.ts';
 import { THE_BATTLE_AGAINST_THE_DEFENDERS_STAGES_IN_THE_ORDER_THEY_RUN } from './the-stages-of-both-battles-in-the-order-they-run.ts';
 
 // ── BATTLES AGAINST A PROVINCE'S DEFENDERS ────
@@ -57,7 +58,7 @@ export function combatVsNPC(
   // The casualties, the rout and the end (the-battle-against-the-defenders/, its fifth and last stage): the
   // casualty bands and the carry-on, the fates and the rout's two stages, the spells lifted, the skills learned and
   // the statistics' record: what the battle returns.
-  return theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
+  const theBattle = theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     turnContext,
     c,
     prov,
@@ -66,4 +67,6 @@ export function combatVsNPC(
     theAttackersPhases,
     theLinesAndTheResult,
   );
+  liftABattlesSpellsFromItsCommanders([c, neutralGuardHero]);
+  return theBattle;
 }

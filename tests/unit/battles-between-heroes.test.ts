@@ -5,7 +5,8 @@
 //   • no company is lost without being counted: each company a host brought still stands in it after the battle, is
 //     counted among its losses, or is told as leaving ("…disbands for good"), and no company joins a host;
 //   • the report is whole: every line is text with no "NaN" or "undefined", and the summary names the side that won;
-//   • the turn's statistics get exactly one record of the battle, with its result, its losses and its carry-on round:
+//   • the turn's statistics get exactly one record of the battle, with its result, each side's companies as it marched
+//     in (those that fell or left it too), its losses and its carry-on round:
 //     a fresh clash starts the count at 0, a resumed battle adds 1, and a war's opening clash starts it again;
 //   • Raiders' Muster's flag (the race gifts' runner): the province is flagged with the turn exactly when the
 //     winner's realm is Orcish and the province is Orcish, over each pair of the realms' races and the province's;
@@ -66,6 +67,8 @@ interface Battle {
 interface BattleRecord {
   kind: string;
   won: boolean;
+  atkUnits: number;
+  defUnits: number;
   atkLost: number;
   defLost: number;
   carry: number;
@@ -288,6 +291,10 @@ test(
           r.atkLost,
           r.defLost,
           round,
+        ]);
+        expect([record?.atkUnits, record?.defUnits], 'each side as it marched in').toEqual([
+          input.attacker.companies.length,
+          input.defender.companies.length,
         ]);
         expect(prov._carryOnRounds).toBe(round);
       }),

@@ -1,5 +1,6 @@
 import type { TurnContext } from '../turn/context.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
+import { liftABattlesSpellsFromItsCommanders } from './a-battles-marks-on-its-units-wiped-at-its-end.ts';
 import { theBeatenCommanderIsTakenAfterABattle } from '../heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts';
 import { THE_BATTLE_BETWEEN_HEROES_STAGES_IN_THE_ORDER_THEY_RUN } from './the-stages-of-both-battles-in-the-order-they-run.ts';
 
@@ -32,10 +33,7 @@ export function combatVsChar(
   // the stages before it returned, as they are. The set-up, the duel and the sides, to the front's width and each
   // commander's Archery and Naval: what the later stages read, each final there but the front's width (the scout's
   // deploy changes it in the fourth stage) and the battle's state (the titles' merit tally, which _tallyLost writes).
-  // the companies each commander leads into it (no phantom), for Ransom's half (R-402), before the duel and the battle
-  const theCompaniesLedIn = (h: HeroInABattle) => h.armies.filter((a) => !a._phantom).length;
-  const theAttackersLedIn = theCompaniesLedIn(atk);
-  const theDefendersLedIn = theCompaniesLedIn(def);
+
   const theSetUp = theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(turnContext, atk, def, prov);
   // Both sides' pre-battle magic and army spells: they change the hosts, the commanders and the narrative they are
   // handed, and hand on no value.
@@ -74,21 +72,24 @@ export function combatVsChar(
     theArcheryFlakAndBreach,
     theLinesTheFortuneAndTheResult,
   );
+  liftABattlesSpellsFromItsCommanders([atk, def]);
   // Ransom (R-402): the beaten commander is taken when the winner takes captives and he lost half or more
   // of the companies he led into it
+  const { theAttackersLedIn, theDefendersLedIn } = theSetUp;
   if (theBattle.won) theBeatenCommanderIsTakenAfterABattle(turnContext, atk, def, theDefendersLedIn, theBattle.defLost);
   else theBeatenCommanderIsTakenAfterABattle(turnContext, def, atk, theAttackersLedIn, theBattle.atkLost);
   // each side as it marched in and what is left of it, for the note its commander's realm keeps
+  const theCompaniesLeft = (h: HeroInABattle) => h.armies.filter((a) => !a._phantom).length;
   return {
     ...theBattle,
     theAttackersSide: {
       companies: theAttackersLedIn,
-      left: theCompaniesLedIn(atk),
+      left: theCompaniesLeft(atk),
       strength: theBattle.theAttackersStrength,
     },
     theDefendersSide: {
       companies: theDefendersLedIn,
-      left: theCompaniesLedIn(def),
+      left: theCompaniesLeft(def),
       strength: theBattle.theDefendersStrength,
     },
   };

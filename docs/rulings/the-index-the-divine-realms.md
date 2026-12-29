@@ -38,4 +38,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-537](R-537-the-report-foresees-no-divine-heros-return-and-tells-it-once-it-happens.md) | The report foresees no Divine hero's return, and tells it once it happens | 2026-12-27 | Confirmed |
 | [R-540](R-540-the-hounds-of-god-give-a-crusading-divine-realms-hero-25-points-more-to-catch-his-quarry.md) | The Hounds of God give a crusading Divine realm's hero 25 points more to catch his quarry | 2026-12-27 | Superseded |
 | [R-542](R-542-a-crusading-divine-realms-heroes-have-10-points-more-to-catch-their-quarry-and-fight-at-melee-plus-1-in-holy-wrath.md) | A crusading Divine realm's heroes have 10 points more to catch their quarry, and fight at Melee +1 in holy wrath | 2026-12-28 | Confirmed |
-| [R-559](R-559-a-charmed-heros-soul-follows-his-own-realm.md) | A charmed hero's soul follows his own realm | 2026-12-29 | Decided, not built |
+| [R-559](R-559-a-charmed-heros-soul-follows-his-own-realm.md) | A charmed hero's soul follows his own realm | 2026-12-29 | Confirmed |

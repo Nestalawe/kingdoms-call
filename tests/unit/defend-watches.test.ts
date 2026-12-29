@@ -13,6 +13,9 @@
 // - runDefendReactions: a general rides out at most once a phase, only into a province of his realm next door (a Good
 //   realm's, up to 2 provinces away: R-470) that an enemy column is marching into, the heaviest such threat, spending a
 //   point for each province of the way; one whose own province is the target holds it.
+//   Only the columns of realms at war with his own count, their strength alone (staged too: a realm at peace with his
+//   marching beside the foe); a way he has no point of the right kind for is no way, so a lighter threat he can reach
+//   calls him, in both passes.
 //   Where the heaviest threat is one he can't ride to and a lighter one is, he rides to the lighter (R-512); staged too,
 //   for columns marching in and for hosts standing in his watch.
 //   Each of the two properties gives the realms their creeds, and always plays a few boards of its own first, so that
@@ -1138,12 +1141,9 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
         const { b, cs } = stageMarching(m);
         const intents = buildPhaseIntents(b.tc, PH);
         const invasions = [...intents.values()].filter((it) => isHostileInvasion(b.tc, it));
-        const threat = new Map<number, number>();
-        for (const inv of invasions)
-          threat.set(
-            must(inv.toId, 'a target'),
-            (threat.get(inv.toId ?? -1) ?? 0) + armyTotalStr(b.tc, inv.c, must(inv.dest, 'dest')),
-          );
+        const theStrengthOf = new Map(
+          invasions.map((inv) => [inv, armyTotalStr(b.tc, inv.c, must(inv.dest, 'dest'))] as const),
+        );
         const start = new Map(cs.map((c) => [c.id, { at: c.location, pts: points(b, c) }]));
         runDefendReactions(b.tc, PH, intents);
         cs.forEach((c, i) => {
@@ -1156,8 +1156,16 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
                 b.G.relations[[c.player, e.player].sort().join('-')] === 'enemy' &&
                 (j < i ? e.location : start.get(e.id)?.at) === p.id,
             );
-          // the provinces of his realm that others' columns march into, within his reach, and the ways he may ride there
-          // with the points he has (whoever marches: he rides out to a column of a realm at peace with his too, KD-850)
+          // the columns of the realms at war with his alone: one at peace with his never calls him
+          const threat = new Map<number, number>();
+          for (const inv of invasions)
+            if (b.G.relations[[c.player, inv.player].sort().join('-')] === 'enemy')
+              threat.set(
+                must(inv.toId, 'a target'),
+                (threat.get(inv.toId ?? -1) ?? 0) + must(theStrengthOf.get(inv), 'its strength'),
+              );
+          // the provinces of his realm that those columns march into, within his reach, and the ways he may ride there
+          // with the points he has
           const within = (P: Province) =>
             b.nbrs(here).some((n) => n === P || (m.creeds[c.player ?? -1] === 'Good' && b.nbrs(n).includes(P)));
           const threatened = [...threat.keys()]
@@ -1236,6 +1244,114 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
     );
     for (const [what, times] of Object.entries(seen)) expect({ what, seen: times > 0 }).toEqual({ what, seen: true });
   });
+
+  // Realms 1 and 2 are at war with each other; realm 2 is at peace with realm 0, whose general keeps watch.
+  describe('the columns of realms at war with his alone call him', () => {
+    /** Realm 0's general keeps watch in the middle; B, next door, is realm 0's, and a hero of realm 1 stands there with
+     *  a company. */
+    const theWatchBesideAForeignQuarrel = (at: 'next door' | 'where he stands') => {
+      const b = board();
+      b.G.relations = { '0-1': 'neutral', '0-2': 'neutral', '1-2': 'enemy' };
+      const B = must(b.ring1[0], 'B');
+      b.own(b.X, 0);
+      b.own(B, 0);
+      const target = at === 'next door' ? B : b.X;
+      const from = must(
+        b.nbrs(target).find((q) => q !== b.X && q !== B),
+        'a province beside it',
+      );
+      const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land: 1 });
+      hero(b, { player: 1, at: target, troops: 1 });
+      const marcher = hero(b, { player: 2, at: from, troops: 5 });
+      move(b, marcher, target);
+      return { b, B, d, marcher };
+    };
+
+    test.each(['next door', 'where he stands'] as const)(
+      'he neither rides out to nor holds his gate against a column of a realm at peace with his (%s)',
+      (at) => {
+        const { b, d } = theWatchBesideAForeignQuarrel(at);
+        const intents = buildPhaseIntents(b.tc, PH);
+        expect([...intents.values()].filter((it) => isHostileInvasion(b.tc, it)).length).toBe(1); // it marches on a foe
+        runDefendReactions(b.tc, PH, intents);
+        expect({ at: d.location, reacted: d._defendReactedPhase, told: linesOf(b, d).map((l) => l.text) }).toEqual({
+          at: b.X.id,
+          reacted: undefined,
+          told: [],
+        });
+      },
+    );
+
+    test("a peaceful realm's column adds nothing to a threat: he rides to the heavier of his enemies' columns, told of them alone", () => {
+      const { b, B, d } = theWatchBesideAForeignQuarrel('next door'); // five companies at peace with him march into B
+      b.G.relations['0-1'] = 'enemy';
+      const C = must(
+        b.ring1.find((p) => p !== B && !b.nbrs(B).includes(p)),
+        'C, next door and not beside B',
+      );
+      b.own(C, 0);
+      const besideIt = (P: Province) =>
+        must(
+          b.nbrs(P).find((q) => b.ring2.includes(q) && q.characters.length === 0),
+          'a province beside it, two from the middle',
+        );
+      const light = hero(b, { player: 1, at: besideIt(B), troops: 1 });
+      move(b, light, B);
+      const heavy = hero(b, { player: 1, at: besideIt(C), troops: 2 });
+      move(b, heavy, C);
+      runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+      expect(d.location).toBe(C.id);
+      expect(d._defendRideOut?.names).toEqual([heavy.name]);
+    });
+  });
+
+  // A general with points of one kind left (here a sea point, spent by nothing) can't pay for a ride on land, next
+  // door as two provinces away: the lighter threat he can pay for is the one he answers (R-512).
+  test.each(['columns marching in', 'hosts standing there'] as const)(
+    'a heavier threat next door whose march he has no point for never holds him from a lighter one he can reach (%s)',
+    (answer) => {
+      const b = board();
+      const A = must(b.ring1[0], 'A, a sea province');
+      A.terrain = 'sea';
+      const C = must(
+        b.ring1.find((p) => p !== A && !b.nbrs(A).includes(p)),
+        'C, on land and not beside A',
+      );
+      b.own(A, 0);
+      b.own(C, 0);
+      // his host flies, so it crosses land and sea alike; it has a land point left and no sea point
+      const d = hero(b, { player: 0, at: b.X, troops: 0, watch: true, land: 1, sea: 0 });
+      d.armies = Array.from({ length: 12 }, (_, k) => ({
+        type: 'Griffons',
+        quality: 'Average',
+        race: 'Human',
+        unitName: `Griffons ${String(k)}`,
+      }));
+      must((b.tc as unknown as Record<string, Record<number, string>>)['seaCap'], 'seaCap')[d.id] = 'all';
+      const besideIt = (P: Province) =>
+        must(
+          b.nbrs(P).find((q) => b.ring2.includes(q)),
+          'a province beside it, two from the middle',
+        );
+      const inPlace = answer === 'hosts standing there';
+      const heavier = hero(b, { player: 1, at: inPlace ? A : besideIt(A), troops: 6, naval: true, sea: 1 });
+      const lighter = hero(b, { player: 1, at: inPlace ? C : besideIt(C), troops: 1 });
+      if (inPlace)
+        allDice(0.5, () => {
+          runDefendMaterializedReactions(b.tc, PH);
+        });
+      else {
+        move(b, heavier, A);
+        move(b, lighter, C);
+        runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+      }
+      expect({ reacted: d._defendReactedPhase, land: points(b, d).land, inC: C.characters.includes(d.id) }).toEqual({
+        reacted: PH,
+        land: 0,
+        inC: true,
+      });
+    },
+  );
 
   test('a general on drowned ground without a fleet is told he is stranded, and stays', () => {
     const b = board();

@@ -102,6 +102,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     narrative,
     atkArmies,
     defArmies,
+    theAttackersLedIn,
+    theDefendersLedIn,
     theBattlesState,
     _tallyLost,
     atkTact,
@@ -786,12 +788,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         atkStr: Math.round(atkBaseStr),
         defStr: Math.round(defBaseStr),
         S: Math.round((_fortP.S || 0) * 1000) / 1000,
-        atkUnits:
-          (asItsGuardReadsIt(atk.armies) ?? []).filter((a: ArmyInABattle | null | undefined) => a && !a._phantom)
-            .length + theBattlesState._mAtkLost,
-        defUnits:
-          (asItsGuardReadsIt(def.armies) ?? []).filter((a: ArmyInABattle | null | undefined) => a && !a._phantom)
-            .length + theBattlesState._mDefLost,
+        atkUnits: theAttackersLedIn,
+        defUnits: theDefendersLedIn,
         won,
         atkLost: theBattlesState._mAtkLost,
         defLost: theBattlesState._mDefLost,

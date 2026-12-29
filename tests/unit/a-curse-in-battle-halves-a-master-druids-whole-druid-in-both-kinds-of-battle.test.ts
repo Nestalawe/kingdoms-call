@@ -9,6 +9,8 @@
 // Curse finds his Druid, his best command skill (no Tactical, no Naval). The case reads the share of strength the
 // battle's ladder records for his Titans' Druid shortfall, which depends on no other die. Every other die is a fixed
 // stream's (kcRng.use), so the battle plays the same under any KC_SEED.
+// Once the battle is over, nothing of a Curse, a Psychic Blast or a Telekinetic Storm is left on the commander it struck:
+// a fight with a beast or a choice of commander later in the turn reads his own skills.
 // Level 1 (unit): the battles called directly, no turn played. Not lower: the rule is the battle's (its Curse is cast
 // in the battle's magic stage, then the ladder counts the check); the check's own figure is pinned lower, in
 // tests/unit/the-commanders-items-no-matrix-game-carries-keep-their-values.test.ts. Not higher: a turn adds dice
@@ -83,8 +85,16 @@ const THE_WORLD = JSON.stringify(
   ),
 );
 
-/** The shares of strength the battle's ladder records for a Druid shortfall, one a unit it cuts. */
-function theSharesTheDruidShortfallLeaves(battle: 'against the guards' | 'between two hosts', aCurse: boolean) {
+/** The marks a battle's spells leave on the commander they strike. */
+const THE_SPELLS_MARKS = ['_curseHalveStat', '_druidNegated', '_tacticalMult', '_tacticalHalved'] as const;
+
+/** The shares of strength the battle's ladder records for a Druid shortfall, one a unit it cuts; whether the spell
+ *  struck him; and the marks of a battle's spells left on Sir Aldric once it is over. */
+function theSharesTheDruidShortfallLeaves(
+  battle: 'against the guards' | 'between two hosts',
+  aCurse: boolean,
+  { spell = 'Curse', tactical = 0 }: { spell?: string; tactical?: number } = {},
+) {
   const G = JSON.parse(THE_WORLD) as World;
   const tc = createTurnContext(G, [], 3);
   tc._currentPhase = 1;
@@ -111,7 +121,7 @@ function theSharesTheDruidShortfallLeaves(battle: 'against the guards' | 'betwee
   atk.skills = {
     ...atk.skills,
     ...Object.fromEntries(KC_MAGIC_SCHOOLS.map((school) => [school, 0])),
-    tactical: 0,
+    tactical,
     naval: 0,
     druid: 8,
   };
@@ -127,9 +137,10 @@ function theSharesTheDruidShortfallLeaves(battle: 'against the guards' | 'betwee
     naval: 0,
     druid: 1,
     necromancy: aCurse ? 5 : 0,
+    psychic: aCurse ? 5 : 0,
   };
   def.items = [];
-  def.encounterPlan = { tactics: [aCurse ? 'CA:Curse' : 'ME', 'ME', 'ME', 'ME', 'ME'], duelStance: 'refuse' };
+  def.encounterPlan = { tactics: [aCurse ? `CA:${spell}` : 'ME', 'ME', 'ME', 'ME', 'ME'], duelStance: 'refuse' };
   const theDefenders: ArmyInABattle[] = [
     { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'the Mill Watch' },
   ];
@@ -165,6 +176,10 @@ function theSharesTheDruidShortfallLeaves(battle: 'against the guards' | 'betwee
     theShares: [
       ...JSON.stringify(narrative).matchAll(/"kind":"its commander's Druid falls short","multiplier":([\d.]+)/g),
     ].map((m) => Number(m[1])),
+    theSpellStruck: narrative.some(
+      (l) => typeof l === 'object' && /curse withers|psychic blast severs|telekinetic storm scatters/.test(l.kind),
+    ),
+    theMarksLeft: THE_SPELLS_MARKS.filter((m) => m in atk),
   };
 }
 
@@ -177,6 +192,14 @@ describe.for(['against the guards', 'between two hosts'] as const)(
       expect(shown.theShares.length).toBeGreaterThan(0);
       for (const share of shown.theShares) expect(share).toBeCloseTo(0.8, 9);
     });
+    // A battle's spells last for the battle: a fight or a choice of commander later in the turn reads none of them.
+    test.each(['Curse', 'Psychic Blast', 'Telekinetic Storm'])(
+      'once it is over, nothing of the %s that struck him is left on him',
+      (spell) => {
+        const shown = theSharesTheDruidShortfallLeaves(battle, true, { spell, tactical: 3 });
+        expect({ struck: shown.theSpellStruck, left: shown.theMarksLeft }).toEqual({ struck: true, left: [] });
+      },
+    );
     test('with no Curse, his Titans fight at full strength', () => {
       const shown = theSharesTheDruidShortfallLeaves(battle, false);
       expect(shown.theSkillTheCurseWithers).toBeNull();

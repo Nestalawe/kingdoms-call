@@ -43,7 +43,8 @@
 //   naval split's lines and their phase, a war front's realms, its second column and its one province.
 // - A province claimed with no defender left is not contested, though the battle had pinned the
 //   survivors who then fled (a stalled battle, a host gained); a host of a realm at war with him there keeps it so.
-// - A garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
+// - A garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone, and is not
+//   told as overrun; a garrison that throws the raiser back keeps the companies left standing, not those that fell.
 // - A war front's second column assaults in its turn once the first is thrown back and the fight is
 //   settled, not left hanging.
 import '../lib/the-whole-engine.ts';
@@ -1151,6 +1152,59 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
       theGarrison: b.X.garrisonArmies,
       marked: watch.filter((u) => '_fromGarrison' in u),
     }).toEqual({ fought: 1, inHisHost: true, inTheDefendersHost: false, theGarrison: [gateWatch], marked: [] });
+  });
+  // A garrison with no hero to lead it fights as the province's defenders for the battle; the battle leaves there the
+  // companies still standing on its side, and the province's garrison is those (the battle stood in).
+  test('an unled garrison that throws the raiser back keeps the companies the battle left it, no fallen or turned one', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    const [watch, wardens, levies] = units('Skeleton Warriors', 'Green', [
+      'the Gate Watch',
+      'the Barrow Wardens',
+      'the Mill Levies',
+    ]);
+    b.X.garrisonArmies = [must(watch, 'the watch'), must(wardens, 'the wardens'), must(levies, 'the levies')];
+    const theNeutralDefendersItWasKnownFor = units('Goblin Horde', 'Green', ['an old report']);
+    b.X.neutralDefenders = theNeutralDefendersItWasKnownFor;
+    const c = hero(b, { player: 0, at: b.X, troops: 2 });
+    aBattle(false, () => {
+      Object.assign(must(levies, 'the levies'), { _died: true }); // the levies fall
+      c.armies.push(must(wardens, 'the wardens')); // the raiser's Control Undead turns the wardens
+      b.X.neutralDefenders = [must(watch, 'the watch')];
+    });
+    resolveUnitGainInProvince(b.tc, c, b.X, PH);
+    expect({
+      owner: b.X.owner,
+      theGarrison: b.X.garrisonArmies,
+      neutralDefenders: b.X.neutralDefenders,
+      wardensAreHis: c.armies.includes(must(wardens, 'the wardens')),
+    }).toEqual({
+      owner: 1,
+      theGarrison: [watch],
+      neutralDefenders: theNeutralDefendersItWasKnownFor,
+      wardensAreHis: true,
+    });
+  });
+  test('an unled garrison overwhelmed: a company the raiser turned is not told among the overwhelmed, and leaves no grave', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    const [watch, wardens] = units('Skeleton Warriors', 'Green', ['the Gate Watch', 'the Barrow Wardens']);
+    b.X.garrisonArmies = [must(watch, 'the watch'), must(wardens, 'the wardens')];
+    const theGraves: { unitName?: string }[] = [];
+    b.X['battleGraves'] = theGraves;
+    const c = hero(b, { player: 0, at: b.X, troops: 2 });
+    aBattle(true, () => {
+      c.armies.push(must(wardens, 'the wardens'));
+      b.X.neutralDefenders = [must(watch, 'the watch')];
+    });
+    resolveUnitGainInProvince(b.tc, c, b.X, PH);
+    const told = must(theLineThatSays(b, 'the Gate Watch'), 'the line of the overwhelmed').text;
+    expect({
+      owner: b.X.owner,
+      tellsOfTheWardens: told.includes('the Barrow Wardens'),
+      graves: theGraves.length,
+      wardensAreHis: c.armies.includes(must(wardens, 'the wardens')),
+    }).toEqual({ owner: 0, tellsOfTheWardens: false, graves: 1, wardensAreHis: true });
   });
   test('a guard slain before the battle leaves his troops as a leaderless garrison: thrown back, or beaten and holding', () => {
     for (const won of [false, true]) {

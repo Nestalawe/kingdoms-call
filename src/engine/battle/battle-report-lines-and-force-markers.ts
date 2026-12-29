@@ -1,5 +1,4 @@
 import { druIdPenaltyMult } from '../world/tables.ts';
-import { getDruidLevel } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { dragonTamed } from '../discoveries.ts';
 import {
   emit,
@@ -10,7 +9,6 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   seenThereInItsProvinceElseByTheWorld,
 } from '../turn/events-and-their-audiences.ts';
-import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { seaPenalty, terrainMod } from './terrain-and-unit-strength.ts';
 import { KC_THE_GROUNDS_FACTORS_A_BATTLES_NOTE_NAMES_A_UNIT_FOR } from '../../content/kingdoms-call-data.ts';
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
@@ -41,6 +39,7 @@ import {
 // icon row per unit (same look as "Your Realm"). It returns the fact, and the views write its words
 // ('⚑FORCE⚑' and the header as JSON: src/views/prose/the-words-of-a-battles-lines.ts).
 // theForce: the force the header names, as a record (the prose writes its name). playerIdx null → neutral.
+// opts.itsCommander: the hero the battle names as its commander (none: a garrison or defenders with no one to lead them).
 // role: 'attacker' | 'defender'. howItComesOn: its header's verb as its values (the prose writes the words),
 // or none for an empty verb.
 export function forceMarker(
@@ -50,7 +49,10 @@ export function forceMarker(
   role: string | null | undefined,
   armies: Army[] | null | undefined,
   howItComesOn?: HowAForceComesOnInItsHeader | null,
-  opts?: { guard?: boolean | undefined } | null,
+  opts?: {
+    guard?: boolean | undefined;
+    itsCommander?: Pick<Character, 'name' | 'alive' | '_leaderlessHost'> | null | undefined;
+  } | null,
 ): AForceDrawnUpForBattle {
   const { G } = turnContext;
   const color = playerIdx != null && G.players[playerIdx] ? G.players[playerIdx].color || null : null;
@@ -66,24 +68,11 @@ export function forceMarker(
     wildHuntUntil: a._wildHuntUntilTurn != null ? a._wildHuntUntilTurn : null,
   })); // Wild Hunt tag rides into battle rows too
   // 2026-09-23 (the owner): a host whose commander fell earlier in the battle series fights
-  // on under a captain (_leaderlessHost) — its header must not present the dead man as leading it. The check reads the
-  // name as the header writes it (a copy of the prose's words, below), and the fact holds the fallen
-  // commander it found; the prose writes "<his name>'s leaderless host".
-  const _nm = theNameAForcesHeaderIsCheckedBy(theForce);
-  let fallenCommandersName: string | null = null;
-  {
-    const _dead = (G.characters || []).find(
-      (ch) =>
-        ch &&
-        ch.alive === false &&
-        ch._leaderlessHost &&
-        ch.name &&
-        _nm.startsWith(ch.name.replace(' (wandering)', '')),
-    );
-    if (_dead && !/leaderless/i.test(_nm)) {
-      fallenCommandersName = _dead.name.replace(' (wandering)', '');
-    }
-  }
+  // on under a captain (_leaderlessHost) — its header must not present the dead man as leading it. The battle hands its
+  // side's own commander, so no other hero's name is ever asked; the prose writes "<his name>'s leaderless host".
+  const _cmdr = opts?.itsCommander;
+  const fallenCommandersName =
+    _cmdr && _cmdr.alive === false && _cmdr._leaderlessHost ? _cmdr.name.replace(' (wandering)', '') : null;
   return {
     kind: 'a force drawn up for battle',
     theForce,
@@ -108,29 +97,6 @@ export function theDefendersWithNoGuardToLeadThem(
     : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name };
 }
 
-/** The name a force's header gives before the leaderless check, " (wandering)" cut: a copy of the prose's words
- *  (theNameOfTheForceAHeaderNames, src/views/prose/the-words-of-a-battles-lines.ts) for forceMarker's leaderless check
- *  alone, word for word (the realm's brackets only for a hero who serves one). A unit case pins it to the prose's words over every form (the views test); it goes with the Parked fix of
- *  the check (the battle telling forceMarker its side is leaderless). */
-export function theNameAForcesHeaderIsCheckedBy(theForce: TheForceABattlesHeaderNames): string {
-  let name: string;
-  switch (theForce.kind) {
-    case 'a hero, with the realm he serves':
-      name = `${theForce.heroName}${theForce.servesARealm ? ` (${String(theForce.realmName)})` : ''}`;
-      break;
-    case "a province's guard at the head of its force":
-      name = theForce.guardName;
-      break;
-    case "a realm's garrison at a province":
-      name = `the garrison of ${theForce.provName} (${theForce.ownerName})`;
-      break;
-    case "a province's own defenders with no one to lead them":
-      name = `the defenders of ${theForce.provName}`;
-      break;
-  }
-  return name.replace(' (wandering)', '');
-}
-
 // A character's Encounter-Plan "battlecry" — the words they shout at an enemy (a monster in a
 // feature, or a rival character) as combat/duel begins. Stored in encounterPlan.notes by the
 // player portal's "Describe your battlecry" field.
@@ -151,8 +117,8 @@ export function pushBattlecry(narrative: NarrativeLine[], ch: Character, foeName
 // (non-fighting) hero in the province at the battle's phase reads it, and nothing else of the
 // battle, whoever fought it (R-138; the gate reads the tier).
 // Druid shortfall for one side — ONE line naming every under-led unit (2026-09-23d). The same test
-// both paths use: a unit short of its Druid requirement whose penalty actually
-// bites (skeletal / exempt / tamed units return 1.0 and are left out).
+// both paths use, the battle's own: a unit whose Druid penalty bites, what a Curse or a Psychic Blast took of its
+// commander's Druid before the battle counted (skeletal / exempt / tamed units return 1.0 and are left out).
 export function druidShortfallLine(
   turnContext: TurnContext,
   sideName: ASideAsABattlesReportLinesNameIt,
@@ -161,12 +127,9 @@ export function druidShortfallLine(
   align: string,
 ): Extract<NarrativeLine, { kind: "a side's Druid cannot fully command its units" }> | null {
   if (!ch) return null;
-  const lvl = effStat(turnContext, ch, 'druid');
   const shortfalls: AUnitsDruidShortfall[] = [];
   (force || []).forEach((a) => {
     if (!a || a._phantom) return;
-    const req = getDruidLevel(a.type);
-    if (Math.max(0, req - lvl) <= 0) return;
     const pen = druIdPenaltyMult(ch, a, align, dragonTamed(turnContext, ch, a), turnContext.G.characters);
     if (!(pen < 1)) return;
     shortfalls.push({ unitType: a.type, penalty: pen });

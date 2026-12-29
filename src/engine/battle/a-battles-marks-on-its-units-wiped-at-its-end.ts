@@ -7,7 +7,9 @@
 // cuts into their next fight. One path the end doesn't reach keeps them on purpose (R-067): the ships a beaten force
 // leaves on its own shore (_navalLeaveBehind) hold the ground, and a stalled battle can resume against them the same
 // turn with their cuts, as the same battle. The new turn wipes the marks from every garrison (new-turn-counter-….ts).
-import type { ArmyInABattle } from '../army-tables.ts';
+// A commander's marks go the same way: what the battle's spells took of his skills (Curse, Psychic Blast, Telekinetic
+// Storm) ends with it, and a fight or a choice of commander later in the turn reads his own.
+import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
 
 /** Wipe a battle's marks from each unit of `units`: the battle is over for them. */
 export function wipeABattlesMarksFromItsUnits(units: readonly (ArmyInABattle | null | undefined)[]): void {
@@ -20,5 +22,17 @@ export function wipeABattlesMarksFromItsUnits(units: readonly (ArmyInABattle | n
     delete a._drumUp;
     delete a._laNoTerrain;
     delete a._flakTargeted;
+  });
+}
+
+/** Lift a battle's spells from its commanders: the battle is over for them. (`_tacticalNegated` stays: a Mass Confusion
+ *  takes a hero's Tactical for the whole turn.) */
+export function liftABattlesSpellsFromItsCommanders(commanders: readonly (HeroInABattle | null | undefined)[]): void {
+  commanders.forEach((c) => {
+    if (!c) return;
+    delete c._curseHalveStat;
+    delete c._druidNegated;
+    delete c._tacticalMult;
+    delete c._tacticalHalved;
   });
 }

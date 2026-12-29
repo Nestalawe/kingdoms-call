@@ -234,6 +234,9 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
           if (!Array.isArray(hisUnits)) continue;
           for (let i = hisUnits.length - 1; i >= 0; i--) if (hisUnits[i] === unit) hisUnits.splice(i, 1);
         }
+        // the caster's own from now on: one that rallied from the province's garrison has no post there to go back to
+        // (settleRalliedGarrisons reads the mark)
+        delete unit._garrisonOf;
         caster.armies = asItsGuardReadsIt(caster.armies) ?? [];
         caster.armies.push(unit);
         const rc = G.characters.find((x) => x.id === caster.id); // by his id, not his place in the list

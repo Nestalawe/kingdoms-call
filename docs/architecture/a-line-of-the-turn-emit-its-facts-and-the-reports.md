@@ -183,8 +183,8 @@ and the prose writes the words:
   guard's surviving unit's fate` (its event's, his disbanding units among them); the prose switches on the slugs
   (`theWordsOfAUnitsFateInTheBattle`, `theWordsOfABeatenGuardsSurvivingUnitsFate`);
 - the force a battle's header names is `TheForceABattlesHeaderNames` (a hero and the realm he serves, a guard, a
-  realm's garrison at a province, a province's own defenders), and `forceMarker`'s leaderless check reads a copy of the
-  header's words (`theNameAForcesHeaderIsCheckedBy`) and holds the fallen commander it found;
+  realm's garrison at a province, a province's own defenders), and the battle hands `forceMarker` the side's own
+  commander, whose name the fact holds when he fell and his host fights on;
 - the battle's report lines (the ladder, kinship, the grid, the scouting and Tactics lines, the Druid shortfall) take a
   side as `ASideAsABattlesReportLinesNameIt` (a side, the defenders, or a form only they write: "Aldric's host", "the
   defenders of Highmoor" whoever leads them, "Guards"), and so do the lines before the volleys (Flak Screen, Eyes of the
