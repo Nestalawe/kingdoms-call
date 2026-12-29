@@ -1443,8 +1443,8 @@ export function allowlistLength(file: string, name: string): number {
 export const ESLINT_SUPPRESSIONS_FILE = 'eslint-suppressions.json';
 // ESLint's own format: file, then rule, then how many of that rule's findings the file may hold.
 const Suppressions = z.record(z.string(), z.record(z.string(), z.strictObject({ count: z.int().positive() })));
-export function eslintSuppressions(): number {
-  const list = Suppressions.parse(JSON.parse(fs.readFileSync(path.join(ROOT, ESLINT_SUPPRESSIONS_FILE), 'utf8')));
+export function eslintSuppressions(listFile = path.join(ROOT, ESLINT_SUPPRESSIONS_FILE)): number {
+  const list = Suppressions.parse(JSON.parse(fs.readFileSync(listFile, 'utf8')));
   return Object.values(list)
     .flatMap((rules) => Object.values(rules))
     .reduce((n, entry) => n + entry.count, 0);
