@@ -102,6 +102,26 @@ describe('the roll to spot an enemy hero in an owned province', () => {
       false,
     ]);
   });
+  test("a friendly hero is found by his id, not by his place in the list: Elsa's Spy 1 counts, not Brannoc's Spy 5", () => {
+    // Elsa (hero 1) is first in the list, and Brannoc (hero 0, of realm 0 too, a province away) holds the place of her id
+    const aFriend = (id: number, location: number, spy: number) => ({
+      ...{ id, player: 0, alive: true, isKing: false, location },
+      skills: { spy },
+    });
+    const characters = [aFriend(1, 0, 1), aFriend(0, 3, 5)];
+    const wendmeadow = { id: 0, row: 0, col: 0, terrain: 'plain', tax: 2, characters: [1, theEnemysId] };
+    const G = {
+      ...{ players: [{ homeProvinceId: 9 }, { homeProvinceId: 8 }], characters, turn: 1, relations: {} },
+      world: { cols: 8, rows: 8, provinces: [wendmeadow] },
+    };
+    const [under, over] = THE_TURNS_JUST_UNDER_AND_JUST_OVER_EACH_CHANCE[70] ?? [0, 0];
+    expect(
+      [under, over].map((t) =>
+        spotEnemyInOwnedProvince(G as never, 0, wendmeadow, { id: theEnemysId, skills: { spy: 2 } }, t),
+      ),
+      'spotted just under 70, not just over it',
+    ).toEqual([true, false]);
+  });
   test('Spy 7 against a friendly Spy 7, each counted as 5: 100 − 100 + 50 = 50, as before', () => {
     expect(underAndOver(50, { skills: { spy: 7 } }, 7), 'spotted just under the chance, not just over it').toEqual([
       true,
