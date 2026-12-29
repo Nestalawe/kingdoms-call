@@ -217,13 +217,12 @@ describe("the battle's Druid check counts a commander's Druid as every rule does
   // the multiplier the battle fights it with.
   test.each([
     ['a Curse', commander(8, { _curseHalveStat: 'druid' }), 0.8],
-    ['a Psychic Blast', commander(8, { _druidNegated: true }), null],
+    ['a Psychic Blast', commander(8, { _druidNegated: true }), 0.1], // five levels short: the least a shortfall leaves
     ['neither', commander(8), 1],
   ])("the side's Druid shortfall line names his Titan Warbeasts as the battle counts them after %s", (_spell, c, x) => {
     const turn = aTurnWith([c]);
     const theBattles = theDruidMultiplier(turn, c, 'Titan Warbeasts');
-    if (x === null) expect(theBattles).toBeLessThan(0.8);
-    else expect(theBattles).toBeCloseTo(x, 9);
+    expect(theBattles).toBeCloseTo(x, 9);
     const line = druidShortfallLine(
       turn,
       { kind: "a hero's host in the battle", heroName: 'Testcommander' },
