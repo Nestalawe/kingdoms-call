@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { build, ROOT } from '../building-the-site/build.ts';
 import { npm } from '../starting-a-program/starting-a-program-on-any-computer.ts';
+import { unpackWhereItIs } from '../starting-a-program/unpacking-an-archive-with-whichever-tar-comes-first.ts';
 
 /** A time limit on each job of a pool: a job that runs past `ms` gets `replyFor`'s reply (naming it), its worker is
  *  stopped, and a fresh one takes the jobs left. */
@@ -103,7 +104,7 @@ export async function withSiteAt<T>(ref: string, fn: (site: string) => Promise<T
       : ['src', builder, ...(vite ? ['public', 'package.json', 'package-lock.json', 'tsconfig.json'] : [])];
     const tar = path.join(dir, 'site.tar');
     execFileSync('git', ['archive', '--format=tar', '-o', tar, ref, ...wanted.filter((f) => inTree(ref, f))]);
-    execFileSync('tar', ['-xf', tar, '-C', dir]);
+    unpackWhereItIs(tar);
     if (vite) {
       const lock = (root: string) => fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8');
       const same = fs.existsSync(path.join(dir, 'package-lock.json')) && lock(dir) === lock(ROOT);

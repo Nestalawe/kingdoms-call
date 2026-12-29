@@ -1,0 +1,40 @@
+# Keeps the staging site's database awake. Supabase pauses a free project whose database is asked too little for a week,
+# and a pull request then can't go on staging until a maintainer restores it (docs/staging.md). A few requests a day are
+# enough, so four times a day this asks the database its version: the newest migration it has, which anyone may ask. It
+# reads no game and no account, and changes nothing.
+#
+# Staging only, never the live database (the script refuses its address). The address and the key are the staging
+# environment's variables, both public (the staging site itself names them); no secret is read. A red run means that
+# staging didn't answer: its message says how to restore it. GitHub runs schedules only from main, and stops one in a
+# public repository after 60 days with no activity there; Run workflow runs it by hand, on any branch.
+name: Keep staging awake
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-awake:
+    name: staging's database answers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: staging
+      deployment: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - run: node .github/scripts/staging.ts keep-awake
+        env:
+          STAGING_SUPABASE_URL: ${{ vars.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_KEY: ${{ vars.STAGING_SUPABASE_KEY }}

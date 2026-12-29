@@ -30,7 +30,7 @@ B-33, the other maintainers-only defects, and B-30, the dead code, are
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-31 | The tests-and-tools sweep: the 7 known defects in its files ([part 1](the-later-group-b-31-the-tests-and-tools-sweep-part-1.md), [part 2](the-later-group-b-31-the-tests-and-tools-sweep-part-2.md), [part 3](the-later-group-b-31-the-tests-and-tools-sweep-part-3.md), [part 4](the-later-group-b-31-the-tests-and-tools-sweep-part-4.md), [part 5](the-later-group-b-31-the-tests-and-tools-sweep-part-5.md)), tests and checks that can't fail, the tools, CI and the harness | Maintainers: each check can fail, and the tools say what is true | Phase 1 | Large | ✓ | 🟦 | #1128, #1136, #1141, #1142, #1143, #1144, #1145, #1146, #1147, #1148
+| B-31 | The tests-and-tools sweep: the known defects in its files ([part 1](the-later-group-b-31-the-tests-and-tools-sweep-part-1.md), [part 2](the-later-group-b-31-the-tests-and-tools-sweep-part-2.md), [part 3](the-later-group-b-31-the-tests-and-tools-sweep-part-3.md), [part 5](the-later-group-b-31-the-tests-and-tools-sweep-part-5.md)), tests and checks that can't fail, the tools, CI and the harness | Maintainers: each check can fail, and the tools say what is true | Phase 1 | Large | ✓ | 🟦 | #1128, #1136, #1141, #1142, #1143, #1144, #1145, #1146, #1147, #1148
 
 ## Phase 1's later rows
 

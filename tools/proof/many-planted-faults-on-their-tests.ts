@@ -12,7 +12,8 @@
 // - red: a test failed on it (the line is guarded);
 // - GREEN: every test passed (the line isn't: a unit case is missing, or a reason by name);
 // - missing: the old text isn't in the file (that occurrence of it), so nothing ran;
-// - broken: the planted file no longer compiles, or the tests didn't run (see its log);
+// - broken: the planted file no longer compiles, or a test file failed with no failed test of its own (it didn't load,
+//   or a hook failed), so its tests say nothing about the line: the plant's log holds Vitest's words;
 // - timed out: only time limits failed, or the run passed `--limit` seconds and was stopped. Never counted as caught:
 //   run that plant again with `--jobs 1`. The runner never runs a plant twice by itself.
 // The result is printed, a line a plant as each ends, and kept in result.json with each plant's log in a folder named
@@ -142,7 +143,6 @@ const vitestReport = z.object({
 
 // A time limit, as Vitest writes it: its error's name first (TestTimeoutError, HookTimeoutError; Error before Vitest 5).
 const TIMED_OUT = /^(?:(?:Test|Hook)TimeoutError: |Error: )?(?:Test|Hook) timed out in \d+ms/;
-const DOES_NOT_COMPILE = /Transform failed|SyntaxError|Failed to parse|Unexpected token|Expected .* but found/;
 
 /** The JSON in `text`, or null when there is no text or it isn't JSON. */
 function parsedOrNull(text: string | null): unknown {
@@ -154,7 +154,8 @@ function parsedOrNull(text: string | null): unknown {
   }
 }
 
-/** A plant's verdict from its run: Vitest's JSON report (null when it wrote none), the run's exit code, and whether
+/** A plant's verdict from its run, red only on a failed test: a file that failed with none is broken, or timed out when
+ *  its message is a time limit's (Vitest's report gives no message for a hook inside a `describe`). Vitest's JSON report (null when it wrote none), the run's exit code, and whether
  *  the runner stopped it at its limit. `root` is the copy, to name a failed file from it. */
 export function verdictOf(
   reportText: string | null,
@@ -181,13 +182,20 @@ export function verdictOf(
     const message = file.message ?? '';
     // The test file named with / on any computer (path.relative gives \ on Windows).
     const testFile = path.relative(root, file.name).split(path.sep).join('/');
-    const named = `${testFile}: ${message.split('\n')[0] ?? ''}`.trim();
-    if (DOES_NOT_COMPILE.test(message)) broken.push(named);
-    else if (TIMED_OUT.test(message)) timedOut.push(named);
-    else red.push(named);
+    const words = message.split('\n')[0]?.trim() ?? '';
+    const named = `${testFile}: ${words === '' ? 'failed outside its tests, see its log' : words}`;
+    if (TIMED_OUT.test(message)) timedOut.push(named);
+    else broken.push(named);
   }
-  if (red.length)
-    return { verdict: 'red', red, note: timedOut.length ? `${String(timedOut.length)} timed out too` : '' };
+  if (red.length) {
+    const beside = [
+      ...(timedOut.length ? [`${String(timedOut.length)} timed out too`] : []),
+      ...(broken.length
+        ? [`${String(broken.length)} test file${broken.length > 1 ? 's' : ''} didn't run: ${broken.join('; ')}`]
+        : []),
+    ];
+    return { verdict: 'red', red, note: beside.join('; ') };
+  }
   if (broken.length) return { verdict: 'broken', red: [], note: broken.join('; ') };
   if (timedOut.length) return { verdict: 'timed out', red: [], note: timedOut.join('; ') };
   if (exit) return { verdict: 'broken', red: [], note: `exit ${String(exit)} with every test passing: see its log` };
@@ -335,6 +343,8 @@ async function runTheTests(
       'run',
       ...tests,
       `--maxWorkers=${String(workers)}`,
+      // the default reporter's words are the log: the JSON report leaves out why a hook inside a `describe` failed
+      '--reporter=default',
       '--reporter=json',
       `--outputFile.json=${json}`,
     ]);

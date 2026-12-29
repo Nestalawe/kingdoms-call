@@ -6,6 +6,8 @@
 //                                                     its last commit, PR_SHA, and the commit built, BUILT_SHA),
 //                                                     and marks the PR that was on staging before (<prev>, may be
 //                                                     empty) as replaced
+//   node .github/scripts/staging.ts keep-awake        asks staging's database its version, so that Supabase doesn't
+//                                                     pause the project (.github/workflows/keep-staging-awake.yml)
 // configFile(), onStagingBody() and replacedBody() are pure, and signUpTestAccounts() takes its fetch as an
 // argument; all are unit-tested in
 // tests/unit/the-staging-deploy-writes-a-config-only-for-staging-signs-up-made-up-accounts-and-waits-for-ci.test.ts.
@@ -250,6 +252,43 @@ export async function signUpTestAccounts({
   return done;
 }
 
+/** How long staging has to answer keepAwake(). */
+const KEEP_AWAKE_WAIT_MS = 60_000;
+
+/** Asks staging's database its version (kc_db_version(), which anyone may ask), so that Supabase, which pauses a free
+ *  project whose database is asked too little for a week, keeps it running. Answers the version; stops, saying how to
+ *  restore staging, when it gives none. */
+export async function keepAwake({
+  url,
+  key,
+  fetchFn = fetch,
+}: {
+  url: string | undefined;
+  key: string | undefined;
+  fetchFn?: AFetch;
+}): Promise<string> {
+  stagingRef(url);
+  const stop = (why: string) =>
+    new Error(
+      `Staging's database didn't answer (${why}). If the project has paused, restore it from the Supabase dashboard (the staging project), then run this workflow again.`,
+    );
+  let version: unknown;
+  try {
+    const res = await fetchFn(`${String(url)}/rest/v1/rpc/kc_db_version`, {
+      method: 'POST',
+      headers: { apikey: String(key), 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(KEEP_AWAKE_WAIT_MS),
+    });
+    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+    version = await res.json();
+  } catch (e) {
+    throw stop(messageOf(e));
+  }
+  if (typeof version !== 'string' || !/^\d{14}$/.test(version)) throw stop('no version in its answer');
+  return version;
+}
+
 async function api(url: string, token: string | undefined, init: RequestInit = {}): Promise<unknown> {
   const res = await fetch(url, {
     ...init,
@@ -457,6 +496,11 @@ async function main() {
     if (prev && prev !== String(pr)) await upsert(root, token, prev, replacedBody({ by: pr }));
     return;
   }
+  if (cmd === 'keep-awake') {
+    const version = await keepAwake({ url: env['STAGING_SUPABASE_URL'], key: env['STAGING_SUPABASE_KEY'] });
+    console.log(`Staging's database is awake (its newest migration: ${version}).`);
+    return;
+  }
   if (cmd === 'wait-ci') {
     const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, PR_SHA: sha } = env;
     if (!/^[0-9a-f]{40}$/.test(sha ?? '')) throw new Error("wait-ci needs PR_SHA, the commit's full hash");
@@ -483,7 +527,7 @@ async function main() {
     });
     return;
   }
-  throw new Error('usage: staging.ts config | comment <previous-pr> | wait-ci');
+  throw new Error('usage: staging.ts config | comment <previous-pr> | wait-ci | keep-awake');
 }
 
 if (import.meta.main)
