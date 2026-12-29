@@ -562,6 +562,16 @@ const THE_OTHER_CARDS = {
     { name: 'Wynn', race: 'Human', alignment: 'Good', locationName: 'Crag', killedOnTurn: 3 },
     { name: 'Morn', alignment: 'Undead', locationName: 'Crag', killedOnTurn: 3, theCreedBarsYourResurrect: true },
     { name: 'Tam', alignment: 'Divine', locationName: 'Fen', killedOnTurn: 3, risesAs: 'Undead', inVisibleProv: true },
+    // (bound, and of a creed the realm couldn't raise: the soul is what the spell refuses first)
+    {
+      name: 'Aldo',
+      alignment: 'Divine',
+      locationName: 'Fen',
+      killedOnTurn: 4,
+      theSoulIsHeldBound: true,
+      theCreedBarsYourResurrect: true,
+      inVisibleProv: true,
+    },
   ],
   graveIntel: [
     null,
@@ -760,6 +770,7 @@ describe('the read-only view: the other cards', () => {
       'Edric (dead) (Elf) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 2) renowned for Melee 💀 A hero with the Resurrect spell can raise them from this province.',
       'Ysolde (dead) — a hero of another realm when they fell — body lies in Ford (fell turn 1) renowned for mystery ⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages. Last known location',
       'Wynn (dead) (Human, Good) — a neutral hero, sworn to no crown when they fell — body lies in Crag (fell turn 3) No notable skills Last known location',
+      'Aldo (dead) (Divine) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 4) No notable skills ⛔ Their soul is held bound until an Undead king falls — no Resurrect can raise them.',
       "Morn (dead) (Undead) — a neutral hero, sworn to no crown when they fell — body lies in Crag (fell turn 3) No notable skills ⛔ Of the Undead creed — your realm's Resurrect cannot raise them.",
       'Tam (dead) (Divine) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 3) No notable skills Raised by your Resurrect, they rise Undead. 💀 A hero with the Resurrect spell can raise them from this province.',
       '💀 Graveyards Known Marsh (seen on turn 4) The dead: at least 3× Spearmen — Grave-sight names only the crack and elite; lesser dead may lie here unseen. (read turn 5) Older knowledge',
@@ -941,6 +952,28 @@ describe('a past turn', () => {
       expect(cards.map(textOf)).toEqual(empty);
       expect(textOf('prev-report-banner')).toBe('Viewing Turn 3 — read only. ← Current Turn');
     }
+  });
+  test('one that cannot be read leaves "← Current Turn" beside the error, and it brings the live turn back', async () => {
+    await theReportOpened();
+    const theTitle = textOf('report-title');
+    const button = () => theElement('back-to-the-current-turn');
+    expect(button().style.display, 'not shown over a report that can be read').toBe('none');
+    // a snapshot whose hero is a gap: the screen can't draw it
+    answers['log'] = theLogs({ characters: [null] });
+    expect(theScreenAfter(await thePastTurnOpened(1))).toEqual(UNREADABLE);
+    expect(button().style.display).not.toBe('none');
+    expect(button().closest('#rp-layout'), 'outside the body the error hides').toBeNull();
+    button().click();
+    expect({
+      title: textOf('report-title'),
+      body: theElement('rp-layout').style.display,
+      button: button().style.display,
+      banner: theElement('prev-report-banner').style.display,
+    }).toEqual({ title: theTitle, body: 'flex', button: 'none', banner: 'none' });
+    // the live report itself unreadable: there is no turn to go back to
+    answers['seat'] = () => ok(aSeat('5'));
+    expect(theScreenAfter(await theReportOpened())).toEqual(UNREADABLE);
+    expect(button().style.display).toBe('none');
   });
   test("with no snapshot, the chronicle is rebuilt from the GM's log: the lines that name this realm or its heroes", async () => {
     answers['everyColumn'] = () =>

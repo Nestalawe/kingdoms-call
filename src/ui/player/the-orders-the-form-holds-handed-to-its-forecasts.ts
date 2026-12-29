@@ -8,7 +8,9 @@ import {
   theColumnAHeroMarchesWithInAPhase,
   theFirstStepOfAMarchTowardAFarProvince,
   whatAGarrisonHoldsAsAPhaseBegins,
+  theHeroesWhoActBeforeHimInAPhase,
   whatAHeroCarriesAsAPhaseBegins,
+  whatAHeroCarriesAsHeActsInAPhase,
   whatAHeroLeadsAsAPhaseBegins,
   whereAHeroStandsAfterTheOrdersBefore,
   whyAMarchIsExpectedToBeTurnedBack,
@@ -135,6 +137,20 @@ export function predictedItems(
     charId,
     upToPhaseExclusive,
   );
+}
+// what he carries as he acts in the phase, with what the heroes before him have handed over
+export function predictedItemsAsHeActs(
+  charId: unknown,
+  ph: number,
+): ReturnType<typeof whatAHeroCarriesAsHeActsInAPhase> {
+  return whatAHeroCarriesAsHeActsInAPhase(currentReport, theOrdersTheFormHolds(currentReport), charId, ph);
+}
+// the realm's heroes who act before him in the phase, as the turn orders them
+export function theHeroesActingBeforeHim(
+  charId: unknown,
+  ph: number,
+): ReturnType<typeof theHeroesWhoActBeforeHimInAPhase> {
+  return theHeroesWhoActBeforeHimInAPhase(currentReport, theOrdersTheFormHolds(currentReport), charId, ph);
 }
 export function projectedGarrison(
   provId: unknown,

@@ -30,6 +30,17 @@ export function theSignedInAccountsId(): string {
   if (currentUser === null) throw new TypeError("Cannot read properties of null (reading 'id')");
   return currentUser.id;
 }
+/** Whether the player is signed out: the page holds no account, or the browser keeps no session any more (a sign-out in
+ *  another tab). A session that can't be read is no sign-out. */
+export async function thePlayerIsSignedOut(): Promise<boolean> {
+  if (currentUser === null) return true;
+  try {
+    const { data, error } = await thePagesDb.signingIn.theSessionKeptInThisBrowser();
+    return !error && data.session === null;
+  } catch {
+    return false;
+  }
+}
 /** An element the page looked up and writes into, as the write read it: none throws the TypeError writing it threw. */
 function theElementFound(el: HTMLElement | null): HTMLElement {
   if (el === null) throw new TypeError('the page holds no element of the game lists');
@@ -411,9 +422,11 @@ export function turnDeadlineText(
 }
 
 export async function loadOpenGames() {
+  if (currentUser === null) return; // signed out: the games' own list says so (R-294)
+  const theAccountsId = currentUser.id;
   const el = document.getElementById('open-games-list');
   // Get my game IDs to exclude them
-  const { data: mySlots } = await thePagesDb.thePlayersRealms.theGamesOfThisAccountsRealms(theSignedInAccountsId());
+  const { data: mySlots } = await thePagesDb.thePlayersRealms.theGamesOfThisAccountsRealms(theAccountsId);
   const myGameIds = new Set((mySlots ?? []).map((s) => s.game_id));
 
   // Fetch setup-status games separately (no join — avoids RLS blocking)
@@ -507,7 +520,7 @@ export async function loadOpenGames() {
   };
   const canSee = (g: AGameOpenToJoin) => {
     const v = visOf(g);
-    return !v.private || v.invited.includes(theSignedInAccountsId());
+    return !v.private || v.invited.includes(theAccountsId);
   };
 
   const openGames = games.filter((g) => {
@@ -548,8 +561,9 @@ export async function loadAllGames() {
 // null. Accept and No thanks are database functions acting on the signed-in account's own offer. The banner
 // is an extra: if the read fails, it just stays hidden.
 export async function loadGmOffer() {
+  if (currentUser === null) return; // signed out: the games' own list says so (R-294)
   const el = document.getElementById('gm-offer-banner');
-  const { data, error } = await thePagesDb.theRoles.theGameMasterOfferMadeToThisAccount(theSignedInAccountsId());
+  const { data, error } = await thePagesDb.theRoles.theGameMasterOfferMadeToThisAccount(currentUser.id);
   const open = !error && data && !data.accepted_at;
   if (open) {
     theElementWithTheId('gm-offer-ask', HTMLElement).style.display = 'block';

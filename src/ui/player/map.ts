@@ -907,12 +907,23 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       symbolLayer.appendChild(vnode);
     }
 
+    // The marks of the bottom-left row, in the order they stand: the dead, the banner, the Wonder, the ritual site and the
+    // barrow. Up to four stand nine apart; five, seven apart, so that the last stays inside its hex.
+    const theRowsMarks = {
+      dead: (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id),
+      flag: Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0),
+      wonder: Boolean(pd.grandDesign),
+      ritual: (pd.features ?? []).some((f) => f.ritualSite),
+      barrow: (pd.features ?? []).some((f) => f.barrow),
+    };
+    const theRowsStep = Object.values(theRowsMarks).every(Boolean) ? 7 : 9;
+    const theMarkAfter = (...before: readonly boolean[]) => x - HS + 8 + theRowsStep * before.filter(Boolean).length;
+
     // Own commander leading an army (item): a banner at the BOTTOM-LEFT of the hex marks any
     // province where this player has a character with troops under their command. Pagan ritual-site
     // moons sit just to its right so the two never collide.
-    if (Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0)) {
-      const _deadBL = (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id); // dead marker shares the bottom-left
-      const lx = x - HS + 8 + (_deadBL ? 9 : 0),
+    if (theRowsMarks.flag) {
+      const lx = theMarkAfter(theRowsMarks.dead),
         ly = y + HS - 10;
       const ltxt = document.createElementNS(svgNS, 'text');
       ltxt.setAttribute('x', String(lx));
@@ -931,11 +942,8 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // every realm that can see the province, gold while its builder still holds the ground and grey
     // once it has been taken — the stones stand either way, but the blessings do not.
     if (pd.grandDesign) {
-      const _flagGD =
-        Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0);
-      const _deadGD = (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id);
       // the ritual site's moon makes room for the Wonder, so the Wonder makes none for it
-      const gx = x - HS + 8 + ((_deadGD ? 9 : 0) + (_flagGD ? 9 : 0)),
+      const gx = theMarkAfter(theRowsMarks.dead, theRowsMarks.flag),
         gy = y + HS - 10;
       const gtxt = document.createElementNS(svgNS, 'text');
       gtxt.setAttribute('x', String(gx));
@@ -956,11 +964,8 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // remembered provinces regardless of who owns the ground. Only Pagan realms may actually
     // Perform Rites here
     // (the popup notes this); anyone who found the stones can still see them on their map.
-    if ((pd.features ?? []).some((f) => f.ritualSite)) {
-      const hasFlag =
-        Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0);
-      const _deadBL2 = (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id);
-      const mnx = x - HS + 8 + ((_deadBL2 ? 9 : 0) + (hasFlag ? 9 : 0) + (pd.grandDesign ? 9 : 0)),
+    if (theRowsMarks.ritual) {
+      const mnx = theMarkAfter(theRowsMarks.dead, theRowsMarks.flag, theRowsMarks.wonder),
         mny = y + HS - 10;
       const mtxt = document.createElementNS(svgNS, 'text');
       mtxt.setAttribute('x', String(mnx));
@@ -977,12 +982,8 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // Barrows (R-465): a drawn mound at the end of the bottom-left row, after the ritual site, in any hex where this
     // realm knows a barrow (found by exploring: R-532). A shape, not a font glyph (R-004), and never the ⚰
     // that opens a battle's losses.
-    if ((pd.features ?? []).some((f) => f.barrow)) {
-      const _flagBW =
-        Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0);
-      const _deadBW = (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id);
-      const _ritBW = (pd.features ?? []).some((f) => f.ritualSite);
-      const bwx = x - HS + 8 + ((_deadBW ? 9 : 0) + (_flagBW ? 9 : 0) + (pd.grandDesign ? 9 : 0) + (_ritBW ? 9 : 0)),
+    if (theRowsMarks.barrow) {
+      const bwx = theMarkAfter(theRowsMarks.dead, theRowsMarks.flag, theRowsMarks.wonder, theRowsMarks.ritual),
         bwy = y + HS - 10;
       const btxt = document.createElementNS(svgNS, 'text');
       btxt.setAttribute('x', String(bwx));

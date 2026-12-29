@@ -206,6 +206,7 @@
     <div class="detail-header topbar" style="max-width:none;padding:10px 16px">
       <button class="btn btn-ghost" onclick="show('sec-games');loadAllGames()">← My Games</button>
       <h2 id="report-title">Turn Report</h2>
+      <button id="back-to-the-current-turn" class="btn btn-ghost" style="display:none" onclick="returnToCurrentReport()">← Current Turn</button>
     </div>
     <!-- New-turn notice: shown by the background poll when the GM resolves the turn while this report is
          open. It never reloads on its own (that would wipe unsaved orders) — the player chooses when. -->

@@ -3,7 +3,7 @@
 - **Decided:** 2026-11-24, a maintainer
 - **Status:** Confirmed
 - **Source:** A maintainer's answer of 2026-11-24, in the scoping of Run 3 of T7 (B-06): the Broker keeps the reach the turn gives him today, and the words follow the turn. It supersedes [R-156](R-156-the-broker-reaches-what-the-realms-map-shows.md), the answer to question 35.
-- **Enforced by:** [`the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers`](../../tests/static/the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers.test.ts)
+- **Enforced by:** [`the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers`](../../tests/static/the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers.test.ts), [`the-player-pages-order-target-fields-on-the-values-handed-them`](../../tests/unit/the-player-pages-order-target-fields-on-the-values-handed-them.test.ts)
 
 A Neutral king's Broker reaches as the turn has him reach. He hires a wandering hero who stands in a province his
 realm holds or has visited, and he buys word, at its price in the Broker's row, from a province his realm holds, has
