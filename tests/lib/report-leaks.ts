@@ -35,7 +35,7 @@ import type { Character, SavedState, Turn } from './invariants.ts';
 
 /** A line that is one realm's own business. `line` names the hero whose realm it belongs to (group `hero`); a line
  *  that names none belongs to the one realm that reads it, so a second reader is a leak. A spy who stays in a province
- *  sees what rival heroes do there (R-118: their Call to Arms, their Resurrect), so in a spy's feed only the lines
+ *  sees what rival heroes do there (R-118: their garrison's drill, their Resurrect), so in a spy's feed only the lines
  *  marked `inASpysFeedToo` are checked: news, not a deed. */
 export const PRIVATE_LINES: readonly { name: string; line: RegExp; inASpysFeedToo?: true }[] = [
   { name: 'a hit-point rise', line: /💪 (?<hero>.+?) is hardened by the (?:wounds|victory)/, inASpysFeedToo: true },
@@ -52,7 +52,7 @@ export const PRIVATE_LINES: readonly { name: string; line: RegExp; inASpysFeedTo
   },
   { name: 'Invisibility', line: /✨ (?<hero>.+?) weaves Invisibility about themself/ },
   { name: 'moving unseen', line: /\[Intelligence\] 🕶 (?<hero>.+?) moved unseen this turn/ },
-  { name: 'Call to Arms', line: /📯 Call to Arms!/ },
+  { name: "a garrison's drill", line: /🎖 Garrison drills in / },
   { name: 'Resurrect', line: /✨(?:👑)? (?<hero>.+?) calls upon divine power — .+ rises from death at full health/ },
   {
     name: 'Divine Resurrection',
