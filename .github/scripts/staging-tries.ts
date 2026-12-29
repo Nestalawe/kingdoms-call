@@ -132,6 +132,7 @@ export const THE_TRIES: readonly ATry[] = [
       for (const player of THE_PLAYERS) {
         const page = await aPlayersReport(chrome, player, 1, password);
         await page.waitFor('his order form', "document.querySelector('#orders-form').children.length > 0");
+        await page.press('#desk-right .desk-tabs button', 'Orders'); // the right-hand panel opens on the report
         await page.press('#orders-submit-wrap button', 'Submit Orders');
         // With a season left without an order the page asks first; he sends them as they are.
         const said = await page.waitFor(
