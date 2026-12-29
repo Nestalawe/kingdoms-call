@@ -4141,6 +4141,37 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       '[null,{"action":"give_item","target":"0","extra":"2","desc":"Send kit to Hero2"},{"action":"give_item","target":"0","extra":"3","desc":"Send kit to Hero3"}]',
     );
   });
+  test('a scout sends the fleets’ relic and horn (an old copy of the relic too) to the admiral, and the admiral keeps them', () => {
+    const relic = { id: 41, name: 'Kraken Figurehead', effect: { stat: 'fleetQuality', bonus: 1 }, tier: 4 };
+    const theOldCopy = { ...relic, id: 42, effect: { stat: 'navalBonus', bonus: 1 }, tier: 3 };
+    const horn = { id: 43, name: "Tide-Caller's Horn", effect: { stat: 'navalMove', bonus: 1 }, tier: 1 };
+    const aHero = (id: number, items: unknown[], more: Record<string, unknown>) => ({
+      id,
+      name: `Hero${String(id)}`,
+      player: 0,
+      alive: true,
+      location: 0,
+      race: 'Human',
+      skills: {},
+      items,
+      armies: [],
+      ...more,
+    });
+    const admiral = (items: unknown[]) => aHero(2, items, { _botRole: 'admiral', armies: units(3) });
+    const scout = (items: unknown[]) => aHero(1, items, { _botRole: 'scout' });
+    const roles = { leaders: [2], admiralId: 2 };
+    const given = (giver: Record<string, unknown>, other: Record<string, unknown>) => {
+      const order = fn('botItemPre')(theInputOf(aWorld({ characters: [giver, other] }), 0), giver, roles) as {
+        action?: string;
+        extra?: string;
+      } | null;
+      return order?.action === 'give_item' ? order.extra : null;
+    };
+    for (const item of [relic, theOldCopy, horn]) {
+      expect(given(scout([item]), admiral([])), `${item.name} (${item.effect.stat}), the scout's`).toBe('2');
+      expect(given(admiral([item]), scout([])), `${item.name} (${item.effect.stat}), the admiral's`).toBe(null);
+    }
+  });
   test('R-158: a lair seeker who leads no armies casts Invisibility before the lair; one who leads armies does not', () => {
     const seeker = {
       id: 1,

@@ -1762,6 +1762,7 @@ export function botItemRoleOf(
 }
 /** The duelling kit's stats, which content lists. */
 export const _BOT_DUEL_KIT = THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER;
+// `navalBonus` is what a copy of the Kraken Figurehead dealt before 12 September 2026 carries for `fleetQuality`
 export const BOT_ROLE_ITEM_STATS = {
   general: new Set([
     ..._BOT_DUEL_KIT,
@@ -1775,7 +1776,7 @@ export const BOT_ROLE_ITEM_STATS = {
     'druid',
   ]),
   slayer: new Set(_BOT_DUEL_KIT),
-  admiral: new Set([..._BOT_DUEL_KIT, 'naval', 'fleet', 'tactical']),
+  admiral: new Set([..._BOT_DUEL_KIT, 'naval', 'fleetQuality', 'navalBonus', 'navalMove', 'tactical']),
   skygeneral: new Set([..._BOT_DUEL_KIT, 'druid', 'tactical', 'march']),
   defender: new Set([..._BOT_DUEL_KIT, 'tactical', 'homeDefBonus', 'armyBonus']),
   mage: new Set([
@@ -1789,7 +1790,7 @@ export const BOT_ROLE_ITEM_STATS = {
     'armour',
     'combatUse',
   ]),
-  scholar: new Set(['sage', 'castSpell', 'practice']),
+  scholar: new Set(['sage', 'castSpell']),
   scout: new Set(['explorer', 'spyAuto', 'oracle']),
   spy: new Set(['spy', 'untargetable', 'hidden', 'spyAuto', 'oracle']),
   thief: new Set(['thief', 'untargetable', 'hidden']),
@@ -1799,7 +1800,7 @@ export const BOT_ROLE_ITEM_STATS = {
 export const BOT_ROLE_ITEM_PRIMARY = {
   general: new Set(['tactical', 'march', 'armyBonus', 'aura', 'undeadBonus', 'siegeBonus']),
   slayer: new Set(_BOT_DUEL_KIT),
-  admiral: new Set(['naval', 'fleet']),
+  admiral: new Set(['naval', 'fleetQuality', 'navalBonus', 'navalMove']),
   skygeneral: new Set(['druid']),
   mage: new Set(['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'castSpell']),
   scholar: new Set(['sage']),
