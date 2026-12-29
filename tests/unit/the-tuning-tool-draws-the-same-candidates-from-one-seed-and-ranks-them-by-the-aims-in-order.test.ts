@@ -36,6 +36,7 @@ import {
   searchTheWeights,
   theCandidatesInTheAimsOrder,
   theCandidatesOfASearch,
+  theTuningToolsExitCode,
   theVersionOfACandidate,
   theWeightsASearchMoves,
   type ACandidatesStanding,
@@ -56,6 +57,20 @@ const NAMED = [
   'missionsSignatureOrders.theTaxBelowWhichAProvinceIsPassedOver',
   'Good:tuningOfAnAlignment.theFactorTheAssaultMarginIsTakenBy',
 ];
+
+describe("the tuning tool's exit code: the league's codes", () => {
+  test('a proposal that holds the bar and is no worse exits 0; one that fails the bar, or is worse, 1', () => {
+    expect(theTuningToolsExitCode({ bar: 'holds', answer: 'better' })).toBe(0);
+    expect(theTuningToolsExitCode({ bar: 'holds', answer: 'no different' })).toBe(0);
+    expect(theTuningToolsExitCode({ bar: 'fails', answer: 'better' })).toBe(1);
+    expect(theTuningToolsExitCode({ bar: 'holds', answer: 'worse' })).toBe(1);
+  });
+
+  test('a search refused before any league game exits 2, and one that fails once begun 3', () => {
+    expect(theTuningToolsExitCode('refused')).toBe(2);
+    expect(theTuningToolsExitCode('failed')).toBe(3);
+  });
+});
 
 describe('the weights a search moves', () => {
   test('a kind.name entry moves the version’s own weight; Alignment:kind.name the overlay’s, from its value today', () => {
@@ -220,7 +235,7 @@ const theListByKey: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowA
 const LISTED: AFigureTodaysBotsMiss[] = (['normal', 'hostile'] as const).map((mode) => ({
   ability: 'embargo',
   mode,
-  row: 'KD-823',
+  row: 'KD-826',
 }));
 /** A main order not on that list. */
 const A_MAIN_ORDER = THE_MAIN_ORDERS.find((k) => k !== 'embargo') ?? 'embargo';

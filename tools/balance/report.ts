@@ -20,7 +20,10 @@
 //   confined to one slice (battles between realms) still shows in the verdict.
 // Its headline tells a change to play (some game's saved state differs) from a change only to what the turns record
 // beside it: the GM log's fields (what each line keeps beside its words, such as the hero it is filed under), the
-// telemetry or the scripted realm's report, with every game's saved state the same.
+// telemetry or the scripted realm's report, with every game's saved state the same. And it says so when only the saved
+// game differs, everything the turns record beside it the same: a field added to the save moves the state's hash every
+// turn, though no turn plays differently. Its class is still a change to play's, as such a change can be one that shows
+// in no line.
 //
 // The report comes in two forms. The one CI publishes (the comment, the job's summary, its log and the uploaded
 // files) gives each replayed game's first differing turn as counts of GM-log lines, and quotes no line. The one with
@@ -122,6 +125,8 @@ export interface GameChange {
   /** Its saved state differs: the state's play hash at some turn, the number of turns, the results or the scripted
    *  cases. A game that played out differently with its state the same changed only what is recorded beside it. */
   state: boolean;
+  /** Its saved state differs, turn by turn, and nothing else does but the writes it goes into. */
+  stateAlone: boolean;
   /** What else of play differs: the GM log's fields, the telemetry, the scripted realm's report. */
   besideTheState: BesideTheState[];
   /** Some words differ. */
@@ -227,7 +232,25 @@ export function compareGames(base: KeptGame[], head: KeptGame[]): GameChange[] {
     const words =
       d.columns.some((c) => WORD_COLUMNS.has(c as TurnColumn)) || sections.some((k) => part(b, k, 1) !== part(h, k, 1));
     const writes = d.columns.includes('writes');
-    out.push({ id: h.id, play, state, besideTheState, words, writes, firstTurn: d.firstTurn, stats: d.stats });
+    const stateAlone =
+      d.columns.includes('state') &&
+      d.columns.every((c) => c === 'state' || c === 'writes') &&
+      d.turns == null &&
+      !d.results &&
+      sameCases &&
+      !d.sections.length &&
+      !d.stats.length;
+    out.push({
+      id: h.id,
+      play,
+      state,
+      stateAlone,
+      besideTheState,
+      words,
+      writes,
+      firstTurn: d.firstTurn,
+      stats: d.stats,
+    });
   }
   const heads = new Set(head.map((g) => g.id));
   for (const b of base) {
@@ -241,6 +264,7 @@ const missing = (g: KeptGame): GameChange => ({
   id: g.id,
   play: true,
   state: true,
+  stateAlone: false,
   besideTheState: [...BESIDE_THE_STATE],
   words: true,
   writes: true,
@@ -467,6 +491,8 @@ export interface Report {
   };
   /** What changed beside the state in the games whose saved state is the same, in words ('' if none). */
   besideTheState: string;
+  /** Every game that differs differs in its saved state alone (and the writes it goes into). */
+  onlyTheSavedGame: boolean;
   firstDiffs: FirstDiff[];
   /** Why some replays aren't shown. */
   replayNotes: string[];
@@ -570,6 +596,14 @@ const nothingInPlay = (beside: string, played: number, total: number) =>
   "Nothing in play changed: every game's saved state is the same as before, turn by turn. " +
   `Only ${beside} changed, in ${String(played)} of ${String(total)} games.`;
 
+/** The headline when every game that differs differs in its saved state alone. It claims no more than was compared: a
+ *  change to play can show in no line. */
+const onlyTheSavedGameDiffers = (changed: number, total: number) =>
+  `Only the saved game differs, in ${String(changed)} of ${String(total)} games: the GM log, the telemetry, the ` +
+  "scripted realm's report, the figures and every word are the same, turn by turn. That is expected of a change to " +
+  'what the game keeps. But it can also be a change to play that shows in no line, so say in the pull request which ' +
+  'it is.';
+
 export function buildReport(input: {
   base: KeptGame[];
   head: KeptGame[];
@@ -610,6 +644,9 @@ export function buildReport(input: {
       : [];
 
   const total = head.length;
+  const everyRealm = input.everyRealm ?? { played: false };
+  const aReportDiffers = everyRealm.played && everyRealm.compared && everyRealm.differ.length > 0;
+  const onlyTheSavedGame = changes.length > 0 && changes.every((c) => c.stateAlone) && !aReportDiffers;
   const stateChanged = changes.filter((c) => c.state).length;
   const besideOnly = played - stateChanged;
   const beside = besideTheStateInWords(changes);
@@ -622,38 +659,40 @@ export function buildReport(input: {
     ? `Beyond the noise: ${top.map(figure).join('; ')}${all.length > SHOWN ? `; and ${String(all.length - SHOWN)} more` : ''}.`
     : 'No figure moved beyond the noise.';
   let verdict: string;
-  switch (cls) {
-    case 'no change':
-      verdict = `No change: all ${String(total)} games played out exactly as before.`;
-      break;
-    case 'wording only':
-      verdict = `Wording only: the words changed in ${String(changes.length)} of ${String(total)} games, and every game played out exactly as before.`;
-      break;
-    case 'statistics only':
-      verdict = `Nothing in play changed, nor any game's words: only the figures the matrix counts did, in ${String(changes.length)} of ${String(total)} games.`;
-      break;
-    case 'writes only':
-      verdict = `Nothing in play changed, but what the game writes to the database did, in ${String(changes.length)} of ${String(total)} games. Every game played out exactly as before, in the same words.`;
-      break;
-    case 'reshape':
-      if (!stateChanged) {
-        verdict = `${nothingInPlay(beside, played, total)} Judged as a whole: ${meaningfulWords}`;
+  if (onlyTheSavedGame) verdict = onlyTheSavedGameDiffers(changes.length, total);
+  else
+    switch (cls) {
+      case 'no change':
+        verdict = `No change: all ${String(total)} games played out exactly as before.`;
         break;
-      }
-      verdict =
-        (share.running === total && share.from === 1
-          ? `Every game played out differently (${String(played)} of ${String(total)}${besideOnly ? `; ${besideTooIn(besideOnly)}` : ''}), as when the order of the dice changes, `
-          : `${String(played)} of the ${String(share.running)} games still being played at turn ${String(share.from)} played out differently from then on${besideOnly ? ` (${besideTooIn(besideOnly)})` : ''}, as when the order of the dice changes, `) +
-        `so the games are judged as a whole: ${meaningfulWords}`;
-      break;
-    case 'rule change':
-      verdict = stateChanged
-        ? `Play changed in ${String(stateChanged)} of ${String(total)} games` +
-          (besideOnly ? `; in ${String(besideOnly)} more, only ${beside} changed` : '') +
-          `. ${beyondTheNoise}`
-        : `${nothingInPlay(beside, played, total)} ${beyondTheNoise}`;
-      break;
-  }
+      case 'wording only':
+        verdict = `Wording only: the words changed in ${String(changes.length)} of ${String(total)} games, and every game played out exactly as before.`;
+        break;
+      case 'statistics only':
+        verdict = `Nothing in play changed, nor any game's words: only the figures the matrix counts did, in ${String(changes.length)} of ${String(total)} games.`;
+        break;
+      case 'writes only':
+        verdict = `Nothing in play changed, but what the game writes to the database did, in ${String(changes.length)} of ${String(total)} games. Every game played out exactly as before, in the same words.`;
+        break;
+      case 'reshape':
+        if (!stateChanged) {
+          verdict = `${nothingInPlay(beside, played, total)} Judged as a whole: ${meaningfulWords}`;
+          break;
+        }
+        verdict =
+          (share.running === total && share.from === 1
+            ? `Every game played out differently (${String(played)} of ${String(total)}${besideOnly ? `; ${besideTooIn(besideOnly)}` : ''}), as when the order of the dice changes, `
+            : `${String(played)} of the ${String(share.running)} games still being played at turn ${String(share.from)} played out differently from then on${besideOnly ? ` (${besideTooIn(besideOnly)})` : ''}, as when the order of the dice changes, `) +
+          `so the games are judged as a whole: ${meaningfulWords}`;
+        break;
+      case 'rule change':
+        verdict = stateChanged
+          ? `Play changed in ${String(stateChanged)} of ${String(total)} games` +
+            (besideOnly ? `; in ${String(besideOnly)} more, only ${beside} changed` : '') +
+            `. ${beyondTheNoise}`
+          : `${nothingInPlay(beside, played, total)} ${beyondTheNoise}`;
+        break;
+    }
 
   return {
     class: cls,
@@ -668,6 +707,7 @@ export function buildReport(input: {
       scripted: [playedIn(scriptedIds), scriptedIds.length],
     },
     besideTheState: beside,
+    onlyTheSavedGame,
     firstDiffs: input.firstDiffs ?? [],
     replayNotes: input.replayNotes ?? [],
     changes: all.filter((l) => !isSlice(l)).sort(biggestFirst),
@@ -681,7 +721,7 @@ export function buildReport(input: {
     baselineStale: input.baselineStale ?? false,
     writes: changes.filter((c) => c.writes).map((c) => ({ id: c.id, firstTurn: c.firstTurn })),
     notCompared: columnsNotKept(base),
-    everyRealm: input.everyRealm ?? { played: false },
+    everyRealm,
     statistics: theStatisticsOnlyOneSideHas(base, head),
     bots: theBotsStatisticsSection(head),
   };
@@ -871,11 +911,13 @@ function theComparison(r: Report, form: ReportForm): string {
   out.push(
     r.class === 'wording only'
       ? `${String(r.games.changed)} of ${String(r.games.total)} games have different words; none played out differently.`
-      : !r.games.stateChanged
-        ? `${String(r.games.changed)} of ${String(r.games.total)} games differ beyond their words, but in none of them did the saved state: only ${r.besideTheState} changed.`
-        : besideOnly
-          ? `${String(r.games.changed)} of ${String(r.games.total)} games differ beyond their words (${String(bc)} of the ${String(bt)} computer-played games and ${String(sc)} of the ${String(st)} with a scripted realm): in ${String(r.games.stateChanged)}, play changed; in ${String(besideOnly)}, only ${r.besideTheState} changed, not the saved state.`
-          : `${String(r.games.changed)} of ${String(r.games.total)} games played out differently: ${String(bc)} of the ${String(bt)} computer-played games and ${String(sc)} of the ${String(st)} with a scripted realm.`,
+      : r.onlyTheSavedGame
+        ? `In ${String(r.games.changed)} of ${String(r.games.total)} games, only the saved game differs.`
+        : !r.games.stateChanged
+          ? `${String(r.games.changed)} of ${String(r.games.total)} games differ beyond their words, but in none of them did the saved state: only ${r.besideTheState} changed.`
+          : besideOnly
+            ? `${String(r.games.changed)} of ${String(r.games.total)} games differ beyond their words (${String(bc)} of the ${String(bt)} computer-played games and ${String(sc)} of the ${String(st)} with a scripted realm): in ${String(r.games.stateChanged)}, play changed; in ${String(besideOnly)}, only ${r.besideTheState} changed, not the saved state.`
+            : `${String(r.games.changed)} of ${String(r.games.total)} games played out differently: ${String(bc)} of the ${String(bt)} computer-played games and ${String(sc)} of the ${String(st)} with a scripted realm.`,
     '',
   );
   const writesBeyondWords = r.class === 'wording only' ? r.writes.length : 0;
@@ -900,7 +942,7 @@ function theComparison(r: Report, form: ReportForm): string {
   out.push(
     r.class === 'wording only'
       ? '### Words that changed'
-      : r.games.stateChanged
+      : r.games.stateChanged && !r.onlyTheSavedGame
         ? '### Where the games first played out differently'
         : '### Where the games first differ',
     '',
@@ -1030,7 +1072,8 @@ function theComparison(r: Report, form: ReportForm): string {
     "- The figures come from the computer-played games; the scripted realm's games are shown apart.",
     '- **Play** changed in a game when its saved state differs at some turn. A game can differ while its state stays ' +
       "the same, in what the turns record beside it: the GM log's fields (what each line keeps beside its words, such " +
-      "as the hero it is filed under), the telemetry or the scripted realm's report.",
+      "as the hero it is filed under), the telemetry or the scripted realm's report. And its saved state alone can " +
+      'differ, when the game keeps something more that no turn plays by.',
     '- Each turn, the matrix also checks what the game writes to the database. That can change while nothing in ' +
       'play does (**writes only**): expected only when a change is about how the game saves.',
     '',

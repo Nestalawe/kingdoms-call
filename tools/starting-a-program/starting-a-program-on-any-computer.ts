@@ -1,4 +1,4 @@
-// Starting npm, and a package's program from node_modules, the same way on Windows, macOS and Linux.
+// Starting npm, npx, and a package's program from node_modules, the same way on Windows, macOS and Linux.
 //
 // node_modules/.bin/<name> is a shell script on macOS and Linux; on Windows npm puts a <name>.cmd beside it. Node's
 // child_process starts neither on Windows without a shell (it can't run the script, and since Node 20.12 it refuses a
@@ -28,10 +28,27 @@ export function packageProgram(root: string, pkg: string, bin: string, args: rea
   return { file: process.execPath, args: [path.join(dir, entry), ...args] };
 }
 
-/** npm with `args`. On Windows, Node running npm's own script, which the Node installer puts beside node.exe; elsewhere
- *  the npm on the PATH, as before. */
-export function npm(args: readonly string[]): Command {
-  if (process.platform !== 'win32') return { file: 'npm', args: [...args] };
-  const cli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-  return { file: process.execPath, args: [cli, ...args] };
+/** npm or npx with `args`. On Windows, `node` running its own script, which the Node installer puts beside node.exe;
+ *  elsewhere the one on the PATH. */
+function npmsOwn(name: 'npm' | 'npx', args: readonly string[], platform: NodeJS.Platform, node: string): Command {
+  if (platform !== 'win32') return { file: name, args: [...args] };
+  const cli = path.join(path.dirname(node), 'node_modules', 'npm', 'bin', `${name}-cli.js`);
+  return { file: node, args: [cli, ...args] };
 }
+
+/** npm with `args`, on any computer. */
+export const npm = (args: readonly string[]): Command => npmsOwn('npm', args, process.platform, process.execPath);
+
+/** npx with `args`, on any computer: `platform` and `node` are this one's, unless a test names another's. */
+export const npx = (
+  args: readonly string[],
+  platform: NodeJS.Platform = process.platform,
+  node = process.execPath,
+): Command => npmsOwn('npx', args, platform, node);
+
+/** The Supabase CLI's version, pinned as everywhere else. */
+export const THE_PINNED_SUPABASE_CLI = '2.120.0';
+
+/** The Supabase CLI asked for the local Supabase's status, as JSON (its address and its own keys). */
+export const theLocalSupabasesStatus = (): Command =>
+  npx(['--yes', `supabase@${THE_PINNED_SUPABASE_CLI}`, 'status', '-o', 'json']);

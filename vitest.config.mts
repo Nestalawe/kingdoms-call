@@ -25,7 +25,10 @@ Object.assign(process.env, FIXED, { KC_SEED: (process.env['KC_SEED'] ?? '') || D
 // (maxConcurrency). Measured (P1-01d, 2026-11-06, npm test three times each on an idle 14-core laptop, 291 files and
 // 8,668 tests, the same names and results every run): 2 at once 189 s, 4 101 s, 8 62 s, 14 59 s; at 14 a page test used
 // more than half its time limit in every run, at 8 none did. On CI's 4-core runners 4 at once failed 4 tests at their
-// time limits (#432's first run), so CI keeps 2.
+// time limits (#432's first run), so CI keeps 2. Measured again (2026-12-30, runs 52513681866 and 52517743768, three
+// runs each): at 3 and at 4 at once a world-making hook of tests/unit/no-two-wild-provinces-of-a-kind-touch-and-the-
+// wild-country-is-spread-out.test.ts ran past its 15 s limit in every run (22.8 s to 38.2 s), and others came near
+// theirs; at 2 the same part passed all three. So still 2.
 // Windows (2026-12-06, a 16-core Windows 11 laptop, 591 files and 14,346 tests, the clone and %TEMP% excluded from
 // virus scanning as the owner's how-to says): 8 at once failed planted Date.now() in engine-purity.test.ts at its 5 s
 // limit in three runs of three (5.4 s, 5.5 s, 6.0 s; about 261 s each); 4 at once passed three runs (370 s to 463 s),
@@ -68,14 +71,17 @@ const project = (level: Level | 'quarantine'): TestProjectInlineConfiguration =>
 });
 
 // The access layer's tests (plan P1-17, Decision 6): tests/db/, against the local Supabase, so never in npm test (the
-// project has no files without KC_DB=1, and then its setup never runs); CI's db job runs them beside pgTAP. Its own
-// setup finds the local Supabase (tests/setup/the-local-supabase.ts), after the run's (the Node pin, the build). One
-// file at a time: each makes its own made-up accounts, and a database has one Overlord.
+// project has no files unless the run names it, and then its setup never runs); CI's db job runs them beside pgTAP. Its
+// own setup finds the local Supabase (tests/setup/the-local-supabase.ts), after the run's (the Node pin, the build).
+// One file at a time: each makes its own made-up accounts, and a database has one Overlord.
+const theDbProjectIsNamed = process.argv.some(
+  (a, i, all) => a === '--project=db' || (a === '--project' && all[i + 1] === 'db'),
+);
 const theAccessLayersProject: TestProjectInlineConfiguration = {
   extends: true,
   test: {
     name: 'db',
-    include: process.env['KC_DB'] === '1' ? ['tests/db/**/*.test.ts'] : [],
+    include: theDbProjectIsNamed ? ['tests/db/**/*.test.ts'] : [],
     globalSetup: ['tests/setup/the-local-supabase.ts'],
     fileParallelism: false,
   },

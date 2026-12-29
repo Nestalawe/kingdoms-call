@@ -26,7 +26,7 @@ export interface AStageOfTheWorldsMaking {
 
 /** The line that opens each stage in generateNewGame's file on a base from before the split
  *  that moved every stage into a function of its own, kept so the proof still compares a tree with an older base. */
-const THE_ANCHORS_AN_OLDER_BASE_HOLDS: Readonly<Record<string, string>> = {
+export const THE_ANCHORS_AN_OLDER_BASE_HOLDS: Readonly<Record<string, string>> = {
   S0: 'export function generateNewGame(',
   S1: '// ── PHASE 1:',
   S2: '// ── PHASE 2:',
@@ -39,7 +39,6 @@ const THE_ANCHORS_AN_OLDER_BASE_HOLDS: Readonly<Record<string, string>> = {
   S9: '// Player starts were already chosen up front',
   S10: '// ── WILD COUNTRY NEAR THE TWO CROWNS',
   S11: '// ── NEUTRAL RACE REBALANCE',
-  S12: '// ── MINIMUM TAX FLOOR',
   S13: '// ── COASTAL SHIPYARDS',
   S14: '// ── NEUTRAL DEFENDER BAND AUDIT',
   S15: '// ── THE STRONGEST NEUTRAL MIX',
