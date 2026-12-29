@@ -14,8 +14,8 @@
 // The dice are the engine's, seeded by aWorld: the world is made from them, and the battle draws on from there. A test
 // that reads KC_SEED stages its battle so its outcome is the rule's, not the dice's (the odds overwhelming, or one
 // target), and a sweep of seeds shows it (a diagnostic, not in CI). The engine's modules are imported once for the
-// file (tests/lib/the-whole-engine.ts first): a world made after another in the same file is made from the same seed
-// but the engine's name pools have moved on, so the staging never relies on a name or a place the world deals.
+// file (tests/lib/the-whole-engine.ts first). One seed makes one world, but a change to the world's making deals another,
+// so the staging never relies on a name or a place the world deals.
 import './the-whole-engine.ts';
 import { vi } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';

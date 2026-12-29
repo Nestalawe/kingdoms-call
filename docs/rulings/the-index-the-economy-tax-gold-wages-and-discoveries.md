@@ -18,3 +18,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-236](R-236-a-realm-that-already-knows-its-picked-lead-is-told-so.md) | A realm that already knows its picked research lead is told so | 2026-12-05 | Confirmed |
 | [R-432](R-432-a-sage-of-level-8-raises-the-tax-only-of-a-province-his-realm-holds.md) | A Sage of level 8 raises the tax only of a province his realm holds | 2026-12-18 | Confirmed |
 | [R-553](R-553-a-cursed-sage-1-hero-may-research-with-a-1-percent-chance-of-a-hidden-discovery.md) | A cursed Sage 1 hero may research, with a 1% chance of a hidden discovery | 2026-12-28 | Confirmed |
+| [R-560](R-560-the-war-academy-drills-in-the-founding-capital-while-the-realm-holds-it.md) | The War Academy drills in the founding capital, while the realm holds it | 2026-12-29 | Decided, not built |

@@ -11,7 +11,7 @@
 // And the warnings of a hero beside yours (generateIntrusionNotifications, src/engine/turn/intrusion-warnings.ts)
 // give the same rough size, whatever the watcher's Spy, and name no hero under Invisibility who leads no
 // armies (R-158), beside your hero on free ground or in your land. The map popup's words are
-// page/the-player-portals-map-popup-gives-your-heros-count-and-another-realms-rough-size.test.ts; the rulebook's, and
+// unit/the-player-portals-map-popup-gives-your-heros-count-and-another-realms-rough-size.test.ts; the rulebook's, and
 // the player portal reading whether a target leads troops, static/the-rulebook-says-another-realms-hero-beside-yours-
 // is-always-seen-and-only-roughly.test.ts.
 //

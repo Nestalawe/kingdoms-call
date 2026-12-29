@@ -20,4 +20,7 @@ Example: Blackmoor's Evil king would have opened with his Monster province two s
 neighbour sat beside another Monster province. Now a neighbour becomes Monster country, and the Monster province
 beyond it becomes ordinary Human land.
 
+The rulebook says "where the map allows" instead of "always":
+[R-561](R-561-a-druidic-or-evil-home-has-wild-country-within-two-provinces-where-the-map-allows.md).
+
 In the maintainer's words: "4: b", and "11: a"

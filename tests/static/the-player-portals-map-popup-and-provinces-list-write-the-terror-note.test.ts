@@ -1,6 +1,6 @@
 // R-102: the player portal writes an Evil realm's Terror note (terrorNoteP) in all
 // three branches of its map popup (a province of its own, one it sees, one far off) and in each entry of its Your
-// Provinces list. The note's words are page/the-player-portals-terror-note-reads-the-terror-and-its-stacks.test.ts.
+// Provinces list. The note's words are unit/the-player-portals-terror-note-reads-the-terror-and-its-stacks.test.ts.
 //
 // Level 0 (static): the player portal's code in one layout, from src/ (tests/lib/source.ts). Nothing runs. Kept a read
 // of the code: the popup is built inside renderPlayerMap's hover handler and the list inside

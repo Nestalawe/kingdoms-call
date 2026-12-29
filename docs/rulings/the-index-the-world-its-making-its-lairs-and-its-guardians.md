@@ -35,3 +35,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-520](R-520-no-home-offers-a-flying-unit-and-no-king-starts-with-one.md) | No home offers a flying unit, and no king starts with one | 2026-12-26 | Confirmed |
 | [R-521](R-521-seas-and-creature-and-monster-land-are-made-with-defenders-and-no-chieftain.md) | Seas, and Creature and Monster land, are made with defenders and no chieftain | 2026-12-26 | Confirmed |
 | [R-523](R-523-an-undead-king-starts-with-his-two-skeletal-companies-and-no-others.md) | An Undead king starts with his two skeletal companies and no others | 2026-12-26 | Confirmed |
+| [R-561](R-561-a-druidic-or-evil-home-has-wild-country-within-two-provinces-where-the-map-allows.md) | A Druidic or Evil home has wild country within two provinces where the map allows | 2026-12-29 | Decided, not built |

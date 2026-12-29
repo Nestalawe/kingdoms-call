@@ -5,8 +5,9 @@
 // and a hero fallen this turn in his realm's snapshot, are
 // tests/unit/a-battle-spell-and-a-hero-fallen-this-turn-reach-the-turns-statistics.test.ts.
 //
-// Level 4 (page): the rows are written by the GM page's own code (ui/gm/hall-of-fame.ts's writeTurnTelemetry, called by
-// the turn's shell once the page has found the statistics tables), so only the booted page writes them: lib/scenario.ts
+// Level 4 (page): what is checked is that a turn run on the page writes the rows: the turn's shell calls
+// ui/gm/hall-of-fame.ts's writeTurnTelemetry once the page has found the statistics tables. The records' own functions
+// are tests/unit/the-hall-of-fame-builds-and-writes-each-record-on-the-values-handed-it.test.ts. lib/scenario.ts
 // boots it in jsdom on the stand-in database, with bootScenario({ telemetry: true }), and plays one real turn there
 // (its page's dice from KC_SEED). The turn: realm 0's king, an Elemental master (Elemental 5) whose battle plan opens
 // with a cast of his school, at the head of two Elite companies, marches on a guard made by the test (no skill, two

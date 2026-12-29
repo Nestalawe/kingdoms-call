@@ -2,37 +2,22 @@
 // turn: "offered an alliance" or "offered peace", and no badge where nothing was offered. What the report carries for
 // the card is scenario/an-overture-from-a-stranger-counts-as-meeting-and-no-impossible-alliance-is-offered.test.ts.
 //
-// Level 4 (page): the card is the player portal's own code (_renderDiplomacyInto), in modules that load the portal's
-// start-up (which calls supabase.createClient as it loads), so only the booted page reaches it: the portal booted in
-// jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account and
-// no game), the card drawn from a hand-made report. It also checks no page error and no console.error on the page.
-import { afterAll, beforeAll, expect, test } from 'vitest';
-import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
-import { makeAFakeDb } from '../lib/fake-db.ts';
+// Level 1 (unit): the card's own function (_renderDiplomacyInto, src/ui/player/map-symbols.ts) called on a hand-made
+// report, writing into an element of an empty jsdom document.
+import { beforeAll, expect, test } from 'vitest';
+import { bootJsdom } from '../lib/boot.ts';
+import { _renderDiplomacyInto } from '../../src/ui/player/map-symbols.ts';
 
-const errs: string[] = [];
-let P: PageWindow;
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: makeAFakeDb([DB_VERSION]).db,
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = (...a: unknown[]) => errs.push('console.error: ' + a.map(String).join(' '));
-      w.console.warn = () => undefined;
-      w.console.log = () => undefined;
-    },
-  }).window;
-  await new Promise((resolve) => setTimeout(resolve, 400));
-});
-afterAll(() => {
-  P.close();
+let page: Document;
+beforeAll(() => {
+  const { window } = bootJsdom('<!doctype html><html><body></body></html>');
+  page = window['document'] as Document;
+  Object.assign(globalThis, { document: page, diploChoices: {} });
 });
 
 test('the Diplomacy card shows an offer of alliance or of peace, and no badge where nothing was offered', () => {
-  const render = P['_renderDiplomacyInto'] as (el: Element, report: unknown, editable: boolean) => void;
-  const el = (P['document'] as Document).createElement('div');
-  render(
+  const el = page.createElement('div');
+  _renderDiplomacyInto(
     el,
     {
       kingdom: { alignment: 'Good' },
@@ -63,5 +48,4 @@ test('the Diplomacy card shows an offer of alliance or of peace, and no badge wh
   expect(block('Realm Offering'), '(c) the card shows "offered an alliance"').toMatch(/offered an alliance/i);
   expect(block('Realm At War'), '(c) the card shows "offered peace"').toMatch(/offered peace/i);
   expect(block('Realm Silent'), '(c) no badge where nothing was offered').not.toMatch(/offered/i);
-  expect(errs, 'player page errors 0').toEqual([]);
 });

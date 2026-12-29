@@ -4,7 +4,7 @@
 //       to answer an offer that can't be accepted. Since R-255 a game begun with three realms or fewer sends no offer
 //       of peace either (a pair at war stays at war); one begun before R-255 (no mark) can still offer peace.
 //   (c) The courted realm's Diplomacy card entry carries the offer it received last turn (what the card shows is
-//       page/the-player-portals-diplomacy-card-shows-the-offer-a-realm-received.test.ts).
+//       unit/the-player-portals-diplomacy-card-shows-the-offer-a-realm-received.test.ts).
 //
 // Level 2 (scenario): one real turn on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) from
 // KC_SEED, as the shell plays it, two human realms and the rest bots: the overtures are resolved inside the turn

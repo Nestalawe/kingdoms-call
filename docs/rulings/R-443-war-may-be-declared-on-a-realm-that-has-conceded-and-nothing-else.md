@@ -10,7 +10,8 @@ This changes [R-061](R-061-conceded-realms.md) in one point: a conceded realm is
 - **A realm that has conceded** can be declared war on at any time, by a realm that has met it, also as an Evil or
   Undead realm's war without warning. Its land can then be taken. No peace, alliance or Treat is made with it, and it
   declares nothing itself. A concession sent this turn counts.
-- **A realm that is extinguished** (its king fallen and no land left) is closed to every declaration.
+- **A realm that is extinguished** (its king fallen and no land left) is closed to every declaration,
+  until a hero of its own takes a province ([R-562](R-562-an-extinguished-realm-whose-hero-takes-a-province-is-back-in-the-game.md)).
 - **The Diplomacy card** shows a conceded realm with Declare War (Break Alliance if the two are allied) and no Treat;
   a realm already at war with it sees a note only. An extinguished realm has no controls.
 - A declaration the rule refuses is dropped without a line, as other dropped declarations are.

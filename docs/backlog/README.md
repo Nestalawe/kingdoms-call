@@ -14,10 +14,11 @@ each outcome is in [the goal and the road](../the-goal-and-the-road.md). The lis
    ([B-17's](the-b-17-group-the-bots-improvement-machinery.md) among them).
 4. [**Not yet assessed**](#not-yet-assessed): rows whose impact no one has described yet.
 
-Finished items are a record, in six files: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-and-p1-01-to-p1-10.md),
+Finished items are a record, in seven files: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-and-p1-01-to-p1-10.md),
 [P1-11 and P1-12](finished-steps-p1-11-and-p1-12.md), P1-13 to P1-25 ([part 1](finished-steps-p1-13-to-p1-25.md),
 [part 2](finished-steps-p1-13-to-p1-25-part-2.md)) and the new items (B-NN: [part 1](finished-steps-the-new-items-b-nn.md),
-[part 2](finished-steps-the-new-items-b-nn-part-2.md)).
+[part 2](finished-steps-the-new-items-b-nn-part-2.md)), and
+[the known defects closed without a change](finished-steps-the-known-defects-closed-without-a-change.md).
 
 ## How to read a row
 
@@ -29,7 +30,7 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
 - **Id:** a step of the old phases keeps its id, `P<phase>-<nn>` (for example `P1-16`), because code and pull requests
   cite it. A new item gets `B-NN`; a known defect `KD-NNN`. A step built in several pull requests gets lettered rows
   (`P1-16q`), and a row split in two gets a number (`P1-16o1`, `P1-16o2`). An id is never reused or renumbered: a
-  dropped item keeps its id, and the finished list names it as dropped.
+  dropped item keeps its id, and the finished list names it as dropped ("KD-484, on 2026-12-29").
 - **A group, not a row:** a step that is only the sum of its lettered rows (P1-23) has no row of its
   own. Its heading, under "The groups" of its file, says what it delivers and holds its decisions in force; its rows
   sit wherever the order puts them. A step with work of its own beside its rows gives that work a lettered row.
@@ -142,6 +143,36 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
 8. Phase 1's later rows, then the later phases.
 
 A batch of docs only, or of tests only, may run beside an engine batch.
+
+### 7. Clearing the known defects
+
+A maintainer approved this plan on 29 December 2026: every known defect open that day is in one of sixteen batches, one
+pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07. A batch's rows are given by number
+(850 is KD-850); a number with no row left is done. Each row was read against the code on that day, and
+[those closed without a change](finished-steps-the-known-defects-closed-without-a-change.md) are listed with their reasons.
+
+1. **The battles and the generals on Defend:** 850, 903, 764, 773, 837, 897, 909, 556, 013, 757.
+2. **The order form and the report say what the turn will do:** built.
+3. **What a realm sees, and a fallen realm:** 777, 066, 783, 786, 787, 893.
+4. **The words players read:** 810, 925, 937, 769, 872, and the two comments in S9 that call a home wild country.
+5. **Who may join a game** (the database): built.
+6. **The computer realms' choices:** 822, 894, 899, 900, 898, 833, 834.
+7. **The computer realms measured again, then tuned:** 826, 827.
+8. **One rule written once, and dead code out:** 901, 895, 792, 766, 889, 891, 941, 919, 762, 160, 179.
+9. **Names and comments:** 684, 696, 908, 875, 870, 180, 218, 219, 224, 225, 226.
+10. **The last lint exceptions:** 290, 339, 928; then 369, one type for a turn's orders.
+11. **Tests that fail only on a busy computer:** built.
+12. **Tests that would miss a fault:** 643, 854, 904, 921, 482, 492, 710, 852, 789, 701, 906, 263, 776, 943.
+13. **The backlog's check, the tests' words and the closings:** built.
+14. **The tools Claude plays a realm with:** 732, 733, 734, 735, 736.
+15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
+16. **CI and staging:** 942, 349, 693, 314.
+
+**The order:** 1, 3 and 4 as one stack; then 6, 7, 8, 9 and 10. Batches 11 to 16
+change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
+
+**Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then
+what only the maintainers see.
 
 ## Not yet assessed
 

@@ -11,4 +11,6 @@ an Undead realm to deal it binds nothing: a lair's guardian, a neutral guard, a 
 Example: Captain Vesk of Grimholt slays Sir Aldo of Esterhold in a challenge at Varn's Ford: Sir Aldo's soul is bound to
 Grimholt.
 
+A charmed hero counts as his own realm's: [R-559](R-559-a-charmed-heros-soul-follows-his-own-realm.md).
+
 In the maintainer's words: "Go, as recommended"

@@ -9,7 +9,7 @@
 //   of Naval 8.
 // - The player portal's turtle blurb (UNIT_ABILITIES) names Island Back and never says they carry nothing.
 // The rest is elsewhere: a turn's sea move with a turtle (two cases of tests/lib/move-order-cases.ts), the player
-// portal's Move notice (tests/page/the-player-portals-move-notice-counts-the-great-turtles-two-berths.test.ts), and the
+// portal's Move notice (tests/unit/the-player-portals-move-notice-counts-the-great-turtles-two-berths.test.ts), and the
 // rulebook's rows (tests/static/the-rulebook-says-the-great-turtles-carry-two-units-a-hull.test.ts).
 //
 // Level 1 (unit): the content tables imported, and the three functions called on hand-made columns. Not lower: the

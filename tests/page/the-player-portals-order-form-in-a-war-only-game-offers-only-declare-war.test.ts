@@ -4,8 +4,8 @@
 // it may only declare war (one begun with four realms or more, or before R-255) keeps its diplomacy section.
 // What the report hands the form is unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war.test.ts.
 // Level 4 (page): the form is the player portal's own code (buildOrdersForm, which draws the realm's block and fills it
-// through _renderDiplomacyInto), in modules that load the page's start-up (its database client), so only the booted
-// page reaches it: the portal booted in jsdom (tests/lib/boot.ts) on the fake Db at an older database, so it stops at
+// through _renderDiplomacyInto into the page's own orders column), so the page's template is needed with its modules: the
+// portal booted in jsdom (tests/lib/boot.ts) on the fake Db at an older database, so it stops at
 // its notice with every module loaded and the orders column in the page, the form built from a hand-made report.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
