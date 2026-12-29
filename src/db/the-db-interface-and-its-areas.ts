@@ -298,9 +298,6 @@ export type ARealmForItsReportScreen = Pick<
   ARealm,
   'id' | 'game_id' | 'player_index' | 'orders_submitted' | 'turn_report' | 'orders'
 >;
-/** A game as its card reads it on a database without the meta column: its id, name, state and turn, and its world
- *  (where the settings the meta column would hold are read). */
-export type AGameForItsCardWithoutTheMetaColumn = Pick<AGame, 'id' | 'name' | 'status' | 'turn' | 'game_state'>;
 /** A game open to join as its card reads it: its id, name, Game Master and size, and its world (its settings). */
 export type AGameOpenToJoin = Pick<AGame, 'id' | 'name' | 'gm_user_id' | 'max_players' | 'game_state'>;
 /** A turn's log as the chronicle and the GM's turn log read it: its lines. */
@@ -598,10 +595,6 @@ export interface Db {
     ) => PromiseLike<ADatabaseAnswer<Pick<AGame, 'id' | 'turn' | 'status'>[]>>;
     /** The games `games`, their light columns (the meta column among them). */
     readonly theseGamesForTheirCards: (games: readonly string[]) => PromiseLike<ADatabaseAnswer<AGameForItsCard[]>>;
-    /** The games `games`, the columns their cards read on a database without the meta column. */
-    readonly theseGamesEveryColumn: (
-      games: readonly string[],
-    ) => PromiseLike<ADatabaseAnswer<AGameForItsCardWithoutTheMetaColumn[]>>;
     /** The games still in setup (open to join), the columns their cards read. */
     readonly theGamesInSetup: () => PromiseLike<ADatabaseAnswer<AGameOpenToJoin[]>>;
     /** The game `game`'s world and state. */
@@ -986,7 +979,6 @@ export function makeTheDbFromItsClient(client: TheDatabaseClient): Db {
       theTurnAndStateOfTheseGames: (games) => client.from('games').select('id,turn,status').in('id', games),
       theseGamesForTheirCards: (games) =>
         client.from('games').select('id,name,gm_user_id,status,turn,max_players,created_at,meta').in('id', games),
-      theseGamesEveryColumn: (games) => client.from('games').select('id,name,status,turn,game_state').in('id', games),
       theGamesInSetup: () =>
         client.from('games').select('id,name,gm_user_id,game_state,max_players').eq('status', 'setup'),
       thisGamesWorldAndState: (game) => client.from('games').select('game_state,status').eq('id', game).single(),
