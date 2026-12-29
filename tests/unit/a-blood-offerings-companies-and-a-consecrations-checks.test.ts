@@ -7,10 +7,8 @@
 // once the checks before it pass; the turns a Wild Hunt serves beyond this one (its row's and The Long Hunt), engine
 // side; and the hexes' symmetry, so the chain test reads the same from a province's neighbours (the turn's) or theirs.
 //
-// Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-
-// offerings-companies-and-a-consecrations-checks.ts (its name names a Call to Arms company, which no rule of the game
-// holds) on made-up companies and facts, and the engine-side function beside its resolver. A lower level can't run a
-// function. A fault planted in a shared function moves every caller at once, so these cases pin its answers; the
+// Level 1 (unit): the functions of src/engine/rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts
+// on made-up companies and facts, and the engine-side function beside its resolver. A lower level can't run a function. A fault planted in a shared function moves every caller at once, so these cases pin its answers; the
 // resolvers' own cases (tests/lib/recruit-hire-and-realm-works-order-cases.ts, tests/lib/explore-and-search-order-
 // cases.ts) check the engine's calls in whole turns.
 import '../lib/the-whole-engine.ts';
@@ -20,7 +18,7 @@ import {
   theCompaniesABloodOfferingGivesAndRaises,
   whyAHeroMayNotConsecrateAProvince,
   type TheFactsAConsecrationsChecksRead,
-} from '../../src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+} from '../../src/engine/rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import {
   unitAsItsRealmSeesIt,
   type AUnitAsItsRealmSeesIt,

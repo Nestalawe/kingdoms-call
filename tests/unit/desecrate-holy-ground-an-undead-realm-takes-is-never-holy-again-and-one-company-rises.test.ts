@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import { setProvinceOwner } from '../../src/engine/realms/relations-and-captures.ts';
-import { whyAHeroMayNotConsecrateAProvince } from '../../src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { whyAHeroMayNotConsecrateAProvince } from '../../src/engine/rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { isDesecrated } from '../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 
 const consoleLog = console.log;

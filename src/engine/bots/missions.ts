@@ -50,7 +50,7 @@ import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-
 import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { WILD_HUNT_UNITS, wildHuntPrice } from '../items/tiers-and-hoards.ts';
-import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
 import {
   isARealmUnderAnEmbargo,

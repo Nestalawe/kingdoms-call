@@ -17,7 +17,7 @@ import {
 import { refreshMovePool } from '../../units/movement-pools.ts';
 import { aHeroMayRaiseNoCompaniesHere, resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import { theCompaniesABloodOfferingGivesAndRaises } from '../../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { theCompaniesABloodOfferingGivesAndRaises } from '../../rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { unitAsItsRealmSeesIt } from '../../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import {

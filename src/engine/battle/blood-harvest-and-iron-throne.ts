@@ -10,7 +10,7 @@ import { theWonderServesTheRealm } from '../discoveries.ts';
 import { whatARealmsDiscoveriesAddToABloodHarvest } from '../rules/the-registry-of-discovery-effects.ts';
 import { whatARealmsAlignmentClaimsForEachFoeDestroyed } from '../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
-import { aBloodOfferingMayTakeTheCompany } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { aBloodOfferingMayTakeTheCompany } from '../rules-on-plain-values/a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { unitAsItsRealmSeesIt } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { narrate } from '../turn/events-and-their-audiences.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
