@@ -658,8 +658,8 @@ type Marching = typeof marching extends fc.Arbitrary<infer T> ? T : never;
 // the map's order, by their place in it.
 const INTO_THE_MIDDLE = 5;
 const INTO_A_PROVINCE_BESIDE_THE_MIDDLE = 3;
-const INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE = 0;
-// (a province two from the middle with a second way in, through a province where no column stands)
+// (with a second way in, through a province where no column stands: its neighbour in place 0 has none, as the only way
+// there goes through the one where the column itself stands)
 const INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE_WITH_AN_OPEN_WAY_IN = 1;
 /** All the land realm 0's, a Good realm: its general on watch in the middle with `land` points, and realm 1's column
  *  marching from the first province beside him, `to` one of the places above. */
@@ -711,8 +711,8 @@ const aGoodGeneralAHeavierColumnOutOfReachAndALighterNextDoor: [Marching] = [
 const THE_BOARDS_ALWAYS_MARCHED = [
   aGoodGeneralAndAColumn(2, INTO_THE_MIDDLE),
   aGoodGeneralAndAColumn(2, INTO_A_PROVINCE_BESIDE_THE_MIDDLE),
-  aGoodGeneralAndAColumn(2, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE),
-  aGoodGeneralAndAColumn(1, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE),
+  aGoodGeneralAndAColumn(2, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE_WITH_AN_OPEN_WAY_IN),
+  aGoodGeneralAndAColumn(1, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE_WITH_AN_OPEN_WAY_IN),
   aGoodGeneralAHeavierColumnOutOfReachAndALighterNextDoor,
 ];
 /** Columns of the three realms, each of the creed given, around the middle: each on a Move to a neighbour, or on a
@@ -1136,8 +1136,12 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
       stayedForNoWay: 0,
       rodeToALighterHeCouldReach: 0,
     };
+    // the kinds of answer seen once the boards always played are done (fast-check plays its examples first)
+    let onTheBoardsAlwaysPlayed: Partial<typeof seen> = {};
+    let boardsPlayed = 0;
     fc.assert(
       fc.property(marching, (m) => {
+        if (boardsPlayed++ === THE_BOARDS_ALWAYS_MARCHED.length) onTheBoardsAlwaysPlayed = { ...seen };
         const { b, cs } = stageMarching(m);
         const intents = buildPhaseIntents(b.tc, PH);
         const invasions = [...intents.values()].filter((it) => isHostileInvasion(b.tc, it));
@@ -1242,7 +1246,12 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
       }),
       { numRuns: 400, examples: THE_BOARDS_ALWAYS_MARCHED },
     );
-    for (const [what, times] of Object.entries(seen)) expect({ what, seen: times > 0 }).toEqual({ what, seen: true });
+    // each kind on those boards alone, so no kind waits on the seed's own
+    for (const what of Object.keys(seen))
+      expect(onTheBoardsAlwaysPlayed, `on the boards always played: ${what}`).toHaveProperty(
+        what,
+        expect.toSatisfy((times: number) => times > 0),
+      );
   });
 
   // Realms 1 and 2 are at war with each other; realm 2 is at peace with realm 0, whose general keeps watch.

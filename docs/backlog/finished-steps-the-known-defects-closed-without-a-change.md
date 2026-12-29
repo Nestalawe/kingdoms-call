@@ -20,7 +20,7 @@ of that day.
 - KD-709, on 2026-12-29: the scenario takes the run's seed
 - KD-788, on 2026-12-29: each case stages its own board, the same one each time
 - KD-279, on 2026-12-29: the slow parts are gone (#1211, #1212)
-- KD-706, on 2026-12-29: the header is right: no page reads the figure (KD-943)
+- KD-706, on 2026-12-29: the header is right: no page read the figure
 - KD-784, on 2026-12-29: the spell lifts in the turn the hero walks in, and the report is built after it
 - KD-768, on 2026-12-29: no home is ever made wild country
 - KD-825, on 2026-12-29: a balance change halved the ritual sites, and Pagan realms win about the average (R-501)

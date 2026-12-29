@@ -121,7 +121,7 @@ import {
   anItemInAPack,
   twoExploresOfOneSeasonAgainstTheTurn,
   theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn,
-  theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems,
+  theMarchInShareOfAHeroWearingATravelwornDrape,
   theMarchInShareOfAHeroWhoseExplorerCountsAboveHisTrainedLevel,
   theCoastBesideASeaTheReportShowsNoGroundOf,
   thePortalsHexTablesAgainstTheEngine,
@@ -1065,11 +1065,11 @@ describe('the march: where the order form says a hero will stand, and what march
     expect(aCloakHandedOverInTheSeasonHeMarchesAgainstTheTurn(copies)).toEqual({ form: 30, turn: 30 });
   });
 
-  test('a hero whose card gives no share of his worn items marches in with the share the items he wears add, as the turn counts it (R-446)', () => {
-    // An older report holds no figure for the share. By R-446 the form reads the items he wears at each march (an
-    // Equip Items order earlier in the turn may change them), so the card's figure is not needed.
-    const { given, notGiven, noCloak } = theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(copies);
-    expect([given, notGiven]).toEqual([30, 30]);
+  test('a hero wearing a Travelworn Drape marches in with the share it adds, read from the items he wears (R-446)', () => {
+    // By R-446 the form reads the items he wears at each march (an Equip Items order earlier in the turn may change
+    // them), so his card in the report gives no figure for the share.
+    const { drape, noCloak } = theMarchInShareOfAHeroWearingATravelwornDrape(copies);
+    expect(drape).toBe(30);
     expect(noCloak).toBe(10);
   });
 

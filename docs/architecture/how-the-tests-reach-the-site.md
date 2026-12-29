@@ -170,11 +170,12 @@
     reckoning of vigour, Invisibility, moving unseen, Call to Arms, Resurrect, Divine Resurrection, Phantasmal Armies,
     Phantom Host), in any part of the report
     that holds lines (the chronicle, province events and spy activity), read by a realm the hero it names
-    didn't serve this turn (his realm before or after it, or a Charm's caster), or, naming none, by two realms. In spy
-    activity only the first three count (`inASpysFeedToo`): a spy who stays sees a rival's deeds, his
+    didn't serve this turn (his realm before or after it, or the realm whose Charm seized him), or, naming none, by two
+    realms. In spy activity only the first three count (`inASpysFeedToo`): a spy who stays sees a rival's deeds, his
     Resurrect among them (R-118). Clairvoyance's scried lines are allowed (the rulebook);
   - **an unmet realm**: before the game is over, a realm's name anywhere in the report of a realm that hasn't met it
-    (`_encountered`, or a hero of it in the report's sightings), but in a chronicle line the reader is a party to
+    (`_encountered`, or a hero of it in the report's sightings whom the realm's own sight shows, not only an ally's), but in
+    a chronicle line the reader is a party to
     (R-046). A met realm's name that holds an unmet one is matched first;
   - **an unseen hero**: a hero whom Invisibility hid this turn and who leads no armies at its end (R-158), in another
     realm's sightings (`SIGHTINGS`: the map, sightings, province intelligence, Encounter targets), or, if he led none

@@ -1536,8 +1536,8 @@ export interface AStagedMarch {
   readonly realm?: WhatAStagedMarchChangesOfTheRealm;
 }
 /** The kinds of staged march into a province whose share the march maps is read, each one the forecast and the turn
- *  agree on: a cloak (R-128) of another name (the share the report gives of his worn
- *  items) and the coast Naval 6 charts beside a sea sailed into, and an Explorer trained past 5 (both count 5); and
+ *  agree on: a cloak (R-128) of another name (the share his worn items add)
+ *  and the coast Naval 6 charts beside a sea sailed into, and an Explorer trained past 5 (both count 5); and
  *  March 6's share (R-169) on the companies he leads as he marches in, after his earlier orders. */
 export const THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT = [
   'a Travelworn Drape worn',
@@ -2294,14 +2294,8 @@ export function theCoastBesideASeaTheReportShowsNoGroundOf(c: Copies): { forecas
   };
 }
 /** The share of the province the Explore forecast counts the march of the hero wearing a Travelworn Drape as mapping,
- *  on the staged report and on a copy of it whose card of his gives no share of his worn items (a report older than
- *  the field; by R-446 the forecast reads his items, not the field); with the share of a march with no
- *  cloak. */
-export function theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(c: Copies): {
-  given: unknown;
-  notGiven: unknown;
-  noCloak: unknown;
-} {
+ *  from the items he wears (R-446); with the share of a march with no cloak. */
+export function theMarchInShareOfAHeroWearingATravelwornDrape(c: Copies): { drape: unknown; noCloak: unknown } {
   const { world, marchesIn } = marchingWorld();
   const drape = marchesIn.find((m) => m.kind === 'a Travelworn Drape worn');
   const plain = marchesIn.find((m) => m.kind === 'March 0, leading two companies');
@@ -2314,11 +2308,7 @@ export function theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(c: Cop
       m.orders.length,
       m.mapped,
     );
-  const older = copyOf(world.report);
-  const hero = objects(older['characters']).find((h) => h['id'] === drape.heroId);
-  if (!hero) throw new Error('the staged report has no hero wearing a Drape');
-  delete hero['theShareHisWornItemsAddToAMarchIn'];
-  return { given: ask(world.report, drape), notGiven: ask(older, drape), noCloak: ask(world.report, plain) };
+  return { drape: ask(world.report, drape), noCloak: ask(world.report, plain) };
 }
 /** The share the Explore forecast counts a hero marching in as mapping, on the staged march in of "March 0,
  *  leading two companies", his card's Explorer trained at 1 and counting at 3 (an item's +2, as the card's skillEff
