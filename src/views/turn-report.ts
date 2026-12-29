@@ -1622,7 +1622,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             theFavourOfTheOldGods: theFavourOfTheOldGods(
               view.provinces.map((pv) => ({ owner: pv.seen.owned ? playerIndex : null, features: pv.features })),
               playerIndex,
-              (f) => f.discovered,
+              (f) => f.discovered || f.revealedByExploring,
             ),
             // R-377: the rites of a woken site are open while one known to it is sacred to it
             theRitesAreOpen: theRitesAreOpenToARealm(view.provinces, playerIndex),

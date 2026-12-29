@@ -26,9 +26,11 @@ import {
   theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
-import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
-import { doesAProvinceHoldARitualSiteARealmHasFound } from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
-import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import {
+  doesAProvinceHoldARitualSiteARealmHasFound,
+  theFavourOfTheOldGodsOfARealmInTheWorld,
+} from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
+
 import { theBlightedProvincesARealmHoldsInTheWorld } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   didTheFoeDeclareAWarOnTheRealmOrItsAlly,
@@ -403,7 +405,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       isItHeldByTheSidesRealm: prov.owner != null && prov.owner === c.player,
     },
     // Favour of the Old Gods (R-372): the attacker's realm's, from the world's provinces and the sites it found
-    theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, c.player, (f) => featDiscovered(f, c.player)),
+    theFavourOfTheSidesRealm: theFavourOfTheOldGodsOfARealmInTheWorld(G.world.provinces, c.player),
   });
   for (const s of _atkWholeForceNPC)
     narrate(narrative, {
@@ -450,9 +452,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           // found (R-532)
           doesItHoldARitualSite: doesAProvinceHoldARitualSiteARealmHasFound(prov, prov.owner),
         },
-        theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, prov.owner, (f) =>
-          featDiscovered(f, prov.owner),
-        ),
+        theFavourOfTheSidesRealm: theFavourOfTheOldGodsOfARealmInTheWorld(G.world.provinces, prov.owner),
       })
     : [];
   for (const s of _defWholeForceNPC)

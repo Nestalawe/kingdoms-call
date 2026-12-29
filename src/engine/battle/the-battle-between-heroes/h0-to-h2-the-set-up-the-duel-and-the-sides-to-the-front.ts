@@ -64,9 +64,11 @@ import {
   theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
-import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
-import { doesAProvinceHoldARitualSiteARealmHasFound } from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
-import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import {
+  doesAProvinceHoldARitualSiteARealmHasFound,
+  theFavourOfTheOldGodsOfARealmInTheWorld,
+} from '../../world/the-barrows-and-ritual-sites-a-realm-has-found.ts';
+
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT } from '../ladder.ts';
 import { homeFounderOf } from '../../grand-design.ts';
@@ -640,17 +642,13 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     theForce: atkArmies,
     theProvince: theProvinceAsASideHoldsIt(atk.player),
     // Favour of the Old Gods (R-372): each side's realm's, from the world's provinces and the sites it found
-    theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, atk.player, (f) =>
-      featDiscovered(f, atk.player),
-    ),
+    theFavourOfTheSidesRealm: theFavourOfTheOldGodsOfARealmInTheWorld(G.world.provinces, atk.player),
   });
   const defWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theDefendersRealm?.alignment, {
     isItAttacking: false,
     theForce: defArmies,
     theProvince: theProvinceAsASideHoldsIt(def.player),
-    theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, def.player, (f) =>
-      featDiscovered(f, def.player),
-    ),
+    theFavourOfTheSidesRealm: theFavourOfTheOldGodsOfARealmInTheWorld(G.world.provinces, def.player),
   });
   const atkFanMult = theFactorZealLiftsASideBy(atkFanatic);
   const defFanMult = theFactorZealLiftsASideBy(defFanatic);

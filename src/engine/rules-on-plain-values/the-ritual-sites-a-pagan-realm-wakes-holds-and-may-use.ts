@@ -63,28 +63,34 @@ export function theHeldRitualSitesSacredToARealm(
 }
 
 /** A realm's Favour of the Old Gods (R-372, as the maintainer answered after the PR, 14 December 2026): 1 for each
- *  province it holds holding a ritual site it has found (`hasTheRealmFoundIt`: the caller's answer, from the realm's
- *  record of the features it found), and 1 more for each of those whose found site is woken and sacred to it. A site it
+ *  province it holds holding a ritual site it has found (`hasTheRealmFoundIt`: the caller's answer for the site at a
+ *  place among a province's features, by R-532's check of "found"), and 1 more for each of those whose found site is woken and sacred to it. A site it
  *  hasn't found counts nothing. */
-export function theFavourOfTheOldGods<TheFeature extends AFeatureAsTheRitualSitesRulesReadIt>(
+export function theFavourOfTheOldGods<
+  TheFeature extends AFeatureAsTheRitualSitesRulesReadIt,
+  TheProvince extends {
+    readonly owner?: number | null | undefined;
+    readonly features?: readonly (TheFeature | null | undefined)[] | null | undefined;
+  },
+>(
   provinces:
     | readonly (
-        | {
-            readonly owner?: number | null | undefined;
-            readonly features?: readonly (TheFeature | null | undefined)[] | null | undefined;
-          }
+        | (TheProvince & { readonly features?: readonly (TheFeature | null | undefined)[] | null | undefined })
         | null
         | undefined
       )[]
     | null
     | undefined,
   realm: number | null | undefined,
-  hasTheRealmFoundIt: (theSite: TheFeature) => boolean,
+  hasTheRealmFoundIt: (theSite: TheFeature, itsProvince: TheProvince, itsPlace: number) => boolean,
 ): number {
   // each province with only the ritual sites the realm has found among its features
   const withTheSitesItFound = (provinces ?? []).map((p) =>
     p
-      ? { owner: p.owner, features: (p.features ?? []).filter((f) => !!f && (!f.ritualSite || hasTheRealmFoundIt(f))) }
+      ? {
+          owner: p.owner,
+          features: (p.features ?? []).filter((f, i) => !!f && (!f.ritualSite || hasTheRealmFoundIt(f, p, i))),
+        }
       : p,
   );
   return (

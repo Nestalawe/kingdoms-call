@@ -1756,7 +1756,11 @@ export function botFervourMult(
         },
         // Favour of the Old Gods (R-372): the force's realm's, as the computer realm's view shows the sites, each
         // counted once its view shows it found
-        theFavourOfTheSidesRealm: theFavourOfTheOldGods(theProvinces, theRealm, (f) => f.discovered),
+        theFavourOfTheSidesRealm: theFavourOfTheOldGods(
+          theProvinces,
+          theRealm,
+          (f) => f.discovered || f.revealedByExploring,
+        ),
       },
     ))
       m *= s.theFactor;

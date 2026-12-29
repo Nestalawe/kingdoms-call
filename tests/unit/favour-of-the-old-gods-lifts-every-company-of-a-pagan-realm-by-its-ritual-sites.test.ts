@@ -1,15 +1,16 @@
 // Favour of the Old Gods (R-372, R-373). A Pagan realm's Favour is 1 for each province it holds
 // whose ritual site it has found, and 1 more for each of those whose site is woken and sacred to the realm (R-372:
-// a site the realm hasn't found counts nothing). Every company of the
+// a site the realm hasn't found counts nothing; it has found one it discovered, and one it has explored the province
+// far enough to see: R-532). Every company of the
 // realm, attacking or defending, a host or a garrison with no hero, fights at ×(1 + 10% × Favour), with no cap, among
 // the side's force-wide factors (R-258); a Pagan hero leading another realm's host brings nothing (R-373). The bots'
-// estimate weighs it too (botFervourMult, from its view's provinces).
+// estimate weighs it too (botFervourMult, from its view's provinces), and the realm's report counts it the same.
 // Staged on a world of three bot realms made by the engine from a fixed seed, every ritual site cleared first: realm
 // 0's hero attacks a field held by nobody, or held by realm 1, defended by realm 1's king or by its garrison alone; the
 // Pagan side's realm is handed its ritual-site provinces; each side's factor is read from its strength ladder's
 // force-wide modifiers, and the lines from the battle's facts. Every die is a fixed stream's.
 // Level 1 (unit): each battle called directly, no turn played; the rule on plain values; the bots' estimate on a
-// made-up input. Not lower: the factor sits inside each battle's stages, which read the world's provinces and both
+// made-up input; the report built from a realm's view. Not lower: the factor sits inside each battle's stages, which read the world's provinces and both
 // sides' realms. Not higher: a whole turn adds nothing the rule reads.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -18,6 +19,8 @@ import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { botFervourMult } from '../../src/engine/bots/intel.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { buildTurnReport } from '../../src/views/turn-report.ts';
 import {
   aBattleAgainstTheProvince,
   aBattleBetweenHeroes,
@@ -58,6 +61,7 @@ const THE_WORLD = JSON.stringify(
 interface ItsFeatures {
   id?: unknown;
   features?: { ritualSite?: boolean }[];
+  exploredBy?: Record<string, number>;
 }
 
 const LONGBOWS = () => companies('Yeoman Longbows', 3, 'Average');
@@ -76,7 +80,8 @@ const aRitualSite = (sacredTo?: number, found = true) => ({
 /** The battle staged: realm 0's hero, with three companies, attacks a plains field held by nobody (its guard defends
  *  it), or by realm 1, defended by realm 1's king (`a host`) or by its garrison alone. The realm `pagan` names holds
  *  `sites` ritual-site provinces away from the field, the first `woken` of them woken and sacred to it, the last `unfound`
- *  of them found by no realm. Returns each
+ *  of them discovered by no realm, its province explored by that realm as far as `explored` says (in full: its site
+ *  shows on its map). Returns each
  *  side's Favour factor (1 for none), and the lines that name it. */
 function aBattle(o: {
   creeds: [string, string];
@@ -85,6 +90,7 @@ function aBattle(o: {
   sites: number;
   woken: number;
   unfound?: number;
+  explored?: number;
   hisOwnCreed?: string;
 }) {
   const G = JSON.parse(THE_WORLD) as World;
@@ -108,6 +114,7 @@ function aBattle(o: {
     own(G, p, o.pagan);
     const q: ItsFeatures = p;
     q.features = [aRitualSite(i < o.woken ? o.pagan : undefined, i < o.sites - (o.unfound ?? 0))];
+    q.exploredBy = { [String(o.pagan)]: o.explored ?? 0 };
   });
   const hero = G.characters.find((c) => c.alive && c.player === 0 && c.isKing);
   const king = G.characters.find((c) => c.alive && c.player === 1 && c.isKing);
@@ -193,6 +200,14 @@ describe("Hollowmere's host attacks, holding 3 ritual-site provinces, 2 of them 
       aBattle({ creeds: ['Pagan', 'Neutral'], heldBy: 'nobody', pagan: 0, sites: 3, woken: 2, unfound: 1 }).attacker,
     ).toBe(1.4);
   });
+  test('its province explored in full, so that the site shows on its map: found, Favour 5, ×1.5, against a rival’s host too', () => {
+    const its = { pagan: 0, sites: 3, woken: 2, unfound: 1 };
+    const creeds: [string, string] = ['Pagan', 'Neutral'];
+    const attacking = (heldBy: 'nobody' | 'realm 1, a host', explored: number) =>
+      aBattle({ ...its, creeds, heldBy, explored }).attacker;
+    expect([attacking('nobody', 99), attacking('nobody', 100)]).toEqual([1.4, 1.5]);
+    expect([attacking('realm 1, a host', 99), attacking('realm 1, a host', 100)]).toEqual([1.4, 1.5]);
+  });
   test('holding no ritual site: ×1, and no line', () => {
     expect(aBattle({ creeds: ['Pagan', 'Neutral'], heldBy: 'nobody', pagan: 0, sites: 0, woken: 0 })).toEqual({
       attacker: 1,
@@ -215,6 +230,14 @@ describe('Hollowmere defends (R-373)', () => {
   });
 });
 
+describe('Hollowmere defends with a site it explored into view and never discovered', () => {
+  test.each(['realm 1, a host', 'realm 1, a garrison'] as const)('%s: that site counts, ×1.2 for two', (heldBy) => {
+    const defending = (explored: number) =>
+      aBattle({ creeds: ['Neutral', 'Pagan'], heldBy, pagan: 1, sites: 2, woken: 0, unfound: 1, explored }).defender;
+    expect([defending(99), defending(100)]).toEqual([1.1, 1.2]);
+  });
+});
+
 describe('no other side has it (R-373)', () => {
   test("Brackmoor's host, holding 3 ritual-site provinces: ×1", () => {
     expect(aBattle({ creeds: ['Good', 'Neutral'], heldBy: 'nobody', pagan: 0, sites: 3, woken: 0 }).attacker).toBe(1);
@@ -229,7 +252,7 @@ describe('no other side has it (R-373)', () => {
 
 describe("the bots' estimate", () => {
   /** A computer realm's input as botFervourMult reads it: its own seat's creed, and its view's provinces. */
-  const theInputOfARealmOf = (alignment: string) =>
+  const theInputOfARealmOf = (alignment: string, theOthers: readonly object[]) =>
     ({
       seat: 0,
       realm: () => ({ alignment }),
@@ -238,14 +261,15 @@ describe("the bots' estimate", () => {
         provinces: [
           { owner: 0, features: [{ ritualSite: true, sacredTo: 0, discovered: true }] },
           { owner: 0, features: [{ ritualSite: true, discovered: true }] },
-          // a site it holds and hasn't found: its view shows it, and it counts nothing
-          { owner: 0, features: [{ ritualSite: true, discovered: false }] },
+          // a site it holds and hasn't found: it counts nothing
+          { owner: 0, features: [{ ritualSite: true, discovered: false, revealedByExploring: false }] },
+          ...theOthers,
         ],
       }),
     }) as unknown as Parameters<typeof botFervourMult>[0];
-  const estimate = (alignment: string, defending: boolean) =>
+  const estimate = (alignment: string, defending: boolean, theOthers: readonly object[] = []) =>
     botFervourMult(
-      theInputOfARealmOf(alignment),
+      theInputOfARealmOf(alignment, theOthers),
       { player: 0 },
       LONGBOWS().map((a) => ({ ...a, race: 'Human', unitName: a.type })),
       defending,
@@ -254,5 +278,36 @@ describe("the bots' estimate", () => {
     );
   test('Hollowmere, Favour 3 (a site it hasn’t found counts nothing), attacking or defending: ×1.3; Brackmoor: ×1', () => {
     expect([estimate('Pagan', false), estimate('Pagan', true), estimate('Good', false)]).toEqual([1.3, 1.3, 1]);
+  });
+  test('a site it has explored into view and not discovered counts: Favour 4, ×1.4', () => {
+    const inView = { owner: 0, features: [{ ritualSite: true, discovered: false, revealedByExploring: true }] };
+    expect(estimate('Pagan', false, [inView])).toBe(1.4);
+  });
+});
+
+describe("the realm's report", () => {
+  test('counts a site discovered, and one explored into view, and not one explored short of it', () => {
+    const itsFavour = (explored: number) => {
+      const G = JSON.parse(THE_WORLD) as World;
+      G.players.forEach((p, i) => {
+        p.alignment = i === 0 ? 'Pagan' : 'Neutral';
+      });
+      const its = G.world.provinces.filter((p) => p.terrain !== 'sea' && p.owner === null).slice(0, 2);
+      for (const p of G.world.provinces) {
+        const q: ItsFeatures = p;
+        q.features = (q.features ?? []).filter((f) => !f.ritualSite);
+      }
+      its.forEach((p, i) => {
+        own(G, p, 0);
+        const q: ItsFeatures = p;
+        q.features = [aRitualSite(undefined, i === 0)];
+        q.exploredBy = { '0': explored };
+      });
+      const { kingdom } = buildTurnReport(playerView(G as never, 0)) as {
+        kingdom: { theFavourOfTheOldGods?: number };
+      };
+      return kingdom.theFavourOfTheOldGods;
+    };
+    expect([itsFavour(99), itsFavour(100)]).toEqual([1, 2]);
   });
 });

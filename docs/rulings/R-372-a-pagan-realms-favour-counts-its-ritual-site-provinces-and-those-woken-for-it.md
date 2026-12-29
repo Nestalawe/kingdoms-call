@@ -9,7 +9,9 @@ A Pagan realm's **Favour of the Old Gods** is 1 for each province it holds holdi
 more for each of those whose site is woken and sacred to the realm
 ([R-368](R-368-a-woken-ritual-site-is-sacred-to-one-pagan-realm-at-a-time-and-is-woken-once.md)).
 A site woken for the realm in a province it doesn't hold adds nothing, and nor does a site it hasn't found, even in a
-province it holds. A realm finds a site as it finds any feature (exploring it, for one), and waking a site finds it. Ground of the Old Gods asks only whether the province holds a ritual site, found or not
+province it holds. A realm finds a site as it finds a lair, by discovering it or by exploring its province far enough
+for it to show on its map ([R-532](R-532-barrows-and-ritual-sites-are-found-as-lairs-are-and-give-nothing-until-found.md)),
+and waking a site finds it. Ground of the Old Gods asks for a found site too
 ([R-374](R-374-ground-of-the-old-gods-the-higher-of-x1-5-and-favour-defending-a-ritual-site-province.md)). What Favour
 does: [R-373](R-373-favour-lifts-every-company-of-a-pagan-realm-and-nothing-a-pagan-hero-brings-to-another.md).
 

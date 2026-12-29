@@ -5,6 +5,10 @@
 // "found" is here, on plain values: the realm discovered the feature (its `discoveredBy`), or has explored the
 // province far enough for the feature to show on its map, as its view shows it
 // (src/engine/sight/what-each-realm-may-see-of-the-world.ts).
+import {
+  type AFeatureAsTheRitualSitesRulesReadIt,
+  theFavourOfTheOldGods,
+} from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theShareOfAProvinceExploredAtWhichAFeatureShows } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 
 /** A feature as its finding is read. */
@@ -65,6 +69,22 @@ export function theBarrowsARealmHoldsAndHasFound(
 ): number {
   if (realm == null) return 0;
   return (provinces ?? []).filter((p) => p?.owner === realm && doesAProvinceHoldABarrowARealmHasFound(p, realm)).length;
+}
+
+/** A realm's Favour of the Old Gods in the world (R-372), as both battles read it: each ritual site counted once its
+ *  holder has found it. */
+export function theFavourOfTheOldGodsOfARealmInTheWorld(
+  provinces: Parameters<
+    typeof theFavourOfTheOldGods<
+      AFeatureAsItsFindingIsRead & AFeatureAsTheRitualSitesRulesReadIt,
+      AProvinceAsItsFeaturesFindingIsRead
+    >
+  >[0],
+  realm: number | null | undefined,
+): number {
+  return theFavourOfTheOldGods(provinces, realm, (_theSite, itsProvince, itsPlace) =>
+    hasARealmFoundTheFeatureAtAPlace(itsProvince, itsPlace, realm),
+  );
 }
 
 // ── A NEW WORLD ────
