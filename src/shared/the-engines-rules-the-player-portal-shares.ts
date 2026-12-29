@@ -86,7 +86,6 @@ export {
 } from '../engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 export {
   isLegendaryItem,
-  itemRaceOf,
   itemSlot,
   itemUsableBy,
   theItemsAHeroUses,

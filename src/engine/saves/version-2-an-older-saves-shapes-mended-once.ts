@@ -11,9 +11,8 @@
 //      a stocked lair's cached clearing gold (`_clearGold`, never read once the hoard is stocked) goes;
 //   5. a stocked lair with no record of its first hoard (`_hoardGoldOrig`) is given its hoard, as a theft reads it;
 //   6. a fallen hero's grave with no list of the realms he served (`served`) is given an empty one;
-//   7. every item in a hero's pack or a lair's hoard: with no lore, given its lore as itemLore reads it; its race under
-//      an old name (Elf, Dwarf, …) given today's (itemRaceOf); an inline slot another rule beats (an old 'consumable',
-//      a shield's) given the slot that wins (itemSlot);
+//   7. every item in a hero's pack or a lair's hoard: with no lore, given its lore as itemLore reads it; an inline
+//      slot another rule beats (an old 'consumable', a shield's) given the slot that wins (itemSlot);
 //   8. a game begun before 26 September, with no bots' diplomacy, given "normal", which every reader takes.
 // Left as they are, with no value a reader works out to give: a special's damage range that deals damage (the dice
 // roll it), a ritual site's items left by the fallen (the stocking passes a ritual site over), a lair not yet stocked
@@ -21,15 +20,14 @@
 // It draws no dice and writes no line, and is safe to repeat.
 import { featureTreasure } from '../world/tables.ts';
 import { itemLore } from '../items/tiers-and-hoards.ts';
-import { itemRaceOf, itemSlot } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
+import { itemSlot } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 
-/** An item as the step reads it: an older save's may hold no lore, a race under an old name, a stale inline slot. */
+/** An item as the step reads it: an older save's may hold no lore, a stale inline slot. */
 interface AnItemAsTheStepReadsIt {
   readonly name: string;
   readonly desc?: string;
   readonly effect?: { readonly stat?: string | undefined } | null;
   lore?: string;
-  race?: string | null | undefined;
   slot?: string | null | undefined;
 }
 /** A guardian's special as the step reads it: an older save's may hold a damage range and no weight. */
@@ -106,12 +104,10 @@ function aFeatureOfAnOlderSaveMended(f: AFeatureAsTheStepReadsIt): void {
   f._hoardGoldOrig ??= featureTreasure({ treasure: f.treasure });
 }
 
-/** 7: an item's lore, race and slot as today's readers work them out. */
+/** 7: an item's lore and slot as today's readers work them out. */
 function anItemOfAnOlderSaveMended(it: AnItemAsTheStepReadsIt | null | undefined): void {
   if (!it) return;
   if (typeof it.lore !== 'string') it.lore = itemLore(it);
-  const race = itemRaceOf(it);
-  if (race && race !== it.race) it.race = race;
   if (typeof it.slot !== 'string') return;
   const slot = itemSlot(it);
   if (slot !== null && slot !== it.slot) it.slot = slot;

@@ -37,7 +37,7 @@
 // - version 2's step, each shape staged on the version-1 fixture, which then parses strictly: a {gold}
 //   treasure, a guardian's single perk, a special with no weight (a range that deals damage is left, and named by the
 //   check), a lair's items left by the fallen and its cached gold, a stocked lair's missing first hoard, a grave with no
-//   service list, an item's lore, old race and stale slot, a missing bots' diplomacy; all at once, then again; gaps
+//   service list, an item's lore and stale slot, a missing bots' diplomacy; all at once, then again; gaps
 //   passed over; on a fixture holding none, only the stamp; a save at version 2 not mended again.
 // - the readers of those shapes as the upgrade leaves them, each through the upgrade then the reader: the {gold}
 //   treasure read and set as a number, the single perk read as the list, the fallen's items stocked into the hoard.
@@ -1154,18 +1154,6 @@ const VERSION_2_SHAPES: {
       const [it, lore] = staged as [Loose, unknown];
       return { got: it['lore'], want: lore };
     },
-  },
-  {
-    name: "an item's race under its old name (Elf, Orc) is given today's",
-    mend: 'race',
-    stage(s) {
-      const elven = anItem(s, 'an Elven item', (i) => i['race'] === 'Elven');
-      const orcish = anItem(s, 'an Orcish item', (i) => i['race'] === 'Orcish');
-      elven['race'] = 'Elf';
-      orcish['race'] = 'Orc';
-      return [elven, orcish];
-    },
-    mended: (_s, staged) => ({ got: (staged as Loose[]).map((it) => it['race']), want: ['Elven', 'Orcish'] }),
   },
   {
     name: "an item's inline slot another rule beats is given the slot that wins: an old 'consumable', a shield's 'armour'",

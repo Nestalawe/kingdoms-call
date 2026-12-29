@@ -17,7 +17,7 @@ import { expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { settleTheItemsAHeroGained } from '../../src/engine/items/equipment.ts';
 import { normaliseEquipment } from '../../src/engine/rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
-import { itemRaceOf, itemSlot } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
+import { itemSlot } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { theWordsOfTheItemsAHeroGained } from '../../src/views/prose/the-words-of-the-items-a-hero-gained.ts';
 
 interface Item {
@@ -119,7 +119,7 @@ test('an item with no slot works at once', () => {
 });
 
 test('an item the hero cannot use', () => {
-  const raced = ITEMS.find((x) => x.race && itemRaceOf(x) !== 'Human');
+  const raced = ITEMS.find((x) => x.race && x.race !== 'Human');
   expect(raced, 'there is a race-bound item').toBeDefined();
   if (!raced) return;
   const r = copy(raced);
