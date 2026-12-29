@@ -210,6 +210,12 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   }
   const atkArmies: ArmyInABattle[] = asItsGuardReadsIt(atk.armies) ?? [];
   const defArmies: ArmyInABattle[] = asItsGuardReadsIt(def.armies) ?? [];
+  // the companies each side marches in with (no phantom), before the duel and the battle change them: a company that
+  // disbands or changes sides in it is still counted (Ransom's half, R-402, the statistics and each realm's note)
+  const theCompaniesOf = (host: readonly (ArmyInABattle | null | undefined)[]) =>
+    host.filter((a) => a && !a._phantom).length;
+  const theAttackersLedIn = theCompaniesOf(atkArmies),
+    theDefendersLedIn = theCompaniesOf(defArmies);
   // each hero's realm (none for a hero who serves no realm, as JavaScript reads G.players[null])
   const theAttackersRealm = atk.player === null ? undefined : G.players[atk.player],
     theDefendersRealm = def.player === null ? undefined : G.players[def.player];
@@ -713,6 +719,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     defArmies,
     theAttackersRealm,
     theDefendersRealm,
+    theAttackersLedIn,
+    theDefendersLedIn,
     theBattlesState,
     _tallyLost,
     atkTact,
