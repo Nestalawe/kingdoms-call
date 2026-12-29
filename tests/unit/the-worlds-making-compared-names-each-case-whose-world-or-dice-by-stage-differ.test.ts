@@ -3,7 +3,7 @@
 // - a draw's stage is read from its call stack: the innermost frame of a stage's own function, or else generateNewGame's
 //   frame between two anchors; a frame outside the side's src/ is passed over;
 // - a stage the anchored file holds by neither anchor nor function, or an anchor on two lines, stops the proof, and
-//   every stage of the table is found in src/ as it is now, in order;
+//   every stage of the table is found in src/ as it is now, in order, and no anchor is kept for a stage not in it;
 // - two sides' worlds differ on the hash alone, on one stage's dice alone (the same total), on the words, or on a throw
 //   (both throwing alike is the same);
 // - the cases: every map size and sea share for each seed and the undersized map; the mixes hold every creed, Divine
@@ -28,6 +28,7 @@ import type { AWorldCase, AWorldMade } from '../../tools/proof/the-worlds-making
 import {
   NO_STAGE,
   THE_ANCHORED_FUNCTION,
+  THE_ANCHORS_AN_OLDER_BASE_HOLDS,
   THE_BOTS_REALMS,
   THE_WORLDS_MAKINGS_STAGES,
   theStageOfADraw,
@@ -80,6 +81,11 @@ describe("a draw's stage", () => {
       new Map([['theNinth', 'S9']]),
     );
     expect(() => theStagesOfASide(`${text}\n// A`, stages)).toThrow(/S1's anchor "\/\/ A" is on 2 lines/);
+  });
+
+  test('every anchor kept for an older base is of a stage the list holds: no other is ever looked for', () => {
+    const listed = new Set(THE_WORLDS_MAKINGS_STAGES.map((s) => s.stage));
+    expect(Object.keys(THE_ANCHORS_AN_OLDER_BASE_HOLDS).filter((s) => !listed.has(s))).toEqual([]);
   });
 
   test("every stage of the table is found in this tree's src/, in its order", () => {

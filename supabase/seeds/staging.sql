@@ -116,5 +116,28 @@ INSERT INTO public.turn_events (game_id, turn, player_index, realm)
 VALUES ('00000000-0000-4000-8000-00000000a0d1', 3, 0, 'A Lost Realm')
 ON CONFLICT DO NOTHING;
 
+-- 7. "Staging test: The Automatic Tries": the game .github/scripts/staging-tries.ts starts and plays a turn of once the
+--    site is up, set up as Two Realms is, so that Two Realms stays as it was made for a maintainer's own try.
+INSERT INTO public.games (id, name, gm_user_id, status, turn, max_players, max_turns, game_state, meta)
+SELECT '00000000-0000-4000-8000-00000000a004', 'Staging test: The Automatic Tries', g.gm_user_id, 'setup', 0, g.max_players,
+  g.max_turns,
+  to_jsonb('{"mapSize":"p3","maxTurns":0,"maxPlayers":3,"botCount":1,"allBot":false,"seaPct":35,"botDiplomacy":"normal","safeStart":false,"botDifficulty":"hard","turnMode":{"mode":"manual","time":"20:00","everyDays":1,"nextDeadlineAt":null,"turnRanAt":null}}'::text),
+  g.meta
+FROM public.games g WHERE g.id = '00000000-0000-4000-8000-00000000a001'
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.game_players (id, game_id, user_id, player_index, display_name, orders_submitted, turn_report)
+SELECT p.id::uuid, '00000000-0000-4000-8000-00000000a004', u.id, p.idx, p.realm, false,
+  to_jsonb(json_build_object('playerSetup', json_build_object('kingName', p.king, 'kingdomName', p.realm,
+    'race', p.race, 'alignment', p.alignment, 'temper', p.temper, 'skills', p.skills::json),
+    'status', 'joined', 'waitingForTurn0', true)::text)
+FROM (VALUES
+  ('00000000-0000-4000-8000-00000000b021', 0, 'player1@kingdoms-call.test', 'Aldric the Test', 'Testmark',   'Human',   'Good',    'Brave',    '{"melee":2,"tactical":2}'),
+  ('00000000-0000-4000-8000-00000000b022', 1, 'player2@kingdoms-call.test', 'Brannoc Proof',   'Trialholme', 'Dwarven', 'Neutral', 'Cautious', '{"archery":2,"march":1,"sage":1}')
+) AS p(id, idx, email, king, realm, race, alignment, temper, skills)
+JOIN auth.users u ON u.email = p.email
+WHERE EXISTS (SELECT 1 FROM public.games g WHERE g.id = '00000000-0000-4000-8000-00000000a004')
+ON CONFLICT DO NOTHING;
+
 END
 $seed$;

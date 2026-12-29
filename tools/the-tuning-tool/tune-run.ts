@@ -5,8 +5,9 @@
 // best F (2 by default) in the full league, and writes into DIR the best one's weights file (proposed-weights.json, a
 // version's file `npm run league` reads), its full league (league.json), the league's report with the competence bar
 // (league-report.md and .json) and the search's record (the-search.json). The same options write the same files, byte
-// for byte. It prints the minutes each league took, and exits 1 (its files written) when the proposal fails the
-// competence bar in the full league, as the league does, or the full league's answer on it is "worse". --alignment A
+// for byte. It prints the minutes each league took, and exits as the league does (theTuningToolsExitCode, and the
+// tool's README): 1, its files written, only when the proposal fails the competence bar in the full league or the full
+// league's answer on it is "worse"; 2 when it is refused before any league game, 3 when it fails once begun. --alignment A
 // ranks the candidates by the A bots' win share (else the seven alignments' average), after the bar and the league's
 // answer.
 //
@@ -23,6 +24,7 @@ import {
   THE_SEARCHS_FINALISTS,
   THE_SEARCHS_SPREAD,
   searchTheWeights,
+  theTuningToolsExitCode,
   theWeightsASearchMoves,
   writeTheSearchsFiles,
 } from './the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts';
@@ -35,6 +37,10 @@ function aWholeNumber(written: string | undefined, least: number): number | null
   const n = Number(written);
   return written !== undefined && Number.isInteger(n) && n >= least ? n : null;
 }
+
+/** Set once a league of the search begins: an error before it is a refusal (an option it doesn't take, an alignment
+ *  there isn't), and one after it a failure. */
+let aLeagueHasBegun = false;
 
 async function main(): Promise<number> {
   const { values } = parseArgs({
@@ -59,11 +65,11 @@ async function main(): Promise<number> {
   const spread = values.spread === undefined ? THE_SEARCHS_SPREAD : Number(values.spread);
   if (!named.length || seed === null || candidates === null || finalists === null || rounds === null || !values.out) {
     console.log(USAGE);
-    return 1;
+    return theTuningToolsExitCode('refused');
   }
   if (!(spread > 0 && spread < 1)) {
     console.log(`--spread takes a share between 0 and 1, not "${values.spread ?? ''}".`);
-    return 1;
+    return theTuningToolsExitCode('refused');
   }
   const jobs = Number(values.jobs) || os.availableParallelism();
   let today, moves;
@@ -72,7 +78,7 @@ async function main(): Promise<number> {
     moves = theWeightsASearchMoves(named, today, spread);
   } catch (e: unknown) {
     console.log(e instanceof Error ? e.message : String(e));
-    return 1;
+    return theTuningToolsExitCode('refused');
   }
   const out = values.out;
   const t0 = performance.now();
@@ -92,6 +98,7 @@ async function main(): Promise<number> {
       },
     },
     async (games, versions, turns) => {
+      aLeagueHasBegun = true;
       const played = await playTheLeaguesGamesInTheVm(games, versions, turns, jobs);
       if (played.ok) return played.results;
       failed = played.errors;
@@ -101,7 +108,7 @@ async function main(): Promise<number> {
     console.log([String(e), ...failed].join('\n'));
     return null;
   });
-  if (!outcome) return 1;
+  if (!outcome) return theTuningToolsExitCode(aLeagueHasBegun ? 'failed' : 'refused');
   writeTheSearchsFiles(out, outcome.files);
   const best = outcome.full.find((s) => s.id === outcome.proposed?.id);
   console.log(
@@ -113,8 +120,7 @@ async function main(): Promise<number> {
       `Written to ${path.resolve(out)}: proposed-weights.json, league.json, league-report.md and .json, the-search.json.`,
     ].join('\n'),
   );
-  // as the league does: a proposal that fails the bar in the full league exits 1, and so does one the league calls worse
-  return best?.bar === 'fails' || best?.answer === 'worse' ? 1 : 0;
+  return best ? theTuningToolsExitCode(best) : 0;
 }
 
 if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {
@@ -122,7 +128,7 @@ if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {
     (code) => (process.exitCode = code),
     (e: unknown) => {
       console.error(e);
-      process.exitCode = 1;
+      process.exitCode = theTuningToolsExitCode(aLeagueHasBegun ? 'failed' : 'refused');
     },
   );
 }

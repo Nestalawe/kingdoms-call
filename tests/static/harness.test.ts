@@ -38,7 +38,8 @@
 // to agents' edits; the browser specs have no retries, no `.only`, the Node check, a fixed time zone and locale, traces
 // on failure, and a server of `site/` or `KC_SITE` that is never one already running, and in the specs a focused or
 // skipped spec or a fixed wait is an error, with Playwright's recommended rules at full strength (one spec may wait for
-// the network to go quiet); CI runs the static checks and the static tests in a job each, side by side, every level and
+// the network to go quiet); CLAUDE.md's checks before a push and the review skill's hold each whole-tree check of CI's
+// that the quick check doesn't; CI runs the static checks and the static tests in a job each, side by side, every level and
 // the browser specs in exactly one job each, with no retries or ignored failures, `ci` and `db` keep their names, `ci`
 // needs every job but `db` and fails unless all passed, `db` lints the database's functions, and deploy waits for the
 // whole run; CI runs again when a label is added or removed, and a pull request has one CI run at a time: a new event
@@ -1408,7 +1409,7 @@ describe('the Claude Code hooks', () => {
       expect(commands('PostToolUse', tool).join('\n'), tool).toContain('tools/hooks/after-edit.ts');
     }
     expect(commands('Stop').join('\n')).toContain('tools/hooks/before-stop.ts');
-    expect(read('tools/hooks/after-edit.ts')).toMatch(/typecheck\(\), lint\(\[rel\]\), format\(\[rel\]\)/);
+    expect(read('tools/hooks/after-edit.ts')).toMatch(/typecheck\(at\), lint\(\[rel\], at\), format\(\[rel\], at\)/);
     expect(read('tools/hooks/before-stop.ts')).toContain('export const theStopHooksCheck = runQuickCheck;');
     expect(read('tools/hooks/before-stop.ts')).toContain('await theStopHooksCheck()');
   });
@@ -1510,6 +1511,25 @@ describe('CI', () => {
     }
     return problems;
   }
+  // The checks of CI's static job that a push needs run by hand: `npm run check` (and the Stop hook) runs ESLint and
+  // Prettier on the changed files only, and the rest over the whole tree.
+  const RUN_WHOLE_BY_THE_QUICK_CHECK = ['npm ci', 'npm run typecheck', 'npm run lint:arch', 'npm run ratchet'];
+  const leftOutBeforeAPush = (words: string): string[] =>
+    STATIC_JOBS[0][1].filter((c) => !RUN_WHOLE_BY_THE_QUICK_CHECK.includes(c) && !words.includes(`\`${c}\``));
+  test("CLAUDE.md's checks before a push, and the review skill's, hold each whole-tree check CI runs and the quick check doesn't", () => {
+    const beforeAPush = /^Before every push run [\s\S]*?: all green\./m.exec(read('CLAUDE.md'))?.[0] ?? '';
+    const inTheReview =
+      /^\d+\. \*\*The checks before a push\*\*[\s\S]*?\n(?=\n|\d+\. )/m.exec(
+        read('.claude/skills/the-review-before-a-batchs-pull-request/SKILL.md'),
+      )?.[0] ?? '';
+    expect({ 'CLAUDE.md': leftOutBeforeAPush(beforeAPush), 'the review': leftOutBeforeAPush(inTheReview) }).toEqual({
+      'CLAUDE.md': [],
+      'the review': [],
+    });
+    // Planted: the words without the format check.
+    expect(leftOutBeforeAPush(beforeAPush.replace('`npm run format:check`', ''))).toEqual(['npm run format:check']);
+  });
+
   test('the static checks and the static tests have a job each, side by side: every command the one job ran', () => {
     expect(staticJobsProblems(ci)).toEqual([]);
     // Planted copies: the ratchet dropped; the static tests made to wait for the checks; both back in one job.
@@ -1760,6 +1780,9 @@ describe('CI', () => {
 
   test('the balance matrix is played in three parts side by side, each deciding first, judging nothing', () => {
     const job = jobs.get('balance-part') ?? '';
+    // On a slow runner a part took 9 min 45 s to play its games, so a limit of 10 minutes cancelled the job as it
+    // closed, with every step passed; most parts take 5 to 8.
+    expect(field('balance-part', 'timeout-minutes')).toBe('15');
     expect(job).toMatch(/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}part: \[1, 2, 3\]\n/m);
     expect(runs('balance-part')).toEqual([
       'node tools/balance/engine-paths.ts',
@@ -2064,6 +2087,7 @@ describe('CI', () => {
             'tools/the-seeded-games-their-setup-and-their-figures/**',
             // how that library starts npm (for a base branch's packages), Windows too
             'tools/starting-a-program/starting-a-program-on-any-computer.ts',
+            'tools/starting-a-program/unpacking-an-archive-with-whichever-tar-comes-first.ts',
             'tests/balance/**',
             // the test helpers the matrix loads, the database-call recorder too (boot.ts loads it through its
             // createRequire function)
@@ -2169,7 +2193,8 @@ describe('CI', () => {
       'diff -u src/db/database.types.ts -';
     expect(db).toContain(`        shell: bash\n        run: ${fresh}\n`);
     expect(runs('db')).toContain('npm run test:db');
-    expect(read('package.json')).toContain('"test:db": "KC_DB=1 vitest run --project db"');
+    // No variable set in front: Windows' own shell, which npm uses there, can't.
+    expect(read('package.json')).toContain('"test:db": "vitest run --project db"');
   });
 
   // The deploy (deploy.yml) and staging (staging.yml): a build job installs (npm ci --ignore-scripts) and builds
@@ -2438,6 +2463,20 @@ describe('CI', () => {
       '$1          ref: ${{ github.event.pull_request.head.sha }}\n',
     );
     expect(stagingCommentProblems(buildsHead)).toEqual(['build: checks out another commit']);
+  });
+
+  // The automatic tries sign in as staging's test accounts, so they run in a job of their own that may only read and holds
+  // the accounts' password alone: neither staging's database address nor the key its site is published with.
+  test("staging's tries run once the site is up, and may only read, with the test accounts' password alone", () => {
+    const tries = readWorkflow(stagingText).jobs.get('tries') ?? '';
+    expect(tries).toMatch(/^ {4}needs: staging$/m);
+    expect(permissionsAt(tries, 4)).toEqual(['contents: read']);
+    expect(tries).toMatch(/^ {4}environment:\n {6}name: staging\n {6}deployment: false\n/m);
+    expect([...tries.matchAll(/secrets\.(\w+)/g)].map((m) => m[1])).toEqual(['STAGING_TEST_PASSWORD']);
+    expect([...tries.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1])).toEqual([
+      'node .github/scripts/staging-tries.ts',
+    ]);
+    expect(tries).not.toMatch(/continue-on-error|\|\|/);
   });
 
   // Each TypeScript script a workflow runs with Node says it is a module: its name ends .mts, or the package.json nearest
@@ -2740,6 +2779,34 @@ describe('the nightly run', () => {
     ]);
     // The same seed, sizes and number of files at once as on any computer: a red Windows night is Windows's.
     for (const setting of ['KC_SEED', 'KC_FULL', 'KC_JOBS']) expect(windows, setting).not.toContain(setting);
+  });
+});
+
+// Supabase pauses staging's free project after a week in which its database was asked too little: "a few user requests
+// to the database each day" keep it awake (its docs). So a workflow asks it something several times a day.
+describe('the call that keeps staging awake', () => {
+  const wf = read('.github/workflows/keep-staging-awake.yml');
+
+  test('it runs four times a day, every day, and by hand', () => {
+    expect(wf).toMatch(/^on:\n {2}schedule:\n {4}- cron: '\d+ \*\/6 \* \* \*'\n {2}workflow_dispatch:\n\n/m);
+  });
+
+  test("it may only read, makes no deployment, and holds staging's public address and key, no secret", () => {
+    expect(wf).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+    expect(wf.match(/^ *permissions:/gm)).toHaveLength(1);
+    expect(wf).toMatch(/^ {4}environment:\n {6}name: staging\n {6}deployment: false\n/m);
+    expect(wf).not.toMatch(/\bsecrets\b\s*[.[]/);
+    expect([...wf.matchAll(/\$\{\{ (.+?) \}\}/g)].map((m) => m[1])).toEqual([
+      'vars.STAGING_SUPABASE_URL',
+      'vars.STAGING_SUPABASE_KEY',
+    ]);
+  });
+
+  test('it asks by the staging script, and lets no failure through', () => {
+    expect([...wf.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1])).toEqual([
+      'node .github/scripts/staging.ts keep-awake',
+    ]);
+    expect(wf).not.toMatch(/continue-on-error|\|\|/);
   });
 });
 

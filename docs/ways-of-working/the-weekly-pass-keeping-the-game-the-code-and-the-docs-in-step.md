@@ -50,8 +50,8 @@ reads:
 1. **What waits on a maintainer:** a migration waiting for approval (it holds every deploy:
    [traps.md](../traps.md#a-migration-waiting-for-approval-holds-every-deploy)); pull requests waiting for a review
    or a merge, and branches left open; the live `version.json` names `main`'s latest commit
-   ([the standing reminders](README.md#the-standing-reminders)). If staging has paused after a quiet week
-   ([staging](../staging.md#things-to-know)), say so before anyone needs it.
+   ([the standing reminders](README.md#the-standing-reminders)). If the call that keeps staging awake is
+   red or has stopped running ([staging](../staging.md#things-to-know)), say so before anyone needs it.
 2. **The nightly runs since last week**, both jobs (`.github/workflows/nightly.yml`'s header says how to repeat each):
    a red full run is repeated with its seed, a red Windows night on Windows. Each failure becomes a `KD-` row.
 3. **The alerts**, in the session only: Dependabot's pull requests and alerts, and code scanning's.
