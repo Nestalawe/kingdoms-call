@@ -734,6 +734,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/a-skeletal-companys-end-in-battle-reads-their-bones-crumble-to-dust-on-either-side.test.ts` (unit): R-454: a beaten skeletal garrison's dead each end "Their bones crumble to dust.", the rulebook's one sentence, as a host's do
 - `tests/unit/a-victorys-verb-follows-what-the-beaten-side-lost.test.ts` (unit): a battle's head line records whether the beaten lost a company (a garrison's; on a seized field, a host's: one lost, none); "destroy" only then (its die drawn where it was); a beaten host that holds is never routed
 - `tests/unit/the-battle-reports-lines-read-as-plain-english-on-plain-facts.test.ts` (unit): battle lines on facts: a name's "the" once; verbs follow number; a leaderless host once; "the defenders'"; the trapped told after the dice; a Plague that sickens none; the home-defence item (R-456)
+- `tests/unit/the-local-supabases-status-is-asked-for-in-a-way-any-computer-can-start.test.ts` (unit): The Supabase CLI is started through `tools/starting-a-program/`: npx as Node running its own script on Windows, by name elsewhere; the local status is asked of the pinned version, as JSON
 - `tests/page/the-orders-forms-embargo-offers-a-neutral-king-the-realms-his-crown-has-met.test.ts` (page): B-09k 9: Embargo is offered to a Neutral king alone; its field lists the realms his crown has met, none fallen, with its price and terms
 
 ## Access layer (level db, `npm run test:db`)

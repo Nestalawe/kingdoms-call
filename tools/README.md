@@ -68,7 +68,7 @@ the libraries and the league, never the proof tools.
 - `proof/` uses `balance/`, `building-the-site/`, `mutants/`, `starting-a-program/`, `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`, `the-worlds-makings-stage-list/`.
 - `saves/` uses no other tool.
 - `starting-a-program/` uses no other tool.
-- `the-dev-server/` uses `building-the-site/`.
+- `the-dev-server/` uses `building-the-site/`, `starting-a-program/`.
 - `the-league/` uses `claudes-turns/`, `the-seeded-games-their-setup-and-their-figures/`.
 - `the-maps-of-the-imports/` uses `starting-a-program/`.
 - `the-ratchet/` uses `starting-a-program/`, `the-worlds-makings-stage-list/`.
