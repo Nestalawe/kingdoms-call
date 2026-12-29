@@ -2746,6 +2746,34 @@ describe('the nightly run', () => {
   });
 });
 
+// Supabase pauses staging's free project after a week in which its database was asked too little: "a few user requests
+// to the database each day" keep it awake (its docs). So a workflow asks it something several times a day.
+describe('the call that keeps staging awake', () => {
+  const wf = read('.github/workflows/keep-staging-awake.yml');
+
+  test('it runs four times a day, every day, and by hand', () => {
+    expect(wf).toMatch(/^on:\n {2}schedule:\n {4}- cron: '\d+ \*\/6 \* \* \*'\n {2}workflow_dispatch:\n\n/m);
+  });
+
+  test("it may only read, makes no deployment, and holds staging's public address and key, no secret", () => {
+    expect(wf).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+    expect(wf.match(/^ *permissions:/gm)).toHaveLength(1);
+    expect(wf).toMatch(/^ {4}environment:\n {6}name: staging\n {6}deployment: false\n/m);
+    expect(wf).not.toMatch(/\bsecrets\b\s*[.[]/);
+    expect([...wf.matchAll(/\$\{\{ (.+?) \}\}/g)].map((m) => m[1])).toEqual([
+      'vars.STAGING_SUPABASE_URL',
+      'vars.STAGING_SUPABASE_KEY',
+    ]);
+  });
+
+  test('it asks by the staging script, and lets no failure through', () => {
+    expect([...wf.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1])).toEqual([
+      'node .github/scripts/staging.ts keep-awake',
+    ]);
+    expect(wf).not.toMatch(/continue-on-error|\|\|/);
+  });
+});
+
 // The mutant scorer (tools/mutants/run.ts) measures the tests, so a change to it is talked through with a maintainer;
 // and its run is local only: no workflow runs it (it stops when CI is set, too).
 describe('the mutant scorer', () => {

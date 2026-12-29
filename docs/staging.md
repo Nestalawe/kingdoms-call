@@ -83,9 +83,10 @@ Merge the database change first, then the site change, never while its `merges-i
   all others, P0-32a), who signs in to the Overlord page. The GM runs two made-up games: **Two Realms** (players 1
   and 2 have joined; Turn 0 can be run straight away) and **Open Game** (nobody yet; player 3 can join).
   You can also sign up on staging with any email (no confirmation email is sent), until the next rebuild.
-- **Staging stops answering** after a quiet week: the free Supabase project pauses, and putting a pull
-  request on staging fails with a connection error that says so. Restore it from the Supabase dashboard
-  (the staging project), then add the label again.
+- **Staging is kept awake.** Its free Supabase project pauses after a quiet week, so four times a day
+  `.github/workflows/keep-staging-awake.yml` asks its database a harmless question. If staging stops answering all
+  the same, that run turns red, and putting a pull request on staging fails with a connection error that says so.
+  Restore it from the Supabase dashboard (the staging project), then add the label again.
 - **"Missing from the database" on the GM portal's game list** means the site on staging is ahead of
   staging's database: usually a site change labelled without the database change it needs. Stack it on
   that pull request (above).
