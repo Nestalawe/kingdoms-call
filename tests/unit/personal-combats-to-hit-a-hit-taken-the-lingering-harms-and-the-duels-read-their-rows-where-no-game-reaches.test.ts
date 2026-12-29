@@ -73,8 +73,7 @@ describe('a blow and its chance to hit', () => {
     expect(pcHitChance(tc, fighter({ status: status({ hitPenalty: 200 }) }), fighter())).toBe(25);
   });
   test('a halved blow is divided by 2, rounded down: a Legendary guardian of Melee 2 deals 4 + 2 = 6, halved 3', () => {
-    const blow = (s: Staged) =>
-      pc.pinned(0, () => pcMeleeDamage(fighter({ power: 'Legendary', status: status(s) }), fighter()));
+    const blow = (s: Staged) => pc.pinned(0, () => pcMeleeDamage(fighter({ power: 'Legendary', status: status(s) })));
     expect(blow({})).toBe(6);
     expect(blow({ meleeHalvedRounds: 1 })).toBe(3);
   });

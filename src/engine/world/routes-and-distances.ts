@@ -1,3 +1,4 @@
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { getNeighborsP } from './map-helpers.ts';
 import { relationBetween, theNeutralRealmWhoseHostStandsInTheWay } from '../realms/relations-and-captures.ts';
@@ -22,7 +23,7 @@ export function provDistance(
   const { _distCache, G } = turnContext;
   if (fromId == null || toId == null) return Infinity;
   if (fromId === toId) return 0;
-  const key = fromId + ':' + toId;
+  const key = `${String(fromId)}:${String(toId)}`;
   if (_distCache.has(key)) return _distCache.get(key);
   const seen = new Set([fromId]);
   let frontier = [G.world.provinces[fromId]],
@@ -63,9 +64,13 @@ export function provSafePassageFor(turnContext: TurnContext, p: Province | null 
     owner,
     () => relationBetween(turnContext, pi, owner),
     () =>
-      (G.characters || []).some(
+      (asItsGuardReadsIt(G.characters) ?? []).some(
         (g) =>
-          g && g.alive && g.player === null && g._isNeutralGuard && g.location === p.id && (g.armies || []).length > 0,
+          g.alive &&
+          g.player === null &&
+          g._isNeutralGuard &&
+          g.location === p.id &&
+          (asItsGuardReadsIt(g.armies) ?? []).length > 0,
       ) ||
       (p._leaderlessDefenders === true && p.neutralDefenders.length > 0),
     () => theNeutralRealmWhoseHostStandsInTheWay(turnContext, pi, p) != null,
@@ -84,7 +89,7 @@ export function stepTowardPreferSafe(turnContext: TurnContext, c: Character, toI
   return theStepAColumnTakesTowardAFarProvince(
     (extraFilter?: (p: Province) => boolean) => stepTowardPath(turnContext, c, toId, extraFilter, true),
     toId,
-    c?.player != null,
+    c.player != null,
     (p) => provSafePassageFor(turnContext, p, c.player),
   );
 }
@@ -110,14 +115,14 @@ export function stepTowardPath(
   const { G, seaCap } = turnContext;
   const from = G.world.provinces[c.location];
   if (!from || toId == null || c.location === toId) return null;
-  const sc = seaCap[c.id] || 'land';
+  const sc = seaCap[c.id] ?? 'land';
   // 2026-09-26 (a maintainer's decision): a column that leads ANY naval unit (fleet or sea-beast) cannot
   // march land→land — the move handler refuses it ("cannot march overland while leading naval
   // units"). Were the search to take that edge, a displaced admiral in a coastal province would pick the
   // adjacent coastal LAND province as his first step, be refused, and hold all phase. Every
   // land→land edge is closed to such a column: from land it must put out to an adjacent sea
   // province first, and it may land again only from the sea.
-  const _naval = (c.armies || []).some((a) => a && SEA_TYPES.has(a.type));
+  const _naval = (asItsGuardReadsIt(c.armies) ?? []).some((a) => SEA_TYPES.has(a.type));
   // The search itself, on the map's values: src/engine/rules-on-plain-values/.
   return theFirstStepOfAShortestRouteAColumnMayTake(c, sc, _naval, G.world, from, toId, extraFilter, itIsAMarchsRoad);
 }

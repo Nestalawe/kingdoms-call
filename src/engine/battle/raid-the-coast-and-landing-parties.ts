@@ -19,7 +19,7 @@ export function raidLandedHere(
   const { G } = turnContext;
   if (!ch || !prov || prov.terrain === 'sea') return false;
   const k = ch._raidCarriedAt;
-  if (k && k.turn === G.turn && k.prov === prov.id) return true;
+  if (k?.turn === G.turn && k.prov === prov.id) return true;
   if (ch._raidCoastTurn !== G.turn) return false;
   const l = ch._seaLandingAt;
   return !!l && l.turn === G.turn && l.prov === prov.id;
@@ -32,9 +32,9 @@ export function landingPartyFlags(
 ) {
   const { G } = turnContext;
   const o: { _amphibiousAssault: boolean; _raidCarriedAt?: { turn: number; prov: number } } = {
-    _amphibiousAssault: (party || []).some((m) => m?._amphibiousAssault),
+    _amphibiousAssault: (party ?? []).some((m) => m._amphibiousAssault),
   }; // Reaver Crews (2026-09-23e)
-  if (prov && (party || []).some((m) => raidLandedHere(turnContext, m, prov)))
+  if (prov && (party ?? []).some((m) => raidLandedHere(turnContext, m, prov)))
     o._raidCarriedAt = { turn: G.turn, prov: prov.id }; // Raid the Coast (2026-09-23f)
   return o;
 }

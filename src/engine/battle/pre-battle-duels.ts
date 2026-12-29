@@ -64,14 +64,7 @@ export function preBattleDuel(
   // no challenge and refuses one (his host takes the usual −20% for it), so the chieftain lives on as a
   // wanderer after the battle — more heroes left in the world to hire. Human players choose for themselves.
   const _botVsChief = (me: Character, foe: Character) =>
-    !!(
-      me?.player != null &&
-      _botPlayerIdx &&
-      _botPlayerIdx.has(me.player) &&
-      foe &&
-      foe.player === null &&
-      foe._isNeutralGuard
-    );
+    me.player != null && _botPlayerIdx.has(me.player) && foe.player === null && !!foe._isNeutralGuard;
   // (a commander whose vow's bond holds him to a stance, the Vow of the Banner's, keeps it)
   if (_botVsChief(atk, def) && theDuelStanceAVowsBondHoldsAHeroTo(atk) === null) atkStance = 'refuse';
   if (_botVsChief(def, atk) && theDuelStanceAVowsBondHoldsAHeroTo(def) === null) defStance = 'refuse';
@@ -121,7 +114,7 @@ export function preBattleDuel(
             )
           : 1,
       );
-      if (realLoser.hp == null || realLoser.hp <= 0) realLoser.hp = _gHp;
+      if (!(realLoser.hp > 0)) realLoser.hp = _gHp;
       const theLoserAsGuarded: { readonly hp?: number | null | undefined } = loser; // a battle's copy may hold none
       if (loser !== realLoser && (theLoserAsGuarded.hp == null || theLoserAsGuarded.hp <= 0)) loser.hp = realLoser.hp;
       realLoser.alive = true;

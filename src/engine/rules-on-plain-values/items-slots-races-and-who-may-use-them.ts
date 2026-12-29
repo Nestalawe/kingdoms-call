@@ -76,20 +76,20 @@ export function itemSlot(it: ItemOfTheseRules | null | undefined): string | null
   if (!it) return null;
   // a SHIELD is a shield even when its power is a once-per-fight ward - the Anvil-Brand Shield is
   // strapped to the arm, not drunk. The shield test therefore comes first.
-  if (_SHIELD_BASES.has(_ITEM_ALT_BASE[it.name] || it.name)) return 'shield';
-  if (it.effect && it.effect.stat === THE_STAT_OF_A_COMBAT_ITEM) return 'combat'; // every other potion, scroll or device is a COMBAT ITEM and takes a Combat Item slot (two per character). This test runs BEFORE `it.slot` is read, so an inline slot never beats it (version 2's step gave an older save's inline slot:'consumable' this one).
-  if (it.effect && it.effect.stat === THE_STAT_OF_THE_MITHRIL_SUIT) return 'armour'; // Mithril is worn in the armour slot — beats a stale inline slot on a saved copy
-  if (it.slot !== undefined) return it.slot || null;
+  if (_SHIELD_BASES.has(_ITEM_ALT_BASE[it.name] ?? it.name)) return 'shield';
+  if (it.effect?.stat === THE_STAT_OF_A_COMBAT_ITEM) return 'combat'; // every other potion, scroll or device is a COMBAT ITEM and takes a Combat Item slot (two per character). This test runs BEFORE `it.slot` is read, so an inline slot never beats it (version 2's step gave an older save's inline slot:'consumable' this one).
+  if (it.effect?.stat === THE_STAT_OF_THE_MITHRIL_SUIT) return 'armour'; // Mithril is worn in the armour slot — beats a stale inline slot on a saved copy
+  if (it.slot !== undefined) return (it.slot ?? '') || null;
   const altBase = _ITEM_ALT_BASE[it.name]; // the item's base name, when this is its second name
-  return ITEM_SLOT_OF[it.name] || (altBase === undefined ? undefined : ITEM_SLOT_OF[altBase]) || null;
+  return ITEM_SLOT_OF[it.name] ?? (altBase === undefined ? undefined : ITEM_SLOT_OF[altBase]) ?? null;
 }
 
 // Which race / alignment an item is bound to, if any; an item a character cannot use is inert in
 // their hands. Characters and items name a race alike ('Elven', 'Dwarven', 'Orcish').
 export function itemUsableBy(it: ItemOfTheseRules | null | undefined, c: RaceAndAlignment | null | undefined): boolean {
   if (!it) return false;
-  if (it.race && (!c || c.race !== it.race)) return false;
-  if (it.alignment && (!c || c.alignment !== it.alignment)) return false;
+  if (it.race && c?.race !== it.race) return false;
+  if (it.alignment && c?.alignment !== it.alignment) return false;
   return true;
 }
 /** The items a hero uses: each he may use (his race's and alignment's), and of those that take a slot, the ones he

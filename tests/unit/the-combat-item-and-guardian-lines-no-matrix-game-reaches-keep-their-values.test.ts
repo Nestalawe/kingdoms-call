@@ -471,7 +471,7 @@ describe('a guardian takes up its lair’s hoard', () => {
   test('the Warbringer Gauntlets drive its blows home: 2 more damage a blow', () => {
     const { g } = guardian([item('Warbringer Gauntlets')]);
     expect(g.gauntlets).toBe(true);
-    const blow = () => pc.pinned(0, () => pcMeleeDamage(g, fighter()));
+    const blow = () => pc.pinned(0, () => pcMeleeDamage(g));
     const driven = blow();
     g.gauntlets = false;
     expect(driven - blow()).toBe(2);

@@ -1,3 +1,4 @@
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import { kcRng } from '../rng.ts';
@@ -56,7 +57,7 @@ export function resolveBlockadeOrder(turnContext: TurnContext, c: Character, tar
     return;
   }
   const sp = G.world.provinces[parseInt(target)];
-  if (!sp || sp.terrain !== 'sea') {
+  if (sp?.terrain !== 'sea') {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a Blockade must target a sea province', heroName: c.name },
@@ -79,7 +80,7 @@ export function resolveBlockadeOrder(turnContext: TurnContext, c: Character, tar
     });
     return;
   }
-  if (!(c.armies || []).some((a) => SEA_TYPES.has(a.type))) {
+  if (!(asItsGuardReadsIt(c.armies) ?? []).some((a) => SEA_TYPES.has(a.type))) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a Blockade must be thrown by a fleet', heroName: c.name },
@@ -158,14 +159,14 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
     });
     return;
   }
-  if ((foe.armies || []).length > 0) {
+  if ((asItsGuardReadsIt(foe.armies) ?? []).length > 0) {
     emit(turnContext, {
       type: 'combat',
       fact: { kind: 'a hero at the head of an army will not answer a Challenge', foeName: foe.name, heroName: c.name },
       audience: { actor: c.player, realms: [c.player, foe.player].filter((x) => x != null) },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-      heroes: [c.id, foe.id].filter((v) => v != null),
+      heroes: [c.id, foe.id],
       province: prov.id,
     });
     return;
@@ -296,7 +297,7 @@ export function resolveRampageOrder(turnContext: TurnContext, c: Character, targ
   const foe = G.characters.find(
     (ch) => ch.alive && ch.id === parseInt(target) && ch.location === c.location && ch.player !== c.player,
   );
-  if (!foe || (foe.armies || []).length === 0) {
+  if (!foe || (asItsGuardReadsIt(foe.armies) ?? []).length === 0) {
     emit(turnContext, {
       type: 'combat',
       fact: { kind: 'a hero finds no enemy force to fall upon', heroName: c.name, provinceName: prov.name },
@@ -359,7 +360,7 @@ export function resolveRainOfArrowsOrder(turnContext: TurnContext, c: Character,
   const foe = G.characters.find(
     (ch) => ch.alive && ch.id === parseInt(target) && ch.location === c.location && ch.player !== c.player,
   );
-  if (!foe || (foe.armies || []).length === 0) {
+  if (!foe || (asItsGuardReadsIt(foe.armies) ?? []).length === 0) {
     emit(turnContext, {
       type: 'combat',
       fact: { kind: 'a hero finds no enemy force to volley', heroName: c.name, provinceName: prov.name },
@@ -590,7 +591,7 @@ export function resolveRaidTheCoastOrder(turnContext: TurnContext, c: Character,
     });
     return;
   }
-  if (!(c.armies || []).some((a) => SEA_TYPES.has(a.type))) {
+  if (!(asItsGuardReadsIt(c.armies) ?? []).some((a) => SEA_TYPES.has(a.type))) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a Raid the Coast must be led by a fleet', heroName: c.name },

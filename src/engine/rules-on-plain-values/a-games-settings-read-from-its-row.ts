@@ -8,12 +8,14 @@ export type GameSettings = Readonly<Record<string, unknown>>;
 export interface GamesRowWithSettings {
   readonly meta?: unknown;
 }
+const isMarkedByItsVersion = (m: unknown): m is GameSettings =>
+  typeof m === 'object' && m !== null && 'v' in m && !!m.v;
 export function gameMetaOf(game: GamesRowWithSettings | null | undefined): GameSettings | null {
   if (game?.meta == null) return null;
   try {
-    const m = typeof game.meta === 'string' ? JSON.parse(game.meta) : game.meta;
-    return m && typeof m === 'object' && m.v ? m : null;
-  } catch (e) {
+    const m: unknown = typeof game.meta === 'string' ? JSON.parse(game.meta) : game.meta;
+    return isMarkedByItsVersion(m) ? m : null;
+  } catch {
     return null;
   }
 }

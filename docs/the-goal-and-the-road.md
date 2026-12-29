@@ -87,7 +87,7 @@ the module it changes.
 | No content effect is checked by name outside the registry | Met: no content family or alignment is checked by name outside the registry (the ratchet counts none) |
 | No copy of a rule is left in the player portal; a maintainer ruled each disagreement | Met: the pins that stay are forecast limits the rulings accept (R-128, R-134, R-446) |
 | All code is TypeScript; the engine side is strict; database access is typed | Met: `src/`, every test (P1-14z), the tools and the CI scripts in `.github/scripts/` (B-16) are TypeScript, strict everywhere, and lint refuses `@ts-nocheck` in every TypeScript file; database access goes through the typed access layer and the generated types (P1-17). JavaScript stays only where it is config or copied as it is: `eslint.config.js` (a maintainer's choice), and `public/`'s two classic scripts, `kc-config.js` and the staging footer (the ratchet counts them, so no other joins them) |
-| No known import-rule violation and no unused code; no ESLint suppression on the engine side | Not yet met: no known import-rule violation is left; the ratchet still counts unused code (KD-339), and `src/engine/` and `src/views/` still hold suppressions (KD-290) |
+| No known import-rule violation and no unused code; no ESLint suppression on the engine side | Met: the ratchet holds all three at none, in every folder |
 | No hand-typed stamps; hashed assets; the version banner works | Met |
 | The harness is enforced: hooks, the Node pin, ratchets, coverage thresholds and the harness test, in CI | Met |
 | Pages reach the database only through the access layer, tested per role against the local Supabase; `stub-db` deleted; property tests with fixed seeds; two mutation sessions or more | Met |

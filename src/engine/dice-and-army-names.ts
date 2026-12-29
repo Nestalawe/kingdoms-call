@@ -1,3 +1,4 @@
+import { asItsGuardReadsIt } from './rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { ARMY_UNIT_NAMES, PRIMAL_UNIT_NAMES } from '../content/kingdoms-call-data.ts';
 import { kcRng } from './rng.ts';
 import { dispFloor } from './rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
@@ -74,7 +75,7 @@ export function armyUnitName(type: string) {
       const base = pool[Math.floor(kcRng() * pool.length)];
       let composed = null;
       for (const e of _NAME_EPITHETS) {
-        const cand = `${base}, ${e}`;
+        const cand = `${String(base)}, ${e}`;
         if (!_usedArmyUnitNames.has(cand)) {
           composed = cand;
           break;
@@ -82,7 +83,7 @@ export function armyUnitName(type: string) {
       }
       if (!composed)
         for (const t of _NAME_TAILS) {
-          const cand = `${base} ${t}`;
+          const cand = `${String(base)} ${t}`;
           if (!_usedArmyUnitNames.has(cand)) {
             composed = cand;
             break;
@@ -91,7 +92,7 @@ export function armyUnitName(type: string) {
       if (!composed)
         for (const e of _NAME_EPITHETS) {
           for (const t of _NAME_TAILS) {
-            const cand = `${base}, ${e} ${t}`;
+            const cand = `${String(base)}, ${e} ${t}`;
             if (!_usedArmyUnitNames.has(cand)) {
               composed = cand;
               break;
@@ -99,7 +100,7 @@ export function armyUnitName(type: string) {
           }
           if (composed) break;
         }
-      name = composed || `${base} of the ${Math.floor(kcRng() * 9000 + 1000)}th Muster`;
+      name = composed ?? `${String(base)} of the ${String(Math.floor(kcRng() * 9000 + 1000))}th Muster`;
       break;
     }
   } while (_usedArmyUnitNames.has(name));
@@ -110,20 +111,20 @@ export function armyUnitName(type: string) {
 // Seed _usedArmyUnitNames from an existing game state (called after loading)
 export function seedUsedArmyNames(gameState: GameState) {
   _usedArmyUnitNames.clear();
-  (gameState.characters || []).forEach((c) => {
-    (c.armies || []).forEach((a) => {
+  (asItsGuardReadsIt(gameState.characters) ?? []).forEach((c) => {
+    (asItsGuardReadsIt(c.armies) ?? []).forEach((a) => {
       if (a.unitName) _usedArmyUnitNames.add(a.unitName.replace(/ \(Skeletal\)$/, ''));
     });
   });
-  (gameState.world?.provinces || []).forEach((p) => {
-    (p.neutralDefenders || []).forEach((a) => {
+  (asItsGuardReadsIt(asItsGuardReadsIt(gameState.world)?.provinces) ?? []).forEach((p) => {
+    (asItsGuardReadsIt(p.neutralDefenders) ?? []).forEach((a) => {
       if (a.unitName) _usedArmyUnitNames.add(a.unitName);
     });
-    (p.garrisonArmies || []).forEach((a) => {
+    (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a) => {
       if (a.unitName) _usedArmyUnitNames.add(a.unitName);
     });
   });
-  (gameState.mercenaries || []).forEach((m) => {
+  (asItsGuardReadsIt(gameState.mercenaries) ?? []).forEach((m) => {
     if (m.unitName) _usedArmyUnitNames.add(m.unitName);
   });
 }

@@ -1,3 +1,4 @@
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
   noteRealmBattle,
   noteTheBattleAHeroLed,
@@ -49,7 +50,7 @@ export function creditBattle(
   // the defending hero's; a hero who serves no realm names none (the province's holder never read of the battle); with
   // no defending hero (a garrison's battle) the province's holder.
   {
-    const _dp = defChar ? defChar.player : prov?.owner != null ? prov.owner : null;
+    const _dp = defChar ? defChar.player : (prov?.owner ?? null);
     if (_dp != null && _dp !== atkChar.player)
       noteRealmBattle(G, prov ? prov.id : null, atkChar.player, _dp, !!battle.won, battle.atkLost, battle.defLost);
   }
@@ -75,9 +76,9 @@ export function creditBattle(
   // handleHeroDeath docks 25% of accumulated Title merit AT the moment of death, so anything
   // credited afterwards escapes that penalty entirely and can swing a Title race.
   if (!atkChar.alive) return;
-  const bucket = theDeedsABattlesMeritIsCreditedTo(prov && prov.terrain === 'sea' ? 'at sea' : 'on land');
-  const atkLost = battle.atkLost || 0,
-    defLost = battle.defLost || 0;
+  const bucket = theDeedsABattlesMeritIsCreditedTo(prov?.terrain === 'sea' ? 'at sea' : 'on land');
+  const atkLost = battle.atkLost ?? 0,
+    defLost = battle.defLost ?? 0;
   const defCmdr = defChar?.player != null ? defChar : null;
   if (battle.won) {
     TM(atkChar)[bucket] += defLost;
@@ -92,8 +93,8 @@ export function creditBattle(
   // field but not shown mastery of the beast. The loser is not debited \u2014 unlike the
   // Marshal's ledger these titles only ever rise, matching the Monster-Bane's shape.
   const victor = battle.won ? atkChar : defCmdr;
-  if (victor && victor.alive)
-    (victor.armies || []).forEach((a) => {
+  if (victor?.alive)
+    (asItsGuardReadsIt(victor.armies) ?? []).forEach((a) => {
       creditBeastUnit(TM(victor), a, 1);
     }); // a dead victor showed no mastery of the beast
 }
@@ -108,5 +109,5 @@ export function charMinor(
   key: MinorTitleKey,
 ) {
   const { G } = turnContext;
-  return !!(c && G._minorHolders && G._minorHolders[key] && G._minorHolders[key].charId === c.id);
+  return c != null && G._minorHolders?.[key]?.charId === c.id;
 }

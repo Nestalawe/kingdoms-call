@@ -127,7 +127,7 @@ export function weakenTheDefendersByTheTerrorThere(
 ) {
   if (!terrorLingersOnAProvince(prov)) return false;
   const theTerrorsRealm = prov._terrorisedBy;
-  if (theTerrorsRealm === undefined || theTerrorsRealm === null) return false;
+  if (theTerrorsRealm == null) return false;
   // Terror never demoralises the forces of the very Evil realm that laid it: an older save's Terror on a province its
   // realm now holds is lifted (no realm lays Terror on its own ground, and a capture wipes it).
   if (prov.owner === theTerrorsRealm) {
@@ -137,9 +137,9 @@ export function weakenTheDefendersByTheTerrorThere(
   if (theAttackersRealm == null || !doesTheAttackerFeelTheTerror(turnContext, theTerrorsRealm, theAttackersRealm))
     return false;
   const stacks = Math.min(TERROR_MAX_STACKS, prov._terrorStacks);
-  const _tp = prov._terrorPct || TERROR_PCT_PER_STACK;
+  const _tp = (prov._terrorPct ?? 0) || TERROR_PCT_PER_STACK;
   const frac = Math.min(_tp * stacks, _tp * TERROR_MAX_STACKS);
-  (defenders || []).forEach((d) => {
+  (defenders ?? []).forEach((d) => {
     d._terrorMult = Math.max(0, 1 - frac);
   }); // 2026-09-24: a modifier (armStr), not pre-battle damage
   if (narrative)

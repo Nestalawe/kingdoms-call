@@ -83,7 +83,7 @@ describe('the to-hit and the blow', () => {
     expect(chance(fighter({ arm: { names: ['Quicksilver Mail'], dodge: 10 } }))).toBe(40);
   });
   test('a blow: no status, a grade the table lacks, halved, no hero or guardian (the dice at their lowest)', () => {
-    const blow = (attacker: AFighterInAPersonalCombat) => pc.pinned(0, () => pcMeleeDamage(attacker, fighter()));
+    const blow = (attacker: AFighterInAPersonalCombat) => pc.pinned(0, () => pcMeleeDamage(attacker));
     // a hero: 1 + ⌈raw Melee 4 ÷ 2⌉ + Brave's 1
     expect(blow(noStatus({ kind: 'character', meleeRaw: 4, temper: 'Brave' }))).toBe(4);
     // a guardian: 1 + Melee 2 on a grade the table lacks (1–3); 4 + 2 for a Legendary one (4–9)
@@ -99,10 +99,7 @@ describe('the to-hit and the blow', () => {
     if (!gauntlets) throw new Error('no Warbringer Gauntlets in the content');
     const blow = (items: unknown[]) =>
       pc.pinned(0, () =>
-        pcMeleeDamage(
-          fighter({ kind: 'character', meleeRaw: 2, temper: 'Brave', ref: { ...clone(hero), items } }),
-          fighter(),
-        ),
+        pcMeleeDamage(fighter({ kind: 'character', meleeRaw: 2, temper: 'Brave', ref: { ...clone(hero), items } })),
       );
     expect(blow([])).toBe(3);
     expect(blow([{ ...clone(gauntlets), equipped: true }])).toBe(5);

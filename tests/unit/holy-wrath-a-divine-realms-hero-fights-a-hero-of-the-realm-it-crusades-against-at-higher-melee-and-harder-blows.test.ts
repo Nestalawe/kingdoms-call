@@ -135,10 +135,9 @@ test('a wrathful melee blow does 25% more harm, rounded up (R-302): a blow of 5 
     // the same Melee for both, so only the wrath's harm differs
     wrathful.melee = plain.melee;
     wrathful.meleeRaw = plain.meleeRaw;
-    const target = fighter(1, 1);
     return [
-      withTheDice(plannedDice([die]), () => pcMeleeDamage(plain, target)),
-      withTheDice(plannedDice([die]), () => pcMeleeDamage(wrathful, target)),
+      withTheDice(plannedDice([die]), () => pcMeleeDamage(plain)),
+      withTheDice(plannedDice([die]), () => pcMeleeDamage(wrathful)),
     ];
   };
   expect(blows(4, 0.99999), 'the base roll 3, +2 of Melee 4').toEqual([5, 7]);

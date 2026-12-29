@@ -56,7 +56,7 @@ export interface TheSightOfAnAllyItShares {
 export function nearSpiedProvIds(gs: GameState, spiedIds: Set<number>) {
   const out = new Set<number>(),
     W = gs.world,
-    P = W.provinces || [];
+    P = asItsGuardReadsIt(W.provinces) ?? [];
   spiedIds.forEach((id) => {
     const p = P[id];
     if (!p) return;
@@ -195,7 +195,7 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
   // a character this realm watches with Clairvoyance is seen wherever they stand — as if spied on —
   // and, unlike a Spy, the mind-link pierces Invisibility and every stealth cloak.
   {
-    const _vp = gs.players?.[viewerPi];
+    const _vp = asItsGuardReadsIt(gs.players)?.[viewerPi];
     if (_vp?._clairCharThisTurn != null && _vp._clairCharThisTurn === c.id) return true;
   }
   // R-382: a Pagan king's mist hides every hero and host where it lies from a realm not his realm's ally, from
@@ -229,7 +229,7 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
   if (isEnemy && ownHere && !coLoc) {
     // Lurking in land you own with none of your characters present: Spy contest (a column can't
     // hide).
-    if ((c.armies || []).length > 0) return true;
+    if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) return true;
     return spotEnemyInOwnedProvince(gs, viewerPi, p, c, ctx.theTurnTheSpottingRollIsFor);
   }
   if (c.player == null || !ownHere) {
@@ -253,10 +253,10 @@ export function encounterUntargetableReason(c: Character | null | undefined) {
 // (_legacyAll, by the save's upgrade), so upgrading mid-game never takes knowledge away from a player.
 export function featDiscovered(f: ProvinceFeature | null | undefined, pi: number | null | undefined) {
   if (!f) return false;
-  if (pi == null) return !!f.discovered; // engine-internal: anyone
+  if (pi == null) return f.discovered; // engine-internal: anyone
   if (f._legacyAll) return true; // pre-upgrade discovery: everyone keeps it
   if (Array.isArray(f.discoveredBy)) return f.discoveredBy.includes(pi);
-  return !!f.discovered; // legacy save, array never created yet
+  return f.discovered; // legacy save, array never created yet
 }
 export function discoverFeat(f: ProvinceFeature | null | undefined, pi: number | null | undefined) {
   if (!f) return false;

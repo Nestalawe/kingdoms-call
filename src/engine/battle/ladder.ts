@@ -73,23 +73,23 @@ export function ladderLines(
     preSum = 0,
     postSum = 0;
   rows.forEach((r) => {
-    const a = r.a || {};
+    const { a } = r;
     base +=
-      (UNIT_BASE_STR[a.type] || KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theBaseStrength) *
-      (UNIT_Q_MULT[a.quality || 'Average'] || KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theQualitysFactor);
-    unitSum += r._u != null ? r._u : r.base;
-    cmdSum += r._cmdS != null ? r._cmdS : r.base;
-    preSum += r._fPre != null ? r._fPre : r.base;
-    postSum += r._fPost != null ? r._fPost : r.base;
+      ((UNIT_BASE_STR[a.type] ?? 0) || KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theBaseStrength) *
+      ((UNIT_Q_MULT[a.quality || 'Average'] ?? 0) || KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theQualitysFactor);
+    unitSum += r._u ?? r.base;
+    cmdSum += r._cmdS ?? r.base;
+    preSum += r._fPre ?? r.base;
+    postSum += r._fPost ?? r.base;
   });
   const lineTot = isFinite(opt.grid.total) ? opt.grid.total : battleLineTotal(rows, width, flank);
   // The command stage is told when a unit took a command multiplier, or the side's Tactical lifts nobody or leaves
   // units out (the prose says which), or the figure moved. Tactical never lifts fleets or sea-beasts (they take Naval);
   // it lifts flyers exactly as it lifts land units.
   const tact = opt.tact && opt.tact.mult > 1 ? opt.tact : null;
-  const anyCommand = rows.some((r) => (r._cmd || []).length > 0);
-  const fm = (forceMods || []).filter((x) => x && Math.abs(x.m - 1) > 1e-9);
-  const hit = rows.filter((r) => (r._dmg || 0) > 1e-9);
+  const anyCommand = rows.some((r) => (r._cmd ?? []).length > 0);
+  const fm = (forceMods ?? []).filter((x) => Math.abs(x.m - 1) > 1e-9);
+  const hit = rows.filter((r) => (r._dmg ?? 0) > 1e-9);
   const L: TheFactOfOneOfABattlesSentences[] = [
     {
       kind: "a side's strength ladder begins",

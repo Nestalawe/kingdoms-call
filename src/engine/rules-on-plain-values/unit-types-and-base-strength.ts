@@ -21,14 +21,15 @@ export interface UnitOfATypeAndQuality {
 // The table read by any name (a unit type it doesn't list reads undefined, so infantry).
 const UNIT_TYPE_WORD_OF: Readonly<Record<string, string>> = KC_UNIT_TYPE;
 export function unitTypeOf(armyType: string): string {
-  return (typeof KC_UNIT_TYPE !== 'undefined' && UNIT_TYPE_WORD_OF[armyType]) || 'infantry';
+  return UNIT_TYPE_WORD_OF[armyType] ?? 'infantry';
 }
 
 export const UNIT_BASE_STR: Record<string, number> = { ...KC_UNIT_BASE_STR };
 export const UNIT_Q_MULT: Record<string, number> = { ...KC_UNIT_Q_MULT };
 export function unitBaseStrength(army: UnitOfATypeAndQuality): number {
   return (
-    (UNIT_BASE_STR[army.type] || KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theBaseStrength) *
-    (UNIT_Q_MULT[army.quality || 'Average'] || KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theQualitysFactor)
+    ((UNIT_BASE_STR[army.type] ?? 0) || KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theBaseStrength) *
+    ((UNIT_Q_MULT[(army.quality ?? '') || 'Average'] ?? 0) ||
+      KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD.theQualitysFactor)
   );
 }
