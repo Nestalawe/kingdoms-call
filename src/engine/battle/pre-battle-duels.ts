@@ -43,7 +43,7 @@ export function preBattleDuel(
   // A commander who is ALREADY dead entering this battle (slain last phase and leading a
   // leaderless host that fought on) cannot ride out, and nobody is shamed for not answering a
   // challenge from a corpse.
-  if (atk.alive === false || def.alive === false) return { atkMorale, defMorale };
+  if (!atk.alive || !def.alive) return { atkMorale, defMorale };
   // THIEF L9 Vanish: no one rides out against a commander who is not there, and none may call him
   // out.
   if (isVanished(turnContext, atk) || isVanished(turnContext, def)) return { atkMorale, defMorale };
@@ -65,8 +65,7 @@ export function preBattleDuel(
   // wanderer after the battle — more heroes left in the world to hire. Human players choose for themselves.
   const _botVsChief = (me: Character, foe: Character) =>
     !!(
-      me &&
-      me.player != null &&
+      me?.player != null &&
       _botPlayerIdx &&
       _botPlayerIdx.has(me.player) &&
       foe &&

@@ -36,7 +36,7 @@ export function alignDistP(a: string, b: string): number {
 // with the starting hero's one gold taken off, so a freshly generated 3-point wanderer hires
 // at 2–5g and every point earned since shows up in the asking price.
 export function heroSkillTotal(ch: HeroOfSkills | null | undefined): number {
-  return Object.values((ch && ch.skills) || {}).reduce((s: number, v: number | undefined) => s + (v || 0), 0);
+  return Object.values(ch?.skills || {}).reduce((s: number, v: number | undefined) => s + (v || 0), 0);
 }
 export function heroSkillWage(ch: HeroOfSkills | null | undefined): number {
   const { theSkillPointsForEachGold, theGoldTheSkillPremiumTakesOff } = KC_A_HEROS_WAGE_IN_SERVICE;

@@ -32,7 +32,7 @@ export function landingPartyFlags(
 ) {
   const { G } = turnContext;
   const o: { _amphibiousAssault: boolean; _raidCarriedAt?: { turn: number; prov: number } } = {
-    _amphibiousAssault: (party || []).some((m) => m && m._amphibiousAssault),
+    _amphibiousAssault: (party || []).some((m) => m?._amphibiousAssault),
   }; // Reaver Crews (2026-09-23e)
   if (prov && (party || []).some((m) => raidLandedHere(turnContext, m, prov)))
     o._raidCarriedAt = { turn: G.turn, prov: prov.id }; // Raid the Coast (2026-09-23f)

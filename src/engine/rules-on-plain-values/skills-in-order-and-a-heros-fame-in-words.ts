@@ -38,7 +38,7 @@ export function theLevelTheBotsReadAHerosFameAs(level: number | null | undefined
   return theBandAHerosFameIsToldIn(level).theLevelTheBotsReadItAs;
 }
 export function topSkillOf(char: HeroWithSkills | null | undefined): { skill: string; level: number } | null {
-  const skills = Object.entries((char && char.skills) || {}).filter(([, v]) => v > 0);
+  const skills = Object.entries(char?.skills || {}).filter(([, v]) => v > 0);
   if (!skills.length) return null;
   const maxLevel = Math.max(...skills.map(([, v]) => v));
   const tied = skills.filter(([, v]) => v === maxLevel);

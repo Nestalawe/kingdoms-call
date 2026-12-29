@@ -84,7 +84,7 @@ export function stepTowardPreferSafe(turnContext: TurnContext, c: Character, toI
   return theStepAColumnTakesTowardAFarProvince(
     (extraFilter?: (p: Province) => boolean) => stepTowardPath(turnContext, c, toId, extraFilter, true),
     toId,
-    c && c.player != null,
+    c?.player != null,
     (p) => provSafePassageFor(turnContext, p, c.player),
   );
 }

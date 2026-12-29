@@ -270,7 +270,7 @@ export function battleGrid(
   const front = fighters.slice(0, W),
     spare = fighters.slice(W);
   const back = arcs.slice(0, front.length);
-  let arcLeft = arcs.slice(front.length);
+  const arcLeft = arcs.slice(front.length);
   while (front.length < W && arcLeft.length) {
     const next = arcLeft.shift();
     if (!next) break; // the loop has just checked one is left

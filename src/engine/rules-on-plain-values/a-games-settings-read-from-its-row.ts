@@ -9,7 +9,7 @@ export interface GamesRowWithSettings {
   readonly meta?: unknown;
 }
 export function gameMetaOf(game: GamesRowWithSettings | null | undefined): GameSettings | null {
-  if (!game || game.meta == null) return null;
+  if (game?.meta == null) return null;
   try {
     const m = typeof game.meta === 'string' ? JSON.parse(game.meta) : game.meta;
     return m && typeof m === 'object' && m.v ? m : null;

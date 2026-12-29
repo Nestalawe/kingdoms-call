@@ -188,22 +188,22 @@ export function theSightOfItsAllyShowsHim(
   );
 }
 function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character | null | undefined, ctx: SightContext) {
-  if (!c || !c.alive) return false;
+  if (!c?.alive) return false;
   if (c.player === viewerPi) return true;
   const p = gs.world.provinces[c.location];
   if (!p) return false;
   // a character this realm watches with Clairvoyance is seen wherever they stand — as if spied on —
   // and, unlike a Spy, the mind-link pierces Invisibility and every stealth cloak.
   {
-    const _vp = gs.players && gs.players[viewerPi];
-    if (_vp && _vp._clairCharThisTurn != null && _vp._clairCharThisTurn === c.id) return true;
+    const _vp = gs.players?.[viewerPi];
+    if (_vp?._clairCharThisTurn != null && _vp._clairCharThisTurn === c.id) return true;
   }
   // R-382: a Pagan king's mist hides every hero and host where it lies from a realm not his realm's ally, from
   // its border, its watch-fires, its hero beside him and its Spy on the province (Clairvoyance alone sees: above),
   // never in a province the realm holds
   if (theMistHidesHimFrom(gs, viewerPi, c.player, p.id)) return false;
   // A province next to one spied this turn is seen as if a hero of yours stood there.
-  const coLoc = ctx.ownCharLocs.has(p.id) || !!(ctx.nearSpied && ctx.nearSpied.has(p.id)),
+  const coLoc = ctx.ownCharLocs.has(p.id) || !!ctx.nearSpied?.has(p.id),
     ownHere = ctx.ownedProvIds.has(p.id),
     spied = ctx.spiedThisTurn.has(p.id);
   // Another realm's hero who leads armies next to land the realm holds is seen there, with his host's rough size

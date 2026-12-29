@@ -56,7 +56,7 @@ export function forceMarker(
 ): AForceDrawnUpForBattle {
   const { G } = turnContext;
   const color = playerIdx != null && G.players[playerIdx] ? G.players[playerIdx].color || null : null;
-  const guard = !!(opts && opts.guard); // a local chieftain's force — the player portal tints it chieftain-brown
+  const guard = !!opts?.guard; // a local chieftain's force — the player portal tints it chieftain-brown
   const arr = (armies || []).map((a) => ({
     type: a.type,
     quality: a.quality,
@@ -72,7 +72,7 @@ export function forceMarker(
   // side's own commander, so no other hero's name is ever asked; the prose writes "<his name>'s leaderless host".
   const _cmdr = opts?.itsCommander;
   const fallenCommandersName =
-    _cmdr && _cmdr.alive === false && _cmdr._leaderlessHost ? _cmdr.name.replace(' (wandering)', '') : null;
+    _cmdr && !_cmdr.alive && _cmdr._leaderlessHost ? _cmdr.name.replace(' (wandering)', '') : null;
   return {
     kind: 'a force drawn up for battle',
     theForce,
@@ -101,7 +101,7 @@ export function theDefendersWithNoGuardToLeadThem(
 // feature, or a rival character) as combat/duel begins. Stored in encounterPlan.notes by the
 // player portal's "Describe your battlecry" field.
 export function battlecryOf(ch: Character | null | undefined) {
-  const n = ch && ch.encounterPlan && ch.encounterPlan.notes;
+  const n = ch?.encounterPlan?.notes;
   return typeof n === 'string' ? n.trim() : '';
 }
 export function pushBattlecry(narrative: NarrativeLine[], ch: Character, foeName: string) {
@@ -178,7 +178,7 @@ export function emitBattle(
   // Every line of the battle, told to those who fought in it (and to the realm whose battle it is), in its province
   // and at its phase. A battle with no province would be seen by the world (R-187: a sight in a battle names its
   // province; no battle has none today).
-  const provinceId = prov && prov.id;
+  const provinceId = prov?.id;
   const fight: FightLine = {
     type: 'combat',
     ...seenThereInItsProvinceElseByTheWorld(
@@ -198,7 +198,7 @@ export function emitBattle(
   // place after them, with the fight's event (its audience, hero and place, as the tally had). A tally is made from lines for everyone in the fight (the casualty lists, a breach), so a battle with none
   // has no place for one.
   const _bid = ++turnContext._battleSeq;
-  const _lines = (battle && battle.narrative) || [];
+  const _lines = battle?.narrative || [];
   _lines.forEach((line) => {
     emitNarrLine(turnContext, line, {
       ...fight,

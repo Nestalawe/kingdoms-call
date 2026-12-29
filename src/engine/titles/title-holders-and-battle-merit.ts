@@ -49,7 +49,7 @@ export function creditBattle(
   // the defending hero's; a hero who serves no realm names none (the province's holder never read of the battle); with
   // no defending hero (a garrison's battle) the province's holder.
   {
-    const _dp = defChar ? defChar.player : prov && prov.owner != null ? prov.owner : null;
+    const _dp = defChar ? defChar.player : prov?.owner != null ? prov.owner : null;
     if (_dp != null && _dp !== atkChar.player)
       noteRealmBattle(G, prov ? prov.id : null, atkChar.player, _dp, !!battle.won, battle.atkLost, battle.defLost);
   }
@@ -74,11 +74,11 @@ export function creditBattle(
   // a commander killed in this battle's pre-battle duel earns nothing from it.
   // handleHeroDeath docks 25% of accumulated Title merit AT the moment of death, so anything
   // credited afterwards escapes that penalty entirely and can swing a Title race.
-  if (atkChar.alive === false) return;
+  if (!atkChar.alive) return;
   const bucket = theDeedsABattlesMeritIsCreditedTo(prov && prov.terrain === 'sea' ? 'at sea' : 'on land');
   const atkLost = battle.atkLost || 0,
     defLost = battle.defLost || 0;
-  const defCmdr = defChar && defChar.player != null ? defChar : null;
+  const defCmdr = defChar?.player != null ? defChar : null;
   if (battle.won) {
     TM(atkChar)[bucket] += defLost;
     if (defCmdr) TM(defCmdr)[bucket] -= defLost;
@@ -92,7 +92,10 @@ export function creditBattle(
   // field but not shown mastery of the beast. The loser is not debited \u2014 unlike the
   // Marshal's ledger these titles only ever rise, matching the Monster-Bane's shape.
   const victor = battle.won ? atkChar : defCmdr;
-  if (victor && victor.alive !== false) (victor.armies || []).forEach((a) => creditBeastUnit(TM(victor), a, 1)); // a dead victor showed no mastery of the beast
+  if (victor && victor.alive)
+    (victor.armies || []).forEach((a) => {
+      creditBeastUnit(TM(victor), a, 1);
+    }); // a dead victor showed no mastery of the beast
 }
 
 /** A hero as his minor titles are read: his id (a Hunting Rumours copy's is a string no holder's id matches). */

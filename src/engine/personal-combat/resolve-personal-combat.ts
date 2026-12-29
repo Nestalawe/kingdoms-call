@@ -569,7 +569,7 @@ export function resolvePersonalCombat(
   // step marks) says where that blow began in the narrative. Granted → the blow is stayed: the
   // lines of the blow are dropped (private skill-rise markers are kept) and the coward escapes.
   // Refused → the plea is spliced in before the blow, which then falls as already written.
-  let _mercyShift: [index: number, inserted: number][] = []; // [index, lines inserted] — keeps a second combatant's mark true after a splice
+  const _mercyShift: [index: number, inserted: number][] = []; // [index, lines inserted] — keeps a second combatant's mark true after a splice
   const _mercyAt = (fm: AFatalMark | null | undefined) => {
     let at = fm?.arr === narrative && fm.idx <= narrative.length ? fm.idx : narrative.length;
     _mercyShift.forEach(([ix, n]) => {

@@ -65,11 +65,11 @@ export const ITEM_SLOT_OF: Record<string, string> = {
 // the two alternate-named clones of every tier-1/2 item share the base item's slot, so
 // 'Sword of Wrath' etc. work only when worn through Equip Items.
 export const _ITEM_ALT_BASE: Record<string, string> = {};
-Object.entries(_ITEM_NAME_ALTS).forEach(([base, alts]) =>
+Object.entries(_ITEM_NAME_ALTS).forEach(([base, alts]) => {
   alts.forEach((a) => {
     _ITEM_ALT_BASE[a] = base;
-  }),
-);
+  });
+});
 /** The shields' base names, which content lists. */
 export const _SHIELD_BASES = new Set(THE_SHIELDS_KNOWN_BY_THEIR_BASE_NAMES);
 export function itemSlot(it: ItemOfTheseRules | null | undefined): string | null {

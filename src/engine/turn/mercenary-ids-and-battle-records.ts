@@ -35,7 +35,7 @@ export function noteFieldBattle(
   const ph = turnContext._currentPhase,
     ids: number[] = [];
   if (ph == null || !prov) return ids;
-  const sides = new Set<number | null>([atk && atk.player, def && def.player].filter((x) => x != null));
+  const sides = new Set<number | null>([atk?.player, def?.player].filter((x) => x != null));
   const add = (id: number | null | undefined) => {
     if (id == null) return;
     fieldBattlePhase[id] = ph;
@@ -63,11 +63,11 @@ export function completeDefendWatches(
   const ph = turnContext._currentPhase;
   (ids || []).forEach((id) => {
     const real = (G.characters || []).find((x) => x && x.id === id);
-    if (!real || !real._defend) return;
+    if (!real?._defend) return;
     const wasOn = !!real._defend.active;
     real._defend.active = false;
     real._defendSpent = { turn: G.turn, ph };
-    if (wasOn && real.alive !== false) {
+    if (wasOn && real.alive) {
       if (narrative)
         narrate(narrative, {
           kind: "a defender's Defend order is fulfilled once the threat is met in battle",
@@ -100,7 +100,7 @@ export function noteBattleLoss(
 ) {
   const { G } = turnContext;
   const real = (G.characters || []).find((x) => x && x.id === charId);
-  if (!real || !real._defend || !real._defend.active) return;
+  if (!real?._defend?.active) return;
   real._defend.active = false;
   if (narrative) narrate(narrative, { kind: "a defender's watch is broken by a defeat", heroName: real.name });
   else
