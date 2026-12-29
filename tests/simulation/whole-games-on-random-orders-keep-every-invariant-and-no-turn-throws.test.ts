@@ -1,7 +1,9 @@
 // The engine's fuzz (2026-09-27): whole games played turn by turn, with random orders for the human-held realms and
 // the bots playing the rest. No turn may throw or write to the error console, and every turn keeps the invariants
 // (tests/lib/invariants.ts) and passes the report-leak check (tests/lib/report-leaks.ts) on the human
-// realms' reports, its audience check among them (the turn's events recorded).
+// realms' reports, its audience check among them (the turn's events recorded). The save each turn leaves passes the
+// save's check against this build's schema (src/engine/saves/), no known leak let through: a field a turn writes that
+// the schema doesn't know would stop a live game's next turn.
 //
 // Level 3 (simulation): it plays whole seeded games, as the shell plays them (resolveTurn, then the reports), on the
 // engine's modules imported directly (tests/lib/a-staged-turn-on-the-engines-modules.ts's play), and the faults it looks
@@ -57,6 +59,9 @@ function quietly<T>(make: () => T): T {
 /** What each turn of each game found: what went wrong in the run, and what the invariants found. */
 const runs: string[] = [];
 const breaches: string[] = [];
+/** Each place of a save a turn left that this build's schema refuses. */
+const refused: string[] = [];
+let savesChecked = 0;
 let turnsPlayed = 0;
 let ordersGiven = 0;
 
@@ -68,6 +73,8 @@ beforeAll(
     // the same fresh modules the turns play on
     const { generateNewGame } = await import('../../src/engine/world/generate.ts');
     const { kcRngStream } = await import('../../src/engine/rng.ts');
+    const { whatTheSavesCheckFindsBeforeTheTurn } =
+      await import('../../src/engine/saves/the-saves-check-before-a-turn-and-the-known-leaks-it-lets-through.ts');
     // the orders' own dice, apart from the engine's, so a change to the orders never moves the world
     const dice = kcRngStream(SEED ^ 0x5eed);
     const pick = (n: number) => Math.floor(dice() * n);
@@ -179,6 +186,9 @@ beforeAll(
           });
           if (broke.length) breaches.push(describeBreaches(where, broke));
           state = JSON.stringify(played.S2);
+          const { placesThatStopTheTurn } = whatTheSavesCheckFindsBeforeTheTurn(state, []);
+          refused.push(...placesThatStopTheTurn.map((place) => `${where}: ${place}`));
+          savesChecked++;
         }
       }
     } finally {
@@ -197,5 +207,9 @@ describe(`${String(GAMES)} whole games of ${String(TURNS)} turns on random order
   test('every turn keeps every invariant and passes the leak check', () => {
     expect(breaches.join('\n')).toBe('');
     expect(ordersGiven, 'the human-held heroes were given orders').toBeGreaterThan(0);
+  });
+  test("the save each turn leaves passes the save's check: no field the schema doesn't know", () => {
+    expect(refused.join('\n')).toBe('');
+    expect(savesChecked, 'every turn left a save to check').toBe(turnsPlayed);
   });
 });

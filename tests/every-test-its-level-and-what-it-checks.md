@@ -825,7 +825,7 @@ CI's `db` job, not by `npm test`.
 - `tests/simulation/the-league-of-a-bot-version-against-itself-is-even-and-a-seat-planted-worse-is-reported-worse.test.ts` (simulation): B-17ae: whole league games on the modules: the newest weights against themselves even on every figure; a planted worse version worse on the win and the score.
 - `tests/simulation/the-tuning-tool-started-twice-from-one-seed-writes-the-same-files-byte-for-byte.test.ts` (simulation): B-17ah: a tiny search (2 candidates, one deal, 4 turns) on the engine's modules, run twice from one seed: the same five files
 - `tests/simulation/whole-all-bot-games-pay-whole-wages-and-no-realms-titles-name-a-realm-it-has-not-met.test.ts` (simulation): All-bot games (`KC_SEED`): none throws; wages whole, not below 0; titles name no unmet realm or hero (R-046); no report says NaN or undefined. 3 × 10 turns
-- `tests/simulation/whole-games-on-random-orders-keep-every-invariant-and-no-turn-throws.test.ts` (simulation): Whole games on the modules, random orders (`KC_SEED`): no turn throws, every turn keeps the invariants and the leak check, its audience check too (orders flag: `page/turn-shell`). 4 × 6
+- `tests/simulation/whole-games-on-random-orders-keep-every-invariant-and-no-turn-throws.test.ts` (simulation): Whole games on the modules, random orders (`KC_SEED`): no turn throws, every turn keeps the invariants, the leak check (its audience check too) and the save's check (orders flag: `page/turn-shell`). 4 × 6
 
 ## Page (level 4)
 
