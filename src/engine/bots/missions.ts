@@ -1296,17 +1296,33 @@ export function botSignaturePre(
     // his ally's, when the treasury pays its price beyond the wages
     const thePact = theTradePactABotsHeroMakes(input, P, L);
     if (thePact !== null) return thePact;
-    // BROKER first, then EMBARGO: the king, once a turn each, on what the Broker leaves him
+    // BROKER first, then EMBARGO: the king, once a turn each, on what the Broker leaves him; both in one turn, in two
+    // phases (theEmbargoABotsKingLaysAfterHisBroker)
     const theBrokersOrder = theBrokerABotsKingGives(input, c, L, sig);
     if (theBrokersOrder !== null) return theBrokersOrder;
-    const theEmbargo = sig.embargo ? null : theEmbargoABotsKingLays(input, c, L.budget);
-    if (theEmbargo !== null) {
-      sig.embargo = true;
-      botSpend(L, THE_PRICE_OF_AN_EMBARGO, 0);
-    }
-    return theEmbargo;
+    return theEmbargoHePaysFor(input, c, L);
   }
   return null;
+}
+/** The Embargo a bot's king lays, its price claimed from the ledger: once a turn. */
+function theEmbargoHePaysFor(input: TheInputAComputerRealmPlansFrom, king: Character, L: ABotRealmsLedger) {
+  const sig = (L.sig ??= {});
+  const theEmbargo = sig.embargo ? null : theEmbargoABotsKingLays(input, king, L.budget);
+  if (theEmbargo !== null) {
+    sig.embargo = true;
+    botSpend(L, THE_PRICE_OF_AN_EMBARGO, 0);
+  }
+  return theEmbargo;
+}
+/** The Embargo a bot's king lays in the phase after his Broker's order, `theSignature` botSignaturePre gave him, on the
+ *  gold it leaves him: he gives both in one turn. None after any other order. */
+export function theEmbargoABotsKingLaysAfterHisBroker(
+  input: TheInputAComputerRealmPlansFrom,
+  king: Character,
+  L: ABotRealmsLedger,
+  theSignature: { readonly action: string } | null,
+) {
+  return theSignature?.action === THE_ALIGNMENT_ORDERS.broker.key ? theEmbargoHePaysFor(input, king, L) : null;
 }
 /** BROKER, bought from a rival king's province before a host attacks him there: the king's once a turn, its price
  *  already paid (howItGetsWordOfTheKingsItsHostsCouldReach); none when there is no such king, or once it is given. */

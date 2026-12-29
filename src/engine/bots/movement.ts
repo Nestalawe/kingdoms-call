@@ -119,6 +119,7 @@ import {
   botSetDuelStances,
   botSetVictorsChoices,
   botSignaturePre,
+  theEmbargoABotsKingLaysAfterHisBroker,
   botSpareBerths,
   theWordOfAKingABotsKingBuys,
   theLeyABotsHeroTakes,
@@ -592,6 +593,12 @@ export function runBotMovement(
         if (theGarrison) pre.push(theGarrison);
         const sig = botSignaturePre(input, c, P, L);
         if (sig) pre.push(sig);
+        // his Broker's order leaves a Neutral king his Embargo, in the next phase, while a phase is left after it
+        const theEmbargo =
+          pre.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1
+            ? theEmbargoABotsKingLaysAfterHisBroker(input, c, L, sig)
+            : null;
+        if (theEmbargo) pre.push(theEmbargo);
         // THE RITE OF THE LEY (R-380, R-381): a Pagan hero with no signature order steps along the ley,
         // home when a host threatens his capital and the two can beat it, else to a fight he can win where none is ahead
         // (R-425); he marches no further this turn. A host that stepped along it last turn and fought no battle

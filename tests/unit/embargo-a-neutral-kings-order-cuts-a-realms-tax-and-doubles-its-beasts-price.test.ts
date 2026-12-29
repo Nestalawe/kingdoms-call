@@ -15,7 +15,15 @@ import { describe, expect, test } from 'vitest';
 import { aWorld, theTurnsContext, type World } from '../lib/a-battle-called-directly.ts';
 import { thePriceTheRecruitOrderChargesForACompany } from '../../src/engine/discoveries.ts';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputAComputerRealmPlansFrom,
+  theInputsOfTheComputerRealms,
+} from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { runBotMovement } from '../../src/engine/bots/movement.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { kcRng } from '../../src/engine/rng.ts';
 import { theEmbargoABotsKingLays } from '../../src/engine/bots/missions.ts';
 
 const SEED = 1;
@@ -220,5 +228,43 @@ describe('the bots', () => {
     expect(withAHostNear(1, 3, 3), 'a host three off').toBe('1');
     expect(withAHostNear(1, 2, 0), 'a lone hero two off').toBe('1');
     expect(withAHostNear(2, 2, 3), "an ally's host two off").toBe('1');
+  });
+  /** The orders of the realm's own creed its king gives as his turn is planned: he stands in the middle province, the
+   *  only land his realm holds, with the gold given; `aHostNear`: a rival's host stands two provinces from it. */
+  function theKingsSignatureOrders(opts: { gold: number; aHostNear?: boolean }) {
+    const b = aBotBoard(SEED);
+    b.G.world.provinces.forEach((p) => {
+      if (p.owner === 0) b.own(p, null);
+      p['race'] = null; // no people: no Trade Pact, and no companies to raise
+    });
+    b.own(b.X, 0);
+    b.own(b.must(b.ring1[0], 'a rival land beside it'), 1);
+    Object.assign(b.must(b.G.players[0], 'realm 0'), {
+      alignment: 'Neutral',
+      homeProvinceId: b.X.id,
+      gold: opts.gold,
+    });
+    b.must(b.ring1[0], 'a rival land beside it')['visitedBy'] = [0];
+    const king = b.hero({ player: 0, at: b.X, king: true });
+    if (opts.aHostNear) {
+      const at = b.must(b.ring2[0], 'a province two off');
+      b.hero({ player: 1, at, troops: 3 });
+      b.hero({ player: 0, at });
+    }
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    G.turnOrders = {};
+    kcRng.seed(SEED);
+    runBotMovement(theInputsOfTheComputerRealms(G, new Set([0])), {});
+    const theKings: readonly ({ action?: string } | null)[] = G.turnOrders[String(king.id)] ?? [];
+    return theKings.map((o) => String(o?.action)).filter((action) => action === 'broker' || action === 'embargo');
+  }
+  test('its king buys word by the Broker and lays an Embargo in one turn, a phase each, while his land is safe and he can pay for both', () => {
+    expect({
+      rich: theKingsSignatureOrders({ gold: 40 }),
+      aRivalsHostTwoOff: theKingsSignatureOrders({ gold: 40, aHostNear: true }),
+      poor: theKingsSignatureOrders({ gold: 5 }),
+    }).toEqual({ rich: ['broker', 'embargo'], aRivalsHostTwoOff: ['broker'], poor: ['broker'] });
   });
 });
