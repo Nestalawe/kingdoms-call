@@ -1760,6 +1760,9 @@ describe('CI', () => {
 
   test('the balance matrix is played in three parts side by side, each deciding first, judging nothing', () => {
     const job = jobs.get('balance-part') ?? '';
+    // On a slow runner a part took 9 min 45 s to play its games, so a limit of 10 minutes cancelled the job as it
+    // closed, with every step passed; most parts take 5 to 8.
+    expect(field('balance-part', 'timeout-minutes')).toBe('15');
     expect(job).toMatch(/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}part: \[1, 2, 3\]\n/m);
     expect(runs('balance-part')).toEqual([
       'node tools/balance/engine-paths.ts',
