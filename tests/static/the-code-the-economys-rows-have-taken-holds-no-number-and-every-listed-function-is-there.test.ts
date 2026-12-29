@@ -22,6 +22,10 @@ import {
   THE_ECONOMYS_FUNCTIONS_IN_THE_BOTS,
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** The top level of a file: what no function or table holds. */
 const TOP = '(top)';
@@ -169,7 +173,7 @@ test.for([
   ['src/engine/discoveries.ts', 'taxBonusCap', 'economyNumbersInEngine', 1],
   ['src/engine/bots/strategy.ts', 'botUpkeep', 'economyNumbersInTheBots', 1],
   ['src/engine/discoveries.ts', 'aFunctionNoListNames', 'economyNumbersInEngine', 0],
-] as const)('a number planted in %s, in %s, raises %s by %i', ([file, fn, count, rise]) => {
+] as const)('a number planted in %s, in %s, raises %s by %i', EACH_COUNTS_THE_TREE_TWICE, ([file, fn, count, rise]) => {
   const files = theCodeFiles();
   const theCount = count === 'economyNumbersInEngine' ? economyNumbersInEngine : economyNumbersInTheBots;
   const asTheyAre = { ...readBaseline(), [count]: theCount(files) };

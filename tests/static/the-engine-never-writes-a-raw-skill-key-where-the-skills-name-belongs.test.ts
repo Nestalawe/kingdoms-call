@@ -14,11 +14,16 @@
 // records is the school's name, and no skill list prints its key. The item descriptions' check reads a description
 // with an apostrophe in it to its end.
 import { expect, test } from 'vitest';
-import { compactOf, compactPage } from '../lib/source.ts';
+import { compactOf, compactPageWhereItWrites } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const GM = 'kingdoms-call-gm-portal.html';
 const SCHOOLS = 'white|psychic|illusory|elemental|necromancy';
+
+/** What a script writes if it holds any code this test looks for: a school's or a skill's words, or a pair `[k, …]` of
+ *  a skill list. The page's other scripts can't match, so they aren't read by their syntax trees. */
+const WHAT_THE_CODE_LOOKED_FOR_WRITES =
+  /school|skillLabels|\[\s*k\s*,|naval drills|naval theory|tactical theory|commanding druid/;
 
 /** Where `re` first matches in `code`, with the code around it, or '' if it doesn't. */
 const found = (code: string, re: RegExp) => {
@@ -28,9 +33,10 @@ const found = (code: string, re: RegExp) => {
 
 test(
   "the GM portal's code never prints a raw skill key where the skill's name belongs",
-  timeLimitForTheWork({ everyFileReads: 1 }),
+  // every file read for the page's modules, then those that can match by their syntax trees
+  timeLimitForTheWork({ everyFileReads: 2 }),
   () => {
-    const gm = compactPage(GM);
+    const gm = compactPageWhereItWrites(GM, WHAT_THE_CODE_LOOKED_FOR_WRITES);
     // the five patterns of a raw key: a school's key before its level, in "no … skill" and in "… spell
     // limit", a skill list joined from its keys, and the theory, drills and Druid lines written in lower case
     const RAW = [

@@ -526,8 +526,9 @@ const marchesIn = lazily(() => theMarchInForecastAgainstTheTurn(copies));
 const creedFields = lazily(() => theCreedFieldsAgainstTheRowsAndTheTurn(copies));
 const coTrainers = lazily(() => theCoTrainersAgainstTheTurn(copies));
 let worldValues: WorldSamples;
-// The values, in one hook with a whole game's limit (the game, then the samples with the staged world, then the staged
-// worlds for the Druid rule and exploring: 12.1 s together on a runner, past a hook's 10 s).
+// The values, in one hook with two whole games' limit: the game, then as much work again (the samples with the staged
+// world, then the staged worlds for the Druid rule and exploring): 12.1 s together on a runner, and past one game's 50 s
+// in a full run on a Windows laptop.
 beforeAll(
   () => {
     copies = playerPortalCopies();
@@ -535,7 +536,7 @@ beforeAll(
     values = samples();
     worldValues = worldSamples();
   },
-  timeLimitForTheWork({ matrixGamesPlayed: 1 }).timeout,
+  timeLimitForTheWork({ matrixGamesPlayed: 2 }).timeout,
 );
 
 /** A value in a line short enough to read (cut to 160 characters). */

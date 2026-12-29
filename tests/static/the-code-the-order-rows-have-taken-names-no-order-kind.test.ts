@@ -27,6 +27,10 @@ import {
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
 import { THE_HERO_ORDERS } from '../../src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';
@@ -201,32 +205,38 @@ test.for([
   ['src/engine/bots/missions.ts', "{ action: 'move', type: 'move' }", 0, 0],
   ['src/engine/rules/the-registry-of-alignment-abilities.ts', "o.action === 'move'", 0, 0],
   ['src/ui/player/map-symbols.ts', "o.action === 'move'", 0, 0],
-] as const)('%s: return %s raises the engine count by %i and the bots by %i', ([file, body, engine, bots]) => {
-  const files = theCodeFiles();
-  const asTheyAre = {
-    ...readBaseline(),
-    orderKindChecksInEngine: orderKindChecksInEngine(files),
-    orderKindChecksInTheBots: orderKindChecksInTheBots(files),
-  };
-  expect(asTheyAre.orderKindChecksInEngine, 'orderKindChecksInEngine on the tree as it is').toBe(
-    readBaseline()['orderKindChecksInEngine'],
-  );
-  expect(asTheyAre.orderKindChecksInTheBots, 'orderKindChecksInTheBots on the tree as it is').toBe(
-    readBaseline()['orderKindChecksInTheBots'],
-  );
-  const withThePlant = files.map(([f, text]): [string, string] =>
-    f === file ? [f, `${text}\nexport function aPlantedOrder(o: { action: string }) { return ${body}; }\n`] : [f, text],
-  );
-  const planted = {
-    ...asTheyAre,
-    orderKindChecksInEngine: orderKindChecksInEngine(withThePlant),
-    orderKindChecksInTheBots: orderKindChecksInTheBots(withThePlant),
-  };
-  expect(planted.orderKindChecksInEngine, `the engine's count with ${body} planted in ${file}`).toBe(
-    asTheyAre.orderKindChecksInEngine + engine,
-  );
-  expect(planted.orderKindChecksInTheBots, `the bots' count with ${body} planted in ${file}`).toBe(
-    asTheyAre.orderKindChecksInTheBots + bots,
-  );
-  expect(compare(asTheyAre, planted).rose, 'the ratchet fails on a rise').toHaveLength(engine + bots);
-});
+] as const)(
+  '%s: return %s raises the engine count by %i and the bots by %i',
+  EACH_COUNTS_THE_TREE_TWICE,
+  ([file, body, engine, bots]) => {
+    const files = theCodeFiles();
+    const asTheyAre = {
+      ...readBaseline(),
+      orderKindChecksInEngine: orderKindChecksInEngine(files),
+      orderKindChecksInTheBots: orderKindChecksInTheBots(files),
+    };
+    expect(asTheyAre.orderKindChecksInEngine, 'orderKindChecksInEngine on the tree as it is').toBe(
+      readBaseline()['orderKindChecksInEngine'],
+    );
+    expect(asTheyAre.orderKindChecksInTheBots, 'orderKindChecksInTheBots on the tree as it is').toBe(
+      readBaseline()['orderKindChecksInTheBots'],
+    );
+    const withThePlant = files.map(([f, text]): [string, string] =>
+      f === file
+        ? [f, `${text}\nexport function aPlantedOrder(o: { action: string }) { return ${body}; }\n`]
+        : [f, text],
+    );
+    const planted = {
+      ...asTheyAre,
+      orderKindChecksInEngine: orderKindChecksInEngine(withThePlant),
+      orderKindChecksInTheBots: orderKindChecksInTheBots(withThePlant),
+    };
+    expect(planted.orderKindChecksInEngine, `the engine's count with ${body} planted in ${file}`).toBe(
+      asTheyAre.orderKindChecksInEngine + engine,
+    );
+    expect(planted.orderKindChecksInTheBots, `the bots' count with ${body} planted in ${file}`).toBe(
+      asTheyAre.orderKindChecksInTheBots + bots,
+    );
+    expect(compare(asTheyAre, planted).rose, 'the ratchet fails on a rise').toHaveLength(engine + bots);
+  },
+);

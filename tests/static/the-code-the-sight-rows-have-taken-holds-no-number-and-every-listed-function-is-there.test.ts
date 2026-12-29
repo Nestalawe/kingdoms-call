@@ -21,6 +21,10 @@ import {
   THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE,
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** The sight file most of the listed functions are in. */
 const THE_SIGHT_RULES = 'src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
@@ -80,19 +84,23 @@ test.for([
   ['src/engine/heroes/fame-and-consecration.ts', 5, 'spotEnemyInOwnedProvince', 1],
   ['src/engine/espionage/what-a-spy-learns.ts', 5, 'applySpySuccess', 1],
   [THE_SIGHT_RULES, 5, 'aPlantedSightRule', 0],
-] as const)('%s: a %i planted in %s raises sightNumbersInEngine by %i', ([file, number, fn, rise]) => {
-  const files = theCodeFiles();
-  const onTheTree = sightNumbersInEngine(files);
-  expect(onTheTree, 'sightNumbersInEngine on the tree as it is').toBe(readBaseline()['sightNumbersInEngine']);
-  const asTheyAre = { ...readBaseline(), sightNumbersInEngine: onTheTree };
-  const withThePlant = files.map(([f, text]): [string, string] => [
-    f,
-    f === file ? `${text}\nexport function ${fn}(): number { return ${String(number)}; }\n` : text,
-  ]);
-  const withANumber = sightNumbersInEngine(withThePlant);
-  expect(withANumber, `sightNumbersInEngine with a ${String(number)} planted in ${fn}`).toBe(onTheTree + rise);
-  const planted = { ...asTheyAre, sightNumbersInEngine: withANumber };
-  const { rose } = compare(asTheyAre, planted);
-  expect(rose).toHaveLength(rise);
-  expect(rose.filter((r) => r.startsWith('sightNumbersInEngine rose from '))).toEqual(rose);
-});
+] as const)(
+  '%s: a %i planted in %s raises sightNumbersInEngine by %i',
+  EACH_COUNTS_THE_TREE_TWICE,
+  ([file, number, fn, rise]) => {
+    const files = theCodeFiles();
+    const onTheTree = sightNumbersInEngine(files);
+    expect(onTheTree, 'sightNumbersInEngine on the tree as it is').toBe(readBaseline()['sightNumbersInEngine']);
+    const asTheyAre = { ...readBaseline(), sightNumbersInEngine: onTheTree };
+    const withThePlant = files.map(([f, text]): [string, string] => [
+      f,
+      f === file ? `${text}\nexport function ${fn}(): number { return ${String(number)}; }\n` : text,
+    ]);
+    const withANumber = sightNumbersInEngine(withThePlant);
+    expect(withANumber, `sightNumbersInEngine with a ${String(number)} planted in ${fn}`).toBe(onTheTree + rise);
+    const planted = { ...asTheyAre, sightNumbersInEngine: withANumber };
+    const { rose } = compare(asTheyAre, planted);
+    expect(rose).toHaveLength(rise);
+    expect(rose.filter((r) => r.startsWith('sightNumbersInEngine rose from '))).toEqual(rose);
+  },
+);

@@ -17,7 +17,8 @@
 // handleHeroDeath (called from pre-battle-duels.ts) makes the next percentile roll (d100, called from handleHeroDeath's
 // file) the chosen one, and the surgery roll is the first it makes. Each stand-in is on the module that exports the
 // function, and reaches calls from other files only (docs/traps.md); the two tests need opposite rolls on the same
-// world, so both pass only when the stand-in decides it.
+// world, so both pass only when the stand-in decides it. Each run stands in for the engine's own functions, never for a
+// stand-in an earlier run left on them (a test that ran out of time goes on beside the next): one timeout fails one test.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Battlefield Surgery's lines. In a real turn (`lib/a-staged-turn-on-the-engines-modules.ts`,
@@ -30,6 +31,7 @@
 // `handleHeroDeath` and `d100`. Level 2 because the duel lives inside `resolveTurn`
 import { describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan, type Line } from '../lib/a-staged-turn-on-the-engines-modules.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -73,6 +75,12 @@ interface Discovery {
   desc: string;
 }
 
+/** Takes off a stand-in still on this function, left by a run that ran out of time: a stand-in made over another is the
+ *  same one, so it would hand on to itself without end. */
+function takeOffAStandInStillOn(fn: unknown) {
+  if (vi.isMockFunction(fn)) fn.mockRestore();
+}
+
 /** One turn in which the hero loses the duel before a battle and dies, the surgery roll being `surgeryRoll`: to a
  *  neutral chieftain, or to a hero of realm 1 holding a province of his realm (realm 1 then fights in that battle). */
 async function aDuelLostToAChieftain(surgeryRoll: number, foe: 'a chieftain' | 'a hero of realm 1' = 'a chieftain') {
@@ -84,6 +92,7 @@ async function aDuelLostToAChieftain(surgeryRoll: number, foe: 'a chieftain' | '
 
   // The surgery roll: handleHeroDeath makes no other roll before it, and a roll it doesn't make is not kept.
   let next: number | null = null;
+  takeOffAStandInStillOn(dice.d100);
   const d100 = dice.d100;
   vi.spyOn(dice, 'd100').mockImplementation(() => {
     if (next == null) return d100();
@@ -91,6 +100,7 @@ async function aDuelLostToAChieftain(surgeryRoll: number, foe: 'a chieftain' | '
     next = null;
     return roll;
   });
+  takeOffAStandInStillOn(deaths.handleHeroDeath);
   const handleHeroDeath = deaths.handleHeroDeath;
   vi.spyOn(deaths, 'handleHeroDeath').mockImplementation((...args: Parameters<typeof handleHeroDeath>) => {
     next = surgeryRoll;
@@ -205,7 +215,8 @@ const textOf = (e: Line) => e.text ?? '';
 const reportLines = (report: Record<string, unknown> | undefined) =>
   ((report?.['lastTurnLog'] ?? []) as Line[]).map(textOf);
 
-describe("Battlefield Surgery's lines sit inside the battle", () => {
+// Each test plays one whole turn, on the engine's modules imported fresh.
+describe("Battlefield Surgery's lines sit inside the battle", timeLimitForTheWork({ stagedTurnsPlayed: 1 }), () => {
   test('a hero the surgeons save falls in the duel at death’s door, and the surgery line follows inside the battle', async () => {
     const { H, chieftain, log: L, S2 } = await aDuelLostToAChieftain(1);
     expect(

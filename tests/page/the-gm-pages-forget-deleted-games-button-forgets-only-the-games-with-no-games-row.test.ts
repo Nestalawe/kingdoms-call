@@ -7,9 +7,11 @@
 // opens the statistics tab, as the button's GM does. The function on a stood-in Db's answers (each call it makes, the
 // hundred games a check, the refusals) is the statistics tab's unit test; this checks it on the world the page reads,
 // with the sign-in of each role.
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib/fake-db.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
@@ -18,6 +20,7 @@ test.each([
   ['a GM', 'gm1'],
 ])(
   "signed in as %s: the deleted game's turns, results and Hall of Fame entry go, the other games' stay",
+  timeLimitForTheWork({ pagesBooted: 1 }),
   async (_who, me) => {
     const S = aGameMastersWorld();
     S.tables.site_admins.push({ user_id: 'ov1' });

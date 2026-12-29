@@ -26,6 +26,10 @@ import {
   spellChecksInEngine,
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
+
+/** Each planted case counts over every file of src/ twice: the tree as it is, then with the plant. */
+const EACH_COUNTS_THE_TREE_TWICE = timeLimitForTheWork({ everyFileReads: 2 });
 
 /** Each function the spells' registry has taken, by its file, from the row that took it. */
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
@@ -223,19 +227,23 @@ test.for([
   ['src/engine/battle/x.ts', 1],
   ['src/engine/rules/x.ts', 0],
   ['src/ui/gm/x.ts', 0],
-] as const)('a spell check planted in %s raises spellChecksInEngine by %i', ([file, rise]) => {
-  const files = theCodeFiles();
-  const asTheyAre = { ...readBaseline(), spellChecksInEngine: spellChecksInEngine(files) };
-  expect(asTheyAre.spellChecksInEngine).toBe(readBaseline()['spellChecksInEngine']);
-  const planted = {
-    ...asTheyAre,
-    spellChecksInEngine: spellChecksInEngine([
-      ...files,
-      [file, "export const planted = (spell: string): boolean => spell === 'Fireball';\n"],
-    ]),
-  };
-  expect(planted.spellChecksInEngine).toBe(asTheyAre.spellChecksInEngine + rise);
-  const { rose } = compare(asTheyAre, planted);
-  expect(rose).toHaveLength(rise);
-  expect(rose.filter((r) => /^spellChecksInEngine rose from \d+ to \d+\./.test(r))).toEqual(rose);
-});
+] as const)(
+  'a spell check planted in %s raises spellChecksInEngine by %i',
+  EACH_COUNTS_THE_TREE_TWICE,
+  ([file, rise]) => {
+    const files = theCodeFiles();
+    const asTheyAre = { ...readBaseline(), spellChecksInEngine: spellChecksInEngine(files) };
+    expect(asTheyAre.spellChecksInEngine).toBe(readBaseline()['spellChecksInEngine']);
+    const planted = {
+      ...asTheyAre,
+      spellChecksInEngine: spellChecksInEngine([
+        ...files,
+        [file, "export const planted = (spell: string): boolean => spell === 'Fireball';\n"],
+      ]),
+    };
+    expect(planted.spellChecksInEngine).toBe(asTheyAre.spellChecksInEngine + rise);
+    const { rose } = compare(asTheyAre, planted);
+    expect(rose).toHaveLength(rise);
+    expect(rose.filter((r) => /^spellChecksInEngine rose from \d+ to \d+\./.test(r))).toEqual(rose);
+  },
+);

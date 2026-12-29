@@ -90,6 +90,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
 import { ROOT } from '../../tools/building-the-site/build.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 /** Each area whose facts hold no words, by its facts module, from the row that made it so. */
 const AREAS: readonly (readonly [area: string, factsModule: string, row: string])[] = [
@@ -527,36 +528,55 @@ function theTreeOf(file: string, text: string): ts.SourceFile {
   return sf;
 }
 
-function fieldsHoldingWords(file: string, text: string, kinds: ReadonlySet<string>): string[] {
-  const sf = theTreeOf(file, text);
-  const found: string[] = [];
+/** An object literal with a `kind` written as a string: a line's facts, when its kind is one a facts' module declares. */
+interface AnObjectWithAKind {
+  readonly node: ts.ObjectLiteralExpression;
+  readonly kindField: ts.PropertyAssignment;
+  readonly kind: string;
+}
+/** Every object with a kind in a file's tree, in the order written: walked for once, for all the areas' cases. */
+const THE_OBJECTS_WITH_A_KIND = new WeakMap<ts.SourceFile, readonly AnObjectWithAKind[]>();
+function everyObjectWithAKind(sf: ts.SourceFile): readonly AnObjectWithAKind[] {
+  const kept = THE_OBJECTS_WITH_A_KIND.get(sf);
+  if (kept) return kept;
+  const found: AnObjectWithAKind[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isObjectLiteralExpression(node)) {
       const kindField = node.properties.find(
         (p): p is ts.PropertyAssignment =>
           ts.isPropertyAssignment(p) && p.name.getText(sf) === 'kind' && ts.isStringLiteralLike(p.initializer),
       );
-      const kind = kindField && ts.isStringLiteralLike(kindField.initializer) ? kindField.initializer.text : null;
-      if (kind !== null && kinds.has(kind))
-        for (const field of node.properties) {
-          if (field === kindField) continue;
-          const name =
-            ts.isPropertyAssignment(field) || ts.isShorthandPropertyAssignment(field) ? field.name.getText(sf) : '';
-          const value = ts.isPropertyAssignment(field)
-            ? field.initializer
-            : ts.isShorthandPropertyAssignment(field)
-              ? field.name
-              : null;
-          const why = value ? whyItHoldsWords(sf, value, node.getStart(sf), new Set()) : 'a spread: its fields unseen';
-          if (why && !NOT_WORDS[name]?.includes(kind)) {
-            const line = sf.getLineAndCharacterOfPosition(field.getStart(sf)).line + 1;
-            found.push(`${String(line)} ${kind} ${name}: ${why}`);
-          }
-        }
+      if (kindField && ts.isStringLiteralLike(kindField.initializer))
+        found.push({ node, kindField, kind: kindField.initializer.text });
     }
     ts.forEachChild(node, visit);
   };
   visit(sf);
+  THE_OBJECTS_WITH_A_KIND.set(sf, found);
+  return found;
+}
+
+function fieldsHoldingWords(file: string, text: string, kinds: ReadonlySet<string>): string[] {
+  const sf = theTreeOf(file, text);
+  const found: string[] = [];
+  for (const { node, kindField, kind } of everyObjectWithAKind(sf)) {
+    if (!kinds.has(kind)) continue;
+    for (const field of node.properties) {
+      if (field === kindField) continue;
+      const name =
+        ts.isPropertyAssignment(field) || ts.isShorthandPropertyAssignment(field) ? field.name.getText(sf) : '';
+      const value = ts.isPropertyAssignment(field)
+        ? field.initializer
+        : ts.isShorthandPropertyAssignment(field)
+          ? field.name
+          : null;
+      const why = value ? whyItHoldsWords(sf, value, node.getStart(sf), new Set()) : 'a spread: its fields unseen';
+      if (why && !NOT_WORDS[name]?.includes(kind)) {
+        const line = sf.getLineAndCharacterOfPosition(field.getStart(sf)).line + 1;
+        found.push(`${String(line)} ${kind} ${name}: ${why}`);
+      }
+    }
+  }
   return found;
 }
 
@@ -569,14 +589,25 @@ function filesUnder(folder: string): string[] {
     .sort();
 }
 
-test.for(AREAS)("%s's facts hold values, not words (%s, %s)", ([, factsModule]) => {
-  const kinds = kindsDeclaredIn(factsModule);
-  expect(kinds.size, `the kinds ${factsModule} declares`).toBeGreaterThan(0);
-  const found = filesUnder('src/engine').flatMap((file) =>
-    fieldsHoldingWords(file, fs.readFileSync(path.join(ROOT, file), 'utf8'), kinds).map((f) => `${file}:${f}`),
-  );
-  expect(found).toEqual([]);
-});
+/** Every file of src/engine/ with its text, read once for all the areas' cases. */
+let theEnginesFilesRead: readonly (readonly [file: string, text: string])[] | undefined;
+const theEnginesFiles = () =>
+  (theEnginesFilesRead ??= filesUnder('src/engine').map(
+    (file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')] as const,
+  ));
+
+test.for(AREAS)(
+  "%s's facts hold values, not words (%s, %s)",
+  timeLimitForTheWork({ everyFileReads: 1 }),
+  ([, factsModule]) => {
+    const kinds = kindsDeclaredIn(factsModule);
+    expect(kinds.size, `the kinds ${factsModule} declares`).toBeGreaterThan(0);
+    const found = theEnginesFiles().flatMap(([file, text]) =>
+      fieldsHoldingWords(file, text, kinds).map((f) => `${file}:${f}`),
+    );
+    expect(found).toEqual([]);
+  },
+);
 
 test.for(FACTS_MODULES)('%s imports none of the world’s types (src/schemas/)', (file) => {
   const sf = ts.createSourceFile(file, fs.readFileSync(path.join(ROOT, file), 'utf8'), ts.ScriptTarget.Latest, true);
