@@ -683,9 +683,9 @@ export function theKingsArmABotsKingLends(
     desc: `${theOrder.name} — ${SKILL_LABELS[THE_SKILL_A_BOTS_KING_LENDS]} ${String(theKingsLevel)} to ${theHero.name}`,
   };
 }
-/** BIND THE BONES (R-329): the order a bot's king gives, or none: when he can pay for every skeletal company with
- *  him (his host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there,
- *  as the turn raises them: R-327) that may rise, and still meet the wages. */
+/** BIND THE BONES (R-329, R-568): the order a bot's king gives, or none: when he can pay for three companies that may
+ *  rise, or for all where fewer may, of the skeletal companies with him (his host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there,
+ *  as the turn raises them, the strongest first: R-327), and still meet the wages. */
 function theBindingABotsKingGives(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -703,7 +703,9 @@ function theBindingABotsKingGives(
     a.quality ? [{ type: a.type, quality: a.quality, isItSkeletal: !!a._isSkeletal }] : [],
   );
   const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, theGoldACreedOrderMaySpend(L));
-  if (theAnswer.thoseThatMayRise === 0 || theAnswer.theRising.length < theAnswer.thoseThatMayRise) return null;
+  const theLeast = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.creedOrders.theCompaniesAnUndeadKingBindsForThoughMoreMayRise;
+  if (theAnswer.theRising.length === 0 || theAnswer.theRising.length < Math.min(theLeast, theAnswer.thoseThatMayRise))
+    return null;
   botSpend(L, theAnswer.thePrice, 0);
   return {
     action: THE_ALIGNMENT_ORDERS['bind-the-bones'].key,
@@ -1276,9 +1278,9 @@ export function botSignaturePre(
     };
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['bind-the-bones'], pl.alignment)) {
-    // BIND THE BONES (R-329): the king, once a turn, when he can pay for every skeletal company with him (his
-    // host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there, as
-    // the turn raises them: R-327) that may rise, and still meet the wages
+    // BIND THE BONES (R-329, R-568): the king, once a turn, when he can pay for three of the skeletal companies with him
+    // (his host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there, as
+    // the turn raises them: R-327) that may rise, or for all where fewer may, and still meet the wages
     const theBinding = c.isKing && !sig.bound ? theBindingABotsKingGives(input, c, P, L) : null;
     if (theBinding !== null) {
       sig.bound = true;

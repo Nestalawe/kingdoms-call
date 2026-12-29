@@ -138,7 +138,7 @@ describe("botSignaturePre: an Evil realm's hero with nothing better to do spread
   });
 });
 
-describe('botSignaturePre: an Undead king binds the bones when he can pay for every skeletal company with him and still meet the wages (B-09g, R-329)', () => {
+describe('botSignaturePre: an Undead king binds the bones when he can pay for three skeletal companies with him, or for all where fewer may rise, and still meet the wages (B-09g, R-329, R-568)', () => {
   /** The king of the creed given in Ashford, leading the skeletal companies of the grades given, with a ledger of the
    *  budget and wages given: his order, and the budget left. Ashford is blighted already, so the Undead realm's other
    *  order, Blight the Land, is not given there in its place. */
@@ -169,7 +169,17 @@ describe('botSignaturePre: an Undead king binds the bones when he can pay for ev
     expect(theOrderOf('Undead', ['Average', 'Average', 'Average'])).toBe('bind_bones 44');
     expect(CREEDS.filter((creed) => theOrderOf(creed, ['Average']).startsWith('bind_bones'))).toEqual(['Undead']);
   });
-  test('none: every skeleton at Crack or Elite, no skeleton, gold for only some, the wages unmet, or a hero not the king', () => {
+  test('gold for three of the four or five that may rise: he binds; for two of them, or of three: he waits (R-568)', () => {
+    const five = ['Average', 'Average', 'Average', 'Average', 'Average'];
+    expect([
+      theOrderOf('Undead', five, { budget: 7 }),
+      theOrderOf('Undead', five.slice(0, 4), { budget: 6 }),
+      theOrderOf('Undead', five, { budget: 5 }),
+      theOrderOf('Undead', five.slice(0, 3), { budget: 5 }),
+      theOrderOf('Undead', five.slice(0, 2), { budget: 4 }),
+    ]).toEqual(['bind_bones 1', 'bind_bones 0', 'none 5', 'none 5', 'bind_bones 0']);
+  });
+  test('none: every skeleton at Crack or Elite, no skeleton, gold for only two, the wages unmet, or a hero not the king', () => {
     expect([
       theOrderOf('Undead', ['Crack', 'Elite']),
       theOrderOf('Undead', []),

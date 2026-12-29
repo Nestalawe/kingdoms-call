@@ -868,6 +868,8 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theProvincesAwayANecromancerGoesToTheDead: z.number(),
   /** Each hero of an Undead realm but its king practises Necromancy to this trained level before any other skill. */
   theNecromancyAnUndeadRealmsHeroesPractiseTo: z.number(),
+  /** An Undead king binds the bones once he can pay for this many companies, though more may rise. */
+  theCompaniesAnUndeadKingBindsForThoughMoreMayRise: z.number(),
   /** What a barrow an Undead realm knows of and doesn't hold adds to its province's score as its hosts' target. */
   theWorthOfABarrowToAnUndeadHost: z.number(),
   /** What land on the way to the nearest such barrow adds to its score as their target, before the way is counted. */
