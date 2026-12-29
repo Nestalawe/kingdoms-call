@@ -18,6 +18,8 @@ import { fieldOf, messageOf } from './staging.ts';
 const WAIT_MS = 60_000;
 /** How often a step looks again. */
 const LOOK_EVERY_MS = 200;
+/** Each page's size, a computer's screen: a new window is 800 wide, and there the pages take their phone's layout. */
+const A_COMPUTERS_SCREEN = { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false };
 
 const after = (ms: number) =>
   new Promise<void>((r) => {
@@ -111,7 +113,6 @@ export async function chromeStarted(program: string): Promise<AChrome> {
       `--user-data-dir=${profile}`,
       '--no-first-run',
       '--no-default-browser-check',
-      '--window-size=1400,900',
       'about:blank',
     ],
     { stdio: 'ignore' },
@@ -191,6 +192,7 @@ export async function chromeAt(address: string, waitMs = WAIT_MS): Promise<AChro
     });
     await ask('Page.enable', {}, session);
     await ask('Runtime.enable', {}, session);
+    await ask('Emulation.setDeviceMetricsOverride', A_COMPUTERS_SCREEN, session);
 
     const read = async (expression: string, ...given: string[]): Promise<unknown> => {
       const page = fieldOf(await ask('Runtime.evaluate', { expression: 'globalThis' }, session), 'result');

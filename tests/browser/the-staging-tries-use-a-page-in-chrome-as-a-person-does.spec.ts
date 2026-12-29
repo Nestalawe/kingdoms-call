@@ -42,6 +42,8 @@ test("the staging tries' hands use a page as a person does, and say what a page 
     const chrome = await chromeAt(String(Reflect.get(Object(version), 'webSocketDebuggerUrl')), 5000);
     const made = await chrome.aNewPage();
     await made.open(`data:text/html,${encodeURIComponent(PAGE)}`);
+    // As wide as a computer's screen: on a phone's, the player's page puts the orders behind a tab.
+    expect(await made.read('innerWidth')).toBe(1400);
     await made.write('#name', 'Testmark');
     await made.press('button', 'Send it');
     await made.waitFor('the words sent', "document.getElementById('said').textContent === 'sent for Testmark'");
