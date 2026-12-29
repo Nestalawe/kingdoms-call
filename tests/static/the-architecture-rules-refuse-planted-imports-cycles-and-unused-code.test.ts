@@ -24,7 +24,7 @@
 // file's code and a type from `turn/`, the views a type from `turn/`, and the GM page reading the engine. A violation
 // planted and recorded in the list as known (the list holds none), then fixed but left in it, is found,
 // `npm run check`'s import rules refuse it (tools/checking-the-code/check.ts's lintArch, run in the copy), and
-// `npx depcruise src --baseline --baseline-mode shrink-only` takes it out. A package the copy reaches is named as
+// `npx --no-install depcruise src --baseline --baseline-mode shrink-only` takes it out. A package the copy reaches is named as
 // the copy's own `node_modules/…`, whether dependency-cruiser gives a path up the same drive or, with the copy on
 // another drive than the clone (as on GitHub's Windows computer), a full path. knip (`npm run knip`, `knip.ts`) finds
 // a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by each; an

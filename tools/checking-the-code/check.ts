@@ -152,7 +152,7 @@ export const lintArch = (dir = ROOT) =>
       : {
           ok: false,
           out: `${String(stale)} known violation(s) of the import rules no longer found: take them off the list with
-  npx depcruise src --baseline --baseline-mode shrink-only`,
+  npx --no-install depcruise src --baseline --baseline-mode shrink-only`,
         };
   });
 
