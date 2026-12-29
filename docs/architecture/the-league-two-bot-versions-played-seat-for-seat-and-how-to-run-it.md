@@ -133,8 +133,10 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
   average: the whole 99% range of the gap, from resampling the deals, lies beyond 10 points. With an average of 19 in
   100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
 - **The abilities:** each main order (each of the 16 alignment orders) used in at least half the games its alignment plays,
-  each battle-time ability (Divine grace, savage fury, Terror) in at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. A
-  share fails only when its whole 99% range lies below its bar: in 360 games, a main order used in about 170 passes
+  but Lend the King's Arm, Grow the Wild and the Embargo in at least a tenth (a maintainer's answer of 29 December 2026:
+  R-475 and R-422 make the first two rare on purpose, and an Embargo is seldom laid); each battle-time ability (Divine
+  grace, savage fury, Terror) in at least a tenth; every ability, the set-up ones among them, used in some game or on the
+  ability check's list. A share fails only when its whole 99% range lies below its bar: in 360 games, a main order used in about 170 passes
   (its range reaches a half), one used in about 140 fails.
 - **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (none today). A listed
   figure passes unless the new version is clearly worse on it than the one it replaces; one that clearly meets its bar
