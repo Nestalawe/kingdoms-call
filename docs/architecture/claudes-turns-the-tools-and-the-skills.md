@@ -24,7 +24,7 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
 
 | File | What it holds |
 |---|---|
-| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies; a fallen one only as fallen, and where his body lies if the report says), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
+| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies; a fallen one only as fallen, and where their body lies if the report says; a skeletal company marked), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
 | `report.json` | The report the realm reads, as its slot holds it (50 to 400 KB a turn) |
 | `view.json` | What the realm may see of the world: `playerView`'s output (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`), from which the report is built. BOT-V1 decides what a bot reads; until it does, this is the view |
 | `offered.json` | Each hero's orders by name, with their targets, as the player portal's form offers them in his first phase |
@@ -153,9 +153,9 @@ So a game is played a turn at a time, each command one turn further on.
 
 **`--replay <file>`** makes the game again from its seed, sends the recorded orders for each turn as they were sent,
 lets the bots play as they do, and says whether it ends on the recorded hash (on the same engine it does, with nobody
-choosing). A recorded hero whose name is not his name in the replayed game is reported as a misfit: in a game that has
-drifted, his id may be another man's. `--update` rewrites the hash, unless there is a misfit: then the recording no
-longer fits the game, and a new hash would hide it.
+choosing). A recorded hero whose name is not his name in the replayed game is reported as a misfit (a card's name is
+not looked for, as in the check): in a game that has drifted, his id may be another man's. `--update` rewrites the
+hash, unless there is a misfit: then the recording no longer fits the game, and a new hash would hide it.
 
 - **The committed recording**
   (`tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-realm-0-turns-2-to-7-played-by-claude-with-the-skill-that-plays-a-realm.json`,

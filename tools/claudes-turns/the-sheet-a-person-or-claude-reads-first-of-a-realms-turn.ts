@@ -95,9 +95,9 @@ function theRealm(report: Row): string {
   );
 }
 
-/** One line a hero: his id and name, where he stands, his health, his skills above 0, his armies and items. A fallen
- *  hero's line is short: his id and name, fallen, and where his body lies if the report's fallen list says (the place
- *  and health the report still holds for him are the living hero's, not his). */
+/** One line a hero: his id and name, where he stands, his health, his skills above 0, his armies (a skeletal company
+ *  marked) and items. A fallen hero's line is short: id and name, fallen, and where their body lies if the report's
+ *  fallen list says (the place and health the report still holds for them are from before the fall). */
 function itsHeroes(report: Row): string {
   const whereTheBodyLies = new Map(
     rowsOf(report['visibleDeadHeroes']).map((g) => [said(g['id']), said(g['locationName'])] as const),
@@ -106,7 +106,7 @@ function itsHeroes(report: Row): string {
     const king = c['isKing'] === true ? ', king' : '';
     if (c['alive'] === false) {
       const where = whereTheBodyLies.get(said(c['id'])) ?? '';
-      const lies = where && where !== 'unknown' ? `; his body lies at ${where}` : '';
+      const lies = where && where !== 'unknown' ? `; their body lies at ${where}` : '';
       return `- ${said(c['id'])} ${said(c['name'])}${king}, fallen${lies}`;
     }
     const skills = Object.entries(rowOf(c['skills']))
@@ -114,7 +114,7 @@ function itsHeroes(report: Row): string {
       .map(([k, v]) => `${k} ${said(v)}`)
       .join(', ');
     const armies = rowsOf(c['armies'])
-      .map((a) => `${said(a['type'])} (${said(a['quality'])})`)
+      .map((a) => `${said(a['type'])} (${said(a['quality'])}${a['skeletal'] === true ? ', skeletal' : ''})`)
       .join(', ');
     const items = rowsOf(c['items']).length;
     return `- ${said(c['id'])} ${said(c['name'])}${king}: at ${said(c['locationName'])}; hp ${said(c['hp'])}/${said(c['maxHp'])}; ${skills}; armies: ${armies || 'none'}; items ${String(items)}`;
@@ -192,7 +192,7 @@ export function theSheetOfARealmsTurn(read: WhatTheSheetReads): string {
     [
       `# ${read.game} (seed ${String(read.seed)}), realm ${String(read.realm)}, the orders for turn ${String(read.turn)}`,
       '',
-      `${said(report['playerName'])}, ${read.isBot ? 'a bot realm' : 'the scripted realm'}. Made from the realm's report and its form only (report.json, view.json, offered.json beside it).`,
+      `${said(report['playerName'])}, ${read.isBot ? 'a bot realm' : 'the realm played'}. Made from the realm's report and its form only (report.json, view.json, offered.json beside it).`,
     ].join('\n'),
     A_LINES_MOST_BYTES,
   );
