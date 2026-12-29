@@ -134,11 +134,16 @@ function partyTo(t: Turn, realm: number): Set<unknown> {
 }
 
 /** The realms a hero served this turn: his realm when it began and when it ended, and, if a Charm seized him this turn
- *  (_charmedTurn), the realm that acted through him: his GM lines (charId) logged for its own action (its actor among
- *  their targets). The Charm hands him to the caster until the turn ends; the state keeps no record of whose he was. */
+ *  (_charmedTurn), the realm whose Charm it was: the actor of the GM line of the Charm that names him as seized, and of
+ *  his GM lines (charId) logged for its own action (its actor among their targets). The Charm hands him to the caster
+ *  until the turn ends, orders or none (R-449); the state keeps no record of whose he was. */
 function realmsServed(t: Turn, c: Character): Set<unknown> {
   const charmed = typeof t.after.turn === 'number' && c._charmedTurn === t.after.turn - 1;
-  const acted = t.gmLog.filter((e) => e.charId === c.id && Array.isArray(e.targets) && e.targets.includes(e.actor));
+  const seized = `'s Charm grips ${baseName(c.name)} — they fall under `;
+  const acted = t.gmLog.filter(
+    (e) =>
+      String(e.text).includes(seized) || (e.charId === c.id && Array.isArray(e.targets) && e.targets.includes(e.actor)),
+  );
   return new Set(
     [
       t.before.characters.find((b) => b.id === c.id)?.player,

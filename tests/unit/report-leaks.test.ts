@@ -12,7 +12,7 @@
 // another section; an invisible hero on the map, in the list of the reader's own provinces, in a sighting, in a line
 // later in the phase he cast it or after it, in spy activity; a private line in province events) breaks only
 // its own check, saying what leaked; what they allow (Clairvoyance, the phase an invisible hero leads a force into a battle (R-158), a line the reader is a party to, a realm met
-// through its hero, the game over, a Charm's caster, a namesake, the longest name first, lines before the cast, the
+// through its hero (but not through one only its ally's sight shows), the game over, a Charm's caster (one who gave the hero no order too), a namesake, the longest name first, lines before the cast, the
 // hero's deeds on the reader and what follows, title intelligence); in spy activity (R-118) another realm's hit-point
 // rise breaks it, as in the chronicle, and a rival's deed (his Call to Arms) doesn't, though two chronicles reading it
 // do; a line of the reader's own order naming an invisible hero breaks it as any other line does (R-119); a hero
@@ -279,6 +279,20 @@ describe('what each leak check allows', () => {
   });
 
   test('a name two heroes share is not checked, a wanderer\'s "(wandering)" aside', () => {
+    // The caster gave him no order: the line of the Charm that seized him says whose he was (R-449).
+    const seizedBy = (caster: number, whom: string) => (t: Turn, r: RealmReport[]) => {
+      char(t.after, 11)._charmedTurn = 7;
+      const text = `✨ Aldo the Bold's Charm grips ${whom} — they fall under Ashmark's command until the season turns.`;
+      t.gmLog.push({ text, actor: caster, targets: [caster], charId: 10, phase: 1 });
+      line(r, 0, hardened, 3);
+    };
+    expect(leaks(turn(seizedBy(0, 'Bera the Wise')))).toEqual([]);
+    expect(leaks(turn(seizedBy(2, 'Bera the Wise'))), 'another realm’s Charm').toEqual([
+      "another realm's private line",
+    ]);
+    expect(leaks(turn(seizedBy(0, 'Dorn the Red'))), 'a Charm on another hero').toEqual([
+      "another realm's private line",
+    ]);
     const twin = (t: Turn, name: string) =>
       t.after.characters.push({ id: 15, name, player: 0, alive: true, hp: 5, maxHp: 5, location: 0 });
     expect(
