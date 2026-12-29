@@ -1,5 +1,6 @@
 import type { TurnContext } from '../turn/context.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
+import { liftABattlesSpellsFromItsCommanders } from './a-battles-marks-on-its-units-wiped-at-its-end.ts';
 import { theBeatenCommanderIsTakenAfterABattle } from '../heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts';
 import { THE_BATTLE_BETWEEN_HEROES_STAGES_IN_THE_ORDER_THEY_RUN } from './the-stages-of-both-battles-in-the-order-they-run.ts';
 
@@ -74,6 +75,7 @@ export function combatVsChar(
     theArcheryFlakAndBreach,
     theLinesTheFortuneAndTheResult,
   );
+  liftABattlesSpellsFromItsCommanders([atk, def]);
   // Ransom (R-402): the beaten commander is taken when the winner takes captives and he lost half or more
   // of the companies he led into it
   if (theBattle.won) theBeatenCommanderIsTakenAfterABattle(turnContext, atk, def, theDefendersLedIn, theBattle.defLost);

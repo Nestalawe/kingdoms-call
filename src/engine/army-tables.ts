@@ -43,25 +43,26 @@ export type ArmyInABattle = Army & {
 };
 /** A hero in a battle: a character and the marks the battle writes on him. */
 export type HeroInABattle = Character & {
-  /** How much of his Tactical bonus is left (tacMulted): 1 unless Telekinetic Storm halved it to 0.5. */
+  /** How much of his Tactical bonus is left (tacMulted): 1 unless Telekinetic Storm halved it to 0.5. Lifted at the
+   *  battle's end. */
   _tacticalMult?: number;
+  /** The skill a Curse halves this battle ('tactical', 'druid' or 'naval': bestCurseSkill). Set by its pre-battle magic,
+   *  in both battles, and lifted at its end. */
+  _curseHalveStat?: string | null;
+  /** Psychic Blast has negated his Druid this battle. Set by its pre-battle magic, in both battles, and lifted at its
+   *  end. */
+  _druidNegated?: boolean;
+  /** A Telekinetic Storm has struck his Tactical this battle (cut, or marked with none to cut), so no second storm is
+   *  chosen against him. Set by its pre-battle magic, in both battles, and lifted at its end. */
+  _tacticalHalved?: boolean;
   // The turn's marks (armStr reads them): written during the turn, wiped by the new turn before the save.
   /** Oratory's quality tiers (1, or 2 with Words of Awe): set by the spell; armStr reads `true` as 1. Wiped by the new
    *  turn. */
   _oratoryBoost?: number | boolean;
-  /** The skill a Curse halves this battle ('tactical', 'druid' or 'naval': bestCurseSkill). Cleared at each battle's
-   *  start and set by its pre-battle magic, in both battles; wiped by the new turn. */
-  _curseHalveStat?: string | null;
-  /** Psychic Blast has negated his Druid this battle. Cleared at each battle's start and set by its pre-battle magic,
-   *  in both battles; wiped by the new turn. */
-  _druidNegated?: boolean;
   /** His Tactical counts for nothing this battle (a Mass Confusion this turn, or slain before his army; commandScore
    *  reads it). Cleared at each battle's start and set there, in both battles; wiped by the new turn. */
   _tacticalNegated?: boolean;
-  /** A Telekinetic Storm has struck his Tactical this battle (cut, or marked with none to cut), so no second storm is
-   *  chosen against him. Cleared at each battle's start and set by its pre-battle magic, in both battles; wiped by the
-   *  new turn. */
-  _tacticalHalved?: boolean;
+
   /** He is already in the province (a battle carried on, a stalled battle resumed, a ride-out joined): the battle
    *  writes no "moves into" line. Set by its callers before the battle; cleared by them after. */
   _resumeBattle?: boolean;

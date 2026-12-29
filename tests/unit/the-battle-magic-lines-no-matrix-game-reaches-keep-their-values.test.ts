@@ -200,6 +200,8 @@ function aBattle(
   const seen: { at: Pick<WhatTheBattleShows, 'theAttackers' | 'theDefenders'> | null } = { at: null };
   /** The defenders' line, and their commander's host in the world, once he has cast. */
   const theirs: { line: string[] | null; host: string[] | null } = { line: null, host: null };
+  const theTacticalLeft = (c: Character) => [c['_tacticalHalved'], c['_tacticalMult']] as const;
+  const theTactical = { left: { ofTheHero: theTacticalLeft(atk), ofTheirCommander: theTacticalLeft(def) } };
   const lost = (units: Parameters<typeof strength.applyFlakScreen>[0]) =>
     (units ?? []).map((u) => [u?.unitName ?? '', u?._tempStrReduction ?? 0] as const);
   const realFlakScreen = strength.applyFlakScreen;
@@ -210,6 +212,8 @@ function aBattle(
       theirs.host ??= def.armies.map((a) => a.unitName);
     }
     seen.at ??= { theAttackers: lost(args[0]), theDefenders: lost(args[1]) };
+    // (each side's Flak Screen runs once its foe has cast: the last sees both; the battle's end lifts its spells)
+    theTactical.left = { ofTheHero: theTacticalLeft(atk), ofTheirCommander: theTacticalLeft(def) };
     realFlakScreen(...args);
   });
   const was = kcRng.use(() =>
@@ -275,7 +279,6 @@ function aBattle(
   const theCasts = narrative.flatMap((l) =>
     typeof l === 'object' && l.kind.includes('casts a spell before the battle') ? [{ ...l }] : [],
   );
-  const theTacticalLeft = (c: Character) => [c['_tacticalHalved'], c['_tacticalMult']] as const;
   return {
     lines,
     theStrikes,
@@ -285,7 +288,7 @@ function aBattle(
     theDoublesTheGuardsKeep: [...(field.neutralDefenders ?? []), ...def.armies]
       .filter((a) => a._phantom)
       .map((a) => a.unitName),
-    theTacticalLeft: { ofTheHero: theTacticalLeft(atk), ofTheirCommander: theTacticalLeft(def) },
+    theTacticalLeft: theTactical.left,
     theDefendersOnceTheirCommanderHasCast: theirs.line,
     theirCommandersHostInTheWorldOnceHeHasCast: theirs.host,
   };
