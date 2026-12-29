@@ -6,6 +6,7 @@ prove and run a test, and the levels: [README.md](README.md).
 
 ## Static (level 0)
 
+- `tests/static/a-guardians-weakness-to-a-school-gives-the-chance-a-cast-takes-hold.test.ts` (static): Every lair guardian weak to a school says a cast of it takes hold as many times in 100 as its row rolls, never "always"; the rulebook's two sentences give the same number
 - `tests/static/a-hook-or-test-that-plays-a-whole-matrix-game-names-it-in-its-time-limit.test.ts` (static): A hook or test that plays a whole matrix game (a loop to `MAX_TURNS`, or a function with one, through imports) names it in its time limit: `timeLimitForTheWork({ matrixGamesPlayed })`
 - `tests/static/a-lines-facts-hold-values-not-words.test.ts` (static): A line's facts hold values, not words: every fact literal in `src/engine/` of a kind an area of its list declares holds no field whose value is, or holds, words …
 - `tests/static/a-skills-frontmatter-holds-only-its-name-and-its-description.test.ts` (static): Each Claude Code skill (a folder under `tests/the-docs-budgets.json`'s skills folder) has its `SKILL.md`, whose frontmatter holds `name` and `description` and no other key (no `allowed-tools`, `hooks`)
