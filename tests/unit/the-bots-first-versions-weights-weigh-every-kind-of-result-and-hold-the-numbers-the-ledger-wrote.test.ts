@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(565);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(570);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -554,10 +554,15 @@ test("missionsDuels's weights are the numbers bots/missions.ts wrote inline befo
   });
 });
 
-test("each alignment's own orders' weights are the numbers the maintainer's answers of 17 December 2026 gave, each in its place", () => {
+test("each alignment's own orders' weights are the numbers the maintainer's answers of 17 and 30 December 2026 gave, or their builder chose, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.creedOrders).toEqual({
     theMostTaxOfLandAnUndeadRealmBlights: 5,
-    theProvincesAwayANecromancerGoesToTheDead: 2,
+    theProvincesAwayANecromancerGoesToTheDead: 3,
+    theNecromancyAnUndeadRealmsHeroesPractiseTo: 3,
+    theWorthOfABarrowToAnUndeadHost: 160,
+    theWorthOfLandOnTheWayToABarrow: 80,
+    whatEachProvinceToABarrowTakesOffThatWorth: 20,
+    theWorthOfItsOwnUnexploredLandToAnUndeadRealmsScout: 14,
     theProvincesAwayAHostGoesToRecruitOnHolyGround: 2,
     theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: 2,
     theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: 20,

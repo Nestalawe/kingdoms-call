@@ -866,6 +866,8 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theMostTaxOfLandAnUndeadRealmBlights: z.number(),
   /** The most provinces a necromancer of an Undead realm with nothing to do walks to raise the dead. */
   theProvincesAwayANecromancerGoesToTheDead: z.number(),
+  /** Each hero of an Undead realm but its king practises Necromancy to this trained level before any other skill. */
+  theNecromancyAnUndeadRealmsHeroesPractiseTo: z.number(),
   /** What a barrow an Undead realm knows of and doesn't hold adds to its province's score as its hosts' target. */
   theWorthOfABarrowToAnUndeadHost: z.number(),
   /** What land on the way to the nearest such barrow adds to its score as their target, before the way is counted. */
