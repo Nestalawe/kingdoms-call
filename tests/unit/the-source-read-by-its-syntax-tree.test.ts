@@ -243,6 +243,17 @@ describe('a module, a TypeScript file and a declared global, read as the classic
     expect(initializersOf(path.join(copy, 'typed.ts'), 'A')).toEqual(['f(x)']);
     expect(sourceOf(path.join(copy, 'typed.ts'), ['g'])).toBe('function g(a) { }\n');
   });
+  // TypeScript marks no type syntax in a file whose only types are names in an import's or an export's list
+  test('a type named in an import or an export list is stripped, in a file with no other type', () => {
+    fs.writeFileSync(path.join(copy, 'exports-a-type.ts'), "export { g, type T } from './g.ts';\n");
+    fs.writeFileSync(path.join(copy, 'imports-a-type.ts'), "import { g, type T } from './g.ts';\ng();\n");
+    expect(compactOf(path.join(copy, 'exports-a-type.ts'))).toBe(compactCode("export { g } from './g.ts';"));
+    expect(compactOf(path.join(copy, 'imports-a-type.ts'))).toBe(compactCode("import { g } from './g.ts';\ng();"));
+    // a real file of the kind: the names the player portal's door hands on
+    const theDoor = compactOf('shared/the-engines-rules-the-player-portal-shares.ts');
+    expect(theDoor).toContain('whereEachNameStandsInTheWords');
+    expect(theDoor).not.toMatch(/[{,]type /);
+  });
 });
 
 describe('the planting helpers put the line in the same place in either layout', () => {

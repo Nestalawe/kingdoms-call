@@ -48,10 +48,14 @@ const {
   forEachChild,
   isArrowFunction,
   isBinaryExpression,
+  isExportDeclaration,
   isGetAccessorDeclaration,
   isIdentifier,
+  isImportDeclaration,
   isJSDoc,
   isMethodDeclaration,
+  isNamedExports,
+  isNamedImports,
   isNewExpression,
   isNoSubstitutionTemplateLiteral,
   isNumericLiteral,
@@ -167,14 +171,26 @@ const CONTAINS_TYPESCRIPT = (ts as unknown as { TransformFlags?: { ContainsTypeS
 
 /** Whether `code`, read as TypeScript, has anything JavaScript doesn't: a type (an annotation, a type argument or
  *  parameter), a type-only declaration or import, `as`, `satisfies`, `!`, a TypeScript modifier, an optional
- *  parameter, an `implements`. `whole`: the tree of `code` as TypeScript, when there is one already. */
+ *  parameter, an `implements`, or a type named in an import's or an export's list (which TypeScript leaves unmarked).
+ *  `whole`: the tree of `code` as TypeScript, when there is one already. */
 function hasTypeScriptSyntax(code: string, whole?: ts.SourceFile): boolean {
   // a whole file's tree is already made (read); a piece is parsed here
   const tree = whole ?? ts.createSourceFile('piece.ts', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const flags = (tree as ts.SourceFile & { transformFlags?: unknown }).transformFlags;
   if (typeof CONTAINS_TYPESCRIPT !== 'number' || typeof flags !== 'number')
     throw new Error("tests/lib/source.ts: this TypeScript no longer marks a node's TypeScript syntax (transformFlags)");
-  return (flags & CONTAINS_TYPESCRIPT) !== 0;
+  return (flags & CONTAINS_TYPESCRIPT) !== 0 || tree.statements.some(namesATypeInItsList);
+}
+
+/** Whether `statement` is an import or an export whose list names a type: `import { a, type T } from …`. */
+function namesATypeInItsList(statement: ts.Statement): boolean {
+  if (isImportDeclaration(statement)) {
+    const list = statement.importClause?.namedBindings;
+    return list !== undefined && isNamedImports(list) && list.elements.some((name) => name.isTypeOnly);
+  }
+  if (!isExportDeclaration(statement)) return false;
+  const list = statement.exportClause;
+  return list !== undefined && isNamedExports(list) && list.elements.some((name) => name.isTypeOnly);
 }
 
 const hasModifier = (node: ts.Node, kind: ts.SyntaxKind) =>
