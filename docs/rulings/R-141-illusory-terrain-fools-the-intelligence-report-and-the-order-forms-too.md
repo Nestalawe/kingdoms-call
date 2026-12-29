@@ -3,7 +3,7 @@
 - **Decided:** 2026-10-31, a maintainer
 - **Status:** Confirmed
 - **Source:** Question 11: Illusory Terrain fools the map; does it fool the Intelligence report and the order forms too? Answer: option 1, they show the false land too, until one of the realm's heroes enters.
-- **Enforced by:** [`the-bots-province-checks-read-the-world-as-the-last-turn-ended`](../../tests/unit/the-bots-province-checks-read-the-world-as-the-last-turn-ended.test.ts), [`what-each-realm-may-see-of-the-world`](../../tests/unit/what-each-realm-may-see-of-the-world.test.ts)
+- **Enforced by:** [`the-bots-province-checks-read-the-world-as-the-last-turn-ended`](../../tests/unit/the-bots-province-checks-read-the-world-as-the-last-turn-ended.test.ts), [`what-each-realm-may-see-of-the-world`](../../tests/unit/what-each-realm-may-see-of-the-world.test.ts), [`the-remembered-map-keeps-the-land-as-an-illusory-terrain-made-it-look`](../../tests/unit/the-remembered-map-keeps-the-land-as-an-illusory-terrain-made-it-look.test.ts)
 
 A province under another realm's Illusory Terrain shows its false land everywhere that realm reads it: the map,
 the Intelligence report and the order forms, until one of its heroes enters. The caster's allies are never fooled
@@ -21,5 +21,5 @@ words and move forecasts, and the computer realms read the false land; the caste
 maintainer's answer of 21 December 2026: what a realm pays and what the turn works out stay on the true land: wages,
 fees, and the engine's own copies of the land (a druid's wage, The Wood Provides, the yield of an Explore, the checks
 of Trade Pacts and Grow the Wild). A realm's own land under the spell is never fooled
-([R-450](R-450-illusory-terrain-never-fools-a-realm-about-land-it-holds.md)); the gap
-left is KD-783.
+([R-450](R-450-illusory-terrain-never-fools-a-realm-about-land-it-holds.md)). The map a realm
+remembers keeps the land as it looked to that realm: the false land, unless one of its heroes marched in.

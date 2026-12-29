@@ -101,9 +101,15 @@ import type { TurnContext, TurnOrder } from '../turn/context.ts';
 import type { EventButItsWords, NarrativeLine } from '../turn/events-and-their-audiences.ts';
 
 /** A province as the Move order reads it: a province, a Flood's mark (the Cast Spell order's), and the mark a step
- *  into it sets on an Illusory Terrain cast there (an enemy has entered it: the new turn lifts the illusion). */
+ *  into it sets on an Illusory Terrain cast there (an enemy has entered it: the new turn lifts the illusion; and the
+ *  realms whose heroes have, which remember the true land: updateProvinceMemory). */
 type AProvinceAsTheMarchReadsIt = AProvinceAsTheCastMarksIt & {
-  _illusoryTerrain?: (NonNullable<Province['_illusoryTerrain']> & { _enteredByEnemy?: boolean }) | undefined;
+  _illusoryTerrain?:
+    | (NonNullable<Province['_illusoryTerrain']> & {
+        _enteredByEnemy?: boolean;
+        _theRealmsWhoseHeroesEntered?: number[];
+      })
+    | undefined;
 };
 /** A hero's order as the Move order marks it: the turn's order, and the hero whose battle he joined this phase (the
  *  dispatch then supersedes the order). */
@@ -618,6 +624,7 @@ export function resolveMoveOrder(
   // this turn (the illusion holds for the rest of the turn they arrive, then lifts).
   if (toProv._illusoryTerrain && doesTheIllusoryTerrainWorkOnTheRealm(turnContext, toProv, c.player)) {
     toProv._illusoryTerrain._enteredByEnemy = true;
+    (toProv._illusoryTerrain._theRealmsWhoseHeroesEntered ??= []).push(c.player);
   }
   // Skill gains from movement: March (land move leading an army) / Naval (sea move with a
   // fleet). 2026-10-14: a passenger learns no Naval (rollNavalVoyage).

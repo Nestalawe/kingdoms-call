@@ -10,7 +10,7 @@ import {
 import { theProvincesTheAncestorsWatch } from '../sight/the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts';
 import { theSightContextOfARealmAsTheTurnRuns } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { getNeighborsP } from './map-helpers.ts';
-import { areEnemies } from '../realms/relations-and-captures.ts';
+import { areEnemies, doesTheIllusoryTerrainWorkOnTheRealm } from '../realms/relations-and-captures.ts';
 import { refreshMovePool } from '../units/movement-pools.ts';
 import { SKILLGAIN_STD, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import {
@@ -28,6 +28,13 @@ import type { TurnContext } from '../turn/context.ts';
 type AProvinceAsItIsRemembered = Omit<NonNullable<Realm['_provMemory']>[string], 'ownerName' | 'ownerColor'> & {
   ownerName: string | null | undefined;
   ownerColor: string | null | undefined;
+};
+/** A province as a realm's memory reads its land: with the realms whose heroes marched in under its Illusory Terrain this
+ *  turn, as the Move order marks them. */
+type AProvinceAsItsLandIsRemembered = Pick<Province, 'terrain' | 'owner'> & {
+  readonly _illusoryTerrain?:
+    | (NonNullable<Province['_illusoryTerrain']> & { readonly _theRealmsWhoseHeroesEntered?: readonly number[] })
+    | undefined;
 };
 /** A hero a realm has seen, as its record holds him. */
 type AHeroAsARealmHasSeenHim = NonNullable<Realm['seenCharIntel']>[string];
@@ -143,6 +150,19 @@ export function reconcileProvinceCharacters(turnContext: Pick<TurnContext, 'G'>)
     if (!pv) return;
     pv.characters = byProv.get(pv.id) ?? [];
   });
+}
+
+/** The land of a province as it looks to realm `pi` now, which is the land it remembers (R-141): the false land, where
+ *  an Illusory Terrain works on the realm; the true land, where it holds the province (R-450) or a hero of its own has
+ *  marched in under the spell, which stands until the turn's end. */
+function theLandAsItLooksToTheRealm(
+  turnContext: Pick<TurnContext, 'G'>,
+  pv: AProvinceAsItsLandIsRemembered,
+  pi: number,
+): string {
+  const theSpell = pv._illusoryTerrain;
+  if (!theSpell || pv.owner === pi || !doesTheIllusoryTerrainWorkOnTheRealm(turnContext, pv, pi)) return pv.terrain;
+  return theSpell._theRealmsWhoseHeroesEntered?.includes(pi) ? pv.terrain : theSpell.fake;
 }
 
 // per-player province memory. Called at the end of each phase — snapshots the observable state of
@@ -308,7 +328,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
         turn: G.turn,
         phase: ph,
         name: pv.name,
-        terrain: pv.terrain,
+        terrain: theLandAsItLooksToTheRealm(turnContext, pv, pi),
         race: pv.race,
         tax: pv.tax,
         armyTypes: (asItsGuardReadsIt(pv.armyTypes) ?? []).slice(),
