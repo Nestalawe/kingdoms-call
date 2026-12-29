@@ -15003,7 +15003,7 @@ export const KC_SEA_BEASTS_RAISED_AS_THE_PRIMAL_RACE_WHOEVER_RAISES_THEM: readon
 // about, in this order (the owner's decision of 2026-10-13: the Shark Shoals are the Monsters' weak sea-beast as the
 // Whale Cohort is the Creatures'). The prosperous seas deal the primal sea beasts (KC_UNIT_CLASS.primalSea) without
 // these.
-export const KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS: readonly {
+export const KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS: readonly {
   readonly type: UnitType;
   readonly raceTag: string;
 }[] = [

@@ -2,7 +2,7 @@ import { kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import {
   KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA,
   KC_HUMANOID_RACES,
-  KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
+  KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS,
   KC_UNIT_CLASS,
   PRIMAL_ARMY_DEFS_P,
 } from '../../content/kingdoms-call-data.ts';
@@ -531,7 +531,7 @@ export const theClassWordOfAUnitType = (theType: string): string | null =>
  *  (the Whale Cohort's `Primal:Whale`). */
 const THE_WILDS_UNIT_TYPES_AND_THEIR_SUB_RACES: readonly (readonly [theType: string, theSubRace: string])[] = [
   ...Object.entries(PRIMAL_ARMY_DEFS_P).map(([theType, theDef]): readonly [string, string] => [theType, theDef.race]),
-  ...KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.map((theBeast): readonly [string, string] => [
+  ...KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS.map((theBeast): readonly [string, string] => [
     theBeast.type,
     theBeast.raceTag.slice(WHERE_A_SUB_RACES_NAME_BEGINS),
   ]),

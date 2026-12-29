@@ -29,7 +29,7 @@ import { THE_STATS_OF_THE_DUELLING_KIT_A_COMPUTER_REALM_GIVES_ITS_SLAYER } from 
 import {
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
-  KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
+  KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS,
   THE_RACE_OF_THE_WILD,
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
@@ -2385,9 +2385,7 @@ export function botSeaStrike(
         const tStr = botTargetDefence(input, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const itsRace = botTheRaceOfAProvinceAsItsMapShows(input, N);
-        const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
-          (beast) => beast.raceTag === itsRace,
-        )
+        const kind = KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS.some((beast) => beast.raceTag === itsRace)
           ? 'whale'
           : isTheRaceOneOfTheWildsSubRaces(itsRace)
             ? 'primal'
