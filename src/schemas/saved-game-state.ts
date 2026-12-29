@@ -57,7 +57,6 @@ export const SkillFlagsSchema = z.object({
   elemental: z.boolean().optional(),
   necromancy: z.boolean().optional(),
 });
-export type SkillFlags = z.infer<typeof SkillFlagsSchema>;
 
 /** The eight slots an item is worn in: those the slots' room table (KC_ITEM_SLOT_CAP) names, every one and no other
  *  (the compiler holds the two together: a slot left out or one more fails to compile). An item in a slot the table
@@ -175,7 +174,6 @@ export const ArmySchema = z.object({
 export type Army = z.infer<typeof ArmySchema>;
 
 export const FailStreakSchema = z.object({ turn: z.number(), n: z.number() });
-export type FailStreak = z.infer<typeof FailStreakSchema>;
 
 export const BotIntelHeroSchema = z.object({
   turn: z.number(),

@@ -461,7 +461,9 @@ export function pcPromotePending(cbt: AFighterAsHisStatusIsGuarded | null | unde
   q.forEach((fn) => {
     try {
       fn();
-    } catch (_e) {}
+    } catch {
+      // one effect's fault never stops the duel, nor the effects after it
+    }
   });
 }
 // A to-hit penalty sheds at least a third of itself each round (minimum 5), so even a Legendary
