@@ -209,20 +209,18 @@ export function setProvinceOwner(
   const prev = prov.owner;
   prov.owner = newOwner;
   if (prev !== newOwner) {
-    try {
-      recordForTheStatistics(turnContext, {
-        kind: 'a province changing hands, for the statistics',
-        record: {
-          ph: ph ?? thePhaseADeathOrACaptureIsRecordedIn(turnContext),
-          prov: prov.id,
-          terrain: prov.terrain,
-          tax: Number(prov.tax) || 0,
-          from: prev,
-          to: newOwner,
-          charId: byChar ? byChar.id : null,
-        },
-      });
-    } catch (_te) {}
+    recordForTheStatistics(turnContext, {
+      kind: 'a province changing hands, for the statistics',
+      record: {
+        ph: ph ?? thePhaseADeathOrACaptureIsRecordedIn(turnContext),
+        prov: prov.id,
+        terrain: prov.terrain,
+        tax: Number(prov.tax) || 0,
+        from: prev,
+        to: newOwner,
+        charId: byChar ? byChar.id : null,
+      },
+    });
   }
   // TERROR GOES (R-307): a province that changes hands loses every stack of Terror on it, whoever laid it (an
   // Evil realm's capture lays none there: its battle's Terror falls on the provinces around)

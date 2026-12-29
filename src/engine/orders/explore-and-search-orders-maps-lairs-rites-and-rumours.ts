@@ -543,26 +543,24 @@ export function resolveSearchLairOrder(
   const plan = c.encounterPlan ?? { tactics: ['ME'] };
   markProvinceCombat(prov, [c.player]); // purple swords: a personal combat, not a field battle
   const encounter = resolveEncounter(turnContext, c, f, prov, plan.tactics ?? ['ME'], rng);
-  try {
-    recordForTheStatistics(turnContext, {
-      kind: 'a lair fought, for the statistics',
-      record: {
-        ph,
-        pi: c.player,
-        charId: c.id,
-        prov: prov.id,
-        feature: f.name || null,
-        guardian: (f.monster?.name ?? '') || null,
-        power: (f.monster?.power ?? '') || null,
-        won: encounter.won,
-        fled: encounter.fled,
-        dmg: encounter.damageToHero || 0,
-        hpAfter: encounter.heroHpAfter,
-        killed: encounter.heroKilled,
-        tactics: (plan.tactics ?? ['ME']).slice(0, 12),
-      },
-    });
-  } catch (_te) {}
+  recordForTheStatistics(turnContext, {
+    kind: 'a lair fought, for the statistics',
+    record: {
+      ph,
+      pi: c.player,
+      charId: c.id,
+      prov: prov.id,
+      feature: f.name || null,
+      guardian: (f.monster?.name ?? '') || null,
+      power: (f.monster?.power ?? '') || null,
+      won: encounter.won,
+      fled: encounter.fled,
+      dmg: encounter.damageToHero || 0,
+      hpAfter: encounter.heroHpAfter,
+      killed: encounter.heroKilled,
+      tactics: (plan.tactics ?? ['ME']).slice(0, 12),
+    },
+  });
   encounter.narrative.forEach((line) => {
     emitNarrLine(turnContext, line, {
       type: 'explore',
