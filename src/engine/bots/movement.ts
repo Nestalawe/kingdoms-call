@@ -6,6 +6,7 @@ import {
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theNightAttackOnceTheMarchIsPlanned } from './the-night-attack-an-evil-king-gives-for-his-first-step-into-land-he-attacks.ts';
+import { theDeadAreBroughtToTheKing } from './the-skeletal-companies-an-undead-realms-heroes-bring-to-their-king.ts';
 import { theBattlesItsHeroesLedIn } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { theStepsAlongTheLeyItsHeroesTookIn } from '../world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -1892,6 +1893,7 @@ export function runBotMovement(
     theNightAttackOnceTheMarchIsPlanned(input); // R-464: an Evil king's first step into land he attacks, by night
     itsLoneHeroesGarrisonItsEmptyLand(input, L); // a Good realm's
     theNecromancersRaiseTheDead(input, L); // an Undead realm's, in the phases their plans have to spare
+    theDeadAreBroughtToTheKing(input); // R-566: and its king's host gathers them
     botRunSlayerSchool(input, roles); // 2026-09-28 (a maintainer): mentors for the slayer, in their spare phases
   });
 }
