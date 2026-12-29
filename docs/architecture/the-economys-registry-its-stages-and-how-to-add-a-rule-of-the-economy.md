@@ -110,8 +110,8 @@ makes of that gold from its version's weights file.
 
 - **What the rules say:** the ledger's income and its upkeep (`botUpkeep`) are the gold the realm's next Early Winter
   brings it and the wages it charges, as its report forecasts them from its view
-  (`src/engine/bots/the-gold-and-the-wages-a-computer-realm-forecasts-for-early-winter-as-its-report-does.ts`, asking
-  the collector's runners; a unit test holds both to the report's figures). The wages the ledger expects to owe
+  (`src/engine/sight/the-gold-and-the-wages-a-realms-next-early-winter-brings-each-part-as-its-view-forecasts-it.ts`, the
+  one forecast the report itemises and the ledger adds up, asking the collector's runners). The wages the ledger expects to owe
   (`theWagesARealmOwesThisYear`) are that sum, or the realm's last bill where it is less (the bill has the war spoils
   the forecast leaves out).
 - **What the bot says:** the `gold` kind of [the bots' weights](the-bots-how-a-computer-realm-plans-its-turn-its-weights-and-how-a-change-to-them-is-judged.md#the-weights-what-a-computer-realm-makes-of-each-kind-of-result)
