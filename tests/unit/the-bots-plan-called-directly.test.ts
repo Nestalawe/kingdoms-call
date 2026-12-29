@@ -1124,6 +1124,34 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'muster');
     return actions(b, h.id)[0];
   };
+  test("a rival's host standing in the realm's own province is weighed as the attacker, the realm's own host as its defender", () => {
+    const { b } = fresh(() => ({ bots: [1] }));
+    [b.X, must(b.ring1[0], 'a neighbour')].forEach((p) => {
+      b.own(p, 1);
+    });
+    const theRivals = standAHero(b, { player: 0, at: b.X, troops: 12 });
+    const itsOwn = standAHero(b, { player: 1, at: b.X, troops: 1 });
+    plans(b)[itsOwn.id] = [hold(), hold(), hold(), hold(), hold()];
+    const weighed = vi.spyOn(theBotsIntel, 'botBattleForce');
+    try {
+      runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'muster');
+      /** The sides the pass weighed the hero's host on: each once, however often it was weighed. */
+      const theSidesOf = (h: Character) => [
+        ...new Set(
+          weighed.mock.calls
+            .filter(([, c]) => c?.id === h.id)
+            .map(([, , , , opts]) => (opts?.defending ? 'defending' : 'attacking')),
+        ),
+      ];
+      expect({ theRivals: theSidesOf(theRivals), itsOwn: theSidesOf(itsOwn) }).toEqual({
+        theRivals: ['attacking'],
+        itsOwn: ['defending'],
+      });
+      expect(actions(b, itsOwn.id)[0], 'outmatched all the same').toMatch(/^move\|dir:\w+\|Withdraw from /);
+    } finally {
+      weighed.mockRestore();
+    }
+  });
   test('an outmatched host withdraws, but not when his first order is a march of his own', () => {
     expect([triaged(hold()), triaged(anOrder('move', 'dir:NW', '', 'Scout'))]).toEqual([
       expect.stringMatching(/^move\|dir:\w+\|Withdraw from /),

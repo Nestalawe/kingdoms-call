@@ -424,19 +424,14 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           let foe = onEnemy ? botTargetDefence(input, P) : 0;
           if (!onEnemy)
             here.forEach((e) => {
-              // each seen host as the realm's report shows it, here and next door
+              // each seen host as the realm's report shows it, here and next door; it is the attacker here: its
+              // realm is at war with this one, and the province's holder is not
               foe += botBattleForce(
                 input,
                 e,
                 theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e),
                 theLandOf(input, P),
-                {
-                  defending: true,
-                  viewerPi: pi,
-                  theOwnerOfTheProvinceItDefends: theHolderHere,
-                  theProvinceItDefends: P.id,
-                  theRealmItFights: pi,
-                },
+                { viewerPi: pi, theRealmItFights: pi },
               );
             });
           if (foe > 0 && mineStr < foe * BOT_P1.retreatRatio) {
