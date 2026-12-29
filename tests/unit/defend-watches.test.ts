@@ -1302,6 +1302,54 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
     });
   });
 
+  // A general with points of one kind left (here a sea point, spent by nothing) can't pay for a ride on land, next
+  // door as two provinces away: the lighter threat he can pay for is the one he answers (R-512).
+  test.each(['columns marching in', 'hosts standing there'] as const)(
+    'a heavier threat next door whose march he has no point for never holds him from a lighter one he can reach (%s)',
+    (answer) => {
+      const b = board();
+      const A = must(b.ring1[0], 'A, a sea province');
+      A.terrain = 'sea';
+      const C = must(
+        b.ring1.find((p) => p !== A && !b.nbrs(A).includes(p)),
+        'C, on land and not beside A',
+      );
+      b.own(A, 0);
+      b.own(C, 0);
+      // his host flies, so it crosses land and sea alike; it has a land point left and no sea point
+      const d = hero(b, { player: 0, at: b.X, troops: 0, watch: true, land: 1, sea: 0 });
+      d.armies = Array.from({ length: 12 }, (_, k) => ({
+        type: 'Griffons',
+        quality: 'Average',
+        race: 'Human',
+        unitName: `Griffons ${String(k)}`,
+      }));
+      must((b.tc as unknown as Record<string, Record<number, string>>)['seaCap'], 'seaCap')[d.id] = 'all';
+      const besideIt = (P: Province) =>
+        must(
+          b.nbrs(P).find((q) => b.ring2.includes(q)),
+          'a province beside it, two from the middle',
+        );
+      const inPlace = answer === 'hosts standing there';
+      const heavier = hero(b, { player: 1, at: inPlace ? A : besideIt(A), troops: 6, naval: true, sea: 1 });
+      const lighter = hero(b, { player: 1, at: inPlace ? C : besideIt(C), troops: 1 });
+      if (inPlace)
+        allDice(0.5, () => {
+          runDefendMaterializedReactions(b.tc, PH);
+        });
+      else {
+        move(b, heavier, A);
+        move(b, lighter, C);
+        runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+      }
+      expect({ reacted: d._defendReactedPhase, land: points(b, d).land, inC: C.characters.includes(d.id) }).toEqual({
+        reacted: PH,
+        land: 0,
+        inC: true,
+      });
+    },
+  );
+
   test('a general on drowned ground without a fleet is told he is stranded, and stays', () => {
     const b = board();
     const [A, B] = [must(b.ring1[0], 'A'), b.X];

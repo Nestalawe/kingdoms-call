@@ -379,10 +379,10 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
       if (theMistKeepsADefendOut(turnContext.G, c.player, P.id)) return false; // a rival's mist covers it (R-382)
       if (!inDefendZone(turnContext, c, P, reach)) return false;
       // AK: a fleet can't march inland; ships never cross land (item 14); a ride beyond next door (R-264) only on a way
-      // no enemy host bars, and with the points for each province of it
+      // no enemy host bars; and any ride with a point of the right kind for each province of it
       const way = theWayHeRidesOut(turnContext, c, here, P, reach, sc);
       if (!way) return false;
-      if (way.length > 1 && !hisPointsCover(turnContext, c, here, way)) return false;
+      if (!hisPointsCover(turnContext, c, here, way)) return false;
       theWays.set(P.id, way);
       return true;
     });
@@ -420,7 +420,6 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
     // a fleetless land host on drowned ground.)
     const { land: _landSteps, sea: _seaSteps } = theStepsOf(here, way);
     const _bySea = _seaSteps > 0;
-    if (!hisPointsCover(turnContext, c, here, way)) return;
     here.characters = (asItsGuardReadsIt(here.characters) ?? []).filter((id) => id !== c.id);
     P.characters = asItsGuardReadsIt(P.characters) ?? [];
     if (!P.characters.includes(c.id)) P.characters.push(c.id);
@@ -701,10 +700,11 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
       if (P.id !== c.location && theMistKeepsADefendOut(turnContext.G, c.player, P.id)) continue; // a rival's mist (R-382)
       if (!foes.length) continue;
       // as a march goes: a fleet can't march inland, ships never cross land (item 14); a ride beyond next door (R-264,
-      // R-470) only on a way no enemy host bars, and with the points for each province of it
+      // R-470) only on a way no enemy host bars; and any ride with a point of the right kind for each province of it (a
+      // host where he stands is met with none)
       const way = P.id === c.location ? [] : theWayHeRidesOut(turnContext, c, here, P, reach, sc);
       if (!way) continue;
-      if (way.length > 1 && !hisPointsCover(turnContext, c, here, way)) continue;
+      if (way.length > 0 && !hisPointsCover(turnContext, c, here, way)) continue;
       const str = foes.reduce((s, e) => s + armyTotalStr(turnContext, e, P), 0);
       if (!best || str > best.str) best = { P, foes, str, way };
     }
@@ -715,7 +715,6 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     // leaving OR entering water is a sea move).
     if (prov.id !== c.location) {
       const way = best.way;
-      if (!hisPointsCover(turnContext, c, here, way)) return;
       const { land: theLandSteps, sea: theSeaSteps } = theStepsOf(here, way);
       const toSea = theSeaSteps > 0;
       if (theSeaSteps > 0) seaMovePoints[c.id] = (seaMovePoints[c.id] ?? 0) - theSeaSteps;
