@@ -184,6 +184,16 @@ describe('Explore, called directly', () => {
     expect(b.ring1.map(mapped)).toEqual(b.ring1.map((_, i) => (i === 0 ? 100 : 25)));
   });
 
+  // KD-766: the order's own sum, 100 / 11 × 11, came to a hair over 100, so the last stayed hidden for good
+  test('a province of eleven lairs mapped whole shows all eleven', () => {
+    const b = board(engine, world, 0);
+    withFeatures(b.X, ...Array.from({ length: 11 }, (_, k) => lair(`Lair ${String(k + 1)}`, 'Weak')));
+    b.X['exploredBy'] = { 0: 95 };
+    play(b, at(b), o('explore'));
+    expect(mapped(b.X)).toBe(100);
+    expect(features(b.X).filter((f) => (f.discoveredBy ?? []).includes(0))).toHaveLength(11);
+  });
+
   test("the Philosopher's Lens shows one more lair the map hasn't reached, and is told", () => {
     const b = board(engine, world, 0);
     withFeatures(b.X, lair('Drowned Mill', 'Weak'), lair('Old Sluice', 'Weak'));

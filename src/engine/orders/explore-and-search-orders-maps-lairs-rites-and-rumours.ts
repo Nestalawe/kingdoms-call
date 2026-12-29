@@ -157,12 +157,11 @@ export function resolveExploreOrder(turnContext: TurnContext, c: Character, prov
   const totalFeatures = (asItsGuardReadsIt(prov.features) ?? []).length;
   const newlyDiscovered: ProvinceFeature[] = [];
   if (totalFeatures > 0) {
-    const threshold = A_PROVINCES_FULL_MAP / totalFeatures; // % per feature
     prov.features.forEach((f, idx) => {
       if (
         !featDiscovered(f, c.player) &&
         !(f._hidden && f._hiddenBy !== c.player) &&
-        prov.explored >= threshold * (idx + 1)
+        prov.explored >= theShareOfAProvinceExploredAtWhichAFeatureShows(idx, totalFeatures)
       ) {
         discoverFeat(f, c.player);
         c.merits = (c.merits || 0) + 1;

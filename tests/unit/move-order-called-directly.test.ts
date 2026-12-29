@@ -774,6 +774,22 @@ describe('what a hero sees on the way in', () => {
     expect(found).toHaveLength(1);
     expect(textOf(b, A)).toContain(`Moving into ${to.name}, ${A.name} discovers the ${must(found[0], 'a lair').name}!`);
   });
+  // KD-766: the march's own sum, 100 / 11 × 11, came to a hair over 100, so the last stayed hidden for good
+  test('a province of eleven lairs a march maps whole shows all eleven', () => {
+    const b = board(engine, world, 0);
+    const to = ring1(b, 0);
+    to['features'] = Array.from({ length: 11 }, (_, k) => ({
+      name: `Lair ${String(k + 1)}`,
+      monster: { name: 'Wyrm' },
+    }));
+    to['exploredBy'] = { 0: 95 };
+    const A = hero(b, { player: 0, at: b.X, troops: 1, skills: { melee: 2, tactical: 2, march: 1, explorer: 1 } });
+    startTheTurn(b);
+    move(b, A, to.id);
+    expect(to['exploredBy']).toEqual({ 0: 100 });
+    const theLairs = to['features'] as { discoveredBy?: number[] }[];
+    expect(theLairs.filter((f) => (f.discoveredBy ?? []).includes(0))).toHaveLength(11);
+  });
   test.for([
     ['by his map of the province', 1, { 0: 95 }, 2],
     ['by Pathfinder (Explorer 6)', 6, {}, 1],
