@@ -5,7 +5,8 @@
 //   version and a mode apart, each alignment counted alike), "clearly" meaning the gap's whole 99% range, from
 //   resampling the league's deals, lies beyond the margin; a game not ended by its last turn has no winner;
 // - each main order (a king's or a hero's order: THE_ALIGNMENT_ORDERS) used in at least half the games its alignment
-//   plays, and each battle-time ability in at least a tenth ("available" means only that the alignment plays the game);
+//   plays, but three the rules or their use make rare in at least a tenth (THE_MAIN_ORDERS_HELD_TO_A_TENTH), and each
+//   battle-time ability in at least a tenth ("available" means only that the alignment plays the game);
 //   a share fails only when it is clearly below its bar: its whole 99% range, from resampling the league's deals, lies
 //   below it (a maintainer's answer of 3 December);
 // - every ability, the set-up ones (counted as used when the world is made with them) and the 29 always-on ones among
@@ -46,7 +47,7 @@ import {
   WON_THE_GAME,
 } from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 
-/** The maintainers' figures (a maintainer's answers of 2 December 2026: answer 1 and A1). */
+/** The maintainers' figures (a maintainer's answers of 2 and 29 December 2026). */
 export const THE_COMPETENCE_BARS_FIGURES = {
   /** An alignment's win share fails when clearly more than this below the seven alignments' average (10 points). */
   margin: 0.1,
@@ -54,10 +55,13 @@ export const THE_COMPETENCE_BARS_FIGURES = {
   sure: 0.99,
   /** The share of its alignment's games a main order is used in, at least. */
   aMainOrdersShare: 0.5,
+  /** The same for a main order that is rare on purpose: THE_MAIN_ORDERS_HELD_TO_A_TENTH. */
+  aRareMainOrdersShare: 0.1,
   /** The share of its alignment's games a battle-time ability is used in, at least. */
   aBattleTimeAbilitysShare: 0.1,
-  /** When a maintainer set them (the margin and the shares on 2 December; "clearly" for a share on 3 December). */
-  setOn: '2026-12-03',
+  /** When a maintainer last set them (the margin and the shares on 2 December; "clearly" for a share on 3 December; the
+   *  rare main orders' share on 29 December). */
+  setOn: '2026-12-29',
 } as const;
 
 /** The modes the bar is judged in, each apart. */
@@ -68,6 +72,14 @@ export type AModeOfTheBar = (typeof THE_BARS_MODES)[number];
 export const THE_MAIN_ORDERS: readonly AlignmentAbilitySlug[] = THE_ABILITY_KEYS.filter(
   (k) => k in THE_ALIGNMENT_ORDERS,
 );
+/** The main orders held to a tenth of the games, not half (a maintainer's answer of 29 December 2026): R-475 limits when
+ *  a computer king lends his arm and R-422 when a realm grows the wild, on purpose, and an Embargo is laid in under a
+ *  quarter of the Neutral realms' games though nothing stops it. No rule of the game changes with them. */
+export const THE_MAIN_ORDERS_HELD_TO_A_TENTH = [
+  'lend-the-kings-arm',
+  'grow-the-wild',
+  'embargo',
+] as const satisfies readonly AlignmentAbilitySlug[];
 /** The battle-time abilities: each acts in a battle its realm fights. */
 export const THE_BATTLE_TIME_ABILITIES = [
   'divine-grace',
@@ -81,6 +93,8 @@ export const THE_SET_UP_ABILITIES: readonly AlignmentAbilitySlug[] = THE_ABILITY
 
 /** An ability held to a share of its alignment's games: its bar. */
 export function theShareAnAbilityIsHeldTo(key: AlignmentAbilitySlug): number | null {
+  if ((THE_MAIN_ORDERS_HELD_TO_A_TENTH as readonly AlignmentAbilitySlug[]).includes(key))
+    return THE_COMPETENCE_BARS_FIGURES.aRareMainOrdersShare;
   if (THE_MAIN_ORDERS.includes(key)) return THE_COMPETENCE_BARS_FIGURES.aMainOrdersShare;
   if ((THE_BATTLE_TIME_ABILITIES as readonly AlignmentAbilitySlug[]).includes(key))
     return THE_COMPETENCE_BARS_FIGURES.aBattleTimeAbilitysShare;
@@ -319,10 +333,12 @@ const theListedColumn = (x: { readonly listed?: string; readonly clearlyWorse: b
 /** The bar as the report's Markdown section. */
 export function theCompetenceBarInMarkdown(bar: TheCompetenceBar): string {
   const f = THE_COMPETENCE_BARS_FIGURES;
+  const rare = THE_MAIN_ORDERS_HELD_TO_A_TENTH.map(anAbilityInWords);
+  const theRareOnes = `${rare.slice(0, -1).join(', ')} and ${rare.at(-1) ?? ''}`;
   const lines = [
     `## The competence bar: ${THE_VERDICTS_WORDS[bar.verdict]}`,
     '',
-    `The maintainers' figures (set ${f.setOn}), mode by mode: each alignment's bots win not clearly more than ${String(f.margin * 100)} points below the seven alignments' average; each main order is used in not clearly fewer than ${String(f.aMainOrdersShare * 100)} in 100 of its alignment's games, each battle-time ability in not clearly fewer than ${String(f.aBattleTimeAbilitysShare * 100)}; every ability is used in some game or is on the ability check's list. A figure today's bots miss, a win share or an ability's share, is listed with its backlog row until it clearly meets its bar.`,
+    `The maintainers' figures (set ${f.setOn}), mode by mode: each alignment's bots win not clearly more than ${String(f.margin * 100)} points below the seven alignments' average; each main order is used in not clearly fewer than ${String(f.aMainOrdersShare * 100)} in 100 of its alignment's games (${theRareOnes}, ${String(f.aRareMainOrdersShare * 100)}), each battle-time ability in not clearly fewer than ${String(f.aBattleTimeAbilitysShare * 100)}; every ability is used in some game or is on the ability check's list. A figure today's bots miss, a win share or an ability's share, is listed with its backlog row until it clearly meets its bar.`,
     '',
     `How sure each verdict is: "clearly" means the figure's whole ${String(f.sure * 100)}% range, from resampling the league's deals, lies beyond its bar. A figure fails only when its whole range lies below its bar (for a win share, its gap beyond the margin); a figure whose range reaches its bar passes, but a listed one stays listed until its whole range lies at or above the bar (for a win share, within the margin). Each table gives the range.`,
     '',

@@ -33,9 +33,13 @@ pages before and after the change). If a maintainer finds a problem on staging, 
    "build 3f2a9c1 · 22 Oct 2026, 10:15". On staging it names the commit actually built, GitHub's merge of the pull
    request into its base, so its seven letters and digits differ from the staging line's. The "On staging" comment
    names both: the pull request's commit (the staging line) and the commit built (the build line).
-3. Open the staging site, sign in with a test account (below), and follow the pull request's **"What to try
+3. The check **"staging tries"** then uses the site by itself, in Chrome, signed in as the test accounts: every page
+   opens without a script error and names this pull request's commit; the test GM starts a game, its
+   two players send orders, the GM resolves the turn, and a player reads its report; the Overlord sees the accounts
+   and the games. Red: its run's page says which try failed and what the page showed instead. The checklist needn't repeat any of these.
+4. Open the staging site, sign in with a test account (below), and follow the pull request's **"What to try
    on staging"** checklist.
-4. Works → talk it through if needed, then merge. Doesn't → say what went wrong on the pull request; new
+5. Works → talk it through if needed, then merge. Doesn't → say what went wrong on the pull request; new
    commits go up to staging by themselves while the label is on. A page left open while a new commit goes up shows
    the bar "A new version of Kingdoms Call is ready" 10 to 15 minutes later, if that commit changed the page.
 
@@ -80,15 +84,17 @@ Merge the database change first, then the site change, never while its `merges-i
   `player1@kingdoms-call.test`, `player2@kingdoms-call.test` and `player3@kingdoms-call.test`, all with
   one password, kept in the owner's password manager as "Kingdoms Call staging test accounts" (it's the staging
   environment's `STAGING_TEST_PASSWORD` secret). `overlord@` is staging's Overlord (the account above
-  all others, P0-32a), who signs in to the Overlord page. The GM runs two made-up games: **Two Realms** (players 1
-  and 2 have joined; Turn 0 can be run straight away) and **Open Game** (nobody yet; player 3 can join).
+  all others, P0-32a), who signs in to the Overlord page. The GM runs these made-up games: **Two Realms** (players 1
+  and 2 have joined; Turn 0 can be run straight away) and **Open Game** (nobody yet; player 3 can join). A third,
+  **The Automatic Tries**, is the one the tries play, so it's already on Turn 2.
   You can also sign up on staging with any email (no confirmation email is sent), until the next rebuild.
-- **Staging stops answering** after a quiet week: the free Supabase project pauses, and putting a pull
-  request on staging fails with a connection error that says so. Restore it from the Supabase dashboard
-  (the staging project), then add the label again.
+- **Staging is kept awake.** Its free Supabase project pauses after a quiet week, so four times a day
+  `.github/workflows/keep-staging-awake.yml` asks its database a harmless question. If staging stops answering all
+  the same, that run turns red, and putting a pull request on staging fails with a connection error that says so.
+  Restore it from the Supabase dashboard (the staging project), then add the label again.
 - **"Missing from the database" on the GM portal's game list** means the site on staging is ahead of
   staging's database: usually a site change labelled without the database change it needs. Stack it on
   that pull request (above).
 - How it works underneath: `.github/workflows/staging.yml`, `.github/scripts/migrations.ts` (`reset
-  staging`), `supabase/seeds/staging.sql` (the made-up games), and, for the live database,
+  staging`), `.github/scripts/staging-tries.ts` (the automatic tries), `supabase/seeds/staging.sql` (the made-up games), and, for the live database,
   `.github/workflows/deploy.yml` ([supabase/README.md](../supabase/README.md#how-a-migration-goes-live)).

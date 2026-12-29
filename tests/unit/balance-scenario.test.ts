@@ -18,6 +18,7 @@
 // no run has; a failed run, listed first; no runs; no requirements, nothing missed. The scripted cases the games must
 // meet: a set with no held chase passes (a scenario gives it), one with no Encounter Character fails; the scenario that
 // gives the case is there and requires figures. TypeScript, in `unit/`
+import { parseArgs } from 'node:util';
 import { describe, expect, test } from 'vitest';
 import type { Turn } from '../lib/scenario.ts';
 import { labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
@@ -25,6 +26,7 @@ import { compareRuns, figureRange } from '../../tools/the-seeded-games-their-set
 import {
   CASES_A_REQUIRED_SCENARIO_GIVES,
   describeChanges,
+  THE_RUNS_OPTIONS,
   theScriptedCasesThatNeverHappened,
 } from '../../tools/balance/run.ts';
 import {
@@ -47,6 +49,16 @@ const LOST = 'battles: units lost by the attacker';
 const base: Stats[] = Array.from({ length: 400 }, (_, i) => ({ [WON]: [i % 2, 1], [LOST]: [i % 3, 1] }));
 /** The same runs, with the attacker's win taken away in the first `n` runs it won. */
 const fewerWins = (n: number): Stats[] => base.map((s, i) => (i % 2 === 1 && i < 2 * n ? { ...s, [WON]: [0, 1] } : s));
+
+// The local main can lag behind, and would show changes the branch didn't make.
+describe('the base a scenario is compared with', () => {
+  const baseOf = (...args: string[]) =>
+    parseArgs({ allowPositionals: true, options: THE_RUNS_OPTIONS, args }).values.base;
+  test("GitHub's main, as last fetched, unless the run names another", () => {
+    expect(baseOf('battle')).toBe('origin/main');
+    expect(baseOf('battle', '--base', 'a-branch')).toBe('a-branch');
+  });
+});
 
 describe('a scenario on two builds, paired by seed', () => {
   test('identical runs: no change, every figure on both sides with its own range', () => {

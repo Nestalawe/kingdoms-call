@@ -16,13 +16,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compare, measure, readBaseline } from '../the-ratchet/ratchet.ts';
 import { type Command, npm, packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
+import { type Checkout, theCheckoutAt } from './the-checkout-a-file-is-in.ts';
 import { keepTheLintCacheOnlyWhileTheRepositorysTypeScriptIsUnchanged } from './the-lint-cache-is-kept-only-while-no-typescript-has-changed.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // Git-ignored (inside node_modules/): the type check's and ESLint's caches, the Stop hook's counts.
-export const CACHE = path.join(ROOT, 'node_modules', '.cache', 'kc');
+const HERE = theCheckoutAt(ROOT);
+export const CACHE = HERE.cache;
 // A package's program, started so that Windows can run it too.
-const program = (pkg: string, bin: string, args: string[]) => packageProgram(ROOT, pkg, bin, args);
+const program = (pkg: string, bin: string, args: string[], at = HERE) => packageProgram(at.packages, pkg, bin, args);
 // The levels npm run check runs; page is left to CI (it takes about a minute on its own).
 export const CHECK_LEVELS = ['static', 'unit', 'scenario', 'simulation'];
 
@@ -88,10 +90,14 @@ const isTs = (f: string) => /\.(ts|mts)$/.test(f);
 // A change vitest related can follow: TypeScript that tests import (not the setup files, which no test imports).
 const traceable = (f: string) => isTs(f) && /^(tests|tools)\//.test(f) && !f.startsWith('tests/setup/');
 
-export const typecheck = () =>
+// The type check, lint and format run in the checkout `at`: this one, or the one that holds the file an agent edited
+// (the-checkout-a-file-is-in.ts).
+export const typecheck = (at: Checkout = HERE) =>
   step('type check', async () => {
+    const cache = path.join(at.cache, 'tsbuildinfo');
     const r = await run(
-      program('typescript', 'tsc', ['--noEmit', '--incremental', '--tsBuildInfoFile', path.join(CACHE, 'tsbuildinfo')]),
+      program('typescript', 'tsc', ['--noEmit', '--incremental', '--tsBuildInfoFile', cache], at),
+      at.root,
     );
     return { ok: r.code === 0, out: r.out };
   });
@@ -100,33 +106,39 @@ export const typecheck = () =>
 // scripts.
 const linted = (f: string) => isTs(f) || /^public\/[^/]+\.js$/.test(f);
 
-export const lint = (files: string[]) =>
+export const lint = (files: string[], at: Checkout = HERE) =>
   step('lint', async () => {
     const ts = files.filter(linted);
     if (!ts.length) return { ok: true, out: 'nothing ESLint lints changed' };
     // A cached result is a file's own; the rules that read types depend on the files it imports too. So the cache is
     // thrown away when any TypeScript in the repository (committed or not) has changed since it was written.
-    keepTheLintCacheOnlyWhileTheRepositorysTypeScriptIsUnchanged(ROOT, path.join(CACHE, 'eslint'));
+    keepTheLintCacheOnlyWhileTheRepositorysTypeScriptIsUnchanged(at.root, path.join(at.cache, 'eslint'));
     const r = await run(
-      program('eslint', 'eslint', [
-        '--cache',
-        '--cache-strategy',
-        'content',
-        '--cache-location',
-        path.join(CACHE, 'eslint'),
-        '--no-warn-ignored',
-        ...ts,
-      ]),
+      program(
+        'eslint',
+        'eslint',
+        [
+          '--cache',
+          '--cache-strategy',
+          'content',
+          '--cache-location',
+          path.join(at.cache, 'eslint'),
+          '--no-warn-ignored',
+          ...ts,
+        ],
+        at,
+      ),
+      at.root,
     );
     return { ok: r.code === 0, out: r.out };
   });
 
 // Prettier skips the files .prettierignore leaves out (it lists the formatted files: the new ones, src/'s .js and
 // .css, public/'s two scripts).
-export const format = (files: string[]) =>
+export const format = (files: string[], at: Checkout = HERE) =>
   step('format', async () => {
     if (!files.length) return { ok: true, out: 'nothing changed' };
-    const r = await run(program('prettier', 'prettier', ['--check', '--ignore-unknown', ...files]));
+    const r = await run(program('prettier', 'prettier', ['--check', '--ignore-unknown', ...files], at), at.root);
     return {
       ok: r.code === 0,
       out: r.code === 0 ? '' : `${r.out}\nFix with:  npx prettier --write ${files.join(' ')}`,

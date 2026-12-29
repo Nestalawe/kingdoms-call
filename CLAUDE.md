@@ -75,10 +75,9 @@ tests): [tests/README.md](tests/README.md#running-the-tests).
 and a session that edited files can't finish while the quick check (`npm run check` without its tests) fails (how it tells: [the Stop hook](tools/hooks/before-stop.ts)'s
 header; after three tries, say "`npm run check` still fails: tell a maintainer"). The hooks load when a session
 starts: a change to them counts from the next session.
-Before every push run `npm run lint` (the whole tree, no cache: the check lints only the files you changed; while you work,
-`npm run lint:cached`), `npm test` and
-`npx playwright test` (and the access-rule tests when `supabase/` changes): all green. **All new code is
-TypeScript**, type-checked (no `@ts-nocheck`, and no `as` or `!` in `src/`: lint).
+Before every push run `npm run lint` and `npm run format:check` (the whole tree, no cache: the check
+reads only the files you changed; while you work, `npm run lint:cached`), `npm test` and `npx playwright test` (and the
+access-rule tests when `supabase/` changes): all green. **All new code is TypeScript**, type-checked (no `@ts-nocheck`, and no `as` or `!` in `src/`: lint).
 
 ## How work arrives
 

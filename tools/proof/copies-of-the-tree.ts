@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { unpackWhereItIs } from '../starting-a-program/unpacking-an-archive-with-whichever-tar-comes-first.ts';
 
 /** The folders a copy of the working tree leaves out: the private plan (CLAUDE.md, Never 6) and what is installed. */
 export const LEFT_OUT_OF_A_COPY = ['plan/', 'node_modules/'] as const;
@@ -47,8 +48,7 @@ export function copyACommit(repo: string, ref: string, dest: string): void {
   const tar = path.join(dest, '.kc-proof-archive.tar');
   // Each file as git holds it: Git for Windows is set by default to write Windows line endings (core.autocrlf).
   git(repo, ['-c', 'core.autocrlf=false', 'archive', '--format=tar', '-o', tar, ref]);
-  execFileSync('tar', ['-xf', tar, '-C', dest]);
-  fs.rmSync(tar);
+  unpackWhereItIs(tar);
 }
 
 /** Links `repo`'s node_modules into the copy `dest`: the copy runs on this checkout's packages. */

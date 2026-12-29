@@ -35,7 +35,7 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
   own. Its heading, under "The groups" of its file, says what it delivers and holds its decisions in force; its rows
   sit wherever the order puts them. A step with work of its own beside its rows gives that work a lettered row.
 - **Folded in:** a known defect that is the same fault as another row is no row of its own. That row's What names it
-  ("Folds in KD-451"), so the id still leads somewhere.
+  ("Folds in", then its id), so the id still leads somewhere.
 - **Rescoping:** when a row has delivered part of what it says, the id keeps what was delivered, and goes to the
   finished list; the rest is a new row, with a new id.
 - **What:** what the row delivers. A row that must wait for another says so at its end ("After P1-16q").
@@ -139,8 +139,8 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
 6. The computer realms' weaknesses: built (the batch of 20 December). They are not tuned again for
    [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md).
 7. The sweeps of [Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps): the
-   tests and the tools (B-31), the docs (B-32), the other maintainers-only defects (B-33, done), the dead code (B-30,
-   done).
+   tests and the tools (B-31, done), the docs (B-32), the other maintainers-only defects (B-33, done), the dead code
+   (B-30, done).
 8. Phase 1's later rows, then the later phases.
 
 A batch of docs only, or of tests only, may run beside an engine batch.
@@ -166,11 +166,10 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 12. **Tests that would miss a fault:** built.
 13. **The backlog's check, the tests' words and the closings:** built.
 14. **The tools Claude plays a realm with:** built.
-15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
-16. **CI and staging:** 942, 349, 693, 314.
+15. **The tools (Windows, the league, the proofs):** built.
+16. **CI and staging:** built.
 
-**The order:** batches 11 to 16
-change no play, so they may run beside an engine batch (the maintainer's answer covers the tools' and CI's batches too).
+**What is left:** every batch is built. KD-827 waits for question 450, and KD-657 for P2-06 and P2-07.
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then
 what only the maintainers see.
