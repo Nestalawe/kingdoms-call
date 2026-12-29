@@ -286,11 +286,12 @@ export const column = (o: Outcome, c: Character) => char(o, c).armies.map((u) =>
 /** The keys of `keys` that `x` still carries. */
 export const marks = (x: Raw | undefined, keys: string[]) => keys.filter((k) => x != null && k in x);
 const STAGE_LINE =
-  /^(✨ The realm's last consecrated|👑 With the old king fallen|⚠ .*dynasty is extinguished|✨ As the season turns|🐾 The Wild Hunt is done|📚 Grand Library)/;
+  /^(✨ The realm's last consecrated|👑 With the old king fallen|⚑ .* is back in the game|⚠ .*dynasty is extinguished|✨ As the season turns|🐾 The Wild Hunt is done|📚 Grand Library)/;
 const KINDS: [RegExp, string][] = [
   [/^✨ The realm's last consecrated/, 'the way back lost'],
   [/^👑 With the old king fallen/, 'an heir crowned'],
   [/dynasty is extinguished/, 'a dynasty ends'],
+  [/^⚑ .* is back in the game/, 'a realm is back'],
   [/^✨ As the season turns/, 'a summons leaves'],
   [/^🐾 The Wild Hunt is done/, 'the Wild Hunt done'],
   [/^📚 Grand Library/, 'the Grand Library'],
@@ -313,6 +314,8 @@ export const crowned = (name: string, p: Province) =>
   `👑 With the old king fallen, ${name} is crowned in ${p.name}. Name them, choose their Temper and allocate their 4 remaining skill points before submitting orders.`;
 export const extinguished = (realmName: string) =>
   `⚠ ${realmName}'s king has fallen and no lands remain — their dynasty is extinguished.`;
+export const backInTheGame = (realmName: string) =>
+  `⚑ ${realmName} is back in the game: once extinguished, it holds land again. War, treaties and gifts are open to it, and with it, once more.`;
 export const released = (names: string, n: number, c: Character) =>
   `✨ As the season turns, ${names} ${n === 1 ? 'is' : 'are'} released from ${n === 1 ? 'its' : 'their'} bonds and ${n === 1 ? 'returns' : 'return'} to the Elemental Realm, leaving ${c.name}'s host.`;
 export const huntDone = (names: string, c: Character) =>
@@ -686,6 +689,54 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
           old: char(o, hero(s)).isKing,
         },
         want: { told: lineTo(0), out: [true, o.turn + 1], marked: false, heirs: 0, old: true },
+      };
+    },
+  },
+  {
+    name: 'an extinguished realm that holds land again is back in the game: the mark is gone, an heir is crowned, and it and the realms that met it are told, no other (R-562)',
+    stage(b) {
+      turnIs(b, 3);
+      Object.assign(realm(b, 0), { _eliminated: true, _eliminatedTurn: 2 });
+      realm(b, 1)['_encountered'] = [0];
+      realm(b, 2)['_encountered'] = [];
+      kingFalls(b, 0);
+      return { there: seatOf(b, 0), orders: [] };
+    },
+    check(o, s) {
+      // (a whole turn may bring realm 2 to meet it too: whoever has met it as the turn ends is told)
+      const met = [1, 2].filter((pi) => (realmOf(o, pi)['_encountered'] as number[]).includes(0));
+      return {
+        got: {
+          marks: marks(realmOf(o, 0), ['_eliminated', '_eliminatedTurn']),
+          said: said(o),
+          realm1Told: told(o, backInTheGame(realmOf(o, 0).name))?.targets?.includes(1),
+        },
+        want: {
+          marks: [],
+          said: [
+            [[0, ...met], backInTheGame(realmOf(o, 0).name)],
+            [[0], crowned(heir(o).name, there(s))],
+          ],
+          realm1Told: true,
+        },
+      };
+    },
+  },
+  {
+    name: 'an extinguished realm that had conceded and holds land again: the mark is gone, but no one is told it is back, for it is out still (R-562)',
+    stage(b) {
+      turnIs(b, 3);
+      Object.assign(realm(b, 0), { _eliminated: true, _eliminatedTurn: 2, conceded: true });
+      kingFalls(b, 0);
+      return nothing();
+    },
+    check(o) {
+      return {
+        got: {
+          marks: marks(realmOf(o, 0), ['_eliminated', '_eliminatedTurn']),
+          told: count(o, backInTheGame(realmOf(o, 0).name)),
+        },
+        want: { marks: [], told: 0 },
       };
     },
   },

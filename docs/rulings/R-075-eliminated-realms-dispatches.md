@@ -8,7 +8,7 @@
 A realm that is eliminated or has conceded sends no private dispatches until the game is over. It may still write in the public channel, unless the GM turns on "Block eliminated realms from sending dispatches" for that game.
 
 A maintainer's answers of 2026-10-15:
-- **"Eliminated" means extinguished:** the realm's king has fallen and it holds no land (the Diplomacy card's ☠ Extinguished), even if another of its heroes still lives.
+- **"Eliminated" means extinguished:** the realm's king has fallen and it holds no land (the Diplomacy card's ☠ Extinguished), even if another of its heroes still lives. If that hero takes a province, the realm is back in the game and writes privately again ([R-562](R-562-an-extinguished-realm-whose-hero-takes-a-province-is-back-in-the-game.md)).
 - **Reading doesn't change:** a realm that is out still reads the public channel and every private conversation it is in.
 - **Once the game is over, private sending reopens both ways:** every realm may write privately to any realm it has met, whether that realm is out or not.
 

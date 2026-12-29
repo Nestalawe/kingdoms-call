@@ -1138,7 +1138,7 @@
   <ul>
     <li><strong>Your most important character</strong>, and usually your best. He does all that a hero does, and only he can give your realm's king's orders.</li>
     <li><strong>If your king falls</strong>, an heir is crowned in your wealthiest province at the start of the next turn (see <a href="#death-and-succession">Death &amp; succession</a>).</li>
-    <li><strong>Your realm ends</strong> only if your king dies with no lands left to crown an heir in.</li>
+    <li><strong>Your realm ends</strong> only if your king dies with no lands left to crown an heir in. If a hero you still have then takes a province, your realm is <a href="#extinguished">back in the game</a>.</li>
   </ul>
 
   <h3>Heroes</h3>
@@ -3087,7 +3087,7 @@
     <li><strong>One declaration is enough.</strong> It takes effect at the end of the turn, and the war is in force from the next.</li>
     <li><strong>Evil and Undead</strong> realms give no warning: their declaration takes effect at the <strong>start of the very turn it is lodged</strong>, so their armies may attack at once.</li>
     <li><strong>An ally.</strong> A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war.</li>
-    <li><strong>A realm that has <a href="#conceding">conceded</a>:</strong> war is the only declaration you can make on it. You can make none on a realm that is extinguished.</li>
+    <li><strong>A realm that has <a href="#conceding">conceded</a>:</strong> war is the only declaration you can make on it. You can make none on a realm that is extinguished, unless it <a href="#extinguished">comes back</a>.</li>
   </ul>
 
   <p id="safe-start"><strong>Safe Start</strong> is an option your GM may choose when making a game: no realm may offer a Treaty or declare war until the orders for turn 6.</p>
@@ -3137,7 +3137,7 @@
     <li><strong>✉ Dispatches</strong> has a public channel every realm reads, and private conversations between realms you have met.</li>
     <li><strong>A private dispatch is seen only by the realms in the conversation and the site's Overlord</strong>, not by your GM.</li>
     <li><strong>⚑ Report</strong> a dispatch that crosses a line. Your GM sees it, with your reason (or the Overlord does, if your GM plays in the game). The sender isn't told.</li>
-    <li><strong>A realm that has conceded or been extinguished</strong> sends no private dispatches until the game is over. It may still write to All Realms, unless the GM has turned on <em>Block eliminated realms from sending dispatches</em>.</li>
+    <li><strong>A realm that has conceded or been extinguished</strong> sends no private dispatches until the game is over (or, extinguished, until it is <a href="#extinguished">back in the game</a>). It may still write to All Realms, unless the GM has turned on <em>Block eliminated realms from sending dispatches</em>.</li>
   </ul>
 
   <h3 id="computer-realms">Computer-run realms</h3>
@@ -3284,7 +3284,8 @@
     <li>Its <a href="#dispatches">dispatches</a> are limited.</li>
     <li>It makes no declaration, and no peace or alliance can be made with it. But <strong>war may still be declared on it</strong>, once <a href="#safe-start">Safe Start</a> has ended, to take its land.</li>
   </ul>
-  <p>A realm is <strong>extinguished</strong> when its king has fallen and it has no land left. It is closed to every declaration.</p>
+  <p id="extinguished">A realm is <strong>extinguished</strong> when its king has fallen and it has no land left. It is closed to every declaration.</p>
+  <p>If a hero it still has then takes a province, the realm is <strong>back in the game</strong> at the start of the next turn: an heir is crowned, war, treaties and gifts are open to it again, and the realms that have met it are told.</p>
   <p><strong>The last realm standing.</strong> If only one realm that hasn't conceded remains, it wins at once. If every realm still standing is in one mutual alliance, the one with the highest Legacy wins at once. The final standings are shown.</p>
   <a class="totop" href="#overview">↑ top</a>
 </section>

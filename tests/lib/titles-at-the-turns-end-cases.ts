@@ -46,7 +46,7 @@ import {
   type Staged,
 } from './new-turn-succession-and-summons-cases.ts';
 import { fallenHero } from './new-turn-war-academy-to-the-final-reconcile-cases.ts';
-import { concededBefore, decidedBefore, taxes } from './diplomacy-and-victory-cases.ts';
+import { concededBefore, decidedBefore, landless, taxes } from './diplomacy-and-victory-cases.ts';
 import { bury, realm } from './cast-spell-order-cases.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -498,7 +498,8 @@ export const THRONE_CASES: TitleCase[] = [
     name: 'a realm eliminated is not counted among the unmet',
     stage(b) {
       firstPublic(b);
-      realm(b, 2)['_eliminated'] = true; // as the turn marks a realm eliminated
+      realm(b, 2)['_eliminated'] = true; // as the turn marks a realm eliminated: it holds no land (R-562)
+      landless(b, 2);
       noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },

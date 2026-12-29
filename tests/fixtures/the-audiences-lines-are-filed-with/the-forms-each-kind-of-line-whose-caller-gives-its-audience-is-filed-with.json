@@ -657,6 +657,7 @@
   "an enchanted hero rounds on his enchanter but one of them slips away": [],
   "an enchanter reads a charmed hero's mind": ["told+actor"],
   "an enemy hero is spotted in a province of the realm's own": ["told"],
+  "an extinguished realm holds land again and is back in the game": ["told+actor"],
   "an heir is crowned": [],
   "an item can no longer work a mastery spell": [],
   "an unfinished battle against a province's defenders resumes": ["told+actor+seen:battle"],
