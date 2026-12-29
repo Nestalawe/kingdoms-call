@@ -27,7 +27,7 @@ import { scriptedChoices, type Plan, type State } from '../the-seeded-games-thei
 import { theOrdersThePlayerPortalSends } from '../the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts';
 import { OrdersARealmSubmitsSchema, type OrdersARealmSubmits } from '../../src/schemas/orders-a-realm-submits.ts';
 import type { WhatTheRealmChose } from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
-import type { AnOrdersFile } from './an-orders-file-checked-as-the-player-portals-form-would.ts';
+import { A_CARD, type AnOrdersFile } from './an-orders-file-checked-as-the-player-portals-form-would.ts';
 
 /** One turn of the realm a person plays, as a recording keeps it: the orders the turn played, as the player portal
  *  sends them; the choices they were built from, with each hero's name beside his id; and a line saying why. */
@@ -151,6 +151,7 @@ export function aReplayedGame(
     if (kept) {
       if (kept.turn !== t) throw new Error(`the recording's turn ${String(t)} says it is turn ${String(kept.turn)}`);
       for (const [id, name] of Object.entries(kept.chose.names)) {
+        if (A_CARD.test(id)) continue;
         const hero = S.characters.find((c) => String(c.id) === id);
         if (hero?.name !== name)
           misfits.push(

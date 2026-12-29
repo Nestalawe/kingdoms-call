@@ -23,8 +23,8 @@
 //   refused phase by phase. His name isn't checked: the report lists no such hero yet;
 // - after the form has sent them: each plan, heir's point, research lead or declaration the file gives that the form
 //   didn't take (a tactic, its spell, a school, duel stance, Victor's Choice or Take captives it doesn't offer the
-//   hero, a point past an heir's limits, a lead or a declaration it doesn't offer this turn), each with its reason. The rest of that choice is played as the
-//   form sent it.
+//   hero, a point past an heir's limits, a lead or a declaration it doesn't offer this turn), each with its reason.
+//   The rest of that choice is played as the form sent it.
 import { z } from 'zod';
 import type {
   AnOrderPicked,
@@ -77,8 +77,9 @@ export interface ARefusal {
 /** The parts of a report the check reads: the realm's heroes, as its order column lists them. */
 type AReportsHero = Record<string, unknown>;
 
-/** The ids the form gives a hero hired, raised or charmed this turn, before he lands. */
-const A_CARD = /^(hired|resurrect|charm)_/;
+/** The ids the form gives a hero hired, raised or charmed this turn, before he lands: no hero of the game or the report
+ *  yet, so neither this check nor a recording's replay looks for his name there. */
+export const A_CARD = /^(hired|resurrect|charm)_/;
 
 /** The phase's name as the form shows it. */
 const phaseName = (ph: number) => KC_PHASE_NAMES[ph] ?? `phase ${String(ph + 1)}`;

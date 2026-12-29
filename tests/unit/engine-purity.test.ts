@@ -23,7 +23,7 @@
 //   realm 0, turn 1 the matrix's and turns 2 to 7 played by Claude with its skill) replays to the hash it ends
 //   on, with nobody choosing; with one turn's
 //   orders taken out the replay ends elsewhere, so the replay sends the recorded orders, not the scripted ones; with
-//   one hero's recorded name changed it reports that one misfit; and written out again it is the committed file's
+//   one hero's recorded name changed, and a card's named beside it, it reports that hero's misfit alone; and written out again it is the committed file's
 //   text, byte for byte. The
 //   hash moves with play: `npm run balance:update` rewrites it with the baselines (`claude-turn --replay <file>
 //   --update`). CI replays on Linux a recording made on Windows.
@@ -415,14 +415,25 @@ describe('a recorded game replays exactly (B-17ak2)', () => {
     const dropped = theRecordingReplayed({ ...recording, turns: [one, two, { ...three, sent }, ...rest] });
     expect(dropped.savedGameHash).not.toBe(recording.savedGameHash);
   });
-  test('a renamed hero is a misfit', timeLimitForTheWork({ matrixGamesPlayed: 1 }), () => {
-    const recording = theRecordingIn(file);
-    const [one, two, three, ...rest] = recording.turns;
-    if (!one || !two || !three) throw new Error('the recording holds fewer than three turns');
-    const [id, name] = Object.entries(two.chose.names)[0] ?? [];
-    if (id === undefined || name === undefined) throw new Error('the recording’s turn 2 names no hero');
-    const renamed = { ...two, chose: { ...two.chose, names: { ...two.chose.names, [id]: name + ' the Other' } } };
-    const drifted = theRecordingReplayed({ ...recording, turns: [one, renamed, three, ...rest] });
-    expect(drifted.misfits).toEqual([`turn 2: the recording names hero ${id} ${name} the Other, but he is ${name}`]);
-  });
+  test(
+    'a renamed hero is a misfit, a card named beside him is not',
+    timeLimitForTheWork({ matrixGamesPlayed: 1 }),
+    () => {
+      const recording = theRecordingIn(file);
+      const [one, two, three, ...rest] = recording.turns;
+      if (!one || !two || !three) throw new Error('the recording holds fewer than three turns');
+      const [id, name] = Object.entries(two.chose.names)[0] ?? [];
+      if (id === undefined || name === undefined) throw new Error('the recording’s turn 2 names no hero');
+      // a hero hired, raised or charmed this turn is no hero of the game yet, under his card's id
+      const cards = {
+        hired_99_via_0_ph0: 'Odo the Drifter',
+        resurrect_98_via_0_ph1: 'Brin',
+        charm_97_via_0_ph2: 'Wenna',
+      };
+      const names = { ...two.chose.names, [id]: name + ' the Other', ...cards };
+      const renamed = { ...two, chose: { ...two.chose, names } };
+      const drifted = theRecordingReplayed({ ...recording, turns: [one, renamed, three, ...rest] });
+      expect(drifted.misfits).toEqual([`turn 2: the recording names hero ${id} ${name} the Other, but he is ${name}`]);
+    },
+  );
 });

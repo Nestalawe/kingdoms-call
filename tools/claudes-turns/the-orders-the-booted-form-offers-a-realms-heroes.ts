@@ -155,9 +155,9 @@ export type TheFormsVerdict =
 // A hero's orders given phase by phase, as a player gives them: each order through its select and onActionChange, its
 // target through its field and the field's change (or its boxes ticked, wherever the form draws them), then its second
 // choice through the form's own second field (a Rite of Blood's through the marks beside each company, which write it),
-// so that each later phase is built on where the earlier ones take him (the form's predicted location). A field that is read-only or disabled is
-// never written to: a target given to its order is refused. An order the form refuses is put back to
-// "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id and his
+// so that each later phase is built on where the earlier ones take him (the form's predicted location). A field that is
+// read-only or disabled is never written to: a target given to its order is refused. An order the form refuses is put
+// back to "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id and his
 // orders (JSON: five phases, each null or { action, target, extra? }; an extra left out or empty leaves the second field
 // as the form has it); returns each phase's verdict (JSON). The card of a hero
 // hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is there only once the order that makes
