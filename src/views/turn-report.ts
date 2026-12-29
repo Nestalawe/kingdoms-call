@@ -1586,11 +1586,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       perProvBonus,
       taxBonusCapG: _taxCapR,
       taxBonusCutG: _itemTaxR.cut,
-      interestBonus,
       neutralTradeBonus,
       sdGrand: _sdGrand,
-      sdCreed: _sdCreed,
-      sdRecords: _sdRecords,
       enslaveReduction: _enslaveReduction,
       embargoReduction,
       // the last turn whose Early Winter an Embargo on the realm covers, while one holds it (else none)
