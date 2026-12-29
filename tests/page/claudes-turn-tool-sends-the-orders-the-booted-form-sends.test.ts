@@ -19,6 +19,10 @@
 // form's own default). Refused, each with its reason: a province out of the spell's reach, a company he doesn't lead, a
 // second field on an order that has none, and a company marked in the rite that isn't there. And what the form offers
 // for each of these, second choices included, as offered.json lists them.
+// Then a fight plan's own choices, on reports of a Good realm and a Neutral one: a tactic that casts a named spell, a
+// pre-battle school, the Victor's Choice and Take captives turned off, each sent as the form sends it; and refused,
+// each with its reason, a spell of a school the hero lacks, a Victor's Choice the form doesn't list, and either choice
+// in a realm whose form has no field for it.
 // Level 4 (page): what the form sends is assembled from its DOM (its selects, its hire cards and the province it
 // predicts a hero stands in), so only the booted portal can say it; a lower level would test a copy of the form.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -315,5 +319,65 @@ describe('an order’s second field and its tick boxes, wherever the form draws 
     const bless = choices(captains, 'Cast Spell').find((x) => x.value === 'Bless Province');
     expect(bless?.second?.map((x) => x.value)).toEqual(expect.arrayContaining([String(home), next]));
     expect(targetsOf(kings, 'Rest')).toEqual({ kind: 'none' });
+  });
+});
+
+describe('a fight plan’s Victor’s Choice, its Take captives and a tactic that casts a named spell', () => {
+  const id = String(captain.id);
+  const aRealm = (alignment: string) => {
+    const state = structuredClone(world);
+    const realm = state.players[REALM];
+    const caster = state.characters.find((c) => c.id === captain.id);
+    if (!realm || !caster) throw new Error('no realm 1 to stage with a caster');
+    realm.alignment = alignment;
+    caster.skills = { ...caster.skills, white: 2 };
+    return reportOn(state);
+  };
+  const fights = { tactics: ['FL', 'CA:Holy Symbol', 'ME'], school: 'white', notes: 'Stand!', duelStance: 'accept' };
+  const planned = async (alignment: string, plan: AnOrdersFile['plans'][string]) => {
+    const checked = await theOrdersFileChecked(form, aRealm(alignment), 1, {
+      names: { [id]: captain.name },
+      orders: {},
+      plans: { [id]: plan },
+      heirPoints: {},
+      discoveryChoices: {},
+      diplomacy: {},
+    });
+    const plans = (checked.sent as { encounterPlans: Record<string, Record<string, unknown>> }).encounterPlans;
+    return { why: checked.refused.map((r) => r.why), plan: plans[id] };
+  };
+
+  test('a Good realm’s plan with a spell tactic, its school and a Victor’s Choice: sent whole', async () => {
+    const { why, plan } = await planned('Good', { ...fights, victorsChoice: 'mercy' });
+    expect(why).toEqual([]);
+    expect(plan).toMatchObject({
+      tactics: expect.arrayContaining(['CS:white']) as unknown,
+      victorsChoice: 'mercy',
+      duelStance: 'accept',
+    });
+    expect((plan?.['tactics'] as string[]).filter((t) => t !== 'CS:white')).toEqual(fights.tactics);
+  });
+
+  test('a Neutral realm’s plan that takes no captives: sent so', async () => {
+    const { why, plan } = await planned('Neutral', { ...fights, takeCaptives: false });
+    expect(why).toEqual([]);
+    expect(plan?.['takeCaptives']).toBe(false);
+  });
+
+  test('a choice or a spell the form doesn’t offer him: refused, each with its reason; the rest of the plan sent', async () => {
+    const good = await planned('Good', {
+      ...fights,
+      tactics: ['FL', 'CA:Fireball', 'ME'],
+      victorsChoice: 'plunder',
+      takeCaptives: true,
+    });
+    expect(good.why).toEqual([
+      `${captain.name}'s plan: the form sends the tactics FL, ME, not FL, CA:Fireball, ME: a tactic it doesn't offer him is left out`,
+      `${captain.name}'s plan: the Victor's Choice "plunder" is not one the form offers him`,
+      `${captain.name}'s plan: the form offers him no Take captives choice`,
+    ]);
+    const neutral = await planned('Neutral', { ...fights, victorsChoice: 'mercy' });
+    expect(neutral.why).toEqual([`${captain.name}'s plan: the Victor's Choice "mercy" is not one the form offers him`]);
+    expect(neutral.plan?.['duelStance']).toBe('accept');
   });
 });

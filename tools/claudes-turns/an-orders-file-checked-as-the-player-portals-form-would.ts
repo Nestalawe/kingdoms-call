@@ -22,8 +22,8 @@
 //   judged the same way, after the heroes' (the order that makes the card comes first); a card no order made is
 //   refused phase by phase. His name isn't checked: the report lists no such hero yet;
 // - after the form has sent them: each plan, heir's point, research lead or declaration the file gives that the form
-//   didn't take (a tactic, school, duel stance or doctrine it doesn't offer the hero, a point past an heir's limits, a
-//   lead or a declaration it doesn't offer this turn), each with its reason. The rest of that choice is played as the
+//   didn't take (a tactic, its spell, a school, duel stance, Victor's Choice or Take captives it doesn't offer the
+//   hero, a point past an heir's limits, a lead or a declaration it doesn't offer this turn), each with its reason. The rest of that choice is played as the
 //   form sent it.
 import { z } from 'zod';
 import type {
@@ -43,6 +43,8 @@ const APlanSetSchema = z
     school: z.string(),
     notes: z.string(),
     duelStance: z.string(),
+    victorsChoice: z.string().exactOptional(),
+    takeCaptives: z.boolean().exactOptional(),
   })
   .strict();
 /** An orders file: what the realm chose in the form, and each ordered hero's name as the writer read it; and, for a
@@ -176,6 +178,10 @@ export function theChoicesTheFormDidntTake(
     if (plan.duelStance !== (p.duelStance || 'refuse'))
       no(`the duel stance "${p.duelStance}" is not one the form offers`);
     if (plan.notes !== p.notes) no('the battle cry was not taken');
+    if (p.victorsChoice !== undefined && plan.victorsChoice !== p.victorsChoice)
+      no(`the Victor's Choice "${p.victorsChoice}" is not one the form offers him`);
+    if (p.takeCaptives !== undefined && plan.takeCaptives !== p.takeCaptives)
+      no('the form offers him no Take captives choice');
   }
   for (const [id, points] of Object.entries(given.heirPoints)) {
     if (!points.length) continue;

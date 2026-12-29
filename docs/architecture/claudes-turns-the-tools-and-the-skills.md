@@ -108,12 +108,12 @@ played: what the booted form sent).
 
 - **The other choices:** the plans, an heir's points, the research leads and the declarations are given to the form as
   a player gives them. Each one the form doesn't take is in `refused.json` with its reason (its `choice` says which),
-  and the rest is played as the form sent it: a tactic, school, duel stance or doctrine it doesn't offer the hero, a
-  point past an heir's limits (4 in all, 2 in one skill), a lead or a declaration it doesn't offer that turn (none on
-  turn 1). The turn then checks them as it checks any realm's
-  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
-  A target the player types in is taken as typed, as the form takes it; one given to an order that takes none (a Rest
-  with a province) is refused.
+  and the rest is played as the form sent it: a tactic, its spell, a school, duel stance, Victor's Choice or Take
+  captives it doesn't offer the hero, a point past an heir's limits (4 in all, 2 in one skill), a lead or a declaration
+  it doesn't offer that turn (none on turn 1). The turn then checks them as it checks any realm's
+  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`). A target the player types
+  in is taken as typed, as the form takes it; one given to an order that takes none (a Rest with a province) is
+  refused.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of its two heroes, one of them sent to a province that isn't on his list, played with the one refusal:
   `Move "prov:99999" is not a choice the form offers Draven the Damned in Late Summer`.
@@ -317,6 +317,16 @@ turn:
   this turn takes his orders under his card's id, `hired_<hero>_via_<hirer>_ph<phase>`, from the phase after the hire.
   The `reason` is one or two sentences on why, in game terms (BOT-C4); the recording keeps it as the turn's `reason`,
   and it lives in the recording only, never in the saved game.
+- **A fight plan** goes under the hero's id in `plans`, whole: its `tactics` in order, by the form's codes (`FL`, `ME`,
+  `CA:Holy Symbol` to cast Holy Symbol), its pre-battle `school` (`""` for none), its `notes` (the battle cry) and its
+  `duelStance` (`refuse`, `accept` or `challenge`). Two more may be left out: a Good realm's `victorsChoice` (`mercy`,
+  `parole` or `tend-the-wounded`) and a Neutral realm's `takeCaptives` (`true` or `false`):
+
+  ```json
+  { "2": { "tactics": ["FL", "CA:Holy Symbol", "ME"], "school": "white", "notes": "Hold the ford!", "duelStance": "accept",
+           "victorsChoice": "mercy" } }
+  ```
+
 - **Check and play it into a copy.** The check and the turn are one command, and an order the form refuses is played as
   "— Choose —", that is Defend: the turn is played and recorded all the same. So the session copies the game to
   `trial.json` and plays into the copy. When `t3/refused.json` lists a refusal, it fixes the orders file and plays again

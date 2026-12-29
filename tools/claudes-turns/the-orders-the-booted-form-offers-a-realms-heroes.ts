@@ -111,7 +111,8 @@ const THE_FIELDS = `
 // dashes ("— Choose target —"); an empty value with other words is a real choice the form sends as it is ("Spy on the
 // province", Research's "Any field of study"). A field that is read-only or disabled only tells the player
 // something ("Rest — no target needed"): the order takes no target. A spell's second field hangs on the spell (the form
-// builds it again for each), so each spell is chosen in turn. A function in the page, given the hero's id and the order names (JSON); returns each order's targets (JSON).
+// builds it again for each), so each spell is chosen in turn. A function in the page, given the hero's id
+// and the order names (JSON); returns each order's targets (JSON).
 const READ_THE_TARGETS = `(id, namesJson) => {${THE_FIELDS}
   const sel = byId('po-action-' + id + '-0');
   if (!sel) return '[]';
@@ -213,8 +214,9 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {${THE_FIELDS}
 }`;
 
 // The rest of the realm's choices given to the form as a player gives them: each hero's plan (each tactic through its
-// button, the school through its picker, the battle cry, the duel stance, an Evil realm's doctrine), the research
-// leads and the declarations through their buttons. A function in the page, given the choices (JSON).
+// button, one that casts a named spell through the form's own list of spells, the school through its picker, the battle
+// cry, the duel stance, the Victor's Choice, Take captives), the research leads and the declarations through their
+// buttons. A function in the page, given the choices (JSON).
 const GIVE_THE_REST = `(choseJson) => {
   const chose = JSON.parse(choseJson);
   const byId = (x) => document.getElementById(x);
@@ -223,7 +225,16 @@ const GIVE_THE_REST = `(choseJson) => {
     if (!tactics) continue;
     while (tactics.value.split(',').filter(Boolean).length) removeEncounterTactic(id, 0);
     const buttons = [...tactics.previousElementSibling.querySelectorAll('button')];
-    for (const code of p.tactics) buttons.find((b) => b.textContent.trim() === '+ ' + code)?.click();
+    for (const tactic of p.tactics) {
+      const spell = tactic.startsWith('CA:') ? tactic.slice(3) : '';
+      buttons.find((b) => b.textContent.trim() === '+ ' + (spell ? 'CA' : tactic))?.click();
+      if (!spell) continue;
+      // the form asks which spell: its own button for the one named, or none (the picker is then put away)
+      const picker = byId('ep-spell-picker-' + id);
+      const asks = (b) => (b.getAttribute('onclick') || '').startsWith('confirmEPSpell(') && b.getAttribute('onclick').includes(JSON.stringify(spell));
+      [...(picker ? picker.querySelectorAll('button') : [])].find(asks)?.click();
+      byId('ep-spell-picker-' + id)?.remove();
+    }
     clearPreSchool(id);
     if (p.school) {
       openPreSchoolPicker(id);
@@ -232,6 +243,9 @@ const GIVE_THE_REST = `(choseJson) => {
     }
     const notes = byId('ep-notes-' + id); if (notes) notes.value = p.notes;
     const duel = byId('ep-duel-' + id); if (duel) duel.value = p.duelStance;
+    const choose = (field, value) => { if (field && [...field.options].some((o) => o.value === value)) field.value = value; };
+    if (p.victorsChoice !== undefined) choose(byId('ep-victors-choice-' + id), p.victorsChoice);
+    if (p.takeCaptives !== undefined) choose(byId('ep-take-captives-' + id), p.takeCaptives ? 'take' : 'slay');
   }
   window.__kcRun();
   for (const [key, lead] of Object.entries(chose.discoveryChoices))
