@@ -26,6 +26,8 @@ of that day.
 - KD-825, on 2026-12-29: a balance change halved the ritual sites, and Pagan realms win about the average (R-501)
 - KD-291, on 2026-12-29: one test is left that runs a page's file in a vm, on purpose
 - KD-902, on 2026-12-29: the copy works the same board out from the same turn
+- KD-826, on 2026-12-30: measured again after batch 6, Divine computer realms win 10.3 games in 100 in normal games and
+  11.1 in hostile ones, about 4 points below the average (9 on 20 December), well within the bar's 10
 
 ### Can't happen in a game a GM can set up, or shows nobody anything
 

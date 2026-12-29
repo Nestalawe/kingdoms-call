@@ -21,14 +21,6 @@ import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-a
 import { mayARealmRaiseAFallenHeroOfThisCreed } from '../engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { theCreedAFallenHeroRisesIn } from '../engine/rules-on-plain-values/the-fallen-rise-undead-a-hero-of-an-undead-realm-raises-the-fallen-in-its-creed.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import {
-  doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
-  theGiftOfFriendshipInTheTurn,
-} from '../engine/rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
-import {
-  doesARealmOfThisAlignmentTakeTheTributeOfFear,
-  theTributeOfFearARealmTakes,
-} from '../engine/rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
 import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
@@ -45,18 +37,9 @@ import {
 import { garrisonMoveRate, marchSpeedBonus, navalSpeedBonus } from '../engine/units/movement.ts';
 import { theRaceARecruitedCompanyTakes } from '../engine/rules-on-plain-values/the-race-a-recruited-company-takes-its-provinces-or-the-wilds.ts';
 import { getFlyCapability } from '../engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
-import {
-  THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL,
-  aCompanyDrawsNoWage,
-  aCompanyIsABeastADruidHalves,
-  aLeadersBeastsPayHalfWages,
-  doesTheWoodProvideForACompany,
-  theWagesOfTheCompaniesTheHostLeaderSavesOn,
-} from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import { neutralTradeGold } from '../engine/grand-design.ts';
+import { THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL } from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import {
   isARealmUnderAnEmbargo,
-  theTaxAnEmbargoCuts,
   thePriceOfACompanyUnderAnEmbargo,
 } from '../engine/rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
 import {
@@ -65,17 +48,9 @@ import {
 } from '../engine/sight/the-gold-and-the-wages-a-realms-next-early-winter-brings-each-part-as-its-view-forecasts-it.ts';
 import { theMostOfATypeAProvinceRaisesInATurn } from '../engine/world/tables.ts';
 import { itemLore, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../engine/items/tiers-and-hoards.ts';
-import {
-  isConsecrated,
-  theEnslavedProvinceStillPaysLess,
-} from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
-import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
-import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
+import { isConsecrated } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems, effTemper } from '../engine/items/equipment.ts';
-import {
-  theSpysItemsMakeHisSpySure,
-  theTaxTheHeroesItemsAdd,
-} from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import { theSpysItemsMakeHisSpySure } from '../engine/rules/the-registry-of-magic-item-effects.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { effSkillOf, skillBonusBreakdown } from '../engine/heroes/skills-and-hp.ts';
 import { lairRumourKey } from '../engine/rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
@@ -85,23 +60,13 @@ import {
   thePriceOfAMercenaryBand,
   theWageOfACompany,
 } from '../engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import {
-  RECKONING_MIN_TURN,
-  TITLES_PUBLIC_FROM_TURN,
-  itemAcquiredThisTurn,
-  perkTier,
-  theDruidMasteryTierOf,
-  theTitlePerksAreOn,
-  theTrainedLevelAMasteryReads,
-} from '../engine/titles/perks.ts';
+import { RECKONING_MIN_TURN, TITLES_PUBLIC_FROM_TURN, itemAcquiredThisTurn } from '../engine/titles/perks.ts';
 import {
   theFavourOfTheOldGods,
-  theGoldARealmsWokenRitualSitesPayIt,
   theRitesAreOpenToARealm,
   theRitualSitesTheLeyReaches,
   theWildProvincesAWildHuntMayBindFrom,
 } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
-import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { MINOR_TITLES } from '../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
@@ -110,7 +75,6 @@ import { aHerosPriceThenHisWage } from '../engine/rules-on-plain-values/a-wage-a
 import {
   DISC_BY_ID,
   RESEARCH_HIDDEN_CATS,
-  capItemTaxGold,
   discBlockedIds,
   discEligible,
   discMayBeOffered,
@@ -119,12 +83,9 @@ import {
   discUpkeepWage,
   realmRecruitCost,
   taxBonusCap,
-  taxRecordsGold,
 } from '../engine/discoveries.ts';
 import { aCopyMadeThroughJson } from '../engine/rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import {
-  doARealmsDiscoveriesAddToTheRealmsTax,
-  whatARealmsDiscoveriesEarnInInterest,
   whatARealmsDiscoveriesAddToAMarch,
   whatARealmsDiscoveriesAddToAMercenaryBandsPrice,
   whatARealmsDiscoveriesAddToASpysChance,
@@ -139,20 +100,8 @@ import {
   doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
   theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy,
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
-  theTaxOfAProvinceOnConsecratedGround,
-  theWageOfACompanyOnItsRealmsOwnGround,
 } from '../engine/rules/the-registry-of-alignment-abilities.ts';
 import {
-  theCompanyWagesUnderTheHostLeader,
-  theGoldAHerosMasteriesAddBeyondTheTax,
-  theGoldAHerosMinorTitlesAddBeyondTheTax,
-  theTaxOfAProvinceFromTheRealmsWonder,
-  theTaxOfAProvinceWhileAMarkLasts,
-  theWageOfACompanyUnderItsLeader,
-} from '../engine/rules/the-registry-of-the-economys-rules.ts';
-import {
-  aHerosTitlesCutHisRealmsCompanyWages,
-  heHoldsAMinorTitleThatGivesHisRealmTheGold,
   theLevelsAHerosTitlesAddToHisSageInResearch,
   theMovePointsAHerosTitlesAddToHisPool,
 } from '../engine/rules/the-registry-of-the-minor-titles-perks.ts';

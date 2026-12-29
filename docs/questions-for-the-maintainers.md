@@ -38,3 +38,20 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
+
+## 450. What should be done about the Undead computer realms, who win least of the seven alignments?
+
+Found on 2026-12-30 (KD-827). *Unlocks:* closing KD-827.
+
+1. **Nothing (as built).** An Undead computer realm wins about 8 games in 100, where the average is about 15. That is
+   within the 10 points you allow.
+2. **Measure again after the new racial abilities.** Nothing changes until then.
+3. **Try other numbers for their choices,** such as how poor land must be before they blight it. It takes some nights
+   of games, and a change lands only when a full league says it is better.
+4. **Make the Undead's own abilities stronger.** Players who lead Undead realms gain too.
+
+*Assessment:* (2), since the new racial abilities will move every realm's strength, so a tuning done now would be done
+twice. *Example:* King Morvane's dead hold as much land as their Good neighbours in the first turns; by turn 18 they hold
+9 or 10 provinces where most realms hold 12 to 16.
+
+*Touches:* R-338, R-415, R-431

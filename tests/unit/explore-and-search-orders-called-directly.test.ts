@@ -184,7 +184,7 @@ describe('Explore, called directly', () => {
     expect(b.ring1.map(mapped)).toEqual(b.ring1.map((_, i) => (i === 0 ? 100 : 25)));
   });
 
-  // KD-766: the order's own sum, 100 / 11 × 11, came to a hair over 100, so the last stayed hidden for good
+  // R-442: the order's own sum, 100 / 11 × 11, came to a hair over 100, so the last stayed hidden for good
   test('a province of eleven lairs mapped whole shows all eleven', () => {
     const b = board(engine, world, 0);
     withFeatures(b.X, ...Array.from({ length: 11 }, (_, k) => lair(`Lair ${String(k + 1)}`, 'Weak')));

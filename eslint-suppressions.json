@@ -320,9 +320,6 @@
     }
   },
   "src/views/turn-report.ts": {
-    "no-empty": {
-      "count": 1
-    },
     "no-var": {
       "count": 1
     }
