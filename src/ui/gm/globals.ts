@@ -33,7 +33,7 @@ import {
   updateSeaHint,
 } from './game-list.ts';
 import { openGame, removePlayer, saveEditInvites, saveTurnMode } from './game-detail.ts';
-import { backfillHomeRosters } from '../../engine/world/tables.ts';
+import { giveACoastalHomeItsMissingFleet } from '../../engine/world/tables.ts';
 import { deleteGame, loadTurnLog } from './turn-log.ts';
 import { commitTurn0, runTurn0 } from './turn-zero.ts';
 import { druIdPenaltyMult } from '../../engine/world/tables.ts';
@@ -131,7 +131,7 @@ Object.assign(window, {
   ARMY_COST_MASTER, // engine/army-tables.ts
   ARMY_SPEED_MASTER, // engine/army-tables.ts
   autoTurnTick, // ui/gm/auto-turn.ts
-  backfillHomeRosters, // engine/world/tables.ts
+  giveACoastalHomeItsMissingFleet, // engine/world/tables.ts
   BOT_SKILL_BUILD, // engine/bots/setup.ts
   botBattleForce, // engine/bots/intel.ts
   buildGameMeta, // ui/gm/turn-mode.ts

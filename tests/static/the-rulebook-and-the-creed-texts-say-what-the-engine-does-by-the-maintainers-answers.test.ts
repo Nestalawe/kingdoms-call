@@ -181,7 +181,7 @@ test("answer 92, since B-09d: a Divine realm's Rest heals as any realm's, and ne
 
 test('answer 94 (R-196): Garreth is sure of the skill of the creed he was first dealt, before he is made Neutral', () => {
   const making = source(
-    'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
+    'src/engine/world/the-worlds-making/s16-every-neutral-province-of-a-people-gets-its-guard-hero-and-garreth-his-province.ts',
   );
   const theSureSkill = making.indexOf('theSkillAWandererOfTheAlignmentIsSureOf(wAlign)');
   const hisCreed = making.indexOf('if (_isGarreth) wAlign = GARRETH_THE_INDEPENDENT.theCreedHeIsMadeOf;');
@@ -308,7 +308,7 @@ test('ritual sites: only where a Pagan realm plays, a fifth of the land spread o
 test("a neutral guard hero stands in every unclaimed land province of a people; a sea's and the wild's defenders have none (R-521)", () => {
   expect(
     source(
-      'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
+      'src/engine/world/the-worlds-making/s16-every-neutral-province-of-a-people-gets-its-guard-hero-and-garreth-his-province.ts',
     ),
   ).toContain("p.owner === null && p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race);");
   expect(FULL).toContain(

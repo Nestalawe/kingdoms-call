@@ -5,14 +5,14 @@
 // - getDruidLevel, on both pages, asks Druid 1 of the three winged riders and of the four new units, as of Levies;
 // - primalStrikeChance, on the GM page: a winged rider's strike lands one time in two whatever the Druid, a beast's
 //   runs 30% + 10% a level to 90;
-// - backfillHomeRosters, on the GM page: in a running game a realm's capital, like every other province, keeps the
+// - giveACoastalHomeItsMissingFleet, on the GM page: in a running game a realm's capital, like every other province, keeps the
 //   pool it was generated with (the ruling R-519, which replaced R-094), and a coastal capital with no fleet is
 //   given its race's;
 // - the player page's PRIMAL_ARMY_SPEEDS and druidNeedP: each beast's move, and the two crowns' needs (no crown waives one).
 //
 // Level 4 (page): each page booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts). The rules
 // are the engine's and the player portal's modules, and a unit test could call them there; but these calls are the
-// last a test makes to eight names the pages keep for their tests (src/ui/gm/globals.ts: backfillHomeRosters,
+// last a test makes to eight names the pages keep for their tests (src/ui/gm/globals.ts: giveACoastalHomeItsMissingFleet,
 // getDruidLevel, primalStrikeChance, unitTypeOf; src/ui/player/globals.ts: druidNeedP, getDruidLevel,
 // PRIMAL_ARMY_SPEEDS, unitTypeOf). Without them tests/static/page-globals.test.ts fails, and taking the names off is a
 // change to src/ of its own. When they leave the lists, these checks move down beside the tables'.
@@ -131,7 +131,7 @@ describe('the GM page', () => {
 
   // Ruling R-519 (the owner's batch of 26 December 2026, item 1; it replaced R-094): in a running game a realm's
   // capital keeps the land types it holds, as every other province keeps the pool it was generated with
-  // (backfillHomeRosters, which runs at the top of every turn, adds only a coastal capital's missing fleet). The cells
+  // (giveACoastalHomeItsMissingFleet, which runs at the top of every turn, adds only a coastal capital's missing fleet). The cells
   // are the province rosters of plain and forest before the new units (tests/unit/the-engines-tables-give-each-army-unit-…).
   const THE_HOME_CELL_BEFORE: Readonly<Record<ArmyRace, readonly string[]>> = {
     Human: ['Shieldwall Levies', 'Free Lances', 'Yeoman Longbows', 'Gilded Lances', 'Noble Griffons', 'Human Garrison'],
@@ -145,7 +145,7 @@ describe('the GM page', () => {
     Dwarven: ['Ironwood Crossbows', 'Gnomish Gyrocopters', 'Dwarf Garrison'],
     Orcish: ['Warg Riders', 'Goblin Horde', 'Wyvern Riders', 'Orc Garrison'],
   };
-  describe.each(RACES)('%s: backfillHomeRosters', (race) => {
+  describe.each(RACES)('%s: giveACoastalHomeItsMissingFleet', (race) => {
     const theStateAfterTheBackfill = () => {
       const capital = { id: 0, race, terrain: 'plain', row: 0, col: 0, armyTypes: THE_HOME_CELL_BEFORE[race].slice() };
       const another = {
@@ -157,8 +157,8 @@ describe('the GM page', () => {
         armyTypes: THE_OTHER_CELL_BEFORE[race].slice(),
       };
       aFunctionOnThePage(
-        GM['backfillHomeRosters'],
-        'backfillHomeRosters',
+        GM['giveACoastalHomeItsMissingFleet'],
+        'giveACoastalHomeItsMissingFleet',
       )({
         players: [{ race, homeProvinceId: 0, provinces: [0, 1] }],
         characters: [],

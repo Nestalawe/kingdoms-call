@@ -37,7 +37,7 @@ export interface WhatTheNeutralHeroesRead {
  *  pushed onto the heroes' list and his province's, in place; every other unowned province with defenders (a sea,
  *  Creature or Monster land) marked as held by defenders with no commander (R-521). It returns nothing: the naming
  *  pass (S17) reads the heroes from the two lists. */
-export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
+export function everyNeutralProvinceOfAPeopleGetsItsGuardHeroAndGarrethHisProvince({
   provinces,
   allChars,
 }: WhatTheNeutralHeroesRead) {

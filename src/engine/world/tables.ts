@@ -137,7 +137,7 @@ export const SIGNATURE_TERRAIN_P = THE_HEARTLAND_OF_EACH_HUMANOID_RACE;
 export const SIGNATURE_WEIGHT_P = THE_PROVINCE_POOLS_AND_THEIR_CHANCES.theWeightOfARacesHeartland;
 /** The fleet a home (or a re-raced neighbour) of a race offers, by any race's name: the first of content's fleets its
  *  race builds on a coast (THE_FLEETS_A_HUMANOID_RACE_BUILDS_ON_A_COAST), and none for a race content doesn't list.
- *  Asked by a running game's home rosters (backfillHomeRosters), a Naval king's home (S9) and the neutral races
+ *  Asked by a running game's home rosters (giveACoastalHomeItsMissingFleet), a Naval king's home (S9) and the neutral races
  *  rebalanced (S11); it draws no die. */
 export const theFleetAHomeOfItsRaceOffers = (theRace: string): string | undefined => {
   const fleetsByAnyRace: Readonly<Partial<Record<string, readonly string[]>>> =
@@ -226,7 +226,7 @@ export function theLandTypesAHomeOffers(race: string, rnd: () => number = kcRng)
 // Each turn's start, in a running game: a home keeps the land types it holds (R-519: the three it was made with, or
 // the whole list of a world made before; no type is added, so a unit added to the game later reaches new worlds
 // only). A coastal home with no fleet is given its race's. Safe to repeat.
-export function backfillHomeRosters(gs: TheStateAsTheBackfillReadsIt | null | undefined) {
+export function giveACoastalHomeItsMissingFleet(gs: TheStateAsTheBackfillReadsIt | null | undefined) {
   (gs?.players ?? []).forEach((pl, pi) => {
     if (!pl) return;
     const hid = homeProvinceIdFor(gs, pi);

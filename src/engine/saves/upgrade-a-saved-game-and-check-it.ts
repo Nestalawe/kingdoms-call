@@ -9,7 +9,7 @@
 //      maximum as the old formula set it), and the lairs' guardians re-read from their table when the save's table
 //      version is behind (migrateLairGuardiansV2);
 //   2. each realm of an older save without a home given one, its first province, else its king's place
-//      (homeProvinceIdFor only reads it), then backfillHomeRosters: a coastal
+//      (homeProvinceIdFor only reads it), then giveACoastalHomeItsMissingFleet: a coastal
 //      home with no fleet is given its people's (its land types stay as they are: R-519);
 //   3. retireCorsairPools: no province offers the retired Corsair Fleet (the Galleon Fleet in its place);
 //   4. retireDiscoveries: no realm holds a retired Sage discovery, and each held one reads as its table says;
@@ -73,7 +73,7 @@ import type { GameState } from '../../schemas/saved-game-state.ts';
 import { migrateLegacyUnitNames } from '../army-tables.ts';
 import { theHomeARealmWithoutOneIsGiven } from '../grand-design.ts';
 import { retireCorsairPools } from './retire-the-corsair-pools.ts';
-import { RACES_P, backfillHomeRosters } from '../world/tables.ts';
+import { RACES_P, giveACoastalHomeItsMissingFleet } from '../world/tables.ts';
 import { normaliseOwnedNames, normaliseStrandedGuards } from '../heroes/fame-and-consecration.ts';
 import { migrateItemTiers } from '../items/equipment.ts';
 import { migrateMaxHpV2, retireDiscoveries } from '../heroes/skills-and-hp.ts';
@@ -504,7 +504,7 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   refuseASaveFromANewerBuild(save);
   migrateMaxHpV2(save); // derived max HP (one-time recompute for older saves, silent resync otherwise)
   everyRealmWithoutAHomeGivenOne(save);
-  backfillHomeRosters(save); // a coastal home offers its people's fleet (a home's land types stay as they are: R-519)
+  giveACoastalHomeItsMissingFleet(save); // a coastal home offers its people's fleet (a home's land types stay as they are: R-519)
   retireCorsairPools(save); // 2026-10-15 (D3): no province offers the retired Corsair Fleet
   retireDiscoveries(save); // strip retired Sage discovery ids (sd34, ag05) from live saves
   migrateLegacyUnitNames(save); // pre-2026.09.06 unit-type strings → current names (idempotent)

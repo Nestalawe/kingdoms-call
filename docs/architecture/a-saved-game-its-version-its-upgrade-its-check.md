@@ -8,7 +8,7 @@ turn reads it.
 
 - **The upgrade**: `upgradeGameState(save)`, in `src/engine/saves/upgrade-a-saved-game-and-check-it.ts`, typed.
   `resolveTurn` calls it on the save it has just parsed, before the turn's context is made. It runs six passes, in this
-  order: `migrateMaxHpV2` (which calls `migrateLairGuardiansV2`), `backfillHomeRosters` (after a realm with no
+  order: `migrateMaxHpV2` (which calls `migrateLairGuardiansV2`), `giveACoastalHomeItsMissingFleet` (after a realm with no
   `homeProvinceId` is given its first province, else its king's place), `retireCorsairPools`, `retireDiscoveries`,
   `migrateLegacyUnitNames` and `migrateItemTiers`, then every hero's items put in order (`normaliseEquipment`: a read
   of them writes nothing). Each pass runs on every turn and is safe to repeat; it also mends what the turn before wrote
@@ -188,7 +188,7 @@ games.
 
 - **Migrations run at the start of every turn**, on the world `resolveTurn` has just read, in one place:
   `upgradeGameState` (`src/engine/saves/upgrade-a-saved-game-and-check-it.ts`) runs `migrateMaxHpV2` (which calls
-  `migrateLairGuardiansV2`), `backfillHomeRosters`, `retireCorsairPools`, `retireDiscoveries`,
+  `migrateLairGuardiansV2`), `giveACoastalHomeItsMissingFleet`, `retireCorsairPools`, `retireDiscoveries`,
   `migrateLegacyUnitNames` and `migrateItemTiers`, in that order, then the passes above. A new pass goes there, draws no dice and writes no
   line: what it has to tell the GM it returns, and the turn tells it ([above](#the-upgrade-its-passes-and-its-numbered-steps)).
   `ensureAllLairHoards` runs in the turn, after the merge of the orders (it draws dice). A running game picks up a change at its next turn.
