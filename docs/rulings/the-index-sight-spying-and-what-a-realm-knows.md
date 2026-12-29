@@ -21,7 +21,7 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-182](R-182-what-a-realm-learns-of-another-realms-heroes-follows-the-maps-sight-rule.md) | What a realm learns of another realm's heroes follows the map's sight rule | 2026-11-15 | Confirmed |
 | [R-185](R-185-a-battles-line-is-read-only-by-those-who-fought-in-it-whatever-its-type.md) | A battle's line is read only by those who fought in it, whatever kind of line it is | 2026-11-21 | Confirmed |
 | [R-186](R-186-a-line-seen-in-a-province-is-read-by-whoever-has-eyes-there-whatever-its-type.md) | A line seen in a province is read by whoever has eyes there, whatever kind of line it is | 2026-11-21 | Confirmed |
-| [R-212](R-212-the-informant-network-names-any-realms-hero-but-an-allys.md) | The Informant Network names any realm's hero but an ally's | 2026-12-05 | Decided, not built |
+| [R-212](R-212-the-informant-network-names-any-realms-hero-but-an-allys.md) | The Informant Network names any realm's hero but an ally's | 2026-12-05 | Confirmed |
 | [R-221](R-221-a-heros-maximum-hp-rise-after-a-fight-is-read-by-his-own-realm-alone.md) | A hero's maximum-HP rise after a fight is read by his own realm alone | 2026-12-05 | Confirmed |
 | [R-237](R-237-a-realms-bordering-provinces-are-those-its-map-draws-for-the-rulebook-and-the-computer-realms-too.md) | A realm's bordering provinces are those its map draws, for the rulebook and the computer realms too | 2026-11-24 | Confirmed |
 | [R-259](R-259-another-realms-hero-leading-armies-next-to-your-land-is-seen-with-his-hosts-rough-size.md) | Another realm's hero leading armies next to your land is seen, with his host's rough size | 2026-12-08 | Confirmed |

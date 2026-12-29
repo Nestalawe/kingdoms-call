@@ -46,7 +46,7 @@ import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { armStr, condottieriNarrative, kinNarrative, provIsCoastal } from '../terrain-and-unit-strength.ts';
 import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
-import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
+import { forceMarker, theDefendersWithNoGuardToLeadThem } from '../battle-report-lines-and-force-markers.ts';
 import { weakenTheDefendersByTheTerrorThere } from '../evil-terror.ts';
 import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
@@ -175,21 +175,22 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       c.player != null ? { alignment: G.players[c.player]?.alignment } : null,
     );
     if (_kA) narrate(narrative, _kA);
+    // the province's defenders, whoever leads them; its realm's garrison with no guard, by its one name (R-233)
+    const _theDefenders = neutralGuardHero
+      ? ({ kind: "a province's defenders, whoever leads them", provName: prov.name } as const)
+      : theDefendersWithNoGuardToLeadThem(prov, neutralGuardHero);
     const _kD = kinNarrative(
       defenders,
       neutralGuardHero ?? null,
       prov.owner != null ? G.players[prov.owner]?.race : null,
-      { kind: "a province's defenders, whoever leads them", provName: prov.name },
+      _theDefenders,
       prov.owner != null ? { alignment: G.players[prov.owner]?.alignment } : null,
     );
     if (_kD) narrate(narrative, _kD);
     // Condottieri (R-393): each side's companies the League hired
     const _cA = condottieriNarrative(armies, defenders, { kind: "a hero's host in the battle", heroName: c.name });
     if (_cA) narrate(narrative, _cA);
-    const _cD = condottieriNarrative(defenders, armies, {
-      kind: "a province's defenders, whoever leads them",
-      provName: prov.name,
-    });
+    const _cD = condottieriNarrative(defenders, armies, _theDefenders);
     if (_cD) narrate(narrative, _cD);
   }
   {
@@ -387,7 +388,11 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     );
     if (_shieldOfTheRealm !== null) {
       defBonus *= _shieldOfTheRealm;
-      narrate(narrative, { kind: 'the defenders of a province defend ground held justly', provName: prov.name });
+      narrate(narrative, {
+        kind: 'the defenders of a province defend ground held justly',
+        provName: prov.name,
+        aRealmsGarrison: !neutralGuardHero,
+      });
     }
     // DIVINE — Holy defence (R-284): the defenders of a consecrated province of the owner's realm, a lone
     // garrison too (R-164), against any attacker, multiplied with the position's other factors (R-258)
@@ -397,7 +402,11 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       : null;
     if (_holyDefence !== null) {
       defBonus *= _holyDefence;
-      narrate(narrative, { kind: 'the defenders of a province defend holy ground', provName: prov.name });
+      narrate(narrative, {
+        kind: 'the defenders of a province defend holy ground',
+        provName: prov.name,
+        aRealmsGarrison: !neutralGuardHero,
+      });
     }
   }
   // The attacker's items at the defenders' fortifications: the items' registry's "strength: the defenders'

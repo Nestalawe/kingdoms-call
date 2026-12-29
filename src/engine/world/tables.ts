@@ -387,9 +387,9 @@ export function druIdPenaltyMult(
   // His Druid as the battle counts it, as his Druid mastery does (theDruidACommanderLeadsWithInABattle: a battle's
   // Curse halves his whole Druid, R-159).
   const rawDruid = theDruidACommanderLeadsWithInABattle(heroChar, chars, playerAlignment);
-  // Same-race troops are led as if the commander had at least Druid 1 for that race
-  // (but a negated commander loses even that — their bond is severed).
-  const herodruid = druidALeaderBringsToAUnit(rawDruid, sameRace && !heroChar._druidNegated);
+  // Same-race troops are led as if the commander had at least Druid 1 for that race, by one who fell in the duel
+  // (R-211) or was struck by a Psychic Blast (R-238) too: what he loses is the rest of his Druid.
+  const herodruid = druidALeaderBringsToAUnit(rawDruid, sameRace);
   const shortfall = druidShortfall(required, herodruid);
   return strengthLeftByADruidShortfall(shortfall);
 }

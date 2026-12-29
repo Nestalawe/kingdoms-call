@@ -923,7 +923,7 @@ describe('the hosts and defenders a stalled battle names, in the lines no game r
         resolveStalledBattles(b.tc, PH);
         expect(lines(b)).toEqual(
           expect.arrayContaining([
-            `⚔ The unfinished battle for ${b.X.name} resumes — ${label(c, fallen)} presses the attack on ${guarded ? 'Ulric' : 'the leaderless garrison'}.`,
+            `⚔ The unfinished battle for ${b.X.name} resumes — ${label(c, fallen)} presses the attack on ${guarded ? 'Ulric' : `the defenders of ${b.X.name}`}.`,
             `${label(c, fallen)} breaks off and retreats to ${A.name}.`,
           ]),
         );

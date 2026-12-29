@@ -77,7 +77,7 @@ const THE_FORMS_FIELDS_OF_EACH_MASTERY_ORDER: readonly (readonly [
     'research_breakthrough',
     {
       target: 'none',
-      hint: 'Sage 7: a guaranteed scholarly discovery this turn (if any remain undiscovered by your realm).',
+      hint: 'Sage 7: a guaranteed scholarly discovery this turn, a Heroic or Special one included (if any remain undiscovered by your realm).',
     },
   ],
   [

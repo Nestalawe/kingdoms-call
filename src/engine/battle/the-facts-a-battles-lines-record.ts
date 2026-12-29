@@ -385,16 +385,16 @@ export interface ASideOfABattle {
 /** The defenders of a province, as a battle against them names them:
  *  led by their guard (his name as each place hands it, " (wandering)" cut or not: "Ulric", "Ulric and their forces",
  *  "Ulric and the local defenders"), or with no guard to lead them (none, or he fell before the lines joined): "the
- *  defenders of Highmoor" ("The defenders of Highmoor" where the place writes it so), "the garrison of Highmoor" (a
- *  realm's unled garrison), "Westmarch's garrison", "its neutral defenders"; or the realm that holds the province, by
- *  its name as the world holds it; and a stalled battle's defenders with no guard ("the leaderless garrison")
+ *  defenders of Highmoor" (its neutral defenders) or "the garrison of Highmoor" (a realm's garrison), one name each
+ *  wherever a line names the force (R-233); "Westmarch's garrison" and "its neutral defenders" only where the battle's
+ *  first line says who holds the province; or the realm that holds the province, by
+ *  its name as the world holds it; and "the leaderless garrison" of a turn written before R-233 was built,
  *  and a beaten guard's with no name to give ("the defenders"). The prose writes the label (theLabelOfTheDefenders). */
 export type TheDefendersOfAProvince =
   | { readonly kind: 'the defenders led by their guard'; readonly guardName: string }
   | {
       readonly kind: 'the defenders of a province with no guard to lead them';
       readonly provName: string;
-      readonly capitalised: boolean;
     }
   | { readonly kind: "a realm's garrison of a province with no guard to lead it"; readonly provName: string }
   | { readonly kind: "a realm's garrison with no guard to lead it"; readonly ownerName: string }
@@ -755,8 +755,8 @@ export interface AUnitOfAForceDrawnUp {
 
 /** The force a battle's header names, as its name is written from: a
  *  hero, with the realm he serves in brackets only when he serves one ("Aldric (Westmarch)", "Aldric"), a
- *  province's guard ("The Chieftain of Greyford"), a realm's garrison at a province ("Westmarch's garrison at
- *  Greyford"), or a province's own defenders with no one to lead them ("The defenders of Greyford"). The prose writes
+ *  province's guard ("The Chieftain of Greyford"), a realm's garrison at a province ("the garrison of
+ *  Greyford (Westmarch)"), or a province's own defenders with no one to lead them ("the defenders of Greyford"). The prose writes
  *  the name (theNameOfTheForceAHeaderNames); the engine keeps a copy of its words for the leaderless check alone
  *  (theNameAForcesHeaderIsCheckedBy, battle-report-lines-and-force-markers.ts). */
 export type TheForceABattlesHeaderNames =
@@ -1153,9 +1153,19 @@ export type TheFactOfOneOfABattlesSentences =
     }
   | { kind: 'the attacker is cut down before the lines join, and the eldest captain takes command'; cName: string }
   | { kind: "the attacker's Tactical command does not apply at sea"; cName: ASideOfABattle }
-  | { kind: 'the defenders of a province defend ground held justly'; provName: string }
+  | {
+      kind: 'the defenders of a province defend ground held justly';
+      provName: string;
+      /** Its realm's garrison with no guard to lead it (R-233); none in a turn written before the ruling was built. */
+      aRealmsGarrison?: boolean;
+    }
   /** Holy defence, a Divine realm's defenders of its consecrated province (R-284). */
-  | { kind: 'the defenders of a province defend holy ground'; provName: string }
+  | {
+      kind: 'the defenders of a province defend holy ground';
+      provName: string;
+      /** As above. */
+      aRealmsGarrison?: boolean;
+    }
   /** The Last Rites, the companies killed in a battle on a Divine realm's holy ground laid to rest (R-303). */
   | { kind: 'the Last Rites lay the dead of a battle to rest'; provName: string; theCompanies: number }
   | { kind: 'the defenders fight on home soil' }
@@ -1313,10 +1323,17 @@ export type TheFactOfOneOfABattlesSentences =
       cName: ASideOfABattle;
       extraLossesPct: number;
     }
-  | { kind: 'the defenders have nowhere to retreat and hold a shield fort'; provName: string }
+  | {
+      kind: 'the defenders have nowhere to retreat and hold a shield fort';
+      provName: string;
+      /** As above. */
+      aRealmsGarrison?: boolean;
+    }
   | {
       kind: 'the defenders have nowhere to retreat and take further losses';
       provName: string;
+      /** As above. */
+      aRealmsGarrison?: boolean;
       /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
        *  before batch 5: the line then reads as it did). */
       theCompaniesCutDown?: number;

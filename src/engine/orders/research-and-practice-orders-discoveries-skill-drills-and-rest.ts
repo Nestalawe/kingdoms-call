@@ -127,8 +127,8 @@ export function resolveResearchOrder(
   }
   const sageLevel = effStat(turnContext, c, 'sage');
   // the order names a CATEGORY (target); blank/'any' = the whole eligible table. The
-  // Heroic and Special fields can't be named or seen — they are found only as an
-  // unlooked-for side result of researching any other field (roll below).
+  // Heroic and Special fields can't be named or seen — they are found only as an unlooked-for side result of
+  // researching any other field (roll below), or by a Research Breakthrough (R-226).
   const _rcatRaw = (target || '').trim();
   let _rcat = RESEARCH_HIDDEN_CATS.has(_rcatRaw) ? '' : _rcatRaw;
   // only a hero of a realm acts in a phase, and processOrder hands him his realm (the first read of it is just below)
@@ -736,7 +736,8 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
     });
   return;
 }
-// Research Breakthrough (Sage 7): a discovery the realm can make, chosen by the dice, with no roll to fail.
+// Research Breakthrough (Sage 7): a discovery the realm can make, chosen by the dice, with no roll to fail; the hidden
+// fields' (Heroic and Special) included (R-226).
 export function resolveResearchBreakthroughOrder(turnContext: TurnContext, c: Character) {
   const { G } = turnContext;
   if (theTrainedLevelTheSaveHolds(c, 'sage') < THE_MASTERY_ORDERS.research_breakthrough.level) {

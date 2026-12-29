@@ -3,7 +3,8 @@
 // Advance stops all the defenders' magic before the battle: their commander's battle spell (a guard leader's too) and
 // their gyrocopters' Flak Screen (a hero's too). Mass Confusion takes a guard leader's Tactical, as a hero's. A Curse
 // on Tactical or Naval, cast by either side, halves the skill the battle counts. Their commander's spell that cancels
-// the attacker's Druid comes before his beasts strike, so they strike with none. Each case is played in both kinds of
+// the attacker's Druid comes before his beasts strike, so they strike with none; his own race's companies still follow
+// him as if at Druid 1 (R-238). Each case is played in both kinds of
 // battle on one staged field: realm 0's king attacks a free plain, either its guards (combatVsNPC), led by realm 1's
 // king made a warlord of no realm, or realm 1's king's own host (combatVsChar). Both commanders refuse any challenge,
 // so no duel is fought, and every d100 is fixed at 1 (stood in by vi.spyOn), so each battle spell is cast. What each case
@@ -64,6 +65,7 @@ interface Province {
 interface World {
   turn: number;
   relations: Record<string, string>;
+  players: { alignment?: string }[];
   characters: Character[];
   world: { provinces: Province[] };
 }
@@ -99,6 +101,8 @@ interface TheStaging {
   readonly theAttackersHost: readonly ArmyInABattle[];
   readonly theAttacker?: { readonly skills: Readonly<Record<string, number>>; readonly spell: string };
   readonly aLightningAdvance?: boolean;
+  /** Both realms' alignment (as the world makes it, unless given). */
+  readonly alignment?: string;
   /** The battle is fought at sea (a free sea), not on a free plain. */
   readonly atSea?: boolean;
   readonly theDefenders: readonly ArmyInABattle[];
@@ -123,6 +127,7 @@ function aBattle(battle: 'against the guards' | 'between two hosts', staging: Th
   tc._currentPhase = 1;
   tc._logCtx.phase = 1;
   G.relations['0-1'] = 'enemy';
+  if (staging.alignment !== undefined) for (const realm of G.players) realm.alignment = staging.alignment;
   const [atk, def] = [0, 1].map((p) => G.characters.find((c) => c.alive && c.player === p && c.isKing));
   // a free plain (or sea), emptied: no one else stands there, and it holds nothing of its own
   const terrain = staging.atSea ? 'sea' : 'plain';
@@ -349,6 +354,37 @@ describe.for(BATTLES)("A spell that cancels Druid comes before the beasts' strik
   test("their commander's Psychic Blast takes the attacker's Druid from his beasts' strikes", () => {
     expect(theDruidHisGiantsStrikeWith(false)).toEqual([4]);
     expect(theDruidHisGiantsStrikeWith(true)).toEqual([0]);
+  });
+});
+
+// R-238: a Blast takes the rest of his Druid, but any commander leads his own race's companies as if at Druid 1
+describe.for(BATTLES)("A commander struck by a Psychic Blast keeps leading his own race's companies, %s", (battle) => {
+  const hisRace = String((JSON.parse(THE_WORLD) as World).characters.find((c) => c.player === 0 && c.isKing)?.['race']);
+  const anotherRace = hisRace === 'Dwarven' ? 'Elven' : 'Dwarven';
+  /** Whether the attacker's spearmen (Druid 1 to lead) fight short of Druid, by the ladder's reasons on his side. */
+  const theyFightShort = (race: string, aBlast: boolean) => {
+    const { narrative } = aBattle(battle, {
+      theAttackersHost: [{ ...aCompany('Men-at-Arms', 'the Fen Spears'), race }],
+      theAttacker: { skills: { tactical: 0, naval: 0, druid: 3 }, spell: '' },
+      theDefenders: [aCompany('Men-at-Arms', 'the Mill Watch')],
+      theirCommander: {
+        skills: { tactical: 0, naval: 0, druid: 0, psychic: aBlast ? 5 : 0 },
+        spell: aBlast ? 'Psychic Blast' : '',
+      },
+      alignment: 'Good', // a Neutral realm leads any people's companies with no Druid (Open ranks)
+    });
+    let onHisSide = false;
+    let short = false;
+    for (const line of narrative) {
+      if (line.kind === "a side's strength ladder begins") onHisSide = line.side === 'attacker';
+      else if (line.kind === "the strength ladder's units" && onHisSide)
+        short ||= line.theUnitsModifiers.some((m) => m.reason.kind === "its commander's Druid falls short");
+    }
+    return short;
+  };
+  test("his own race's fight at full strength under the Blast; another race's fight short", () => {
+    expect([theyFightShort(hisRace, false), theyFightShort(anotherRace, false)]).toEqual([false, false]);
+    expect([theyFightShort(hisRace, true), theyFightShort(anotherRace, true)]).toEqual([false, true]);
   });
 });
 
