@@ -220,7 +220,7 @@ const theListByKey: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowA
 const LISTED: AFigureTodaysBotsMiss[] = (['normal', 'hostile'] as const).map((mode) => ({
   ability: 'embargo',
   mode,
-  row: 'KD-822',
+  row: 'KD-823',
 }));
 /** A main order not on that list. */
 const A_MAIN_ORDER = THE_MAIN_ORDERS.find((k) => k !== 'embargo') ?? 'embargo';
