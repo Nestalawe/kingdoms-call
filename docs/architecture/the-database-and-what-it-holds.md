@@ -138,7 +138,8 @@ no real players. A pull request labelled `staging` is tested; then the staging d
 (emptied, `main`'s migrations, the test accounts, the made-up games of `supabase/seeds/staging.sql`, then the
 pull request's own migrations and the seed again: `.github/scripts/migrations.ts reset staging`); then the
 site, built from the pull request by a job of its own that may only read, is published there with a `kc-config.js`
-pointing at the staging database (`.github/workflows/staging.yml`: its `build` job, then its `staging` job). One pull request is on staging at a time, and its PR comment says so;
+pointing at the staging database (`.github/workflows/staging.yml`: jobs `build`, `staging`, then `tries`, which signs in as
+the test accounts). One pull request is on staging at a time, and its PR comment says so;
 merging changes nothing there. That `kc-config.js` also carries `deployed: {pr, sha}`, so every page's
 footer says which pull request and commit is on staging, linking to the pull request.
 

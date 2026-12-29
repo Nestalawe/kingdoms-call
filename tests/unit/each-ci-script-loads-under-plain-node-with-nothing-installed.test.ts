@@ -9,7 +9,7 @@
 // the Supabase CLI: imported, a script's main doesn't run (import.meta.main is false), which the empty output checks.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Each of `.github/scripts/`'s TypeScript scripts (`staging.ts`, `migrations.ts`, `dangerous-paths.ts`) loads under
+// Each of `.github/scripts/`'s TypeScript scripts (`staging.ts`, `staging-tries.ts`, `a-page-in-chrome.ts`, `migrations.ts`, `dangerous-paths.ts`) loads under
 // the pinned Node alone, from a copy of the folder outside the repository (no packages, no transform; the repository's
 // package.json above it), prints nothing (no warning from Node either: the folder's package.json says they are
 // modules) and exits 0: its main doesn't run on import. Level 1: Node runs it (static can't: Node's answer). TypeScript, in `unit/`
@@ -23,7 +23,7 @@ import { describe, expect, test } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SCRIPTS = path.join(ROOT, '.github', 'scripts');
 /** The CI scripts in TypeScript; a new one joins this list. */
-const THE_SCRIPTS = ['dangerous-paths.ts', 'migrations.ts', 'staging.ts'];
+const THE_SCRIPTS = ['a-page-in-chrome.ts', 'dangerous-paths.ts', 'migrations.ts', 'staging-tries.ts', 'staging.ts'];
 
 /**
  * What plain Node says when it imports the script from a copy of the folder outside the repository, under a copy of the
