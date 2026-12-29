@@ -1,4 +1,4 @@
-// The bots' plan in a whole turn (called from resolveTurn): the eight passes in which the bot realms
+// The bots' plan in a whole turn (called from resolveTurn): the eight calls of the seven runBot functions in which the bot realms
 // decide their turn, in order, with what each is handed (the turn's world, the bot realms, the context, the muster's and
 // the Spring orders' words, the realms' Reckoning calls), the movement pass's two hooks (the duel forecast for its
 // hunters and each company's strength on each terrain), the forecast as the movement pass is handed it, what the passes
@@ -21,7 +21,7 @@
 // met every other, the realms the case names bots', each case of `lib/the-bots-plan-cases.ts`, in game terms, the dice
 // fixed for the whole turn, its lines the GM's log in words: `theTurnsLinesInWords`); each pass is
 // wrapped by a recorder that still calls it, and the movement pass's recorder asks the forecast it is handed about
-// heroes the case stages. The passes: eight, in order (concessions, movement, the muster, the economy, actions, the
+// heroes the case stages. The calls: eight, in order (concessions, movement, the muster, the economy, actions, the
 // Spring orders, hygiene, the Reckoning), each handed the turn's own world and bot realms (one, two in seat order,
 // none, all), beside them the turn's context (whose GM's log the concessions write), the hooks, "muster", nothing,
 // nothing, "order", nothing and the realms' calls. The hooks: the forecast and the strength figure, the figure the

@@ -10,9 +10,8 @@
 // computer realms' declarations in a marked game (no Treat, whatever moves them to one; war still declared); and the
 // report's Diplomacy card told whether the game may only declare war.
 // Level 1 (unit): each is one function called on a staged world (world generation, the upgrade, the resolution, the
-// merge, the bots' diplomacy, the report); scenario/a-game-begun-with-three-realms-or-fewer-may-only-declare-war plays
-// the same rule through a whole turn, and page/the-player-portals-order-form-in-a-war-only-game-offers-only-declare-war
-// the form.
+// merge, the bots' diplomacy, the report); page/the-player-portals-order-form-in-a-war-only-game-offers-only-declare-war
+// checks the form.
 import '../lib/the-whole-engine.ts';
 import fs from 'node:fs';
 import path from 'node:path';

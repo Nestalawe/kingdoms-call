@@ -12,7 +12,7 @@
 //   finished step, or one dropped: "P0-14, on 2026-10-14").
 // - No backlog row is done or dropped (those leave it for the finished list), and none is in the finished list too.
 // - Each known defect named (KD-001) is a row of the backlog, or folded into one ("Folds in KD-074 and KD-080" in
-//   the row's What), and no two rows share an id; no file names a known defect by its old title, `Parked "<title>"`,
+//   the row's What), or named as dropped in a finished list ("KD-484, on 2026-12-29"), and no two rows share an id; no file names a known defect by its old title, `Parked "<title>"`,
 //   which no reader can look up.
 // - No file git keeps names NEXT.md, PARKED.md or STATUS.md, or a path inside plan/ (naming the folder itself, as
 //   .gitignore and the copies of the tree do, is fine). One file is let off, with its reason (THE_PLANS_FOLDER_ON_PURPOSE).
@@ -151,7 +151,11 @@ const KNOWN_DEFECTS_FOLDED_IN: string[] = BACKLOG.flatMap((f) =>
     .flatMap((line) => [...line.matchAll(/\bFolds in ((?:KD-\d{3}(?:, | and )?)+)/g)])
     .flatMap((m) => (m[1] ?? '').match(/KD-\d{3}/g) ?? []),
 );
-const KNOWN_DEFECTS = new Set([...KNOWN_DEFECT_ROWS, ...KNOWN_DEFECTS_FOLDED_IN]);
+/** The known defects a finished list names as dropped, as it does a step: "KD-484, on 2026-12-29". */
+const theDefectsDroppedIn = (text: string): string[] =>
+  [...text.matchAll(/\b(KD-\d{3}), on \d{4}-\d{2}-\d{2}\b/g)].map((m) => m[1] ?? '');
+const KNOWN_DEFECTS_DROPPED: string[] = FINISHED_LISTS.flatMap((f) => theDefectsDroppedIn(read(f)));
+const KNOWN_DEFECTS = new Set([...KNOWN_DEFECT_ROWS, ...KNOWN_DEFECTS_FOLDED_IN, ...KNOWN_DEFECTS_DROPPED]);
 
 // ─── The references ───
 
@@ -185,7 +189,9 @@ describe('every fact the repository names has its home in docs/', () => {
     expect(FINISHED_STEPS.size).toBeGreaterThan(100);
     expect(FINISHED_STEPS.has('P0-14')).toBe(true);
     expect(GROUPS.has('P1-23')).toBe(true);
-    expect(KNOWN_DEFECTS.size).toBeGreaterThan(100);
+    expect(KNOWN_DEFECT_ROWS.length).toBeGreaterThan(0);
+    expect(theDefectsDroppedIn('- KD-484, on 2026-12-29: a reason; a KD-485 only spoken of')).toEqual(['KD-484']);
+    expect(KNOWN_DEFECTS_DROPPED).toContain('KD-484');
     expect(ANSWERED_QUESTIONS.size).toBeGreaterThan(20);
     expect(
       questionNumbersIn('Questions 17 (of 2026-10-31) and 31 (2026-11-02); question 45 (a), 2026').map((q) => q.number),
@@ -227,7 +233,7 @@ describe('every fact the repository names has its home in docs/', () => {
     expect(shown(refs.filter((r) => !STEPS.has(r.name)))).toEqual([]);
   });
 
-  test('each known defect named is a row of the backlog or folded into one, and no two rows share an id', () => {
+  test('each known defect named is a row of the backlog, folded into one or dropped, and no two rows share an id', () => {
     const refs = referencesIn(matchesOf(/\bKD-\d{3}\b/g, (m) => m[0]));
     expect(shown(refs.filter((r) => !KNOWN_DEFECTS.has(r.name)))).toEqual([]);
     expect(KNOWN_DEFECT_ROWS.filter((id, i) => KNOWN_DEFECT_ROWS.indexOf(id) !== i)).toEqual([]);

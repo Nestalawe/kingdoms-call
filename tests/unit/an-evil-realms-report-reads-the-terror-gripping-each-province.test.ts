@@ -4,7 +4,7 @@
 // provinces in the report's list carry it too; a province it has visited but does not hold gets an intel line; a
 // province with no Terror carries none; and another crown's report carries no Terror beyond its own provinces (R-531). The figure is the stacks
 // (at most three) times the stack's share: −10% a stack, or more where Reign of Terror set it. The portal's note is
-// page/the-player-portals-terror-note-reads-the-terror-and-its-stacks.test.ts, and where the portal writes it
+// unit/the-player-portals-terror-note-reads-the-terror-and-its-stacks.test.ts, and where the portal writes it
 // static/the-player-portals-map-popup-and-provinces-list-write-the-terror-note.test.ts.
 //
 // Level 1 (unit): buildTurnReport called on what each realm may see of a world the engine makes on its modules

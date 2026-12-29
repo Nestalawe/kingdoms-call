@@ -1,7 +1,6 @@
-// The bots' copies of the Defend zone and the season's five orders, which agree with their rules, ask the rule or one
-// named number (no default of hit points: R-194, a hero always has his maximum).
+// The bots' copy of the Defend zone, which agrees with its rule, asks the rule.
 // The Defend zone (`botZoneOf`) is the set the rule `inDefendZone` gives a hero holding the post in a province: the
-// map's six steps (`botTheNeighbourOnTheMap`) are the oracle. The number is pinned where the engine's own code writes it.
+// map's six steps (`botTheNeighbourOnTheMap`) are the oracle.
 // (The infiltration's reach and a neutral province's defence by tax are in the tests of their own: the reach stays, a
 // copy that differs; the tax guess is in the battle estimate's.)
 //
@@ -11,7 +10,6 @@ import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { botTheNeighbourOnTheMap } from '../../src/engine/bots/intel.ts';
 import { botZoneOf } from '../../src/engine/bots/specialists.ts';
-import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../../src/engine/rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { GameState, Province } from '../../src/schemas/saved-game-state.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
@@ -58,11 +56,5 @@ describe('the Defend zone the bots plan on is the rule’s: the province and the
     if (!X) throw new Error('no province 17');
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(botZoneOf(input, X).find((q) => q.id === 17)).toBe(input.view().provinces[17]);
-  });
-});
-
-describe('the number the bots wrote as a bare literal has one name', () => {
-  test('a season holds five orders', () => {
-    expect(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON).toBe(5);
   });
 });

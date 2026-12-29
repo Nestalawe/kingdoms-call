@@ -21,5 +21,5 @@ words and move forecasts, and the computer realms read the false land; the caste
 maintainer's answer of 21 December 2026: what a realm pays and what the turn works out stay on the true land: wages,
 fees, and the engine's own copies of the land (a druid's wage, The Wood Provides, the yield of an Explore, the checks
 of Trade Pacts and Grow the Wild). A realm's own land under the spell is never fooled
-([R-450](R-450-illusory-terrain-never-fools-a-realm-about-land-it-holds.md)); the gaps
-left are KD-783 and KD-784.
+([R-450](R-450-illusory-terrain-never-fools-a-realm-about-land-it-holds.md)); the gap
+left is KD-783.

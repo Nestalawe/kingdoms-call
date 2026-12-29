@@ -16,15 +16,13 @@
 //     tests/unit/a-wild-beast-is-dealt-the-least-dealt-first-of-those-its-terrain-allows.test.ts);
 //   - once the world is made, the count is the map's: each beast on a wild province, land or sea, was dealt from it, and
 //     each beast a later stage took off the map (a wild province made humanoid, a sea made open water) was given back.
-// It prints, for each size, how far apart the most and the least held beasts are among the land Creatures, the land
-// Monsters and the primal seas (the greatest gap over its worlds), a figure the terrain shapes, not a check.
 //
 // Level 1 (unit): generateNewGame called directly on the engine's modules, no turn played, with a spy on the dealer
 // (vi.spyOn, which reaches its calls from the stages' files) that records each deal and calls the real one, and one on
 // S6's entry in the stages' list that calls the real stage and counts the seas it gave a beast. Not lower:
 // that every stage deals from the one count, and gives back what it takes off, shows only on a whole world.
 import path from 'node:path';
-import { beforeAll, describe, expect, test, vi } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
 import { timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
 
@@ -202,29 +200,4 @@ test("once the world is made, the count is the map's: every beast on it was deal
     expect(count, `${size}: a count`).toBeDefined();
     expect(withoutTheNones(count ?? new Map()), size).toEqual(withoutTheNones(theBeastsOnTheMap(provinces)));
   }
-});
-
-describe('the spread printed', () => {
-  test('each size: the greatest gap between the most and the least held beast, among those its worlds hold', () => {
-    const gap = (provinces: readonly Province[], beasts: ReadonlySet<string>, sea: boolean) => {
-      const held = [...theBeastsOnTheMap(provinces.filter((p) => (p.terrain === 'sea') === sea))]
-        .filter(([b]) => beasts.has(b))
-        .map(([, n]) => n);
-      return held.length ? Math.max(...held) - Math.min(...held) : 0;
-    };
-    const lines = [
-      'size                  land Creatures  land Monsters  primal seas  (the greatest gap over its worlds)',
-    ];
-    for (const [realms, cols, rows] of SIZES) {
-      const size = `${String(realms)} realms, ${String(cols)}x${String(rows)}`;
-      const worlds = made.filter((w) => w.size === size);
-      const most = (beasts: ReadonlySet<string>, sea: boolean) =>
-        Math.max(...worlds.map((w) => gap(w.provinces, beasts, sea)));
-      lines.push(
-        `${size.padEnd(22)}${String(most(landCreatures, false)).padStart(14)}${String(most(landMonsters, false)).padStart(15)}${String(most(new Set(primalSeas), true)).padStart(13)}`,
-      );
-    }
-    process.stdout.write(lines.join('\n') + '\n');
-    expect(lines).toHaveLength(SIZES.length + 1);
-  });
 });

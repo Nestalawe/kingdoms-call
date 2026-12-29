@@ -9,7 +9,7 @@
 // - Enforced by is "no test yet" or links, and every linked test exists and runs in npm test: a Vitest test in
 //   tests/<level>/ (vitest.config.mts runs each level's; the levels are tests/setup/the-test-levels.mts's), or an
 //   access-rule test file in supabase/tests/database/.
-// - The index lists every ruling once, with the file's status, flagged "(open question)" exactly when the file has an
+// - The index lists every ruling once, with the title of the file's heading and the file's status, flagged "(open question)" exactly when the file has an
 //   Open point. The index is one file a topic, docs/rulings/the-index-<topic>.md: docs/rulings/README.md's "## Index"
 //   links each once, and holds no ruling's row itself. CLAUDE.md points at docs/rulings/.
 // - No public file (CLAUDE.md, docs/, src/, tests/ but this one) points at the private plan's questions or decisions
@@ -104,6 +104,9 @@ function whatIsWrongWithARuling(f: string): { number: number | null; problems: s
   const cells = (rows[0] ?? '').split('|').map((c) => c.trim());
   const open = /^\*\*Open:\*\*/m.test(text);
   const want = `${String(status)}${open ? ' (open question)' : ''}`;
+  const title = (text.split('\n')[0] ?? '').replace(/^# R-\d{3}: /, '').trim();
+  if (cells[2] !== title)
+    problems.push(`${f}: the index's title is "${String(cells[2])}", the file's heading says "${title}"`);
   if (cells[4] !== want) problems.push(`${f}: the index says "${String(cells[4])}", the file says "${want}"`);
   return { number: Number(digits), problems };
 }
@@ -141,7 +144,6 @@ describe('the rulings are numbered, filled in, indexed and enforced by tests tha
         ? []
         : [`the index lists ${String(listed)} rulings; there are ${String(THE_RULINGS.length)} files`];
     expect([...found.flatMap((r) => r.problems), ...numbering, ...theCount]).toEqual([]);
-    // Today 184 rulings.
     expect(THE_RULINGS.length).toBeGreaterThan(150);
   });
 

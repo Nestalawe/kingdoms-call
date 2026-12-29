@@ -5,50 +5,16 @@
 // takes half a hull, as light foot do: a galleon carries two. The rule itself is
 // tests/unit/island-back-the-great-turtles-carry-two-units-a-hull.test.ts.
 //
-// Level 4 (page): poSeaAnalysis is the portal's own code, in a module that loads the portal's start-up (which calls
-// supabase.createClient as it loads), so only the booted page reaches it: the portal booted in jsdom (tests/lib/boot.ts)
-// on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account and no game).
-import { afterAll, beforeAll, expect, test } from 'vitest';
-import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
-import { makeAFakeDb } from '../lib/fake-db.ts';
-
-interface Analysis {
-  cap: string;
-  hullCap: number;
-  navalL8: boolean;
-  short: number;
-}
-const errs: string[] = [];
-let P: PageWindow;
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: makeAFakeDb([DB_VERSION]).db,
-    url: 'https://example.org/pp',
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = (...a: unknown[]) => {
-        const t = a.map(String).join(' ');
-        if (/Could not load|stub|fetch/i.test(t)) return;
-        errs.push('console.error: ' + t);
-      };
-      w.console.warn = () => undefined;
-      w.console.log = () => undefined;
-    },
-  }).window;
-  await new Promise((resolve) => setTimeout(resolve, 400));
-});
-afterAll(() => {
-  P.close();
-});
+// Level 1 (unit): poSeaAnalysis called on plain values
+// (src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts).
+import { expect, test } from 'vitest';
+import { poSeaAnalysis } from '../../src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 
 const u = (type: string, n = 1) =>
   Array.from({ length: n }, (_, i) => ({ type, quality: 'Average', unitName: `${type} ${String(i + 1)}` }));
 
 test("the Move notice counts a turtle's two berths, doubled under Naval 8, and a grave still to be raised as light foot", () => {
-  expect(typeof P['poSeaAnalysis'], `the player portal boots (${errs.slice(0, 3).join(' | ')})`).toBe('function');
-  const an = (armies: unknown[], naval = 0) =>
-    (P['poSeaAnalysis'] as (armies: unknown[], naval: number) => Analysis)(armies, naval);
+  const an = (armies: unknown[], naval = 0) => poSeaAnalysis(armies as Parameters<typeof poSeaAnalysis>[0], naval);
   const two = an([...u('Great Turtles'), ...u('Gilded Lances', 2)]);
   expect({ cap: two.cap, hullCap: two.hullCap }, 'the move analysis counts two berths on a turtle').toEqual({
     cap: 'sea',
@@ -84,5 +50,4 @@ test("the Move notice counts a turtle's two berths, doubled under Naval 8, and a
     cap: 'sea',
     short: 0,
   });
-  expect(errs, 'no page error').toEqual([]);
 });

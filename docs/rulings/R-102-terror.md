@@ -3,7 +3,7 @@
 - **Decided:** 2026-10-12, a maintainer
 - **Status:** Confirmed
 - **Source:** PR #75 items 21 and 23
-- **Enforced by:** [`an-evil-realms-report-reads-the-terror-gripping-each-province`](../../tests/unit/an-evil-realms-report-reads-the-terror-gripping-each-province.test.ts), [`the-player-portals-terror-note-reads-the-terror-and-its-stacks`](../../tests/page/the-player-portals-terror-note-reads-the-terror-and-its-stacks.test.ts), [`the-player-portals-map-popup-and-provinces-list-write-the-terror-note`](../../tests/static/the-player-portals-map-popup-and-provinces-list-write-the-terror-note.test.ts), [`terror-three-stacks`](../../tests/unit/terror-three-stacks.test.ts)
+- **Enforced by:** [`an-evil-realms-report-reads-the-terror-gripping-each-province`](../../tests/unit/an-evil-realms-report-reads-the-terror-gripping-each-province.test.ts), [`the-player-portals-terror-note-reads-the-terror-and-its-stacks`](../../tests/unit/the-player-portals-terror-note-reads-the-terror-and-its-stacks.test.ts), [`the-player-portals-map-popup-and-provinces-list-write-the-terror-note`](../../tests/static/the-player-portals-map-popup-and-provinces-list-write-the-terror-note.test.ts), [`terror-three-stacks`](../../tests/unit/terror-three-stacks.test.ts)
 
 Terror stacks at most three times on a province (a province holding more in a running game is read as three). An Evil realm sees its own Terror wherever it lies, and another Evil realm's on a province it sees now ([R-551](R-551-an-evil-realm-sees-another-evil-realms-terror-only-where-it-sees-the-province-in-skulls-of-that-realms-colour.md)): in the map popup, under each of its own provinces, and as a line for a visited province it doesn't hold.
 

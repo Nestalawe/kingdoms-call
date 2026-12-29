@@ -347,7 +347,7 @@ describe('Purity: the Unicorn Herd facing a Monster or skeletons ×1.25 on top o
     }
   });
 
-  test('…and facing skeletal Levies Purity breaks the Spear Hedge (Toby, 2026-10-12): ×0.85 × ×1.25', () => {
+  test('…and facing skeletal Levies Purity breaks the Spear Hedge: ×0.85 × ×1.25', () => {
     const r = fight([['Unicorn Herd', 2]], [['Shieldwall Levies', 2, true]], 2, 'forest');
     expect(faced(r.me, 'Unicorn Herd')).toHaveLength(2);
     for (const u of faced(r.me, 'Unicorn Herd')) {

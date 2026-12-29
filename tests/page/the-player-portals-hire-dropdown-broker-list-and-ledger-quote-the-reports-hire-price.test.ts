@@ -5,9 +5,9 @@
 // unit/a-seasoned-wanderers-hire-price-in-the-report-counts-his-skill.test.ts.
 //
 // Level 4 (page): the dropdown, the list and the ledger are the player portal's own code (buildTargetField,
-// computeOrderLedgerP and the order form, on its globals currentGamePlayer and currentReport), in modules that load the
-// portal's start-up (which calls supabase.createClient as it loads), so only the booted page shows them: the portal
-// booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account
+// computeOrderLedgerP and the order form, on its globals currentGamePlayer and currentReport). Each imports in Node, but
+// the ledger reads the hire from the form the page has built and the player has filled in, so the three are asked of one
+// page: the portal booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account
 // and no game), given the report one real turn wrote. The turn is played on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED, with a seasoned wanderer of realm 0's alignment
 // staged in its capital. It checks the staging too, and that the page throws nothing and shows no page error: a

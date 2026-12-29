@@ -26,9 +26,8 @@
 // and the fight's statistics record; Discover Lost Ruin's empty order,
 // a guardian of no grade, two sites in one province; the lairs and ruins found by each of these orders counted toward
 // no title (R-504); and an older save's lair stocked when first read (a clearer's gold
-// from its guardian's band, its items before hoards, one item rolled). 96 planted faults in the six functions, their
-// calls and `processOrder`'s checks each turn at least one of the two tests red, and every test goes red for at least
-// one of them; the cases for lines no matrix game reaches are each red on a fault planted in the line they guard.
+// from its guardian's band, its items before hoards, one item rolled). The cases
+// for lines no matrix game reaches are each red on a fault planted in the line they guard.
 import { describe, expect, test, vi } from 'vitest';
 import {
   EXPLORE_AND_SEARCH_ORDER_CASES,
