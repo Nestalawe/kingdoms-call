@@ -12,6 +12,10 @@
 // (src/content/the-economys-rules-their-keys-names-and-numbers.ts), and Early Winter and the forecast ask these through
 // the economy's registry; the order form's ledger and the army card ask them here.
 import { THE_ECONOMYS_RULES } from '../../content/the-economys-rules-their-keys-names-and-numbers.ts';
+import {
+  MINOR_TITLES,
+  type AMinorTitleAsItsRowWritesIt,
+} from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../content/the-race-gifts-their-keys-races-and-numbers.ts';
 import { CREATURE_ARMIES, MONSTER_ARMIES } from './units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -142,6 +146,18 @@ export function theWagesOfTheCompaniesTheHostLeaderSavesOn<TheCompany extends AC
   theWageItPays: (theCompany: TheCompany) => number,
 ): number[] {
   return theCompaniesHeLeads.filter((a) => !aCompanyDrawsNoWage(a)).map(theWageItPays);
+}
+
+/** Whether a hero of these minor titles cuts his realm's company wages (the Host-Leader does), as each title's row says:
+ *  the army card and the order form's ledger ask it of the titles the report names. The turn asks the minor titles'
+ *  registry (aHerosTitlesCutHisRealmsCompanyWages), and a unit case holds the two alike for every title. */
+export function doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages(
+  theTitlesHeHolds: readonly ({ readonly key?: unknown } | null | undefined)[] | null | undefined,
+): boolean {
+  return MINOR_TITLES.some(
+    (row: AMinorTitleAsItsRowWritesIt) =>
+      row.itsHolderCutsHisRealmsCompanyWages === true && (theTitlesHeHolds ?? []).some((t) => t?.key === row.key),
+  );
 }
 
 /** The Host-Leader's cut of a realm's company wages: the gold he saves and the wages left. */

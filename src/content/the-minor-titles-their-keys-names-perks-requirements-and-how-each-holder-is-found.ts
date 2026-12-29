@@ -52,6 +52,9 @@ export interface AMinorTitleAsItsRowWritesIt {
   /** For a title whose holder maps more of a province with an Explore order (the minor titles' registry, orderOutcome:
    *  a hero's titles multiply the share he maps): the factor the share is multiplied by, before it is rounded down. */
   readonly theShareOfAProvinceItsHolderMapsIsMultipliedBy?: number;
+  /** For a title whose holder cuts his realm's company wages (the minor titles' registry, turnEnd: a hero's titles cut
+   *  his realm's company wages): the cut is its rule of the economy's. */
+  readonly itsHolderCutsHisRealmsCompanyWages?: true;
   /** For a title whose holder recovers more hit points when resting (the minor titles' registry, orderOutcome: a
    *  hero's titles add to a rest's heal): the hit points added to his heal. */
   readonly theHitPointsItsHolderRecoversMoreWhenResting?: number;
@@ -166,6 +169,7 @@ export const MINOR_TITLES = [
     perk: 'army wages −1 per unit (min 1)',
     req: 'Leads the largest number of army units.',
     howTheHolderIsFound: { theMeasure: 'the companies he leads', ofWhichKind: 'any' },
+    itsHolderCutsHisRealmsCompanyWages: true,
   },
   {
     key: 'cavalier',

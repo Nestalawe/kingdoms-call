@@ -16,8 +16,8 @@
 // the kind of order each name reads as; the companies a Blood Offering may take, gives and raises: its rows lock the
 // others, its hint and the Move note's column follow the turn's; the chance a practice alone raises a skill, and the
 // level past which no roll is made: the Practice Skill note quotes them; a Druid's half price and half wage for a
-// beast, and the Host-Leader's cut: the treasury ledger counts them; a wage after each cut and ceiling of a realm's
-// discoveries: the ledger shares them under the room the report gives; the level a hero's skill counts at: the order
+// beast, the Host-Leader's cut and the titles that bring it: the treasury ledger counts them; a wage after
+// each cut and ceiling of a realm's discoveries: the ledger shares them under the room the report gives; the level a hero's skill counts at: the order
 // form's level of a magic school asks it; the strength of a unit before the ground and the foe, with the items a hero
 // uses and his mastery tier: the army card shows it; a guarded value read as it is: the map's guards on a province's
 // place, which its type requires; the creeds that war without warning, break an alliance into war and conquer by a
@@ -173,6 +173,7 @@ export {
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
   doesTheWoodProvideForACompany,
+  doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages,
   aSkillAtThisLevelIsPractisedNoFurther,
   isAHeroAQuickLearnerByHisRaceAndHisRealms,
   theChanceAHeroPractisingAloneRaisesHisSkill,

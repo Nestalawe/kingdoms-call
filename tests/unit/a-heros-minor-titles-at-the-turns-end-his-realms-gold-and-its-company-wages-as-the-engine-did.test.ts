@@ -20,6 +20,7 @@ import {
   type AMinorTitlesSlug,
 } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import { THE_ORDER_OF_EACH_STAGE_OF_THE_ECONOMY } from '../../src/engine/rules/the-registry-of-the-economys-rules.ts';
+import { doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages } from '../../src/engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import {
   aHerosTitlesCutHisRealmsCompanyWages,
   heHoldsAMinorTitleThatGivesHisRealmTheGold,
@@ -72,6 +73,15 @@ test("the cut: he cuts his realm's company wages where he holds the Host-Leader,
     );
     expect(hero.asked, `the titles asked: ${String(held)} held`).toEqual(['hostleader']);
   }
+});
+
+// The army card and the order form's ledger can't import the registry (the page reaches only the rules on plain
+// values), so they ask each title's row: a second title that cut the wages in one and not the other fails here.
+test("the cut the player's page asks each title's row for is the registry's, for every title a hero holds alone or none", () => {
+  for (const held of EACH_TITLE_ALONE_OR_NONE)
+    expect(doTheseMinorTitlesCutTheirHoldersRealmsCompanyWages(held === null ? [] : [{ key: held }]), String(held)).toBe(
+      aHerosTitlesCutHisRealmsCompanyWages((theTitle) => theTitle === held),
+    );
 });
 
 test("the entries: each title's gold and cut names a rule of the economy's matching stage, each gold rule named once", () => {
