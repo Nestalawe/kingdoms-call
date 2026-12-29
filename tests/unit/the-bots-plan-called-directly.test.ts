@@ -4308,6 +4308,30 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       theKingWhenHisOwnOldPlanNamedHim: '2',
     });
   });
+  test('R-481: a computer mage passes over a king who marches in a phase before the cast, not one who marches in its phase or later', () => {
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    const train = { action: 'practice', target: 'melee', extra: '', desc: 'Practice Melee' };
+    const march = (action = 'move') => ({ action, target: 'dir:1', extra: '', desc: 'March' });
+    expect({
+      // a cast resolves before a march of its own phase, so the king is still beside the mage
+      theKingWhenHeMarchesInItsPhase: theMarkOfAMagesCastBesideHisKing({ 2: [march()] }),
+      theKingWhenHeMarchesInItsLaterPhase: theMarkOfAMagesCastBesideHisKing({ 2: [hold, march()] }, [train]),
+      theKingWhenHeMarchesAfterIt: theMarkOfAMagesCastBesideHisKing({ 2: [null, hold, march()] }, [train]),
+      theKingWhenHeStays: theMarkOfAMagesCastBesideHisKing({ 2: [hold, hold] }, [train]),
+      himselfWhenTheKingMarchesBeforeIt: theMarkOfAMagesCastBesideHisKing({ 2: [march()] }, [train]),
+      himselfWhenTheKingForcesHisMarch: theMarkOfAMagesCastBesideHisKing({ 2: [hold, march('forced_march')] }, [
+        train,
+        train,
+      ]),
+    }).toEqual({
+      theKingWhenHeMarchesInItsPhase: '2',
+      theKingWhenHeMarchesInItsLaterPhase: '2',
+      theKingWhenHeMarchesAfterIt: '2',
+      theKingWhenHeStays: '2',
+      himselfWhenTheKingMarchesBeforeIt: '',
+      himselfWhenTheKingForcesHisMarch: '',
+    });
+  });
   test('the lair ladder: strength for the grade above, tiers of no ladder, candidates of no features or grade', () => {
     const c = { id: 1, player: 0, alive: true, location: 0, skills: { melee: 6 }, items: [] };
     const lairs = (features: unknown) => aWorld({ characters: [c], world: { provinces: [aProvince({ features })] } });
