@@ -4,10 +4,8 @@
 //   - whole worlds, from 2 realms to the largest size, 4 worlds a size (12 under KC_FULL), the dice seeded from
 //     KC_SEED, one realm Pagan and the others Druidic or Evil, so the creed's neighbour (S9) and the wild country near
 //     the two crowns (S10) add wild provinces too: no two wild land provinces of a kind border each other, on any world
-//     (a "never": it holds by construction, whatever the dice, but in one corner: a crown with no other way
-//     to wild country of its kind within two provinces has its ring's one wild province change kind, even beside
-//     another of that kind. No world swept when it was built held one; a world the nightly finds there is read from
-//     its seed);
+//     (a "never": it holds by construction, whatever the dice. The ring's one wild province that S10 turns has none of
+//     that kind beside it, or S10 would have turned nothing: R-441);
 //   - a map staged so it can't allow it (the province pass, S3, called directly): of a world's fifteen land provinces
 //     four are to be wild (23.5%, rounded), but only three, side by side, are free of a home's Poor or Prosperous
 //     neighbours; whatever the dice, two of them are made wild, one Creature and one Monster, and the third, which
