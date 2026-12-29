@@ -15,8 +15,9 @@
 //
 // Its games are pinned: their dice are seeded from THE_SEED, never from KC_SEED, so the forms a run sees are the same
 // on every run, and the test fails only when a change to the engine files a line another way (or reaches a new one).
-// What it can't see: a kind, or a form of a kind, that no pinned game files (the table pins no form for such a kind);
-// and a form pinned that the games no longer show stays allowed.
+// What it can't see: a kind, or a form of a kind, that no pinned game files (the static test tests/static/each-audience-
+// a-caller-writes-beside-its-lines-fact-is-of-a-form-pinned-for-its-kind.test.ts reads those callers' code
+// instead); and a form pinned that the games no longer show stays allowed.
 //
 // Its checks: every form seen is pinned for its kind (each one missing is named, with the first game and turn that
 // filed it); every turn handed its events over; and the games filed lines of such kinds at all.

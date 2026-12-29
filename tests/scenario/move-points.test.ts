@@ -4,14 +4,17 @@
 //   (B) A battle against neutral defenders that carries on into the next phase costs 1 point a phase if the attacker
 //       has one left, the same as a carry-on battle against another realm. It is fought anyway when none
 //       are left.
+//   (C) Winning a battle costs 1 point more than the step into it, from the pool the step spent.
+//   (D) A hero who leads no army takes no land: he walks into a free province and it stays free.
 // Each case plays one real turn (resolveTurn, on the engine's modules) on a world of two realms the engine makes, both
 // players', every other order Rest, the dice fixed for the whole turn (every roll lands, every other die at its
 // highest). Level 2 (scenario): the cost is charged by the Move order and the stalled-battle sweep over a whole turn.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Taking an undefended enemy province costs 1 movement point; pressing on with a battle against neutral defenders costs
-// 1 a phase while points remain. TypeScript, in `scenario/`, one whole turn on the engine's modules, the dice fixed for
-// the turn (the pools are made by the stage before the first phase and read from the turn's context)
+// 1 a phase while points remain; a won battle costs a point beside its step's; a lone hero claims no land. TypeScript,
+// in `scenario/`, one whole turn on the engine's modules, the dice fixed for the turn (the pools are made by the stage
+// before the first phase and read from the turn's context)
 import { expect, test, vi } from 'vitest';
 import {
   botWorld,
@@ -52,8 +55,8 @@ const thePhaseStages =
   await import('../../src/engine/turn/phase-stages-start-intents-and-reactions-orders-in-two-tiers-and-end.ts');
 
 /** Plays one turn: realm 0's king, with his army, at home beside a free land province N (its lair and guard gone),
- *  staged further by `prepare`, which may give the king his orders. What the turn's point pools hold for him after it,
- *  and the world as saved. */
+ *  staged further by `prepare`, which may give the king his orders. What he spent of his points over the turn and over
+ *  its first phase (before a battle begun in it is pressed on with), and the world as saved. */
 function stage(
   prepare: (S: World & Raw, king: Character, home: Province, N: Province | undefined) => Order[] | undefined,
 ) {
@@ -103,10 +106,12 @@ function stage(
   }));
   const was = thePhaseStages.startPhaseHealingSnapshotsAndStalledBattles;
   let tc: Raw | null = null;
+  const leftAtEachPhasesStart: number[] = [];
   const firstPhase = vi
     .spyOn(thePhaseStages, 'startPhaseHealingSnapshotsAndStalledBattles')
     .mockImplementation((t, ph) => {
       tc ??= t as unknown as Raw;
+      leftAtEachPhasesStart.push((tc['movePoints'] as Record<number, number>)[king.id] ?? 0);
       was(t, ph);
     });
   try {
@@ -115,7 +120,14 @@ function stage(
     const ctx = must(tc as Raw | null, 'the turn’s context');
     const max = must((ctx['moveMax'] as Record<number, number>)[king.id], 'the king’s pool');
     const left = must((ctx['movePoints'] as Record<number, number>)[king.id], 'the king’s points left');
-    return { after: JSON.parse(r.state) as World, king, N, used: max - left, max };
+    return {
+      after: JSON.parse(r.state) as World,
+      king,
+      N,
+      used: max - left,
+      usedInTheFirstPhase: max - must(leftAtEachPhasesStart[1], 'a second phase'),
+      max,
+    };
   } finally {
     firstPhase.mockRestore();
   }
@@ -158,4 +170,35 @@ test('(B) pressing on against neutral defenders already joined costs a movement 
     king.location = p.id;
   });
   expect(r.used).toBeGreaterThanOrEqual(1);
+});
+
+test('(C) winning a battle costs a point beside the step into it', () => {
+  const r = stage((_S, king, _home, N) => {
+    const p = must(N, 'a free land province beside the capital');
+    p._leaderlessDefenders = true;
+    p.neutralDefenders = [{ type: 'Light Infantry', quality: 'Green', unitName: 'A Watch', race: 'Human' }];
+    p.npcArmies = 1;
+    king.armies = Array.from({ length: 6 }, (_, i) => ({
+      type: 'Heavy Infantry',
+      quality: 'Elite',
+      unitName: `The King's Own ${String(i + 1)}`,
+      race: 'Human',
+    }));
+    return [{ action: 'move', target: String(p.id), extra: '', desc: '' }, rest(), rest(), rest(), rest()];
+  });
+  expect(r.max, 'points enough for the step and the win').toBeGreaterThanOrEqual(2);
+  const taken = must(r.after.world.provinces[must(r.N, 'N').id], 'N after the turn');
+  expect(taken.owner, 'the battle won').toBe(0);
+  expect(r.usedInTheFirstPhase, 'one for the step, one for the win').toBe(2);
+});
+
+test('(D) a hero who leads no army walks into a free province and does not claim it', () => {
+  const r = stage((_S, king, _home, N) => {
+    king.armies = [];
+    const p = must(N, 'a free land province beside the capital');
+    return [{ action: 'move', target: String(p.id), extra: '', desc: '' }, rest(), rest(), rest(), rest()];
+  });
+  const N = must(r.N, 'N');
+  expect(r.after.characters.find((c) => c.id === r.king.id)?.location, 'he stands there').toBe(N.id);
+  expect(r.after.world.provinces[N.id]?.owner, 'still nobody’s').toBeNull();
 });

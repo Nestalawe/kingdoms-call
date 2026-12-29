@@ -71,6 +71,7 @@ import {
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { theNewestWeightsCounted } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
 import type { TheInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -78,6 +79,10 @@ const world = botWorld(engine, 3, { cols: 10, rows: 8 });
 type Fn = (...a: unknown[]) => unknown;
 type Raw = Record<string, unknown>;
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+/** The inputs a property tries: `runs` of them, ten times as many in the nightly's KC_FULL run. */
+const theRuns = (runs: number): number => (process.env['KC_FULL'] === '1' ? runs * 10 : runs);
+/** What each input may take: a world staged and played on the engine's modules. */
+const MS_AN_INPUT = 50;
 // (the engine's own modules, fresh with it; each function named, so knip sees which exports are read)
 const theSetUp =
   await import('../../src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts');
@@ -809,92 +814,112 @@ const written = (r: ReturnType<typeof playWorld>) =>
   );
 
 describe('Properties', () => {
-  test('only bots’ declarations are written, each a Treat or a war, toward a realm the bot met when the turn began that stands in the game, never itself', () => {
-    fc.assert(
-      fc.property(worldSpec, (w) => {
-        const r = playWorld(w);
-        const stands = (pi: number) => {
-          const p = r.players[pi];
-          return !!p && !p['conceded'] && (r.kings.has(pi) || !!r.lands[pi]);
-        };
-        const wrong = written(r).filter(
-          ([pi, x, v]) =>
-            !r.s.bots.includes(pi) ||
-            (v !== 'treat' && v !== 'enemy') ||
-            x === pi ||
-            !(r.atStart[String(pi)] ?? []).includes(x) ||
-            !stands(x) ||
-            !stands(pi),
-        );
-        expect(wrong).toEqual([]);
-      }),
-      { seed: SEED, numRuns: 400 },
-    );
-  });
-  test('never war on a realm already at war with the bot, never a Treat to an ally', () => {
-    fc.assert(
-      fc.property(worldSpec, (w) => {
-        const r = playWorld(w);
-        const wrong = written(r).filter(([pi, x, v]) =>
-          v === 'enemy' ? rel(r.relations, pi, x) === 'enemy' : rel(r.relations, pi, x) === 'allied',
-        );
-        expect(wrong).toEqual([]);
-      }),
-      { seed: SEED, numRuns: 400 },
-    );
-  });
-  test('a Treat to a realm the bot held a grudge against when it declared only while a truce holds', () => {
-    fc.assert(
-      fc.property(worldSpec, (w) => {
-        const r = playWorld(w);
-        const wrong = written(r).filter(([pi, x, v]) => {
-          const held = ((r.grudgesBefore[pi] as number[] | null) ?? []).includes(x);
-          return v === 'treat' && held && r.truces[pi]?.[String(x)] == null;
-        });
-        expect(wrong).toEqual([]);
-      }),
-      { seed: SEED, numRuns: 400 },
-    );
-  });
-  test('every human realm’s war on a bot it has met is remembered once, after the grudges it already held; nothing else', () => {
-    fc.assert(
-      fc.property(worldSpec, (w) => {
-        const r = playWorld(w);
-        const locked = w.safeStart && r.b.G.turn < 6;
-        const want = r.b.G.players.map((_, pi) => {
-          const was = r.grudgesBefore[pi] as number[] | null;
-          const fresh_ =
-            !locked && r.s.bots.includes(pi)
-              ? [0, 1, 2].filter(
-                  (h) =>
-                    !r.s.bots.includes(h) &&
-                    r.before[String(h)]?.[String(pi)] === 'enemy' &&
-                    must(w.realms[h], 'realm').met.includes(pi),
-                )
-              : [];
-          const all = [...(was ?? []), ...fresh_.filter((h) => !(was ?? []).includes(h))];
-          return was || all.length ? all : null;
-        });
-        expect(r.b.G.players.map((p) => json((p as Raw)['botGrudges'] ?? null))).toEqual(want);
-      }),
-      { seed: SEED, numRuns: 400 },
-    );
-  });
-  test('under Safe Start nothing at all: no declaration, no grudge, no truce', () => {
-    fc.assert(
-      fc.property(worldSpec, (w) => {
-        const r = playWorld({ ...w, safeStart: true });
-        expect({
-          written: written(r),
-          grudges: r.b.G.players.map((p) => json((p as Raw)['botGrudges'] ?? null)),
-          truces: r.truces,
-        }).toEqual({
-          written: [],
-          grudges: r.grudgesBefore,
-          truces: r.players.map((p) => p['_botGrudgeTruce'] ?? {}),
-        });
-      }),
-      { seed: SEED, numRuns: 200 },
-    );
-  });
+  test(
+    'only bots’ declarations are written, each a Treat or a war, toward a realm the bot met when the turn began that stands in the game, never itself',
+    timeLimitForPropertyRuns(theRuns(400), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(worldSpec, (w) => {
+          const r = playWorld(w);
+          const stands = (pi: number) => {
+            const p = r.players[pi];
+            return !!p && !p['conceded'] && (r.kings.has(pi) || !!r.lands[pi]);
+          };
+          const wrong = written(r).filter(
+            ([pi, x, v]) =>
+              !r.s.bots.includes(pi) ||
+              (v !== 'treat' && v !== 'enemy') ||
+              x === pi ||
+              !(r.atStart[String(pi)] ?? []).includes(x) ||
+              !stands(x) ||
+              !stands(pi),
+          );
+          expect(wrong).toEqual([]);
+        }),
+        { seed: SEED, numRuns: theRuns(400) },
+      );
+    },
+  );
+  test(
+    'never war on a realm already at war with the bot, never a Treat to an ally',
+    timeLimitForPropertyRuns(theRuns(400), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(worldSpec, (w) => {
+          const r = playWorld(w);
+          const wrong = written(r).filter(([pi, x, v]) =>
+            v === 'enemy' ? rel(r.relations, pi, x) === 'enemy' : rel(r.relations, pi, x) === 'allied',
+          );
+          expect(wrong).toEqual([]);
+        }),
+        { seed: SEED, numRuns: theRuns(400) },
+      );
+    },
+  );
+  test(
+    'a Treat to a realm the bot held a grudge against when it declared only while a truce holds',
+    timeLimitForPropertyRuns(theRuns(400), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(worldSpec, (w) => {
+          const r = playWorld(w);
+          const wrong = written(r).filter(([pi, x, v]) => {
+            const held = ((r.grudgesBefore[pi] as number[] | null) ?? []).includes(x);
+            return v === 'treat' && held && r.truces[pi]?.[String(x)] == null;
+          });
+          expect(wrong).toEqual([]);
+        }),
+        { seed: SEED, numRuns: theRuns(400) },
+      );
+    },
+  );
+  test(
+    'every human realm’s war on a bot it has met is remembered once, after the grudges it already held; nothing else',
+    timeLimitForPropertyRuns(theRuns(400), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(worldSpec, (w) => {
+          const r = playWorld(w);
+          const locked = w.safeStart && r.b.G.turn < 6;
+          const want = r.b.G.players.map((_, pi) => {
+            const was = r.grudgesBefore[pi] as number[] | null;
+            const fresh_ =
+              !locked && r.s.bots.includes(pi)
+                ? [0, 1, 2].filter(
+                    (h) =>
+                      !r.s.bots.includes(h) &&
+                      r.before[String(h)]?.[String(pi)] === 'enemy' &&
+                      must(w.realms[h], 'realm').met.includes(pi),
+                  )
+                : [];
+            const all = [...(was ?? []), ...fresh_.filter((h) => !(was ?? []).includes(h))];
+            return was || all.length ? all : null;
+          });
+          expect(r.b.G.players.map((p) => json((p as Raw)['botGrudges'] ?? null))).toEqual(want);
+        }),
+        { seed: SEED, numRuns: theRuns(400) },
+      );
+    },
+  );
+  test(
+    'under Safe Start nothing at all: no declaration, no grudge, no truce',
+    timeLimitForPropertyRuns(theRuns(200), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(worldSpec, (w) => {
+          const r = playWorld({ ...w, safeStart: true });
+          expect({
+            written: written(r),
+            grudges: r.b.G.players.map((p) => json((p as Raw)['botGrudges'] ?? null)),
+            truces: r.truces,
+          }).toEqual({
+            written: [],
+            grudges: r.grudgesBefore,
+            truces: r.players.map((p) => p['_botGrudgeTruce'] ?? {}),
+          });
+        }),
+        { seed: SEED, numRuns: theRuns(200) },
+      );
+    },
+  );
 });

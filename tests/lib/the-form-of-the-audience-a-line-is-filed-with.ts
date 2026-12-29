@@ -4,9 +4,10 @@
 // A kind of line whose audience is "its event's" (src/engine/turn/events-and-their-audiences.ts,
 // THE_KINDS_WHOSE_AUDIENCE_IS_THEIR_EVENTS) is read by whoever its caller names, so nothing in the engine's tables says
 // whether it is one realm's own business. The pinned table says it instead: for each such kind, each form its audience
-// takes in the pinned games (tests/simulation/each-kind-of-line-whose-caller-gives-its-audience-is-filed-with-a-pinned-
-// form-in-whole-bot-games.test.ts), so a line told to its realm that a change files for the world to see shows as a
-// form that isn't pinned. A kind no pinned game files has no form pinned.
+// takes. Whole pinned games are held to it (tests/simulation/each-kind-of-line-whose-caller-gives-its-audience-is-filed-with-a-pinned-
+// form-in-whole-bot-games.test.ts), and so is the callers' code (tests/static/each-audience-a-caller-writes-beside-its-
+// lines-fact-is-of-a-form-pinned-for-its-kind.test.ts), so a line told to its realm that a change files for the world to
+// see shows as a form that isn't pinned. A kind no pinned game files has the forms a person read in its callers.
 //
 // A form names the grants of an audience (LineAudience), in this order, joined by "+": "told" (it names a realm to
 // tell), "actor" (it names the realm whose deed it is), "seen:world", "seen:there" or "seen:battle", and "except" (it
@@ -42,7 +43,7 @@ export const EVERY_FORM_OF_AN_AUDIENCE: readonly string[] = [[], [0]].flatMap((r
 export const THE_PINNED_TABLES_FILE =
   'tests/fixtures/the-audiences-lines-are-filed-with/the-forms-each-kind-of-line-whose-caller-gives-its-audience-is-filed-with.json';
 
-/** The pinned table: each kind whose audience is its event's, and the forms its audience takes in the pinned games. */
+/** The pinned table: each kind whose audience is its event's, and the forms its audience takes. */
 export function thePinnedFormsOfEachKind(): Record<string, string[]> {
   const table: unknown = JSON.parse(fs.readFileSync(path.resolve(THE_PINNED_TABLES_FILE), 'utf8'));
   if (table === null || typeof table !== 'object' || Array.isArray(table))

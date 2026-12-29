@@ -167,8 +167,8 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
   const monstersByTerrain: Readonly<Partial<Record<string, readonly string[]>>> = THE_WILD_MONSTERS_BY_TERRAIN;
   const players = setupPlayers.map((sp, pi) => {
     const best = theOneMadeSure(provinces[theOneMadeSure(homeCells[pi]).id]);
-    // Home province race always matches the king's race, and army pool updates accordingly
-    theBeastTakenOffTheMap(best, theWildBeastsOnTheMap); // a home made wild by the province pass gives its beast back (R-252)
+    // Home province race always matches the king's race, and army pool updates accordingly (a home is never wild country:
+    // the province pass, S3, leaves the homes out, and two homes never stand side by side)
     best.owner = pi;
     best.npcArmies = 0;
     best.neutralDefenders = [];
@@ -361,8 +361,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
             // home (that home's own neighbour, or its ring's one wild province), or when it is another crown's only
             // wild country of the kind within two provinces of home (S10's rule): a cell that would need one is left,
             // and where every free cell needs one, the home goes without (R-104's "where the map allows").
+            // No cell leaves a crown that has two or more with none: two that one cell takes would touch each other,
+            // unless the cell is itself within two provinces of that crown's home, and then it is its wild country.
             // The dice: drawn only here, where the pass found no neighbour before.
-            const _homeCellIds = new Set(homeCells.map((c) => c.id)); // a later home made wild by the province pass is no wild province: its own tailoring makes it a home
             const _besideAnEarlierHome = new Set(
               playerStarts.flatMap((h) => getNeighborsP(h, cols, rows, provinces).map((n) => n.id)),
             );
@@ -378,14 +379,14 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
               const itsWildCountry = new Set<number>();
               getNeighborsP(othersHome, cols, rows, provinces).forEach((n) => {
                 [n, ...getNeighborsP(n, cols, rows, provinces)].forEach((q) => {
-                  if (!_homeCellIds.has(q.id) && theKindOfAWildLandProvince(q) === kind) itsWildCountry.add(q.id);
+                  if (theKindOfAWildLandProvince(q) === kind) itsWildCountry.add(q.id);
                 });
               });
               if (itsWildCountry.size === 1) itsWildCountry.forEach((id) => _anotherCrownsOnly.add(id));
             });
             const _thoseThatWouldGiveWay = (n: AProvinceAsTheWorldIsMadeIt) =>
               getNeighborsP(n, cols, rows, provinces).filter(
-                (q) => !_thisRing.has(q.id) && !_homeCellIds.has(q.id) && theKindOfAWildLandProvince(q) === kind,
+                (q) => !_thisRing.has(q.id) && theKindOfAWildLandProvince(q) === kind,
               );
             // of the cells whose every such province may give way, the one with the fewest (the first of them, as listed)
             cand = _pick(

@@ -72,7 +72,6 @@ import {
   theSpysItemsMakeHisSpySure,
   theTaxTheHeroesItemsAdd,
 } from '../engine/rules/the-registry-of-magic-item-effects.ts';
-import { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { effSkillOf, skillBonusBreakdown } from '../engine/heroes/skills-and-hp.ts';
 import { lairRumourKey } from '../engine/rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
@@ -768,9 +767,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       items: (asItsGuardReadsIt(c.items) ?? []).map((it: Item | null | undefined) =>
         it ? { ...it, slot: itemSlot(it), lore: itemLore(it), acquiredThisTurn: itemAcquiredThisTurn(c, it) } : it,
       ),
-      // the share of a province the items he wears add as he marches into it, as the Move order asks the items'
-      // registry: the order form's march-in share reads it
-      theShareHisWornItemsAddToAMarchIn: theExplorationTheMoversItemsAdd(activeItems(c)),
       pay: c.pay || 0,
       wageATurn: theWageEachHeroDrawsATurn.get(c.id) ?? (c.pay || 0),
       locationId: c.location,

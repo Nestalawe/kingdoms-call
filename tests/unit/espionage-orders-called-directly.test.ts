@@ -65,6 +65,7 @@ import {
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { plainRealms } from '../lib/recruit-hire-and-realm-works-order-cases.ts';
 import type { LineFact, NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
+import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -1343,132 +1344,162 @@ describe('a pocket picked in a personal encounter (resolveCharVsChar, with the f
 
 // ── Properties ──────────────────────────────────────────────────────────────────────────────────────────────────
 const seed = Number(process.env['KC_SEED']) >>> 0 || 1;
+/** The inputs a property tries: `runs` of them, ten times as many in the nightly's KC_FULL run. */
+const theRuns = (runs: number): number => (process.env['KC_FULL'] === '1' ? runs * 10 : runs);
+/** What each input may take: a world staged and played on the engine's modules. */
+const MS_AN_INPUT = 150;
 describe('properties of the espionage orders', () => {
   const ITEMS = ['Tome of Tactics', 'Kingsteel Longsword', 'Mithril Armour', 'Bronze Buckler'];
-  test('Steal makes and loses no gold and no item: what one side loses the other gains', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: 9 }),
-        fc.subarray(ITEMS),
-        fc.integer({ min: 0, max: 300 }),
-        fc.integer({ min: 1, max: 100 }),
-        fc.double({ min: 0, max: 0.99999, noNaN: true }),
-        fc.boolean(),
-        (thief, items, purse, roll, die, leading) => {
+  test(
+    'Steal makes and loses no gold and no item: what one side loses the other gains',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 0, max: 9 }),
+          fc.subarray(ITEMS),
+          fc.integer({ min: 0, max: 300 }),
+          fc.integer({ min: 1, max: 100 }),
+          fc.double({ min: 0, max: 0.99999, noNaN: true }),
+          fc.boolean(),
+          (thief, items, purse, roll, die, leading) => {
+            const b = fresh();
+            realm(b, 1)['gold'] = purse;
+            realm(b, 0)['gold'] = 10;
+            const m = rival(b);
+            m.items = items.map((n) => item(b, n));
+            if (leading) m.armies = companies(1);
+            const h = at(b, { thief });
+            const before = { gold: gold(b, 0) + gold(b, 1), items: [...pack(h), ...pack(m)].sort() };
+            rolls(
+              [roll],
+              () => {
+                play(b, h, o('steal', m.id));
+              },
+              die,
+            );
+            const after = { gold: gold(b, 0) + gold(b, 1), items: [...pack(h), ...pack(m)].sort() };
+            expect(after).toEqual(before);
+            expect(pack(h)).not.toContain('Mithril Armour');
+            expect(h.hp).toBeGreaterThanOrEqual(1);
+          },
+        ),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
+  test(
+    'a Grand Heist makes no gold and no item, and never leaves a treasury below 0',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 7, max: 9 }),
+          fc.integer({ min: 0, max: 500 }),
+          fc.integer({ min: 0, max: 3 }),
+          fc.integer({ min: 1, max: 100 }),
+          fc.double({ min: 0, max: 0.99999, noNaN: true }),
+          (thief, purse, parcels, roll, die) => {
+            const b = fresh();
+            b.own(b.X, 1);
+            b.X['tax'] = 9;
+            realm(b, 1)['gold'] = purse;
+            realm(b, 0)['gold'] = 0;
+            const to = rival(b, { at: ring1(b, 0) });
+            G_(b)['_itemDeliveries'] = Array.from({ length: parcels }, () => ({
+              toId: to.id,
+              items: [item(b, 'Tome of Tactics')],
+            }));
+            const h = at(b, { thief });
+            const count = () =>
+              pack(h).length +
+              (G_(b)['_itemDeliveries'] as { items: Item[] }[]).reduce((n, d) => n + d.items.length, 0);
+            const before = { gold: gold(b, 0) + gold(b, 1), items: count() };
+            rolls(
+              [roll],
+              () => {
+                play(b, h, o('grand_heist'), 1);
+              },
+              die,
+            );
+            expect({ gold: gold(b, 0) + gold(b, 1), items: count() }).toEqual(before);
+            expect(gold(b, 1)).toBeGreaterThanOrEqual(0);
+            expect(pack(h).length).toBeLessThanOrEqual(1);
+          },
+        ),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
+  test(
+    'a thief caught in the act never leaves a living thief or a realm’s victim below 1 HP, whoever can’t be killed',
+    timeLimitForPropertyRuns(theRuns(80), MS_AN_INPUT),
+    () => {
+      const scuffle = fn('thiefCaughtScuffle');
+      fc.assert(
+        fc.property(
+          fc.integer({ min: -5, max: 20 }),
+          fc.integer({ min: -5, max: 20 }),
+          fc.boolean(),
+          fc.boolean(),
+          (atkHp, defHp, thiefUnkillable, victimUnkillable) => {
+            const b = fresh();
+            const thief = at(b, { thief: 3 });
+            const victim = accepts(rival(b));
+            if (thiefUnkillable) thief['_unkillable'] = true;
+            if (victimUnkillable) victim['_unkillable'] = true;
+            duelEndsIn({ atkHp, defHp }, () => scuffle(b.tc, b.X, thief, victim, 'red-handed'));
+            expect([thief, victim].filter((c) => c.alive && c.hp < 1)).toEqual([]);
+          },
+        ),
+        { seed, numRuns: theRuns(80) },
+      );
+    },
+  );
+  test(
+    'Assassinate kills the mark exactly when the roll is within the chance',
+    timeLimitForPropertyRuns(theRuns(60), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 9, max: 9 }),
+          fc.integer({ min: 1, max: 100 }),
+          fc.boolean(),
+          (spy, roll, king) => {
+            const b = fresh();
+            const m = rival(b, { king });
+            const h = at(b, { spy });
+            rolls([roll], () => {
+              play(b, h, o('assassinate', m.id));
+            });
+            expect(m.alive).toBe(roll > (king ? 54 : 79));
+          },
+        ),
+        { seed, numRuns: theRuns(60) },
+      );
+    },
+  );
+  test(
+    'Sabotage takes at most one company, and only from the province named',
+    timeLimitForPropertyRuns(theRuns(40), MS_AN_INPUT),
+    () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 0, max: 4 }), fc.double({ min: 0, max: 0.99999, noNaN: true }), (n, die) => {
           const b = fresh();
-          realm(b, 1)['gold'] = purse;
-          realm(b, 0)['gold'] = 10;
-          const m = rival(b);
-          m.items = items.map((n) => item(b, n));
-          if (leading) m.armies = companies(1);
-          const h = at(b, { thief });
-          const before = { gold: gold(b, 0) + gold(b, 1), items: [...pack(h), ...pack(m)].sort() };
-          rolls(
-            [roll],
-            () => {
-              play(b, h, o('steal', m.id));
-            },
-            die,
-          );
-          const after = { gold: gold(b, 0) + gold(b, 1), items: [...pack(h), ...pack(m)].sort() };
-          expect(after).toEqual(before);
-          expect(pack(h)).not.toContain('Mithril Armour');
-          expect(h.hp).toBeGreaterThanOrEqual(1);
-        },
-      ),
-      { seed, numRuns: 60 },
-    );
-  });
-  test('a Grand Heist makes no gold and no item, and never leaves a treasury below 0', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 7, max: 9 }),
-        fc.integer({ min: 0, max: 500 }),
-        fc.integer({ min: 0, max: 3 }),
-        fc.integer({ min: 1, max: 100 }),
-        fc.double({ min: 0, max: 0.99999, noNaN: true }),
-        (thief, purse, parcels, roll, die) => {
-          const b = fresh();
-          b.own(b.X, 1);
-          b.X['tax'] = 9;
-          realm(b, 1)['gold'] = purse;
-          realm(b, 0)['gold'] = 0;
-          const to = rival(b, { at: ring1(b, 0) });
-          G_(b)['_itemDeliveries'] = Array.from({ length: parcels }, () => ({
-            toId: to.id,
-            items: [item(b, 'Tome of Tactics')],
-          }));
-          const h = at(b, { thief });
-          const count = () =>
-            pack(h).length + (G_(b)['_itemDeliveries'] as { items: Item[] }[]).reduce((n, d) => n + d.items.length, 0);
-          const before = { gold: gold(b, 0) + gold(b, 1), items: count() };
-          rolls(
-            [roll],
-            () => {
-              play(b, h, o('grand_heist'), 1);
-            },
-            die,
-          );
-          expect({ gold: gold(b, 0) + gold(b, 1), items: count() }).toEqual(before);
-          expect(gold(b, 1)).toBeGreaterThanOrEqual(0);
-          expect(pack(h).length).toBeLessThanOrEqual(1);
-        },
-      ),
-      { seed, numRuns: 60 },
-    );
-  });
-  test('a thief caught in the act never leaves a living thief or a realm’s victim below 1 HP, whoever can’t be killed', () => {
-    const scuffle = fn('thiefCaughtScuffle');
-    fc.assert(
-      fc.property(
-        fc.integer({ min: -5, max: 20 }),
-        fc.integer({ min: -5, max: 20 }),
-        fc.boolean(),
-        fc.boolean(),
-        (atkHp, defHp, thiefUnkillable, victimUnkillable) => {
-          const b = fresh();
-          const thief = at(b, { thief: 3 });
-          const victim = accepts(rival(b));
-          if (thiefUnkillable) thief['_unkillable'] = true;
-          if (victimUnkillable) victim['_unkillable'] = true;
-          duelEndsIn({ atkHp, defHp }, () => scuffle(b.tc, b.X, thief, victim, 'red-handed'));
-          expect([thief, victim].filter((c) => c.alive && c.hp < 1)).toEqual([]);
-        },
-      ),
-      { seed, numRuns: 80 },
-    );
-  });
-  test('Assassinate kills the mark exactly when the roll is within the chance', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 9, max: 9 }), fc.integer({ min: 1, max: 100 }), fc.boolean(), (spy, roll, king) => {
-        const b = fresh();
-        const m = rival(b, { king });
-        const h = at(b, { spy });
-        rolls([roll], () => {
-          play(b, h, o('assassinate', m.id));
-        });
-        expect(m.alive).toBe(roll > (king ? 54 : 79));
-      }),
-      { seed, numRuns: 60 },
-    );
-  });
-  test('Sabotage takes at most one company, and only from the province named', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 0, max: 4 }), fc.double({ min: 0, max: 0.99999, noNaN: true }), (n, die) => {
-        const b = fresh();
-        const p: Province = ring1(b, 0);
-        const q: Province = ring1(b, 1);
-        b.own(p, 1);
-        b.own(q, 1);
-        p.garrisonArmies = companies(n);
-        q.garrisonArmies = companies(2);
-        const h = at(b, { spy: 7 });
-        withDice(engine, [die], () => {
-          play(b, h, o('sabotage', p.id));
-        });
-        expect([p.garrisonArmies.length, q.garrisonArmies.length]).toEqual([Math.max(0, n - 1), 2]);
-      }),
-      { seed, numRuns: 40 },
-    );
-  });
+          const p: Province = ring1(b, 0);
+          const q: Province = ring1(b, 1);
+          b.own(p, 1);
+          b.own(q, 1);
+          p.garrisonArmies = companies(n);
+          q.garrisonArmies = companies(2);
+          const h = at(b, { spy: 7 });
+          withDice(engine, [die], () => {
+            play(b, h, o('sabotage', p.id));
+          });
+          expect([p.garrisonArmies.length, q.garrisonArmies.length]).toEqual([Math.max(0, n - 1), 2]);
+        }),
+        { seed, numRuns: theRuns(40) },
+      );
+    },
+  );
 });
