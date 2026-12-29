@@ -527,15 +527,12 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
       // allying again within the grace does not count him again.
       G.reckoning.bloc = theBlocAClaimStillCounts(G, G.reckoning);
       const share = reckoningShareOfTheseRealms(G, G.reckoning.bloc);
-      const theClaimantsSeat = G.reckoning.by;
-      const claimantAlive =
-        (G.players[G.reckoning.by]?.provinces ?? []).length > 0 ||
-        G.characters.some((c) => c.alive && c.player === theClaimantsSeat);
       // the claimant's PERSONAL floor is held for the life of the claim too, so rivals can break a
-      // bloc's claim by striking the claimant himself, not only by shrinking the whole bloc.
+      // bloc's claim by striking the claimant himself, not only by shrinking the whole bloc. A claimant with
+      // no land holds 0%, below any floor, so his claim ends here though his allies hold the bar.
       const _ownNow = reckoningOwnShare(G, G.reckoning.by),
         _minNow = thr * RECKONING_CALLER_MIN_FRAC;
-      if (!claimantAlive || share < thr) {
+      if (share < thr) {
         emit(turnContext, {
           type: 'system',
           fact: {
