@@ -2,6 +2,8 @@
 // on to each other (a realm as the setup hands it, a cell of the grid, a terrain, a ring cell's tailoring, a province as
 // the world is made, a hero as the world makes him), and the two checks of an element the code has just filled or made sure of. Moved out of
 // src/engine/world/generate.ts as they were, so each stage's file and generateNewGame import them from one place.
+// The stages keep a few fallbacks no row of content reaches today (a tax of none read as 1, a power of none as an empty
+// name). They stay on purpose: a slip in a content row then makes a plain province, not a game that can't be made.
 import type { Army, Item, Province } from '../../../schemas/saved-game-state.ts';
 
 /** A realm as the setup hands it to the world's making (the GM's Turn 0, the bots' setup, the tests): its seat and its

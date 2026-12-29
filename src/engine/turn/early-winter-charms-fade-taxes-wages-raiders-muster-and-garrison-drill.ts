@@ -727,6 +727,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
           const _h = _sparedHulls[_i];
           if (!_h) continue; // never: the loop has just checked _i is in the list, which holds only units
           const _oc = playerChars.find((ch: AHeroAsEarlyWinterReadsHisArmies) => (ch.armies ?? []).includes(_h));
+          // no hero leads it now: it went by another way since it was spared (one company held in two lists)
           if (!_oc) {
             _sparedHulls.splice(_i--, 1);
             continue;
@@ -950,6 +951,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
     (pv.garrisonArmies ?? []).forEach((a: ArmyInABattle | null | undefined) => {
       if (!a || a._isSkeletal || a._temporary || a._phantom || a._wildHuntUntilTurn != null) return;
       const _qi = QUALITY_TIERS.indexOf(a.quality);
+      // a company of the top grade, or of a grade unknown, draws no die: a die drawn here would move every later one
       if (_qi < 0 || _qi >= QUALITY_TIERS.length - 1) return;
       const drillBaseByQuality: Readonly<Record<string, number | undefined>> = UNIT_DRILL_BASE;
       const _ch = (drillBaseByQuality[a.quality] ?? 0) * GARRISON_DRILL_LEVEL * humanXPMult(a, pv.owner, G);
