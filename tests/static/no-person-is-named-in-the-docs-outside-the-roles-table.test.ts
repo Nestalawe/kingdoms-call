@@ -9,10 +9,11 @@
 // - No line names one (any case, as a whole word), but the roles table's own rows, in: a Markdown file under docs/,
 //   .github/ or .claude/skills/; CLAUDE.md, the root README.md, tests/README.md, supabase/README.md and each README.md
 //   under tools/; and every other file under .github/ and tools/ (the workflows, the scripts and the messages they
-//   post, the dangerous paths, the hooks). The site's and the repository's addresses are not names. A skill is read
-//   as a session reads the docs, so it says "a maintainer" or "the owner" too.
+//   post, the dangerous paths, the hooks); and every page of the site (src/*.html), whose messages people read. The
+//   site's and the repository's addresses are not names. A skill is read as a session reads the docs, so it says
+//   "a maintainer" or "the owner" too.
 // - No Markdown file under docs/ has a name in its path.
-// Not checked here: comments in src/, tests/ and the database (B-32g's row).
+// Not checked here: the scripts in src/, tests/ and the database (B-32g's row).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -63,6 +64,12 @@ const AN_ADDRESS = new RegExp(
   'gi',
 );
 
+/** The site's pages: a message one shows says "the GM", or "a maintainer". */
+const THE_PAGES = fs
+  .readdirSync(path.join(ROOT, 'src'))
+  .filter((f) => f.endsWith('.html'))
+  .map((f) => `src/${f}`);
+
 const SCANNED = [
   'CLAUDE.md',
   'README.md',
@@ -74,6 +81,7 @@ const SCANNED = [
   ...markdownUnder('tools').filter((f) => f.endsWith('/README.md')),
   ...notMarkdownUnder('.github'),
   ...notMarkdownUnder('tools'),
+  ...THE_PAGES,
 ];
 
 describe('no person is named in the docs outside the roles table', () => {
@@ -81,7 +89,13 @@ describe('no person is named in the docs outside the roles table', () => {
     expect(exists(ROLES_FILE), ROLES_FILE).toBe(true);
     expect(PEOPLE.length).toBeGreaterThanOrEqual(2);
     expect(SCANNED.length).toBeGreaterThan(100);
-    for (const file of ['README.md', 'tests/README.md', '.github/dangerous-paths', 'tools/hooks/before-stop.ts']) {
+    for (const file of [
+      'README.md',
+      'tests/README.md',
+      '.github/dangerous-paths',
+      'tools/hooks/before-stop.ts',
+      'src/kingdoms-call-overlord.html',
+    ]) {
       expect(SCANNED, file).toContain(file);
     }
   });

@@ -3,9 +3,9 @@
 // that make a province wild later (the creed's neighbour, S9; the wild country near the two crowns, S10) ask, before
 // they choose a cell, whether a province of the kind there would touch one of its own. One exception to the choosing:
 // where every free cell beside a Druidic or an Evil home would, the home takes one all the same and the
-// province it would touch is made a people's, so the two still never touch. And one to the rule: a crown
-// with no other way to wild country of its kind within two provinces has its ring's one wild province change kind (S10),
-// even where it then touches one of its own.
+// province it would touch is made a people's, so the two still never touch. The rule itself has none: the ring's one
+// wild province that S10 turns for a crown with no other way to its wild country asks nothing here, for a province of
+// that kind beside it would lie within two provinces of the home already, and S10 would have turned nothing.
 import { KC_UNIT_CLASS } from '../../../content/kingdoms-call-data.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 

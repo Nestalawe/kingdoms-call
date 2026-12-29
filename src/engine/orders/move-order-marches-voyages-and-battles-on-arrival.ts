@@ -1120,6 +1120,8 @@ export function resolveMoveOrder(
               kind: "a contingent misses the timing against a rival's province",
               allyName: ally.name,
               provinceName: toProv.name,
+              chance: unifyPct,
+              roll,
             },
             audience: { actor: c.player, realms: [c.player] },
             hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

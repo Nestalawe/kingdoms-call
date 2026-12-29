@@ -199,7 +199,13 @@ export type TheFactOfTheMoveOrdersLine =
       chance: number;
       roll: number;
     }
-  | { kind: "a contingent misses the timing against a rival's province"; allyName: string; provinceName: string }
+  | {
+      kind: "a contingent misses the timing against a rival's province";
+      allyName: string;
+      provinceName: string;
+      chance: number;
+      roll: number;
+    }
   | {
       kind: 'a defender is reinforced by the heroes beside him';
       heroName: string;

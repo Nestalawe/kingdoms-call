@@ -1,7 +1,7 @@
 // S10 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): wild country near the two crowns. A
 // Druidic king with no land Creature province within two provinces of home, and an Evil king with no land Monster
-// province, gets one cell turned wild for him, in place on the provinces' list.
+// province, gets one cell turned wild for him, in place on the provinces' list, where the map allows (R-561).
 import { KC_UNIT_CLASS } from '../../../content/kingdoms-call-data.ts';
 import { THE_WILD_COUNTRY_NEAR_THE_TWO_CROWNS } from '../../../content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { kcRng } from '../../rng.ts';
@@ -61,8 +61,8 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
   monstersByTerrain,
   theWildBeastsOnTheMap,
 }: WhatTheWildCountryNearTheTwoCrownsReads) {
-  // ── WILD COUNTRY NEAR THE TWO CROWNS (a maintainer, 2026-10-13) ── A Druidic king must have at
-  // least one land CREATURE province within two provinces of home, and an Evil king a land MONSTER
+  // ── WILD COUNTRY NEAR THE TWO CROWNS (a maintainer, 2026-10-13) ── Where the map allows (R-561), a Druidic king
+  // has at least one land CREATURE province within two provinces of home, and an Evil king a land MONSTER
   // province, so each crown can reach its speciality early. The alignment pass above only tries to
   // put one beside the home, and it can find no free neighbour; later homes' cap passes can also
   // re-race a primal province that sits two steps from an earlier home. This pass runs after every
@@ -72,7 +72,7 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
   // It never touches a home, any king's poor/prosperous pair, or a primal cell that is another
   // crown's only qualifying province. Wrong-family primal cells are preferred over humanoid ones (the
   // wild country only changes sides), then cells not of the king's own race. Where none of these is to be had, the
-  // ring's one wild province changes sides.
+  // ring's one wild province changes sides; where the ring has none to turn, the crown goes without.
   {
     const _nb = (p: AProvinceAsTheWorldIsMadeIt) => getNeighborsP(p, cols, rows, provinces).filter(Boolean);
     const _within2 = (h: AProvinceAsTheWorldIsMadeIt) => {
@@ -155,11 +155,12 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
         ),
       );
       const ring = ringHasPrimal ? [] : rank(shuffleP(_nb(cr.home).filter(ok)));
-      // Always (a maintainer's rule, item 12, and answer of 18 December 2026): where nothing else qualifies
-      // and the ring holds a wild province, that province changes sides: its beast goes back, and it is dealt one of
-      // the family wanted, even where it then touches one of its own kind (R-253 gives way here). Never one that is
-      // another crown's only wild country within two provinces: that crown, or this one, would go without, and this
-      // one does. The dice it draws are drawn only where the pass gave up before.
+      // Where nothing else qualifies and the ring holds a wild province (a maintainer's answer of 18 December 2026),
+      // that province changes sides: its beast goes back, and it is dealt one of the family wanted. It can't then
+      // touch one of its own kind: a province beside the ring is within two of home, so one of that kind there would
+      // have ended this pass above. Never one that is another crown's only wild country within two provinces: that
+      // crown, or this one, would go without, and this one does (R-561). The dice it draws are drawn only where the
+      // pass gave up before.
       const theRingsWildProvince = _nb(cr.home).find(
         (n) => n.terrain !== 'sea' && n.owner == null && isTheRaceTheWildsOrOneOfItsSubRaces(n.race) && !soleFor(n.id),
       );

@@ -1385,7 +1385,8 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // a capital opens beside wild country: a Pagan's beside a primal forest or jungle with ritual stones, a Druidic's
-  // beside Creatures, an Evil's beside Monsters (and a Druidic's or an Evil's has its kind within two provinces too)
+  // beside Creatures, an Evil's beside Monsters (and a Druidic's or an Evil's has its kind within two provinces too),
+  // each where the map allows
   'a-pagan-capital-opens-beside-the-ritual-stones': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
   'a-druidic-capital-opens-beside-creatures': { howItIsUsed: 'always on', alignment: 'Druidic', theNumbers: {} },
   // a Druidic realm's home is forest or jungle

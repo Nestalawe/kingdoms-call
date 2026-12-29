@@ -27,8 +27,9 @@ counts' list read their stages from the list's text. This file is the shape ever
   a stage that takes a beast off the map gives it back.
 - **Two wild provinces of a kind never touch** (R-253): S3 places its wild cells so; the stages that make a
   province wild later (S9, S10) ask `two-wild-provinces-of-a-kind-never-touch.ts` before they choose a cell. Two
-  exceptions (R-441): S9 gives a home its wild neighbour and turns the same-kind province it would touch into a
-  people's; S10, where nothing else qualifies, changes the kind of the ring's one wild province.
+  cells are taken without asking (R-441), and neither ends beside one of its kind: S9 gives a home its wild neighbour
+  and turns the same-kind province it would touch into a people's; S10, where nothing else qualifies, changes the kind
+  of the ring's one wild province, which has none of that kind beside it.
 - **The picking farthest first**, `src/engine/world/the-cells-picked-farthest-first-none-beside-another-of-its-kind.ts`,
   is the one rule that spreads a kind of place as evenly as the map allows: each pick is the cell, of those that may
   take one, farthest in steps from every one placed so far. S3's wild country pass, the ritual sites and the barrows

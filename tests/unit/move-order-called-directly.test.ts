@@ -253,6 +253,17 @@ describe('a friend marching on the same province in the same season may join the
       });
     }
   });
+  // Both lines of a rival's province give the chance and the roll, as a guarded province's do
+  test('against an enemy hero, the line of a friend who joins and of one who misses both give the chance and the roll', () => {
+    const joins = aFriendMarchesOn('an enemy hero', 0.22);
+    expect(joins.t).toContain(
+      `${joins.friend.name} unifies with ${joins.A.name} for the assault on ${joins.to.name}! (60% → roll 23 ✓)`,
+    );
+    const misses = aFriendMarchesOn('an enemy hero', 0.7);
+    expect(misses.t).toContain(
+      `${misses.friend.name} misses the timing — will attack ${misses.to.name} separately this phase. (60% → roll 71 ✗)`,
+    );
+  });
   // A friend who has already stepped or fought this phase doesn't join (no roll is made for him, so no line
   // of joining or missing); one who joins has marched, and carries the marks a march leaves.
   const ALREADY: [string, (b: Board, friend: Character) => void][] = [
