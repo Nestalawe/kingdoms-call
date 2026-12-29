@@ -183,8 +183,9 @@ npm run tune -- --weights missionsSignatureOrders.theUnitsAHostMustHoldToMakeABl
   (`league-report.md`, the search's table first, and `league-report.json`), and `the-search.json` (each candidate's
   values and standing in both leagues). The same options write the same files, byte for byte. Like the league, it exits
   1 (its files written) when the proposal fails the bar in the full league, or the full league's answer is "worse".
-- **The time:** a quick league takes about 0.7 minutes here and a full league about 15, so 8 candidates and 2
-  finalists take about 35 minutes. The proposal is only a proposal: the full league's answer and its bar say whether
+- **The time:** a quick league takes about 0.7 minutes and a full league about 15 on a computer with nothing else to do, so 8
+  candidates and 2 finalists take about 35 minutes. A full league took 50 minutes on the Windows computer beside light
+  work. The proposal is only a proposal: the full league's answer and its bar say whether
   it is better than today's bots.
 - **When a proposal lands:** when the full league's answer against today's weights is "better" and the bar holds (a
   maintainer's answer of 2 December; the requirement is
