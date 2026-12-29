@@ -20,7 +20,7 @@ const theDead = (n: number) =>
 
 /** A realm at peace whose king leads `kings` companies at the capital, with a barrow beside it; a necromancer who leads
  *  `his` companies, and a better general who can't raise the dead, stand on the far side. */
-function twoHeroesAndABarrow(alignment: string, kings: number, his = 0) {
+function twoHeroesAndABarrow(alignment: string, kings: number, his = 0, isHeAtTheBarrow = his > 0) {
   const s = aRealmOf(alignment);
   const { b } = s;
   b.G.world.provinces.forEach((p) => {
@@ -35,7 +35,7 @@ function twoHeroesAndABarrow(alignment: string, kings: number, his = 0) {
     battleGraves: [1, 2, 3].map(() => aCompany('Men-at-Arms')),
   });
   b.hero({ player: 0, at: b.X, king: true, troops: kings, skills: { necromancy: 2 } });
-  const necromancer = b.hero({ player: 0, at: his ? barrow : b.X, skills: { necromancy: 1 } });
+  const necromancer = b.hero({ player: 0, at: isHeAtTheBarrow ? barrow : b.X, skills: { necromancy: 1 } });
   Object.assign(necromancer, { armies: theDead(his) });
   const general = b.hero({ player: 0, at: b.X, skills: { tactical: 3, melee: 3 } });
   let theCommander: number | undefined;
@@ -63,5 +63,7 @@ test('he goes to the barrow, casts there, and stays with a host of three', () =>
   expect(alone.plan[1]).toBe(RAISE);
   const three = twoHeroesAndABarrow('Undead', 6, 3).plan;
   expect(three).toContain(RAISE);
+  const away = twoHeroesAndABarrow('Undead', 6, 3, false);
+  expect(away.plan.slice(0, 2)).toEqual([theStep(away.s, away.s.b.X, away.barrow), RAISE]);
   expect(three.some((o) => o.startsWith('move') || o.startsWith('leave_army'))).toBe(false);
 });
