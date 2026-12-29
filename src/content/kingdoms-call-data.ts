@@ -12260,7 +12260,7 @@ export const SAGE_DISCOVERIES_P = [
     id: 'sd08',
     name: 'War Academy',
     category: 'Military',
-    desc: 'Each army your characters keep in your capital (tax 10) has a 7% chance to be promoted one tier at the end of each turn.',
+    desc: 'Each army your characters keep in your founding capital, while you hold it, has a 7% chance to be promoted one tier at the end of each turn.',
     effect: { kind: 'homePromotion', pct: 0.07 },
   },
   {

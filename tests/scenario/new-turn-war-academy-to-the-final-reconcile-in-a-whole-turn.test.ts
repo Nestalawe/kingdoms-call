@@ -19,8 +19,8 @@
 // `lib/new-turn-war-academy-to-the-final-reconcile-cases.ts`, in game terms, with the dice fixed for the whole turn.
 // The War Academy: at a die under 7% each company the realm's heroes keep at home trains a grade (each told to the
 // realm alone, hero by hero), at 7% none (told so); not an Elite company or the risen dead (then nothing said), not
-// companies away or an ally's at the home; the home is the first province the realm holds with a tax of 10 or more, in
-// the map's order; none without one, nor without the Academy; two realms each their own. The wounded mend: Physick
+// companies away or an ally's at the home; the home is the realm's founding capital, whatever its tax, not another
+// province of tax 10; none once the capital is lost (R-560), nor without the Academy; two realms each their own. The wounded mend: Physick
 // Gardens 3 HP (told, the hero named), never past the maximum; Royal Physicians 4 for the king only; nobody for another
 // realm's gardens. The Informant Network names one captain of another realm the realm can't see (never an ally's: R-212), the
 // highest die the last of the roll, the lowest the first; nothing new for a captain on the realm's land or beside its
