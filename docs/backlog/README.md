@@ -165,7 +165,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 12. **Tests that would miss a fault:** built.
 13. **The backlog's check, the tests' words and the closings:** built.
 14. **The tools Claude plays a realm with:** built.
-15. **The tools (Windows, the league, the proofs):** 823, 824, 647, 648, 650, 688, 671, 886, 896, 920, 923, 725.
+15. **The tools (Windows, the league, the proofs):** built.
 16. **CI and staging:** 942, 349, 693, 314.
 
 **The order:** 6, 7, 8, 9 and 10. Batches 11 to 16
