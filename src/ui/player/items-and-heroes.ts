@@ -194,7 +194,7 @@ export function itemBoundTag(
   c: AHeroAsTheListsReadHim | null | undefined,
 ): KcSafeHtml | '' {
   if (!it || (!it.race && !it.alignment)) return '';
-  const who = it.race ? `${String(it.race)} characters` : `${String(it.alignment)} characters`;
+  const who = it.race ? `${it.race} characters` : `${String(it.alignment)} characters`;
   return itemUsableBy(it, c)
     ? ''
     : kcHtml` <span style="color:#7a1010;font-size:.72rem">[${who} only — unusable by this character]</span>`;
