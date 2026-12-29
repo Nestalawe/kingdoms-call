@@ -169,7 +169,7 @@ pull request each (batch 10 is two), but KD-657, which waits for P2-06 and P2-07
 15. **The tools (Windows, the league, the proofs):** built.
 16. **CI and staging:** built.
 
-**What is left:** every batch is built. KD-827 waits for question 450, and KD-657 for P2-06 and P2-07.
+**What is left:** every batch is built. KD-657 waits for P2-06 and P2-07.
 
 **Why here** (a maintainer's answer of 29 December): the defects players notice come first, then the computer realms, then
 what only the maintainers see.
