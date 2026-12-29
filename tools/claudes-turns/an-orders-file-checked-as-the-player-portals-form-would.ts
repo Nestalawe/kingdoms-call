@@ -13,9 +13,10 @@
 // - a hero who is not one of the realm's (his id is not in the report's list), or who has fallen: all his orders, his
 //   plan and an heir's points;
 // - a hero whose name in the file is not his name in the report: the same;
-// - one phase's order that is not in the hero's order list in that phase, or whose target is not one the form offers
-//   there, the phases before it given as the file gives them: that phase alone, which then reads "— Choose —" (the
-//   turn plays it as Defend, as it does any phase left unchosen); an order in a phase the form locks (before a hero
+// - one phase's order that is not in the hero's order list in that phase, or whose target or second choice (its `extra`:
+//   the province a spell is cast on, the hero who takes a company) is not one the form offers there, the phases before
+//   it given as the file gives them: that phase alone, which then reads "— Choose —" (the turn plays it as Defend, as it
+//   does any phase left unchosen); an order in a phase the form locks (before a hero
 //   hired this turn may act) is refused the same way;
 // - the orders of a hero hired, raised or charmed this turn (his card: `hired_…`, `resurrect_…`, `charm_…`) are
 //   judged the same way, after the heroes' (the order that makes the card comes first); a card no order made is
@@ -33,7 +34,9 @@ import { KC_PHASE_NAMES } from '../../src/content/kingdoms-call-data.ts';
 import { OrdersARealmSubmitsSchema } from '../../src/schemas/orders-a-realm-submits.ts';
 import type { TheFormsVerdict } from './the-orders-the-booted-form-offers-a-realms-heroes.ts';
 
-const AnOrderPickedSchema = z.object({ action: z.string(), target: z.string() }).strict();
+const AnOrderPickedSchema = z
+  .object({ action: z.string(), target: z.string(), extra: z.string().exactOptional() })
+  .strict();
 const APlanSetSchema = z
   .object({
     tactics: z.array(z.string()),
@@ -125,6 +128,7 @@ export function thePhasesRefused(file: AnOrdersFile, verdicts: Record<string, Th
       const order = file.orders[id]?.[ph];
       if (verdict === 'taken' || !order) return;
       const who = file.names[id] ?? `hero ${id}`;
+      const theOrder = order.target ? `${order.action} "${order.target}"` : order.action;
       refused.push({
         hero: id,
         phase: ph,
@@ -136,7 +140,9 @@ export function thePhasesRefused(file: AnOrdersFile, verdicts: Record<string, Th
               ? `${who} can give no order in ${phaseName(ph)}: the form locks it`
               : verdict === 'no card in the form'
                 ? `${who} has no orders in the form: no order this turn hires, raises or charms him`
-                : `${order.action} "${order.target}" is not a choice the form offers ${who} in ${phaseName(ph)}`,
+                : verdict === 'not a second choice the form offers'
+                  ? `${theOrder} with "${order.extra ?? ''}" is not a choice the form offers ${who} in ${phaseName(ph)}`
+                  : `${order.action} "${order.target}" is not a choice the form offers ${who} in ${phaseName(ph)}`,
       });
     });
   return refused;

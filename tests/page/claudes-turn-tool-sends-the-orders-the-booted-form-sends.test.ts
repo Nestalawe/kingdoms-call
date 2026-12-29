@@ -11,6 +11,14 @@
 // a plan (tactics, a battle cry, a duel stance) and a march, sent by the form, equal what the matrix's copy of the form
 // builds from the same choices (the copy its own page test holds to the portal), so the heir's points and the plans
 // reach the payload as a player's do.
+// Then, on a world with the realm's three heroes together at home (two known lairs there, two companies in the garrison,
+// two with the captain, two with the third, White Magic for the captain, the realm Pagan with its ritual site woken):
+// each order's second field and each kind of tick box. Taken and sent as the form sends them: Bless Province on a
+// province named, two lairs' rumours, one garrison company of two picked up, one company of two handed to a named hero,
+// a Rite of Blood's sacrifice and the company it empowers, and a spell whose second field the file leaves out (the
+// form's own default). Refused, each with its reason: a province out of the spell's reach, a company he doesn't lead, a
+// second field on an order that has none, and a company marked in the rite that isn't there. And what the form offers
+// for each of these, second choices included, as offered.json lists them.
 // Level 4 (page): what the form sends is assembled from its DOM (its selects, its hire cards and the province it
 // predicts a hero stands in), so only the booted portal can say it; a lower level would test a copy of the form.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -24,7 +32,10 @@ import {
   type AnOrdersFile,
   type ARefusal,
 } from '../../tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts';
-import { theBootedOrderForm } from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
+import {
+  theBootedOrderForm,
+  type AHerosOfferedOrders,
+} from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
 import { theOrdersThePlayerPortalSends } from '../../tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts';
 import type {
   StateTheFormReads,
@@ -184,5 +195,125 @@ describe('the tool sends what the booted form sends', () => {
     ]);
     const plan = (checked.sent as { encounterPlans: Record<string, Record<string, unknown>> }).encounterPlans[id];
     expect(plan).toMatchObject({ tactics: ['FL', 'ME'], notes: 'Hold the ford!', duelStance: 'accept' });
+  });
+});
+
+describe('an order’s second field and its tick boxes, wherever the form draws them', () => {
+  const home = king.location;
+  const together = structuredClone(world);
+  const [k, c, t] = [king, captain, third].map((h) => together.characters.find((x) => x.id === h.id));
+  const itsHome = together.world.provinces[home];
+  const realm = together.players[REALM];
+  const aLair = together.world.provinces.flatMap((q) => q.features).find((f) => !f.ritualSite && f.monster);
+  if (!k || !c || !t || !itsHome || !realm || !aLair) throw new Error('no realm 1 to stage together at home');
+  const aCompany = (unitName: string) => ({
+    ...{ type: 'Yeoman Longbows', quality: 'Average', race: 'Human' },
+    unitName,
+  });
+  for (const h of [c, t]) {
+    const was = together.world.provinces[h.location];
+    if (was) was.characters = was.characters.filter((id) => id !== h.id);
+    h.location = home;
+    itsHome.characters.push(h.id);
+  }
+  c.skills = { ...c.skills, white: 1 };
+  c.armies = [aCompany('The Fen Bows'), aCompany('The Moss Bows')];
+  t.armies = [aCompany('The Reed Bows'), aCompany('The Salt Bows')];
+  itsHome.garrisonArmies = [aCompany('The Gate Bows'), aCompany('The Wall Bows')];
+  realm.alignment = 'Pagan';
+  const known = (name: string) => ({ ...structuredClone(aLair), name, cleared: false, discoveredBy: [REALM] });
+  itsHome.features = [
+    known('The Old Den'),
+    known('The Low Den'),
+    { ...known('The Grey Ring'), monster: null, ritualSite: true, sacredTo: REALM },
+  ] as typeof itsHome.features;
+  const [kings, captains, thirds] = [String(k.id), String(c.id), String(t.id)];
+  const withSecond = (action: string, target: string, extra: string) => ({ action, target, extra });
+  let next: string;
+  let refusedOf: ARefusal[];
+  let sentOf: Record<string, Record<string, unknown>[]>;
+  let offered: AHerosOfferedOrders[];
+  const targetsOf = (id: string, order: string) =>
+    offered.find((h) => String(h.id) === id)?.orders.find((o) => o.order === order)?.targets;
+  beforeAll(async () => {
+    const report = reportOn(together);
+    offered = await form.offers(report, 1);
+    // a province beside home, which the captain may march to or cast on
+    const marches = targetsOf(captains, 'Move');
+    next =
+      (marches && 'choices' in marches ? marches.choices : [])
+        .map((x) => x.value.slice('prov:'.length))
+        .find((id) => id !== String(home)) ?? '';
+    const checked = await theOrdersFileChecked(form, report, 1, {
+      names: { [kings]: k.name, [captains]: c.name, [thirds]: t.name },
+      orders: {
+        [kings]: [pick('Hunting Rumours', '0,1'), pick('Pick Up Army', 'g:1'), withSecond('Rest', '', '7'), null, null],
+        [captains]: [
+          withSecond('Cast Spell', 'Bless Province', '99999'),
+          withSecond('Cast Spell', 'Bless Province', next),
+          withSecond('Leave/Transfer Army', 'The Moss Bows', thirds),
+          withSecond('Leave/Transfer Army', 'The Lost Bows', thirds),
+          pick('Leave/Transfer Army', 'all'),
+        ],
+        [thirds]: [
+          withSecond('Perform Rite', 'Blood Offering', 'S:9|E:0'),
+          withSecond('Perform Rite', 'Blood Offering', 'S:1|E:0'),
+          null,
+          null,
+          null,
+        ],
+      },
+      plans: {},
+      heirPoints: {},
+      discoveryChoices: {},
+      diplomacy: {},
+    });
+    refusedOf = checked.refused;
+    sentOf = (checked.sent as { orders: typeof sentOf }).orders;
+  }, 60_000);
+  test('each second field and each box ticked: sent as the form sends them', () => {
+    expect(sentOf[kings]?.[0]).toMatchObject({ action: 'Hunting Rumours', target: '0,1' });
+    expect(sentOf[kings]?.[1]).toMatchObject({ action: 'Pick Up Army', target: 'g:1' });
+    expect(sentOf[captains]?.[1]).toMatchObject({ action: 'Cast Spell', target: 'Bless Province', extra: next });
+    expect(sentOf[captains]?.[2]).toMatchObject({ target: 'The Moss Bows', extra: thirds });
+    expect(sentOf[thirds]?.[1]).toMatchObject({ target: 'Blood Offering', extra: 'S:1|E:0' });
+  });
+
+  test('a second field left out stays as the form has it: all his companies to the garrison', () => {
+    expect(sentOf[captains]?.[4]).toMatchObject({ action: 'Leave/Transfer Army', target: 'all', extra: '-1' });
+  });
+
+  test('a second choice, a box or a mark the form doesn’t offer: refused, each with its reason', () => {
+    expect(refusedOf.map((r) => [r.hero, r.phase, r.why])).toEqual(
+      expect.arrayContaining([
+        [kings, 2, `Rest with "7" is not a choice the form offers ${k.name} in Late Summer`],
+        [captains, 0, `Cast Spell "Bless Province" with "99999" is not a choice the form offers ${c.name} in Spring`],
+        [captains, 3, `Leave/Transfer Army "The Lost Bows" is not a choice the form offers ${c.name} in Fall`],
+        [thirds, 0, `Perform Rite "Blood Offering" with "S:9|E:0" is not a choice the form offers ${t.name} in Spring`],
+      ]),
+    );
+    expect(refusedOf).toHaveLength(4);
+  });
+
+  test('what the form offers: the boxes wherever it draws them, and each order’s or spell’s second choices', () => {
+    const choices = (id: string, order: string) => {
+      const targets = targetsOf(id, order);
+      return targets && 'choices' in targets ? targets.choices : [];
+    };
+    expect(targetsOf(kings, 'Hunting Rumours')?.kind).toBe('boxes');
+    expect(choices(kings, 'Hunting Rumours').map((x) => x.value)).toEqual(['0', '1']);
+    expect(choices(kings, 'Pick Up Army').map((x) => x.value)).toEqual(['all', 'g:0', 'g:1']);
+    expect(choices(captains, 'Leave/Transfer Army').map((x) => x.value)).toEqual([
+      'all',
+      'The Fen Bows',
+      'The Moss Bows',
+    ]);
+    const handOver = targetsOf(captains, 'Leave/Transfer Army');
+    expect((handOver && 'second' in handOver ? (handOver.second ?? []) : []).map((x) => x.value)).toEqual(
+      expect.arrayContaining(['-1', kings, thirds]),
+    );
+    const bless = choices(captains, 'Cast Spell').find((x) => x.value === 'Bless Province');
+    expect(bless?.second?.map((x) => x.value)).toEqual(expect.arrayContaining([String(home), next]));
+    expect(targetsOf(kings, 'Rest')).toEqual({ kind: 'none' });
   });
 });
