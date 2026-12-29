@@ -145,6 +145,13 @@ describe('Forced March: on a low roll the column slips in without giving battle,
       },
     ],
   ];
+  /** The companies that hold `to`: its neutral defenders, its garrison, and those of each hero there but realm 0's. */
+  const whoHolds = (b: Board, to: Province) => ({
+    neutralDefenders: names(to.neutralDefenders),
+    garrison: names(to.garrisonArmies),
+    heroes: b.G.characters.filter((c) => c.alive && c.location === to.id && c.player !== 0).map((c) => names(c.armies)),
+  });
+  const names = (armies: readonly Unit[]) => armies.map((a) => a.unitName);
   test.each(holders)('held by %s', (_, hold) => {
     for (const [die, slips] of [
       [0.1, true],
@@ -155,6 +162,7 @@ describe('Forced March: on a low roll the column slips in without giving battle,
       hold(b, to);
       const A = column(b, 0, b.X);
       startTheTurn(b);
+      const held = whoHolds(b, to);
       // every die the same: the march's own skill rolls come before the slip's
       withDice(engine, [die], () => {
         move(b, A, to.id, { fmSlip: true });
@@ -165,7 +173,9 @@ describe('Forced March: on a low roll the column slips in without giving battle,
         battle: t.includes(`Battle for ${to.name}`),
         stands: A.location,
         contestedIfSlipped: slips ? to._battleUnresolved : true,
-      }).toEqual({ slipped: slips, battle: !slips, stands: to.id, contestedIfSlipped: true });
+        // the column that slips past them leaves them as they were, none copied as the province's own defenders
+        heldIfSlipped: slips ? whoHolds(b, to) : held,
+      }).toEqual({ slipped: slips, battle: !slips, stands: to.id, contestedIfSlipped: true, heldIfSlipped: held });
     }
   });
 });
