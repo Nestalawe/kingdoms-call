@@ -6,6 +6,11 @@ import {
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theNightAttackOnceTheMarchIsPlanned } from './the-night-attack-an-evil-king-gives-for-his-first-step-into-land-he-attacks.ts';
+import {
+  itsLoneHeroesBlightItsPoorLand,
+  theBlightsAHeroGoesToLay,
+  theGoldForItsBlightsIsKeptBack,
+} from './the-poor-land-an-undead-realms-lone-heroes-go-to-blight.ts';
 import { theDeadAreBroughtToTheKing } from './the-skeletal-companies-an-undead-realms-heroes-bring-to-their-king.ts';
 import { theBattlesItsHeroesLedIn } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { theStepsAlongTheLeyItsHeroesTookIn } from '../world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts';
@@ -453,6 +458,7 @@ export function runBotMovement(
     const leaderAt = (provId: number) => leaders.find((l) => l.location === provId) ?? null;
     const homeId = botHomeId(input);
     theWagesOfTheDeadAreKeptBack(input, L); // before a host raises a company
+    theGoldForItsBlightsIsKeptBack(input, L); // R-569: an Undead realm's
     thePricesOfTheHolyWarAreKeptBack(input, L); // a Divine realm's
     itsSitesAreWokenFirst(input, L, roles, assigned).forEach((theOrders, id) => {
       const c = all.find((x) => x.id === id); // a Pagan realm's ritual sites
@@ -884,6 +890,15 @@ export function runBotMovement(
               L.hired.add(wanderer.id);
             }
             input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, mv));
+            return;
+          }
+        }
+        // ── BLIGHT POOR LAND (R-569): a hero of an Undead realm does so, where the realm can pay, before he roams. ──
+        if (!c.isKing && !isLeader && !roles.defenders.includes(c.id)) {
+          const theBlights = theBlightsAHeroGoesToLay(input, c, L, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length);
+          if (theBlights.length) {
+            input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, theBlights));
+            assigned.add(c.id);
             return;
           }
         }
@@ -1894,6 +1909,7 @@ export function runBotMovement(
     theNightAttackOnceTheMarchIsPlanned(input); // R-464: an Evil king's first step into land he attacks, by night
     itsLoneHeroesGarrisonItsEmptyLand(input, L); // a Good realm's
     theNecromancersRaiseTheDead(input, L); // an Undead realm's, in the phases their plans have to spare
+    itsLoneHeroesBlightItsPoorLand(input, L); // R-569: its heroes with nothing else to do
     theDeadAreBroughtToTheKing(input); // R-566: and its king's host gathers them
     botRunSlayerSchool(input, roles); // 2026-09-28 (a maintainer): mentors for the slayer, in their spare phases
   });

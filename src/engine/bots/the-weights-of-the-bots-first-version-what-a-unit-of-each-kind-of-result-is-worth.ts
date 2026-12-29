@@ -425,6 +425,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theCompaniesAnUndeadKingBindsForThoughMoreMayRise: 3,
     theCompaniesAnUndeadKingLeadsFromWhichASecondHostIsRaised: 4,
     theCompaniesAnUndeadRealmsSecondHostGathersAtABarrow: 4,
+    theProvincesAwayALoneHeroGoesToBlightLand: 4,
+    theBlightsAnUndeadRealmKeepsGoldBackFor: 2,
     theWorthOfABarrowToAnUndeadHost: 160,
     theWorthOfLandOnTheWayToABarrow: 80,
     whatEachProvinceToABarrowTakesOffThatWorth: 20,

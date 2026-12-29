@@ -874,6 +874,10 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theCompaniesAnUndeadKingLeadsFromWhichASecondHostIsRaised: z.number(),
   /** An Undead realm's second host stays at a barrow, raising the dead, until it has this many companies. */
   theCompaniesAnUndeadRealmsSecondHostGathersAtABarrow: z.number(),
+  /** The most provinces an Undead realm's hero with nothing to do walks to blight poor land. */
+  theProvincesAwayALoneHeroGoesToBlightLand: z.number(),
+  /** An Undead realm keeps the gold for this many blights back before its hosts raise living companies. */
+  theBlightsAnUndeadRealmKeepsGoldBackFor: z.number(),
   /** What a barrow an Undead realm knows of and doesn't hold adds to its province's score as its hosts' target. */
   theWorthOfABarrowToAnUndeadHost: z.number(),
   /** What land on the way to the nearest such barrow adds to its score as their target, before the way is counted. */

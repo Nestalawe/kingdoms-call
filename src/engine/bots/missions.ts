@@ -1019,25 +1019,30 @@ function theAwakeningABotsHeroGives(
 /** BLIGHT THE LAND (R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
  *  view shows the turn's checks pass there (his realm's, no sea, no capital, not blighted), it is taxed no more
  *  than blighting makes up for (R-415), it holds a garrison, has one ordered this turn or raises none, no other
- *  hero of the realm blights it this turn, and the treasury pays the price beyond the wages. */
-function theBlightABotsHeroGives(
+ *  hero of the realm blights it this turn, and the treasury, the gold kept back for blights with it (R-569), pays the
+ *  price beyond the wages. The land then pays the realm more than before: 1 tax and Grave Goods (R-527). */
+export function theBlightABotsHeroGives(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
 ) {
-  const sig = L.sig ?? {};
+  const sig = (L.sig ??= {});
   const theClaimed = (sig.blighted ??= []);
   const view = input.view();
   const here = view.provinces[P.id];
+  const { thePrice } = THE_ALIGNMENT_ORDERS['blight-the-land'].theNumbers;
+  const theGoldKept = sig.keptForItsBlights ?? 0;
+  const theGold = { ...L, budget: L.budget + theGoldKept };
   if (
     !here ||
+    !whetherAPurchaseLeavesTheWagesPaid(L, thePrice.value, 0) ||
     theClaimed.includes(P.id) ||
     whyAHeroMayNotBlightAProvince({
       itIsHisRealms: view.sight.owned.has(P.id),
       isItACapital: () => !!here.isAFoundingCapital,
       isItSea: () => here.terrain === 'sea',
       isItBlightedAlready: () => !!here.blighted,
-      theTreasury: () => theGoldACreedOrderMaySpend(L),
+      theTreasury: () => theGoldACreedOrderMaySpend(theGold),
     }).refused !== null
   )
     return null;
@@ -1052,7 +1057,10 @@ function theBlightABotsHeroGives(
   )
     return null;
   theClaimed.push(P.id);
-  botSpend(L, THE_ALIGNMENT_ORDERS['blight-the-land'].theNumbers.thePrice.value, 0);
+  const fromTheGoldKept = Math.min(theGoldKept, thePrice.value);
+  sig.keptForItsBlights = theGoldKept - fromTheGoldKept;
+  L.budget += fromTheGoldKept;
+  botSpend(L, thePrice.value, 0);
   return {
     action: THE_ALIGNMENT_ORDERS['blight-the-land'].key,
     target: '',

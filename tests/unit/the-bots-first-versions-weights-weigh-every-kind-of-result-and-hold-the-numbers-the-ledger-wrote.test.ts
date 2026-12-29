@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(573);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(575);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -562,6 +562,8 @@ test("each alignment's own orders' weights are the numbers the maintainer's answ
     theCompaniesAnUndeadKingBindsForThoughMoreMayRise: 3,
     theCompaniesAnUndeadKingLeadsFromWhichASecondHostIsRaised: 4,
     theCompaniesAnUndeadRealmsSecondHostGathersAtABarrow: 4,
+    theProvincesAwayALoneHeroGoesToBlightLand: 4,
+    theBlightsAnUndeadRealmKeepsGoldBackFor: 2,
     theWorthOfABarrowToAnUndeadHost: 160,
     theWorthOfLandOnTheWayToABarrow: 80,
     whatEachProvinceToABarrowTakesOffThatWorth: 20,
