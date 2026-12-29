@@ -774,7 +774,7 @@ describe('what a hero sees on the way in', () => {
     expect(found).toHaveLength(1);
     expect(textOf(b, A)).toContain(`Moving into ${to.name}, ${A.name} discovers the ${must(found[0], 'a lair').name}!`);
   });
-  // KD-766: the march's own sum, 100 / 11 × 11, came to a hair over 100, so the last stayed hidden for good
+  // R-442: the march's own sum, 100 / 11 × 11, came to a hair over 100, so the last stayed hidden for good
   test('a province of eleven lairs a march maps whole shows all eleven', () => {
     const b = board(engine, world, 0);
     const to = ring1(b, 0);
