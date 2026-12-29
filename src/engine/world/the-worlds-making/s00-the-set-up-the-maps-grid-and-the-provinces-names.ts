@@ -7,7 +7,6 @@
 import {
   PRIMAL_ARMY_DEFS_P,
   PRIMAL_UNIT_NAMES,
-  PROVINCE_ARMIES_P,
   THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
 } from '../../../content/kingdoms-call-data.ts';
 import {
@@ -75,13 +74,10 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
     if (kingsName) keepAHerosNameBack(kingsName);
   });
 
-  // the content's tables by any name: the humanoid races, the primal units' rows, the land armies by terrain and race,
-  // the features by terrain, the units' names by type
+  // the content's tables by any name: the humanoid races, the primal units' rows, the features by
+  // terrain, the units' names by type
   const humanoidRaces: ReadonlySet<string | null | undefined> = HUMANOID_RACES_GEN;
   const primalDefs: Readonly<Partial<Record<string, { readonly race?: string | undefined }>>> = PRIMAL_ARMY_DEFS_P;
-  const armiesByTerrainAndRace: Readonly<
-    Partial<Record<string, Readonly<Partial<Record<string, readonly string[]>>>>>
-  > = PROVINCE_ARMIES_P;
   const featurePools: Readonly<Partial<Record<string, readonly string[]>>> = FEATURE_POOLS_P;
   const unitNamesByType: Readonly<Partial<Record<string, readonly string[]>>> = PRIMAL_UNIT_NAMES;
 
@@ -187,7 +183,6 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
     seaTarget,
     humanoidRaces,
     primalDefs,
-    armiesByTerrainAndRace,
     featurePools,
     unitNamesByType,
     offEven,

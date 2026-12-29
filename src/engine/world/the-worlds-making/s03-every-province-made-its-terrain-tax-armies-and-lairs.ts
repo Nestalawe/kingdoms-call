@@ -51,9 +51,6 @@ export interface WhatEveryProvincesMakingReads {
   readonly seaTarget: number;
   readonly humanoidRaces: ReadonlySet<string | null | undefined>;
   readonly primalDefs: Readonly<Partial<Record<string, { readonly race?: string | undefined }>>>;
-  readonly armiesByTerrainAndRace: Readonly<
-    Partial<Record<string, Readonly<Partial<Record<string, readonly string[]>>>>>
-  >;
   readonly featurePools: Readonly<Partial<Record<string, readonly string[]>>>;
   readonly neighbourCells: (r: number, c: number) => ACellOfTheGrid[];
   readonly pickLand: () => ATerrainOfTheMaking;
@@ -73,7 +70,6 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
   seaTarget,
   humanoidRaces,
   primalDefs,
-  armiesByTerrainAndRace,
   featurePools,
   neighbourCells,
   pickLand,
@@ -255,20 +251,6 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         terrain === 'sea'
           ? 0
           : rP(EACH_PROVINCE.thePeopleOfALandProvince.theLeast, EACH_PROVINCE.thePeopleOfALandProvince.theMost);
-      // Build army pool — primal provinces recruit their single wild unit; all others use the pool.
-      let fullPool: readonly string[];
-      if (primalUnit) {
-        fullPool = [primalUnit];
-      } else if (terrain === 'sea') {
-        // Sea army pools are decided later by the province's sea TYPE (Primal / Whale / open
-        // water), so leave it empty here — the sea post-processing pass sets armyTypes
-        // definitively.
-        fullPool = [];
-      } else {
-        // Regular land province: pull army types for this terrain + race
-        const cell = armiesByTerrainAndRace[terrain] ?? {};
-        fullPool = cell[String(race)] ?? ['Shieldwall Levies'];
-      }
       // Randomise the available army pool: every humanoid province offers 2-3 recruitable unit
       // types IN ADDITION to its race's garrison unit (which is always available). Primal provinces
       // have a single wild unit and are capped by the size of their own pool.
@@ -278,7 +260,9 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         const hp = buildHumanoidPool(terrain, race, provincePoolSize(kcRng), kcRng); // provisional: the race-allocation pass below rebuilds it the same way (item 15: 2 or 3 types; a home is dealt its three types in S9)
         armyPool = [...hp.types, ...hp.garrison];
       } else {
-        // Primal (single wild unit) and sea provinces keep whatever their pool already holds.
+        // A wild province recruits its single wild unit. A sea's armies are decided later by its sea TYPE (Primal /
+        // Whale / open water): the seas' own pass sets its armyTypes, so its pool is empty here.
+        const fullPool: readonly string[] = primalUnit ? [primalUnit] : [];
         const nonGarrison = fullPool.filter((t) => !t.toLowerCase().includes('garrison'));
         const garrison = fullPool.filter((t) => t.toLowerCase().includes('garrison'));
         const poolCount = Math.min(
