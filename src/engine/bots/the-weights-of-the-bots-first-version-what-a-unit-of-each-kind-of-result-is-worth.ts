@@ -423,6 +423,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theProvincesAwayANecromancerGoesToTheDead: 3,
     theNecromancyAnUndeadRealmsHeroesPractiseTo: 3,
     theCompaniesAnUndeadKingBindsForThoughMoreMayRise: 3,
+    theCompaniesAnUndeadKingLeadsFromWhichASecondHostIsRaised: 4,
+    theCompaniesAnUndeadRealmsSecondHostGathersAtABarrow: 4,
     theWorthOfABarrowToAnUndeadHost: 160,
     theWorthOfLandOnTheWayToABarrow: 80,
     whatEachProvinceToABarrowTakesOffThatWorth: 20,

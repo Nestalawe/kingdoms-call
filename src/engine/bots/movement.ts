@@ -838,14 +838,15 @@ export function runBotMovement(
       // ── UNARMED: chase a wandering hero within reach (hire on arrival); an unarmed LEADER goes
       // home to
       // raise a host; a feeder with nothing to do here walks to a free muster province. ──
+      // A SECOND HOST: its commander goes to the nearest land that raises companies before any other errand; an Undead
+      // realm's stays at a barrow until his host has gathered
+      const theWayToRaiseIt = theWayToRaiseTheSecondHost(input, c, maxHops);
+      if (theWayToRaiseIt) {
+        input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, theWayToRaiseIt));
+        assigned.add(c.id);
+        return;
+      }
       if (!armed) {
-        // A SECOND HOST: its commander goes to the nearest land that raises companies before any other errand
-        const theWay = theWayToRaiseTheSecondHost(input, c, maxHops);
-        if (theWay) {
-          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, theWay));
-          assigned.add(c.id);
-          return;
-        }
         const hp = theHitPointsOf(c),
           mhp = c.maxHp;
         // ── SEEK A WANDERER first — a new hero outranks a
