@@ -38,7 +38,8 @@
 // to agents' edits; the browser specs have no retries, no `.only`, the Node check, a fixed time zone and locale, traces
 // on failure, and a server of `site/` or `KC_SITE` that is never one already running, and in the specs a focused or
 // skipped spec or a fixed wait is an error, with Playwright's recommended rules at full strength (one spec may wait for
-// the network to go quiet); CI runs the static checks and the static tests in a job each, side by side, every level and
+// the network to go quiet); CLAUDE.md's checks before a push and the review skill's hold each whole-tree check of CI's
+// that the quick check doesn't; CI runs the static checks and the static tests in a job each, side by side, every level and
 // the browser specs in exactly one job each, with no retries or ignored failures, `ci` and `db` keep their names, `ci`
 // needs every job but `db` and fails unless all passed, `db` lints the database's functions, and deploy waits for the
 // whole run; CI runs again when a label is added or removed, and a pull request has one CI run at a time: a new event
@@ -1510,6 +1511,25 @@ describe('CI', () => {
     }
     return problems;
   }
+  // The checks of CI's static job that a push needs run by hand: `npm run check` (and the Stop hook) runs ESLint and
+  // Prettier on the changed files only, and the rest over the whole tree.
+  const RUN_WHOLE_BY_THE_QUICK_CHECK = ['npm ci', 'npm run typecheck', 'npm run lint:arch', 'npm run ratchet'];
+  const leftOutBeforeAPush = (words: string): string[] =>
+    STATIC_JOBS[0][1].filter((c) => !RUN_WHOLE_BY_THE_QUICK_CHECK.includes(c) && !words.includes(`\`${c}\``));
+  test("CLAUDE.md's checks before a push, and the review skill's, hold each whole-tree check CI runs and the quick check doesn't", () => {
+    const beforeAPush = /^Before every push run [\s\S]*?: all green\./m.exec(read('CLAUDE.md'))?.[0] ?? '';
+    const inTheReview =
+      /^\d+\. \*\*The checks before a push\*\*[\s\S]*?\n(?=\n|\d+\. )/m.exec(
+        read('.claude/skills/the-review-before-a-batchs-pull-request/SKILL.md'),
+      )?.[0] ?? '';
+    expect({ 'CLAUDE.md': leftOutBeforeAPush(beforeAPush), 'the review': leftOutBeforeAPush(inTheReview) }).toEqual({
+      'CLAUDE.md': [],
+      'the review': [],
+    });
+    // Planted: the words without the format check.
+    expect(leftOutBeforeAPush(beforeAPush.replace('`npm run format:check`', ''))).toEqual(['npm run format:check']);
+  });
+
   test('the static checks and the static tests have a job each, side by side: every command the one job ran', () => {
     expect(staticJobsProblems(ci)).toEqual([]);
     // Planted copies: the ratchet dropped; the static tests made to wait for the checks; both back in one job.
