@@ -1049,24 +1049,20 @@ export function handleHeroDeath(
   // a vow is kept until its hero dies (Swear a Vow): it is free to swear again, and a hero raised from the dead
   // holds none
   delete deadChar.vow;
-  try {
-    recordForTheStatistics(turnContext, {
-      kind: "a hero's death, for the statistics",
-      record: {
-        ph: thePhaseADeathOrACaptureIsRecordedIn(turnContext),
-        charId: deadChar.id,
-        name: deadChar.name,
-        pi: deadChar.player,
-        king: Boolean(asItsGuardReadsIt(deadChar.isKing)),
-        prov: deadChar.location,
-        killerPi: killerChar?.player ?? null,
-        killerId: killerChar ? killerChar.id : null,
-        how: (opts.cause ?? '') || (killerChar ? (killerChar.player != null ? 'character' : 'neutral') : 'other'),
-      },
-    });
-  } catch {
-    // the statistics never stop a hero's death
-  }
+  recordForTheStatistics(turnContext, () => ({
+    kind: "a hero's death, for the statistics",
+    record: {
+      ph: thePhaseADeathOrACaptureIsRecordedIn(turnContext),
+      charId: deadChar.id,
+      name: deadChar.name,
+      pi: deadChar.player,
+      king: Boolean(asItsGuardReadsIt(deadChar.isKing)),
+      prov: deadChar.location,
+      killerPi: killerChar?.player ?? null,
+      killerId: killerChar ? killerChar.id : null,
+      how: (opts.cause ?? '') || (killerChar ? (killerChar.player != null ? 'character' : 'neutral') : 'other'),
+    },
+  }));
   flushDeferredSkillLogsFor(turnContext, deadChar.id); // rises earned before death are reported now, not after the fight
   delete deadChar._defend;
   delete deadChar._pursuit; // the dead keep no watch and chase nobody

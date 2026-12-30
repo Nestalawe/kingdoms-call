@@ -435,12 +435,14 @@ test.for(THE_SETS_OF_STATS_ITEM_ROLE_READS)('%s: %s names no item effect (P1-19t
 // No function of src/engine/ outside rules/ uses a field of the wards a fighter wears, but the ones listed: what each
 // ward does is its entry's in the items' registry (src/engine/rules/, not counted), and the table is read by its
 // runners.
+// (read as this file loads: it reads and parses every file of the engine)
+const THE_WARD_USES: Record<string, string[]> = {};
+for (const [file, text] of theCodeFiles())
+  if (file.startsWith('src/engine/') && !file.startsWith('src/engine/rules/'))
+    for (const [fn, found] of everyWardUseByFunction(file, text))
+      THE_WARD_USES[fn] = [...(THE_WARD_USES[fn] ?? []), ...found];
 test("no function of the engine outside the registries uses a ward's field", () => {
-  const uses: Record<string, string[]> = {};
-  for (const [file, text] of theCodeFiles())
-    if (file.startsWith('src/engine/') && !file.startsWith('src/engine/rules/'))
-      for (const [fn, found] of everyWardUseByFunction(file, text)) uses[fn] = [...(uses[fn] ?? []), ...found];
-  expect(uses).toEqual(WARD_USES_LEFT_TO_A_LATER_STEP);
+  expect(THE_WARD_USES).toEqual(WARD_USES_LEFT_TO_A_LATER_STEP);
 });
 
 test("every use of a ward's field is found: on the table, through a name bound to it, and none other", () => {

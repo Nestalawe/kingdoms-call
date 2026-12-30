@@ -10,6 +10,7 @@
 // list, this check moves down beside the table's. Nothing here reads the page's dice. It also checks that the page
 // booted with no errors.
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 

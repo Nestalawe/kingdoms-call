@@ -10,6 +10,7 @@
 // portal booted in jsdom (tests/lib/boot.ts) on the fake Db at an older database, so it stops at
 // its notice with every module loaded and the orders column in the page, the form built from a hand-made report.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 

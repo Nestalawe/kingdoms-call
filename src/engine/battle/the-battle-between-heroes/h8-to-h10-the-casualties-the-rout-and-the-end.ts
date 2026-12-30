@@ -773,32 +773,28 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     betweenTwoHeroesHosts: true,
   };
   _tallyLost();
-  try {
-    recordForTheStatistics(turnContext, {
-      kind: 'a battle fought, for the statistics',
-      record: {
-        ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
-        prov: prov.id,
-        terrain: prov.terrain,
-        kind: 'pvp',
-        atkPi: atk.player,
-        atkChar: atk.id,
-        defPi: def.player,
-        defChar: def.id,
-        atkStr: Math.round(atkBaseStr),
-        defStr: Math.round(defBaseStr),
-        S: Math.round((_fortP.S || 0) * 1000) / 1000,
-        atkUnits: theAttackersLedIn,
-        defUnits: theDefendersLedIn,
-        won,
-        atkLost: theBattlesState._mAtkLost,
-        defLost: theBattlesState._mDefLost,
-        carry: prov._carryOnRounds ?? 0,
-      },
-    });
-  } catch {
-    // the statistics never stop a battle
-  }
+  recordForTheStatistics(turnContext, () => ({
+    kind: 'a battle fought, for the statistics',
+    record: {
+      ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
+      prov: prov.id,
+      terrain: prov.terrain,
+      kind: 'pvp',
+      atkPi: atk.player,
+      atkChar: atk.id,
+      defPi: def.player,
+      defChar: def.id,
+      atkStr: Math.round(atkBaseStr),
+      defStr: Math.round(defBaseStr),
+      S: Math.round((_fortP.S || 0) * 1000) / 1000,
+      atkUnits: theAttackersLedIn,
+      defUnits: theDefendersLedIn,
+      won,
+      atkLost: theBattlesState._mAtkLost,
+      defLost: theBattlesState._mDefLost,
+      carry: prov._carryOnRounds ?? 0,
+    },
+  }));
   return {
     won,
     narrative,

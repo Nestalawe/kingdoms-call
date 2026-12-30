@@ -10,8 +10,10 @@
 // portal is booted in jsdom (tests/lib/boot.ts) on the fake Db at an older database, so it stops at its notice with
 // every module loaded.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import { THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 const errs: string[] = [];
@@ -30,25 +32,28 @@ const field = (id: string): HTMLInputElement | HTMLSelectElement => {
 };
 const settle = (ms = 150): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: makeAFakeDb(['20261010000000']).db,
-    url: 'https://example.org/p',
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = () => undefined;
-      w.console.warn = () => undefined;
-      w.console.log = () => undefined;
-    },
-  }).window;
-  doc = P['document'] as Document;
-  await settle(600);
-  const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
-  if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
-    throw new Error(`the page booted with other errors: ${bootErrors}`);
-  errs.length = 0;
-});
+beforeAll(
+  async () => {
+    P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
+      supabase: { createClient: () => ({}) },
+      db: makeAFakeDb(['20261010000000']).db,
+      url: 'https://example.org/p',
+      setup(w) {
+        w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
+        w.console.error = () => undefined;
+        w.console.warn = () => undefined;
+        w.console.log = () => undefined;
+      },
+    }).window;
+    doc = P['document'] as Document;
+    await settle(600);
+    const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
+    if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
+      throw new Error(`the page booted with other errors: ${bootErrors}`);
+    errs.length = 0;
+  },
+  timeLimitForTheWork({ pagesBooted: 1 }).timeout,
+);
 afterAll(() => {
   P.close();
 });

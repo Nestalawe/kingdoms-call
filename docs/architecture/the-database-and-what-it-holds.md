@@ -66,8 +66,8 @@ size, bot set-up, archived flag, …), built by `buildGameMeta` and written by e
 
 **Telemetry, results and records** use `game_id` as text, with no foreign key, so they outlive a
 deleted game unless deleted explicitly. `deleteGame` removes them; **Archive** (`setGameArchived`)
-keeps everything and hides the game from the active list and the watcher. Every telemetry hook in the
-turn path is wrapped in `try/catch`, so a telemetry bug can never cost a turn.
+keeps everything and hides the game from the active list and the watcher. A telemetry bug
+never costs a turn ([below](#hooks-in-the-turn-path-must-never-fail-a-turn)).
 
 ## Hall of Fame
 
@@ -268,20 +268,20 @@ silent no-op. Before adding a new reader, grep for `game_state` reads that don't
 
 ## Hooks in the turn path must never fail a turn
 
-Telemetry and Hall-of-Fame writes inside `runTurn` are each wrapped in `try { … } catch {}`. That's a
-contract: a statistics bug must never cost a turn. The price is that a broken hook is silent, so test
-hooks by checking the rows they write.
+Telemetry and Hall-of-Fame writes inside `runTurn` each catch their own faults: a statistics bug must never cost a
+turn. The fault is a warning in the browser's log. A fault in a rule still stops the turn.
 
-**The statistics' one door**. What `turn_events` records of a turn's battles, lair fights, captures, deaths
-and spells is a fact of its own, typed in its area's facts module beside the lines' kinds (a battle fought, a hero's
-death, a province changing hands, a spell worked in a fight or cast by the order, a lair fought): not a line, with no
-audience and no words. Each hook files its fact with `recordForTheStatistics(turnContext, fact)`
-(`engine/turn/events-and-their-audiences.ts`, beside `emit`), inside its own `try`, into `turnContext._tel`'s
-`factsInTheTurnsOrder`; never into the GM's log. The realms' two snapshots (`_tel.pre`, `_tel.orders`) are taken
-where they are. `buildReports` hands the writer `theStatisticsOfTheTurn(_tel)` (`views/the-statistics-of-the-turn.ts`):
-the snapshots, then one list a kind (`battles`, `encounters`, `captures`, `deaths`, `spells`), each record key for key
-in the turn's order, so the rows are the same. The lint rule `kc/narrative-lines-go-through-emit` refuses a write to
-`_tel`'s lists anywhere else.
+**The statistics' one door**. What `turn_events` records of a turn's battles, lair fights, captures, deaths and
+spells is a fact of its own, typed in its area's facts module beside the lines' kinds (a battle fought, a hero's
+death, a province changing hands, a spell worked in a fight or cast by the order, a lair fought): not a line,
+with no audience and no words. Each hook files its fact with `recordForTheStatistics(turnContext, () => fact)`
+(`engine/turn/events-and-their-audiences.ts`, beside `emit`), which catches a fault in making it or filing it,
+into `turnContext._tel`'s `factsInTheTurnsOrder`; never into the GM's log. The realms' two snapshots
+(`_tel.pre`, `_tel.orders`) are taken where they are. `buildReports` hands the writer
+`theStatisticsOfTheTurn(_tel)` (`views/the-statistics-of-the-turn.ts`): the snapshots, then one list a kind
+(`battles`, `encounters`, `captures`, `deaths`, `spells`), each record key for key in the turn's order, so the
+rows are the same. The lint rule `kc/narrative-lines-go-through-emit` refuses a write to `_tel`'s lists anywhere
+else.
 
 - Read hook values from the scope they're in. The NPC and player-vs-player combat paths name the same
   thing differently.

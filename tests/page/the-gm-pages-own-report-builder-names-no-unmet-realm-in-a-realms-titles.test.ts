@@ -10,6 +10,7 @@
 // these calls are the last a test makes to two names the GM page keeps for its tests (src/ui/gm/globals.ts). Without
 // them tests/static/page-globals.test.ts fails, and taking the names off is a change to src/ of its own.
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';

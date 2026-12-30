@@ -6,7 +6,7 @@
 // no row (at bf2e300f).
 // Level 0 (static): it reads files and nothing runs.
 // - The rows are every table row under a header that starts "| Id |", in each file of docs/backlog/ but the finished
-//   lists. Each table has an Id, a Status and a PR column.
+//   lists. Each table has an Id, a Status and a PR column, and no line that starts with an id is left out of them.
 // - A row whose PR column names a pull request (#N) isn't ⬜ (not started).
 // - Each ruling whose file says "**Status:** Decided, not built" is named (R-NNN) in a row.
 // Not checked: that a pull request named is merged (that needs GitHub); the agent who updates the row checks it.
@@ -60,12 +60,18 @@ const notStartedWithAPullRequest = (rows: Row[]): string[] =>
 const rulingsToBuildWithNoRow = (rulingsToBuild: string[], rows: Row[]): string[] =>
   rulingsToBuild.filter((id) => !rows.some((r) => new RegExp(`\\b${id}\\b`).test(r.text)));
 
+/** The ids of the lines that look like a row wherever they stand (a bar, an id, a bar), in one file's text: read
+ *  without its tables, so a row the tables' reading misses shows, however few rows the backlog holds. */
+const theIdsThatStartALine = (text: string): string[] =>
+  [...text.matchAll(/^\| ([A-Z]+\d*-\d+\w*) \|/gm)].map((m) => m[1] ?? '');
+
 const backlogFiles = fs
   .readdirSync(path.join(ROOT, BACKLOG))
   .filter((f) => f.endsWith('.md') && !f.startsWith('finished-steps-'))
   .sort()
   .map((f) => `${BACKLOG}/${f}`);
-const read = backlogFiles.map((f) => theRowsIn(f, fs.readFileSync(path.join(ROOT, f), 'utf8')));
+const theirTexts = backlogFiles.map((f) => ({ file: f, text: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
+const read = theirTexts.map(({ file, text }) => theRowsIn(file, text));
 const ROWS = read.flatMap((r) => r.rows);
 
 /** Each ruling's id and the status its file gives, or none where the file's status line can't be read. */
@@ -95,13 +101,17 @@ describe("the backlog's statuses follow their pull requests, and each ruling to 
     expect(rows.map((r) => r.id)).toEqual(['P1-01', 'P1-02', 'P1-03']);
     expect(notStartedWithAPullRequest(rows)).toEqual(['sample.md P1-02']);
     expect(rulingsToBuildWithNoRow(['R-101', 'R-102'], rows)).toEqual(['R-102']);
+    const cutInTwo = sample.replace('| P1-02', '\n| P1-02');
+    expect(theRowsIn('cut.md', cutInTwo).rows.map((r) => r.id)).toEqual(['P1-01']);
+    expect(theIdsThatStartALine(cutInTwo)).toEqual(['P1-01', 'P1-02', 'P1-03']);
     expect(theRowsIn('old.md', '| Id | What | State |\n|---|---|---|\n').tablesMissingAColumn).toEqual(['old.md:1']);
   });
 
   test('the backlog and the rulings are read (a file the check misreads would let every row through)', () => {
     expect(backlogFiles).toContain(`${BACKLOG}/README.md`);
     expect(read.flatMap((r) => r.tablesMissingAColumn)).toEqual([]);
-    expect(ROWS.length).toBeGreaterThan(40);
+    expect(ROWS.length).toBeGreaterThan(0);
+    expect(ROWS.map((r) => r.id)).toEqual(theirTexts.flatMap(({ text }) => theIdsThatStartALine(text)));
     // (every ruling may be built, so none waiting is no misreading: each file's status must be read instead)
     expect(STATUS_OF_EACH_RULING.length).toBeGreaterThan(400);
     expect(STATUS_OF_EACH_RULING.filter((r) => r.status === null).map((r) => r.id)).toEqual([]);

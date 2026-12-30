@@ -372,7 +372,8 @@ export function buildGameRecords(
           who: ch ? theField(ch, 'name') : null,
         };
       });
-    } catch {
+    } catch (e) {
+      console.warn("the Hall of Fame: the titles' standings were not recorded:", e);
       titleTop = null;
     }
   }
@@ -893,6 +894,7 @@ export async function writeGameRecord(gameId: unknown, opts?: WhatAGamesRecordIs
     renderLeaderboardBanner();
     return true;
   } catch (e) {
+    console.warn("the Hall of Fame: the game's record was not written:", e);
     _kcLbLastErr = String(theMessageOrTheValueCaught(e));
     return false;
   }
@@ -1238,8 +1240,9 @@ export async function writeTurnTelemetry(
     await writeGameResults(gs, gameRow, players);
     try {
       await writeGameRecord(gameRow.id, { gameRow, players, gs });
-    } catch {
-      // Hall of Fame (2026-09-27): its failure never stops the turn
+    } catch (e) {
+      // its failure never stops the turn
+      console.warn("the Hall of Fame: the game's record was not written:", e);
     }
   }
   return true;

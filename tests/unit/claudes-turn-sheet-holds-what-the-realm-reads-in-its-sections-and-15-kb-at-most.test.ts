@@ -134,6 +134,18 @@ describe('the sheet of a realm’s turn', () => {
     expect(sheet).toContain('## The turn before, as the realm read it (2000 lines)');
   });
 
+  test('Equip Items counts the items his slots may hold, one that two slots list once', () => {
+    const turn = aStagedTurn(1);
+    const rings = ['The First Ring', 'The Second Ring'].map((name) => ({ value: name, label: name }));
+    const slots = [
+      { slot: 'weapon', choices: [{ value: 'The Ash Spear', label: 'The Ash Spear' }] },
+      { slot: 'ring', choices: rings },
+      { slot: 'ring', choices: rings },
+    ];
+    turn.offered = [{ id: 7, name: 'Wren', orders: [{ order: 'Equip Items', targets: { kind: 'slots', slots } }] }];
+    expect(theSheetOfARealmsTurn(turn)).toContain('- 7 Wren: Equip Items (3)\n');
+  });
+
   test('a long section keeps its lines whole and says how many heroes it left out, and where', () => {
     const many = aStagedTurn(50, true);
     const heroes = Array.from({ length: 40 }, (_, i) => ({ id: 100 + i, name: `Hero ${String(i)} of the Long March` }));

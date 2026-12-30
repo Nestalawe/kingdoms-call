@@ -8,6 +8,7 @@
 // document set as the page's own. No world, dice or seeded input: each report names every value the words read (the
 // realm's creed, its standing, alliances allowed, the declaration pending).
 import { beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import {
   THE_NAME_THE_MAP_GIVES_EACH_STATE_TWO_REALMS_STAND_IN,

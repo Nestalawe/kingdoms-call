@@ -646,7 +646,9 @@ export function emit(turnContext: TurnContext, event: TurnEvent): void {
 // hands, a spell worked in a fight or cast by the order, a lair fought. Not a line: no audience, no words, no hero it
 // is filed under, never in the GM's log. recordForTheStatistics files each in the turn's order (turnContext._tel's
 // factsInTheTurnsOrder), and the views build the writer's lists from them after the turn (theStatisticsOfTheTurn,
-// src/views/the-statistics-of-the-turn.ts). Each caller keeps its own try: a statistics bug never costs a turn. The
+// src/views/the-statistics-of-the-turn.ts). A caller hands it how the record is made, so a fault in making it or in
+// filing it is caught here, for every caller: that record is lost, the browser's log says so, and the turn carries on
+// (a statistics bug never costs a turn; a fault in the rules still stops it). The
 // lint rule kc/narrative-lines-go-through-emit refuses a write to _tel's lists anywhere but here (the realms'
 // snapshots, pre and orders, are written where they are taken).
 
@@ -672,9 +674,17 @@ export function thePhaseADeathOrACaptureIsRecordedIn(
   return turnContext._logCtx.phase ?? turnContext._currentPhase ?? (turnContext._afterPhases ? 99 : null);
 }
 
-/** Files a fact for the turn's statistics, in the turn's order: the one way a record reaches them. */
-export function recordForTheStatistics(turnContext: Pick<TurnContext, '_tel'>, fact: TheFactForTheStatistics): void {
-  turnContext._tel.factsInTheTurnsOrder.push(fact);
+/** Files a fact for the turn's statistics, in the turn's order: the one way a record reaches them. `theFact` makes it,
+ *  reading only (no dice, nothing written): a fault in it loses that record alone, and is logged. */
+export function recordForTheStatistics(
+  turnContext: Pick<TurnContext, '_tel'>,
+  theFact: () => TheFactForTheStatistics,
+): void {
+  try {
+    turnContext._tel.factsInTheTurnsOrder.push(theFact());
+  } catch (e) {
+    console.warn('statistics: a record was lost:', e);
+  }
 }
 
 // ── A FIGHT'S NARRATIVE ────

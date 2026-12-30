@@ -16,6 +16,7 @@ const config = {
     'tools/building-the-site/*.ts',
     'tools/the-dev-server/*.ts',
     'tools/checking-the-code/*.ts',
+    'tools/the-changed-tests-at-several-seeds/*.ts',
     'tools/the-ratchet/*.ts',
     'tools/the-maps-of-the-imports/*.ts',
     'tools/the-sites-pages/*.ts',

@@ -15,11 +15,10 @@
 // The wide sea's case leaves out the lair stocking (items/lair-items.ts' ensureAllLairHoards, a spy that runs the real
 // one in every other case): it runs after the provinces are named, so their names are the same without it, and on the
 // 60 by 40 world it took nine tenths of the case's time (1.9 s of the case's 2.2 s locally; past 5 s on CI).
-import path from 'node:path';
-import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
-import { plantedSrc, replaceInitializer } from '../lib/source.ts';
-import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import '../lib/the-whole-engine.ts';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { replaceInitializer } from '../lib/source.ts';
+import { ofAPlantedCopysEngine } from '../lib/the-engine-of-a-planted-copy-imported-as-the-file-loads.ts';
 import { ensureAllLairHoards } from '../../src/engine/items/lair-items.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import {
@@ -277,35 +276,24 @@ test("on maps crowded with realms, every home keeps its ring's promises: a poor 
   expect(theRingsPromisesBrokenOnCrowdedMaps({ generateNewGame, kcRng, getNeighborsP })).toEqual([]);
 });
 
-describe('a crowded home with no prosperous neighbour (a planted copy of src/ in which no home finds one)', () => {
-  let planted: ReturnType<typeof plantedSrc> | undefined, made: TheMaking | undefined;
-  afterAll(() => {
-    planted?.remove();
-  });
-  // the copy made and its engine imported: every file of src/ twice
-  beforeAll(
-    async () => {
-      planted = plantedSrc({
-        // the homes' stage (S9 of the world's making), in its own file
-        'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
-          replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', 'prospNbr', 'null'),
-      });
-      await importTheWholeEngineFrom(planted.dir);
-      const from = async <M>(file: string) => (await import(path.join(planted?.dir ?? '', file))) as M;
-      made = {
-        generateNewGame: (await from<typeof import('../../src/engine/world/generate.ts')>('engine/world/generate.ts'))
-          .generateNewGame,
-        kcRng: (await from<typeof import('../../src/engine/rng.ts')>('engine/rng.ts')).kcRng,
-        getNeighborsP: (
-          await from<typeof import('../../src/engine/world/map-helpers.ts')>('engine/world/map-helpers.ts')
-        ).getNeighborsP,
-      };
-    },
-    timeLimitForTheWork({ everyFileReads: 2 }).timeout,
-  );
+// the copy's engine, imported as this file loads: no time limit holds it
+const theCopysEngine: TheMaking = await ofAPlantedCopysEngine(
+  {
+    // the homes' stage (S9 of the world's making), in its own file
+    'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
+      replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', 'prospNbr', 'null'),
+  },
+  async (from) => ({
+    generateNewGame: (await from<typeof import('../../src/engine/world/generate.ts')>('engine/world/generate.ts'))
+      .generateNewGame,
+    kcRng: (await from<typeof import('../../src/engine/rng.ts')>('engine/rng.ts')).kcRng,
+    getNeighborsP: (await from<typeof import('../../src/engine/world/map-helpers.ts')>('engine/world/map-helpers.ts'))
+      .getNeighborsP,
+  }),
+);
 
+describe('a crowded home with no prosperous neighbour (a planted copy of src/ in which no home finds one)', () => {
   test("forcing one never takes an earlier king's promised neighbour: every home keeps its ring's promises", () => {
-    if (!made) throw new Error("the planted copy's engine was not imported");
-    expect(theRingsPromisesBrokenOnCrowdedMaps(made)).toEqual([]);
+    expect(theRingsPromisesBrokenOnCrowdedMaps(theCopysEngine)).toEqual([]);
   });
 });

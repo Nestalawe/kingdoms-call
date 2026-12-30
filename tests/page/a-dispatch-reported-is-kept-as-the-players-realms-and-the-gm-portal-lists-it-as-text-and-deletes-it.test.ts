@@ -11,6 +11,7 @@
 // stand-in: tests/page/the-player-portals-dispatches-desk-and-screens-on-the-values-handed-them.test.ts ("a dispatch
 // reported") and tests/unit/the-gm-pages-start-up-sign-in-and-turn-mode-on-the-values-handed-them.test.ts.
 import { beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import {
   aGameMastersWorld,
