@@ -42,7 +42,7 @@ test(
     const r = spawnSync(
       process.execPath,
       [`--max-old-space-size=${String(THE_HEAPS_CEILING_MB)}`, tsc, '--noEmit', '-p', config],
-      { cwd: ROOT, encoding: 'utf8', timeout: 110_000 },
+      { cwd: ROOT, encoding: 'utf8', ...timeLimitForTheWork({ typeScriptPrograms: 3 }) },
     );
     expect({ status: r.status, signal: r.signal }, `${r.stdout}${r.stderr}`.slice(-2_000)).toEqual({
       status: 0,
