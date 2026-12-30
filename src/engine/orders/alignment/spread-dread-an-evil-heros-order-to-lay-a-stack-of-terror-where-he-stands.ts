@@ -61,6 +61,7 @@ export function resolveSpreadDreadOrder(
         heroName: c.name,
         provinceName: prov.name,
         stacks: whatItDid.theStacksRenewed,
+        theTerrorIsHisRealms: prov._terrorisedBy === c.player,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

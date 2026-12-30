@@ -9,6 +9,7 @@
 // a compile error (the `never` below).
 import type {
   AUnitAsTheNewTurnNamesIt,
+  NewTerrorOnAProvince,
   TheFactOfANewTurnsLine,
 } from '../../engine/turn/the-facts-the-new-turns-lines-record.ts';
 import { whatTheSavesCheckFoundInWords } from './what-the-saves-check-found-in-words.ts';
@@ -22,6 +23,11 @@ function anElementalsName(unit: AUnitAsTheNewTurnNamesIt): string {
 /** A beast of the Wild Hunt, as the line names it: its name, else its type, and its type. */
 function aBeastsName(unit: AUnitAsTheNewTurnNamesIt): string {
   return `${unit.unitName ?? unit.unitType} (${unit.unitType})`;
+}
+
+/** One province new Terror was laid on: "Fernwick: 2 stacks of Grimholt’s." */
+function theNewTerrorThere(p: NewTerrorOnAProvince): string {
+  return `${p.provinceName}: ${String(p.stacks)} stack${p.stacks !== 1 ? 's' : ''} of ${p.itsRealmsName === null ? 'a realm you have not met' : `${p.itsRealmsName}'s`}.`;
 }
 
 /** The words of one fact of the new turn's lines. */
@@ -43,6 +49,8 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
     }
     case "the Wild Hunt's beasts slip the binding":
       return `\u{1F43E} The Wild Hunt is done — ${fact.beasts.map(aBeastsName).join(', ')} slip the binding and melt back into the wilds, leaving ${fact.heroName}'s host.`;
+    case 'a realm is told of the new Terror on its land':
+      return `💀 New Terror on your land. ${fact.provinces.map(theNewTerrorThere).join(' ')} Armies defending there fight weaker against the realm whose Terror it is and its allies.`;
     case 'the Grand Library has no discovery left to unlock':
       return `📚 Grand Library: your scholars have already unlocked every known discovery.`;
     case "the Grand Library's scholars uncover a discovery":

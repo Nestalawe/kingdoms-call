@@ -88,7 +88,14 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'a hero swears a vow'; heroName: string; vow: AVow; provinceName: string }
   | { kind: 'only an Evil realm spreads dread'; heroName: string }
   | { kind: 'dread is spread only beyond the realm'; heroName: string; provinceName: string }
-  | { kind: 'a hero spreads dread anew where Terror grips'; heroName: string; provinceName: string; stacks: number }
+  | {
+      kind: 'a hero spreads dread anew where Terror grips';
+      heroName: string;
+      provinceName: string;
+      stacks: number;
+      /** The Terror there is his own realm's: only then does the line say how long it lasts (R-573). */
+      theTerrorIsHisRealms: boolean;
+    }
   | {
       kind: 'a hero spreads dread';
       /** The realm whose Terror it is, by its seat and its name (the count reads the seat). */

@@ -2114,8 +2114,8 @@ export const THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ = {
   // report's readings of it (src/views/turn-report.ts's `theTerrorARealmSees`)
   'a-provinces-terror': { theCreedsWhoseRealmsReadIt: ['Evil'] },
   // Watch-fires (R-274): the provinces its watch-fires reach (a province's `seen.withinTheWatchFires`), where it
-  // sees each hero of a realm at war with it who leads companies, with his best skill (a hero's `topSkill` in the
-  // heroes it sees, told as its fame band); the reach is the sight rules' row,
+  // sees each hero of another realm, and each local chieftain, who leads companies (R-575), with his best skill if it
+  // has met his realm (a hero's `topSkill` in the heroes it sees, told as its fame band); the reach is the sight rules' row,
   // THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH
   'the-watch-fires': { theCreedsWhoseRealmsReadIt: ['Good'] },
   // whether Terror lingers on a province where one of its own heroes stands (a province's

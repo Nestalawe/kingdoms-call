@@ -11,7 +11,8 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The schemas of `src/schemas/` against a real game: the balance matrix's `scripted-05`, played with the
 // engine's modules imported directly (no `vm`), its new game and the state after each of its turns to its end (its game
-// over, or the last turn; some state with a hero leading companies, an item held and a title's holder), and the orders
+// over, or the last turn; some state with a hero leading companies and a title's holder; its last state with an item
+// dealt to a hero as the turn deals one, since whether this game's heroes find one is its dice's), and the orders
 // its scripted realm sent each turn, each parsed strictly (`lib/strict-schema.ts`: every object `z.strictObject`, so a
 // key the schemas don't name fails too), and a payload with every field the merge reads, as the player portal writes
 // it. Planted faults in staged copies are refused where they are: a field of the wrong kind (the name repairs as text,
@@ -23,6 +24,8 @@
 import '../lib/the-whole-engine.ts';
 import { describe, expect, expectTypeOf, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
+import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
+import { settleTheItemsAHeroGained } from '../../src/engine/items/equipment.ts';
 import { resolveTurn } from '../../src/engine/run-turn.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import {
@@ -74,6 +77,19 @@ function playScripted05(): { states: Obj[]; orders: unknown[] } {
 
 const played = playScripted05();
 const last = (): Obj => copyOf(played.states[played.states.length - 1] ?? {});
+/** The last state, its first living hero dealt the treasury's first item, carried as the turn settles it; where he is
+ *  among the heroes, and where the item is among his. */
+function lastWithAnItemDealt() {
+  const s = last();
+  const heroes = s['characters'] as Obj[];
+  const at = heroes.findIndex((c) => c['alive'] === true);
+  const hero = heroes[at] as unknown as Character | undefined;
+  const item = { ...copyOf(ALL_MAGIC_ITEMS_P[0]), id: 1 } as unknown as Character['items'][number] | undefined;
+  if (!hero || !item) throw new Error('could not stage: a living hero and an item of the treasury');
+  hero.items.push(item);
+  settleTheItemsAHeroGained(hero, [item]);
+  return { s, at, item: item as unknown as Obj, itsPlace: hero.items.indexOf(item) };
+}
 
 describe("scripted-05's saved states and orders parse strictly", () => {
   test('the game is the new world and each of its turns, played to its end (its game over, or the last turn)', () => {
@@ -81,16 +97,18 @@ describe("scripted-05's saved states and orders parse strictly", () => {
     expect(Boolean(played.states.at(-1)?.['gameOver']) || played.states.length === MAX_TURNS + 1).toBe(true);
     expect(played.orders.length).toBe(played.states.length - 1);
   });
-  test("some state holds the late game's shapes the parse must meet: a hero leading companies, an item held, a title's holder", () => {
+  test("some state holds the late game's shapes the parse must meet: a hero leading companies, a title's holder", () => {
     const heroesOf = (state: Obj) => (state['characters'] as readonly (Obj | null)[] | undefined) ?? [];
     const aListHeld = (v: unknown) => Array.isArray(v) && v.length > 0;
     const holdersOf = (state: Obj) =>
       Object.values((state['_minorHolders'] as Record<string, Obj | null> | undefined) ?? {});
     expect({
       aHeroLeadingCompanies: played.states.some((s) => heroesOf(s).some((c) => aListHeld(c?.['armies']))),
-      anItemHeld: played.states.some((s) => heroesOf(s).some((c) => aListHeld(c?.['items']))),
       aTitlesHolder: played.states.some((s) => holdersOf(s).some((h) => h?.['charId'] != null)),
-    }).toEqual({ aHeroLeadingCompanies: true, anItemHeld: true, aTitlesHolder: true });
+    }).toEqual({ aHeroLeadingCompanies: true, aTitlesHolder: true });
+  });
+  test('the last state with an item dealt to a hero', () => {
+    expect(strictIssues(GameStateSchema, lastWithAnItemDealt().s)).toEqual([]);
   });
 
   test.for(played.states.map((s, i) => [i, s] as const))(
@@ -162,14 +180,10 @@ describe('planted faults are refused, where they are', () => {
 
   test("a value no slot holds: an item in a slot the slots' room table doesn't name", () => {
     // without the fix, any text passed as a slot, and the engine gave such a slot no room it could count (NaN)
-    const s = last();
-    const hero = (s['characters'] as Obj[]).find((c) => (c['items'] as unknown[] | undefined)?.length);
-    if (!hero) throw new Error('no hero holding an item in the last state');
-    const at = (s['characters'] as Obj[]).indexOf(hero);
-    const item = (hero['items'] as Obj[])[0];
-    if (item) item['slot'] = 'belt';
+    const { s, at, item, itsPlace } = lastWithAnItemDealt();
+    item['slot'] = 'belt';
     expect(strictIssues(GameStateSchema, s)).toEqual([
-      expect.stringMatching(new RegExp(`^characters\\.${String(at)}\\.items\\.0\\.slot: custom `)),
+      expect.stringMatching(new RegExp(`^characters\\.${String(at)}\\.items\\.${String(itsPlace)}\\.slot: custom `)),
     ]);
     expect(GameStateSchema.safeParse(s).success).toBe(false);
   });

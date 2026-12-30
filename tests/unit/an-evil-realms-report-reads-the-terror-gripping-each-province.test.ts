@@ -35,6 +35,7 @@ interface Terror {
   stacks: number;
   byYou: boolean;
   itsRealmsColour: string | null;
+  theTurnsAtWhoseStartItsStacksFade?: number[];
 }
 interface Report {
   worldMeta?: { provinces?: ({ id: number; terror?: Terror } | null)[] };
@@ -136,6 +137,20 @@ test("another Evil realm's Terror: read where the realm sees the province, in th
       return t ? [t.stacks, t.byYou, t.itsRealmsColour] : null;
     });
   };
+  // neither its report nor the view it plans from says when Vesk's stacks fade (R-573)
+  expect(
+    (buildTurnReport(theView()) as Report).worldMeta?.provinces?.find((r) => r?.id === beside.id)?.terror,
+  ).not.toHaveProperty('theTurnsAtWhoseStartItsStacksFade');
+  expect(Object.keys(seen[beside.id]?.terror ?? {}), 'the part is in its view').toContain('_terrorisedBy');
+  expect(Object.keys(seen[beside.id]?.terror ?? {}).filter((k) => k.includes('Turn'))).toEqual([]);
+  beside.visitedBy = [0];
+  const theIntelLine = ((buildTurnReport(theView()) as Report).intel ?? []).find(
+    (l) => typeof l === 'string' && /Terror \d+%/.test(l),
+  );
+  expect(theIntelLine, 'the intel line of the land beside it, once visited').toMatch(
+    /against its realm and its allies; all of it goes if the province changes hands\.$/,
+  );
+  delete beside.visitedBy;
   grimholt._encountered = [];
   expect(theStacksAndColour(), 'not met: no colour').toEqual([[2, false, null], [2, false, null], null, null]);
   grimholt._encountered = [1];
