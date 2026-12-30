@@ -480,7 +480,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,
-    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 4,
+    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 3,
     theHeroesAtCourtFromWhichARealmWithNoLandFrontierLeftWantsAnAdmiral: 2,
     whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked: 3,
     theHeroesAtCourtFromWhichAFlyingGeneralIsWanted: 5,

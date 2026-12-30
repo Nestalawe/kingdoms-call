@@ -625,7 +625,7 @@ test("strategyRoles' weights are the numbers bots/strategy.ts wrote inline befor
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,
-    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 4,
+    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 3,
     theHeroesAtCourtFromWhichARealmWithNoLandFrontierLeftWantsAnAdmiral: 2,
     whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked: 3,
     theHeroesAtCourtFromWhichAFlyingGeneralIsWanted: 5,
