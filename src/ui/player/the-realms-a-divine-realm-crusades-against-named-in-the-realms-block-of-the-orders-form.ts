@@ -1,8 +1,8 @@
 // ── THE CRUSADES, IN THE REALM'S BLOCK ────
-// Under the diplomacy list at the top of the orders, each realm this realm has a crusade against (R-285), and the turn it
-// was proclaimed in. A crusade changes only as a turn runs, so the lines are drawn once, with the form. They stand
-// outside the list because a game that may only declare war leaves out of it the realms already at war (R-255), and a
-// crusade is always against one of those.
+// In a game that may only declare war, the list at the top of the orders leaves out the realms already at war (R-255), and
+// a crusade is against one of those: so each realm this realm has a crusade against (R-285), and the turn it was
+// proclaimed in, stands under the list. In any other game the list names it on the realm's own row
+// (_renderDiplomacyInto). A crusade changes only as a turn runs, so the lines are drawn once, with the form.
 import { kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 
 /** The report as the crusades' lines read it: the realm's crusades, and the realms it has met by number. */

@@ -1099,6 +1099,14 @@ export function _renderDiplomacyInto(
     const theGoodRealmIs = whoseCreedBindsThisAlliance(reportRead.kingdom?.alignment, k.alignment);
     return theGoodRealmIs === null ? '' : theBondsOfThisAllianceOnTheDiplomacyCard(k.name ?? '', theGoodRealmIs);
   };
+  // R-285: beside a realm this one crusades against, since when
+  const theCrusadeAgainst = (k: ARealmTheDiplomacyShows) =>
+    (reportRead.kingdom?.crusades ?? [])
+      .filter((x) => x.against === k.index)
+      .map(
+        (x) =>
+          kcHtml` <span class="pill" style="background:#f3e3b3;color:#5c3d14">✠ Your crusade, since turn ${x.since}</span>`,
+      );
   const pendingLabel = (k: ARealmTheDiplomacyShows) => {
     const p = theDiplomaticChoices()[String(k.index)];
     if (p === THE_STATES_TWO_REALMS_STAND_IN.atWar)
@@ -1193,7 +1201,7 @@ export function _renderDiplomacyInto(
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <strong style="color:${(reportColour(k.color) ?? '') || '#333'}">${k.name}</strong>
         <span style="font-size:.72rem;color:#332c20">${k.alignment ?? ''}</span>
-        ${k.conceded || k.eliminated ? kcHtml`<span class="pill" style="background:#e6ded0;color:#3a2e18">${k.eliminated && !k.conceded ? '\u2620 Extinguished' : '\u{1F3F3} Conceded'}${k.conceded && k.concededTurn ? ` (turn ${String(k.concededTurn)})` : ''}</span>` : relBadge(k.relation)}
+        ${k.conceded || k.eliminated ? kcHtml`<span class="pill" style="background:#e6ded0;color:#3a2e18">${k.eliminated && !k.conceded ? '\u2620 Extinguished' : '\u{1F3F3} Conceded'}${k.conceded && k.concededTurn ? ` (turn ${String(k.concededTurn)})` : ''}</span>` : relBadge(k.relation)}${theCrusadeAgainst(k)}
         ${!k.conceded && !k.eliminated && k.offeredUs ? kcHtml`<span class="pill" style="background:#e3eefa;color:#1c3e6a" title="They proposed this last turn. Propose it back this turn to seal it.">🕊 Offered ${k.offeredUs === THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace ? 'peace' : 'an alliance'} last turn</span>` : ''}
       </div>
       <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${controls}</div>${theBondsOfTheAlliance(k)}

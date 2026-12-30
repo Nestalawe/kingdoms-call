@@ -56,6 +56,8 @@ export interface TheReportAsThePagesListsReadIt extends TheReportAsTheOrderFormR
     | (NonNullable<TheReportAsTheOrderFormReadsIt['kingdom']> & {
         readonly conceded?: unknown;
         readonly eliminated?: unknown;
+        /** A Divine realm's crusades: the realm each is against, and the turn it was proclaimed in (R-285). */
+        readonly crusades?: readonly { readonly against: number; readonly since: number }[] | null | undefined;
         readonly theUnitStrengthEffectsOfItsDiscoveries?: readonly TheEffectOfADiscovery[] | null | undefined;
       })
     | null

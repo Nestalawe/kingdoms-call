@@ -2,8 +2,8 @@
 // yet at war, beside the Reckoning and Concede, and has no "Diplomacy — declarations this turn" section. A Treat an
 // older draft held is dropped. Safe Start still withdraws the declaration until it ends. A game whose report doesn't say
 // it may only declare war (one begun with four realms or more, or before R-255) keeps its diplomacy section.
-// Under the list, in any game, stands each realm a Divine realm crusades against (R-285): a war-only list leaves out the
-// realms at war, and a crusade is always against one of those.
+// Each realm a Divine realm crusades against (R-285) is labelled on its own row of the list; a war-only list leaves out
+// the realms at war, so there it stands under the list.
 // What the report hands the form is unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war.test.ts.
 // Level 4 (page): the form is the player portal's own code (buildOrdersForm, which draws the realm's block and fills it
 // through _renderDiplomacyInto into the page's own orders column), so the page's template is needed with its modules: the
@@ -138,19 +138,33 @@ describe('a game whose report does not say it may only declare war keeps its dip
   });
 });
 
-describe('the realms a Divine realm crusades against stand under the list, in the same block', () => {
+describe("the realms a Divine realm crusades against are named in the realm's block", () => {
   const atWar = [KNOWN[0], KNOWN[1], { ...KNOWN[0], index: 5, name: 'Osterholt', relation: 'enemy' }];
   const crusades = [
     { against: 2, since: 4 },
     { against: 5, since: 6 },
   ];
+  const rows = () =>
+    [...doc.querySelectorAll('#orders-diplomacy strong')]
+      .filter((name) => atWar.some((k) => k?.name === name.textContent))
+      .map((name) => [
+        name.textContent,
+        [...(name.parentElement?.querySelectorAll('.pill') ?? [])]
+          .map((x) => x.textContent)
+          .find((x) => x.includes('crusade')) ?? false,
+      ]);
   const lines = () => [...doc.querySelectorAll('#orders-realm-top #orders-crusades > div')].map((x) => x.textContent);
-  test('every one of them is named, with its turn, in a game with diplomacy and in one that may only declare war', async () => {
+  test('every one of them, with its turn: on its own row of the list, or under a war-only list, which leaves it out', async () => {
+    await theFormFor({ alliancesAllowed: true, known: atWar }, {}, { alignment: 'Divine', crusades });
+    expect(rows()).toEqual([
+      ['Fernholt', false],
+      ['Duskmarch', '✠ Your crusade, since turn 4'],
+      ['Osterholt', '✠ Your crusade, since turn 6'],
+    ]);
+    expect(lines(), 'named once').toEqual([]);
     const named = ['Duskmarch, proclaimed in turn 4', 'Osterholt, proclaimed in turn 6'].map(
       (x) => `✠ Crusade against ${x}`,
     );
-    await theFormFor({ alliancesAllowed: true, known: atWar }, {}, { alignment: 'Divine', crusades });
-    expect(lines()).toEqual(named);
     await theFormFor({ alliancesAllowed: false, warOnly: true, known: atWar }, {}, { alignment: 'Divine', crusades });
     expect(lines()).toEqual(named);
   });

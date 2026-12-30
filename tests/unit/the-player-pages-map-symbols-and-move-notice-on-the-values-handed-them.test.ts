@@ -388,6 +388,27 @@ describe('map-symbols.ts: the diplomacy panel', () => {
     _renderDiplomacyInto(el, report as Parameters<typeof _renderDiplomacyInto>[1], withControls);
     return el?.innerHTML ?? '';
   };
+  test('each realm a Divine realm crusades against is labelled on its row, on the form and on the report’s card (R-285)', () => {
+    const known = [
+      { index: 1, name: 'Osk', relation: 'enemy' },
+      { index: 2, name: 'Vor', relation: 'enemy' },
+      { index: 3, name: 'Ulm', relation: 'enemy', conceded: true },
+    ];
+    const crusades = [
+      { against: 1, since: 4 },
+      { against: 3, since: 6 },
+    ];
+    for (const withControls of [true, false]) {
+      const out = panel({ kingdom: { alignment: 'Divine', crusades }, diplomacy: { known } }, withControls);
+      expect(out).toMatch(
+        /Osk<.*At war<.*Your crusade, since turn 4<.*Vor<.*Ulm<.*Conceded<.*Your crusade, since turn 6</s,
+      );
+      expect(out.match(/Your crusade/g)).toHaveLength(2);
+      expect(
+        panel({ kingdom: { alignment: 'Divine', crusades: [] }, diplomacy: { known } }, withControls),
+      ).not.toContain('crusade');
+    }
+  });
   test('no realm known, a report of none', () => {
     expect(panel(null, true)).toContain('You have not yet encountered another realm');
   });
