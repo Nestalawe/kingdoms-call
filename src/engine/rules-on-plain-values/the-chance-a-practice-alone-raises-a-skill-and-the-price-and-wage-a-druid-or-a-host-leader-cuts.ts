@@ -44,7 +44,8 @@ export function theBaseChanceAPracticeAloneRaisesASkill(theLevelHeHolds: number)
   return Number(THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL[Math.min(theLevelHeHolds, 4)]) / 100;
 }
 
-/** Perseverance: each practice he failed this turn multiplies his next practice's chance by 1.2. */
+/** Perseverance: each practice of a skill he failed this turn multiplies his next practice of that same skill by 1.2
+ *  (R-572). */
 export function thePerseveranceOfAHeroWhoFailedPracticesThisTurn(thePracticesHeFailedThisTurn: number): number {
   return Math.pow(1.2, thePracticesHeFailedThisTurn);
 }
@@ -75,7 +76,7 @@ export function isAHeroAQuickLearnerByHisRaceAndHisRealms(
 }
 
 /** The chance (0 to 1) a hero practising alone raises his skill: the base by the level he holds, plus what his realm's
- *  discoveries add, times his perseverance and his quick learners' share. Peers and a mentor work on top of it. */
+ *  discoveries add, times his perseverance (his failures at this skill this turn) and his quick learners' share. Peers and a mentor work on top of it. */
 export function theChanceAHeroPractisingAloneRaisesHisSkill(
   theLevelHeHolds: number,
   whatHisRealmsDiscoveriesAdd: number,

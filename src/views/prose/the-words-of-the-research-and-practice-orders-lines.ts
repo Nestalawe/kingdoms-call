@@ -45,7 +45,7 @@ function theReasonForThePracticesChance(fact: {
       (reason.discoveries.length ? ' ' + theDiscoveriesThatAdd(reason.discoveries) : '');
   }
   if (fact.earlierFailures > 0 && fact.belowCertain)
-    bonusReason += ` ×${fact.perseverance.toFixed(2)} for ${String(fact.earlierFailures)} earlier failed practice${fact.earlierFailures !== 1 ? 's' : ''} this turn`;
+    bonusReason += ` ×${fact.perseverance.toFixed(2)} for ${String(fact.earlierFailures)} earlier failed ${theSkillsName(fact.skill)} practice${fact.earlierFailures !== 1 ? 's' : ''} this turn`;
   if (fact.quickLearner && fact.belowCertain) bonusReason += ' ×1.5 (Human: Quick Learners)';
   if (fact.theGuilds !== 1 && fact.belowCertain) bonusReason += ` ×${String(fact.theGuilds)} (Guilds)`;
   return bonusReason;

@@ -1,7 +1,8 @@
 // ── THE FACTS THE NEW TURN'S LINES RECORD ──
 // The lines the new turn writes, in its two parts: the first (turn/new-turn-counter-king-succession-summons-and-spells-
 // end-and-the-grand-designs.ts): a Divine king who cannot return, a dynasty extinguished, a realm back in the game, an
-// heir crowned, the summoned elementals and the Wild Hunt's beasts released, the Grand Library's discovery or its end; the second
+// heir crowned, the summoned elementals and the Wild Hunt's beasts released, the new Terror on
+// a realm's land, the Grand Library's discovery or its end; the second
 // (turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts): the
 // War Academy's drills, the physick gardens' healing, the Informant Network's and the Arcane Observatory's reports, a
 // Divine hero's return or its grace lost, a mercenary band retired, and the GM's lines of the save's repairs and its
@@ -20,6 +21,14 @@ import type { TheAudienceOfAKindOfLine } from './events-and-their-audiences.ts';
 export interface AUnitAsTheNewTurnNamesIt {
   unitName: string | null;
   unitType: string;
+}
+
+/** A province of the realm's that new Terror was laid on this turn, as its line tells it (R-574): its name, the stacks
+ *  there as the new turn begins, and the name of the realm whose Terror it is (null for one the holder has not met). */
+export interface NewTerrorOnAProvince {
+  provinceName: string;
+  stacks: number;
+  itsRealmsName: string | null;
 }
 
 /** What a line of the new turn records. */
@@ -175,6 +184,11 @@ export type TheFactOfANewTurnsLine =
       places: string[];
     }
   | {
+      /** R-574: told to the holder alone. */
+      kind: 'a realm is told of the new Terror on its land';
+      provinces: NewTerrorOnAProvince[];
+    }
+  | {
       kind: 'a stale grave of a living hero is removed';
       heroName: string;
     };
@@ -210,5 +224,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_NEW_TURNS_LINE: Readonly<
   "the heroes' wandering tags are corrected": "its event's",
   'retired Sage discoveries are removed from the realms': "its event's",
   "the save the turn loaded differs from this build's schema": "its event's",
+  'a realm is told of the new Terror on its land': "its event's",
   'a stale grave of a living hero is removed': "its event's",
 };

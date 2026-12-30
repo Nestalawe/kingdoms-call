@@ -14,6 +14,7 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from './events-and-their-audiences.ts';
+import { tellEachRealmOfTheNewTerrorOnItsLand } from '../battle/evil-terror.ts';
 import type { TurnContext } from './context.ts';
 import { syncAllMaxHp } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
@@ -131,6 +132,7 @@ function theRiseQueuedThere(queued: unknown): ARiseTheIronThroneQueued {
 //      Wild Hunt bindings past their last turn; a hero hired this turn acts from every phase; the one-turn spell marks on
 //      heroes, companies and provinces end (Illusory Terrain and hidden lairs may fade; Part Sea and Flood give the
 //      land back; each stack of Terror past its three turns fades, R-530), and the King's Arm lent this turn comes back (R-473);
+//      then each realm is told of the new Terror laid on its land this turn (R-574);
 //   5. the Grand Designs: the Iron Throne's skeleton rises join their winners, and the Grand Library gives each Neutral
 //      realm that has it one Sage discovery.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else: it reads no value of the phase loop's. The
@@ -458,6 +460,9 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       theMarksOfABattleStillOnACompanyAreCleared(a);
     });
   });
+
+  // each holder is told of the new Terror laid on its land this turn, now that the old stacks have faded (R-574)
+  tellEachRealmOfTheNewTerrorOnItsLand(turnContext);
 
   // 7c2. sd35 Order of the Golden Shield: the king's earned-HP gain from a win is doubled, nothing
   // per-turn.

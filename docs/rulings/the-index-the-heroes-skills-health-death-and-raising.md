@@ -26,3 +26,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-486](R-486-a-realm-that-slew-a-hero-pays-him-double-while-he-serves-it.md) | A realm that slew a hero pays him double while he serves it | 2026-12-21 | Confirmed |
 | [R-487](R-487-the-record-of-who-slew-whom-starts-with-batch-cs-update.md) | The record of who slew whom starts with PR #1117's update | 2026-12-21 | Confirmed |
 | [R-526](R-526-a-heros-skill-breakdown-names-each-rule-of-his-realms-alignment-that-raises-it.md) | A hero's skill breakdown names each rule of his realm's alignment that raises it | 2026-12-26 | Confirmed |
+| [R-572](R-572-a-failed-practice-helps-only-the-next-practice-of-the-same-skill.md) | A failed practice helps only the next practice of the same skill | 2026-12-30 | Confirmed |

@@ -784,9 +784,10 @@
   <ul>
     <li id="watch-fires"><strong>Watch-fires</strong>: your watch-fires burn as far as <strong>2</strong> provinces from your land.
       <ul>
-        <li>In a province that close which your realm has seen before, you see every hero of a realm at war with you who leads companies.</li>
-        <li>Your map and report show the rough size of his host and his best skill as his fame tells it (renowned for, legendary for, or a heroic level of).</li>
-        <li><strong>Not lit this way:</strong> a lone hero, a hero not at war with you, a Druidic king's host on Hidden Paths in forest or jungle, a host in a Pagan realm's mist (Call the Mist), and a province you have never seen.</li>
+        <li>In a province that close which your realm has seen before, you see every hero of another realm who leads companies, at war with you or not, and every local chieftain who does.</li>
+        <li>Your map and report show the rough size of his host. For a hero of a realm you have met, they also show his best skill as his fame tells it (renowned for, legendary for, or a heroic level of).</li>
+        <li>Seeing a hero this way does not count as meeting his realm.</li>
+        <li><strong>Not lit this way:</strong> a lone hero, a wandering hero, a Druidic king's host on Hidden Paths in forest or jungle, a host in a Pagan realm's mist (Call the Mist), and a province you have never seen.</li>
       </ul>
     </li>
     <li id="creed-shared-sight"><strong>Shared sight</strong>: you and each realm allied with you, whatever its creed, see what the other sees of a realm you are both at war with: its heroes, the rough size of their hosts, and its garrisons.
@@ -1039,8 +1040,8 @@
         <li><strong>It all goes at once</strong> when the province changes hands.</li>
         <li><strong>A hero slain</strong> by your hero in a province your realm doesn't hold lays a stack there too, even where another Evil realm holds it.</li>
         <li><strong>Another Evil realm's Terror:</strong> where it already grips a province, your stacks add to it and it stays theirs.</li>
-        <li><strong>On your map</strong>, a province shows a small skull for each stack, in the colour of the realm whose Terror it is (red for a realm you haven't met). Its popup and your report say when each fades.</li>
-        <li><strong>Every realm sees</strong> the same on the provinces it holds, with the name of the realm whose Terror it is, once met. An Evil realm also sees its own Terror everywhere, and another Evil realm's on any province it can see now. No other realm sees it elsewhere.</li>
+        <li><strong>On your map</strong>, a province shows a small skull for each stack, in the colour of the realm whose Terror it is (red for a realm you haven't met). For your own Terror, its popup and your report say when each stack fades.</li>
+        <li><strong>Every realm sees</strong> the skulls on the provinces it holds, with the name of the realm whose Terror it is, once met, but not when the stacks fade: only the realm whose Terror it is sees that. Its Realm Events tell it when a new stack is laid on its land. An Evil realm also sees its own Terror everywhere, and another Evil realm's on any province it can see now. No other realm sees it elsewhere.</li>
       </ul>
     </li>
     <li id="creed-tribute-of-fear"><strong>Tribute of Fear</strong>: each Early Winter, each province your Terror grips that you do not hold pays you 1g.
@@ -1496,7 +1497,7 @@
   </table></div>
   <ul>
     <li><strong>Peers and mentors</strong> are your characters practising the <strong>same skill in the same province</strong> in the same phase. A mentor's level was already higher when the phase began. The order form pre-selects a companion's skill for you.</li>
-    <li><strong>Perseverance.</strong> Each practice that fails multiplies that character's next practice chance this turn by <strong>×1.2</strong>, cumulatively: three failures make the fourth ×1.73. A success resets it, and so does a new turn.</li>
+    <li><strong>Perseverance.</strong> Each practice of a skill that fails multiplies that character's next practice of the <strong>same skill</strong> this turn by <strong>×1.2</strong>, cumulatively: three failures make the fourth ×1.73. A success at that skill resets it, and so does a new turn. Practising another skill in between changes nothing.</li>
   </ul>
 
   <h4>What gives field experience</h4>
@@ -2934,7 +2935,7 @@
   <ul>
     <li><strong>An enemy lurking</strong> in a province you own, with no character of yours there: see <a href="#spotting-a-lurking-enemy">below</a>.</li>
     <li><strong>Wandering heroes and local chieftains</strong> may slip by, even beside your hero. Each turn one with Spy has a 5% chance per Spy level (up to 25%) to go unnoticed.
-      <ul><li>Not so if you spy the province, or a chieftain leads his host next to land you own (above).</li></ul></li>
+      <ul><li>Not so if you spy the province, or a chieftain leads his host next to land you own (above). Nor where a Good realm's <a href="#watch-fires">watch-fires</a> show his host.</li></ul></li>
   </ul>
 
   <h4>Hidden</h4>
@@ -2948,7 +2949,7 @@
 
   <h4>Sight some creeds have</h4>
   <ul>
-    <li><strong>Good:</strong> its <a href="#watch-fires">watch-fires</a> show enemy heroes leading units as far as two provinces from its land. It and its allies <a href="#good">share their sight</a> of a common enemy.</li>
+    <li><strong>Good:</strong> its <a href="#watch-fires">watch-fires</a> show other realms' heroes and local chieftains leading units as far as two provinces from its land, where it has been before. It and its allies <a href="#good">share their sight</a> of a common enemy.</li>
     <li><strong>Pagan:</strong> its <strong>ancestors</strong> keep watch where each hero who served it lies. It sees that province and those beside it as if a hero of its own stood there, until he is raised or the realm falls.
       <ul><li>So it meets the holder of each such province, and the realm of each hero it sees there.</li></ul></li>
   </ul>
@@ -2960,7 +2961,7 @@
     <li><strong>legendary for</strong> one they have carried far;</li>
     <li>a <strong>heroic level of</strong> one at the summit of the craft.</li>
   </ul>
-  <p>Another realm's living hero shows not even that, nor does a chieftain seen only leading his host next to your land. Your own characters, and any hero your spies have read, always show their exact levels.</p>
+  <p>Another realm's living hero shows not even that, nor does a chieftain seen only leading his host next to your land or by your watch-fires. Your watch-fires do show it of a hero whose realm you have met. Your own characters, and any hero your spies have read, always show their exact levels.</p>
 
   <h3 id="spotting-a-lurking-enemy">Spotting a lurking enemy in your own province</h3>
   <p>When an enemy character leading no army is in a province you own, and no character of yours is there, your garrison may spot him:</p>

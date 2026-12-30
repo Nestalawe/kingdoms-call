@@ -442,10 +442,11 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
         share: dispFloor(d.theShare * 100),
       }),
     );
-    // perseverance. Each FAILED practice this turn multiplies the character's next practice
-    // chance by 1.2 (cumulative); a success resets it. The streak is per character, any skill,
-    // and starts fresh each turn.
-    const _streak = c._practiceFailStreak?.turn === G.turn ? c._practiceFailStreak.n : 0;
+    // perseverance (R-572). Each FAILED practice of a skill this turn multiplies the character's next
+    // practice of the SAME skill by 1.2 (cumulative); a success resets that skill's count alone. The
+    // counts are per character and skill, and start fresh each turn.
+    const theFailuresBySkill = c._practiceFailStreak?.turn === G.turn ? (c._practiceFailStreak.bySkill ?? {}) : {};
+    const _streak = theFailuresBySkill[skill] ?? 0;
     const _persevere = thePerseveranceOfAHeroWhoFailedPracticesThisTurn(_streak);
     // 2026-10-14 (the owner): QUICK LEARNERS on the Practice ground too — a Human of a
     // Human realm practises at ×1.5, as they learn in the field (trySkillGain). A row of the race gifts.
@@ -504,7 +505,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     const _prPct = dispFloor(successChance * 100);
     const _prRoll = d100();
     if (_prRoll <= _prPct) {
-      c._practiceFailStreak = { turn: G.turn, n: 0 }; // success resets the streak
+      c._practiceFailStreak = { turn: G.turn, bySkill: { ...theFailuresBySkill, [skill]: 0 } }; // a success resets this skill's count
       const _prSkillsBefore = { ...theLevelsByAnyName(c.skills) };
       theLevelsByAnyName(c.skills)[skill] = ((theLevelsByAnyName(c.skills)[skill] ?? 0) || 0) + 1;
       // a practice rise counts toward the same per-turn tally that dampens EXPERIENCE gains
@@ -571,7 +572,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         }); // 2026-09-21: practice raised the wage silently
     } else {
-      c._practiceFailStreak = { turn: G.turn, n: _streak + 1 }; // the next practice this turn is ×1.2 likelier
+      c._practiceFailStreak = { turn: G.turn, bySkill: { ...theFailuresBySkill, [skill]: _streak + 1 } }; // the next practice of this skill this turn is ×1.2 likelier
       emit(turnContext, {
         type: 'system',
         fact: {
