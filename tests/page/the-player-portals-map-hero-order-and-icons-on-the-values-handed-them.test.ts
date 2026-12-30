@@ -316,6 +316,88 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(errs).toEqual([]);
   });
 
+  test('the shadows: black behind each light icon, white behind each dark one, in the realms’ own colours too', () => {
+    // One hex with every icon that has a shadow, drawn for a light realm (straw) beside a dark one (mauve), then the
+    // other way round.
+    const theMap = (ours: string, theirs: string) => ({
+      turnNumber: 5,
+      kingdom: { color: ours },
+      playerIndex: 0,
+      ownedProvinces: [],
+      visibleDeadHeroes: [{ name: 'Sir Fallow', locationId: 1 }],
+      graveIntel: [{ provinceId: 1, turn: 5, detail: [{ n: 1, k: 'Infantry' }] }],
+      worldMeta: {
+        cols: 1,
+        rows: 1,
+        provinces: [
+          {
+            id: 1,
+            row: 0,
+            col: 0,
+            terrain: 'plain',
+            name: 'Moonhold',
+            tier: 'live',
+            wealth: 'Rich',
+            ownerName: 'Grimholt',
+            ownerColor: theirs,
+            isHomeCapitalOfOwner: true,
+            ownArmyHere: true,
+            hadBattle: true,
+            hadCombat: true,
+            consecrated: true,
+            grandDesign: { name: 'A Wonder', active: true },
+            features: [
+              { name: 'Old Stones', ritualSite: true },
+              { name: 'Barrow of Moonhold', barrow: true },
+            ],
+            terror: { pct: 10, stacks: 1, byYou: false, itsRealmsName: 'Grimholt', itsRealmsColour: theirs },
+          },
+        ],
+      },
+    });
+    const theShades = (ours: string, theirs: string): Record<string, string | undefined> => {
+      stage(`viewingReport = null; currentReport = ${JSON.stringify(theMap(ours, theirs))};`);
+      call('showFullscreenMap');
+      const shades: Record<string, string | undefined> = {};
+      for (const n of doc.querySelectorAll('#map-fullscreen-modal svg [filter]')) {
+        const its = n.closest('[class^="sym-"]')?.getAttribute('class') ?? 'no icon';
+        const filter = n.getAttribute('filter') ?? '';
+        shades[its] = filter.includes('rgba(0,0,0,')
+          ? 'black'
+          : filter.includes('rgba(255,255,255,')
+            ? 'white'
+            : filter;
+      }
+      return shades;
+    };
+    const theSame = {
+      'sym-prosper': 'drop-shadow(0 0 1.5px #FFD700)', // its gold glow, not a shadow
+      'sym-dead': 'black',
+      'sym-battle': 'black',
+      'sym-combat': 'black',
+      'sym-consec': 'black',
+      'sym-graves': 'black',
+      'sym-wonder': 'black',
+      'sym-ritual': 'black',
+      'sym-barrow': 'black',
+    };
+    const STRAW = '#d8d890';
+    const MAUVE = '#906090';
+    expect(theShades(STRAW, MAUVE)).toEqual({
+      ...theSame,
+      'sym-flag': 'black',
+      'sym-capital': 'white',
+      'sym-terror': 'white',
+    });
+    expect(theShades(MAUVE, STRAW)).toEqual({
+      ...theSame,
+      'sym-flag': 'white',
+      'sym-capital': 'black',
+      'sym-terror': 'black',
+    });
+    expect(errs).toEqual([]);
+  });
+
   test('a found barrow: a drawn mound at the end of the bottom-left row, in the popup, the legend and the icon buttons', () => {
     // Batch "the player report and map", item 9 (R-465): a barrow the realm has found shows on its map as a drawn
     // shape (R-004), never the ⚰ that opens a battle's losses, and its own icon button hides it.

@@ -24,6 +24,7 @@ import {
   popupKnownChars,
   isADarkColour,
   terrorNoteP,
+  theShadowBehindAMapIcon,
   txtGlyph,
 } from './map-symbols.ts';
 import {
@@ -683,7 +684,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
         dt.setAttribute('stroke', '#241a12');
         dt.setAttribute('stroke-width', '0.35');
         dt.setAttribute('paint-order', 'stroke');
-        dt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))'); // same shadow as the graves cross
+        dt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.dead.fill, 1, 0.7));
         dt.setAttribute('pointer-events', 'none');
         // a `path` marker returns a NEW <g> carrying the attributes across — append the RETURN
         // VALUE, never `dt` itself, or the skull is built and thrown away (see mapSymSvg).
@@ -768,13 +769,14 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       btxt.setAttribute('text-anchor', 'middle');
       btxt.setAttribute('font-size', '9'); // ×1.5 of prior 6
       btxt.setAttribute('pointer-events', 'auto');
-      btxt.setAttribute('filter', 'drop-shadow(0 0 2px #000)');
+      const theSwords = pd.battleUnresolved ? MAP_SYM.battleOngoing : MAP_SYM.battle;
+      btxt.setAttribute('filter', theShadowBehindAMapIcon(theSwords.fill, 2));
       const _bt = document.createElementNS(svgNS, 'title');
       _bt.textContent = pd.battleUnresolved
         ? 'Battle still raging here — it will carry on next turn'
         : 'Battle fought here this turn';
       btxt.appendChild(_bt);
-      mapSymSvg(btxt, pd.battleUnresolved ? MAP_SYM.battleOngoing : MAP_SYM.battle);
+      mapSymSvg(btxt, theSwords);
       btxt.setAttribute('class', 'sym-battle');
       symbolLayer.appendChild(btxt);
     }
@@ -793,7 +795,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ctx2.setAttribute('text-anchor', 'middle');
       ctx2.setAttribute('font-size', '9');
       ctx2.setAttribute('pointer-events', 'auto');
-      ctx2.setAttribute('filter', 'drop-shadow(0 0 2px #000)');
+      ctx2.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.duel.fill, 2));
       const _ct = document.createElementNS(svgNS, 'title');
       _ct.textContent =
         'Personal combat fought here this turn — a duel, encounter or assassination attempt, not a field battle';
@@ -813,7 +815,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ctxt.setAttribute('text-anchor', 'middle');
       ctxt.setAttribute('font-size', '8');
       ctxt.setAttribute('pointer-events', 'none');
-      ctxt.setAttribute('filter', 'drop-shadow(0 0 2px #000)');
+      ctxt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.consecrate.fill, 2));
       mapSymSvg(ctxt, MAP_SYM.consecrate);
       ctxt.setAttribute('class', 'sym-consec');
       symbolLayer.appendChild(ctxt);
@@ -858,7 +860,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ktxt.setAttribute('stroke', '#ffffff');
       ktxt.setAttribute('stroke-width', '0.45');
       ktxt.setAttribute('paint-order', 'stroke');
-      ktxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.6))');
+      ktxt.setAttribute('filter', theShadowBehindAMapIcon(pd.ownerColor, 1, 0.6));
       ktxt.setAttribute('pointer-events', 'auto');
       const _kt = document.createElementNS(svgNS, 'title');
       _kt.textContent =
@@ -884,6 +886,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       const _fresh = _gi.turn != null && report.turnNumber != null && _gi.turn === report.turnNumber;
       const vx = x - HS * 0.62,
         vy = y + HS * 0.227;
+      const theCross = _fresh ? MAP_SYM.gravesFresh : MAP_SYM.gravesStale;
       const vtxt = document.createElementNS(svgNS, 'text');
       vtxt.setAttribute('x', String(vx));
       vtxt.setAttribute('y', String(vy));
@@ -893,7 +896,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       vtxt.setAttribute('stroke', '#000');
       vtxt.setAttribute('stroke-width', '0.3');
       vtxt.setAttribute('paint-order', 'stroke');
-      vtxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))');
+      vtxt.setAttribute('filter', theShadowBehindAMapIcon(theCross.fill, 1, 0.7));
       vtxt.setAttribute('pointer-events', 'auto');
       const _vt = document.createElementNS(svgNS, 'title');
       _vt.textContent = _fresh
@@ -902,7 +905,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       vtxt.appendChild(_vt);
       // the cross is SVG geometry now (MAP_CROSS_PATH), so mapSymSvg hands back a <g> built from
       // vtxt's position/size/stroke/title — append THAT, not the text node.
-      const vnode = mapSymSvg(vtxt, _fresh ? MAP_SYM.gravesFresh : MAP_SYM.gravesStale); // shared with the popup
+      const vnode = mapSymSvg(vtxt, theCross); // shared with the popup
       vnode.setAttribute('class', 'sym-graves');
       symbolLayer.appendChild(vnode);
     }
@@ -932,7 +935,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ltxt.setAttribute('font-size', '9');
       ltxt.setAttribute('fill', playerColor);
       ltxt.setAttribute('pointer-events', 'none'); // item: army banner in the player's colour
-      ltxt.setAttribute('filter', 'drop-shadow(0 0 1.5px #000)');
+      ltxt.setAttribute('filter', theShadowBehindAMapIcon(playerColor, 1.5));
       mapSymSvg(ltxt, MAP_SYM.flag, playerColor);
       ltxt.setAttribute('class', 'sym-flag');
       symbolLayer.appendChild(ltxt);
@@ -952,7 +955,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       gtxt.setAttribute('font-size', '9');
       gtxt.setAttribute('fill', pd.grandDesign.active ? '#d8a63a' : '#8a8a8a');
       gtxt.setAttribute('pointer-events', 'none');
-      gtxt.setAttribute('filter', 'drop-shadow(0 0 1.5px #000)');
+      gtxt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.wonder.fill, 1.5));
       gtxt.setAttribute('opacity', pd.grandDesign.active ? '1' : '0.45'); // dormant Wonders read by opacity now that the glyph is an emoji
       mapSymSvg(gtxt, MAP_SYM.wonder);
       gtxt.setAttribute('class', 'sym-wonder');
@@ -973,7 +976,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       mtxt.setAttribute('text-anchor', 'middle');
       mtxt.setAttribute('font-size', '9');
       mtxt.setAttribute('pointer-events', 'none');
-      mtxt.setAttribute('filter', 'drop-shadow(0 0 1.5px #000)');
+      mtxt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.ritual.fill, 1.5));
       mapSymSvg(mtxt, MAP_SYM.ritual);
       mtxt.setAttribute('class', 'sym-ritual');
       symbolLayer.appendChild(mtxt);
@@ -993,7 +996,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       btxt.setAttribute('stroke', '#241a12');
       btxt.setAttribute('stroke-width', '0.35');
       btxt.setAttribute('pointer-events', 'none');
-      btxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))');
+      btxt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.barrow.fill, 1, 0.7));
       // a `path` marker returns a NEW <g>: append the return value (see mapSymSvg)
       const bNode = mapSymSvg(btxt, MAP_SYM.barrow);
       bNode.setAttribute('class', 'sym-barrow');
@@ -1017,7 +1020,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
         ttxt.setAttribute('stroke', isADarkColour(theirColour) ? '#f4ead8' : '#241a12');
         ttxt.setAttribute('stroke-width', '0.4');
         ttxt.setAttribute('pointer-events', 'none');
-        ttxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))');
+        ttxt.setAttribute('filter', theShadowBehindAMapIcon(theirColour, 1, 0.7));
         tg.appendChild(mapSymSvg(ttxt, MAP_SYM.terror, theirColour));
       }
       symbolLayer.appendChild(tg);
