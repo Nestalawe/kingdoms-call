@@ -3,7 +3,7 @@
 // an empty phase, his plan with the bots' marks, a king on the engine's auto plan, the declarations and the Reckoning
 // call; a dead hero and a hero with one phase written), then the door called as the turn calls it, after the bots' plan. Its payload, field by field; it parses
 // strictly as the portal's payload plus the bots' extension; the merged orders and plans equal the plan; no plan sent
-// for the auto plan; a conceded computer realm sends nothing and makes no realm hold; what the merge sets aside is
+// for the auto plan; a conceded computer realm sends nothing; what the merge sets aside is
 // logged for the GM; a player's orders don't keep the bots' marks, nor the engine's own. Why level 1: each case is one call on a staged
 // world; a whole game reaches only some of them, by luck of the dice. Planted faults: in the PR.
 import { describe, expect, test } from 'vitest';
@@ -162,7 +162,7 @@ describe('the door, after the bots’ plan', () => {
     expect([...(tc(b)['reckoningCalls'] as Set<number>)]).toEqual([1]);
     expect(b.lines().length).toBe(linesBefore);
   });
-  test('a conceded computer realm sends nothing, and no realm is made to hold by the door', () => {
+  test('a conceded computer realm sends nothing', () => {
     const { b, k2 } = staged();
     door(b.tc);
     expect(ordersOf(b, k2)).toEqual([MARCH, null, null, null, null]);

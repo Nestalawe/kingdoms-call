@@ -1,7 +1,6 @@
 // 2026-09-27 (a maintainer's item 7; R-061): the player portal's Diplomacy card shows a realm that has conceded as
-// Conceded, with the turn it quit and why, and offers no Treat with it; a Treat already pending with it is dropped. War
-// may still be declared on it, to take its land (a maintainer's decision of 19 December: the one control it keeps,
-// unless the two are at war already). A live realm keeps its controls; an extinguished dynasty is shown, and nothing
+// Conceded, with the turn it quit and why, and offers no control with it, no Treat and no war (R-576: its land is
+// neutral); a Treat already pending with it is dropped. A live realm keeps its controls; an extinguished dynasty is shown, and nothing
 // can be declared with it. What the report carries for the card is
 // unit/when-every-rival-but-one-concedes-the-reckoning-is-called-and-the-last-crown-wins.test.ts.
 //
@@ -18,7 +17,7 @@ beforeAll(() => {
   Object.assign(globalThis, { document: page, diploChoices: {} });
 });
 
-test('the Diplomacy card shows a conceded realm as such, with Declare War as its one control, and an extinguished one with none', () => {
+test('the Diplomacy card shows a conceded realm, and an extinguished one, as such, each with no control', () => {
   const el = page.createElement('div');
   const report = {
     kingdom: { alignment: 'Good' },
@@ -81,12 +80,9 @@ test('the Diplomacy card shows a conceded realm as such, with Declare War as its
   const dead = block('Dead Dynasty');
   expect(quit, 'item 7: the conceded realm is labelled Conceded').toMatch(/Conceded/);
   expect(quit, 'item 7: it says which turn they quit').toMatch(/turn 7/);
-  // The fix (the rule changed): this asked for no button at all against a realm that has quit
-  expect(quit, 'War may be declared on a realm that has quit').toMatch(
-    /setDiploChoice\(0,[^)]*enemy[^)]*\)[^>]*>Declare War</,
-  );
+  expect(quit, 'No button at all against a realm that has quit').not.toMatch(/setDiploChoice/);
   expect(quit, 'item 7: no Treat with a realm that has quit').not.toMatch(/Propose/);
-  expect(quit, 'The card says war may still be declared').toMatch(/war may still be declared on it/);
+  expect(quit, 'The card says no declaration can be made').toMatch(/no declaration can be made against it/);
   expect(beaten, 'No button against a conceded realm already at war').not.toMatch(/setDiploChoice/);
   expect(quit, 'item 7: the card explains why').toMatch(/withdrawn from the game/);
   expect(globalThis.diploChoices, 'item 7: a Treat pending with them is dropped').toEqual({});

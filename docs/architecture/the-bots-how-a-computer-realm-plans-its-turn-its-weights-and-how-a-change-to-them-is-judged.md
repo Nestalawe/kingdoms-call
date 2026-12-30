@@ -127,7 +127,7 @@ earlier one left free, so the order is the priority.
 
 | Pass | What it does | Where |
 |---|---|---|
-| Concessions | A realm with no province left concedes; the passes below skip it | `missions.ts`, `runBotConcessions` |
+| Concessions | A realm with no province left concedes; the passes below skip it, and it leaves the world before Spring (R-576) | `missions.ts`, `runBotConcessions` |
 | The march | Every hero's main orders ([below](#inside-the-march)) | `movement.ts`, `runBotMovement` |
 | The king's fight plan | No Flee for a king of some Melee (R-413) | `the-fight-plan-of-a-king-…ts` |
 | The muster | A host in contact with an enemy holds, falls back or flees, helps a host locked in battle, and raises companies with gold kept for it; the unarmed get out | `phase-one.ts`, `runBotPhaseOne` at stage `'muster'` |

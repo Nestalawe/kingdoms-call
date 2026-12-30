@@ -460,7 +460,7 @@ export const passOrder = (o: Outcome) => o.passes.map((p) => p.fn);
 export const starting = (o: Outcome, start: string) => o.all.filter((l) => l.text.startsWith(start)).map((l) => l.text);
 /** The bot's concession line, as runBotConcessions writes it. */
 export const concedes = (realmName: string) =>
-  `\u{1F3F3} ${realmName} holds no province in all the world — the realm CONCEDES the game. Its heroes lay down their ambitions and will only defend what they have from here on.`;
+  `\u{1F3F3} ${realmName} holds no province in all the world — the realm CONCEDES the game.`;
 /** The lines of `o` with exactly the text `text`. */
 export const said = (o: Outcome, text: string) => o.all.filter((l) => l.text === text).length;
 /** Realm `pi`'s name on `b`. */

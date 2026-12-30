@@ -209,6 +209,10 @@ import {
   type TheFactOfABotsConcessionLine,
 } from '../bots/the-facts-a-bots-concession-line-records.ts';
 import {
+  THE_AUDIENCE_OF_EACH_KIND_OF_A_CONCEDED_REALMS_LEAVING_LINE,
+  type TheFactOfAConcededRealmsLeavingLine,
+} from './the-facts-a-conceded-realms-leaving-lines-record.ts';
+import {
   THE_AUDIENCE_OF_EACH_KIND_OF_THE_SPY_STEALTH_LINE,
   type TheFactOfTheSpyStealthLine,
 } from './the-facts-the-spy-stealth-line-records.ts';
@@ -230,7 +234,8 @@ export const THE_PHASE_THE_LINE_IS_WRITTEN_IN = 'the phase the line is written i
  *  watch's, a stranding at sea's and the war-spoils'; the lines before the first phase, the new turn's, a phase's, the
  *  intrusion warnings', a Defend watch met in battle's and a silent hero's season's; the lines after the phases,
  *  diplomacy's and victory's, and Early Winter's; the other folders': what a spy learns, relations and captures, the
- *  Plague and the Bless ward, a rallied garrison and Wraith's Touch, a bot's concession, and the Spy stealth's line. */
+ *  Plague and the Bless ward, a rallied garrison and Wraith's Touch, a bot's concession, a conceded realm's leaving, and
+ *  the Spy stealth's line. */
 type TheFactsOfEachArea = [
   TheFactOfABattlesLine,
   TheFactOfAPersonalCombatsLine,
@@ -269,6 +274,7 @@ type TheFactsOfEachArea = [
   TheFactOfAPlagueOrBlessWardLine,
   TheFactOfARalliedGarrisonOrWraithsTouchLine,
   TheFactOfABotsConcessionLine,
+  TheFactOfAConcededRealmsLeavingLine,
   TheFactOfTheSpyStealthLine,
 ];
 
@@ -344,6 +350,7 @@ const THE_AUDIENCE_OF_EACH_KIND = {
   ...THE_AUDIENCE_OF_EACH_KIND_OF_A_PLAGUE_OR_BLESS_WARD_LINE,
   ...THE_AUDIENCE_OF_EACH_KIND_OF_A_RALLIED_GARRISON_OR_WRAITHS_TOUCH_LINE,
   ...THE_AUDIENCE_OF_EACH_KIND_OF_A_BOTS_CONCESSION_LINE,
+  ...THE_AUDIENCE_OF_EACH_KIND_OF_A_CONCEDED_REALMS_LEAVING_LINE,
   ...THE_AUDIENCE_OF_EACH_KIND_OF_THE_SPY_STEALTH_LINE,
 } satisfies TheAudienceOfEachKindIfEachIsInOneArea;
 

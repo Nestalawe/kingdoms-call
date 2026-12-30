@@ -795,6 +795,9 @@ export const RealmSchema = z.object({
   _gravesOfItsKingsBeyondRecall: z.array(z.object({ id: CharacterIdSchema, location: ProvinceIdSchema })).optional(),
   conceded: z.boolean().optional(),
   concededTurn: z.number().optional(),
+  // the turn a realm that conceded left the world (R-576: its land, heroes, units and captives settled, once only).
+  // None on a realm that conceded: it is due, at the next turn's start. Optional, so an older save meets it
+  leftTheWorldOnTurn: z.number().optional(),
   // the rivals its watch caught prying: written by older builds, read by nothing; kept so an older save still loads
   _spiedOnThisTurn: z
     .array(

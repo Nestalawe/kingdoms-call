@@ -99,6 +99,7 @@ import {
 import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { theGraveGoodsARealmTakes } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
+import { aCharmedHeroWhoseRealmLeftTheWorldWanders } from './a-realm-that-conceded-leaves-the-world-its-king-heroes-units-and-land.ts';
 import type { TurnContext } from './context.ts';
 import type { AGarrisonCompanyDrilledAGrade, ATitlesPerkOfGold } from './the-facts-early-winters-lines-record.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
@@ -184,7 +185,11 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       delete hc._charmedByPlayer;
       delete hc._charmedForPhase;
       delete hc._charmOriginalPlayer;
-      if (hc.alive)
+      // his own realm has conceded and left the world meanwhile: he serves nobody (R-577)
+      const theHero = turnContext.G.characters.find((c) => c.id === hc.id);
+      if (theHero?.alive && turnContext.G.players[back]?.leftTheWorldOnTurn !== undefined)
+        aCharmedHeroWhoseRealmLeftTheWorldWanders(turnContext, theHero);
+      else if (hc.alive)
         emit(turnContext, {
           type: 'system',
           fact: { kind: "a hero's enchantment fades and he returns to his own lord", heroName: hc.name },

@@ -28,7 +28,7 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 //      once, in the order sent), its declarations (or the Safe Start's refusal), research choices, Reckoning call,
 //      messages and concession collected for later stages, only from orders for the turn run; orders stamped for
 //      another turn refused but for their hero order (R-192), the orders of heroes it means to hire, raise or charm held until the
-//      order lands, every other hero's phases written, a conceded realm's heroes made to hold, its encounter plans
+//      order lands, every other hero's phases written, its encounter plans
 //      set (or held, for a hero not yet its own), and a new heir's skills, name and temper applied. A realm's orders,
 //      encounter plans and heir's choices are taken only for its own heroes (the rest set aside, and the GM told); a
 //      phase's order only in a form the game uses (its name, target, extra choice and line each text or left out; the
@@ -443,8 +443,8 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
       );
     const messagesSent = raw['messages'];
     if (forThisTurn && Array.isArray(messagesSent)) messagesAsSent[realmIndex] = messagesSent;
-    // CONCEDE. A realm that concedes is out of the game for good — its characters do nothing but
-    // Defend from now on (enforced below every turn, whatever is submitted).
+    // CONCEDE. A realm that concedes is out of the game for good: it leaves the world before any hero moves this turn
+    // (R-576: everyRealmThatConcededLeavesTheWorld).
     if (forThisTurn && raw['concede'] === true) {
       const conceding = G.players[realmIndex];
       if (conceding && !conceding.conceded) {
@@ -466,8 +466,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     return; // skip this player's stale orders entirely
   }
   const realmName = (G.players[realmIndex]?.name ?? '') || null; // (null: the line says "a player")
-  // A computer realm's orders come through the door after the bots' plan: they keep the bots' marks, and
-  // they make no conceded realm hold (a player's orders do, below; a conceded computer realm sends none).
+  // A computer realm's orders come through the door after the bots' plan: they keep the bots' marks.
   const aComputerRealm = turnContext._botPlayerIdx.has(realmIndex);
   // What the realm sent for heroes not in its service, set aside (the GM is told, once, below).
   const notItsOwn: string[] = [];
@@ -550,20 +549,6 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     }
     turnOrdersAsSent[charId] = phases;
     noteTheOrdersSetAsideFor(charId);
-  });
-  // a conceded realm's characters ALWAYS hold — override whatever was submitted.
-  theRealmsOf(G).forEach((p, pi) => {
-    if (!p?.conceded || aComputerRealm) return;
-    G.characters
-      .filter((c) => c.alive && c.player === pi)
-      .forEach((c) => {
-        G.turnOrders[c.id] = THE_PHASES_OF_A_SEASON.map(() => ({
-          action: 'defend',
-          target: '',
-          extra: '',
-          desc: 'Hold (conceded)',
-        }));
-      });
   });
   // Apply encounter plans to characters. The heroes (by id) whose plan held parts the game doesn't offer, set aside
   // (the GM is told, once, below).

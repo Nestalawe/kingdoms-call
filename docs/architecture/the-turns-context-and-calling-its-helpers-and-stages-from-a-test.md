@@ -28,6 +28,8 @@ Search a name to find its file. In order:
    - the door (`engine/bots/the-computer-realms-orders-…`): `everyComputerRealmsOrdersThroughThePlayerPortalsDoor`
      hands each computer realm's planned turn that hasn't conceded, as the portal's payload with the bots' extension,
      to the one-realm step, and logs what it sets aside;
+   - `everyRealmThatConcededLeavesTheWorld` (`engine/turn/a-realm-that-conceded-leaves-the-world-…`): each realm that has
+     conceded and not yet left is settled, once: its king, heroes, units, land and dealings (R-576 to R-580);
    - `missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart` (every empty phase Defend, the record of
      orders, the war fronts at the start);
    - `theRansomsArePaidAtTheTurnsStart` (the captives' ransoms the realms pay).

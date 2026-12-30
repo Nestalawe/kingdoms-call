@@ -210,6 +210,7 @@ const FACTS_MODULES: readonly string[] = [
   'src/engine/world/the-facts-rallied-garrisons-and-wraiths-touch-lines-record.ts',
   'src/engine/bots/the-facts-a-bots-concession-line-records.ts',
   'src/engine/turn/the-facts-the-spy-stealth-line-records.ts',
+  'src/engine/turn/the-facts-a-conceded-realms-leaving-lines-record.ts',
 ];
 
 /** Not words, though a string literal gives them, by field, with the kinds that hold it. */

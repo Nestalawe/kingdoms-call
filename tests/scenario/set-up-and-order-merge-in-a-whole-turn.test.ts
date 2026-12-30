@@ -41,9 +41,9 @@
 // taken (too early, told so), none from a realm that conceded before or sent as text, a call taken with a concession in
 // the same orders, two realms' calls both taken. Messages: delivered to the realm they are for with a copy to the
 // sender, every message in its order, every realm's; none as text. Concession: the realm out from this turn, everyone
-// told, its heroes holding whatever they were ordered; not told again for a realm that conceded before; not taken as
-// text; a realm conceded before holding whatever it sends, or with no orders of its own once another realm's are read;
-// Defending as any hero when no realm's orders are read; its fallen hero given none; concessions told in the rows'
+// told, its heroes' orders come to nothing (R-576); not told again for a realm that conceded before; not taken as
+// text; a realm conceded before whose heroes follow no orders, whatever it sends, or with none sent, or with no realm's
+// orders read; its fallen hero given none; concessions told in the rows'
 // order. Orders written for a hero a realm means to raise, hire (the hirer as sent, a hirer to be hired too) or charm
 // held, not given to him; two realms' orders for one body both held; keys not of the form set aside, held for nobody.
 // Encounter plans set and kept, only the fields a plan has (tactics, notes, duel stance, conquest doctrine), each of

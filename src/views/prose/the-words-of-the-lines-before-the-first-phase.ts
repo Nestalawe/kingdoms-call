@@ -31,7 +31,7 @@ export function theWordsOfALineTheOrderMergeHeld(line: ALineTheOrderMergeHeld): 
   const realmName = line.realmName ?? 'a player';
   switch (line.kind) {
     case 'a realm concedes the game':
-      return `\u{1F3F3} ${line.realmName} has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.`;
+      return `\u{1F3F3} ${line.realmName} has CONCEDED the game.`;
     case 'orders stamped for another turn are ignored':
       return `⚠ Ignoring stale orders from ${realmName} — submitted for Turn ${String(line.stampedFor)}, not Turn ${String(line.turn)}.`;
     case "skills sent for a realm's heir beyond his points are set aside":
@@ -75,7 +75,7 @@ export function theWordsOfALineBeforeTheFirstPhase(fact: TheFactOfALineBeforeThe
     case "a line the order merge held until the turn's log was ready":
       return theWordsOfALineTheOrderMergeHeld(fact.line);
     case 'a realm the GM removed withdraws and concedes':
-      return `\u{1F3F3} ${fact.realmName} has withdrawn from the game and CONCEDES. Its heroes lay down their ambitions and will only defend what they hold from now on.`;
+      return `\u{1F3F3} ${fact.realmName} has withdrawn from the game and CONCEDES.`;
     case 'a dispatch reaches a realm':
       return `📨 Dispatch from ${theRealmsNameOrItsPlayer(fact.sender)}: “${fact.message}”`;
     case 'a realm keeps a copy of the dispatch it sent':

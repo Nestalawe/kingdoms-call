@@ -92,11 +92,10 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
       const d = diploDeclarations[from]?.[to];
       if (d !== THE_TREAT_DECLARATION && d !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) return null;
       if (!realmHasMet(turnContext, from, to)) return null; // must have met them
-      // War may be declared on a realm that has conceded (a concession sent with this turn's orders counts),
-      // to take its land; no Treat with it, nothing from it, and nothing from or at a realm that is extinguished
+      // nothing from or at a realm that is out: it has conceded (a concession sent with this turn's orders counts:
+      // it has left the world by now, R-576), or it is extinguished
       if (
         !mayADeclarationStandThoughARealmIsOut({
-          itIsOfWar: d === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs,
           itsSenderIsExtinguished: !!G.players[from]?._eliminated,
           itsSenderHasConceded: whetherTheRealmHasConceded(G.players[from]),
           theRealmItNamesIsExtinguished: !!G.players[to]?._eliminated,
@@ -615,8 +614,9 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
     });
   };
 
-  // 6f. VICTORY — elimination. If only one realm still holds land or a living character, they win.
-  if (!G.gameOver && G.players.length > 1) {
+  // 6f. VICTORY — elimination. If only one realm still holds land or a living character, they win. Once a
+  // realm has conceded (it holds neither: R-576), 6f-ii ends the game instead, by concession (R-061).
+  if (!G.gameOver && G.players.length > 1 && !G.players.some(whetherTheRealmHasConceded)) {
     const live = G.players
       .map((p, pi) => ({
         pi,

@@ -10,7 +10,7 @@
 // Properties (fast-check): the set-up leaves every living hero of a realm, and only them, five empty phases, the five
 // per-turn lists empty, and each living hero's own realm in his record once; the merge writes exactly the hero orders a
 // realm sends as lists for its own heroes, holds exactly the written orders in their lists with their numbers read, and
-// nothing of a payload for another turn; a conceded realm's living heroes always hold; declarations are taken, or
+// nothing of a payload for another turn, whoever has conceded; declarations are taken, or
 // refused under Safe Start, exactly as the rule says. Level 1: two functions, called with the context resolveTurn hands
 // them.
 //
@@ -32,13 +32,13 @@
 // stale orders, its order of heroes and concession going nowhere, its Reckoning call refused with them); the per-turn lists missing
 // when the merge runs (made) or holding this turn's orders already (added to); the set-up leaving the lists empty and
 // every hero's phases a list of his own; a save with no map, a gap among the provinces or a garrison's companies; a gap
-// in the realms' list not stopping the conceded hold; an heir named by his id as text; every tactic the order form
+// in the realms' list not stopping the merge; an heir named by his id as text; every tactic the order form
 // offers, and every one a wanderer's own plan names, kept. Properties (fast-check): the set-up leaves every living
 // realm hero, and only them, five empty phases, the per-turn lists empty, each living realm hero's realm in his record
 // once; the merge writes exactly the hero orders sent as lists for the realm's own heroes and holds exactly the written
 // orders with their numbers read, in order, passing over the column's order; a payload for another turn writes no
-// orders, holds none and sets no plan, one for the turn run or with none does, a conceded realm's living heroes hold
-// once a row of orders read comes at or after its concession, one sent for another turn refused, concessions told
+// orders, holds none and sets no plan, one for the turn run or with none does, whoever has
+// conceded, a concession sent for another turn refused, concessions told
 // before refusals; declarations taken unless Safe Start holds, under it a realm refused exactly when it offers a Treat
 // or declares war, declarations that aren't a table never read. The merge's one-realm step
 // (`mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans`), called directly with a staged payload:
@@ -360,9 +360,9 @@ describe('The set-up: what it calls', () => {
 
   test('resolveTurn’s later stages read what the merge collected from the context it handed it (a war declared is made, a concession told)', () => {
     const b = fresh();
-    // (a realm that concedes declares nothing, so the war is another realm's: on the realm that concedes, which
-    // stands)
-    const s: Staged = { sends: { 1: { diplomacy: { 2: 'enemy' } }, 2: { concede: true } } };
+    // (a realm that concedes declares nothing, and none is declared on it: the war is between the two others)
+    b.G.relations = { ...b.G.relations, '0-1': 'neutral' };
+    const s: Staged = { sends: { 1: { diplomacy: { 0: 'enemy' } }, 2: { concede: true } } };
     const resolveTurn = engine.resolveTurn as (
       s: string,
       r: unknown,
@@ -378,7 +378,7 @@ describe('The set-up: what it calls', () => {
     );
     const r = { ...played, log: theTurnsLinesInWords(played.log).gmLog };
     const after = JSON.parse(r.state) as Board['G'];
-    expect(after.relations['1-2']).toBe('enemy');
+    expect(after.relations['0-1']).toBe('enemy');
     expect(r.log.filter((l) => l.text === conceded(realm(b, 2).name)).length).toBe(1);
   });
 });
@@ -523,7 +523,7 @@ describe('The set-up: what only a direct call can stage', () => {
     expect(() => setUp(noMap.tc)).not.toThrow();
   });
 
-  test('a gap in the save’s list of realms doesn’t stop a conceded realm’s heroes being made to hold', () => {
+  test('a gap in the save’s list of realms doesn’t stop the merge, whoever has conceded', () => {
     const b = fresh();
     const h = realmHero(b, 1);
     Object.assign(realm(b, 1), { conceded: true, concededTurn: 0 });
@@ -532,7 +532,7 @@ describe('The set-up: what only a direct call can stage', () => {
     (b.G.players as unknown[])[2] = null;
     given(b, JSON.stringify(rows.slice(0, 1)));
     expect(() => merge(b.tc)).not.toThrow();
-    expect(ordersOf(b.G, h)).toEqual(Array.from({ length: 5 }, () => 'defend: Hold (conceded)'));
+    expect(ordersOf(b.G, h)).toEqual([null, null, null, null, null]);
   });
 
   test('an heir’s choices name him by his id as text', () => {
@@ -682,7 +682,7 @@ describe('The set-up: properties', () => {
     );
   });
 
-  test('a payload for another turn writes no orders, holds none and sets no plan; one for the turn run (or none) writes them; a conceded realm’s living heroes hold once a row of orders read comes at or after its concession; a concession sent for another turn is refused with its orders; concessions are told before refusals', () => {
+  test('a payload for another turn writes no orders, holds none and sets no plan; one for the turn run (or none) writes them; a realm’s concession changes none of that (its heroes leave after the merge: R-576); a concession sent for another turn is refused with its orders; concessions are told before refusals', () => {
     fc.assert(
       fc.property(
         fc.array(
@@ -715,27 +715,17 @@ describe('The set-up: properties', () => {
           });
           given(b, rowsOf(b, { sends }));
           merge(b.tc);
-          const hold = Array.from({ length: 5 }, () => 'defend: Hold (conceded)');
           const warnings: string[] = [];
-          // the rows are read in realm order: a realm's concession is taken from its own row on; each row whose orders
-          // are read writes its own heroes' orders, then makes every realm conceded so far hold
           const ok = (pi: number) => {
             const f = must(realms[pi], 'realm').forTurn;
             return f === null || f === 'now' || f === b.G.turn;
           };
-          const concededAt = realms.map((r, pi) => (r.concededBefore ? -1 : r.concede && ok(pi) ? pi : Infinity));
           realms.forEach((r, pi) => {
             const h = must(hs[pi], 'hero');
             if (r.concede && !r.concededBefore && ok(pi)) warnings.push(conceded(realm(b, pi).name));
             if (!ok(pi)) warnings.push(stale(realm(b, pi).name, r.forTurn as number, b.G.turn));
-            const heldAfter = [0, 1, 2].some((j) => j >= pi && ok(j) && must(concededAt[pi], 'when') <= j);
-            const heldBefore = !ok(pi) && [0, 1, 2].some((j) => j < pi && ok(j) && must(concededAt[pi], 'when') <= j);
             expect(ordersOf(b.G, h)).toEqual(
-              heldAfter || heldBefore
-                ? hold
-                : ok(pi)
-                  ? ['move', 'rest', 'rest', 'rest', 'rest']
-                  : [null, null, null, null, null],
+              ok(pi) ? ['move', 'rest', 'rest', 'rest', 'rest'] : [null, null, null, null, null],
             );
             expect(h['encounterPlan'] ?? null).toEqual(ok(pi) ? { tactics: ['FL'] } : null);
             expect((scratch(b.G, '_pendingHireOrders') as Raw[]).some((x) => x['heroId'] === h.id + 500)).toBe(ok(pi));

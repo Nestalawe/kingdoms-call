@@ -17,19 +17,20 @@ export function whetherTheRealmHasConceded(realm: ARealmAsTheConcessionReadsIt):
 }
 
 /** Whether a declaration (war, or a Treat) may stand, as far as a realm being out of the game decides it. A
- *  realm that is extinguished (its king fallen, no land) is closed to every declaration, and makes none. A realm that
- *  has conceded declares nothing; war may still be declared on it, to take its land, and nothing else: no Treat. The
- *  turn asks it of every declaration it reads (at the turn's end, and for a war without warning); the order form's
- *  Diplomacy card asks it for the controls it offers. */
+ *  realm that is extinguished (its king fallen, no land) is closed to every declaration, and makes none; so is a realm
+ *  that has conceded (R-576: it leaves the world, and its land is nobody's to declare war for). The turn asks it of
+ *  every declaration it reads (at the turn's end, and for a war without warning). The order form's Diplomacy card offers
+ *  no control on such a realm. */
 export function mayADeclarationStandThoughARealmIsOut(theDeclaration: {
-  readonly itIsOfWar: boolean;
   readonly itsSenderIsExtinguished: boolean;
   readonly itsSenderHasConceded: boolean;
   readonly theRealmItNamesIsExtinguished: boolean;
   readonly theRealmItNamesHasConceded: boolean;
 }): boolean {
-  if (theDeclaration.itsSenderIsExtinguished || theDeclaration.theRealmItNamesIsExtinguished) return false;
-  if (theDeclaration.itsSenderHasConceded) return false;
-  if (theDeclaration.theRealmItNamesHasConceded) return theDeclaration.itIsOfWar;
-  return true;
+  return !(
+    theDeclaration.itsSenderIsExtinguished ||
+    theDeclaration.theRealmItNamesIsExtinguished ||
+    theDeclaration.itsSenderHasConceded ||
+    theDeclaration.theRealmItNamesHasConceded
+  );
 }
