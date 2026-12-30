@@ -132,6 +132,7 @@ describe("a GM's world handed as data", () => {
       ...aGameMastersWorld(),
       missingColumns: [],
       missingTables: ['game_messages'],
+      missingFunctions: [],
     };
     const { fake, world } = makeAFakeDbHoldingAWorldHandedAsData(DB_VERSION, structuredClone(asData));
     expect(world).not.toBeNull();

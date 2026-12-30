@@ -256,8 +256,8 @@ function aTurnThatGoesThrough(state: string) {
   };
   answers['theTurnAsTheGameMasterRunsIt.everyRealmOfThisGame'] = { data: [aRealm(0), aRealm(1)], error: null };
   answers['theTurnAsTheGameMasterRunsIt.clearTheOrdersOfEveryRealmOfThisGame'] = { data: null, error: null };
-  answers['theTurnAsTheGameMasterRunsIt.saveThisGameWhileOnThisTurnAndAnswerItsId'] = {
-    data: { id: 'G1' },
+  answers['theTurnAsTheGameMasterRunsIt.saveThisTurnAndKeepIt'] = {
+    data: 'kept',
     error: null,
   };
   answers['theTurnAsTheGameMasterRunsIt.giveThisRealmItsTurnReport'] = { data: null, error: null };
@@ -589,7 +589,7 @@ describe("the turn's shell", () => {
   });
   test('the save errs and the game cannot be read again: nothing put back, and the GM told how to tell', async () => {
     aTurnThatGoesThrough(aWorldOnTurnOne());
-    answers['theTurnAsTheGameMasterRunsIt.saveThisGameWhileOnThisTurnAndAnswerItsId'] = {
+    answers['theTurnAsTheGameMasterRunsIt.saveThisTurnAndKeepIt'] = {
       data: null,
       error: { message: 'timed out' },
     };
@@ -604,6 +604,14 @@ describe("the turn's shell", () => {
       "⚠ Resolution error: Error saving: timed outThe save may or may not have gone through, and the game could not be read again to tell. The orders have NOT been restored, so the turn can't run twice. Reload the page: if the game is on Turn 2, the turn was saved; if it is still on Turn 1, ask the players to send their orders again.",
     );
   });
+  test('the save answers in words the page does not know: read again, never taken for saved', async () => {
+    aTurnThatGoesThrough(aWorldOnTurnOne());
+    answers['theTurnAsTheGameMasterRunsIt.saveThisTurnAndKeepIt'] = { data: 'later', error: null };
+    answers['theTurnAsTheGameMasterRunsIt.theTurnOfThisGameIfItIsThere'] = { data: { turn: 1 }, error: null };
+    const r = await ts.runTurn({ game: { id: 'G1', turn: 1, name: 'Ashfall' } });
+    expect(r).toMatchObject({ ok: false, committed: false, conflict: false });
+    expect(callsTo('theTurnAsTheGameMasterRunsIt.putBackThisRealmsOrders')).toHaveLength(2);
+  });
   test('the save errs, the game still on its turn, and the orders not all put back: the GM told so', async () => {
     for (const putBack of [
       () => ({ data: null, error: { message: 'refused' } }),
@@ -612,7 +620,7 @@ describe("the turn's shell", () => {
       },
     ]) {
       aTurnThatGoesThrough(aWorldOnTurnOne());
-      answers['theTurnAsTheGameMasterRunsIt.saveThisGameWhileOnThisTurnAndAnswerItsId'] = {
+      answers['theTurnAsTheGameMasterRunsIt.saveThisTurnAndKeepIt'] = {
         data: null,
         error: { message: 'refused' },
       };

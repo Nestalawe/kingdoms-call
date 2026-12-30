@@ -157,6 +157,18 @@ export type ARealmsName = Pick<
 type ARow<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row'];
 type ANewRow<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Insert'];
 type AChange<T extends keyof TheDatabase['public']['Tables']> = TheDatabase['public']['Tables'][T]['Update'];
+/** What a turn saves of its game, beside the turn the game moves on to: the world, its summary (left as it was when
+ *  there is none) and its status. */
+export type ATurnsSave = Pick<AGame, 'status'> & { readonly game_state: string; readonly meta?: Json };
+/** A turn's record, as the database keeps it: the world before the turn and the realms' orders, each as JSON text, the
+ *  turn's seed, the build that played it (null: unknown), and the SHA-256 of the world it made (null: the browser couldn't make one). */
+export interface ATurnKept {
+  readonly state: string;
+  readonly slots: string;
+  readonly seed: number;
+  readonly build: string | null;
+  readonly resultHash: string | null;
+}
 
 /** A Hall of Fame entry (game_records): one finished game's row, as the GM page built it. */
 export type AHallOfFameEntry = ARow<'game_records'>;
@@ -731,8 +743,17 @@ export interface Db {
     readonly everyRealmOfThisGame: (game: string) => PromiseLike<ADatabaseAnswer<ARealmAsTheTurnRunsIt[]>>;
     /** Clears the orders of every realm of the game `game`: none, and none submitted. */
     readonly clearTheOrdersOfEveryRealmOfThisGame: (game: string) => PromiseLike<ADatabaseAnswer<null>>;
+    /** Saves the game `game` by `save` only while it is still on the turn `turn`, moves it on one turn, and keeps the
+     *  turn's record `kept`, through the database's function save_turn (P2-01): 'kept'; 'not_kept' (saved, but its
+     *  record isn't); or 'moved_on' (nothing changed). A database without the function answers 404. */
+    readonly saveThisTurnAndKeepIt: (
+      game: string,
+      turn: number,
+      save: ATurnsSave,
+      kept: ATurnKept,
+    ) => PromiseLike<ADatabaseAnswer<string>>;
     /** Saves the game `game` by `change` only while it is still on the turn `turn`, and answers its id (none if it has
-     *  moved on). */
+     *  moved on): the turn's save on a database without save_turn, which keeps no record. */
     readonly saveThisGameWhileOnThisTurnAndAnswerItsId: (
       game: string,
       turn: number,
@@ -1081,6 +1102,15 @@ export function makeTheDbFromItsClient(client: TheDatabaseClient): Db {
           .eq('game_id', game),
       clearTheOrdersOfEveryRealmOfThisGame: (game) =>
         client.from('game_players').update({ orders: null, orders_submitted: false }).eq('game_id', game),
+      saveThisTurnAndKeepIt: (game, turn, save, kept) =>
+        client.rpc('save_turn', {
+          p_game: game,
+          p_turn: turn,
+          p_new_state: save.game_state,
+          p_meta: save.meta ?? null,
+          p_status: save.status,
+          p_kept: { ...kept },
+        }),
       saveThisGameWhileOnThisTurnAndAnswerItsId: (game, turn, change) =>
         client.from('games').update(change).eq('id', game).eq('turn', turn).select('id').maybeSingle(),
       giveThisRealmItsTurnReport: (realm, report) =>

@@ -14,9 +14,9 @@ each outcome is in [the goal and the road](../the-goal-and-the-road.md). The lis
    ([B-17's](the-b-17-group-the-bots-improvement-machinery.md) among them).
 4. [**Not yet assessed**](#not-yet-assessed): rows whose impact no one has described yet.
 
-Finished items are a record, in seven files: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-and-p1-01-to-p1-10.md),
+Finished items are a record, in eight files: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-and-p1-01-to-p1-10.md),
 [P1-11 and P1-12](finished-steps-p1-11-and-p1-12.md), P1-13 to P1-25 ([part 1](finished-steps-p1-13-to-p1-25.md),
-[part 2](finished-steps-p1-13-to-p1-25-part-2.md)) and the new items (B-NN: [part 1](finished-steps-the-new-items-b-nn.md),
+[part 2](finished-steps-p1-13-to-p1-25-part-2.md)), [Phase 2](finished-steps-phase-2.md) and the new items (B-NN: [part 1](finished-steps-the-new-items-b-nn.md),
 [part 2](finished-steps-the-new-items-b-nn-part-2.md)), and
 [the known defects closed without a change](finished-steps-the-known-defects-closed-without-a-change.md).
 

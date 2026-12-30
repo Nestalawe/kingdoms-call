@@ -36,7 +36,6 @@ In [their own file](the-later-group-phase-1s-later-rows.md).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| P2-01 | Every turn kept: the state before it, its orders and its seed | GMs: any turn can be looked at again; unblocks P2-02, P2-06 and P2-08 | Phase 2 | Medium | ✓ | ⬜ | | |
 | P2-02 | "Restore turn N": the GM puts a game back to a kept turn. After P2-01 | GMs: a turn that went wrong can be undone | Phase 2 | Medium | ✓ | ⬜ | | |
 | P2-03 | A turn lock and a breaker: one turn runs at a time, and a game whose turn keeps failing pauses | GMs and players: no turn runs twice, and a failing game stops safely | Phase 2 | Medium | ✓ | ⬜ | | |
 | P2-04 | The database keeps the published facts (which realms have met, which are out) and the dispatch rules (D-02) | Players: who may write to whom rests on the database's facts | Phase 2 | Medium | ✓ | ⬜ | | |
