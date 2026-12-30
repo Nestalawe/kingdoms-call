@@ -10,8 +10,10 @@
 // portal is booted in jsdom (tests/lib/boot.ts) on a fake Db at an older database, so it stops at its notice with every
 // module loaded, and each case stages the panel's state as the tours do.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import type { ADatabaseAnswer, ADispatch, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 
 const errs: string[] = [];
@@ -115,37 +117,40 @@ const aDispatch = (id: number, from: number, more: Partial<ADispatch> = {}): ADi
 });
 const observed: string[] = [];
 
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: theFakeDb(),
-    url: 'https://example.org/p',
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = () => undefined;
-      w.console.warn = () => undefined;
-      w.console.log = () => undefined;
-      w['scrollTo'] = () => undefined;
-      // jsdom has no ResizeObserver and no scrollIntoView: the desk's watcher and a section's jump are recorded
-      w['ResizeObserver'] = class {
-        readonly seen: (() => void)[] = [];
-        constructor(callback: () => void) {
-          w['kcTheResizeWatcher'] = callback;
-        }
-        observe(el: Element) {
-          observed.push(el.id || el.className);
-        }
-      };
-    },
-  }).window;
-  doc = P['document'] as Document;
-  stage('Element.prototype.scrollIntoView = function () { this.dataset.jumped = "yes"; };');
-  await settle(600);
-  const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
-  if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
-    throw new Error(`the page booted with other errors: ${bootErrors}`);
-  errs.length = 0;
-});
+beforeAll(
+  async () => {
+    P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
+      supabase: { createClient: () => ({}) },
+      db: theFakeDb(),
+      url: 'https://example.org/p',
+      setup(w) {
+        w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
+        w.console.error = () => undefined;
+        w.console.warn = () => undefined;
+        w.console.log = () => undefined;
+        w['scrollTo'] = () => undefined;
+        // jsdom has no ResizeObserver and no scrollIntoView: the desk's watcher and a section's jump are recorded
+        w['ResizeObserver'] = class {
+          readonly seen: (() => void)[] = [];
+          constructor(callback: () => void) {
+            w['kcTheResizeWatcher'] = callback;
+          }
+          observe(el: Element) {
+            observed.push(el.id || el.className);
+          }
+        };
+      },
+    }).window;
+    doc = P['document'] as Document;
+    stage('Element.prototype.scrollIntoView = function () { this.dataset.jumped = "yes"; };');
+    await settle(600);
+    const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
+    if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
+      throw new Error(`the page booted with other errors: ${bootErrors}`);
+    errs.length = 0;
+  },
+  timeLimitForTheWork({ pagesBooted: 1 }).timeout,
+);
 beforeEach(() => {
   Object.assign(answers, fresh);
   sent.length = 0;

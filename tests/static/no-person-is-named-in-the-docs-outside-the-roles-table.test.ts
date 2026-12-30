@@ -83,6 +83,9 @@ const SCANNED = [
   ...notMarkdownUnder('tools'),
   ...THE_PAGES,
 ];
+/** Each file's lines, read as this file loads: a test's time limit holds no reading, which is slow on a busy computer. */
+const THE_LINES_OF_EACH_FILE = SCANNED.map((file) => ({ file, lines: read(file).split('\n') }));
+const THE_DOCS = markdownUnder('docs');
 
 describe('no person is named in the docs outside the roles table', () => {
   test('the roles table is read, with at least two people (a misread table would let every name through)', () => {
@@ -102,19 +105,17 @@ describe('no person is named in the docs outside the roles table', () => {
 
   test('no line names a person, but the roles table', () => {
     const rows = new Set(ROWS);
-    const found = SCANNED.flatMap((file) =>
-      read(file)
-        .split('\n')
-        .flatMap((line, i) => {
-          if (file === ROLES_FILE && rows.has(line)) return [];
-          const names = line.replace(AN_ADDRESS, '').match(A_NAME) ?? [];
-          return names.map((n) => `${file}:${String(i + 1)} ${n}`);
-        }),
+    const found = THE_LINES_OF_EACH_FILE.flatMap(({ file, lines }) =>
+      lines.flatMap((line, i) => {
+        if (file === ROLES_FILE && rows.has(line)) return [];
+        const names = line.replace(AN_ADDRESS, '').match(A_NAME) ?? [];
+        return names.map((n) => `${file}:${String(i + 1)} ${n}`);
+      }),
     );
     expect(found, 'Write "a maintainer", "the maintainers", or "the owner" for admin rights').toEqual([]);
   });
 
   test('no file under docs/ has a name in its path', () => {
-    expect(markdownUnder('docs').filter((f) => (f.match(A_NAME) ?? []).length > 0)).toEqual([]);
+    expect(THE_DOCS.filter((f) => (f.match(A_NAME) ?? []).length > 0)).toEqual([]);
   });
 });

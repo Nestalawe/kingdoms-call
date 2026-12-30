@@ -25,6 +25,7 @@
 // they read something: at least two lairs a land province, and every neutral province of a people
 // scored. The rulebook is read from the built site. It also checks that the page booted with no errors.
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import {

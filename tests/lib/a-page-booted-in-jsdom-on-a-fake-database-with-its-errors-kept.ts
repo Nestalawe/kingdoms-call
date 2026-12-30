@@ -3,6 +3,7 @@
 // are silenced. The page tests of the Overlord page, the GM portal's master mode and its gate, the Game Master offer
 // and the hidden emails use it.
 import type { Db } from '../../src/db/the-db-interface-and-its-areas.ts';
+import './jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from './boot.ts';
 import { itsStackOr } from './screens.ts';
 

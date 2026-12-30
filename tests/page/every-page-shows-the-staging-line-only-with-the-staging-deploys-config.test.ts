@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import { beforeAll, describe, expect, test } from 'vitest';
 import * as staging from '../../.github/scripts/staging.ts';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, SITE, sitePath, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';

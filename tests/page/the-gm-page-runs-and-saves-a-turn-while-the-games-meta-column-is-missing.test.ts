@@ -9,6 +9,7 @@
 // nothing to a database. The world is a small all-bot game, staged directly: any world will do, the check is that the
 // save goes through; the page's dice are seeded from KC_SEED, and no check reads them.
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib/fake-db.ts';
 

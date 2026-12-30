@@ -14,6 +14,7 @@
 // Exits 1 if any screen differs.
 import path from 'node:path';
 import * as acorn from 'acorn';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { TOURS, runJsdom, type TourName } from '../lib/screens.ts';
 import { names } from '../lib/hostile.ts';
 import { unstamped } from './same-dom-stamps.ts';

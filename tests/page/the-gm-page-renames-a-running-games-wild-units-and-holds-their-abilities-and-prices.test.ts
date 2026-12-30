@@ -20,6 +20,7 @@
 // The checks on the tables are
 // tests/unit/the-three-renamed-wild-units-carry-their-new-names-in-every-table-and-none-of-the-old.test.ts.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import { MIGRATED, RENAMED, ROSTER } from '../lib/primal-decided.ts';
