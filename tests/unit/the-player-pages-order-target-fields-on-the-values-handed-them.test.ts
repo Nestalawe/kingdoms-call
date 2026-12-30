@@ -540,6 +540,60 @@ describe('order-targets.ts: the target field', () => {
     theReport(wanderer(21, 'Brother Ash'));
     expect(placeholderOf(T.buildTargetField(ash, 1, { action: 'Hire Hero' }))).toBe('No other hero to hire in Ashmere');
   });
+  test('an order aimed at a hero offers neither the hero who gives it, hired or charmed this turn himself, nor one an earlier order hires', () => {
+    // Ser Vell the king hires Brother Ash in the first phase. Mother Fen still wanders, and Lady Orla of realm 1, whom
+    // a Charm may seize this turn, stands there too: the report shows all three in Ashmere.
+    const seen = (id: number, name: string, player: number | null) => ({
+      id,
+      name,
+      player,
+      isWandering: player === null,
+      alive: true,
+      armies: 0,
+      locationId: 7,
+      locationName: 'Ashmere',
+    });
+    const theSeen = [seen(21, 'Brother Ash', null), seen(22, 'Mother Fen', null), seen(31, 'Lady Orla', 1)];
+    const king = hero({ isKing: true });
+    const ash = hero({ id: 'hired_21_via_h1_ph0', name: 'Brother Ash', _unknownSkills: true });
+    const orla = hero({ id: 'charm_31_via_h1_ph0', name: 'Lady Orla', _charmEnemy: true, _unknownSkills: true });
+    g['currentReport'] = {
+      characters: [king, ash, orla],
+      visibleChars: theSeen,
+      encounterTargets: theSeen,
+      provinceOrderData: {},
+    };
+    const HEROES = new Set(['21', '22', '31']);
+    /** The heroes an order's field offers, by their ids, in its own list or its spell's. */
+    const offered = (c: Record<string, unknown>, ph: number, action: string, target = '') => {
+      const box = page.createElement('template');
+      box.innerHTML = String(T.buildTargetField(c as never, ph, { action, target }));
+      return [...box.content.querySelectorAll('option')]
+        .map((o) => o.value.replace(/^char:/, ''))
+        .filter((v) => HEROES.has(v));
+    };
+    const theFirstOrder = (action: string, target: string) => {
+      stage(`<input id="po-action-h1-0" value="${action}"><input id="po-target-h1-0" value="${target}">`);
+    };
+    for (const action of ['Spy', 'Encounter Character', 'Challenge', 'Assassinate', 'Rampage']) {
+      theFirstOrder('Hire Hero', '21');
+      expect(offered(ash, 1, action), `${action}: his own card`).toEqual(['22', '31']);
+      expect(offered(king, 1, action), `${action}: the king, once he is hired`).toEqual(['22', '31']);
+      expect(offered(king, 0, action), `${action}: the king, before he is`).toEqual(['21', '22', '31']);
+      expect(offered(orla, 1, action), `${action}: a charmed hero's card`).toEqual(['22']);
+      theFirstOrder('Rest', '');
+      expect(offered(king, 1, action), `${action}: no one hired`).toEqual(['21', '22', '31']);
+    }
+    // a thief robs a realm's heroes alone: the charmed hero is not offered herself
+    expect(offered(king, 1, 'Steal')).toEqual(['31']);
+    expect(offered(orla, 1, 'Steal')).toEqual([]);
+    for (const spell of ['Charm', 'Psychic Blast', 'Control Undead']) {
+      theFirstOrder('Hire Hero', '21');
+      expect(offered(ash, 1, 'Cast Spell', spell), `${spell}: his own card`).toEqual(['22', '31']);
+      theFirstOrder('Rest', '');
+      expect(offered(ash, 1, 'Cast Spell', spell), `${spell}: his own card alone`).toEqual(['22', '31']);
+    }
+  });
   test("under Granaries the hire list and the Broker's hire choices say a hero's price and his wage after it (R-175)", () => {
     // Lady Wren's Neutral realm holds Granaries (sd17), its base tax 40g; Brother Ash asks 3g to hire. The report hands
     // the form the cuts the turn's own rule gives the realm, and the wage the turn charges is Early Winter's

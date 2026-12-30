@@ -53,6 +53,7 @@ import {
   botRumourFor,
   botSkillsUnknown,
   theCastsAHeroMayMakeAfterTheseOrders,
+  theHeroesHeCastsAmongIn,
   theSchoolLevelAHeroCastsAtAfterTheseOrders,
   type TheOrdersBeforeACast,
 } from './strategy.ts';
@@ -196,11 +197,13 @@ export function botCastPlan(
   if (!where) return out;
   // each province as the realm sees it: its land, wealth and name as its view gives them
   const prov = aProvinceAsTheCasterSeesIt(input, where);
-  // a school at the level he casts it at once the orders before are done: his items' levels too, while he has them
+  // a school at the level he casts it at once the orders before are done: his items' levels too, while he has them, and
+  // a comrade's aura only where he casts beside him
   const theOrdersBefore = choices.theOrdersBefore ?? [];
-  const lvl = (s: string) => theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, s, theOrdersBefore);
+  const beside = theHeroesHeCastsAmongIn(input, c, where.id);
+  const lvl = (s: string) => theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, s, theOrdersBefore, beside);
   const can = (s: string) =>
-    lvl(s) >= 1 && (used[s] ?? 0) < theCastsAHeroMayMakeAfterTheseOrders(input, c, s, theOrdersBefore);
+    lvl(s) >= 1 && (used[s] ?? 0) < theCastsAHeroMayMakeAfterTheseOrders(input, c, s, theOrdersBefore, beside);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
     if (out.length >= max || !can(school)) return false;
     used[school] = (used[school] ?? 0) + 1;
@@ -418,14 +421,16 @@ export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l
   return null;
 }
 // Which schools make a character a RAIDER (offensive action magic worth carrying into enemy land), each at the level he
-// casts it at after the orders his plan already holds: his items' levels too.
+// casts it at after the orders his plan already holds: his items' levels too, and the
+// auras of the heroes he stands among there.
 export function botOffensiveMagic(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   theOrdersBefore: TheOrdersBeforeACast,
+  beside: readonly Character[] = input.heroes(),
 ) {
   return ['elemental', 'necromancy', 'psychic'].reduce(
-    (sum, school) => sum + theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, school, theOrdersBefore),
+    (sum, school) => sum + theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, school, theOrdersBefore, beside),
     0,
   );
 }

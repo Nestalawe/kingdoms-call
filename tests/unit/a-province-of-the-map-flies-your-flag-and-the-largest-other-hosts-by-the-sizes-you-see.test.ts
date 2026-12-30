@@ -2,7 +2,7 @@
 // heroes leading units, in that realm's colour, or a local chieftain or a wandering hero
 // leading his, in grey. "Largest" is read from the
 // rough sizes the report shows (R-259's bands), never a true number (R-507). And the bottom-left row of marks: each in
-// a place of its own, inside the hex, with the extra flag in it.
+// a place of its own, inside the hex, whichever of them stand there.
 // Level 1 (unit): both are functions of plain values; that the map draws what they answer is the page test's
 // (the-player-portals-map-hero-order-and-icons-on-the-values-handed-them). No world, dice or seeded input.
 import { describe, expect, test } from 'vitest';
@@ -88,26 +88,22 @@ describe('the bottom-left row', () => {
     ritual: false,
     barrow: false,
   };
-  const ALL: TheMarksOfTheRow = { dead: true, flag: true, otherFlag: true, wonder: true, ritual: true, barrow: true };
   /** Half of each mark's width as Chromium draws it, for its size on the hex (9; the fallen hero's skull 6). */
   const HALF = { dead: 2.4, flag: 2.52, otherFlag: 2.52, wonder: 4.14, ritual: 4.37, barrow: 4.5 };
   const KEYS = ['dead', 'flag', 'otherFlag', 'wonder', 'ritual', 'barrow'] as const;
-  /** Every row the extra flag can stand in, with and without a garrison's shield at the row's end. */
+  /** Every row of one mark or more. */
   const everyRow = Array.from({ length: 64 }, (_, n) =>
     Object.fromEntries(KEYS.map((k, i) => [k, Boolean(n & (1 << i))])),
   )
     .map((m) => ({ ...NONE, ...m }))
-    .filter((m) => m.otherFlag);
+    .slice(1);
 
-  test('without the extra flag the row stands as it did: nine apart, and seven when all five marks stand', () => {
-    expect(theRowOfMarks({ ...NONE, flag: true, ritual: true }, false)).toEqual({
-      across: { flag: -14, ritual: -5 },
-      scale: 1,
-    });
-    expect(theRowOfMarks({ ...ALL, otherFlag: false }, false)).toEqual({
-      across: { dead: -14, flag: -7, wonder: 0, ritual: 7, barrow: 14 },
-      scale: 1,
-    });
+  test('a mark or two stand at full size, a lone flag in the place it has in every hex', () => {
+    const alone = theRowOfMarks({ ...NONE, flag: true }, true);
+    expect(alone.scale).toBe(1);
+    expect(alone.across.flag).toBeCloseTo(-14);
+    expect(theRowOfMarks({ ...NONE, flag: true, wonder: true }, true).scale).toBe(1);
+    expect(theRowOfMarks({ ...NONE, wonder: true, ritual: true }, false).scale).toBe(1);
   });
 
   test('your flag and the other side by side, at full size, yours first', () => {
@@ -118,9 +114,9 @@ describe('the bottom-left row', () => {
   });
 
   test.each([false, true])(
-    'every row with the extra flag: in order, none over another (a garrison: %s)',
+    'every row, whichever marks stand: in order, none over another nor over a garrison’s shield (a garrison: %s)',
     (garrison) => {
-      expect(everyRow).toHaveLength(32);
+      expect(everyRow).toHaveLength(63);
       // the sides of the hex at the row's height, and the garrison's shield, whose left edge is 6.7 from the middle
       const theRightEdge = garrison ? 6.7 : 17.3;
       for (const marks of everyRow) {

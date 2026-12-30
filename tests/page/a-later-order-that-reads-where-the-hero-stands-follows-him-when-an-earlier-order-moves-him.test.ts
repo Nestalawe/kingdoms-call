@@ -380,6 +380,40 @@ test('Hire Hero: a hero an earlier order hires leaves the later hire, his own ca
   expect(errs, 'no page error').toEqual([]);
 });
 
+test('Spy and Cast Spell: a wandering hero an earlier order hires leaves the later order that named him, and comes back with the hire undone', async () => {
+  await theForm();
+  P.eval(
+    `currentReport.visibleChars.push({ id: 110, name: 'Wanderer 10', player: null, isWandering: true, locationId: 10, locationName: 'Hex 10', alive: true, isKing: false, armies: 0 })`,
+  );
+  const offers = (field: string, value: string) => [...theField(field).options].some((o) => o.value === value);
+  const hire = async () => {
+    await order(0, 'Hire Hero');
+    await aim(0, '110');
+    await settle(150);
+  };
+  await order(1, 'Spy');
+  await aim(1, 'char:110');
+  await hire();
+  expect(sends(), 'he serves the realm by then').toBe('');
+  expect(theNote()).toContain('Update me');
+  await order(0, 'Rest');
+  await settle(150);
+  expect(offers('po-target-h1-1', 'char:110')).toBe(true);
+  await order(1, 'Cast Spell');
+  await aim(1, 'Charm');
+  await pick('po-extra-h1-1', '110');
+  await hire();
+  expect(sends(), 'his spell stays').toBe('Charm');
+  expect(sends('extra')).toBe('');
+  expect(doc.querySelector('#charm-orders-h1-1'), 'the later card goes with the choice').toBeNull();
+  // an order aimed at another hero is left as it was
+  await pick('po-extra-h1-1', 'Foe Ten');
+  await order(0, 'Rest');
+  await settle(150);
+  expect(sends('extra')).toBe('Foe Ten');
+  expect(errs, 'no page error').toEqual([]);
+});
+
 test('Cast Spell: an earlier Move aimed elsewhere moves the ground a Bless reaches; a province still in reach is kept', async () => {
   await theForm();
   const ground = () => [...theField('po-extra-h1-1').options].map((o) => o.value).filter(Boolean);

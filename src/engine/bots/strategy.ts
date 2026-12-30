@@ -1517,8 +1517,24 @@ export function theSchoolLevelAHeroCastsAtAfterTheseOrders(
     ? skillLevel(c, school)
     : botSchoolLevelTheOrderCounts(input, c, school, undefined, theHeroesHeStandsAmong);
 }
-export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
-  return theCastsAHeroMayMakeAtALevel(input, c, school, botSchoolLevelTheOrderCounts(input, c, school, practised));
+/** The heroes whose auras hero `c` counts when he casts in a province: his comrades where he stands now; himself alone
+ *  where he walks to first, since a comrade's aura stays behind with him. */
+export function theHeroesHeCastsAmongIn(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  theProvinceHeCastsIn: number,
+): readonly Character[] {
+  return theProvinceHeCastsIn === c.location ? input.heroes() : [c];
+}
+export function botCastLimit(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  school: string,
+  practised?: number,
+  theHeroesHeStandsAmong: readonly Character[] = input.heroes(),
+) {
+  const l = botSchoolLevelTheOrderCounts(input, c, school, practised, theHeroesHeStandsAmong);
+  return theCastsAHeroMayMakeAtALevel(input, c, school, l);
 }
 /** The casts hero `c` may make in the school this turn once his orders before them are done, at the level he casts at
  *  then (theSchoolLevelAHeroCastsAtAfterTheseOrders). */
@@ -1527,8 +1543,9 @@ export function theCastsAHeroMayMakeAfterTheseOrders(
   c: Character,
   school: string,
   theOrdersBefore: TheOrdersBeforeACast,
+  theHeroesHeStandsAmong: readonly Character[] = input.heroes(),
 ): number {
-  const l = theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, school, theOrdersBefore);
+  const l = theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, school, theOrdersBefore, theHeroesHeStandsAmong);
   return theCastsAHeroMayMakeAtALevel(input, c, school, l);
 }
 function theCastsAHeroMayMakeAtALevel(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, l: number) {

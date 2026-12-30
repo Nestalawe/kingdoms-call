@@ -78,8 +78,10 @@ const THE_ROWS_MARKS = ['dead', 'flag', 'otherFlag', 'wonder', 'ritual', 'barrow
 type AMarkOfTheRow = (typeof THE_ROWS_MARKS)[number];
 export type TheMarksOfTheRow = Readonly<Record<AMarkOfTheRow, boolean>>;
 
-/** Where the row's first mark stands, from the hex's middle. */
-const THE_FIRST_MARKS_PLACE = -14;
+/** Where a flag that stands first in the row stands, from the hex's middle. */
+const THE_PLACE_OF_A_FLAG_THAT_STANDS_FIRST = -14;
+/** How far below the hex's middle the line the row's marks stand on is: their feet stay above the province's name. */
+export const THE_LINE_THE_ROWS_MARKS_STAND_ON = 11.75;
 /** The room each mark takes at its full size, with a margin for the wider emoji of other computers' fonts. */
 const THE_ROOM_OF_EACH_MARK: Readonly<Record<AMarkOfTheRow, number>> = {
   dead: 4.8,
@@ -89,25 +91,18 @@ const THE_ROOM_OF_EACH_MARK: Readonly<Record<AMarkOfTheRow, number>> = {
   ritual: 10.8,
   barrow: 9,
 };
-/** Where a row with the extra flag ends, from the hex's middle: short of the race's badge, or of a garrison's shield. */
+/** Where the row ends, from the hex's middle: short of the race's badge, or of a garrison's shield. */
 const THE_ROWS_END = { withNoGarrison: 11.2, beforeAGarrisonsShield: 6.4 };
 
-/** Where each mark of the row stands, from the hex's middle, and the share of its full size it is drawn at. Without the
- *  extra flag, up to four stand nine apart and five seven apart, at full size. With it, each takes its own room, and all
- *  shrink together where they would pass the row's end. */
+/** Where each mark of the row stands, from the hex's middle, and the share of its full size it is drawn at: each takes
+ *  its own room, and all shrink together where they would pass the row's end. */
 export function theRowOfMarks(
   marks: TheMarksOfTheRow,
   aGarrisonStandsHere: boolean,
 ): { readonly across: Readonly<Partial<Record<AMarkOfTheRow, number>>>; readonly scale: number } {
   const standing = THE_ROWS_MARKS.filter((k) => marks[k]);
   const across: Partial<Record<AMarkOfTheRow, number>> = {};
-  if (!marks.otherFlag) {
-    const step = standing.length === THE_ROWS_MARKS.length - 1 ? 7 : 9;
-    standing.forEach((k, i) => (across[k] = THE_FIRST_MARKS_PLACE + step * i));
-    return { across, scale: 1 };
-  }
-  // (a flag that stands first keeps the place it has in the other hexes)
-  const start = THE_FIRST_MARKS_PLACE - THE_ROOM_OF_EACH_MARK.flag / 2;
+  const start = THE_PLACE_OF_A_FLAG_THAT_STANDS_FIRST - THE_ROOM_OF_EACH_MARK.flag / 2;
   const end = aGarrisonStandsHere ? THE_ROWS_END.beforeAGarrisonsShield : THE_ROWS_END.withNoGarrison;
   const scale = Math.min(1, (end - start) / standing.reduce((sum, k) => sum + THE_ROOM_OF_EACH_MARK[k], 0));
   let edge = start;

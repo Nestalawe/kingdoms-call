@@ -96,6 +96,7 @@ import {
   predictedLocation,
   theHeroesActingBeforeHim,
   theHeroesOutOfReachOfAHire,
+  theHeroesSeenWhomAnOrderMayStillName,
   projectedGarrison,
   projectedLedArmies,
   projectedMagicLevels,
@@ -1002,7 +1003,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     }
     if (cfg.target === 'character') {
       const here = predictedLocation(c.id, ph)?.id ?? c.locationId;
-      const foes = (report.visibleChars ?? []).filter(
+      const foes = theHeroesSeenWhomAnOrderMayStillName(report.visibleChars, c.id, ph).filter(
         (x) => x.locationId === here && (x.player === null || x.player !== c.player),
       );
       const opts = foes.map(
@@ -1277,7 +1278,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // in the same province (target 'char:<id>').
       const here = predictedLocation(c.id, ph);
       const hereId = here ? here.id : c.locationId;
-      const foes = (report.visibleChars ?? []).filter(
+      const foes = theHeroesSeenWhomAnOrderMayStillName(report.visibleChars, c.id, ph).filter(
         (x) => x.id !== c.id && x.locationId === hereId && (x.player === null || x.player !== c.player),
       );
       const spyLvl = effSkillP(c, 'spy');
@@ -1366,7 +1367,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // The list is exactly what the map shows. A hero you can SEE but cannot
       // hunt is still listed — greyed out with the reason — so the dropdown never silently
       // disagrees with the map.
-      const allSeen = (report.encounterTargets ?? []).filter((x) => x.id !== c.id);
+      const allSeen = theHeroesSeenWhomAnOrderMayStillName(report.encounterTargets, c.id, ph).filter(
+        (x) => x.id !== c.id,
+      );
       const reasonOf = (x: AHeroTheEncounterFieldLists) =>
         x.untargetable === 'faceless'
           ? 'no face anyone can remember — cannot be hunted'
@@ -1401,7 +1404,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // only characters standing where the thief will BE this phase are offered. The engine (`case
       // 'steal'`) requires `victim.location===c.location` and never chases — a target in another
       // province would waste the phase with "finds no suitable target".
-      const _allVisEnemy = (report.visibleChars ?? []).filter((x) => x.player !== null && x.player !== c.player);
+      const _allVisEnemy = theHeroesSeenWhomAnOrderMayStillName(report.visibleChars, c.id, ph).filter(
+        (x) => x.player !== null && x.player !== c.player,
+      );
       const visibleEnemyChars = loc ? _allVisEnemy.filter((x) => x.locationId === loc.id) : [];
       const _elsewhere = _allVisEnemy.length - visibleEnemyChars.length;
       const pdS = loc ? provOrderData[String(loc.id)] : null;
