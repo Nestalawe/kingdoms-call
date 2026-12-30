@@ -291,6 +291,10 @@ const TheWeightsOfARealmsTuningSchema = z.object({
   theShareOfTheIncomeTheWagesMayTakeInPeace: z.number(),
   /** After this many fights in a turn, a host's chained march takes only unguarded ground. */
   theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround: z.number(),
+  /** A march that goes on behind a step into land not its realm's names its later steps by province, and its last
+   *  step is ordered again this many times in the phases the hero has to spare, so a fight that runs on into the
+   *  next phase doesn't cost the march its step (0: the march stays written as compass steps). */
+  theTimesAMarchsLastStepIsOrderedAgainBehindAFightThatMayRunOn: z.number(),
 });
 
 /** A duel: the odds a bot's general wants before he accepts or challenges, on the duel's forecast (botDuelStance,

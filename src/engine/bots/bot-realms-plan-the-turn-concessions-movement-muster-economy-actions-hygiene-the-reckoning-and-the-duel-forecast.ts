@@ -7,6 +7,8 @@ import { anUndeadRealmsHeroesPractiseNecromancyFirst } from './the-necromancy-an
 import { theHeroesAloneAreGivenAJob } from './the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts';
 import { theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand } from './the-lairs-a-hero-who-leads-companies-hunts-where-he-stands-in-his-phases-to-spare.ts';
 import { runBotMovement } from './movement.ts';
+import { theChainedMarchesNameTheirProvincesAndOrderTheLastStepAgain } from './a-chained-march-names-its-provinces-and-orders-its-last-step-again-behind-a-fight.ts';
+import { eachComputerRealmPlansFromItsInputInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { theKingsFightPlansAreWritten } from './the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts';
 import {
   runBotEconomy,
@@ -240,6 +242,10 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(theInputs);
+  // A CHAINED MARCH OUTLASTS A FIGHT: last, so every pass has read the marches as compass steps.
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input) => {
+    theChainedMarchesNameTheirProvincesAndOrderTheLastStepAgain(input);
+  });
   // Phase 3f — RANSOM (R-407): the captives each realm pays for, chosen from its view, into the turn's ransoms
   // to pay; the door carries them as a player's Pay the Ransom
   for (const [seat, input] of theInputs) {

@@ -142,6 +142,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theBiasTowardsARivalsProvinceOverNeutralLandInATargetsScore: 12,
     theShareOfTheIncomeTheWagesMayTakeInPeace: 0.97,
     theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround: 3,
+    theTimesAMarchsLastStepIsOrderedAgainBehindAFightThatMayRunOn: 1,
   },
   /** What it weighs: the comment on `TheWeightsOfADuelSchema`. */
   duel: {
