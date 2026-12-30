@@ -106,6 +106,7 @@ import {
   botEnemyChars,
   botEnemyIntel,
   theSchoolLevelAHeroCastsAtAfterTheseOrders,
+  type TheOrdersBeforeACast,
   botFleetOnly,
   botGarrisonTarget,
   botGarrisonType,
@@ -396,10 +397,15 @@ const theStrikes = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsStrikes;
 const theDuels = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsDuels;
 const theOrphanedHost = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsOrphanedHost;
 const theSlayerSchool = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsSlayerSchool;
-export function botInfiltrateSchool(c: Character) {
-  const s: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
-  const nec = Number(s.necromancy) || 0,
-    ele = Number(s.elemental) || 0;
+/** The school a hero conjures a host with behind the enemy's line, or null: the one he casts higher once the orders his
+ *  plan already holds are done, his items' levels too. He walks there alone, so no comrade's aura counts. */
+export function botInfiltrateSchool(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  theOrdersBefore: TheOrdersBeforeACast,
+) {
+  const nec = theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'necromancy', theOrdersBefore, [c]),
+    ele = theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'elemental', theOrdersBefore, [c]);
   if (nec < 1 && ele < 1) return null;
   return nec >= ele ? 'necromancy' : 'elemental';
 }

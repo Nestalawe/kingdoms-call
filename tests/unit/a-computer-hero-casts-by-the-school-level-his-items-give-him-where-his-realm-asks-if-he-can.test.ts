@@ -138,6 +138,12 @@ describe('a hero who knows no school, by the staff he carries', () => {
       b.own(p, 0);
       p.garrisonArmies = [{ type: 'Garrison', quality: 'Average', race: 'Human', unitName: 'the Watch' }];
     });
+    // the land beyond is a realm's at peace with his: none lies undefended, where the staff would have him conjure a host
+    b.G.world.provinces
+      .filter((p) => p.owner == null)
+      .forEach((p) => {
+        b.own(p, 2);
+      });
     const theirs = b.must(b.ring1[0], 'the enemy land beside it');
     b.own(theirs, 1);
     Object.assign(theirs, { tax: 9, visitedBy: [0], exploredBy: { 0: 100 } });

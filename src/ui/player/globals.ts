@@ -98,6 +98,7 @@ import {
   setDeskView,
 } from './dispatches.ts';
 import { getDruidLevel, unitTypeOf } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
+import { pressTheRansomButton } from './the-ransom-part-of-the-realms-block-on-the-orders-form.ts';
 import { computeOrderLedgerP } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
 import { changePassword, closeChangePassword } from '../shared/signing-in-and-changing-the-password.ts';
 
@@ -155,6 +156,7 @@ Object.assign(window, {
   onSpellChange, // ui/player/orders-form.ts
   openGameFresh, // ui/player/sign-in.ts
   openPreSchoolPicker, // ui/player/orders-form.ts
+  pressTheRansomButton, // ui/player/the-ransom-part-of-the-realms-block-on-the-orders-form.ts
   rebuildTargetWrap, // ui/player/pre-orders.ts
   refreshAllMoveModeNotes, // ui/player/move-analysis.ts
   refreshMessages, // ui/player/dispatches.ts

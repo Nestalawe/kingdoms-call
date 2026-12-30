@@ -11,7 +11,6 @@ import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-na
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { skeletalRaiseCount } from '../graves.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
@@ -26,7 +25,14 @@ import {
 } from './intel.ts';
 import type { ABotRealmsLedger } from './intel.ts';
 import { botOrderLocs } from './missions.ts';
-import { botCanAfford, botCastLimit, botPathLen, botSchoolLevelTheOrderCounts, botSpend } from './strategy.ts';
+import {
+  botCanAfford,
+  botPathLen,
+  botSpend,
+  theCastsAHeroMayMakeAfterTheseOrders,
+  theSchoolLevelAHeroCastsAtAfterTheseOrders,
+  type TheOrdersBeforeACast,
+} from './strategy.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import {
   givesWayToHisRealmsOwnOrder,
@@ -45,14 +51,23 @@ import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-s
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const theWageOfTheRisen = (companies: number): number => companies * theWageOfACompany({ type: '', _isSkeletal: true });
-const hisNecromancy = (c: Character): number => Number(asItsGuardReadsIt(c.skills)?.necromancy) || 0;
-/** The companies one cast of his raises, by his Necromancy as the turn counts it: his creed's level and his realm's
- *  barrows with it. */
-const theCompaniesHisCastRaises = (input: TheInputAComputerRealmPlansFrom, c: Character): number =>
-  skeletalRaiseCount(botSchoolLevelTheOrderCounts(input, c, 'necromancy'));
+/** The companies one cast of his raises once the orders before it are done, by his Necromancy as the turn counts it then:
+ *  his items' levels, his creed's and his realm's barrows with it. None where he knows none by then: his staff is gone. */
+const theCompaniesHisCastRaises = (
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  theOrdersBefore: TheOrdersBeforeACast,
+): number => {
+  const level = theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'necromancy', theOrdersBefore);
+  return level >= 1 ? skeletalRaiseCount(level) : 0;
+};
+/** The realm's heroes who know Necromancy, by their training or by what they wear; not by a comrade's aura, which stays
+ *  behind when one walks to the dead. */
 const theNecromancers = (input: TheInputAComputerRealmPlansFrom): Character[] =>
   aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['blight-the-land'], input.realm()?.alignment)
-    ? theHeroesItOrders(input).filter((c) => hisNecromancy(c) >= 1)
+    ? theHeroesItOrders(input).filter(
+        (c) => theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, 'necromancy', [], [c]) >= 1,
+      )
     : [];
 
 const isABarrow = (input: TheInputAComputerRealmPlansFrom, id: number): boolean =>
@@ -118,7 +133,7 @@ export function theWagesOfTheDeadAreKeptBack(input: TheInputAComputerRealmPlansF
     const where = at ?? (leadsNoCompanies(c) && !c.isKing ? theDeadHeWalksTo(input, c, graves) : null);
     if (where === null && leadsNoCompanies(c)) continue;
     const theDead = where === null ? Infinity : (graves.get(where) ?? 0); // a host's: the dead of its fight
-    const rise = Math.min(theCompaniesHisCastRaises(input, c), theDead);
+    const rise = Math.min(theCompaniesHisCastRaises(input, c, []), theDead);
     if (!botCanAfford(L, 0, theWageOfTheRisen(rise))) continue;
     botSpend(L, 0, theWageOfTheRisen(rise));
     if (where !== null) graves.set(where, theDead - rise);
@@ -145,14 +160,15 @@ export function theNecromancersRaiseTheDead(input: TheInputAComputerRealmPlansFr
     extra: '',
     desc: 'Cast Skeletal Armies',
   });
-  const castsLeft = (c: Character, plan: readonly APhase[]): number =>
-    botCastLimit(input, c, 'necromancy') -
+  /** The casts he has left to give in phase `p` of the plan. */
+  const castsLeft = (c: Character, plan: readonly APhase[], p: number): number =>
+    theCastsAHeroMayMakeAfterTheseOrders(input, c, 'necromancy', plan.slice(0, p)) -
     plan.filter((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theSpell).length;
-  /** Whether a cast of his where he stands is worth its phase: some may rise, and the realm can pay their wages, which
-   *  are then set aside. */
-  const isACastPaidForAt = (c: Character, at: number | null): boolean => {
+  /** Whether a cast of his where he stands, after the orders before it, is worth its phase: some may rise, and the
+   *  realm can pay their wages, which are then set aside. */
+  const isACastPaidForAt = (c: Character, at: number | null, theOrdersBefore: readonly APhase[]): boolean => {
     const dead = at === null ? 0 : (graves.get(at) ?? 0);
-    const rise = Math.min(theCompaniesHisCastRaises(input, c), dead);
+    const rise = Math.min(theCompaniesHisCastRaises(input, c, theOrdersBefore), dead);
     if (at === null || rise <= 0 || !botCanAfford(L, 0, theWageOfTheRisen(rise))) return false;
     botSpend(L, 0, theWageOfTheRisen(rise));
     graves.set(at, dead - rise);
@@ -160,12 +176,11 @@ export function theNecromancersRaiseTheDead(input: TheInputAComputerRealmPlansFr
   };
   /** Casts in the phases of the plan that give way, where he stands at graves; whether he casts at all. */
   const heCasts = (c: Character, plan: APhase[], places: readonly (number | null)[]): boolean => {
-    let left = castsLeft(c, plan);
     let casts = false;
     plan.forEach((o, p) => {
-      if (left <= 0 || !givesWayToHisRealmsOwnOrder(o) || !isACastPaidForAt(c, places[p] ?? null)) return;
+      if (!givesWayToHisRealmsOwnOrder(o) || castsLeft(c, plan, p) <= 0) return;
+      if (!isACastPaidForAt(c, places[p] ?? null, plan.slice(0, p))) return;
       plan[p] = aCast();
-      left--;
       casts = true;
     });
     return casts;
@@ -177,9 +192,9 @@ export function theNecromancersRaiseTheDead(input: TheInputAComputerRealmPlansFr
       const plan = thePlanOfAHero(input, c);
       const at = botOrderLocs(input, c)[p] ?? null;
       if (at !== null && at !== c.location && !graves.has(at)) graves.set(at, theGravesOfLandHeEnters(input, at));
-      if (!isAMove(plan[p]) || castsLeft(c, plan) <= 0 || !givesWayToHisRealmsOwnOrder(plan.at(-1))) continue;
+      if (!isAMove(plan[p]) || castsLeft(c, plan, p) <= 0 || !givesWayToHisRealmsOwnOrder(plan.at(-1))) continue;
       const theirs = theirPlansAPhaseLater(input, c, p);
-      if (!theirs || !isACastPaidForAt(c, at)) continue;
+      if (!theirs || !isACastPaidForAt(c, at, plan.slice(0, p))) continue;
       for (const x of theirs)
         writeThePlanOfAHero(input, x.c, x.c === c ? x.later.map((o, i) => (i === p ? aCast() : o)) : x.later);
     }

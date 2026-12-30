@@ -1469,13 +1469,15 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
 // (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
 /** The level hero `c`'s school counts at in the Cast Spell order, as the turn counts it (effStat): his trained level
  *  (with `practised` levels the practice orders before add), his items, the aura of a hero of his own realm beside him,
- *  his realm's alignment's rules and its barrows. The order checks the trained level only for a mastery spell, which no
+ *  his realm's alignment's rules and its barrows (`theHeroesHeStandsAmong`: himself alone, for one who will walk away
+ *  from the hero whose aura lifts him). The order checks the trained level only for a mastery spell, which no
  *  plan of the bots casts; so a school known only through an item counts. */
 export function botSchoolLevelTheOrderCounts(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   school: string,
   practised?: number,
+  theHeroesHeStandsAmong: readonly Character[] = input.heroes(),
 ): number {
   const raw = skillLevel(c, school),
     pr = Number(practised) || 0;
@@ -1488,7 +1490,7 @@ export function botSchoolLevelTheOrderCounts(
           }
         : c,
       school,
-      [...input.heroes()], // the aura of a hero of his own realm beside him
+      [...theHeroesHeStandsAmong], // the aura of a hero of his own realm beside him
       c.player === input.seat ? input.realm()?.alignment : undefined, // his realm's alignment's rules (R-260)
       'any',
       null,
@@ -1496,6 +1498,8 @@ export function botSchoolLevelTheOrderCounts(
     ),
   ); // a hero's figure, a number (effSkillOf gives none only for no hero)
 }
+/** The orders a hero's plan holds before a cast, as the cast's level reads them. */
+export type TheOrdersBeforeACast = readonly ({ readonly action?: unknown } | null | undefined)[];
 /** The level hero `c` casts the school at once his orders before the cast are done, as his plan counts it: the level the
  *  order counts (botSchoolLevelTheOrderCounts); but his trained level alone where one of those orders sends his items
  *  to a comrade or changes what he wears, since the item that lifts the school may be gone by then. */
@@ -1503,15 +1507,31 @@ export function theSchoolLevelAHeroCastsAtAfterTheseOrders(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   school: string,
-  theOrdersBefore: readonly ({ readonly action?: unknown } | null | undefined)[],
+  theOrdersBefore: TheOrdersBeforeACast,
+  theHeroesHeStandsAmong: readonly Character[] = input.heroes(),
 ): number {
   const hisKitChanges = theOrdersBefore.some(
     (o) => o?.action === THE_HERO_ORDERS.give_item.key || o?.action === THE_HERO_ORDERS.equip_items.key,
   );
-  return hisKitChanges ? skillLevel(c, school) : botSchoolLevelTheOrderCounts(input, c, school);
+  return hisKitChanges
+    ? skillLevel(c, school)
+    : botSchoolLevelTheOrderCounts(input, c, school, undefined, theHeroesHeStandsAmong);
 }
 export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
-  const l = botSchoolLevelTheOrderCounts(input, c, school, practised);
+  return theCastsAHeroMayMakeAtALevel(input, c, school, botSchoolLevelTheOrderCounts(input, c, school, practised));
+}
+/** The casts hero `c` may make in the school this turn once his orders before them are done, at the level he casts at
+ *  then (theSchoolLevelAHeroCastsAtAfterTheseOrders). */
+export function theCastsAHeroMayMakeAfterTheseOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  school: string,
+  theOrdersBefore: TheOrdersBeforeACast,
+): number {
+  const l = theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, school, theOrdersBefore);
+  return theCastsAHeroMayMakeAtALevel(input, c, school, l);
+}
+function theCastsAHeroMayMakeAtALevel(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, l: number) {
   // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell
   // order's rule (R-123), its casts the minor titles' registry's, by the holders worked out at the turn's start
   return actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(

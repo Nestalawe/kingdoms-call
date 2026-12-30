@@ -51,10 +51,10 @@ import {
   botRaiseTargets,
   botRoleTrainSkill,
   botRumourFor,
-  botCastLimit,
   botSkillsUnknown,
-  botSchoolLevelTheOrderCounts,
+  theCastsAHeroMayMakeAfterTheseOrders,
   theSchoolLevelAHeroCastsAtAfterTheseOrders,
+  type TheOrdersBeforeACast,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -109,6 +109,8 @@ interface TheCastPlansChoices {
   readonly fighting?: Character | null | undefined;
   readonly siege?: number | null | undefined;
   readonly threat?: boolean | undefined;
+  /** The orders his plan holds before the casts: one that sends his items away takes their levels with it. */
+  readonly theOrdersBefore?: TheOrdersBeforeACast | undefined;
 }
 /** A duel's forecast (the movement pass's `duelSim`): the odds of a kill and of being felled. */
 interface ADuelsForecast {
@@ -194,9 +196,11 @@ export function botCastPlan(
   if (!where) return out;
   // each province as the realm sees it: its land, wealth and name as its view gives them
   const prov = aProvinceAsTheCasterSeesIt(input, where);
-  // a school at the level the Cast Spell order counts it: his items' levels too
-  const lvl = (s: string) => botSchoolLevelTheOrderCounts(input, c, s);
-  const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(input, c, s);
+  // a school at the level he casts it at once the orders before are done: his items' levels too, while he has them
+  const theOrdersBefore = choices.theOrdersBefore ?? [];
+  const lvl = (s: string) => theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, s, theOrdersBefore);
+  const can = (s: string) =>
+    lvl(s) >= 1 && (used[s] ?? 0) < theCastsAHeroMayMakeAfterTheseOrders(input, c, s, theOrdersBefore);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
     if (out.length >= max || !can(school)) return false;
     used[school] = (used[school] ?? 0) + 1;
@@ -418,7 +422,7 @@ export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l
 export function botOffensiveMagic(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  theOrdersBefore: Parameters<typeof theSchoolLevelAHeroCastsAtAfterTheseOrders>[3],
+  theOrdersBefore: TheOrdersBeforeACast,
 ) {
   return ['elemental', 'necromancy', 'psychic'].reduce(
     (sum, school) => sum + theSchoolLevelAHeroCastsAtAfterTheseOrders(input, c, school, theOrdersBefore),

@@ -146,10 +146,22 @@ describe('the treasury ledger, on the orders handed in', () => {
       // a Powerful lair's rumour and a Weak one's, and word from a province at the report's 4g
       intel: { g: 8, n: 3, wage: 0 },
       other: { g: 0, n: 0, wage: 0 },
+      ransoms: { g: 0, n: 0, wage: 0 },
     });
     expect([L.gold, L.spend, L.left, L.tax, L.armyW, L.heroW, L.newWages, L.projected]).toEqual([
       50, 33, 17, 12, 5, 3, 15, 6,
     ]);
+  });
+  test('a ransom the form pays is spent as the turn starts, and the hero it frees draws his wage at its end (R-406, R-407)', () => {
+    const report = aReport();
+    const captive = { realm: 1, realmName: 'Hollowmere', turn: 2, price: 7, lastTurn: 5 };
+    Object.assign(report.characters[1] ?? {}, { captive, pay: 4, wageATurn: 3 });
+    const paid = theTreasuryLedgerOnTheseOrders(report, { ...ordersOf({}), ransoms: ['2'] });
+    expect(paid.cats.ransoms).toEqual({ g: 7, n: 1, wage: 3 });
+    expect([paid.spend, paid.left, paid.newWages]).toEqual([7, 43, 3]);
+    // not asked for, or asked for a hero no one holds: nothing
+    expect(theTreasuryLedgerOnTheseOrders(report, ordersOf({})).spend).toBe(0);
+    expect(theTreasuryLedgerOnTheseOrders(report, { ...ordersOf({}), ransoms: ['1'] }).spend).toBe(0);
   });
   test("an Undead king's Bind the Bones: 2g for each skeletal company with him that can rise, his host's, the garrison's of a province his realm holds and his heroes' there (R-327)", () => {
     const report = aReport({ king: true });

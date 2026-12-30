@@ -135,6 +135,23 @@ export function theHuntOfAHeroWithNoHost(
 export const leadsAWildHuntAlone = (c: Character): boolean =>
   !leadsNoCompanies(c) && c.armies.every((a) => a._wildHuntUntilTurn != null);
 
+/** Whether the king's plan has room for the mist in its first phase, and holds it now. Where his march waits a phase for
+ *  it, those who march with him wait too. */
+function isTheMistCalledFirst(input: TheInputAComputerRealmPlansFrom, king: Character, theMist: PhaseOrder): boolean {
+  const orders = thePlanOfAHero(input, king);
+  const theFirstStep = orders.findIndex(isAMove);
+  if (!botPutSpring(orders, theMist)) return false;
+  if (theFirstStep >= 0 && orders.findIndex(isAMove) !== theFirstStep) {
+    const thePlans = theirPlansAPhaseLater(input, king);
+    if (!thePlans) return false;
+    thePlans.forEach(({ c, later }) => {
+      writeThePlanOfAHero(input, c, later);
+    });
+  }
+  writeThePlanOfAHero(input, king, orders);
+  return true;
+}
+
 /** Once the march is planned: the rites paid for, and the king's mist, for a host that attacks a realm at war from land
  *  the mist covers or in it. */
 export function theRitesOnceTheMarchIsPlanned(input: TheInputAComputerRealmPlansFrom, L: ABotRealmsLedger): void {
@@ -149,21 +166,19 @@ export function theRitesOnceTheMarchIsPlanned(input: TheInputAComputerRealmPlans
   const theAttacks = theLandItsHostsMarchInto(input).filter(
     (m) => m.from !== null && botRelationRaw(input, input.seat, m.from) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
-  const theMist = theMistABotsKingCalls(
-    input,
-    theAttacks.flatMap((m) => [m.was, m.at]),
-  );
-  if (!theMist) return;
-  const orders = thePlanOfAHero(input, king);
-  const theFirstStep = orders.findIndex(isAMove);
-  if (!botPutSpring(orders, theMist)) return;
-  if (theFirstStep >= 0 && orders.findIndex(isAMove) !== theFirstStep) {
-    // his march waits a phase for it, and those who march with him wait too
-    const thePlans = theirPlansAPhaseLater(input, king);
-    if (!thePlans) return;
-    thePlans.forEach(({ c, later }) => {
-      writeThePlanOfAHero(input, c, later);
-    });
-  }
-  writeThePlanOfAHero(input, king, orders);
+  // each attack under it, with the order that calls it
+  const theVeiled = theAttacks.flatMap(({ was, at, p }) => {
+    const theMist = theMistABotsKingCalls(input, [was, at]);
+    return theMist ? [{ theMist, p }] : [];
+  });
+  const [theFirst] = theVeiled;
+  if (!theFirst || isTheMistCalledFirst(input, king, theFirst.theMist)) return;
+  // no room at the start of his plan: in a phase he can spare, while an attack is still to come
+  const plan = thePlanOfAHero(input, king);
+  const isBeforeAnAttack = (p: number) => theVeiled.some((m) => p < m.p);
+  const theSpare = plan.findIndex((o, p) => isBeforeAnAttack(p) && givesWayToHisRealmsOwnOrder(o));
+  const p = theSpare >= 0 ? theSpare : plan.findIndex((o, i) => isBeforeAnAttack(i) && o?.desc === 'Watch');
+  if (p < 0) return;
+  plan[p] = theFirst.theMist;
+  writeThePlanOfAHero(input, king, plan);
 }

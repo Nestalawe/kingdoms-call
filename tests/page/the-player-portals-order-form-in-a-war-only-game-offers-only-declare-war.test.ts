@@ -2,6 +2,8 @@
 // yet at war, beside the Reckoning and Concede, and has no "Diplomacy — declarations this turn" section. A Treat an
 // older draft held is dropped. Safe Start still withdraws the declaration until it ends. A game whose report doesn't say
 // it may only declare war (one begun with four realms or more, or before R-255) keeps its diplomacy section.
+// Each realm a Divine realm crusades against (R-285) is labelled on its own row of the list; a war-only list leaves out
+// the realms at war, so there it stands under the list.
 // What the report hands the form is unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war.test.ts.
 // Level 4 (page): the form is the player portal's own code (buildOrdersForm, which draws the realm's block and fills it
 // through _renderDiplomacyInto into the page's own orders column), so the page's template is needed with its modules: the
@@ -56,9 +58,13 @@ const KNOWN = [
 ];
 /** The form built for turn 7 from a report whose Diplomacy card is `diplomacy`, with the draft `draft`; what the
  *  realm's block reads, the declarations its buttons offer, and the choices left pending. */
-async function theFormFor(diplomacy: Record<string, unknown>, draft: Record<string, unknown> = {}) {
+async function theFormFor(
+  diplomacy: Record<string, unknown>,
+  draft: Record<string, unknown> = {},
+  kingdom: Record<string, unknown> = { alignment: 'Good' },
+) {
   stage(
-    `currentReport = ${JSON.stringify({ turnNumber: 6, _liveTurn: 7, kingdom: { alignment: 'Good' }, characters: [aHero], diplomacy })}; diploChoices = {};`,
+    `currentReport = ${JSON.stringify({ turnNumber: 6, _liveTurn: 7, kingdom, characters: [aHero], diplomacy })}; diploChoices = {};`,
   );
   call('buildOrdersForm', [aHero], false, JSON.stringify({ forTurn: 7, ...draft }), 7);
   await settle(200);
@@ -129,5 +135,43 @@ describe('a game whose report does not say it may only declare war keeps its dip
       diplomacySection: true,
       buttons: ['setDiploChoice(1,"enemy")', 'setDiploChoice(2,"treat")', 'setDiploChoice(3,"enemy")'],
     });
+  });
+});
+
+describe("the realms a Divine realm crusades against are named in the realm's block", () => {
+  const atWar = [KNOWN[0], KNOWN[1], { ...KNOWN[0], index: 5, name: 'Osterholt', relation: 'enemy' }];
+  const crusades = [
+    { against: 2, since: 4 },
+    { against: 5, since: 6 },
+  ];
+  const rows = () =>
+    [...doc.querySelectorAll('#orders-diplomacy strong')]
+      .filter((name) => atWar.some((k) => k?.name === name.textContent))
+      .map((name) => [
+        name.textContent,
+        [...(name.parentElement?.querySelectorAll('.pill') ?? [])]
+          .map((x) => x.textContent)
+          .find((x) => x.includes('crusade')) ?? false,
+      ]);
+  const lines = () => [...doc.querySelectorAll('#orders-realm-top #orders-crusades > div')].map((x) => x.textContent);
+  test('every one of them, with its turn: on its own row of the list, or under a war-only list, which leaves it out', async () => {
+    await theFormFor({ alliancesAllowed: true, known: atWar }, {}, { alignment: 'Divine', crusades });
+    expect(rows()).toEqual([
+      ['Fernholt', false],
+      ['Duskmarch', '✠ Your crusade, since turn 4'],
+      ['Osterholt', '✠ Your crusade, since turn 6'],
+    ]);
+    expect(lines(), 'named once').toEqual([]);
+    const named = ['Duskmarch, proclaimed in turn 4', 'Osterholt, proclaimed in turn 6'].map(
+      (x) => `✠ Crusade against ${x}`,
+    );
+    await theFormFor({ alliancesAllowed: false, warOnly: true, known: atWar }, {}, { alignment: 'Divine', crusades });
+    expect(lines()).toEqual(named);
+  });
+  test('a Divine realm with no crusade, and a realm of another creed, see nothing new', async () => {
+    await theFormFor({ alliancesAllowed: true, known: atWar }, {}, { alignment: 'Divine', crusades: [] });
+    expect(doc.getElementById('orders-crusades')).toBeNull();
+    await theFormFor({ alliancesAllowed: true, known: atWar });
+    expect(doc.getElementById('orders-crusades')).toBeNull();
   });
 });

@@ -16,6 +16,7 @@ import {
   whyAMarchIsExpectedToBeTurnedBack,
 } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
+  theHeroesAHireInAPhaseCannotReach,
   theMagicLevelsAHerosPractisesBeforeAPhaseMayRaise,
   theNoteUnderAnOrderThatQuotesItsChance,
   theOrdersTheFormOffersAHero,
@@ -63,6 +64,7 @@ interface AnOrderTheFormHolds {
 export interface TheOrdersTheFormHolds {
   byHero: Record<string, AnOrderTheFormHolds[]>;
   declarations: unknown;
+  ransoms: string[];
 }
 
 // The orders the form holds now, for each hero of the report and each phase: the snapshot a forecast reads.
@@ -93,7 +95,15 @@ export function theOrdersTheFormHolds(report: unknown): TheOrdersTheFormHolds {
     }
     byHero[id] = phases;
   });
-  return { byHero, declarations: typeof diploChoices === 'object' && diploChoices ? diploChoices : null };
+  return {
+    byHero,
+    declarations: typeof diploChoices === 'object' && diploChoices ? diploChoices : null,
+    ransoms: theRansomsTheFormPays(Object.keys(byHero)),
+  };
+}
+/** The captives whose ransom the form pays, of the heroes with the ids `heroIds`: each whose Ransom button is pressed. */
+export function theRansomsTheFormPays(heroIds: readonly string[]): string[] {
+  return heroIds.filter((id) => document.getElementById(`ransom-pay-${id}`)?.getAttribute('aria-pressed') === 'true');
 }
 
 // Each forecast as the page's files ask it: on the report the page shows and the orders its form holds.
@@ -178,6 +188,13 @@ export function projectedLedArmies(
 // snapshot read by what reads only his own orders.
 function theOrdersTheFormHoldsForTheHero(c: unknown): TheOrdersTheFormHolds {
   return theOrdersTheFormHolds({ characters: [c] });
+}
+// the heroes for hire his order of the phase can't hire: himself, and those the realm's earlier orders pick
+export function theHeroesOutOfReachOfAHire(
+  charId: unknown,
+  ph: number,
+): ReturnType<typeof theHeroesAHireInAPhaseCannotReach> {
+  return theHeroesAHireInAPhaseCannotReach(currentReport, theOrdersTheFormHolds(currentReport), charId, ph);
 }
 // The ledger, the note under an order that quotes its chance, the orders the form offers a hero and the levels of
 // magic his earlier practices may raise, as the page's files ask them.

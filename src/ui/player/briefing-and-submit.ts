@@ -12,6 +12,7 @@ import {
   getOrderExtra,
   getOrderTarget,
   predictedLocation,
+  theRansomsTheFormPays,
   theValueOfAField,
   theValueOfThePagesField,
 } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
@@ -242,7 +243,7 @@ export async function doSaveOrders(): Promise<void> {
     concede: concedeGame,
     messages: collectMessages(),
     heroOrder: currentHeroOrderP(),
-    ...theRansomsTheFormPays(chars),
+    ...theRansomsAsTheOrdersSendThem(chars),
     forTurn: _draftTurn,
   });
   // Saved for the turn the form shows: a form left open while the turn ran is refused, never saved onto the new turn.
@@ -421,7 +422,7 @@ export async function doSubmitOrders(): Promise<void> {
     concede: concedeGame,
     messages: collectMessages(),
     heroOrder: currentHeroOrderP(),
-    ...theRansomsTheFormPays(chars),
+    ...theRansomsAsTheOrdersSendThem(chars),
     forTurn: expectedTurn,
   });
   const { error } = await thePagesDb.theOrders.submitThisRealmsOrders(
@@ -451,14 +452,8 @@ export async function doSubmitOrders(): Promise<void> {
   setMobileView('report');
 }
 
-/** The captives the form pays for (Pay the Ransom): each hero whose tick box is ticked, by id, as the payload's
- *  field; none ticked, no field. */
-function theRansomsTheFormPays(chars: readonly { readonly id: string | number }[]): { payRansoms?: string[] } {
-  const payRansoms = chars
-    .filter((c) => {
-      const box = document.getElementById(`ransom-pay-${String(c.id)}`);
-      return box instanceof HTMLInputElement && box.checked;
-    })
-    .map((c) => String(c.id));
+/** The captives the form pays for (Pay the Ransom), by id, as the payload's field; no button pressed, no field. */
+function theRansomsAsTheOrdersSendThem(chars: readonly { readonly id: string | number }[]): { payRansoms?: string[] } {
+  const payRansoms = theRansomsTheFormPays(chars.map((c) => String(c.id)));
   return payRansoms.length ? { payRansoms } : {};
 }

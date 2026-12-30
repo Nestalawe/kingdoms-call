@@ -53,3 +53,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-567](R-567-an-undead-computer-realms-second-host-starts-at-four-and-gathers-at-a-barrow.md) | An Undead computer realm's second host starts at four and gathers at a barrow | 2026-12-30 | Confirmed |
 | [R-568](R-568-an-undead-computer-king-binds-the-bones-once-he-can-pay-for-three.md) | An Undead computer king binds the bones once he can pay for three | 2026-12-30 | Confirmed |
 | [R-569](R-569-an-undead-computer-realms-lone-heroes-go-to-its-poor-land-to-blight-it.md) | An Undead computer realm's lone heroes go to its poor land to blight it | 2026-12-30 | Confirmed |
+| [R-571](R-571-the-competence-bar-expects-call-the-mist-in-a-tenth-of-the-pagan-computer-realms-games.md) | The competence bar expects Call the Mist in a tenth of the Pagan computer realms' games | 2026-12-30 | Confirmed |

@@ -356,6 +356,30 @@ test('Hire Hero: the order card of a hero he no longer reaches goes with the cho
   expect(doc.querySelector('#hired-hero-orders-h1-1')).toBeNull();
 });
 
+test('Hire Hero: a hero an earlier order hires leaves the later hire, his own card and its list; his own card never offers him', async () => {
+  await theForm();
+  const offered = (id: string) => [...theField(id).options].map((o) => o.value).filter(Boolean);
+  await order(1, 'Hire Hero');
+  await aim(1, '110');
+  await settle(150);
+  expect(doc.querySelector('#hired-hero-orders-h1-1')).not.toBeNull();
+  await order(0, 'Hire Hero');
+  await aim(0, '110');
+  await settle(150);
+  expect(sends()).toBe('');
+  expect(theNote()).toContain('Update me');
+  expect(doc.querySelector('#hired-hero-orders-h1-1'), 'the later card goes with the choice').toBeNull();
+  expect(theField('po-target-h1-0').value, 'the earlier pick stands').toBe('110');
+  const hisCard = 'hired_110_via_h1_ph0';
+  await pick(`po-action-${hisCard}-2`, 'Hire Hero');
+  expect(theField(`po-target-wrap-${hisCard}-2`).querySelectorAll('option[value="110"]')).toHaveLength(0);
+  // the earlier hire taken back, he is offered again
+  await order(0, 'Rest');
+  await settle(150);
+  expect(offered('po-target-h1-1')).toEqual(['110']);
+  expect(errs, 'no page error').toEqual([]);
+});
+
 test('Cast Spell: an earlier Move aimed elsewhere moves the ground a Bless reaches; a province still in reach is kept', async () => {
   await theForm();
   const ground = () => [...theField('po-extra-h1-1').options].map((o) => o.value).filter(Boolean);

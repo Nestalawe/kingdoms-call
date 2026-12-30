@@ -1,6 +1,6 @@
 // Shared sight (R-276). A Good realm and its ally each see what the other sees of a realm both are at
 // war with: its heroes, the hosts they lead and its garrisons. Only of a realm both have met (R-046: a realm never met
-// stays unnamed), never a hero Invisibility hides (even where the ally's Clairvoyance pierces it), and not between
+// stays unnamed), never by an ally's hero held captive (Ransom), never a hero Invisibility hides (even where the ally's Clairvoyance pierces it), and not between
 // realms at peace, nor between allies neither of which is Good.
 // What a realm may see (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts): the heroes it sees, each
 // province's garrison and flags; its turn data (buildTurnReport, src/views/turn-report.ts): the map's remembered tier;
@@ -234,6 +234,22 @@ test('both ways: the ally sees what the Good realm sees', async () => {
   expect({ beforeTheGoodRealmsHeroIsThere, after: !!seenBy(1) }).toEqual({
     beforeTheGoodRealmsHeroIsThere: false,
     after: true,
+  });
+});
+
+test('an ally’s hero held captive is nobody’s eyes: neither on the map nor in the turn’s own sight (the warnings)', async () => {
+  const { G, far, ours, theirs, whatTheGoodRealmSees } = await stage();
+  const { theSightContextOfARealmAsTheTurnRuns } =
+    await import('../../src/engine/sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts');
+  const doTheWarningsReadThere = () =>
+    (theSightContextOfARealmAsTheTurnRuns(G as never, 0, { theAncestorsWatchCounts: true }).theAlliesSight ?? []).some(
+      (a) => a.sight.ownCharLocs.has(far.id),
+    );
+  const free = { map: whatTheGoodRealmSees(), warnings: doTheWarningsReadThere() };
+  ours['captive'] = { realm: 2, captor: theirs.id, turn: G.turn };
+  expect({ free, held: { map: whatTheGoodRealmSees(), warnings: doTheWarningsReadThere() } }).toEqual({
+    free: { map: { hero: true, garrison: 2 }, warnings: true },
+    held: { map: { hero: false, garrison: 0 }, warnings: false },
   });
 });
 

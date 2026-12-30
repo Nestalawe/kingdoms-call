@@ -3,7 +3,9 @@
 // the trained level only for a mastery spell; so a hero with no training in White and a Holy Reliquary (+2) may cast
 // Bless. The bots' spell plans ask the same level: the cast plan (botCastPlan), the mage's errands (botMageOrders),
 // the Spring pass's Flood pins (botPins) and softeners, and the Resurrect march. Each case gives a hero who has no
-// training in the school an item that lifts it, and one with neither, who plans nothing in it.
+// training in the school an item that lifts it, and one with neither, who plans nothing in it. The same level is asked by
+// the choice of a hero to conjure a host behind the enemy's line (botInfiltrateSchool) and of who raises the dead of an
+// Undead realm (theNecromancersRaiseTheDead); and none of them counts an item his earlier order hands to a comrade.
 // Level 1 (unit): each plan called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the plans read a whole world, the realm's
 // view of it and the hero's items.
@@ -11,6 +13,15 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import { botMageOrders } from '../../src/engine/bots/specialists.ts';
+import { botInfiltrateSchool } from '../../src/engine/bots/missions.ts';
+import { botLedger } from '../../src/engine/bots/strategy.ts';
+import { theNecromancersRaiseTheDead } from '../../src/engine/bots/the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
+import {
+  aRealmOf,
+  inWords,
+  theOrders,
+  type Orders,
+} from '../lib/a-computer-realm-of-a-creed-on-the-middle-of-a-bot-world-and-what-its-passes-order.ts';
 import { botPins } from '../../src/engine/bots/phase-one.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -38,6 +49,9 @@ function asSaved(G: ReturnType<typeof keptThen>, id: number): Character {
   if (!c) throw new Error('no hero ' + String(id));
   return c;
 }
+
+/** The order that hands his items to a comrade. */
+const HE_GIVES_HIS_ITEMS_AWAY = { action: 'give_item', target: '1', extra: '', desc: 'Give' };
 
 describe('a computer hero who knows a school only through an item plans its spells', () => {
   test('the cast plan: he blesses a province of his own with White from an item alone', () => {
@@ -100,5 +114,77 @@ describe('a computer hero who knows a school only through an item plans its spel
     };
     expect(pins(true), 'with the item').toBe(true);
     expect(pins(false), 'without it').toBe(false);
+  });
+
+  test('the cast plan: no Bless once his first order hands the item that gives him White to a comrade', () => {
+    const blesses = (trained: number, theOrdersBefore: readonly { action: string }[]) => {
+      const b = aBotBoard(SEED);
+      b.G.turn = 12;
+      b.own(b.X, 0);
+      b.X.tax = 9;
+      const priest = b.hero({ player: 0, at: b.X, skills: { white: trained } });
+      Object.assign(priest, { items: [aThingOf('white')] });
+      const G = keptThen(b);
+      const input = theInputAComputerRealmPlansFrom(G, 0);
+      const plan = botCastPlan(input, asSaved(G, priest.id), G.world.provinces[b.X.id], { max: 4, theOrdersBefore });
+      return plan.filter((o) => o.desc.startsWith('Cast Bless Province')).length;
+    };
+    expect({
+      hisItemStays: blesses(0, [{ action: 'recruit' }]),
+      hisItemGoes: blesses(0, [HE_GIVES_HIS_ITEMS_AWAY]),
+      hisItemGoesButHeIsTrained: blesses(1, [HE_GIVES_HIS_ITEMS_AWAY]),
+    }).toEqual({ hisItemStays: 1, hisItemGoes: 0, hisItemGoesButHeIsTrained: 1 });
+  });
+
+  test("who conjures a host behind the enemy's line: one whose staff alone gives him the school, while he has it", () => {
+    const theSchoolOf = (item: object | null, trained = {}, theOrdersBefore: readonly { action: string }[] = []) => {
+      const b = aBotBoard(SEED);
+      const him = b.hero({ player: 0, at: b.X, skills: { melee: 1, ...trained } });
+      const bearer = b.hero({ player: 0, at: b.X });
+      Object.assign(him, { items: item ? [item] : [] });
+      // a comrade beside him whose crown lifts every skill of all with him: he would leave it behind
+      Object.assign(bearer, { items: [{ name: 'A Crown', effect: { stat: 'aura', bonus: 1 }, tier: 4 }] });
+      const G = keptThen(b);
+      return botInfiltrateSchool(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, him.id), theOrdersBefore);
+    };
+    expect({
+      withAStaff: theSchoolOf(aThingOf('necromancy')),
+      withNone: theSchoolOf(null),
+      hisStaffGoes: theSchoolOf(aThingOf('necromancy'), {}, [HE_GIVES_HIS_ITEMS_AWAY]),
+      hisStaffOutweighsHisTraining: theSchoolOf(aThingOf('necromancy'), { elemental: 1 }),
+      hisStaffGoesAndHisTrainingStays: theSchoolOf(aThingOf('necromancy'), { elemental: 1 }, [HE_GIVES_HIS_ITEMS_AWAY]),
+    }).toEqual({
+      withAStaff: 'necromancy',
+      withNone: null,
+      hisStaffGoes: null,
+      hisStaffOutweighsHisTraining: 'necromancy',
+      hisStaffGoesAndHisTrainingStays: 'elemental',
+    });
+  });
+
+  test('who raises the dead of an Undead realm: one whose staff alone gives him Necromancy, while he has it', () => {
+    const casts = (item: object | null, itsFirstOrder: Orders[number] = null) => {
+      const s = aRealmOf('Undead');
+      s.b.G.world.provinces.forEach((p) => Object.assign(p, { features: [], battleGraves: [] }));
+      const at = s.ring(0);
+      const him = s.b.hero({ player: 0, at, troops: 3, skills: { tactical: 1 } });
+      Object.assign(him, { items: item ? [item] : [] });
+      Object.assign(s.b.must(s.b.G.players[0], 'realm 0'), { _graveIntel: { [at.id]: { turn: 11 } } });
+      const orders = theOrders(
+        s,
+        [
+          (input) => {
+            theNecromancersRaiseTheDead(input, botLedger(input));
+          },
+        ],
+        { [him.id]: [itsFirstOrder, null, null, null, null] },
+      );
+      return inWords(orders(him)).filter((o) => o === 'cast_spell Skeletal Armies').length;
+    };
+    expect({
+      withAStaff: casts(aThingOf('necromancy')) > 0,
+      withNone: casts(null),
+      hisStaffGoes: casts(aThingOf('necromancy'), HE_GIVES_HIS_ITEMS_AWAY),
+    }).toEqual({ withAStaff: true, withNone: 0, hisStaffGoes: 0 });
   });
 });
