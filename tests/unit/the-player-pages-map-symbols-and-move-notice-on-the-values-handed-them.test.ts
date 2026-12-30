@@ -675,7 +675,9 @@ describe('move-analysis.ts: the Move notice and the direction', () => {
       sameFrom: ['Ilse hands over'],
     };
     const out = html(poMoveModeNote({ name: 'Ilse' }, { terrain: 'sea', name: 'Gulf' }, host, { terrain: 'plain' }));
-    expect(out).toContain('Not enough lift for a sea crossing.</strong> Ilse leads 2 land units but only 0 hulls');
+    expect(out).toContain(
+      'This move will be refused — not enough lift for a sea crossing.</strong> Ilse leads 2 land units and has no ships or flyers.',
+    );
     expect(out).toContain('hand-overs (Ilse hands over — these resolve before any move)');
     expect(out).toContain('2 units under command by then (1 more than now)');
     expect(out).toContain('not counted:</strong> a Recruit');

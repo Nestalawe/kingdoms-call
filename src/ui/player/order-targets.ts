@@ -768,8 +768,13 @@ function theOptionAFieldOpensOn(options: readonly (KcSafeHtml | string)[]): stri
 }
 // The place under a march's field for the line that says why the turn is expected to refuse it, filled for the province
 // the field opens on (refreshMoveModeNote fills it again as the orders change).
-function theRefusedMarchsNote(charId: unknown, ph: number, opensOn: string): KcSafeHtml {
-  return kcHtml`<div id="po-march-refused-${charId}-${ph}">${theNoteOfAMarchExpectedToBeTurnedBack(charId, ph, theProvinceAMarchsFieldNames(opensOn))}</div>`;
+function theRefusedMarchsNote(
+  charId: unknown,
+  ph: number,
+  opensOn: string,
+  itsWords = theNoteOfAMarchExpectedToBeTurnedBack(charId, ph, theProvinceAMarchsFieldNames(opensOn)),
+): KcSafeHtml {
+  return kcHtml`<div id="po-march-refused-${charId}-${ph}">${itsWords}</div>`;
 }
 // The place under a march's field for the "update me" line, shown once the province it sets out from has changed.
 const theUpdateMeNote = (charId: unknown, ph: number): KcSafeHtml =>
@@ -1047,9 +1052,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         const id = parseInt(_initSel.slice(5));
         return isNaN(id) ? null : (wProvs.find((p) => p.id === id) ?? null);
       })();
+      // (one notice: where the turn is expected to refuse the move, the note of that stands alone)
+      const refusal = theNoteOfAMarchExpectedToBeTurnedBack(c.id, ph, theProvinceAMarchsFieldNames(_initSel));
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
-        ${theRefusedMarchsNote(c.id, ph, _initSel)}
-        <div id="po-move-mode-${c.id}-${ph}">${theMoveModeNoteToward(c, _initDest, ph)}</div>
+        ${theRefusedMarchsNote(c.id, ph, _initSel, refusal)}
+        <div id="po-move-mode-${c.id}-${ph}">${refusal ? '' : theMoveModeNoteToward(c, _initDest, ph)}</div>
         ${theUpdateMeNote(c.id, ph)}`;
     }
 

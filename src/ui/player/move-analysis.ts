@@ -80,10 +80,30 @@ function theOrdersOrNone(existingOrders: unknown): unknown {
   return {};
 }
 
+/** What the Move notice makes of a move: how it stands (it may be made, it may be refused, it will be), its words, and
+ *  the footnote saying what the column was counted on. */
+interface WhatTheMoveNoticeMakesOfAMove {
+  readonly tone: 'good' | 'warn' | 'bad';
+  readonly words: KcSafeHtml;
+  readonly footnote: KcSafeHtml | '';
+}
+/** The box each notice under a march's field stands in, in the colours of how the move stands. */
+function theBoxOfAMoveNotice(tone: WhatTheMoveNoticeMakesOfAMove['tone'], words: KcSafeHtml): KcSafeHtml {
+  const [ink, ground, edge] = {
+    good: ['#1f4410', '#eaf5e2', '#7ea45f'],
+    warn: ['#7a3c00', '#fff3e0', '#e0b070'],
+    bad: ['#7a1010', '#fdeaea', '#c06060'],
+  }[tone];
+  return kcHtml`<div style="font-size:.72rem;color:${ink};background:${ground};border:1px solid ${edge};border-radius:2px;padding:3px 6px;margin-top:3px">${words}</div>`;
+}
 // The notice shown under a Move order's dropdown: what kind of move this is, and a warning when the
 // column cannot be carried to a sea province. `destProv` is a worldMeta province (may be undefined
 // for an unmapped hex, in which case only the column's own capability is described).
-export function poMoveModeNote(
+export function poMoveModeNote(...move: Parameters<typeof whatTheMoveNoticeMakesOf>): KcSafeHtml {
+  const { tone, words, footnote } = whatTheMoveNoticeMakesOf(...move);
+  return theBoxOfAMoveNotice(tone, kcHtml`${words}${footnote}`);
+}
+function whatTheMoveNoticeMakesOf(
   ch: AHeroAsTheMoveNoticeReadsHim | null | undefined,
   destProv: AProvinceAsTheMoveNoticeReadsIt | null | undefined,
   host: TheColumnAsTheMoveNoticeReadsIt | null | undefined,
@@ -93,7 +113,7 @@ export function poMoveModeNote(
   // where the first step toward that far province takes the column, as the turn takes it (none: no route reaches it;
   // not handed: not asked)
   theFirstStep?: AProvinceAsTheMoveNoticeReadsIt | null,
-): KcSafeHtml {
+): WhatTheMoveNoticeMakesOfAMove {
   const H: TheColumnAsTheMoveNoticeReadsIt = host ?? {
     armies: (ch?.armies ?? []).map((a) => ({ ...a })),
     uncounted: [],
@@ -110,7 +130,7 @@ export function poMoveModeNote(
   const fromSea = fromProv?.terrain === 'sea';
   const fromKnown = Boolean(fromProv?.terrain);
   // One footnote for every verdict: what the count is based on, and what could not be counted.
-  const _foot = (() => {
+  const footnote: KcSafeHtml | '' = (() => {
     const bits: (string | KcSafeHtml)[] = [];
     const diff = A.length - (H.base || 0);
     const _same = H.sameFrom ?? [];
@@ -124,11 +144,9 @@ export function poMoveModeNote(
       );
     return bits.length ? kcHtml`<div style="opacity:.85;margin-top:2px">${kcJoinP(bits, ' · ')}.</div>` : '';
   })();
-  const box = (bg: string, bd: string, fg: string, html: KcSafeHtml) =>
-    kcHtml`<div style="font-size:.72rem;color:${fg};background:${bg};border:1px solid ${bd};border-radius:2px;padding:3px 6px;margin-top:3px">${html}${_foot}</div>`;
-  const good = (h: KcSafeHtml) => box('#eaf5e2', '#7ea45f', '#1f4410', h);
-  const warn = (h: KcSafeHtml) => box('#fff3e0', '#e0b070', '#7a3c00', h);
-  const bad = (h: KcSafeHtml) => box('#fdeaea', '#c06060', '#7a1010', h);
+  const good = (words: KcSafeHtml) => ({ tone: 'good' as const, words, footnote });
+  const warn = (words: KcSafeHtml) => ({ tone: 'warn' as const, words, footnote });
+  const bad = (words: KcSafeHtml) => ({ tone: 'bad' as const, words, footnote });
   const where = destProv ? kcHtml` into <strong>${(destProv.name ?? '') || 'that province'}</strong>` : '';
   if (!A.length)
     return good(
@@ -191,8 +209,12 @@ export function poMoveModeNote(
         kcHtml`⛵ <strong>Naval move</strong> — ${String(an.hulls)} hull${an.hulls !== 1 ? 's' : ''}${an.navalL8 ? ' (Naval 8: each carries double)' : ''}${an.flyers ? ` and ${String(an.flyers)} flyer${an.flyers !== 1 ? 's' : ''}` : ''} carry ${String(carried)} land unit${carried !== 1 ? 's' : ''} out to sea.`,
       );
     }
+    const itsLift =
+      an.hulls || an.flyers
+        ? `but only ${String(an.hulls)} hull${an.hulls !== 1 ? 's' : ''}${an.flyers ? ` and ${String(an.flyers)} humanoid flyer${an.flyers !== 1 ? 's' : ''}` : ' and no flyers'}`
+        : 'and has no ships or flyers';
     return bad(
-      kcHtml`⚠ <strong>Not enough lift for a sea crossing.</strong> ${theNameOfTheHero(ch)} leads ${String(an.landCount)} land unit${an.landCount !== 1 ? 's' : ''} but only ${String(an.hulls)} hull${an.hulls !== 1 ? 's' : ''}${an.flyers ? ` and ${String(an.flyers)} humanoid flyer${an.flyers !== 1 ? 's' : ''}` : ' and no flyers'}. About ${String(an.short)} unit${an.short !== 1 ? 's' : ''} would be left ashore${an.shortNames.length ? ` (${an.shortNames.slice(0, 3).join(', ')}${an.shortNames.length > 3 ? '…' : ''})` : ''}. Recruit or bring more ships, send the surplus elsewhere, or choose a land province.`,
+      kcHtml`⛔ <strong>This move will be refused — not enough lift for a sea crossing.</strong> ${theNameOfTheHero(ch)} leads ${String(an.landCount)} land unit${an.landCount !== 1 ? 's' : ''} ${itsLift}. There is no room for about ${String(an.short)} unit${an.short !== 1 ? 's' : ''}${an.shortNames.length ? ` (${an.shortNames.slice(0, 3).join(', ')}${an.shortNames.length > 3 ? '…' : ''})` : ''}, and the column does not sail without them. Recruit or bring more ships, leave the surplus behind in an earlier phase, or choose a land province.`,
     );
   }
   // Land destination (or an unmapped hex).
@@ -263,11 +285,19 @@ export function theMoveModeNoteToward(
   dest: (AProvinceAsTheMoveNoticeReadsIt & { readonly id: number }) | null | undefined,
   ph: number,
 ): KcSafeHtml {
+  const { tone, words, footnote } = whatTheMoveNoticeMakesOfAMoveToward(ch, dest, ph);
+  return theBoxOfAMoveNotice(tone, kcHtml`${words}${footnote}`);
+}
+function whatTheMoveNoticeMakesOfAMoveToward(
+  ch: AHeroAsTheMoveNoticeReadsHim & { readonly id: unknown },
+  dest: (AProvinceAsTheMoveNoticeReadsIt & { readonly id: number }) | null | undefined,
+  ph: number,
+): WhatTheMoveNoticeMakesOfAMove {
   const from = moveOriginProv(ch.id, ph);
   const far = aMoveTargetIsFarOff(from, dest);
   // (the turn's first step toward a far province, asked only for one)
   const step = far && dest ? theFirstStepTowardAFarProvince(ch.id, ph, dest.id) : undefined;
-  return poMoveModeNote(ch, dest, projectedMoveHost(ch.id, ph), from, far, step);
+  return whatTheMoveNoticeMakesOf(ch, dest, projectedMoveHost(ch.id, ph), from, far, step);
 }
 // The province the target `tgt` of an order that marches a hero names (`prov:<id>`, or the bare number a Forced March's
 // field writes); none for a compass step or no target.
@@ -275,8 +305,10 @@ export function theProvinceAMarchsFieldNames(tgt: string): number | null {
   const named = /^(?:prov:)?(\d+)$/.exec(tgt.trim());
   return named ? Number(named[1]) : null;
 }
-// The line under a march's field where the turn is expected to turn it back: why, and where he then stays, as the later
-// phases' fields set out from there. Nothing where it is expected to march.
+// The one notice under a march's field where the turn is expected to turn it back: why, a way out, and where he then
+// stays, as the later phases' fields set out from there. The Move notice stands aside for it, and lends it its words
+// where it too finds the move refused, as they name the column's own companies and ships. Nothing where the turn is
+// expected to let him march.
 export function theNoteOfAMarchExpectedToBeTurnedBack(
   charId: unknown,
   ph: number,
@@ -285,30 +317,44 @@ export function theNoteOfAMarchExpectedToBeTurnedBack(
   const answer = toId === null ? null : whyHisMarchIsExpectedToBeTurnedBack(charId, ph, toId);
   if (!answer) return '';
   const { pace, staysIn } = answer;
+  const heStays = kcHtml` He stays in <strong>${staysIn}</strong>, so his later orders set out from there.`;
+  const ch = (currentReport?.characters ?? []).find((c) => String(c.id) === String(charId));
+  const dest = (currentReport?.worldMeta?.provinces ?? []).find((p) => p.id === toId);
+  const itsOwn = ch && dest ? whatTheMoveNoticeMakesOfAMoveToward(ch, dest, ph) : null;
+  if (itsOwn?.tone === 'bad') return theBoxOfAMoveNotice('bad', kcHtml`${itsOwn.words}${heStays}${itsOwn.footnote}`);
   const byWhat = pace?.on === 'sea' ? 'at sea' : 'over land';
   const why = {
-    'no route reaches it': 'no route his column can take reaches it.',
+    'no route reaches it': 'no route his column can take reaches it. Name a province it can reach.',
     'his pace is spent': pace?.most
-      ? `by then he has no moves left ${byWhat} this turn (his column's pace is ${String(pace.most)}).`
-      : `his column can't move ${byWhat}.`,
+      ? `by then he has no moves left ${byWhat} this turn (his column's pace is ${String(pace.most)}). Give him this march next turn, or one march fewer before it.`
+      : `his column can't move ${byWhat}. Leave behind the companies that can't, in an earlier phase, or choose another province.`,
     "a neutral realm's border":
-      'a realm yours is neither allied nor at war with holds it, or has a host there, and turns back a hero who leads companies.',
-    'too little lift to put to sea': "his ships and flyers can't carry his column over the sea.",
-    'ships cannot cross land': 'a column with ships in it cannot march from land to land.',
+      'a realm yours is neither allied nor at war with holds it, or has a host there, and turns back a hero who leads companies. Send him without them, or go another way.',
+    'too little lift to put to sea':
+      "his ships and flyers can't carry his column over the sea. Bring more ships, or leave the surplus behind in an earlier phase.",
+    'ships cannot cross land':
+      'a column with ships in it cannot march from land to land. Leave the ships behind in an earlier phase, or sail.',
   }[answer.why];
-  return kcHtml`<div style="font-size:.72rem;color:#7a1010;background:#fdeaea;border:1px solid #c06060;border-radius:2px;padding:3px 6px;margin-top:3px">⛔ <strong>The turn is expected to refuse this march:</strong> ${why} He stays in <strong>${staysIn}</strong>, so his later orders set out from there.</div>`;
+  return theBoxOfAMoveNotice(
+    'bad',
+    kcHtml`⛔ <strong>The turn is expected to refuse this march:</strong> ${why}${heStays}`,
+  );
 }
 // Recompute the notice under one Move order (the dropdown's onchange; later phases are rebuilt
 // wholesale by onMoveEdited, which regenerates the note with them).
 export function refreshMoveModeNote(charId: unknown, ph: number) {
-  const refused = document.getElementById(`po-march-refused-${String(charId)}-${String(ph)}`);
-  if (refused) {
-    const toId = theProvinceAMarchsFieldNames(theTargetOfTheOrderInWords(charId, ph));
-    refused.innerHTML = String(theNoteOfAMarchExpectedToBeTurnedBack(charId, ph, toId));
-  }
+  const refusedHost = document.getElementById(`po-march-refused-${String(charId)}-${String(ph)}`);
+  const refusal = refusedHost
+    ? theNoteOfAMarchExpectedToBeTurnedBack(
+        charId,
+        ph,
+        theProvinceAMarchsFieldNames(theTargetOfTheOrderInWords(charId, ph)),
+      )
+    : '';
+  if (refusedHost) refusedHost.innerHTML = String(refusal);
   const host = document.getElementById(`po-move-mode-${String(charId)}-${String(ph)}`);
   if (!host) return;
-  const note = theMoveModeNoteOf(charId, ph);
+  const note = refusal ? null : theMoveModeNoteOf(charId, ph); // (one notice: a refused march's says it all)
   host.innerHTML = note === null ? '' : String(note);
 }
 // Every Move notice on the form, rebuilt. A Recruit, Pick Up, Leave/Transfer, Disband, rite or
