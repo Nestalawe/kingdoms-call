@@ -538,9 +538,7 @@ describe('order-targets.ts: the target field', () => {
     expect(offered(king, 'Hire Hero', 1)).toEqual(['21', '22']);
     expect(offered(ash, 'Hire Hero', 1)).toEqual(['22']);
     theReport(wanderer(21, 'Brother Ash'));
-    expect(placeholderOf(T.buildTargetField(ash, 1, { action: 'Hire Hero' }))).toBe(
-      'No other hero to hire in Ashmere',
-    );
+    expect(placeholderOf(T.buildTargetField(ash, 1, { action: 'Hire Hero' }))).toBe('No other hero to hire in Ashmere');
   });
   test("under Granaries the hire list and the Broker's hire choices say a hero's price and his wage after it (R-175)", () => {
     // Lady Wren's Neutral realm holds Granaries (sd17), its base tax 40g; Brother Ash asks 3g to hire. The report hands
