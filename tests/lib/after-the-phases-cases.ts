@@ -4,8 +4,9 @@
 // terms. A stand-off struck in the last season is flagged. The dead need a master: skeletal companies led by a
 // character with no Necromancy, or left in a garrison, crumble, and their realm is told. A necromancer who never moved
 // senses the graves where he stands. A wandering hero may learn a skill. A consecrated province that has changed hands
-// loses its blessing. Couriers deliver the parcels sent across provinces; Elven companies that slipped a lost battle
-// reach home. A fallen commander's host is settled; intrusions are told once; wounded lair guardians recover; Mass
+// loses its blessing. Couriers deliver the parcels sent across provinces (R-581: the sender's realm is told of one
+// that reaches a hero who serves it no longer); Elven companies that slipped a lost battle reach home. A fallen
+// commander's host is settled; intrusions are told once; wounded lair guardians recover; Mass
 // Healing mends the friends standing with a White master. Every maximum HP is resynced (with an old save's one-time
 // note). A coward spared on the field makes his way home, his host left behind. Every hero's location name is brought
 // up to date. scenario/after-the-phases-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -90,11 +91,20 @@ export const spared = (c: Character, turn: number) => {
   c['_mercyFledTurn'] = turn;
   return c;
 };
-/** A parcel sent across provinces to `to` (an id), carrying `items`, from `from` (a name), arriving at the turn's end. */
-export const parcel = (b: Board, to: number, items: Item[], from?: string) => {
+/** A parcel sent across provinces to `to` (an id), carrying `items`, from `from` (a name) of the realm `fromRealm`,
+ *  arriving at the turn's end. */
+export const parcel = (b: Board, to: number, items: Item[], from?: string, fromRealm?: number) => {
   const G = b.G as unknown as Record<string, unknown>;
   const list = (G['_itemDeliveries'] as unknown[] | undefined) ?? [];
-  G['_itemDeliveries'] = [...list, { toId: to, items, ...(from === undefined ? {} : { fromName: from }) }];
+  G['_itemDeliveries'] = [
+    ...list,
+    {
+      toId: to,
+      items,
+      ...(from === undefined ? {} : { fromName: from }),
+      ...(fromRealm === undefined ? {} : { fromPlayer: fromRealm }),
+    },
+  ];
 };
 /** Realm `pi`'s consecrated provinces. */
 export const consecrated = (b: Board, pi: number, ...ps: Province[]) => {
@@ -560,6 +570,10 @@ export const reaches = (c: Character, what: string, from?: string) =>
   `📦 A courier reaches ${c.name} with ${what}${from ? ` from ${from}` : ''} — delivered as the season closes, ready to use next turn.`;
 export const lostParcel = (what: string, from?: string) =>
   `📦 A courier bearing ${what}${from ? ` from ${from}` : ''} finds no one left to receive it — the parcel is lost.`;
+/** The sender's line of a parcel that reached `c`, who no longer serves `realm` (R-581); `king`: he fell, and the
+ *  king of the realm he went over to has it. */
+export const servesNoLonger = (c: Character, what: string, realm: string, from?: string, king?: Character) =>
+  `📦 The courier sent${from ? ` by ${from}` : ''} with ${what} finds that ${c.name} no longer serves ${realm}${king ? `, and has fallen — the parcel goes to ${king.name}, the king he served` : ` — ${c.name} keeps the parcel`}.`;
 export const itemNames = (o: Outcome, c: Character) => char(o, c).items.map((i) => String(i['name']));
 const deliveries = (o: Outcome) => (o.world as unknown as Record<string, unknown>)['_itemDeliveries'];
 export const COURIER_CASES: AfterThePhasesCase[] = [
@@ -727,6 +741,99 @@ export const COURIER_CASES: AfterThePhasesCase[] = [
       return {
         got: { lines: afterPhases(o, 'A courier reaches') },
         want: { lines: [reaches(other(s, 0), 'Iron Heart Talisman'), reaches(hero(s), 'Runic Ale-Horn')] },
+      };
+    },
+  },
+  {
+    // R-581
+    name: 'a parcel reaches a hero who has gone over to another realm: he keeps it, his new realm is told, and the sender’s realm is told he serves it no longer',
+    stage(b) {
+      const h = rival(b);
+      parcel(b, h.id, [item(b, 'Iron Heart Talisman')], 'Old Sender', 0);
+      return { hero: h, orders: [] };
+    },
+    check(o, s) {
+      const h = hero(s);
+      const t = servesNoLonger(h, 'Iron Heart Talisman', realmOf(o, 0).name, 'Old Sender');
+      return {
+        got: {
+          items: itemNames(o, h),
+          hisRealm: told(o, reaches(h, 'Iron Heart Talisman', 'Old Sender')),
+          theSenders: told(o, t),
+          once: count(o, 'no longer serves'),
+        },
+        want: {
+          items: ['Iron Heart Talisman'],
+          hisRealm: line({ type: 'hire', actor: 1, targets: [1], charId: h.id }),
+          theSenders: line({ type: 'hire', actor: 0, targets: [0] }),
+          once: 1,
+        },
+      };
+    },
+  },
+  {
+    // R-581
+    name: 'a parcel reaches a hero who has left his realm for none: he keeps it, and the sender’s realm is told',
+    stage(b) {
+      const h = wanderer(b);
+      parcel(b, h.id, [item(b, 'Iron Heart Talisman'), item(b, 'Runic Ale-Horn')], undefined, 2);
+      return { hero: h, orders: [] };
+    },
+    check(o, s) {
+      const h = hero(s);
+      return {
+        got: {
+          items: itemNames(o, h),
+          theSenders: told(o, servesNoLonger(h, 'Iron Heart Talisman, Runic Ale-Horn', realmOf(o, 2).name)),
+        },
+        want: {
+          items: ['Iron Heart Talisman', 'Runic Ale-Horn'],
+          theSenders: line({ type: 'hire', actor: 2, targets: [2] }),
+        },
+      };
+    },
+  },
+  {
+    // R-581
+    name: 'a hero who went over to another realm and fell: its king has the parcel, and the sender’s realm is told so',
+    stage(b) {
+      const k = at(b, {}, { king: true, player: 1, at: ring1(b, 0) });
+      const h = rival(b);
+      h.alive = false;
+      parcel(b, h.id, [item(b, 'Iron Heart Talisman')], 'Old Sender', 0);
+      return { hero: h, others: [k], orders: [] };
+    },
+    check(o, s) {
+      const k = other(s, 0);
+      return {
+        got: {
+          king: itemNames(o, k),
+          theSenders: told(o, servesNoLonger(hero(s), 'Iron Heart Talisman', realmOf(o, 0).name, 'Old Sender', k)),
+        },
+        want: { king: ['Iron Heart Talisman'], theSenders: line({ type: 'hire', actor: 0, targets: [0] }) },
+      };
+    },
+  },
+  {
+    // R-581
+    name: 'a parcel that reaches a hero of the sender’s own realm, or his king, tells the realm nothing of leaving',
+    stage(b) {
+      const k = at(b, {}, { king: true, at: ring1(b, 0) });
+      const h = at(b);
+      const fallen = at(b, {}, { at: ring1(b, 1) });
+      fallen.alive = false;
+      parcel(b, h.id, [item(b, 'Iron Heart Talisman')], 'Old Sender', 0);
+      parcel(b, fallen.id, [item(b, 'Runic Ale-Horn')], 'Old Sender', 0);
+      return { hero: h, others: [k], orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          told: count(o, 'no longer serves'),
+          reached: afterPhases(o, 'A courier reaches').length,
+          king: itemNames(o, other(s, 0)),
+        },
+        want: { told: 0, reached: 2, king: ['Runic Ale-Horn'] },
       };
     },
   },
