@@ -170,3 +170,4 @@ describe('a realm that concedes leaves the world before any hero moves', () => {
     expect(r.text()).toMatch(/THE GAME IS DECIDED/);
   });
 });
+// (for the proof of the seed check: taken out again in the next commit)

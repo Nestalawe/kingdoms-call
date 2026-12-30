@@ -220,3 +220,4 @@ describe("a computer hero beside his crowned king, by the crown's aura", () => {
     });
   });
 });
+// (for the proof of the seed check: taken out again in the next commit)
