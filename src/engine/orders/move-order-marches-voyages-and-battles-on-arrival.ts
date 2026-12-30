@@ -807,8 +807,6 @@ export function resolveMoveOrder(
     if (!toProv._battleUnresolved || toProv._battleBegunBy == null) toProv._battleBegunBy = c.player;
     // ── CONTINGENT UNIFY (AK 4.1.2) ── the other heroes ordered here this phase may join him, and they fight as one host
     const friendlyReinforcements = theFriendsWhoJoinAnAssaultOnDefenders(turnContext, c, prov, toProv, ph);
-    const theHost = theOneHostTheyFightAs(turnContext, c, friendlyReinforcements, toProv);
-
     if (_fmSlip && kcRng() < 0.5) {
       toProv._battleUnresolved = true;
       emit(turnContext, {
@@ -825,7 +823,9 @@ export function resolveMoveOrder(
       });
       return;
     } // MARCH L7 slip
-    // Give province the neutral guard's armies as defenders for this battle, now that there is one (a slip gave none)
+    // The host is made, and told of, only now that there is a battle: a slip gave none. It draws no die.
+    const theHost = theOneHostTheyFightAs(turnContext, c, friendlyReinforcements, toProv);
+    // Give province the neutral guard's armies as defenders for this battle
     const _savedNeutralDefs = toProv.neutralDefenders;
     toProv.neutralDefenders = [...(asItsGuardReadsIt(neutralGuard.armies) ?? [])];
     const battle = combatVsNPC(turnContext, theHost.inTheBattle, toProv, neutralGuard);
@@ -1204,15 +1204,6 @@ export function resolveMoveOrder(
       const _atkLead = theCommanderPicked(_aP.leader),
         _defLead = theCommanderPicked(_dP.leader);
       const _atkParty = [c, ...pvpReinforcements];
-      if (_aP.changed)
-        emit(turnContext, {
-          type: 'combat',
-          fact: commandHandoverLine(_atkLead, c, toProv.name),
-          audience: { actor: c.player, realms: [c.player], seen: 'battle' },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          province: toProv.id,
-        });
       if (_dP.changed) _defFormupLines.push(commandHandoverLine(_defLead, defChar, toProv.name));
       const combinedAtk = { ..._atkLead, armies: _atkPooled, ...landingPartyFlags(turnContext, _atkParty, toProv) }; // Reaver Crews (2026-09-23e) and Raid the Coast (2026-09-23f) stay with the landed troops whoever commands
       const combinedDef = { ..._defLead, armies: _defPooled };
@@ -1236,7 +1227,17 @@ export function resolveMoveOrder(
         });
         return;
       } // MARCH L7 slip
-      // The battle is fought: its end below wipes the garrison's mark an older save may hold.
+      // The battle is fought: who takes command is told now (a slip or a veil gave none). Its end below wipes the
+      // garrison's mark an older save may hold.
+      if (_aP.changed)
+        emit(turnContext, {
+          type: 'combat',
+          fact: commandHandoverLine(_atkLead, c, toProv.name),
+          audience: { actor: c.player, realms: [c.player], seen: 'battle' },
+          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+          province: toProv.id,
+        });
       turnContext._companiesSentOverland = []; // what this battle's beaten fleet sends overland (navalSplitRetreat)
       const battle = combatVsChar(turnContext, combinedAtk, combinedDef, toProv);
       const theBattleAsItsGuardsReadIt = asItsGuardReadsIt(battle); // read unguarded below too
