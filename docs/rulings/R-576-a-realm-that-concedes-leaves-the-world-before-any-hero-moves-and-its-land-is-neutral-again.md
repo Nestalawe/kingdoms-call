@@ -11,10 +11,9 @@ A realm that concedes leaves the world in that turn, once every realm's orders a
   ([R-577](R-577-a-conceded-realms-heroes-become-chieftains-or-wanderers-and-its-units-defenders-or-mercenaries.md)). A province with no units gets none, so a neighbour can walk in that same turn.
 - **Its marks:** its Terror and its holy ground there end. A Wonder there serves nobody.
 - **Another realm's army already there** stays. It must beat the defenders to take the province.
-  **Builder's reading:** a host of a realm at war with it fights them from Spring, with no new order, or takes the
-  province at once if there are none. A host of any other realm stands there in peace.
-- **Its dealings:** its gold, its alliances and its crusades end. **Builder's reading:** so do its wars and the crusades
-  against it, and an Undead realm's bound souls go free, as when its king falls
+  A host of a realm at war with it fights them from Spring, with no new order, or takes the province at once if there
+  are none. A host of any other realm stands there in peace.
+- **Its dealings:** its gold, its alliances and its crusades end. So do its wars and the crusades against it, and an Undead realm's bound souls go free, as when its king falls
   ([R-346](R-346-freed-souls-return-by-divine-grace-at-the-next-turns-start-as-if-just-fallen.md)).
 - **No declaration:** a realm that is out, conceded or extinguished, is closed to every declaration, and makes none.
   This supersedes [R-443](R-443-war-may-be-declared-on-a-realm-that-has-conceded-and-nothing-else.md): its land is
@@ -25,6 +24,9 @@ How such a game ends is as before ([R-061](R-061-conceded-realms.md)).
 
 Example: Queen Maren of Thornwick concedes with this turn's orders. Before Spring, Thornwick's four provinces are neutral.
 Three keep the companies garrisoned there. The fourth, Reedmere, had none, and Vellmoor's captain walks in that Spring.
+
+**Note:** a maintainer confirmed on 30 December 2026 the readings on another realm's army already there, on its wars and the crusades
+against it, on declarations, and on the souls an Undead realm bound.
 
 In the maintainer's words: "any provinces still controlled by a realm when the player concedes should turn back into a
 neutral province."

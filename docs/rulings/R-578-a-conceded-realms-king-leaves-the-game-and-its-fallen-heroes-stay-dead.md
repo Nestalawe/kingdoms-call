@@ -9,9 +9,11 @@ When a realm leaves the world ([R-576](R-576-a-realm-that-concedes-leaves-the-wo
 held captive, at sea, fallen, or waiting to rise by Lichdom. He leaves no grave, and nothing raises him.
 
 The units he led stay as defenders in a province the realm held. Anywhere else they become mercenaries.
-**Builder's reading:** his magic items go with him.
+His magic items go with him.
 
 A hero of the realm who has fallen stays dead: Divine Grace no longer returns him.
 
 Example: Queen Maren of Thornwick concedes while she leads five companies in Vellmoor's land, wearing the Crown of Ash. She
 and the crown are gone, and the five companies are for hire where they stand.
+
+**Note:** a maintainer confirmed on 30 December 2026 the reading on his magic items.

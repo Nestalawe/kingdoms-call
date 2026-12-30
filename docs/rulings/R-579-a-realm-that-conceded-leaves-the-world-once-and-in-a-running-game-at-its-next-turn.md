@@ -9,8 +9,10 @@ A realm leaves the world ([R-576](R-576-a-realm-that-concedes-leaves-the-world-b
 realm with no province left. A realm that conceded before this rule, in a running game, leaves at the start of the game's
 next turn. It happens once for each realm.
 
-Realms that leave in the same turn leave together. **Builder's reading:** neither fights on for the other's land, and a
+Realms that leave in the same turn leave together. Neither fights on for the other's land, and a
 hero of one held captive by the other becomes a wandering hero.
 
 Example: Thornwick conceded on turn 12 and has only defended since. As turn 20 runs, its six provinces turn neutral and its
 heroes leave its service. Turn 21 changes nothing more of it.
+
+**Note:** a maintainer confirmed on 30 December 2026 the reading on realms that leave in the same turn.
