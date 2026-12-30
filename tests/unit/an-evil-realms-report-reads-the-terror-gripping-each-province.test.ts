@@ -119,15 +119,19 @@ test("another Evil realm's Terror: read where the realm sees the province, in th
   const farCoast = P[vesk?.homeProvinceId ?? -1];
   if (!grimholt || !vesk || !mine || !beside || !farCoast)
     throw new Error('could not stage: two capitals and free land');
-  const visited = P.find((p) => p.terrain !== 'sea' && p.owner == null && ![mine.id, beside.id].includes(p.id));
-  if (!visited) throw new Error('could not stage: free land to have visited');
+  const theView = () => playerView(S as never, 0);
+  const isInSight = (p: Province, provinces: ReturnType<typeof theView>['provinces']) =>
+    Object.values(provinces[p.id]?.seen ?? {}).filter((x) => x === true).length > 1;
+  // the land once visited: free land out of the realm's sight, wherever the seed's world puts it
+  const before = theView().provinces;
+  const visited = P.find((p) => p.terrain !== 'sea' && p.owner == null && p !== beside && !isInSight(p, before));
+  if (!visited) throw new Error('could not stage: free land out of sight, to have visited');
   for (const p of [mine, beside, farCoast, visited])
     Object.assign(p, { _terrorStacks: 2, _terrorTurn: G.turn, _terrorisedBy: 1 });
   visited.visitedBy = [0];
-  const theView = () => playerView(S as never, 0);
   const seen = theView().provinces;
   expect(
-    [farCoast, visited].map((p) => Object.values(seen[p.id]?.seen ?? {}).filter((x) => x === true).length > 1),
+    [farCoast, visited].map((p) => isInSight(p, seen)),
     'staged: the far coast and the land once visited are out of sight now',
   ).toEqual([false, false]);
   const theStacksAndColour = () => {

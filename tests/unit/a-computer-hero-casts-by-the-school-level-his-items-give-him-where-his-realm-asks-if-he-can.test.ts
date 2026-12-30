@@ -118,7 +118,15 @@ describe('a hero who knows no school, by the staff he carries', () => {
   test.each(THE_STAVES)('%s: the court wants a mage before it would train one, or none', (_, items, can) => {
     const b = aBotBoard(SEED);
     b.G.turn = 1; // before the turn from which a court with no hero who knows a school wants one all the same
+    // the middle is all its land: a realm too wide for one host to cross in a season wants a third general, and the
+    // capital the seed's world gave it may lie that far off
+    b.G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
     b.own(b.X, 0);
+    b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = b.X.id;
     // the king and the hero of the most Tactical are its generals, so the other is one of the court
     b.hero({ player: 0, at: b.X, king: true, troops: 4 });
     b.hero({ player: 0, at: b.X, skills: { tactical: 5 } });

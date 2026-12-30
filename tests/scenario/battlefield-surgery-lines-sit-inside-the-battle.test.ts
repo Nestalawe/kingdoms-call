@@ -13,7 +13,8 @@
 // The staging is certain on every world: the hero (1 HP, no skill, no items) has the temper with no second wind and
 // no urge to break off ('None'), and the chieftain is chosen and set by the staging: a neutral guard standing alone in
 // a free land province beside a land province, where the hero is put; strong (60 HP, Melee 5, no items) and Brave,
-// with five melee tactics. So the hero loses the duel and dies. The surgery roll is the chosen one: a stand-in on
+// with five melee tactics; and a hero of realm 1 slays as before, for a Neutral realm's hero would take him captive
+// alive, to be ransomed (R-400). So the hero loses the duel and dies. The surgery roll is the chosen one: a stand-in on
 // handleHeroDeath (called from pre-battle-duels.ts) makes the next percentile roll (d100, called from handleHeroDeath's
 // file) the chosen one, and the surgery roll is the first it makes. Each stand-in is on the module that exports the
 // function, and reaches calls from other files only (docs/traps.md); the two tests need opposite rolls on the same
@@ -50,7 +51,7 @@ interface Character {
   skills?: Record<string, number>;
   hp?: number;
   maxHp?: number;
-  encounterPlan?: { tactics: string[]; duelStance: string };
+  encounterPlan?: { tactics: string[]; duelStance: string; takeCaptives?: boolean };
 }
 interface Province {
   id: number;
@@ -197,7 +198,11 @@ async function aDuelLostToAChieftain(surgeryRoll: number, foe: 'a chieftain' | '
       chieftain.items = [];
       chieftain.skills = { melee: 5, archery: 0 };
       chieftain.hp = chieftain.maxHp = 60;
-      chieftain.encounterPlan = { tactics: ['ME', 'ME', 'ME', 'ME', 'ME'], duelStance: 'challenge' };
+      chieftain.encounterPlan = {
+        tactics: ['ME', 'ME', 'ME', 'ME', 'ME'],
+        duelStance: 'challenge',
+        takeCaptives: false, // whatever his realm's alignment, he slays
+      };
       H.armies = ['the Red Hand', 'the Grey Company', 'the Oak Shields'].map((unitName) => ({
         type: 'Men-at-Arms',
         quality: 'Elite',
