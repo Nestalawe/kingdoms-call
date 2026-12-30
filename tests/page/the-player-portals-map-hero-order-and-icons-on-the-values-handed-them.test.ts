@@ -352,7 +352,7 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     stage('applyMapSymLegend()');
     const legend = doc.querySelector('[data-mapsym="flag"]')?.parentElement?.textContent ?? '';
     expect(legend, 'the legend tells of the other flag').toContain('the largest other you can see');
-    expect(legend).toContain("grey: a local chieftain's");
+    expect(legend).toContain("grey: a local chieftain's or a wandering hero's");
     expect(errs).toEqual([]);
   });
 

@@ -476,7 +476,7 @@ export const MAP_SYM: Readonly<
     fill: null,
     legend: '#c8922a',
     label:
-      "an army in the field, in its realm's colour: yours, and the largest other host you can see (grey: a local chieftain's)",
+      "an army in the field, in its realm's colour: yours, and the largest other host you can see (grey: a local chieftain's or a wandering hero's)",
   },
   consecrate: { glyph: '✨', text: false, fill: null, label: 'consecrated — holy ground' },
   ritual: { glyph: '🌙', text: false, fill: null, label: 'a ritual site you have discovered' },
