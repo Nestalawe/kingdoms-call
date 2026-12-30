@@ -573,7 +573,7 @@ export function aRealmAsTheComputerRealmKnowsItsDiscoveries(
 // BORDER the map's bordering provinces: next to land it owns, or next to a province it spied (R-237), and the
 //        province of the rival its Clairvoyance watched
 // → terrain, owner, tax band, recruitable army types, and the heroes its map shows there: those leading armies next to
-// its land (another realm's: R-259; a local chieftain: R-477) as their name and their host's rough band. NO other
+// its land (another realm's: R-259; a local chieftain: R-477), and those its watch-fires show further off (R-570), as their name and their host's rough band. NO other
 // characters, NO exact force counts — exactly what the report's 'border' tier sends. A defender count here is a GUESS.
 // REMEMBERED in _provMemory, or ever visited
 // → the frozen snapshot: name, terrain, tax, owner AS LAST SEEN. No live forces.

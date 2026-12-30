@@ -216,7 +216,8 @@ type AHeroSighting =
       type: 'enemy';
       kingdom: string;
       kingdomColor: string | null;
-      /** His best skill, where the realm's watch-fires show him (R-274): told as its fame band. */
+      /** His best skill, where the realm's watch-fires show him and it has met his realm (R-274, R-570): told as its
+       *  fame band. */
       topSkill?: OtherHeroAsSeen['topSkill'];
     });
 /** A unit a hero leads, as the report reads it: a summoned unit's mark, which the saved state doesn't list, too. */
@@ -1074,7 +1075,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     // The sighting text puts this straight after a full stop, so give it a capital.
     const skillSentence = skillDisplay.charAt(0).toUpperCase() + skillDisplay.slice(1);
     if (c.player === null && c.seenOnlyLeadingAHostNextToItsLand === true) {
-      // R-477: a local chieftain seen only because he leads his host next to its land: his name and his host's rough
+      // R-477, R-570: a local chieftain seen only leading his host next to its land or where its watch-fires reach: his name and his host's rough
       // size, as another realm's hero there (R-259); what a Spy has read of him is still shown
       const _band = _armyBand(c.armyBand);
       heroSightings.push({
@@ -1145,7 +1146,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // race, alignment or renown. What a Spy has read (spiedSkills) is still shown.
       const enemyKingdom = (c.realmName ?? '') || 'unknown realm';
       const _band = _armyBand(c.armyBand);
-      // where its watch-fires show him (R-274), his best skill too, as its fame band
+      // where its watch-fires show him and it has met his realm (R-274, R-570), his best skill too, as its fame band
       const _fame = c.topSkill ? ` ${skillSentence}.` : '';
       heroSightings.push({
         type: 'enemy',
@@ -2100,8 +2101,8 @@ function worldMetaOf(view: PlayerView) {
           // orange (battle still raging) and purple (personal combat) — share exactly one
           // visibility rule: owned, live or border.
           features: asItsGuardReadsIt(memo.features) ?? [],
-          // within its watch-fires (R-274) or its allies' sight (R-276): the heroes of realms at war
-          // with it that these show here, as the view passes them, besides the one its Clairvoyance watches
+          // within its watch-fires (R-274) or its allies' sight (R-276): the heroes and chieftains
+          // that these show here, as the view passes them, besides the one its Clairvoyance watches
           characters: p.seen.nextToSpied
             ? liveChars()
             : (p.seen.withinTheWatchFires || p.seen.withinItsAlliesSight) && p.heroesOnTheMap

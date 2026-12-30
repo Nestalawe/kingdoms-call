@@ -20,4 +20,9 @@ him there with a sizeable host, legendary for Melee.
 name, and the computer realms' view. A later rule may hide a hero from the watch-fires: since B-09i, Hidden Paths does
 ([R-361](R-361-hidden-paths-hides-the-kings-host-only-from-the-border-sight-and-the-watch-fires.md)).
 
+**Note:** widened by [R-570](R-570-a-good-realms-watch-fires-show-every-general-and-every-local-chieftain-not-only-enemies-at-war.md) (30 December 2026): the
+watch-fires show every other realm's hero who leads companies, at war with the Good realm or not, and every local
+chieftain who does. The best skill shows only for a hero of a realm it has met. The 2 provinces, and that the realm has
+seen the province before, stand.
+
 In the maintainer's words: "Go, as recommended"

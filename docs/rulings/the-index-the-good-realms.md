@@ -28,3 +28,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-473](R-473-a-hero-lent-the-kings-arm-adds-the-kings-trained-level-to-his-own-up-to-nine.md) | A hero lent the King's Arm adds the king's trained level to his own, up to 9 | 2026-12-20 | Confirmed |
 | [R-474](R-474-a-lent-skill-opens-a-heros-passive-mastery-perks-and-never-a-mastery-order.md) | A lent skill opens a hero's passive mastery perks, never a mastery order | 2026-12-20 | Confirmed |
 | [R-476](R-476-a-good-realm-and-its-ally-are-told-what-binds-their-alliance.md) | A Good realm and its ally are told what binds their alliance | 2026-12-20 | Confirmed |
+| [R-570](R-570-a-good-realms-watch-fires-show-every-general-and-every-local-chieftain-not-only-enemies-at-war.md) | A Good realm's watch-fires show every general and every local chieftain, not only enemies at war | 2026-12-30 | Confirmed |
