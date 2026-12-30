@@ -38,6 +38,8 @@ const theGameMastersWorld = (): TheGameMastersWorldAsData => ({
     games: [{ id: 'G1', name: 'A Made-up Game', gm_user_id: 'u0', status: 'active', turn: 2 }],
     game_players: [],
     turn_logs: [],
+    kept_turns: [],
+    kept_turn_contents: [],
     turn_events: [
       aTurnRecordGiving(0, 'Divine', 'proclaim_crusade', 'move'),
       aTurnRecordGiving(1, 'Pagan', 'rite', 'move'),
