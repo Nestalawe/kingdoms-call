@@ -113,6 +113,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theRumourBandThatSendsAHeroIntoAWeakLair: 90,
     theRumourBandThatSendsAHeroIntoAStrongerLair: 90,
     theLairsOfAGradeClearedThatMakeItAHerosOwn: 2,
+    theRumourBandAHeroWhoseRealmCouldBearHisLossRisks: 60,
     theLairsOfHisOwnGradeClearedBeforeAHeroAsksOfTheGradeAbove: 2,
     theLairsMoreOfHisOwnGradeAHeroClearsAfterAPoorReading: 0,
     theShareOfHisHitPointsBelowWhichAHeroRestsBeforeAHunt: 0.75,
