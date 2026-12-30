@@ -2990,9 +2990,8 @@ export function botOrphanHostOrders(
 }
 // ══ BOT CONCESSION ════
 // A bot realm with no province anywhere in the world has nothing to rule, nothing to tax and
-// nothing to rebuild from: it concedes. The engine's existing concession machinery then does
-// everything else — the realm's characters only ever Defend (enforced in the order-merge pass), it
-// stops being waited on
+// nothing to rebuild from: it concedes. It then leaves the world this same turn,
+// before any hero moves (R-576: its king gone, its heroes and units serving nobody), it stops being waited on
 // (realmExemptFromOrders) and it no longer counts toward the last-realm-standing victory test.
 // MUST run before the bot movement/economy/action passes so a conceding realm never writes orders.
 /** How the concessions tell the world that a realm conceded: the plan's entry point writes the line on the turn's log. */

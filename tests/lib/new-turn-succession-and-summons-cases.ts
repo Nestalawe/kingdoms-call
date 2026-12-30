@@ -723,7 +723,7 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'an extinguished realm that had conceded and holds land again: the mark is gone, but no one is told it is back, for it is out still (R-562)',
+    name: 'an extinguished realm that had conceded and holds land again: no one is told it is back, for it is out still (R-562, R-576)',
     stage(b) {
       turnIs(b, 3);
       Object.assign(realm(b, 0), { _eliminated: true, _eliminatedTurn: 2, conceded: true });
@@ -736,7 +736,11 @@ export const SUCCESSION_CASES: NewTurnCase[] = [
           marks: marks(realmOf(o, 0), ['_eliminated', '_eliminatedTurn']),
           told: count(o, backInTheGame(realmOf(o, 0).name)),
         },
-        want: { marks: [], told: 0 },
+        // (in a whole turn it has left the world and its land by then, so the mark stays; the stage alone takes it off)
+        want: {
+          marks: realmOf(o, 0)['leftTheWorldOnTurn'] === undefined ? [] : ['_eliminated', '_eliminatedTurn'],
+          told: 0,
+        },
       };
     },
   },

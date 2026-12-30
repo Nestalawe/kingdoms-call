@@ -11,7 +11,7 @@
 // half of it; a claim stands for two turns, then the world is judged, unless the bloc falls below the bar or the
 // claimant below half of it; while no claim stands the bar erodes from turn 15, to a floor. The game also ends when
 // only one realm holds land or a living hero (elimination), or when every realm still in the game but one has conceded
-// (or those left are all allies); the result is announced once, with the Legacy standings.
+// (or those left are all allies; once a realm has conceded, always so); the result is announced once, with the Legacy standings.
 // scenario/diplomacy-and-victory-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
 // unit/diplomacy-and-victory-called-directly.test.ts calls the stages directly on the staged world. A case stages its
 // world, the heroes' orders and what each realm sends beside them; after the turn, it reads what it needs from the
@@ -162,6 +162,10 @@ export const nm = (o: Outcome, pi: number) => realmOf(o, pi).name;
 /** The relation between realms `a` and `x` after the turn. */
 export const relation = (o: Outcome, a: number, x: number) =>
   o.world.relations[a < x ? `${String(a)}-${String(x)}` : `${String(x)}-${String(a)}`] ?? 'neutral';
+/** How a pair stands once realm `pi` of it has conceded: neutral in a whole turn, for the realm has left the world
+ *  (R-576); as it stood `before`, the two stages called directly (they make no peace with it). */
+const asItLeftThem = (o: Outcome, pi: number, before: string) =>
+  realmOf(o, pi)['leftTheWorldOnTurn'] === undefined ? before : 'neutral';
 /** The overtures realm `pi` was offered this turn and has not answered, as its Diplomacy card reads them. */
 export const overturesIn = (o: Outcome, pi: number) => realmOf(o, pi)['_overturesIn'];
 /** Whom realm `pi` has met. */
@@ -471,14 +475,14 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'a realm that has conceded, declared war on by a realm it had never met, has met it now (R-443: war only)',
+    name: 'a realm that has conceded, declared war on by a realm it had never met, still has not met it: the war is dropped (R-576)',
     stage(b) {
       concededBefore(b, 2);
       unmet(b, 2, 1);
       return sending({ 1: { diplomacy: { 2: 'enemy' } } });
     },
     check(o) {
-      return { got: { war: relation(o, 1, 2), met: met(o, 2) }, want: { war: 'enemy', met: [0, 1] } };
+      return { got: { war: relation(o, 1, 2), met: met(o, 2) }, want: { war: 'neutral', met: [0] } };
     },
   },
   {
@@ -520,16 +524,19 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
       };
     },
   },
-  // ── The fix (a maintainer's decision of 19 December): war may be declared on a realm that has conceded, to take its
-  // land; nothing else is declared with a realm that is out, and a realm that is out declares nothing ──
+  // ── A realm that is out, conceded or extinguished, is closed to every declaration, and declares nothing (R-576: the
+  // land of a realm that conceded is neutral, so no war is needed to take it) ──
   {
-    name: 'war declared on a realm that has conceded stands: the two are at war, to take its land',
+    name: 'war declared on a realm that has conceded is dropped, and nobody is told',
     stage(b) {
       concededBefore(b, 2);
       return sending({ 1: { diplomacy: { 2: 'enemy' } } });
     },
     check(o) {
-      return { got: { war: relation(o, 1, 2) }, want: { war: 'enemy' } };
+      return {
+        got: { war: relation(o, 1, 2), told: said(o).filter(([, text]) => text.startsWith('⚔')) },
+        want: { war: 'neutral', told: [] },
+      };
     },
   },
   {
@@ -546,7 +553,7 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
           overtures: [overturesIn(o, 0), overturesIn(o, 1), overturesIn(o, 2)],
           courted: said(o).filter(([, text]) => text.startsWith('🕊')),
         },
-        want: { peace: 'enemy', alliance: 'neutral', overtures: [[], [], []], courted: [] },
+        want: { peace: asItLeftThem(o, 1, 'enemy'), alliance: 'neutral', overtures: [[], [], []], courted: [] },
       };
     },
   },
@@ -583,7 +590,7 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'a realm that concedes this very turn counts as conceded: war on it stands, and no peace is made with it',
+    name: 'a realm that concedes this very turn counts as conceded: war on it is dropped, and no peace is made with it',
     stage(b) {
       relate(b, { '0-1': 'enemy', '1-2': 'enemy' });
       return sending({
@@ -595,7 +602,7 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
     check(o) {
       return {
         got: { war: relation(o, 0, 2), peace: relation(o, 1, 2), overtures: [overturesIn(o, 1), overturesIn(o, 2)] },
-        want: { war: 'enemy', peace: 'enemy', overtures: [[], []] },
+        want: { war: 'neutral', peace: asItLeftThem(o, 2, 'enemy'), overtures: [[], []] },
       };
     },
   },
@@ -1630,7 +1637,7 @@ export const ELIMINATION_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'a realm that has conceded but still holds land keeps the game from ending by elimination',
+    name: 'a realm that has conceded keeps the game from ending by elimination: it ends by concession',
     stage(b) {
       landless(b, 2);
       concededBefore(b, 1);
@@ -1648,7 +1655,7 @@ export const ELIMINATION_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'elimination comes before concession: a conceded realm with nothing left is out, and the last realm wins by elimination',
+    name: 'once a realm has conceded, the last realm wins by concession, though the rest hold nothing (R-061, R-576)',
     stage(b) {
       landless(b, 1);
       landless(b, 2);
@@ -1659,8 +1666,29 @@ export const ELIMINATION_CASES: DiplomacyAndVictoryCase[] = [
       return {
         got: { said: said(o), over: result(o) },
         want: {
-          said: announced(o, nm(o, 0), RUINS, 0),
-          over: { winner: 0, byElimination: true, turn: 1, _announced: true },
+          said: [[[], byConcession(1, true)], ...announced(o, nm(o, 0), ALL_CONCEDED, 0)],
+          over: { winner: 0, byConcession: true, byReckoning: true, turn: 1, _announced: true },
+        },
+      };
+    },
+  },
+  {
+    name: 'when the only realm not wiped out is one that conceded, no-one wins (R-235)',
+    stage(b) {
+      landless(b, 0);
+      landless(b, 2);
+      concededBefore(b, 1);
+      return sending();
+    },
+    check(o) {
+      return {
+        got: { said: said(o).slice(0, 2), over: result(o) },
+        want: {
+          said: [
+            [[], NO_CROWN_LEFT],
+            [[], NO_WINNER],
+          ],
+          over: { winner: null, byConcession: true, byReckoning: true, turn: 1, _announced: true },
         },
       };
     },
@@ -1781,7 +1809,14 @@ export const CONCESSION_CASES: DiplomacyAndVictoryCase[] = [
       return {
         got: { said: said(o), over: result(o) },
         want: {
-          said: [[[], NO_CROWN_LEFT], [[], NO_WINNER], ...announced(o, 'No-one', ALL_CONCEDED, 0).slice(1)],
+          // (in a whole turn each has left the world by now, R-576, so its land counts for nobody's Legacy)
+          said: [
+            [[], NO_CROWN_LEFT],
+            [[], NO_WINNER],
+            ...(realmOf(o, 0)['leftTheWorldOnTurn'] === undefined
+              ? announced(o, 'No-one', ALL_CONCEDED, 0).slice(1)
+              : o.world.players.map((_, i) => [[], standing(i + 1, nm(o, i), 0)])),
+          ],
           over: { winner: null, byConcession: true, byReckoning: true, turn: 1, _announced: true },
         },
       };
@@ -1912,7 +1947,7 @@ export const ORDER_CASES: DiplomacyAndVictoryCase[] = [
         got: { said: said(o).slice(0, 1), peace: relation(o, 0, 1), over: result(o) },
         want: {
           said: [[[], byConcession(2, true)]],
-          peace: 'enemy',
+          peace: asItLeftThem(o, 1, 'enemy'),
           over: { winner: 0, byConcession: true, byReckoning: true, turn: 1, _announced: true },
         },
       };

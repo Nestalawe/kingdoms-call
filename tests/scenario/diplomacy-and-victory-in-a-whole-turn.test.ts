@@ -35,7 +35,7 @@
 // stands or one is called, the turn the world is judged; falls the turn a claim collapses; a game of four's.
 // Elimination: the last realm with land or a living hero wins (the result and the standings told to all), even with no
 // land; a realm with no land whose heroes have all fallen is out; not while a realm keeps land or a hero; nobody when
-// none is left; elimination before concession; the bar still falls first. Concession: every other realm conceding (this
+// none is left; by concession, not elimination, once a realm has conceded; the bar still falls first. Concession: every other realm conceding (this
 // turn or before), allies left (the highest Legacy wins), a claim overtaken, every realm conceding ("No-one"); not one
 // concession among three, nor three left of which two are allied. The result announced once, an older save's now, the
 // standings by Legacy with their titles and relics. The order: Mass Healing after the phases still mends an ally whose

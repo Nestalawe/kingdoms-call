@@ -5,5 +5,5 @@ import type { TheFactOfABotsConcessionLine } from '../../engine/bots/the-facts-a
 
 /** The words of a bot's concession line (its one kind). */
 export function theWordsOfABotsConcessionLine(fact: TheFactOfABotsConcessionLine): string {
-  return `\u{1F3F3} ${fact.realmName} holds no province in all the world — the realm CONCEDES the game. Its heroes lay down their ambitions and will only defend what they have from here on.`;
+  return `\u{1F3F3} ${fact.realmName} holds no province in all the world — the realm CONCEDES the game.`;
 }

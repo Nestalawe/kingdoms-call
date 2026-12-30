@@ -130,6 +130,8 @@ import {
 import { theWordsOfARalliedGarrisonOrWraithsTouchLine } from './the-words-of-rallied-garrisons-and-wraiths-touch-lines.ts';
 import { THE_AUDIENCE_OF_EACH_KIND_OF_A_BOTS_CONCESSION_LINE } from '../../engine/bots/the-facts-a-bots-concession-line-records.ts';
 import { theWordsOfABotsConcessionLine } from './the-words-of-a-bots-concession-line.ts';
+import { THE_AUDIENCE_OF_EACH_KIND_OF_A_CONCEDED_REALMS_LEAVING_LINE } from '../../engine/turn/the-facts-a-conceded-realms-leaving-lines-record.ts';
+import { theWordsOfAConcededRealmsLeavingLine } from './the-words-of-a-conceded-realms-leaving-lines.ts';
 import { THE_AUDIENCE_OF_EACH_KIND_OF_THE_SPY_STEALTH_LINE } from '../../engine/turn/the-facts-the-spy-stealth-line-records.ts';
 import { theWordsOfTheSpyStealthLine } from './the-words-of-the-spy-stealth-line.ts';
 import {
@@ -214,6 +216,10 @@ const THE_WORDS_OF_EACH_KIND: ReadonlyMap<string, (fact: LineFact) => string> = 
     theWordsOfARalliedGarrisonOrWraithsTouchLine,
   ),
   ...theRouteToAnArea(THE_AUDIENCE_OF_EACH_KIND_OF_A_BOTS_CONCESSION_LINE, theWordsOfABotsConcessionLine),
+  ...theRouteToAnArea(
+    THE_AUDIENCE_OF_EACH_KIND_OF_A_CONCEDED_REALMS_LEAVING_LINE,
+    theWordsOfAConcededRealmsLeavingLine,
+  ),
   ...theRouteToAnArea(THE_AUDIENCE_OF_EACH_KIND_OF_THE_SPY_STEALTH_LINE, theWordsOfTheSpyStealthLine),
 ]);
 

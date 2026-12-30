@@ -302,11 +302,9 @@ export async function saveEditInvites() {
 // ── GM: REMOVE A PLAYER FROM A GAME ────
 // Available at every stage. In SETUP the row is simply deleted and the slot reopens (join assigns
 // the lowest free player_index, so the gap is filled by the next player to sign up). In a LIVE game
-// the realm CONCEDES first — the engine's existing concession machinery then holds every one of its
-// characters on Defend for the rest of the game, stops it making declarations or claims, excludes
-// it from the victory count and never waits on its orders — and only then is the seat deleted, so
-// the removed player can no longer reach the game at all. The realm's provinces, armies and
-// characters stay on the map exactly as they were; they simply never advance again.
+// the realm CONCEDES first: the next turn has it leave the world (R-576: its land neutral, its king gone,
+// its heroes and units serving nobody), it is out of the victory count and its orders are never waited
+// on. Only then is the seat deleted, so the removed player can no longer reach the game at all.
 export async function removePlayer(gamePlayerId: string) {
   if (!currentGame) return;
   const row = (currentGamePlayers ?? []).find((p) => p.id === gamePlayerId);
@@ -317,7 +315,7 @@ export async function removePlayer(gamePlayerId: string) {
   const who = row.display_name || `Realm ${String(row.player_index + 1)}`;
   const live = currentGame.status !== 'setup';
   const warn = live
-    ? `Remove ${who} from "${currentGame.name}"?\n\nTheir realm CONCEDES the game immediately: every one of its characters will do nothing but Defend from now on, it can make no declarations and cannot win, and it is never waited on for orders. Its lands and armies stay on the map.\n\nThe player loses access to this game. This cannot be undone.`
+    ? `Remove ${who} from "${currentGame.name}"?\n\nTheir realm CONCEDES the game immediately: as the next turn runs, its king leaves the game, its provinces become neutral again, held by the units in them, and its heroes serve nobody. It cannot win, and it is never waited on for orders.\n\nThe player loses access to this game. This cannot be undone.`
     : `Remove ${who} from "${currentGame.name}"?\n\nThe game has not started, so their slot simply reopens for another player. This cannot be undone.`;
   if (!confirm(warn)) return;
   theElementFound(msg).innerHTML = '<div class="msg-info">Removing player…</div>';
@@ -357,13 +355,13 @@ export async function removePlayer(gamePlayerId: string) {
       return;
     }
     theElementFound(msg).innerHTML = String(
-      kcHtml`<div class="msg-success">${who} has been removed${live ? ' — their realm has conceded and will only defend from here on.' : ' and their slot is open again.'}</div>`,
+      kcHtml`<div class="msg-success">${who} has been removed${live ? ' — their realm has conceded and leaves the world as the next turn runs.' : ' and their slot is open again.'}</div>`,
     );
     await openGame(theGameOpenNow("read properties of null (reading 'id')").id);
     const _m2 = document.getElementById('detail-msg'); // openGame clears the panel — say it again
     if (_m2)
       _m2.innerHTML = String(
-        kcHtml`<div class="msg-success">${who} has been removed${live ? ' — their realm has conceded and will only defend from here on.' : ' and their slot is open again.'}</div>`,
+        kcHtml`<div class="msg-success">${who} has been removed${live ? ' — their realm has conceded and leaves the world as the next turn runs.' : ' and their slot is open again.'}</div>`,
       );
   } catch (e) {
     theElementFound(msg).innerHTML = String(

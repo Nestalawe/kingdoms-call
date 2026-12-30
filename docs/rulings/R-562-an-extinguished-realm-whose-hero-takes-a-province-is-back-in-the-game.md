@@ -7,13 +7,13 @@
 
 A realm is extinguished when its king has fallen and it has no land left. If a hero it still has then takes a province,
 the realm is back: it is no longer marked extinguished, its heir rules, and war, treaties and gifts are open to it and
-with it again, as for any realm. [R-443](R-443-war-may-be-declared-on-a-realm-that-has-conceded-and-nothing-else.md)
+with it again, as for any realm. [R-576](R-576-a-realm-that-concedes-leaves-the-world-before-any-hero-moves-and-its-land-is-neutral-again.md)
 closes a realm to every declaration only while it is extinguished.
 
 Example: Thornwick's king is dead and its land gone. Sir Bren of Thornwick, still abroad, storms Elder Howe. Thornwick is
 back, with its heir on the throne, and Vellmoor may declare war on it.
 
 **Note:** The realm is back as the next turn begins, and it and the realms that have met it are told. A realm that had also
-conceded stays out ([R-443](R-443-war-may-be-declared-on-a-realm-that-has-conceded-and-nothing-else.md)), so no one is told.
+conceded stays out ([R-576](R-576-a-realm-that-concedes-leaves-the-world-before-any-hero-moves-and-its-land-is-neutral-again.md)), so no one is told.
 
 In the maintainer's words: "Go, as recommended"

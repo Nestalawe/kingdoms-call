@@ -415,9 +415,8 @@ describe('map-symbols.ts: the diplomacy panel', () => {
   test('no realm known, a report of none', () => {
     expect(panel(null, true)).toContain('You have not yet encountered another realm');
   });
-  // The fix (the rule changed): war may be declared on a realm that has conceded, so a war pending on one stays; a Treat
-  // pending with it, and anything pending on an extinguished realm, is dropped as before.
-  test('a realm gone drops its pending declaration, but for war on a realm that has conceded', () => {
+  // A realm that is out, conceded (R-576) or extinguished, takes no declaration, so any pending on it is dropped.
+  test('a realm gone drops its pending declaration, war too', () => {
     g['diploChoices'] = { 1: 'enemy', 2: 'treat', 3: 'treat', 4: 'enemy', 5: 'enemy' };
     const out = panel(
       {
@@ -437,10 +436,10 @@ describe('map-symbols.ts: the diplomacy panel', () => {
     expect(out).toContain('This dynasty is extinguished');
     expect(out).toContain('Conceded (turn 4)');
     expect(out).toContain('Extinguished');
-    expect(out).toContain('Pending this turn: <strong>Declare War — Osk</strong>');
-    expect(g['diploChoices']).toEqual({ 1: 'enemy' });
+    expect(out).not.toContain('Pending this turn');
+    expect(g['diploChoices']).toEqual({});
   });
-  test('a realm that has conceded is offered war alone, unless at war already; an extinguished one nothing', () => {
+  test('a realm that has conceded, or is extinguished, is offered nothing, however the two stand', () => {
     g['diploChoices'] = {};
     const theButtons = (known: unknown[], more: Record<string, unknown> = {}, withControls = true) =>
       [
@@ -453,34 +452,31 @@ describe('map-symbols.ts: the diplomacy panel', () => {
       { index: 4, name: 'Pell', relation: 'neutral', eliminated: true },
       { index: 5, name: 'Rand', relation: 'neutral', conceded: true, eliminated: true },
     ];
-    expect(theButtons(out)).toEqual(['1,"enemy" Declare War', '3,"enemy" Break Alliance']);
-    // the report's own card offers none, and a Safe Start withholds it
+    expect(theButtons(out)).toEqual([]);
     expect(theButtons(out, {}, false)).toEqual([]);
     expect(theButtons(out, { safeStartUntil: 9 })).toEqual([]);
     const words = panel({ diplomacy: { known: out } }, true);
-    expect(words).toContain('but war may still be declared on it, to take its land');
-    expect(words).toContain('you are at war with it, and may take its land');
-    expect(words).toContain('and no declaration can be made against it');
+    expect(words.match(/and no declaration can be made against it/g)).toHaveLength(out.length);
     expect(words).not.toContain('Propose');
   });
-  test('the words on a realm that has conceded follow the control shown: Safe Start, and an ally', () => {
+  test('the words on a realm that has conceded are the same under Safe Start and over an ally', () => {
     g['diploChoices'] = {};
     const ally = { index: 3, name: 'Ulm', relation: 'allied', conceded: true };
     const peace = { index: 1, name: 'Osk', relation: 'neutral', conceded: true };
-    const underSafeStart = panel({ _liveTurn: 3, diplomacy: { safeStartUntil: 6, known: [peace] } }, true);
-    expect(underSafeStart).not.toContain('but war may still be declared on it, to take its land');
-    expect(underSafeStart).toContain('war may be declared on it from the orders for Turn 6, to take its land');
-    const overAnAlly = panel({ diplomacy: { known: [ally] } }, true);
-    expect(overAnAlly).not.toContain('but war may still be declared on it, to take its land');
-    expect(overAnAlly).toContain('but your alliance with it may be broken');
-    expect(overAnAlly).toContain('Break Alliance');
+    for (const report of [
+      { _liveTurn: 3, diplomacy: { safeStartUntil: 6, known: [peace] } },
+      { diplomacy: { known: [ally] } },
+    ])
+      expect(panel(report, true)).toContain(
+        'This realm has withdrawn from the game — there is no court left to treat with, and no declaration can be made against it.',
+      );
   });
   test('Concede ticked takes the controls and the pending choices off the card, and Cancel brings them back', () => {
     const el = stage('<div id="orders-diplomacy"></div><div id="report-diplomacy"></div>');
     expect(el).not.toBeNull();
     const card = (id: string) => page.getElementById(id)?.innerHTML ?? '';
     const known = [
-      { index: 1, name: 'Osk', relation: 'neutral', conceded: true },
+      { index: 1, name: 'Osk', relation: 'neutral' },
       { index: 2, name: 'Vor', relation: 'neutral' },
       { index: 3, name: 'Hal', relation: 'neutral' },
     ];
@@ -494,7 +490,6 @@ describe('map-symbols.ts: the diplomacy panel', () => {
       expect(card('orders-diplomacy')).toContain('You concede with these orders: your realm makes no declaration.');
       for (const id of ['orders-diplomacy', 'report-diplomacy']) {
         expect(card(id), id).not.toContain('Pending this turn');
-        expect(card(id), id).not.toContain('war may still be declared on it');
       }
       expect(g['diploChoices'], 'hidden, not deleted').toEqual(chosen);
       setConcede(false);

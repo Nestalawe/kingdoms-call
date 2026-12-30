@@ -1111,7 +1111,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     );
   };
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
-    if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
+    if (whetherTheRealmHasConceded(input.realm())) return; // a realm that has conceded leaves the world this turn (R-576)
     // the ground under its heroes as its view shows it; the heroes themselves as they stand, their orders
     // written this turn
     input

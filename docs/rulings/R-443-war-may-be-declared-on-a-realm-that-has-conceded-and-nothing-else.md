@@ -1,11 +1,13 @@
 # R-443: War may be declared on a realm that has conceded, and nothing else
 
 - **Decided:** 2026-12-19, a maintainer
-- **Status:** Confirmed
+- **Status:** Superseded
 - **Source:** A known defect's row, put to a maintainer on 19 December 2026 with the batch's plan: does the turn take a declaration aimed at a realm that is out? Answer: a realm may declare war on a conceded realm at any time, to take its land; war only.
-- **Enforced by:** [`diplomacy-and-victory-called-directly`](../../tests/unit/diplomacy-and-victory-called-directly.test.ts), [`before-the-first-phase-called-directly`](../../tests/unit/before-the-first-phase-called-directly.test.ts), [`the-player-pages-map-symbols-and-move-notice-on-the-values-handed-them`](../../tests/unit/the-player-pages-map-symbols-and-move-notice-on-the-values-handed-them.test.ts)
+- **Enforced by:** no test yet
 
-This changes [R-061](R-061-conceded-realms.md) in one point: a conceded realm is open to a declaration of war.
+Superseded by [R-576](R-576-a-realm-that-concedes-leaves-the-world-before-any-hero-moves-and-its-land-is-neutral-again.md) on 2026-12-30: a realm that concedes leaves the world and its land is neutral, so no declaration can be made on it.
+
+This changed [R-061](R-061-conceded-realms.md) in one point: a conceded realm is open to a declaration of war.
 
 - **A realm that has conceded** can be declared war on at any time, by a realm that has met it, also as an Evil or
   Undead realm's war without warning. Its land can then be taken. No peace, alliance or Treat is made with it, and it

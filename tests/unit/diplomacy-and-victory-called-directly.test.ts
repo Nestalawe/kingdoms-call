@@ -12,8 +12,8 @@
 // one-realm game, a realm with no provinces, a foe's hero
 // with no companies, a game decided with no standings. Properties (fast-check):
 // each pair's relation after the declarations is the rule's (peace, alliance, war, a broken pact, or unchanged), and
-// each realm is left exactly the overtures it was sent and didn't answer; the game ends by elimination exactly when one
-// realm is left with land or a living hero, and otherwise by concession exactly when one realm is left that hasn't
+// each realm is left exactly the overtures it was sent and didn't answer; the game ends by elimination exactly when none
+// has conceded and one realm is left with land or a living hero, and otherwise by concession exactly when one realm is left that hasn't
 // conceded, or those left are all allies, announced once with a line for every realm; the bar falls one step a turn
 // exactly when it may, never below its floor.
 // Level 1: two functions, called with the context resolveTurn hands them.
@@ -729,7 +729,7 @@ describe('Diplomacy and victory: properties', () => {
     );
   });
 
-  test('the game ends by elimination exactly when one realm is left with land or a living hero, else by concession when one realm still in it is left or all left are allies; announced once, every realm in the standings', () => {
+  test('the game ends by elimination exactly when none has conceded and one realm is left with land or a living hero, else by concession when one realm still in it is left or all left are allies; announced once, every realm in the standings', () => {
     fc.assert(
       fc.property(
         fc.array(fc.record({ land: fc.boolean(), hero: fc.boolean(), conceded: fc.boolean() }), {
@@ -759,7 +759,7 @@ describe('Diplomacy and victory: properties', () => {
           const over = G(b)['gameOver'] as Record<string, unknown> | undefined;
           const lines = said(outcome(b)).map(([, t]) => t);
           const kind =
-            living.length === 1
+            living.length === 1 && !realms.some((r) => r.conceded)
               ? 'elimination'
               : realms.some((r) => r.conceded) && (left.length <= 1 || allAllied)
                 ? 'concession'

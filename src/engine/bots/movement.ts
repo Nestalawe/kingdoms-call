@@ -404,7 +404,7 @@ export function runBotMovement(
   // every realm's input keeps the turn's cache by the one game's key: the first's serves them all
   if (typeof hooks.terrainMult === 'function') botTurnCache(theFirstInput).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
-    if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
+    if (whetherTheRealmHasConceded(input.realm())) return; // a realm that has conceded leaves the world this turn (R-576)
     const T = botTuning(input, pi); // per-realm overlays (alignment / race)
     botSetDuelStances(input, hooks.duelSim); // Sept 2026 (a maintainer): duel by judgement, not temper
     botSetVictorsChoices(input); // a Good realm's heroes' Victor's Choice

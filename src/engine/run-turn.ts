@@ -57,6 +57,7 @@ import {
   diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings,
   victoryTheReckoningEliminationConcessionAndTheAnnouncement,
 } from './turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts';
+import { everyRealmThatConcededLeavesTheWorld } from './turn/a-realm-that-conceded-leaves-the-world-its-king-heroes-units-and-land.ts';
 import {
   theSeatsOfTheBotRealmsFromWhatTheLeagueHands,
   whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne,
@@ -209,6 +210,8 @@ export function resolveTurn(
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(turnContext);
     // each computer realm that hasn't conceded sends what it planned through the player portal's door
     everyComputerRealmsOrdersThroughThePlayerPortalsDoor(turnContext);
+    // every realm that has conceded leaves the world, once, before any hero moves: its land, heroes and units (R-576)
+    everyRealmThatConcededLeavesTheWorld(turnContext);
 
     missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart(turnContext);
     // Ransom (R-407): the ransoms sent are paid, before the first phase; a hero paid for stands at home, with no

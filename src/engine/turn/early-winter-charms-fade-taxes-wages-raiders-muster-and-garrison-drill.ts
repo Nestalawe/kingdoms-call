@@ -45,7 +45,6 @@ import {
 } from '../discoveries.ts';
 import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import { isOpenSea, seaLiftShortfall, settleStrandedAtSea } from '../units/sea-lift-stranding-and-retreats.ts';
-import { setMovePool } from '../units/movement-pools.ts';
 import {
   emit,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -99,6 +98,8 @@ import {
 import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { theGraveGoodsARealmTakes } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
+import { aCharmEndsAndTheHeroServesHisOwnLordAgain } from '../heroes/a-charm-ends-and-the-hero-serves-his-own-lord-again.ts';
+import { aCharmedHeroWhoseRealmLeftTheWorldWanders } from './a-realm-that-conceded-leaves-the-world-its-king-heroes-units-and-land.ts';
 import type { TurnContext } from './context.ts';
 import type { AGarrisonCompanyDrilledAGrade, ATitlesPerkOfGold } from './the-facts-early-winters-lines-record.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
@@ -173,18 +174,13 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
   // charmer) pays their upkeep, per the spell's terms. Order/battle control has already run for
   // the turn.
   (G.characters ?? []).forEach((hc: HeroInABattle | null | undefined) => {
-    if (hc?._charmTempControl && hc._charmOriginalPlayer != null) {
-      const back = hc._charmOriginalPlayer;
-      if (hc.player !== back) {
-        hc.player = back;
-        setMovePool(turnContext, hc);
-      }
-      delete hc._charmTempControl;
-      delete hc._charmControlFrom;
-      delete hc._charmedByPlayer;
-      delete hc._charmedForPhase;
-      delete hc._charmOriginalPlayer;
-      if (hc.alive)
+    if (!hc) return;
+    const back = aCharmEndsAndTheHeroServesHisOwnLordAgain(turnContext, hc);
+    if (back !== null) {
+      // his own realm has conceded and left the world meanwhile: he serves nobody (R-577)
+      if (hc.alive && turnContext.G.players[back]?.leftTheWorldOnTurn !== undefined)
+        aCharmedHeroWhoseRealmLeftTheWorldWanders(turnContext, hc);
+      else if (hc.alive)
         emit(turnContext, {
           type: 'system',
           fact: { kind: "a hero's enchantment fades and he returns to his own lord", heroName: hc.name },

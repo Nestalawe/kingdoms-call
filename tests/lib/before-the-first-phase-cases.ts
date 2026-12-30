@@ -394,8 +394,7 @@ export const pursuit = (
 /** War without warning: `a` (of `creed`) on `x`. */
 export const warNow = (na: string, nb: string, undead = false) =>
   `⚔ ${na} declares war on ${nb} and marches without warning — ${undead ? 'the dead keep no truce' : 'the wicked keep no faith'}. War stands between the two realms from this very season.`;
-export const withdrawn = (n: string) =>
-  `\u{1F3F3} ${n} has withdrawn from the game and CONCEDES. Its heroes lay down their ambitions and will only defend what they hold from now on.`;
+export const withdrawn = (n: string) => `\u{1F3F3} ${n} has withdrawn from the game and CONCEDES.`;
 export const renamed = (n: number) =>
   `\u{1F5FA} The chronicles are corrected: ${String(n)} lair${n !== 1 ? 's are' : ' is'} now recorded under a name befitting what dwells there.`;
 export const remeasured = (n: number) =>
@@ -765,16 +764,18 @@ export const WAR_CASES: BeforeCase[] = [
       want: { relation: 'enemy', lines: [] },
     }),
   },
-  // ── War may be declared on a realm that has conceded; a realm that is out declares nothing, and an
-  // extinguished realm is closed to every declaration ──
+  // ── A realm that is out, conceded or extinguished, declares nothing, and is closed to every declaration (R-576) ──
   {
-    name: 'an Evil realm’s war on a realm that has conceded stands from the first phase',
+    name: 'an Evil realm’s war on a realm that has conceded is dropped: nothing at the first phase',
     stage: (b) => {
       creed(b, 1, 'Evil');
       concededBefore(b, 2);
       return sending({ 1: { diplomacy: { 2: 'enemy' } } });
     },
-    check: (o) => ({ got: { relation: relationAt(o, 1, 2) }, want: { relation: 'enemy' } }),
+    check: (o) => ({
+      got: { relation: relationAt(o, 1, 2), lines: starting(o, '⚔ ').filter((t) => t.includes('without warning')) },
+      want: { relation: 'neutral', lines: [] },
+    }),
   },
   {
     name: 'an Evil realm’s war on an extinguished realm is dropped: nothing at the first phase',

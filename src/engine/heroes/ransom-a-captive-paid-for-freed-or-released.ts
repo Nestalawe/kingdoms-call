@@ -9,10 +9,8 @@
 // ransomed hero does; if his own realm falls, he is released where he stands (R-405). The price, the turns and the
 // province nearest are the rules on plain values'
 // (rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts).
-import { KC_A_HEROS_WAGE_IN_SERVICE } from '../../content/kingdoms-call-data.ts';
 import { homeProvinceIdFor } from '../grand-design.ts';
-import { noteServedRealm } from './charms-and-neutrals.ts';
-import { theWageOfAHeroInService } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { aHeroLeavesHisRealmsServiceAndWanders } from './a-hero-leaves-his-realms-service-and-wanders.ts';
 import {
   isAHeroHeldCaptive,
   mayACaptivesRealmPayHisRansomInTheTurn,
@@ -58,7 +56,7 @@ export function whereAFreedCaptiveGoes(turnContext: TurnContext, realm: number):
 
 /** A captive goes home free (ransomed or freed): his captivity cleared, standing in the province his realm's home gives
  *  (R-408), no orders left this turn (he gives orders from the next). */
-function aCaptiveGoesHome(turnContext: TurnContext, captive: Character, there: number): void {
+export function aCaptiveGoesHome(turnContext: TurnContext, captive: Character, there: number): void {
   const { G } = turnContext;
   const province = G.world.provinces[there];
   if (!province) return;
@@ -69,12 +67,12 @@ function aCaptiveGoesHome(turnContext: TurnContext, captive: Character, there: n
   if (hisOrders) hisOrders.fill(null);
 }
 
-/** Where a captive is released (R-405, R-407): where he stands; with his captor at sea, ashore on the land nearest him
+/** The land nearest a province, where those at sea come ashore: the province itself on land; at sea, the land nearest it
  *  over the sea (the map's neighbours, the nearest ring, ties to the lowest id). */
-function whereACaptiveIsReleased(turnContext: TurnContext, captive: Character): number {
+export function theNearestLandTo(turnContext: Pick<TurnContext, 'G'>, province: number): number {
   const { G } = turnContext;
-  const here = G.world.provinces[captive.location];
-  if (here?.terrain !== 'sea') return captive.location;
+  const here = G.world.provinces[province];
+  if (here?.terrain !== 'sea') return province;
   const theShore = theProvinceOfARealmNearestOverLand(
     here.id,
     (id) => (G.world.provinces[id]?.terrain ?? 'sea') !== 'sea',
@@ -85,32 +83,23 @@ function whereACaptiveIsReleased(turnContext: TurnContext, captive: Character): 
         : [];
     },
   );
-  return theShore ?? captive.location;
+  return theShore ?? province;
 }
+
+/** Where a captive is released (R-405, R-407): where he stands; with his captor at sea, ashore on the nearest land. */
+const whereACaptiveIsReleased = (turnContext: TurnContext, captive: Character): number =>
+  theNearestLandTo(turnContext, captive.location);
 
 /** A captive released where he stands (ashore when at sea), a wandering hero anyone may hire (Release Hero's way): he
  *  leaves his realm's service and its list, his wage is a wanderer's. */
-function aCaptiveIsReleasedWhereHeStands(turnContext: TurnContext, captive: Character): void {
+export function aCaptiveIsReleasedWhereHeStands(turnContext: TurnContext, captive: Character): void {
   const { G } = turnContext;
   const there = G.world.provinces[whereACaptiveIsReleased(turnContext, captive)];
   if (there) {
     captive.location = there.id;
     captive.locationName = there.name;
   }
-  const hisRealm = captive.player;
-  const itsRecord = hisRealm == null ? undefined : G.players[hisRealm];
-  if (itsRecord) itsRecord.heroes = (asItsGuardReadsIt(itsRecord.heroes) ?? []).filter((id) => id !== captive.id);
-  noteServedRealm(captive, hisRealm);
-  delete captive.captive;
-  captive.player = null;
-  captive._isNeutralGuard = false;
-  delete captive._isHeir;
-  delete captive.hiredInPhase;
-  captive._releasedTurn = G.turn;
-  if (hisRealm != null) captive._releasedBy = hisRealm;
-  delete captive._hireAlignWage;
-  delete captive._paysDoubleTo; // the double wage of a realm that slew him ends with his service to it (R-486)
-  captive.pay = theWageOfAHeroInService(KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, captive);
+  aHeroLeavesHisRealmsServiceAndWanders(turnContext, captive);
 }
 
 /** The audience of a ransom's line: his realm and his captor's. */

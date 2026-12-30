@@ -1099,7 +1099,7 @@ describe('the game screen', () => {
       '{"players":[{"name":"A","conceded":true,"concededTurn":3,"_gmRemoved":true},{}],"_gmRemovedRealms":[0]}',
     );
     expect(words('detail-msg')).toBe(
-      'Player 0 has been removed — their realm has conceded and will only defend from here on.',
+      'Player 0 has been removed — their realm has conceded and leaves the world as the next turn runs.',
     );
     calls.length = 0;
     G['currentGame'] = anOpenGame({ game_state: JSON.stringify({ players: [{}], _gmRemovedRealms: [0, 2] }) });

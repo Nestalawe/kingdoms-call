@@ -368,7 +368,7 @@ export function renderConcede(): void {
   if (!w) return;
   const k = currentReport?.kingdom ?? {};
   if (k.conceded) {
-    w.innerHTML = `<div style="background:#eee;border:1px solid #999;border-radius:3px;padding:6px 8px;color:#231e16">\u{1F3F3} <strong>Your realm has conceded.</strong> Your heroes hold their ground and take no further orders.</div>`;
+    w.innerHTML = `<div style="background:#eee;border:1px solid #999;border-radius:3px;padding:6px 8px;color:#231e16">\u{1F3F3} <strong>Your realm has conceded.</strong> It is out of the game, and you give no more orders.</div>`;
     return;
   }
   w.innerHTML = concedeGame

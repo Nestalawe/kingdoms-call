@@ -11,7 +11,7 @@
 // order in its column kept (its own living heroes, each once, in the order sent); its declarations (or the
 // Safe Start's refusal), research choices, Reckoning call, messages and concession taken for the stages that act on
 // them; orders sent for another turn refused, and told; the orders written for a hero it means to raise, hire or charm
-// held until that lands; a conceded realm's heroes made to hold; its encounter plans set (or held, for a hero not yet
+// held until that lands; its encounter plans set (or held, for a hero not yet
 // its own); and a new heir's skills, name and temper applied. What a realm sends is taken only for its own heroes (the
 // rest set aside, and the GM told, naming each hero of the game and counting any other key); a phase's order is kept only in a form the game uses (its name, target, extra
 // choice and line each text or left out; the rest set aside, so the hero Defends in that phase, and the GM told); a plan
@@ -332,15 +332,13 @@ export const starting = (o: { all: Line[] }, start: string) =>
   o.all.filter((l) => l.text.startsWith(start)).map((l) => l.text);
 export const stale = (realmName: string, sent: number, turn: number) =>
   `⚠ Ignoring stale orders from ${realmName} — submitted for Turn ${String(sent)}, not Turn ${String(turn)}.`;
-export const conceded = (realmName: string) =>
-  `\u{1F3F3} ${realmName} has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.`;
+export const conceded = (realmName: string) => `\u{1F3F3} ${realmName} has CONCEDED the game.`;
 export const SAFE_START_LINE =
   '🕊 Safe Start: no Treat or declaration of war may be made before the orders for Turn 6. Your diplomacy this turn was set aside — relations are unchanged.';
 export const dispatch = (from: string, text: string) => `📨 Dispatch from ${from}: “${text}”`;
 export const sentTo = (to: string[], text: string) => `📨 You sent to ${to.join(', ')}: “${text}”`;
 export const repaired = (n: number) =>
   `[Integrity] ${String(n)} hero${n !== 1 ? 'es' : ''} in a realm's service still bore the “(wandering)” tag — the name has been corrected.`;
-const HOLD_CONCEDED = 'defend: Hold (conceded)';
 const DEFEND = 'defend: Defend';
 const REST = 'rest';
 const nameOf = (b: Board, pi: number) => realm(b, pi).name;
@@ -1303,7 +1301,7 @@ const concededOf = (w: World, pi: number) => {
 };
 export const CONCESSION_CASES: SetUpCase[] = [
   {
-    name: 'a realm that concedes is out from this turn, everyone is told, and its heroes hold whatever they were ordered',
+    name: 'a realm that concedes is out from this turn, everyone is told, and its heroes’ orders come to nothing (R-576)',
     stage: (b) => ({ ...marcher(b), sends: { 1: { concede: true } } }),
     check: (o, s) => ({
       got: {
@@ -1316,7 +1314,7 @@ export const CONCESSION_CASES: SetUpCase[] = [
         realm: { conceded: true, on: o.turn },
         told: [{ targets: [], public: true }],
         at: hero(s).location,
-        orders: [HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED],
+        orders: null,
       },
     }),
     merged: (m, s) => ({
@@ -1324,7 +1322,7 @@ export const CONCESSION_CASES: SetUpCase[] = [
       want: {
         realm: { conceded: true, on: m.turn },
         warnings: [conceded(nameOf(must(s.board, 'board'), 1))],
-        orders: [HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED],
+        orders: MOVE_REST,
       },
     }),
   },
@@ -1351,7 +1349,7 @@ export const CONCESSION_CASES: SetUpCase[] = [
     merged: (m) => ({ got: { realm: concededOf(m.G, 0) }, want: { realm: { conceded: false, on: null } } }),
   },
   {
-    name: 'a realm that conceded before has its heroes hold whatever it sends',
+    name: 'a realm that conceded before leaves this turn: what it sends for its heroes comes to nothing',
     stage: (b) => {
       Object.assign(realm(b, 1), { conceded: true, concededTurn: 0 });
       return marcher(b);
@@ -1360,31 +1358,31 @@ export const CONCESSION_CASES: SetUpCase[] = [
       got: { at: whereIs(o.world, hero(s)), orders: ordersOf(o.first, hero(s)) },
       want: {
         at: hero(s).location,
-        orders: [HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED],
+        orders: null,
       },
     }),
     merged: (m, s) => ({
       got: { orders: mergedOrders(m, s) },
-      want: { orders: [HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED] },
+      want: { orders: MOVE_REST },
     }),
   },
   {
-    name: 'a conceded realm that sends no orders holds as conceded once another realm’s orders are read',
+    name: 'a conceded realm that sends no orders leaves its heroes with none',
     stage: (b) => {
       Object.assign(realm(b, 1), { conceded: true, concededTurn: 0 });
       return { ...marcher(b), slots: { 1: { orders: null } } };
     },
     check: (o, s) => ({
       got: { orders: ordersOf(o.first, hero(s)) },
-      want: { orders: [HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED] },
+      want: { orders: null },
     }),
     merged: (m, s) => ({
       got: { orders: mergedOrders(m, s) },
-      want: { orders: [HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED, HOLD_CONCEDED] },
+      want: { orders: NO_ORDERS },
     }),
   },
   {
-    name: 'when no realm’s orders are read at all, a conceded realm’s hero Defends as any hero does',
+    name: 'when no realm’s orders are read at all, a conceded realm’s hero has none to follow either',
     stage: (b) => {
       Object.assign(realm(b, 1), { conceded: true, concededTurn: 0 });
       const h = realmHero(b, 1);
@@ -1392,7 +1390,7 @@ export const CONCESSION_CASES: SetUpCase[] = [
     },
     check: (o, s) => ({
       got: { orders: ordersOf(o.first, hero(s)) },
-      want: { orders: [DEFEND, DEFEND, DEFEND, DEFEND, DEFEND] },
+      want: { orders: null },
     }),
     merged: (m, s) => ({ got: { orders: mergedOrders(m, s) }, want: { orders: NO_ORDERS } }),
   },
@@ -2502,7 +2500,7 @@ export const RECORD_CASES: SetUpCase[] = [
     },
   },
   {
-    name: 'the turn’s record shows a realm that conceded this turn, and the plan of its hero',
+    name: 'the turn’s record shows a realm that conceded this turn, and no plan of a hero: none serves it as the turn is played',
     stage: (b) => {
       const h = realmHero(b, 2);
       return { hero: h, sends: { 2: { concede: true, encounterPlans: { [h.id]: STAND } } } };
@@ -2511,7 +2509,7 @@ export const RECORD_CASES: SetUpCase[] = [
       const r = recordOf(o, 2);
       return {
         got: { concede: r['concede'] ?? false, plan: (r['plans'] as Raw | undefined)?.[String(hero(s).id)] ?? null },
-        want: { concede: true, plan: STAND.tactics },
+        want: { concede: true, plan: null },
       };
     },
   },

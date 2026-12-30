@@ -426,7 +426,7 @@
   <p>Unclaimed provinces, open water aside, are held by a small <strong>neutral guard</strong>, the strongest mix of the units that province offers. The table above gives its size.</p>
   <ul>
     <li><strong>Chieftains.</strong> In a land province of a people (Human, Elven, Dwarven or Orcish) a guardian hero leads it, the local chieftain: when the world is made, one stands in every unclaimed land province of a people.</li>
-    <li><strong>No chieftain.</strong> A sea that has a guard, and a land province of Creatures or Monsters, has no chieftain: its defenders hold it with no commander, and they fight any host that enters all the same.</li>
+    <li><strong>No chieftain.</strong> A sea that has a guard, and a land province of Creatures or Monsters, has no chieftain: its defenders hold it with no commander, and they fight any host that enters all the same. A sea gets one only from a realm that <a href="#conceding">conceded</a> while its hero led units there.</li>
     <li><strong>To claim a province</strong>, beat its guard with a force that includes units. A lone hero can walk into an empty province, but can't conquer a defended one.</li>
     <li><strong>Allow more than one phase.</strong> Beaten defenders don't always vanish at once.</li>
     <li><strong>Merit.</strong> Breaking a guard earns battle merit as any battle does (<a href="#battle">Battles</a>).</li>
@@ -877,8 +877,8 @@
         <li><strong>His companies</strong> fall back to his realm's nearest province over land, or scatter as mercenary bands with none in reach. Beasts his Wild Hunt bound return to the wild.</li>
         <li><strong>The price:</strong> his realm may pay in the 3 turns after his capture (<em>Pay the Ransom</em>, in the realm's part at the top of its orders): 1g for each level of the skills he has trained, to your treasury, as the turn starts.</li>
         <li><strong>Once paid</strong>, he stands in his realm's home province (or its nearest over land, if that is lost) and gives orders again the turn after.</li>
-        <li><strong>Unpaid</strong> at the end of the third turn, or if his own realm falls, he is released where he stands, a wandering hero anyone may hire.</li>
-        <li><strong>He goes home free</strong> if his captor dies, is taken himself, or his captor's realm falls.</li>
+        <li><strong>Unpaid</strong> at the end of the third turn, or if his own realm falls or <a href="#conceding">concedes</a>, he is released where he stands, a wandering hero anyone may hire.</li>
+        <li><strong>He goes home free</strong> if his captor dies, is taken himself, or his captor's realm falls or <a href="#conceding">concedes</a>.</li>
         <li><strong>A computer realm pays</strong> when its treasury still covers its last wage bill after the price.</li>
       </ul>
     </li>
@@ -3097,7 +3097,7 @@
     <li><strong>One declaration is enough.</strong> It takes effect at the end of the turn, and the war is in force from the next.</li>
     <li><strong>Evil and Undead</strong> realms give no warning: their declaration takes effect at the <strong>start of the very turn it is lodged</strong>, so their armies may attack at once.</li>
     <li><strong>An ally.</strong> A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war.</li>
-    <li><strong>A realm that has <a href="#conceding">conceded</a>:</strong> war is the only declaration you can make on it. You can make none on a realm that is extinguished, unless it <a href="#extinguished">comes back</a>.</li>
+    <li><strong>A realm that is out:</strong> you can make no declaration on a realm that has <a href="#conceding">conceded</a>, nor on one that is extinguished, unless it <a href="#extinguished">comes back</a>.</li>
   </ul>
 
   <p id="safe-start"><strong>Safe Start</strong> is an option your GM may choose when making a game: no realm may offer a Treaty or declare war until the orders for turn 6.</p>
@@ -3290,9 +3290,16 @@
   <h3 id="conceding">Conceding</h3>
   <p>A realm may <strong>concede</strong> in the <em>Realm</em> block at the top of its orders. It is permanent, and the realm can never rejoin.</p>
   <ul>
-    <li>From that turn its heroes only Defend.</li>
-    <li>Its <a href="#dispatches">dispatches</a> are limited.</li>
-    <li>It makes no declaration, and no peace or alliance can be made with it. But <strong>war may still be declared on it</strong>, once <a href="#safe-start">Safe Start</a> has ended, to take its land.</li>
+    <li><strong>When:</strong> it leaves the world as that turn starts, before any hero moves. A realm whose player the GM removes, and a computer realm with no province left, leave the same way.</li>
+    <li><strong>Its king</strong> leaves the game with his magic items, wherever he is. Its fallen heroes stay dead.</li>
+    <li><strong>Its provinces</strong> turn neutral, the capital too, without its Terror and holy ground. The units there stay as defenders. A province with no units gets none, so anyone can walk in.</li>
+    <li><strong>A hero leading units in a province it held</strong> becomes its <strong>local chieftain</strong> and leads the defenders. With several there, it is the one with the most units.</li>
+    <li><strong>Every other hero</strong> becomes a <strong>wandering hero</strong> where he stands, even one held captive. He can be hired from the next turn.</li>
+    <li><strong>The captives it holds</strong> go home free, with no <a href="#ransom">ransom</a>. A hero it has charmed serves his own lord again.</li>
+    <li><strong>Units anywhere else</strong> become mercenary bands where they stand. Skeletal ones crumble to dust.</li>
+    <li><strong>At sea</strong>, units in a sea it held stay there with their leader. Everyone else comes ashore on the nearest land first.</li>
+    <li><strong>Its gold, alliances, wars and crusades</strong> end, and no declaration can be made on it. Its <a href="#dispatches">dispatches</a> are limited.</li>
+    <li><strong>Your army in its land</strong> stays there. If you were at war with it, your army fights the defenders from Spring, or takes the province if there are none.</li>
   </ul>
   <p id="extinguished">A realm is <strong>extinguished</strong> when its king has fallen and it has no land left. It is closed to every declaration.</p>
   <p>If a hero it still has then takes a province, the realm is <strong>back in the game</strong> at the start of the next turn: an heir is crowned, war, treaties and gifts are open to it again, and the realms that have met it are told.</p>

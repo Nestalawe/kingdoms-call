@@ -7,4 +7,4 @@
 
 A conceded or eliminated realm shows as such on the Diplomacy card, with no Treat or Declare controls. When every rival but one has conceded, the Reckoning is called at once: the last realm standing wins and every realm's Legacy is set down.
 
-**Note:** War may be declared on a conceded realm, and its card offers it: [R-443](R-443-war-may-be-declared-on-a-realm-that-has-conceded-and-nothing-else.md).
+**Note:** What becomes of its land, heroes and units: [R-576](R-576-a-realm-that-concedes-leaves-the-world-before-any-hero-moves-and-its-land-is-neutral-again.md). Since it then holds nothing, a game that its concession decides ends by concession, never by elimination.

@@ -618,7 +618,7 @@ describe('War without warning, the titles, the lines and the messages: what the 
     ]);
     expect(ls.slice(3).map((l) => l.text)).toEqual([
       '⚠ Ignoring stale orders from a player — submitted for Turn 3, not Turn 5.',
-      '\u{1F3F3} Eastmarch has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.',
+      '\u{1F3F3} Eastmarch has CONCEDED the game.',
       "⚠ Set aside from Westholm's orders: orders not in a form the game uses, for heroes 7, 9; each Defends in that phase instead.",
     ]);
   });
