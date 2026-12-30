@@ -3,7 +3,8 @@
 // functions for the results' backfill), on a supabase-js client of the local Supabase, as each role (signed
 // out, a player, a rival, the game's GM, another GM, the Overlord):
 // - the reads: Marchwood, its realms and its turn, by its GM, its players (their own realm) and the Overlord;
-// - the writes: the orders cleared and put back, the world saved while on its turn, a realm's report, a log, and the
+// - the writes: the orders cleared and put back, the world saved while on its turn (with the turn kept, P2-01, word for
+//   word, by the game's GM and the Overlord), a realm's report, a log, and the
 //   statistics (a turn's records, a finished game's results), each by those the access rules let change them (a
 //   player's own realm refuses them with an error: a player changes it only through the orders function, P2-05);
 // - the backfill's reads: the GM's finished games, the games that have results, one game with its world and realms.
@@ -223,6 +224,52 @@ describe('the writes: the orders, the world, the reports and the logs, by those 
       errors: [theErrorFor(role), theErrorFor(role)],
       answers: [changes ? { id: world.theGame } : null, null],
       saved: [changes ? JSON.stringify({ saved: role }) : MARCHWOODS_WORLD, changes ? 4 : 3, MARCHWOODS_WORLD, 3],
+    });
+  });
+  test.for(THE_ROLES)('%s: saves a turn and keeps it, and not once the game has moved on', async (role) => {
+    const turn = dbOf(role).theTurnAsTheGameMasterRunsIt;
+    // the fields out of order, and a space no JSON writer adds: only text comes back as it was
+    const kept = {
+      state: '{"zeal": 1,"army":2,"schemaVersion":5}',
+      slots: '[{"player_index":0,"bot":false,"orders":null}]',
+      seed: 4294967295,
+      build: 'made-up',
+      resultHash: null,
+    };
+    const save = { game_state: JSON.stringify({ saved: role }), status: 'active' };
+    const onItsTurn = await turn.saveThisTurnAndKeepIt(world.theGame, 3, save, kept);
+    const again = await turn.saveThisTurnAndKeepIt(world.theGame, 3, save, kept);
+    const after = await marchwoodNow();
+    const service = world.theServiceRole;
+    const { data, error } = await service
+      .from('kept_turns')
+      .select('turn,build,save_version,result_hash,kept_turn_contents(state,slots,seed)')
+      .eq('game_id', world.theGame);
+    await service.from('kept_turns').delete().eq('game_id', world.theGame);
+    await putMarchwoodBack();
+    if (error) throw new Error(`reading the kept turns: ${error.message}`);
+    const saves = runsMarchwood(role);
+    const refused = role === 'signed out' ? NO_GRANT : "Only the game's GM saves its turns.";
+    expect({
+      errors: [itsError(onItsTurn), itsError(again)],
+      answers: [onItsTurn.data, again.data],
+      saved: [after.world, after.turn],
+      kept: data,
+    }).toEqual({
+      errors: saves ? [null, null] : [refused, refused],
+      answers: saves ? ['kept', 'moved_on'] : [null, null],
+      saved: saves ? [save.game_state, 4] : [MARCHWOODS_WORLD, 3],
+      kept: saves
+        ? [
+            {
+              turn: 3,
+              build: 'made-up',
+              save_version: 5,
+              result_hash: null,
+              kept_turn_contents: { state: kept.state, slots: kept.slots, seed: kept.seed },
+            },
+          ]
+        : [],
     });
   });
   test.for(THE_ROLES)('%s: gives realm 0 and realm 1 their reports', async (role) => {

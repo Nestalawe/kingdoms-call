@@ -22,6 +22,8 @@ const theGameMastersWorld = (): TheGameMastersWorldAsData => ({
     games: [],
     game_players: [],
     turn_logs: [],
+    kept_turns: [],
+    kept_turn_contents: [],
     turn_events: [],
     game_results: [],
     game_records: [],

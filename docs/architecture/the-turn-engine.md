@@ -241,7 +241,7 @@ Every random number the GM portal's own code draws (dice, shuffles, bot choices,
 from `kcRng()` (`src/engine/rng.ts`, the first file of the page's main script): one sfc32 generator per page, seeded
 once as the page loads, by the tests (`KC_RNG_SEED`, set by `tests/lib/boot.ts`) or, on the live site, from
 `crypto.getRandomValues`. Each turn rolls its own dice: the turn's shell (`runTurn`) draws a 32-bit seed from the
-page's dice, hands it to `resolveTurn`, and returns it (`{…, seed}`), for P2-01 to record. `resolveTurn` lends itself
+page's dice, hands it to `resolveTurn`, keeps it in the turn's record ([every turn kept](every-turn-kept-what-a-record-holds-who-opens-it-and-how-it-replays.md)) and returns it (`{…, seed}`). `resolveTurn` lends itself
 `kcRngStream(seed)` with `kcRng.use`, once for the turn and once for the Spy-stealth step, whose rolls carry on from
 the turn's, giving the dice in use back after each, also when it throws
 (`tests/unit/the-turns-own-dice-from-its-seed.test.ts`). The reports (the views' `buildReports`) are lent none: they
