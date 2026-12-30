@@ -17,12 +17,15 @@ import { doesARealmsAlignmentLayTerrorAfterItsVictory } from '../rules/the-regis
 import type { Army, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
-import { narrate } from '../turn/events-and-their-audiences.ts';
+import type { NewTerrorOnAProvince } from '../turn/the-facts-the-new-turns-lines-record.ts';
+import { THE_PHASE_THE_LINE_IS_WRITTEN_IN, emit, narrate } from '../turn/events-and-their-audiences.ts';
+import { realmHasMet } from '../realms/relations-and-captures.ts';
 
 // ── EVIL TERROR, IN STACKS ────
 // Terror after an Evil victory: its spread to the battle province and its neighbours (spreadTerror), its stack where an
 // Evil realm's hero slays a hero (layTerrorWhereAnEvilRealmsHeroSlaysAHero), and its toll on the defenders there
-// (weakenTheDefendersByTheTerrorThere). Each takes the turn's context first (src/engine/turn/context.ts). The mark
+// (weakenTheDefendersByTheTerrorThere); and the word each holder gets of new Terror on its land
+// (tellEachRealmOfTheNewTerrorOnItsLand). Each takes the turn's context first (src/engine/turn/context.ts). The mark
 // itself (its stacks laid and lifted, and whose it is) is the marks' module's (src/engine/world/the-marks-on-a-province-…).
 // ── EVIL TERROR EFFECT ────
 // Every battle an Evil realm's host wins, attacking or defending, at any margin, terrorises the battle province AND
@@ -33,6 +36,45 @@ import { narrate } from '../turn/events-and-their-audiences.ts';
 // TERROR_PCT_PER_STACK and TERROR_MAX_STACKS, are on plain values
 // (src/engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts) because
 // buildTurnReport reads them too (terrorReadingOf).
+
+/** Lays a stack of a realm's Terror on a province, and notes the province for the word its holder gets as the turn ends
+ *  (R-573: tellEachRealmOfTheNewTerrorOnItsLand). */
+function layAStackItsHolderWillHearOf(turnContext: TurnContext, prov: Province, byPlayer: number, theShare: number) {
+  layATerrorStackOnAProvince(prov, turnContext.G.turn, byPlayer, theShare);
+  turnContext.theProvincesNewTerrorWasLaidOn.add(prov.id);
+}
+
+/** Tells each realm, in one line of its Realm Events, of the provinces it holds that new Terror was laid on this turn:
+ *  each one's stacks now, and whose Terror it is once it has met that realm (R-573). Called as the new turn begins, once
+ *  the old stacks have faded, so that the count is the one its map shows; a province lost since, or freed of its
+ *  Terror, is left out. It never says how long the Terror lasts (R-572), who laid it or how. */
+export function tellEachRealmOfTheNewTerrorOnItsLand(turnContext: TurnContext): void {
+  const { G, theProvincesNewTerrorWasLaidOn } = turnContext;
+  const whatEachHolderIsTold = new Map<number, NewTerrorOnAProvince[]>();
+  for (const prov of G.world.provinces) {
+    if (!theProvincesNewTerrorWasLaidOn.has(prov.id) || prov.owner == null || !terrorLingersOnAProvince(prov)) continue;
+    const itsRealm = prov._terrorisedBy;
+    const told = whatEachHolderIsTold.get(prov.owner) ?? [];
+    told.push({
+      provinceName: prov.name,
+      stacks: Math.min(TERROR_MAX_STACKS, prov._terrorStacks),
+      itsRealmsName:
+        itsRealm !== undefined && realmHasMet(turnContext, prov.owner, itsRealm)
+          ? (G.players[itsRealm]?.name ?? null)
+          : null,
+    });
+    whatEachHolderIsTold.set(prov.owner, told);
+  }
+  for (const [holder, provinces] of whatEachHolderIsTold)
+    // type 'system' and no hero, so that the line stays in Realm Events (as the word of a capture: setProvinceOwner)
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: 'a realm is told of the new Terror on its land', provinces },
+      audience: { actor: null, realms: [holder] },
+      hero: null,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+}
 
 /** A realm's share a stack: the base tenth, and what its discoveries add (ae03 Reign of Terror: the discoveries'
  *  registry's: "fate: a realm's discoveries add to the terror a victory leaves"). */
@@ -54,7 +96,7 @@ export function spreadTerror(
     if (seen.has(tp.id)) return;
     seen.add(tp.id);
     if (tp.owner === byPlayer) return; // never on the victor's own ground (the builder's reading, R-307)
-    layATerrorStackOnAProvince(tp, G.turn, byPlayer, theShare);
+    layAStackItsHolderWillHearOf(turnContext, tp, byPlayer, theShare);
   });
   if (narrative) {
     const adjNames = around
@@ -84,9 +126,9 @@ export function layTerrorWhereAnEvilRealmsHeroSlaysAHero(
   if (!prov || theSlayersRealm == null) return false;
   if (!doesARealmsAlignmentLayTerrorAfterItsVictory(G.players[theSlayersRealm]?.alignment)) return false;
   if (prov.owner === theSlayersRealm) return false;
-  layATerrorStackOnAProvince(
+  layAStackItsHolderWillHearOf(
+    turnContext,
     prov,
-    G.turn,
     theSlayersRealm,
     theShareAStackOfARealmsTerror(turnContext, theSlayersRealm),
   );
@@ -103,7 +145,7 @@ export function spreadDreadWhereAHeroStands(
 ): 'a stack is laid' | { theStacksRenewed: number } {
   if (terrorLingersOnAProvince(prov))
     return { theStacksRenewed: everyStackOfTerrorOnAProvinceStartsItsTurnsAgain(prov, turnContext.G.turn) };
-  layATerrorStackOnAProvince(prov, turnContext.G.turn, byPlayer, theShareAStackOfARealmsTerror(turnContext, byPlayer));
+  layAStackItsHolderWillHearOf(turnContext, prov, byPlayer, theShareAStackOfARealmsTerror(turnContext, byPlayer));
   return 'a stack is laid';
 }
 
