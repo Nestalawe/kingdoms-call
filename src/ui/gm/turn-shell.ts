@@ -21,9 +21,13 @@ import { theGameOpenNow } from './game-detail.ts';
 import { theField } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { asItsGuardReadsIt } from '../../engine/rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { KcSafeHtml } from '../shared/kc-safe.ts';
-import type { AGame, ARealmAsTheTurnRunsIt } from '../../db/the-db-interface-and-its-areas.ts';
+import type { AGame, ARealmAsTheTurnRunsIt, ATurnKept, ATurnsSave } from '../../db/the-db-interface-and-its-areas.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
 import type { TheGamesSlotRow } from '../../engine/turn/context.ts';
+import {
+  theRecordOfThisTurn,
+  whatThisTurnIsPlayedFrom,
+} from './the-record-of-a-turn-its-world-its-orders-and-its-seed.ts';
 import { theListOrObjectAsJsonWritesIt } from '../../db/a-value-as-json-writes-it.ts';
 
 /** A game as the shell runs its turn: its id, its turn and its name (a game of the GM's list, or the game open). */
@@ -88,11 +92,40 @@ function theTelemetrysFailureInWords(e: unknown): unknown {
   return String(e);
 }
 
+/** What became of a turn's save: saved with its record kept, saved without one, or not saved, as the game had moved on. */
+type WhatBecameOfTheSave = 'kept' | 'not_kept' | 'moved_on';
+/** Saves the turn `turn` of the game `game` while it is still on it, and keeps its record (P2-01), in one step in the
+ *  database. A database without that step (its migration not yet applied) answers that there is no such function, and
+ *  has changed nothing: the turn is then saved as it was before turns were kept, with no record. An error, or an
+ *  answer it doesn't know, throws: the catch reads the turn again, as neither proves the save failed. */
+async function saveTheTurnAndKeepIt(
+  game: string,
+  turn: number,
+  save: ATurnsSave,
+  kept: ATurnKept,
+): Promise<WhatBecameOfTheSave> {
+  const theTurn = thePagesDb.theTurnAsTheGameMasterRunsIt;
+  const { data, error, status } = await theTurn.saveThisTurnAndKeepIt(game, turn, save, kept);
+  if (error && status === 404) {
+    const before = await theTurn.saveThisGameWhileOnThisTurnAndAnswerItsId(game, turn, {
+      game_state: save.game_state,
+      ...(save.meta === undefined ? {} : { meta: save.meta }),
+      turn: turn + 1,
+      status: save.status,
+    });
+    if (before.error) throw new Error(`Error saving: ${before.error.message}`);
+    return before.data ? 'not_kept' : 'moved_on';
+  }
+  if (error) throw new Error(`Error saving: ${error.message}`);
+  if (data === 'kept' || data === 'not_kept' || data === 'moved_on') return data;
+  throw new Error(`Error saving: the database answered ${String(data)}`);
+}
+
 // ── THE TURN SHELL ────
 // runTurn runs one turn of a game for the GM: from the Resolve Turn button, or from the auto-turn watcher (auto-turn.ts).
 // It does the turn's database and screen work, around the engine's resolveTurn (src/engine/run-turn.ts), in this order:
 // confirm, load the game and its slots, check the turn, check the save on a copy (the stop), clear the orders, resolveTurn, save the world (only if the game
-// is still on that turn), then roll the Spy stealth, have the views build every realm's report (buildReports, from what
+// is still on that turn) and keep the turn's record (P2-01), then roll the Spy stealth, have the views build every realm's report (buildReports, from what
 // resolveTurn hands over for them) and write each one, the GM's log and the telemetry. It always returns {ok, committed, conflict, error} (and `turn` when it worked); docs/traps.md,
 // "Post-commit work in runTurn".
 // Once the turn has started it returns its `seed` too: the turn's dice ("The turn's dice" below).
@@ -151,7 +184,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
   let _turnCommitted = false;
   let G: TheWorldAsTheShellSavesIt;
   let seed: number | null = null; // the turn's seed, once drawn (below): returned on success, and from the catch
-  let theSavesCheck: KcSafeHtml | string = ''; // what the save's check found, in words (below), kept on screen after the refresh
+  let theWarnings: KcSafeHtml | string = ''; // what the save's check found and a turn not kept, in words (below), kept on screen after the refresh
 
   try {
     // 1. Load fresh data
@@ -221,6 +254,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     // await, and nothing else the page runs meanwhile (another game's turn, the watcher) draws from them. The reports
     // draw no dice. runTurn returns the seed.
     seed = Math.floor(kcRng() * 2 ** 32) || 1;
+    const playedFrom = whatThisTurnIsPlayedFrom(freshGame.game_state, realmsLoaded); // for the turn's record
     // The seats: only the league's set-up hands the page each bot realm's weights, under
     // THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER, as a test hands it its database; a live page has none, so the
     // shell calls resolveTurn without seats and its bots play the newest weights. Only plain data is taken.
@@ -245,25 +279,26 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     // Conditional save (.eq turn): if another GM tab / device already advanced this turn, 0 rows
     // match and we abort WITHOUT restoring orders (the other run consumed them) — the double-run
     // guard for automatic modes.
+    // The turn's record goes with the save, in one step (saveTheTurnAndKeepIt, above): a turn that can't be kept is
+    // saved all the same, and the GM is told.
+    const theRecord = await theRecordOfThisTurn(playedFrom, seed, runningBuildStamp(), resolved.state);
     _saveSent = true;
-    const { data: _savedRow, error: saveErr } =
-      await thePagesDb.theTurnAsTheGameMasterRunsIt.saveThisGameWhileOnThisTurnAndAnswerItsId(
-        theGame.id,
-        expectedTurnToRun,
-        {
-          game_state: JSON.stringify(G),
-          ...metaPatch(G),
-          turn: G.turn,
-          // Victory (#7): no turn limit. The game is complete only when decided by the Reckoning or by
-          // elimination (G.gameOver). max_turns is retained only as an optional GM hard-backstop below.
-          status:
-            G.gameOver || (G.maxTurns && G.maxTurns > 0 && G.turn > G.maxTurns && G.maxTurnsHardStop)
-              ? 'complete'
-              : 'active',
-        },
-      );
-    if (saveErr) throw new Error(`Error saving: ${saveErr.message}`); // the catch re-reads the turn: an error doesn't prove the save failed
-    if (!_savedRow) {
+    const theSave = await saveTheTurnAndKeepIt(
+      theGame.id,
+      expectedTurnToRun,
+      {
+        game_state: JSON.stringify(G),
+        ...metaPatch(G),
+        // Victory (#7): no turn limit. The game is complete only when decided by the Reckoning or by
+        // elimination (G.gameOver). max_turns is retained only as an optional GM hard-backstop below.
+        status:
+          G.gameOver || (G.maxTurns && G.maxTurns > 0 && G.turn > G.maxTurns && G.maxTurnsHardStop)
+            ? 'complete'
+            : 'active',
+      },
+      theRecord,
+    );
+    if (theSave === 'moved_on') {
       _saveConflict = true;
       throw new Error(
         `Turn ${String(expectedTurnToRun)} was already run elsewhere (another GM tab or device) — this run was discarded.`,
@@ -332,17 +367,22 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
 
     // What the save's check found: after the stop (above), only known places, on which the turn ran
     // as the save was; the GM is told here as in the GM's log, each place by its path and kind, never a value.
-    theSavesCheck = resolved.whereTheSaveDiffersFromThisBuildsSchema.length
+    const theSavesCheck = resolved.whereTheSaveDiffersFromThisBuildsSchema.length
       ? kcHtml`<div class="msg-error">⚠ ${whatTheSavesCheckFoundInWords(resolved.whereTheSaveDiffersFromThisBuildsSchema)}</div>`
       : '';
+    const kept = theSave === 'kept';
+    theWarnings = kept
+      ? theSavesCheck
+      : kcHtml`<div class="msg-error">⚠ Turn ${G.turn - 1} ran, but was not kept: it can't be opened or played again later. The game goes on as usual.</div>${theSavesCheck}`;
     if (reportErrors.length > 0) {
-      msg.innerHTML = kcHtml`<div class="msg-error">Turn resolved but some reports failed: ${reportErrors.join('; ')}</div>${theSavesCheck}`;
+      msg.innerHTML = kcHtml`<div class="msg-error">Turn resolved but some reports failed: ${reportErrors.join('; ')}</div>${theWarnings}`;
     } else {
       msg.innerHTML = kcHtml`<div class="msg-success">
       ✅ Turn ${G.turn - 1} resolved! New turn reports pushed to ${reports.length} players.<br>
       <strong>Turn ${G.turn} is now open for orders.</strong> 
       ${G.gameOver ? kcHtml`<strong>Game is complete!</strong>` : ''}
-    </div>${theSavesCheck}`;
+      ${kept ? kcHtml`<br>Turn ${G.turn - 1} was kept.` : ''}
+    </div>${theWarnings}`;
     }
   } catch (e) {
     // Every failure from the load to the save ends here, and only ONE kind puts the orders
@@ -415,11 +455,11 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     const theGameOpen = theGameOpenNow("set properties of null (setting 'turn')");
     theGameOpen.turn = G.turn;
     theGameOpen.status = G.gameOver ? 'complete' : 'active';
-    // the refresh empties the message: what the save's check found is shown again once it is done
+    // the refresh empties the message: the warnings (the save's check, a turn not kept) are shown again once it is done
     setTimeout(() => {
       void openGame(theGameOpenNow("read properties of null (reading 'id')").id).then(() => {
         const shown = document.getElementById('detail-msg');
-        if (theSavesCheck && shown && !shown.innerHTML) shown.innerHTML = String(theSavesCheck);
+        if (theWarnings && shown && !shown.innerHTML) shown.innerHTML = String(theWarnings);
       });
     }, 2000);
   } else if (auto && document.getElementById('sec-games')?.classList.contains('section-active')) {

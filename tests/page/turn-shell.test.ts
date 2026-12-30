@@ -27,6 +27,9 @@
 // of an older turn, with none, as its words), in its colour of six hex digits or the default grey.
 // And a turn run elsewhere meanwhile, on the fake databases: the save matches no row, so the run is discarded and
 // nothing is put back.
+// And the turn kept (P2-01): the record handed the save is the world as loaded, each realm's orders and the turn's seed,
+// with the page's build and the hash of the result; a record that can't be kept, or a database without the function
+// (the save goes the way it went before), leaves the turn run and saved, and the GM is told it was not kept.
 // And the seats: with each bot realm's seat handed the page by the league's set-up, the page plays the turn the engine
 // alone plays with the same seats, not the one it plays with none.
 // Level 4 (page): these are the GM portal's database calls, made by the turn's shell (runTurn, src/ui/gm/turn-shell.ts)
@@ -75,6 +78,7 @@ import '../lib/the-whole-engine.ts';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { webcrypto } from 'node:crypto';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import {
   aGameMastersWorld,
@@ -469,7 +473,7 @@ test("a turn's writes: the clear, the save, then each realm's report, the GM's l
       'the writes, in order: the save comes before any report',
     ).toEqual([
       turn + 'clearTheOrdersOfEveryRealmOfThisGame',
-      turn + 'saveThisGameWhileOnThisTurnAndAnswerItsId',
+      turn + 'saveThisTurnAndKeepIt',
       turn + 'giveThisRealmItsTurnReport',
       turn + 'writeThisLog',
       turn + 'giveThisRealmItsTurnReport',
@@ -483,8 +487,8 @@ test("a turn's writes: the clear, the save, then each realm's report, the GM's l
     // The save: the world after the turn, its summary for the game list, and the turn it now stands on.
     expect(save?.slice(0, 2), 'the game is saved only while it is on Turn 1').toEqual(['G1', 1]);
     const saved = save?.[2] as Row;
-    expect(Object.keys(saved)).toEqual(['game_state', 'meta', 'turn', 'status']);
-    expect(saved).toMatchObject({ turn: 2, status: 'active' });
+    expect(Object.keys(saved)).toEqual(['game_state', 'meta', 'status']);
+    expect(saved).toMatchObject({ status: 'active' });
     const world = JSON.parse(String(saved['game_state'])) as { turn: number; turnMode: Record<string, unknown> };
     expect(world.turn).toBe(2);
     expect(world.turnMode, 'the shell stamps the run').toMatchObject({ mode: 'manual', nextDeadlineAt: null });
@@ -786,6 +790,86 @@ test('the shell takes the seats only as plain data: anything else is no seats', 
   expect(firstDifference(madeByAClass.state, none.state), 'the world after the turn').toBe('');
 }, 60_000);
 
+// ── Every turn kept (P2-01) ────
+describe('each turn is kept: the world before it, its orders and its seed', () => {
+  /** What the database keeps of the game's turns: the list, and what each holds. */
+  const keptOf = (t: Staged) => ({ list: t.world.tables.kept_turns, contents: t.world.tables.kept_turn_contents });
+  const NOT_KEPT = /Turn 1 ran, but was not kept/;
+
+  test('a turn that runs is kept as it was played, and the GM is told', async () => {
+    const t = await stage();
+    try {
+      // jsdom has no crypto.subtle and no TextEncoder, which every browser has
+      Object.defineProperty(t.W['crypto'], 'subtle', { value: webcrypto.subtle });
+      t.W['TextEncoder'] = TextEncoder;
+      const before = String(t.game()['game_state']);
+      const result = await t.run();
+      expect(result).toMatchObject({ ok: true, committed: true, turn: 2 });
+      const { list, contents } = keptOf(t);
+      expect(list).toEqual([
+        {
+          id: expect.any(String) as unknown,
+          game_id: 'G1',
+          turn: 1,
+          build: t.W.eval('KC_BUILD_STAMP'),
+          result_hash: expect.stringMatching(/^[0-9a-f]{64}$/) as unknown,
+        },
+      ]);
+      expect(contents).toEqual([
+        {
+          kept_turn_id: list[0]?.['id'],
+          state: before,
+          slots: JSON.stringify([
+            { player_index: 0, bot: false, orders: SENT },
+            { player_index: 1, bot: false, orders: DRAFT },
+          ]),
+          seed: result.seed,
+        },
+      ]);
+      expect(t.message()).toContain('Turn 1 was kept.');
+      expect(t.message()).not.toMatch(NOT_KEPT);
+    } finally {
+      t.W.close();
+    }
+  }, 30_000);
+
+  test('a turn that cannot be kept still runs, and the GM is told, also once the page has refreshed the game', async () => {
+    const t = await stage();
+    try {
+      t.world.failing['kept_turns.insert'] = ERROR;
+      t.W['currentGame'] = structuredClone(t.game());
+      expect(await t.run()).toMatchObject({ ok: true, committed: true, turn: 2 });
+      expect(t.game()['turn']).toBe(2);
+      expect(ordersOf(t), 'the orders are spent').toEqual(spent);
+      expect(keptOf(t)).toEqual({ list: [], contents: [] });
+      expect(t.message()).toMatch(/Turn 1 resolved!/);
+      expect(t.message()).toMatch(NOT_KEPT);
+      await new Promise((r) => setTimeout(r, 2600));
+      expect(t.message()).toMatch(NOT_KEPT);
+    } finally {
+      t.W.close();
+    }
+  }, 30_000);
+
+  test('a database without the function: the turn is saved the way it was before, and the GM is told it was not kept', async () => {
+    const t = await stage();
+    try {
+      t.world.missingFunctions.add('save_turn');
+      const writes = recordWrites(t);
+      expect(await t.run()).toMatchObject({ ok: true, committed: true, turn: 2 });
+      expect(writes.slice(0, 2).map((w) => w.call)).toEqual([
+        'theTurnAsTheGameMasterRunsIt.clearTheOrdersOfEveryRealmOfThisGame',
+        'theTurnAsTheGameMasterRunsIt.saveThisGameWhileOnThisTurnAndAnswerItsId',
+      ]);
+      expect(Object.keys(writes[1]?.args[2] as Row)).toEqual(['game_state', 'meta', 'turn', 'status']);
+      expect([t.game()['turn'], ordersOf(t)]).toEqual([2, spent]);
+      expect(t.message()).toMatch(NOT_KEPT);
+    } finally {
+      t.W.close();
+    }
+  }, 30_000);
+});
+
 // ── The check of a saved game at load ────
 describe('the GM page plays a turn from a version-0 save', () => {
   const VERSION_0 = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/saves/version-0.json'), 'utf8');
@@ -1076,9 +1160,9 @@ describe("on the fake databases: a turn run elsewhere meanwhile, and the GM's lo
       ...fake.db,
       theTurnAsTheGameMasterRunsIt: {
         ...area,
-        saveThisGameWhileOnThisTurnAndAnswerItsId: (game, turn, change) => {
+        saveThisTurnAndKeepIt: (game, turn, save, kept) => {
           for (const g of world.tables.games) g['turn'] = 2;
-          return area.saveThisGameWhileOnThisTurnAndAnswerItsId(game, turn, change);
+          return area.saveThisTurnAndKeepIt(game, turn, save, kept);
         },
       },
     };
@@ -1142,10 +1226,10 @@ describe("on the fake databases: a turn run elsewhere meanwhile, and the GM's lo
       ...fake.db,
       theTurnAsTheGameMasterRunsIt: {
         ...area,
-        saveThisGameWhileOnThisTurnAndAnswerItsId: (id, turn, change) => {
+        saveThisTurnAndKeepIt: (id, turn, save, kept) => {
           saves++;
           held.game = null;
-          return area.saveThisGameWhileOnThisTurnAndAnswerItsId(id, turn, change);
+          return area.saveThisTurnAndKeepIt(id, turn, save, kept);
         },
       },
     };

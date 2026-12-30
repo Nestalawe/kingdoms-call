@@ -32,6 +32,12 @@ if the game is still on the turn that was played, then keeps the turn. It answer
 
 An error, a timeout too, undoes everything. Only the game's GM, while still a Game Master, or the Overlord may call it.
 
+**The GM page** (`saveTheTurnAndKeepIt`, `src/ui/gm/turn-shell.ts`) saves every turn this way. It takes what the turn is played
+from before playing it (`src/ui/gm/the-record-of-a-turn-its-world-its-orders-and-its-seed.ts`), and tells the GM after
+each turn that it was kept, or that it ran but wasn't. It **copes** with a database that has no `save_turn()`: it saves
+the turn the way it was saved before turns were kept, with no record, and says so. A page opened before turns were kept
+keeps none until it is reloaded. Turn 0 has no record: the world it makes is turn 1's `state`.
+
 ## Who opens a record
 
 - **The list:** the game's GM and the Overlord.
@@ -47,4 +53,5 @@ The access rules' tests: `supabase/tests/database/24_kept_turns.test.sql`.
 
 Hand `resolveTurn` (`src/engine/run-turn.ts`) the `state`, a row a slot (its `player_index`, its `orders`, and a
 `user_id` unless it is a computer realm), the turn and the `seed`. **Only the build that played the turn plays it again
-exactly:** a later build loads the world and plays it by its own rules.
+exactly:** a later build loads the world and plays it by its own rules. The test:
+`tests/unit/a-turns-record-holds-what-the-engine-plays-the-turn-again-from.test.ts`.
