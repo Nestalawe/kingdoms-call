@@ -86,9 +86,9 @@ import {
   botPathLen,
   botRecruitOrder,
   botRoles,
-  botCastLimit,
   botSkillsUnknown,
   botSchoolLevelTheOrderCounts,
+  theCastsAHeroMayMakeAfterTheseOrders,
   theSchoolLevelAHeroCastsAtAfterTheseOrders,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
@@ -1425,7 +1425,10 @@ export function botMageOrders(
       const path =
         bestG.d > 0 ? (botPathAny(input, P, bestG.X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral) ?? []) : [];
       if (path.length === bestG.d) {
-        const hexes = botCastPlan(input, c, bestG.X, { max: theMage.theMostCastsAMageGivesToHexAGeneral }).filter((o) =>
+        const hexes = botCastPlan(input, c, bestG.X, {
+          max: theMage.theMostCastsAMageGivesToHexAGeneral,
+          theOrdersBefore: pre,
+        }).filter((o) =>
           [
             theNameOfTheSpell('curse'),
             theNameOfTheSpell('psychic-blast'),
@@ -1460,6 +1463,7 @@ export function botMageOrders(
     siege,
     fighting: genHere && siege != null ? genHere : null,
     threat: botNearbyThreat(input, c),
+    theOrdersBefore: pre,
   });
   if (casts.length) {
     const out = [...pre, ...casts];
@@ -1495,7 +1499,7 @@ export function botMageOrders(
             botMoveOrder(d, 'To the battlefield dead of ' + theNameItsViewOrMemoryGives(input, graves.id)),
           ),
         ];
-        const lim = botCastLimit(input, c, 'necromancy');
+        const lim = theCastsAHeroMayMakeAfterTheseOrders(input, c, 'necromancy', out);
         for (let i = 0; i < lim && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
           out.push({
             action: 'cast_spell',
@@ -1540,9 +1544,10 @@ export function botMageOrders(
       const path =
         botPathDirs(input, pi, P, bestR.X.id, theMage.theProvincesAwayAWhiteMageGoesToBlessGround, true) ?? [];
       if (path.length === bestR.d) {
-        const bl = botCastPlan(input, c, bestR.X, { max: theMage.theMostCastsAMageGivesToBlessAProvince }).filter(
-          (o) => o.target === theNameOfTheSpell('bless-province'),
-        );
+        const bl = botCastPlan(input, c, bestR.X, {
+          max: theMage.theMostCastsAMageGivesToBlessAProvince,
+          theOrdersBefore: pre,
+        }).filter((o) => o.target === theNameOfTheSpell('bless-province'));
         const blessed = bestR.X;
         const out = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'To bless ' + (blessed.name ?? ''))), ...bl];
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
@@ -1819,6 +1824,7 @@ export function botDefenderOrders(
       max: theDefenders.theMostCastsADefenderGives,
       fighting: threat && armed ? c : null,
       threat,
+      theOrdersBefore: out,
     }).filter((o) =>
       [
         theNameOfTheSpell('bless-province'),

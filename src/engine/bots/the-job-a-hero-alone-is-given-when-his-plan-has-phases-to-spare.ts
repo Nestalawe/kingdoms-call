@@ -71,6 +71,7 @@ function heCastsForAHostAboutToFight(input: TheInputAComputerRealmPlansFrom, c: 
     fighting: host,
     siege: botPlannedAttackTarget(input, host),
     threat: botNearbyThreat(input, c),
+    theOrdersBefore: plan.slice(0, phases.at(-1)),
   })
     .filter((o) => o.target !== theNameOfTheSpell('flood')) // it would strand the assault
     .forEach((o, i) => {

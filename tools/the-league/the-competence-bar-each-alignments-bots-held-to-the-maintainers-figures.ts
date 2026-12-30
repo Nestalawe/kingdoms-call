@@ -5,7 +5,7 @@
 //   version and a mode apart, each alignment counted alike), "clearly" meaning the gap's whole 99% range, from
 //   resampling the league's deals, lies beyond the margin; a game not ended by its last turn has no winner;
 // - each main order (a king's or a hero's order: THE_ALIGNMENT_ORDERS) used in at least half the games its alignment
-//   plays, but three the rules or their use make rare in at least a tenth (THE_MAIN_ORDERS_HELD_TO_A_TENTH), and each
+//   plays, but four the rules or their use make rare in at least a tenth (THE_MAIN_ORDERS_HELD_TO_A_TENTH), and each
 //   battle-time ability in at least a tenth ("available" means only that the alignment plays the game);
 //   a share fails only when it is clearly below its bar: its whole 99% range, from resampling the league's deals, lies
 //   below it (a maintainer's answer of 3 December);
@@ -60,8 +60,8 @@ export const THE_COMPETENCE_BARS_FIGURES = {
   /** The share of its alignment's games a battle-time ability is used in, at least. */
   aBattleTimeAbilitysShare: 0.1,
   /** When a maintainer last set them (the margin and the shares on 2 December; "clearly" for a share on 3 December; the
-   *  rare main orders' share on 29 December). */
-  setOn: '2026-12-29',
+   *  rare main orders' share on 29 December, and Call the Mist held to it on 30 December, R-571). */
+  setOn: '2026-12-30',
 } as const;
 
 /** The modes the bar is judged in, each apart. */
@@ -74,11 +74,13 @@ export const THE_MAIN_ORDERS: readonly AlignmentAbilitySlug[] = THE_ABILITY_KEYS
 );
 /** The main orders held to a tenth of the games, not half (a maintainer's answer of 29 December 2026): R-475 limits when
  *  a computer king lends his arm and R-422 when a realm grows the wild, on purpose, and an Embargo is laid in under a
- *  quarter of the Neutral realms' games though nothing stops it. No rule of the game changes with them. */
+ *  quarter of the Neutral realms' games though nothing stops it. Call the Mist joined them on 30 December (R-571): a
+ *  Pagan king calls it only for a fight (R-425), which many games never give him. No rule of the game changes with them. */
 export const THE_MAIN_ORDERS_HELD_TO_A_TENTH = [
   'lend-the-kings-arm',
   'grow-the-wild',
   'embargo',
+  'call-the-mist',
 ] as const satisfies readonly AlignmentAbilitySlug[];
 /** The battle-time abilities: each acts in a battle its realm fights. */
 export const THE_BATTLE_TIME_ABILITIES = [

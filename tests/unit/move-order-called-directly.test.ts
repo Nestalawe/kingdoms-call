@@ -191,6 +191,7 @@ describe('a friend marching on the same province in the same season may join the
     friendsMarch: { readonly action: string; readonly march: number } = { action: 'move', march: 0 },
     /** What the friend has already done this phase, staged on him before the column marches. */
     already: (b: Board, friend: Character) => void = () => undefined,
+    fmSlip = false,
   ) => {
     const b = board(engine, world, 0);
     must(b.G.players[0], 'realm 0')['discoveries'] = discoveries.map((d) => ({ ...d }));
@@ -224,7 +225,7 @@ describe('a friend marching on the same province in the same season may join the
     already(b, friend);
     // every die the same: the march's own skill rolls come before the friend's
     withDice(engine, [die], () => {
-      move(b, A, to.id);
+      move(b, A, to.id, { fmSlip });
     });
     const friendsOrder = (b.G.turnOrders[friend.id]?.[0] ?? {}) as { _unifiedWith?: number };
     return { t: textOf(b, A), A, to, at, friend, friendsOrder };
@@ -313,6 +314,40 @@ describe('a friend marching on the same province in the same season may join the
       ]);
     });
   });
+  // A Forced March that slips past the defenders gives no battle, so no line says that a host goes into one, or who
+  // takes command of it (the friend here is the better captain). The friend's roll comes first, then the slip's: a die
+  // of 0.1 joins him and slips, one of 0.55 joins him (56 against his 60) and doesn't.
+  test.each(['a neutral guard', 'defenders with no commander', "a rival's garrison with no hero", 'an enemy hero'])(
+    'against %s, a column on a Forced March that a friend joins tells of its combined host only when it gives battle',
+    (holder) => {
+      const told = (die: number) => {
+        const { t, A, friend, friendsOrder } = aFriendMarchesOn(
+          holder,
+          die,
+          [],
+          undefined,
+          undefined,
+          (_, f) => {
+            f.skills['tactical'] = 5;
+          },
+          true,
+        );
+        return {
+          joined: friendsOrder._unifiedWith === A.id,
+          slips: t.includes('without giving battle this phase'),
+          aCombinedForce: t.includes('leads a combined force of'),
+          takesCommand: t.includes(`${friend.name} takes command of the combined host`),
+        };
+      };
+      expect(told(0.1)).toEqual({ joined: true, slips: true, aCombinedForce: false, takesCommand: false });
+      expect(told(0.55)).toEqual({
+        joined: true,
+        slips: false,
+        aCombinedForce: holder !== 'an enemy hero', // against a hero, only who takes command is told
+        takesCommand: true,
+      });
+    },
+  );
   // R-549: his step is a march like any other, so one his own Move could not make he does not make (no roll is made for
   // him), and one he makes costs him a move point
   const HIS_OWN_MOVE_COULD_NOT: [string, (b: Board, friend: Character) => void][] = [

@@ -658,7 +658,7 @@ export function runBotMovement(
       // would have to fight, and this force cannot). Ranked ahead of companion/feeder duty because
       // taking provinces is the bot's whole purpose. ──
       if (!isLeader && !c.isKing && !c._isHeir) {
-        const _infSchool = !armed || botOnlySkeletal(c) ? botInfiltrateSchool(c) : null;
+        const _infSchool = !armed || botOnlySkeletal(c) ? botInfiltrateSchool(input, c, pre) : null;
         if (_infSchool) {
           const _inf = botInfiltrateOrders(
             input,
@@ -981,6 +981,7 @@ export function runBotMovement(
               fighting: genAttacks ? gen : null,
               siege: genAttacks ? botPlannedAttackTarget(input, gen) : null,
               threat: botNearbyThreat(input, c),
+              theOrdersBefore: pre,
             })
               .filter((o) => !(genAttacks && o.target === theNameOfTheSpell('flood')))
               .filter((o, i) => o.extra !== String(gen.id) || pre.length + i < firstMovePh); // Sept 2026: a Flood would strand OUR assault too
@@ -1124,6 +1125,7 @@ export function runBotMovement(
                     : [];
                 const casts = botCastPlan(input, c, dest, {
                   max: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - mv.length - cloak.length,
+                  theOrdersBefore: pre,
                 });
                 if (casts.length || mv.length) {
                   input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, ...cloak, ...mv, ...casts], []));
@@ -1526,6 +1528,7 @@ export function runBotMovement(
                 ? botCastPlan(input, c, P, {
                     max: thePreparations.theMostBuffCastsAHeroPlansBeforeAFight,
                     fighting: c,
+                    theOrdersBefore: pre,
                   }).find((o) =>
                     [theNameOfTheSpell('oratory'), theNameOfTheSpell('phantasmal-armies')].includes(o.target),
                   )
@@ -1643,6 +1646,7 @@ export function runBotMovement(
           const buff = botCastPlan(input, c, P, {
             max: thePreparations.theMostBuffCastsAHeroPlansBeforeAFight,
             fighting: c,
+            theOrdersBefore: pre,
           }).find((o) =>
             [
               theNameOfTheSpell('oratory'),

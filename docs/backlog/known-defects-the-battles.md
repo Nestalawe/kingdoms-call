@@ -7,4 +7,3 @@ request that fixes it deletes the row.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| KD-956 | **A Forced March that slips past a chieftain is still told that a combined force goes into battle** (found 29 December 2026 building batch 3 of the known defects; read in the code, not played; players may notice). When friends join the march, the Move order (`src/engine/orders/move-order-marches-voyages-and-battles-on-arrival.ts`) makes one host of them, and writes that line, before it rolls the slip; past a rival's garrison it rolls first. Example: Lady Wren and Sir Holt march on Fernholm; the report says that their combined force goes into battle, then that she slipped in without one. Fix: roll the slip before the host is made, and see that the dice keep their order | Not yet assessed | – | Small | – | ⬜ | | |
