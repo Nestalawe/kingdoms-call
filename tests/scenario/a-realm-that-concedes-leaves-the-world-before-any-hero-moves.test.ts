@@ -102,17 +102,18 @@ describe('a realm that concedes leaves the world before any hero moves', () => {
     const lands = G.world.provinces.filter((p) => p.terrain !== 'sea' && p.terrain !== 'mountain');
     const beside = (p: Province) =>
       getNeighborsP<Province>(p, G.world.cols, G.world.rows, G.world.provinces).filter((n) => lands.includes(n));
-    const standsIn = (id: number) => G.characters.some((c) => c.alive && c.location === id);
-    const empty = lands.find(
-      (p) => p.owner === null && !standsIn(p.id) && beside(p).some((n) => n.owner === null && !standsIn(n.id)),
-    );
-    const near = empty && beside(empty).find((n) => n.owner === null && !standsIn(n.id));
+    // free, and no realm's hero there: the wild's own captains, who stand on most free land, are taken off below
+    const isFree = (p: Province) =>
+      p.owner === null && !G.characters.some((c) => c.alive && c.player !== null && c.location === p.id);
+    const empty = lands.find((p) => isFree(p) && beside(p).some(isFree));
+    const near = empty && beside(empty).find(isFree);
     if (!empty || !near) throw new Error('could not stage: two free lands side by side');
+    G.characters = G.characters.filter((c) => c.location !== empty.id && c.location !== near.id);
     for (const [p, owner] of [
       [empty, 0],
       [near, 3],
     ] as const) {
-      Object.assign(p, { owner, garrisonArmies: [], neutralDefenders: [], npcArmies: 0 });
+      Object.assign(p, { owner, characters: [], garrisonArmies: [], neutralDefenders: [], npcArmies: 0 });
       G.players[owner]?.provinces.push(p.id);
     }
     const taker = king(3);
