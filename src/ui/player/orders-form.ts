@@ -64,6 +64,7 @@ import {
   takeAwayTheCheckNoteOfTheFieldChanged,
 } from './an-orders-field-and-the-province-it-was-built-for.ts';
 import { renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
+import { theCrusadesOfTheRealmsBlock } from './the-realms-a-divine-realm-crusades-against-named-in-the-realms-block-of-the-orders-form.ts';
 import {
   aHerosHeaderBar,
   aHerosNameThatLightsHisProvince,
@@ -486,6 +487,7 @@ function theOrdersFormBuilt(
         <div style="font-family:Cinzel,serif;font-size:.8rem;color:var(--ink);display:flex;align-items:center;gap:8px;padding:2px 0 4px">
           ${theDiplomacysHeading}</div>
         <div id="orders-diplomacy"></div>
+        ${theCrusadesOfTheRealmsBlock(report)}
         ${theRansomPartOfTheRealmsBlock(theCaptivesWhoseRansomMayStillBePaid(chars, report.turn ?? 0), theRansomsSaved)}
         <div style="font-family:Cinzel,serif;font-size:.8rem;color:var(--ink);display:flex;align-items:center;gap:8px;padding:8px 0 4px;border-top:1px solid var(--parchment-dark);margin-top:8px">
           <span style="font-size:1rem">👑</span><span style="font-weight:600">Call the Reckoning</span></div>
