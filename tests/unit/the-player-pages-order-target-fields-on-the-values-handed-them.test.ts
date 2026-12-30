@@ -6,6 +6,7 @@
 // reach each one.
 import '../lib/the-whole-engine.ts';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import {
   theShareOfAProvinceAMarchIntoItMaps,

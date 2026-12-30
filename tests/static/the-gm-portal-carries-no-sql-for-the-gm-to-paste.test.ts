@@ -14,9 +14,16 @@ const THE_BANNERS: [RegExp, string][] = [
   [/<textarea readonly onclick="this\.select\(\)"/g, 'a SQL paste box'],
 ];
 
+/** The page's files, found and read as this file loads: finding them reads every module the page imports, which is slow
+ *  on a busy computer, and a test's time limit holds none of it. */
+const THE_PAGES_FILES = pageFiles(GM_PAGE).map((file) => ({
+  file,
+  src: fs.readFileSync(path.join(SRC, file), 'utf8'),
+}));
+
 test('the GM portal carries no SQL set-up banners', () => {
-  const found = pageFiles(GM_PAGE).flatMap((file) => {
-    const src = fs.readFileSync(path.join(SRC, file), 'utf8');
+  expect(THE_PAGES_FILES.length).toBeGreaterThan(1);
+  const found = THE_PAGES_FILES.flatMap(({ file, src }) => {
     const lineOf = (i: number): number => src.slice(0, i).split('\n').length;
     return THE_BANNERS.flatMap(([re, what]) =>
       [...src.matchAll(re)].map((m) => `GM portal, ${file}:${String(lineOf(m.index))}: ${what} (${m[0]})`),

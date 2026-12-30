@@ -9,8 +9,10 @@
 // Level 4 (page): the page boots in jsdom on the fake database (tests/lib/fake-db.ts) holding made-up entries; the
 // file can't be imported alone (it boots itself on import), and its sums show only on its screens.
 import { describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDbHoldingTheHallOfFame, type AChangeTheHallOfFameSent } from '../lib/fake-db.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import type { AHallOfFameEntry, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 import type { Json } from '../../src/db/database.types.ts';
 
@@ -139,7 +141,7 @@ const filteredIds = (p: APage): unknown[] => {
   return Array.from(games, (g) => g.game_id);
 };
 
-describe("the filters, on a game's setup as its row holds it", () => {
+describe("the filters, on a game's setup as its row holds it", timeLimitForTheWork({ pagesBooted: 1 }), () => {
   const rows = [
     anEntry('a', { setup: { realms: 4, bots: '2', seaPct: 25, diplomacy: 'hostile' }, turns: 5, victory: null }),
     anEntry('b', { setup: { realms: '3', humans: 3, seaPct: 40 }, turns: 15, finished_at: null }),
@@ -251,227 +253,233 @@ describe("the filters, on a game's setup as its row holds it", () => {
   });
 });
 
-describe("the boards' sums and sorts, on a record's values as its row holds them", () => {
-  test('the champions: a score and a rank held as words add as words; a name with no account; many realms', async () => {
-    const st = (realm: string, more: Record<string, Json>): Json => ({ realm, ...more });
-    const p = await boot({
-      rows: [
-        anEntry('a', {
-          standings: [
-            st('R1', { uid: 'u-1', rank: '2', score: '10', winner: true, titles: 'ab' }),
-            st('R2', { player: 'Dun', rank: 1, score: 7, titles: 5 }),
-            st('R2', { player: 'R2', score: 3 }),
-          ],
-        }),
-        anEntry('b', { standings: [st('R3', { uid: 'u-1', rank: 1, score: 4 }), st('R4', { bot: true, score: 9 })] }),
-        anEntry('c', { standings: [st('R5', { uid: 'u-1' }), st('R6', { uid: 'u-1' }), st('R7', { uid: 'u-1' })] }),
-      ],
-      names: [{ id: 'u-1', name: 'Ada' }],
-    });
-    p.call('setTab', 'champions');
-    const rows = [...p.doc.querySelectorAll('#champ-table tr')].map((r) => r.textContent);
-    // titles given as words count as none: a list counts its titles, a number that many (R-292), anything else none
-    expect(rows[1]).toBe('1Ada5120%210.5100R1, R3, R5, R6 +1');
-    // titles given as a number count as that many (R-292): Dun's 5
-    expect(rows[2]).toBe('2Dun100%11.075R2');
-    expect(rows).toHaveLength(3);
-    expect(p.body()).toContain('Human realms7');
-  });
-  test('the champions: a tie on wins ordered by scores added as words; a profile with no name', async () => {
-    const p = await boot({
-      rows: [
-        anEntry('a', {
-          standings: [
-            { uid: 'u-1', realm: 'A1', score: '5' },
-            { uid: 'u-2', realm: 'B1', score: 20 },
-          ],
-        }),
-        anEntry('b', {
-          standings: [
-            { uid: 'u-1', realm: 'A2', score: 6 },
-            { uid: 'u-7', player: 'Pat', realm: 'C1' },
-          ],
-        }),
-      ],
-      names: [
-        { id: 'u-1', name: 'Ada' },
-        { id: 'u-2', name: 'Bo' },
-        { id: 'u-7', name: null },
-      ],
-    });
-    p.call('setTab', 'champions');
-    const names = [...p.doc.querySelectorAll('#champ-table tr td:nth-child(2)')].map((c) => c.textContent);
-    expect(names).toEqual(['Ada', 'Bo', 'Pat']);
-  });
-  test('the humans and bots, the finest campaigns and the games: a standing that is none stops the board', async () => {
-    const rows = [anEntry('a', { standings: [{ realm: 'R1', score: 2 }] })];
-    const p = await boot({ rows });
-    rows.push(anEntry('b', { standings: [{ realm: 'R2', score: 1 }, null] }));
-    expect(await refused(p.call('loadAll'))).toMatch(/^TypeError/);
-    for (const tab of ['champions', 'games']) expect(thrown(() => p.call('setTab', tab))).toMatch(/^TypeError/);
-    rows.splice(0, 2, anEntry('c', { standings: [null, { realm: 'R3', score: 1 }] }));
-    expect(await refused(p.call('loadAll'))).toMatch(/^TypeError/);
-  });
-  test('the finest campaigns: a 0 in the standings reads as a human realm with nothing', async () => {
-    const p = await boot({
-      rows: [anEntry('a', { standings: [{ realm: 'R1', score: '5', prov: 3, str: 'x', titles: ['t'] }, 0] })],
-    });
-    p.call('setTab', 'champions');
-    expect(p.body()).toContain('Human realms200%');
-    expect(p.body()).toContain('1R1—53—1Game a');
-    expect(p.body()).toContain('2————0Game a');
-  });
-  test("the finest campaigns and a game's standings: titles a record gives as a number count as that many (R-292)", async () => {
-    const p = await boot({
-      rows: [anEntry('a', { standings: [{ realm: 'R1', score: 9, prov: 2, str: 1, titles: 5 }] })],
-    });
-    p.call('setTab', 'champions');
-    const finest = [...p.doc.querySelectorAll('.card')].find((c) => c.textContent.includes('Finest single campaigns'));
-    expect(finest?.querySelector('tr:nth-child(2) td:nth-child(7)')?.textContent).toBe('5');
-    p.call('setTab', 'games');
-    expect(p.doc.querySelector('#det-a tr:nth-child(2) td:nth-child(10)')?.textContent).toBe('5');
-  });
-  test('the achievements: labels sorted by their words, a skill record, a guardian power, a game with no name', async () => {
-    const p = await boot({
-      rows: [
-        anEntry('a', {
-          game_name: null,
-          standings: [{ pi: 0, realm: 'Osk', race: 'Elf', al: 'Good' }],
-          records: {
-            sk_stealth: { v: 4, pi: 0, t: 3, det: 'at night', who: 'Lira' },
-            most_heroes: { v: '1e999', pi: 0, t: 0 },
-            guardian_slain: [{ v: 3.4, pi: 0 }, { v: '9' }],
-            fastest_ten: [
-              { v: 9, pi: 0 },
-              { v: '4', pi: 1, realm: 'Old', player: 'P', bot: true },
+describe(
+  "the boards' sums and sorts, on a record's values as its row holds them",
+  timeLimitForTheWork({ pagesBooted: 1 }),
+  () => {
+    test('the champions: a score and a rank held as words add as words; a name with no account; many realms', async () => {
+      const st = (realm: string, more: Record<string, Json>): Json => ({ realm, ...more });
+      const p = await boot({
+        rows: [
+          anEntry('a', {
+            standings: [
+              st('R1', { uid: 'u-1', rank: '2', score: '10', winner: true, titles: 'ab' }),
+              st('R2', { player: 'Dun', rank: 1, score: 7, titles: 5 }),
+              st('R2', { player: 'R2', score: 3 }),
             ],
-          },
-        }),
-      ],
+          }),
+          anEntry('b', { standings: [st('R3', { uid: 'u-1', rank: 1, score: 4 }), st('R4', { bot: true, score: 9 })] }),
+          anEntry('c', { standings: [st('R5', { uid: 'u-1' }), st('R6', { uid: 'u-1' }), st('R7', { uid: 'u-1' })] }),
+        ],
+        names: [{ id: 'u-1', name: 'Ada' }],
+      });
+      p.call('setTab', 'champions');
+      const rows = [...p.doc.querySelectorAll('#champ-table tr')].map((r) => r.textContent);
+      // titles given as words count as none: a list counts its titles, a number that many (R-292), anything else none
+      expect(rows[1]).toBe('1Ada5120%210.5100R1, R3, R5, R6 +1');
+      // titles given as a number count as that many (R-292): Dun's 5
+      expect(rows[2]).toBe('2Dun100%11.075R2');
+      expect(rows).toHaveLength(3);
+      expect(p.body()).toContain('Human realms7');
     });
-    p.call('setTab', 'achievements');
-    const text = p.body();
-    expect(text).toContain('Highest stealth4Lira · Osk');
-    expect(text).toContain('Elf · Good · turn 3 · at night ·  · 10 Oct 2026');
-    expect(text).toContain('PowerfulOsk');
-    expect(text).toContain('📖 Skills at their heightHighest stealth');
-    expect(text).toContain('Largest courtMost living heroes serving at once—OskElf · Good · turn 0 ·');
-    expect(text).toContain('Legendarythe game itself');
-    expect(text).toMatch(/turn 4Old \(P\)/);
-  });
-  test('a label that is no words stops the board, as localeCompare did', async () => {
-    const p = await boot({
-      rows: [anEntry('a', { records: { most_land: { v: 2, lbl: 7 }, most_sea: { v: 1, lbl: 8 } } })],
-    });
-    expect(thrown(() => p.call('setTab', 'achievements'))).toMatch(/^TypeError/);
-  });
-  test('the search narrows the achievements to a realm, passing over a standing that is nothing', async () => {
-    const p = await boot({
-      rows: [
-        anEntry('a', {
-          standings: [0, { pi: 1, realm: 'Osk' }, { pi: 2, realm: 'Vey' }],
-          records: {
-            richest: [
-              { v: 5, pi: 1 },
-              { v: 9, pi: 2 },
+    test('the champions: a tie on wins ordered by scores added as words; a profile with no name', async () => {
+      const p = await boot({
+        rows: [
+          anEntry('a', {
+            standings: [
+              { uid: 'u-1', realm: 'A1', score: '5' },
+              { uid: 'u-2', realm: 'B1', score: 20 },
             ],
-          },
-        }),
-      ],
+          }),
+          anEntry('b', {
+            standings: [
+              { uid: 'u-1', realm: 'A2', score: 6 },
+              { uid: 'u-7', player: 'Pat', realm: 'C1' },
+            ],
+          }),
+        ],
+        names: [
+          { id: 'u-1', name: 'Ada' },
+          { id: 'u-2', name: 'Bo' },
+          { id: 'u-7', name: null },
+        ],
+      });
+      p.call('setTab', 'champions');
+      const names = [...p.doc.querySelectorAll('#champ-table tr td:nth-child(2)')].map((c) => c.textContent);
+      expect(names).toEqual(['Ada', 'Bo', 'Pat']);
     });
-    setControl(p, 'f-q', 'OSK');
-    p.call('setTab', 'achievements');
-    expect(p.body()).toContain('Showing only the realms and players matching your search');
-    expect(p.body()).toContain('5Osk');
-    expect(p.body()).not.toContain('Vey');
-  });
-  test("the achievements: each record's best entry first, the most where more is best and the least where less is", async () => {
-    const p = await boot({
-      rows: [
-        anEntry('a', { records: { most_land: { v: 5, pi: 0 }, fastest_ten: { v: 20, pi: 0, d: 'min' } } }),
-        anEntry('b', { records: { most_land: { v: 9, pi: 0 }, fastest_ten: { v: 80, pi: 0, d: 'min' } } }),
-      ],
+    test('the humans and bots, the finest campaigns and the games: a standing that is none stops the board', async () => {
+      const rows = [anEntry('a', { standings: [{ realm: 'R1', score: 2 }] })];
+      const p = await boot({ rows });
+      rows.push(anEntry('b', { standings: [{ realm: 'R2', score: 1 }, null] }));
+      expect(await refused(p.call('loadAll'))).toMatch(/^TypeError/);
+      for (const tab of ['champions', 'games']) expect(thrown(() => p.call('setTab', tab))).toMatch(/^TypeError/);
+      rows.splice(0, 2, anEntry('c', { standings: [null, { realm: 'R3', score: 1 }] }));
+      expect(await refused(p.call('loadAll'))).toMatch(/^TypeError/);
     });
-    p.call('setTab', 'achievements');
-    const firstOf = (words: string): unknown => {
-      const card = [...p.doc.querySelectorAll('.ach')].find((c) => c.querySelector('.n')?.textContent === words);
-      return card?.querySelector('li .v')?.textContent;
-    };
-    expect(firstOf('Most land provinces held at once')).toBe('9');
-    expect(firstOf('Earliest turn a realm reached ten')).toBe('turn 20');
-  });
-  test('the champions: a third place counts as a finish in the top 3', async () => {
-    const p = await boot({
-      rows: [anEntry('a', { standings: [{ uid: 'u-1', realm: 'R1', rank: 3, score: 4 }] })],
-      names: [{ id: 'u-1', name: 'Ada' }],
+    test('the finest campaigns: a 0 in the standings reads as a human realm with nothing', async () => {
+      const p = await boot({
+        rows: [anEntry('a', { standings: [{ realm: 'R1', score: '5', prov: 3, str: 'x', titles: ['t'] }, 0] })],
+      });
+      p.call('setTab', 'champions');
+      expect(p.body()).toContain('Human realms200%');
+      expect(p.body()).toContain('1R1—53—1Game a');
+      expect(p.body()).toContain('2————0Game a');
     });
-    p.call('setTab', 'champions');
-    const cells = [...p.doc.querySelectorAll('#champ-table tr:nth-child(2) td')].map((c) => c.textContent);
-    expect(cells[1]).toBe('Ada');
-    expect(cells[5]).toBe('1');
-  });
-  test('the races and creeds: sums held as words, a game with no victory and no turns', async () => {
-    const p = await boot({
-      rows: [
-        anEntry('a', {
-          victory: null,
-          turns: null,
-          setup: { realms: '3' },
-          standings: [
-            { race: 'Elf', al: 'Good', score: '10', prov: '2', winner: true },
-            { race: 'Elf', score: 5, prov: 4 },
-            { al: 'Evil' },
-          ],
-        }),
-        anEntry('b', { victory: null, turns: 8, setup: { realms: 2 } }),
-        anEntry('c', { victory: '', turns: 2, setup: { realms: 1 } }),
-      ],
+    test("the finest campaigns and a game's standings: titles a record gives as a number count as that many (R-292)", async () => {
+      const p = await boot({
+        rows: [anEntry('a', { standings: [{ realm: 'R1', score: 9, prov: 2, str: 1, titles: 5 }] })],
+      });
+      p.call('setTab', 'champions');
+      const finest = [...p.doc.querySelectorAll('.card')].find((c) =>
+        c.textContent.includes('Finest single campaigns'),
+      );
+      expect(finest?.querySelector('tr:nth-child(2) td:nth-child(7)')?.textContent).toBe('5');
+      p.call('setTab', 'games');
+      expect(p.doc.querySelector('#det-a tr:nth-child(2) td:nth-child(10)')?.textContent).toBe('5');
     });
-    p.call('setTab', 'peoples');
-    const text = p.body();
-    expect(text).toContain('Elf2150%5312');
-    expect(text).toContain('Elf · Good11100%102');
-    expect(text).toContain('unfinished300%3107');
-  });
-  test('the games: a missing turn count, a sea share, a bot winner, a fate and the totals held as words', async () => {
-    const p = await boot({
-      rows: [
-        anEntry('a', {
-          turns: 0,
-          victory: null,
-          winner_realm: null,
-          winner_is_bot: true,
-          setup: { realms: 3, bots: 1, seaPct: '30', cols: 5, rows: 4 },
-          standings: [
-            { rank: 0, realm: 'R1', outHow: 'conceded', outTurn: 4, titles: 'xy' },
-            { realm: 'R2', outHow: 'eliminated', bot: true },
-          ],
-          totals: { battles: '3', spells: null, deaths: 0 },
-          winner_player: 'Wyn',
-        }),
-        anEntry('b', {
-          finished_at: 'soon',
-          winner_realm: '',
-          victory: '',
-          standings: [
-            { realm: 'Q1', player: 'Quill' },
-            { realm: 'Q2', player: 'Wren', winner: true },
-          ],
-        }),
-      ],
-      names: [{ id: 'u-7', name: null }],
+    test('the achievements: labels sorted by their words, a skill record, a guardian power, a game with no name', async () => {
+      const p = await boot({
+        rows: [
+          anEntry('a', {
+            game_name: null,
+            standings: [{ pi: 0, realm: 'Osk', race: 'Elf', al: 'Good' }],
+            records: {
+              sk_stealth: { v: 4, pi: 0, t: 3, det: 'at night', who: 'Lira' },
+              most_heroes: { v: '1e999', pi: 0, t: 0 },
+              guardian_slain: [{ v: 3.4, pi: 0 }, { v: '9' }],
+              fastest_ten: [
+                { v: 9, pi: 0 },
+                { v: '4', pi: 1, realm: 'Old', player: 'P', bot: true },
+              ],
+            },
+          }),
+        ],
+      });
+      p.call('setTab', 'achievements');
+      const text = p.body();
+      expect(text).toContain('Highest stealth4Lira · Osk');
+      expect(text).toContain('Elf · Good · turn 3 · at night ·  · 10 Oct 2026');
+      expect(text).toContain('PowerfulOsk');
+      expect(text).toContain('📖 Skills at their heightHighest stealth');
+      expect(text).toContain('Largest courtMost living heroes serving at once—OskElf · Good · turn 0 ·');
+      expect(text).toContain('Legendarythe game itself');
+      expect(text).toMatch(/turn 4Old \(P\)/);
     });
-    p.call('setTab', 'games');
-    const text = p.body();
-    expect(text).toContain('Game a—3 (2👤 1🤖)1normal5×4 · 30% sea— (Wyn)—');
-    expect(text).toContain('—Game b122 (2👤 0🤖)all human—— (Wren)—');
-    expect(text).toContain('—R1———————0conceded turn 4'); // titles as words: none
-    expect(text).toContain('eliminated');
-    expect(text).toContain('3 battles · 0 units destroyed');
-  });
-});
+    test('a label that is no words stops the board, as localeCompare did', async () => {
+      const p = await boot({
+        rows: [anEntry('a', { records: { most_land: { v: 2, lbl: 7 }, most_sea: { v: 1, lbl: 8 } } })],
+      });
+      expect(thrown(() => p.call('setTab', 'achievements'))).toMatch(/^TypeError/);
+    });
+    test('the search narrows the achievements to a realm, passing over a standing that is nothing', async () => {
+      const p = await boot({
+        rows: [
+          anEntry('a', {
+            standings: [0, { pi: 1, realm: 'Osk' }, { pi: 2, realm: 'Vey' }],
+            records: {
+              richest: [
+                { v: 5, pi: 1 },
+                { v: 9, pi: 2 },
+              ],
+            },
+          }),
+        ],
+      });
+      setControl(p, 'f-q', 'OSK');
+      p.call('setTab', 'achievements');
+      expect(p.body()).toContain('Showing only the realms and players matching your search');
+      expect(p.body()).toContain('5Osk');
+      expect(p.body()).not.toContain('Vey');
+    });
+    test("the achievements: each record's best entry first, the most where more is best and the least where less is", async () => {
+      const p = await boot({
+        rows: [
+          anEntry('a', { records: { most_land: { v: 5, pi: 0 }, fastest_ten: { v: 20, pi: 0, d: 'min' } } }),
+          anEntry('b', { records: { most_land: { v: 9, pi: 0 }, fastest_ten: { v: 80, pi: 0, d: 'min' } } }),
+        ],
+      });
+      p.call('setTab', 'achievements');
+      const firstOf = (words: string): unknown => {
+        const card = [...p.doc.querySelectorAll('.ach')].find((c) => c.querySelector('.n')?.textContent === words);
+        return card?.querySelector('li .v')?.textContent;
+      };
+      expect(firstOf('Most land provinces held at once')).toBe('9');
+      expect(firstOf('Earliest turn a realm reached ten')).toBe('turn 20');
+    });
+    test('the champions: a third place counts as a finish in the top 3', async () => {
+      const p = await boot({
+        rows: [anEntry('a', { standings: [{ uid: 'u-1', realm: 'R1', rank: 3, score: 4 }] })],
+        names: [{ id: 'u-1', name: 'Ada' }],
+      });
+      p.call('setTab', 'champions');
+      const cells = [...p.doc.querySelectorAll('#champ-table tr:nth-child(2) td')].map((c) => c.textContent);
+      expect(cells[1]).toBe('Ada');
+      expect(cells[5]).toBe('1');
+    });
+    test('the races and creeds: sums held as words, a game with no victory and no turns', async () => {
+      const p = await boot({
+        rows: [
+          anEntry('a', {
+            victory: null,
+            turns: null,
+            setup: { realms: '3' },
+            standings: [
+              { race: 'Elf', al: 'Good', score: '10', prov: '2', winner: true },
+              { race: 'Elf', score: 5, prov: 4 },
+              { al: 'Evil' },
+            ],
+          }),
+          anEntry('b', { victory: null, turns: 8, setup: { realms: 2 } }),
+          anEntry('c', { victory: '', turns: 2, setup: { realms: 1 } }),
+        ],
+      });
+      p.call('setTab', 'peoples');
+      const text = p.body();
+      expect(text).toContain('Elf2150%5312');
+      expect(text).toContain('Elf · Good11100%102');
+      expect(text).toContain('unfinished300%3107');
+    });
+    test('the games: a missing turn count, a sea share, a bot winner, a fate and the totals held as words', async () => {
+      const p = await boot({
+        rows: [
+          anEntry('a', {
+            turns: 0,
+            victory: null,
+            winner_realm: null,
+            winner_is_bot: true,
+            setup: { realms: 3, bots: 1, seaPct: '30', cols: 5, rows: 4 },
+            standings: [
+              { rank: 0, realm: 'R1', outHow: 'conceded', outTurn: 4, titles: 'xy' },
+              { realm: 'R2', outHow: 'eliminated', bot: true },
+            ],
+            totals: { battles: '3', spells: null, deaths: 0 },
+            winner_player: 'Wyn',
+          }),
+          anEntry('b', {
+            finished_at: 'soon',
+            winner_realm: '',
+            victory: '',
+            standings: [
+              { realm: 'Q1', player: 'Quill' },
+              { realm: 'Q2', player: 'Wren', winner: true },
+            ],
+          }),
+        ],
+        names: [{ id: 'u-7', name: null }],
+      });
+      p.call('setTab', 'games');
+      const text = p.body();
+      expect(text).toContain('Game a—3 (2👤 1🤖)1normal5×4 · 30% sea— (Wyn)—');
+      expect(text).toContain('—Game b122 (2👤 0🤖)all human—— (Wren)—');
+      expect(text).toContain('—R1———————0conceded turn 4'); // titles as words: none
+      expect(text).toContain('eliminated');
+      expect(text).toContain('3 battles · 0 units destroyed');
+    });
+  },
+);
 
-describe("the Game Master's diagnostics and edits", () => {
+describe("the Game Master's diagnostics and edits", timeLimitForTheWork({ pagesBooted: 1 }), () => {
   test('the diagnostics: an older build, a row with no build or date, the names no profile holds', async () => {
     const p = await boot({
       gm: true,
@@ -588,7 +596,7 @@ describe("the Game Master's diagnostics and edits", () => {
   });
 });
 
-describe('the reads that fail, and the page with nothing to show', () => {
+describe('the reads that fail, and the page with nothing to show', timeLimitForTheWork({ pagesBooted: 1 }), () => {
   test('no session read, no GM check, no names: the board as a visitor sees it', async () => {
     const throws = (): Promise<never> => Promise.reject(new Error('offline'));
     const p = await boot({
@@ -671,7 +679,7 @@ describe('the reads that fail, and the page with nothing to show', () => {
   });
 });
 
-describe('who edits the Hall of Fame, in GM mode (ruling R-099)', () => {
+describe('who edits the Hall of Fame, in GM mode (ruling R-099)', timeLimitForTheWork({ pagesBooted: 1 }), () => {
   // Two finished games, one run by gm-1 and one by gm-2, each with the same two players (p-1 and p-2).
   const theTwoPlayers = [
     {

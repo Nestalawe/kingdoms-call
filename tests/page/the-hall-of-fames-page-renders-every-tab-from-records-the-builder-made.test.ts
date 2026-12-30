@@ -15,6 +15,7 @@
 // meet, so no lower level can hold this.
 import '../lib/the-whole-engine.ts';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDbHoldingTheHallOfFame, type AChangeTheHallOfFameSent } from '../lib/fake-db.ts';
 import {

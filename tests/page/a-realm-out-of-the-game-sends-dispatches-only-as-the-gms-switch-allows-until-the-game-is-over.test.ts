@@ -16,6 +16,7 @@
 // cases are tests/page/the-player-portals-dispatches-desk-and-screens-on-the-values-handed-them.test.ts. The pages are
 // booted in this file (not through the helper of tests/lib), so static/page-globals counts what it calls on them.
 import { beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import {
   aGameMastersWorld,

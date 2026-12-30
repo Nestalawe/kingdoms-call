@@ -7,6 +7,7 @@
 // so no lower level reaches them. The portal is booted in jsdom (tests/lib/boot.ts) on a fake Db at an older database,
 // so it stops at its notice with every module loaded.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import type { ADatabaseAnswer, Db } from '../../src/db/the-db-interface-and-its-areas.ts';

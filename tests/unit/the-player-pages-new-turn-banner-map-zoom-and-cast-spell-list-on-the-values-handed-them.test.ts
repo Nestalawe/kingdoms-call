@@ -6,6 +6,7 @@
 // once its config and the `supabase` global are stood in; the functions are called on a jsdom document set as the
 // page's own. A page test would boot the whole page to reach each.
 import { beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 
 interface TheSpellRows {

@@ -42,12 +42,18 @@ const KEY =
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|\bsb_(publishable|secret)_[A-Za-z0-9_-]{10,}/;
 const CREATES_THE_CLIENT = /\bcreateClient\s*\(/;
 
-/** What is wrong with one page: an address or a key typed in, or a client created before kc-config.js is loaded. */
-function whatIsWrongWithAPage(name: string): string[] {
-  const html = fs.readFileSync(path.join(SRC, name), 'utf8');
-  const code = pageModules(name)
+/** Each page's template and the code of its modules, read as this file loads: finding a page's modules reads every file
+ *  it imports, which is slow on a busy computer, and a test's time limit holds none of it. */
+const THE_PAGES = pageNames().map((name) => ({
+  name,
+  html: fs.readFileSync(path.join(SRC, name), 'utf8'),
+  code: pageModules(name)
     .map((f) => fs.readFileSync(path.join(SRC, f), 'utf8'))
-    .join('\n');
+    .join('\n'),
+}));
+
+/** What is wrong with one page: an address or a key typed in, or a client created before kc-config.js is loaded. */
+function whatIsWrongWithAPage({ name, html, code }: (typeof THE_PAGES)[number]): string[] {
   const src = `${html}\n${code}`;
   const problems: string[] = [];
   if (ADDRESS.test(src))
@@ -67,16 +73,8 @@ describe("the database's address and key live only in kc-config.js, which every 
   });
 
   test('no page types in an address or a key, and each page on the database loads kc-config.js first', () => {
-    expect(pageNames().flatMap(whatIsWrongWithAPage)).toEqual([]);
+    expect(THE_PAGES.flatMap(whatIsWrongWithAPage)).toEqual([]);
     // The pages are read: today four create the database client.
-    expect(
-      pageNames().filter((name) =>
-        CREATES_THE_CLIENT.test(
-          pageModules(name)
-            .map((f) => fs.readFileSync(path.join(SRC, f), 'utf8'))
-            .join('\n'),
-        ),
-      ).length,
-    ).toBeGreaterThan(0);
+    expect(THE_PAGES.filter(({ code }) => CREATES_THE_CLIENT.test(code)).length).toBeGreaterThan(0);
   });
 });

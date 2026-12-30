@@ -9,6 +9,7 @@
 // run is enough; the others vary it by the run's number (encounter.ts takes its four Spy pairings in turn; its first,
 // Spy 0 against 0, staged even while the other three could not), so their first four runs are played.
 import { expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootScenario } from '../lib/scenario.ts';
 import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 import { scenarioFile, scenarioNames, type Scenario } from '../../tools/balance/scenario.ts';

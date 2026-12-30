@@ -24,7 +24,7 @@
 import path from 'node:path';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
-import { timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
+import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const WORLDS_A_SIZE = process.env['KC_FULL'] === '1' ? 12 : 4;
@@ -74,14 +74,9 @@ let primalSeas: readonly string[] = [];
 let landCreatures = new Set<string>(),
   landMonsters = new Set<string>();
 
-// the engine's modules, fresh: every file of src/ read once
-beforeAll(
-  async () => {
-    vi.resetModules();
-    await importTheWholeEngineFrom(SRC);
-  },
-  timeLimitForTheWork({ everyFileReads: 1 }).timeout,
-);
+// the engine's modules, fresh, imported as this file loads: no time limit holds it
+vi.resetModules();
+await importTheWholeEngineFrom(SRC);
 
 beforeAll(async () => {
   const from = async <M>(file: string) => (await import(path.join(SRC, file))) as M;

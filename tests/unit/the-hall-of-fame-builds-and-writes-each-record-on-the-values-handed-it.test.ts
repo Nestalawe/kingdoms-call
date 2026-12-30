@@ -18,6 +18,7 @@
 // two-realms-each-holding-its-own-best.ts; its board is a page test's.
 import '../lib/the-whole-engine.ts';
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib/fake-db.ts';
 import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';

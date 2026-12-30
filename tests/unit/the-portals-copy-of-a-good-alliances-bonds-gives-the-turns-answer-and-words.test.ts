@@ -15,6 +15,7 @@ import {
   theBondsOfThisAllianceOnTheDiplomacyCard,
   whoseCreedBindsThisAlliance,
 } from '../../src/ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 
 describe("the portal's copy of a Good alliance's bonds", () => {

@@ -11,9 +11,11 @@
 // module loaded, and the fake records the hero order's save (db.theOrders): through the database's
 // function, for the game and the turn the form shows (P2-05).
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import { theRowOfMarks } from '../../src/ui/player/the-flags-of-the-hosts-in-a-province-and-the-row-of-marks-they-stand-in.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const writes: { game: unknown; turn: unknown; orders: unknown }[] = [];
 /** What the hero order's save answers: none (saved), or a refusal in the database's words. */
@@ -29,38 +31,41 @@ const call = (name: string, ...args: unknown[]): unknown => {
 const stage = (code: string): unknown => P.eval(code);
 const theFakeDb = makeAFakeDb(['20261010000000']).db;
 
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: {
-      ...theFakeDb,
-      theOrders: {
-        ...theFakeDb.theOrders,
-        // the hero order's save, as the page's Db sends it to submit_orders: its game, its turn, its orders
-        saveThisRealmsHeroOrder: (game, turn, orders) => {
-          writes.push({ game, turn, orders });
-          if (theHeroOrdersRefusal !== null)
-            return Promise.resolve({ data: null, error: { message: theHeroOrdersRefusal }, status: 400 });
-          return Promise.resolve({ data: null, error: null, status: 204 });
+beforeAll(
+  async () => {
+    P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
+      supabase: { createClient: () => ({}) },
+      db: {
+        ...theFakeDb,
+        theOrders: {
+          ...theFakeDb.theOrders,
+          // the hero order's save, as the page's Db sends it to submit_orders: its game, its turn, its orders
+          saveThisRealmsHeroOrder: (game, turn, orders) => {
+            writes.push({ game, turn, orders });
+            if (theHeroOrdersRefusal !== null)
+              return Promise.resolve({ data: null, error: { message: theHeroOrdersRefusal }, status: 400 });
+            return Promise.resolve({ data: null, error: null, status: 204 });
+          },
         },
       },
-    },
-    url: 'https://example.org/p',
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = () => undefined;
-      w.console.warn = () => undefined;
-      w.console.log = () => undefined;
-    },
-  }).window;
-  doc = P['document'] as Document;
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  // the one error the boot gives: the older database's notice, where the page stops
-  const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
-  if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
-    throw new Error(`the page booted with other errors: ${bootErrors}`);
-  errs.length = 0;
-});
+      url: 'https://example.org/p',
+      setup(w) {
+        w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
+        w.console.error = () => undefined;
+        w.console.warn = () => undefined;
+        w.console.log = () => undefined;
+      },
+    }).window;
+    doc = P['document'] as Document;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    // the one error the boot gives: the older database's notice, where the page stops
+    const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
+    if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
+      throw new Error(`the page booted with other errors: ${bootErrors}`);
+    errs.length = 0;
+  },
+  timeLimitForTheWork({ pagesBooted: 1 }).timeout,
+);
 afterAll(() => {
   P.close();
 });

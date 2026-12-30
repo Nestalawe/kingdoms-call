@@ -52,6 +52,7 @@ import { DISC_BY_ID } from '../../src/engine/discoveries.ts';
 import { relKeyOf } from '../../src/engine/rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import { L79_ORDERS } from '../../src/ui/player/l79-orders.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { theChoicesGivenToTheForm } from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
