@@ -110,7 +110,7 @@ function aClientOnTwoRows(): unknown {
 // target), whether a field can be typed in, and a list's choices. Written into each function's text.
 const THE_FIELDS = `
   const byId = (x) => document.getElementById(x);
-  const boxesOf = (id, ph) => [...(byId('po-target-wrap-' + id + '-' + ph)?.querySelectorAll('input[type=checkbox]') ?? [])];
+  const boxesOf = (id, ph) => [...(byId('po-target-wrap-' + id + '-' + ph)?.querySelectorAll('input[type=checkbox]:not([id^="po-extra-"])') ?? [])];
   const musterOf = (id, ph) => byId('po-target-wrap-' + id + '-' + ph)?.querySelector('select.po-recruit-dest') ?? null;
   const slotsOf = (id, ph) => [...(byId('po-equip-wrap-' + id + '-' + ph)?.querySelectorAll('select[data-slot]') ?? [])];
   const canBeTypedIn = (field) => !!field && field.tagName !== 'SELECT' && field.type !== 'hidden' && !field.readOnly && !field.disabled;
@@ -178,6 +178,12 @@ export type TheFormsVerdict =
 // it is given, so a card is judged after the heroes; a card no order made has no phase at all ('no card in the form').
 const JUDGE_THE_ORDERS = `(id, phasesJson) => {${THE_FIELDS}
   const give = (field, value) => {
+    // a tick box that is an order's second choice (a Move's "only if I won the battle before it"): ticked for its own value, cleared for none
+    if (field && field.type === 'checkbox') {
+      if (value !== '' && value !== field.value) return false;
+      if (field.checked !== (value !== '')) field.click();
+      return true;
+    }
     if (field && field.tagName === 'SELECT') {
       if (![...field.options].some((x) => x.value === value && !x.disabled)) return false;
     } else if (!canBeTypedIn(field)) return value === '' || (!!field && field.value === value);

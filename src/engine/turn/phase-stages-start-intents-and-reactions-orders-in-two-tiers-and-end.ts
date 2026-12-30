@@ -19,9 +19,11 @@ import { theCaptivesSettleAtThePhasesEnd } from '../heroes/ransom-a-hero-taken-c
 import { theCaptivesWhoseCaptorOrRealmFellAreFreed } from '../heroes/ransom-a-captive-paid-for-freed-or-released.ts';
 import {
   applyMoveInterlocks,
+  hisOrderIsAMove,
   orderPhaseActors,
   type ThePhasesIntents,
 } from './phase-intents-and-dependency-ordering.ts';
+import { isAMarchOrderedOnlyIfWon } from '../rules-on-plain-values/a-march-ordered-only-if-the-battle-before-it-was-won.ts';
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
 import {
   anOrderActsAfterTheOrdersThatStayPut,
@@ -57,7 +59,8 @@ import { processOrder } from '../orders/order-dispatch-the-checks-before-a-hero-
 //   1. the start of the phase: the season's line, Herbal Lore's dressing of last phase's wounds, who stands where and
 //      every hero's skills as the phase begins, the per-phase marks cleared, the battles left unresolved fought again,
 //      rallied garrisons and stranded columns settled, and the Plague spread;
-//   2. intents and reactions: a column still in a battle is locked in place, the movement interlocks pin generals
+//   2. intents and reactions: a column still in a battle is locked in place, a march ordered "only if I won the battle
+//      before it" is called off behind a lost battle (R-582), the movement interlocks pin generals
 //      whose province is invaded, a Defend given this phase is on watch from its start, and ordered reinforcements
 //      arrive; every order cancelled here becomes a Defend;
 //   3. the orders, in two tiers: every order that doesn't move resolves first, in initiative order; then the Defend
@@ -214,6 +217,26 @@ export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, 
     });
   });
 
+  // ── STAGE 1c (R-582): a march ordered "only if I won the battle before it" is called off when the hero's last
+  // battle this turn was lost (a battle of an earlier phase, or one fought again as this phase began). With no battle
+  // before it, or a battle won, it marches. Called off before the interlocks, so a march that never sets out pins
+  // nobody and no watch rides out to meet it.
+  intents.forEach((it) => {
+    if (it.cancelled || !it.order || !isAMarchOrderedOnlyIfWon(it.order.extra)) return;
+    if (!hisOrderIsAMove(turnContext, it.c, it.order)) return;
+    if (turnContext.theLastBattleEachGeneralFought[it.id]?.won !== false) return;
+    it.cancelled = true;
+    it.cancelReason = 'onlyIfWon';
+    emit(turnContext, {
+      type: 'move',
+      fact: { kind: 'a march ordered only if the battle before it was won is called off', heroName: it.c.name },
+      audience: { actor: it.player, realms: [it.player] },
+      province: it.fromId,
+      hero: it.id,
+      phase: ph,
+    });
+  });
+
   // ── STAGE 2a: movement interlocks — pin generals whose province is invaded before they leave
   // ──
   applyMoveInterlocks(turnContext, ph, intents);
@@ -221,7 +244,12 @@ export function pinAndReactToPhaseIntents(turnContext: TurnContext, ph: number, 
     if (!it.cancelled) return;
     const pinnedsId = it.id; // (a plain name as the key: the compiler sees his orders made sure below)
     G.turnOrders[pinnedsId] ??= aSeasonsPhasesWithNoOrderYet();
-    const _pinDesc = it.cancelReason === 'battleLocked' ? 'Locked in ongoing battle' : 'Defend (held in place)';
+    const _pinDesc =
+      it.cancelReason === 'battleLocked'
+        ? 'Locked in ongoing battle'
+        : it.cancelReason === 'onlyIfWon'
+          ? 'Defend (march called off: the battle before it was lost)'
+          : 'Defend (held in place)';
     G.turnOrders[pinnedsId][ph] = { action: 'defend', target: '', extra: '', desc: _pinDesc, _pinned: true };
     it.action = THE_HERO_ORDERS.defend.key;
     it.toId = null;
