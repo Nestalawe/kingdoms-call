@@ -75,9 +75,9 @@
     test). It reaches calls from other files only, so the test shows its stand-in is reached; a function called
     inside its own file is staged around (the state, or `kcRng.use`), not stood in
     ([traps.md](../traps.md#a-stand-in-on-a-module-reaches-calls-from-other-files-only)).
-  - **A variant of the engine's code** is a planted copy (`plantedSrc`, below) imported directly: `await
-    import(path.join(copy.dir, '…'))`, after `importTheWholeEngineFrom(copy.dir)`. Its modules are its own, beside this
-    checkout's.
+  - **A variant of the engine's code** is a planted copy (`plantedSrc`, below), its modules its own, beside this
+    checkout's: `await ofAPlantedCopysEngine(edits, read)` (`lib/the-engine-of-a-planted-copy-imported-as-the-file-loads.ts`)
+    at the top of the file. Never in a hook: the copy and its import can outlast a hook's limit on a busy computer.
   - **Its fail-first proof is a planted copy of the branch**, not `KC_SITE`: these tests read `src/`, as the loader
     does. Copy the branch, plant the fault in the copy's `src/`, and run the test there.
   - **`lib/a-staged-turn-on-the-engines-modules.ts`** plays one real turn on a small staged world on the modules:
