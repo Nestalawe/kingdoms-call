@@ -95,6 +95,7 @@ import {
   predictedItemsAsHeActs,
   predictedLocation,
   theHeroesActingBeforeHim,
+  theHeroesOutOfReachOfAHire,
   projectedGarrison,
   projectedLedArmies,
   projectedMagicLevels,
@@ -1632,9 +1633,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const heldOrVisited: ReadonlySet<string> = new Set(
         [...(report.ownedProvinces ?? []).map((p) => p.id), ...(report.visitedProvinceIds ?? [])].map(String),
       );
+      const outOfReach = theHeroesOutOfReachOfAHire(c.id, ph); // (hired by the realm's earlier orders)
       const hireOpts = Object.entries(provOrderData)
         .filter(([provId]) => heldOrVisited.has(provId))
         .flatMap(([, pd]) => thereOrTheTypeError(pd, "'availableHeroes'").availableHeroes ?? [])
+        .filter((h) => !outOfReach.has(String(h.id)))
         .map((h) => {
           const w = heroHireWageOfP(h, report);
           if (w == null) return '';
@@ -2115,9 +2118,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     case 'Hire Hero': {
       const loc = predictedLocation(c.id, ph);
       const pd = loc ? provOrderData[String(loc.id)] : null;
-      const heroes = pd?.availableHeroes ?? [];
+      // not himself (a hero hired this turn, on his own card), nor one the realm's earlier orders hire already
+      const outOfReach = theHeroesOutOfReachOfAHire(c.id, ph);
+      const heroesHere = pd?.availableHeroes ?? [];
+      const heroes = heroesHere.filter((h) => !outOfReach.has(String(h.id)));
       if (heroes.length === 0) {
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No wandering heroes in ${String(loc.name)}` : 'No heroes available'}" disabled>`;
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No ${heroesHere.length ? 'other hero to hire' : 'wandering heroes'} in ${String(loc.name)}` : 'No heroes available'}" disabled>`;
       }
       const opts = heroes.map((h) => {
         // the hero's best skill is DESCRIBED, exactly as the Intelligence report describes it —

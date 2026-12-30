@@ -16,6 +16,7 @@ import {
   whyAMarchIsExpectedToBeTurnedBack,
 } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
+  theHeroesAHireInAPhaseCannotReach,
   theMagicLevelsAHerosPractisesBeforeAPhaseMayRaise,
   theNoteUnderAnOrderThatQuotesItsChance,
   theOrdersTheFormOffersAHero,
@@ -178,6 +179,13 @@ export function projectedLedArmies(
 // snapshot read by what reads only his own orders.
 function theOrdersTheFormHoldsForTheHero(c: unknown): TheOrdersTheFormHolds {
   return theOrdersTheFormHolds({ characters: [c] });
+}
+// the heroes for hire his order of the phase can't hire: himself, and those the realm's earlier orders pick
+export function theHeroesOutOfReachOfAHire(
+  charId: unknown,
+  ph: number,
+): ReturnType<typeof theHeroesAHireInAPhaseCannotReach> {
+  return theHeroesAHireInAPhaseCannotReach(currentReport, theOrdersTheFormHolds(currentReport), charId, ph);
 }
 // The ledger, the note under an order that quotes its chance, the orders the form offers a hero and the levels of
 // magic his earlier practices may raise, as the page's files ask them.
