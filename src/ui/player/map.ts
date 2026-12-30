@@ -31,6 +31,10 @@ import {
   theCrackedEarthOfABlightedHex,
   theCrackedEarthSwatchHtml,
 } from './blighted-lands-cracked-earth-on-the-map-its-legend-and-its-icon-button.ts';
+import {
+  theColourOfTheOtherHostsFlag,
+  theRowOfMarks,
+} from './the-flags-of-the-hosts-in-a-province-and-the-row-of-marks-they-stand-in.ts';
 import { heroBlocksP, heroGroupP, refreshHeroMoveButtonsP } from './move-analysis.ts';
 import { thePagesDb } from './startup.ts';
 import { asItsGuardReadsIt } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -665,6 +669,23 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       }
     }
 
+    // The bottom-left row (R-570): the fallen hero, the player's flag, the other host's, the Wonder, the ritual site and
+    // the barrow, each where theRowOfMarks puts it; a row with the other host's flag may be drawn smaller, to fit.
+    const theOtherFlagsColour =
+      isOwned || isVisited ? theColourOfTheOtherHostsFlag(pd.characters, report.allKingdoms) : null;
+    const theRow = theRowOfMarks(
+      {
+        dead: (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id),
+        flag: Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0),
+        otherFlag: theOtherFlagsColour !== null,
+        wonder: Boolean(pd.grandDesign),
+        ritual: (pd.features ?? []).some((f) => f.ritualSite),
+        barrow: (pd.features ?? []).some((f) => f.barrow),
+      },
+      isOwned && (pd.garrisonArmies ?? []).length > 0,
+    );
+    const theRowsSize = String(9 * theRow.scale);
+
     // Item 5/10: a distinct "(dead)" skull marker for any fallen hero whose body lies in a province
     // this player can see. Sits BOTTOM-LEFT. The name-with-"(dead)" shows in the hex tooltip
     // (popupKnownChars). Drawn even when no living characters stand here, and never the same glyph
@@ -672,13 +693,13 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     if (isOwned || isVisited) {
       const deadHere = (report.visibleDeadHeroes ?? []).filter((d) => d.locationId === pd.id);
       if (deadHere.length > 0) {
-        const dx = x - HS + 8,
+        const dx = x + (theRow.across.dead ?? 0),
           dy = y + HS - 10; // moved to the bottom-left corner
         const dt = document.createElementNS(svgNS, 'text');
         dt.setAttribute('x', String(dx));
         dt.setAttribute('y', String(dy));
         dt.setAttribute('text-anchor', 'middle');
-        dt.setAttribute('font-size', '6'); // item: half size
+        dt.setAttribute('font-size', String(6 * theRow.scale)); // item: half size
         // the skull is WHITE, so it needs a DARK keyline to hold its shape over pale terrain — the
         // old parchment halo was there to lift a dark crimson ☠ and would now erase the mark.
         dt.setAttribute('stroke', '#241a12');
@@ -910,33 +931,22 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       symbolLayer.appendChild(vnode);
     }
 
-    // The marks of the bottom-left row, in the order they stand: the dead, the banner, the Wonder, the ritual site and the
-    // barrow. Up to four stand nine apart; five, seven apart, so that the last stays inside its hex.
-    const theRowsMarks = {
-      dead: (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id),
-      flag: Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0),
-      wonder: Boolean(pd.grandDesign),
-      ritual: (pd.features ?? []).some((f) => f.ritualSite),
-      barrow: (pd.features ?? []).some((f) => f.barrow),
-    };
-    const theRowsStep = Object.values(theRowsMarks).every(Boolean) ? 7 : 9;
-    const theMarkAfter = (...before: readonly boolean[]) => x - HS + 8 + theRowsStep * before.filter(Boolean).length;
-
-    // Own commander leading an army (item): a banner at the BOTTOM-LEFT of the hex marks any
-    // province where this player has a character with troops under their command. Pagan ritual-site
-    // moons sit just to its right so the two never collide.
-    if (theRowsMarks.flag) {
-      const lx = theMarkAfter(theRowsMarks.dead),
-        ly = y + HS - 10;
+    // The flags (R-570): the player's own, in his colour, in any province where a hero of his leads units, at sea too;
+    // and beside it the largest other host's that his report shows there, in its realm's colour (a chieftain's: grey).
+    const theFlags = [
+      [theRow.across.flag, playerColor],
+      [theRow.across.otherFlag, theOtherFlagsColour],
+    ] as const;
+    for (const [across, colour] of theFlags) {
+      if (across === undefined || colour === null) continue;
       const ltxt = document.createElementNS(svgNS, 'text');
-      ltxt.setAttribute('x', String(lx));
-      ltxt.setAttribute('y', String(ly));
+      ltxt.setAttribute('x', String(x + across));
+      ltxt.setAttribute('y', String(y + HS - 10));
       ltxt.setAttribute('text-anchor', 'middle');
-      ltxt.setAttribute('font-size', '9');
-      ltxt.setAttribute('fill', playerColor);
-      ltxt.setAttribute('pointer-events', 'none'); // item: army banner in the player's colour
-      ltxt.setAttribute('filter', theShadowBehindAMapIcon(playerColor, 1.5));
-      mapSymSvg(ltxt, MAP_SYM.flag, playerColor);
+      ltxt.setAttribute('font-size', theRowsSize);
+      ltxt.setAttribute('pointer-events', 'none');
+      ltxt.setAttribute('filter', theShadowBehindAMapIcon(colour, 1.5));
+      mapSymSvg(ltxt, MAP_SYM.flag, colour);
       ltxt.setAttribute('class', 'sym-flag');
       symbolLayer.appendChild(ltxt);
     }
@@ -945,14 +955,13 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // every realm that can see the province, gold while its builder still holds the ground and grey
     // once it has been taken — the stones stand either way, but the blessings do not.
     if (pd.grandDesign) {
-      // the ritual site's moon makes room for the Wonder, so the Wonder makes none for it
-      const gx = theMarkAfter(theRowsMarks.dead, theRowsMarks.flag),
+      const gx = x + (theRow.across.wonder ?? 0),
         gy = y + HS - 10;
       const gtxt = document.createElementNS(svgNS, 'text');
       gtxt.setAttribute('x', String(gx));
       gtxt.setAttribute('y', String(gy));
       gtxt.setAttribute('text-anchor', 'middle');
-      gtxt.setAttribute('font-size', '9');
+      gtxt.setAttribute('font-size', theRowsSize);
       gtxt.setAttribute('fill', pd.grandDesign.active ? '#d8a63a' : '#8a8a8a');
       gtxt.setAttribute('pointer-events', 'none');
       gtxt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.wonder.fill, 1.5));
@@ -967,14 +976,14 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // remembered provinces regardless of who owns the ground. Only Pagan realms may actually
     // Perform Rites here
     // (the popup notes this); anyone who found the stones can still see them on their map.
-    if (theRowsMarks.ritual) {
-      const mnx = theMarkAfter(theRowsMarks.dead, theRowsMarks.flag, theRowsMarks.wonder),
+    if (theRow.across.ritual !== undefined) {
+      const mnx = x + theRow.across.ritual,
         mny = y + HS - 10;
       const mtxt = document.createElementNS(svgNS, 'text');
       mtxt.setAttribute('x', String(mnx));
       mtxt.setAttribute('y', String(mny));
       mtxt.setAttribute('text-anchor', 'middle');
-      mtxt.setAttribute('font-size', '9');
+      mtxt.setAttribute('font-size', theRowsSize);
       mtxt.setAttribute('pointer-events', 'none');
       mtxt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.ritual.fill, 1.5));
       mapSymSvg(mtxt, MAP_SYM.ritual);
@@ -985,13 +994,13 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // Barrows (R-465): a drawn mound at the end of the bottom-left row, after the ritual site, in any hex where this
     // realm knows a barrow (found by exploring: R-532). A shape, not a font glyph (R-004), and never the ⚰
     // that opens a battle's losses.
-    if (theRowsMarks.barrow) {
-      const bwx = theMarkAfter(theRowsMarks.dead, theRowsMarks.flag, theRowsMarks.wonder, theRowsMarks.ritual),
+    if (theRow.across.barrow !== undefined) {
+      const bwx = x + theRow.across.barrow,
         bwy = y + HS - 10;
       const btxt = document.createElementNS(svgNS, 'text');
       btxt.setAttribute('x', String(bwx));
       btxt.setAttribute('y', String(bwy));
-      btxt.setAttribute('font-size', '9');
+      btxt.setAttribute('font-size', theRowsSize);
       // a pale mound needs a dark keyline to hold its shape over pale ground, as the skull does
       btxt.setAttribute('stroke', '#241a12');
       btxt.setAttribute('stroke-width', '0.35');

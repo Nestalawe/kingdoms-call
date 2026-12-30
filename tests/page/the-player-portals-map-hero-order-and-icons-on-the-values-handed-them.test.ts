@@ -230,7 +230,7 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(tt?.style.display).toBe('none');
   });
 
-  test("the own-army banner: where the realm's own hero leads an army, never where only a rival's does", () => {
+  test("the own-army banner: where the realm's own hero leads an army, never for a rival whose rough size isn't given", () => {
     // Province 1 is held, with no hero list on the map: the held province's own list is read, as the view writes it
     // (each hero's army count, a rival's too). Province 2's own hero leads an army.
     const flagged = {
@@ -313,6 +313,46 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       (xs[0] ?? 0) + 18,
       (xs[0] ?? 0) + 27,
     ]);
+    expect(errs).toEqual([]);
+  });
+
+  test('the flags: yours where you lead units, and the largest other host’s your report shows, none new', () => {
+    // R-570: every province the report shows a host in, and those it shows none in.
+    const kestrel = { id: 'k', ownerName: 'Grimholt', ownerColor: '#906090', armyBand: 'a sizeable host' };
+    const orla = { id: 'o', ownerName: 'Vesk', ownerColor: '#0cb478', armyBand: 'a modest band' };
+    const oskar = { id: 'c', isWanderer: true, isNeutralGuard: true, armyBand: 'a large host' };
+    const mine = { id: 'm', isOwn: true, armyCount: 1 };
+    const hexes: Record<string, unknown>[] = [
+      { terrain: 'plain', tier: 'owned', characters: [mine, kestrel, orla] },
+      { terrain: 'plain', tier: 'border', characters: [orla] },
+      { terrain: 'sea', tier: 'border', characters: [oskar, kestrel] },
+      { terrain: 'plain', tier: 'live', characters: [{ ...kestrel, armyBand: 'no armies' }] },
+      { terrain: 'plain', tier: 'remembered', ownerName: 'Grimholt', ownerColor: '#906090' },
+      { terrain: null, tier: 'unknown' },
+    ];
+    const theHosts = {
+      kingdom: { color: '#fcb4c0' },
+      playerIndex: 0,
+      ownedProvinces: [],
+      allKingdoms: [],
+      worldMeta: { cols: 6, rows: 1, provinces: hexes.map((h, i) => ({ id: i + 1, row: 0, col: i, ...h })) },
+    };
+    stage(`viewingReport = null; currentReport = ${JSON.stringify(theHosts)};`);
+    call('showFullscreenMap');
+    const flags = [...doc.querySelectorAll('#map-fullscreen-modal .sym-flag')].map((f) => [
+      Math.floor((Number(f.getAttribute('x')) - 5) / 38.5) + 1,
+      f.getAttribute('fill'),
+    ]);
+    expect(flags, 'each flag’s province and colour').toEqual([
+      [1, '#fcb4c0'],
+      [1, '#906090'],
+      [2, '#0cb478'],
+      [3, '#b8b8b8'],
+    ]);
+    stage('applyMapSymLegend()');
+    const legend = doc.querySelector('[data-mapsym="flag"]')?.parentElement?.textContent ?? '';
+    expect(legend, 'the legend tells of the other flag').toContain('the largest other you can see');
+    expect(legend).toContain("grey: a local chieftain's");
     expect(errs).toEqual([]);
   });
 
