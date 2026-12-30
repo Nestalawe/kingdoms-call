@@ -1,12 +1,13 @@
 // R-570: on the map, a province flies a flag for the largest host there that isn't the player's own: another realm's
-// heroes leading units, in that realm's colour, or a local chieftain leading his, in grey. "Largest" is read from the
+// heroes leading units, in that realm's colour, or a local chieftain or a wandering hero
+// leading his, in grey. "Largest" is read from the
 // rough sizes the report shows (R-259's bands), never a true number (R-507). And the bottom-left row of marks: each in
 // a place of its own, inside the hex, with the extra flag in it.
 // Level 1 (unit): both are functions of plain values; that the map draws what they answer is the page test's
 // (the-player-portals-map-hero-order-and-icons-on-the-values-handed-them). No world, dice or seeded input.
 import { describe, expect, test } from 'vitest';
 import {
-  THE_GREY_OF_A_CHIEFTAINS_FLAG,
+  THE_GREY_OF_A_FLAG_OF_NO_REALM,
   theColourOfTheOtherHostsFlag,
   theRowOfMarks,
   type TheMarksOfTheRow,
@@ -30,23 +31,22 @@ const chieftain = (armyBand?: string) => ({ isWanderer: true, isNeutralGuard: tr
 type AHeroOfTheMap = NonNullable<Parameters<typeof theColourOfTheOtherHostsFlag>[0]>[number] & {
   readonly armyCount?: number;
 };
+const wanderer = (armyBand?: string) => ({ isWanderer: true, armyBand });
 const flag = (...heroes: readonly AHeroOfTheMap[]) => theColourOfTheOtherHostsFlag(heroes, SEATS);
 
 describe("the other host's flag", () => {
-  test("a realm's hero leading units: his realm's colour; a chieftain's host: grey", () => {
+  test("a realm's hero leading units: his realm's colour; a chieftain's host and a wandering hero's: grey", () => {
     expect(flag(grimholt(BAND))).toBe('#906090');
-    expect(flag(chieftain(BAND))).toBe(THE_GREY_OF_A_CHIEFTAINS_FLAG);
+    expect(flag(chieftain(BAND))).toBe(THE_GREY_OF_A_FLAG_OF_NO_REALM);
+    expect(flag(wanderer(BAND))).toBe(THE_GREY_OF_A_FLAG_OF_NO_REALM);
+    expect(flag(grimholt(BAND), wanderer(SIZEABLE)), 'the largest host is his').toBe(THE_GREY_OF_A_FLAG_OF_NO_REALM);
   });
 
-  test('no flag where the report shows no host: no hero, one who leads none, a wanderer, or your own', () => {
+  test('no flag where the report shows no host: no hero, one who leads none, or your own', () => {
     expect(theColourOfTheOtherHostsFlag(undefined, SEATS)).toBeNull();
     expect(flag()).toBeNull();
-    expect(flag(grimholt('no armies'), chieftain('no armies'))).toBeNull();
+    expect(flag(grimholt('no armies'), chieftain('no armies'), wanderer('no armies'))).toBeNull();
     expect(flag(grimholt())).toBeNull();
-    expect(
-      flag({ isWanderer: true, armyBand: BAND }),
-      'a wandering hero serves no realm and guards no land',
-    ).toBeNull();
     expect(flag({ isOwn: true, ownerName: 'Aldermark', ownerColor: '#fcb4c0', armyCount: 9 })).toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe("the other host's flag", () => {
   ])('%s is smaller than %s, whichever is listed first', (smaller, larger) => {
     expect(flag(grimholt(smaller), vesk(larger))).toBe('#0cb478');
     expect(flag(vesk(larger), grimholt(smaller))).toBe('#0cb478');
-    expect(flag(grimholt(smaller), chieftain(larger))).toBe(THE_GREY_OF_A_CHIEFTAINS_FLAG);
+    expect(flag(grimholt(smaller), chieftain(larger))).toBe(THE_GREY_OF_A_FLAG_OF_NO_REALM);
   });
 
   test("two heroes of one realm: their hosts' rough sizes are added", () => {
@@ -71,10 +71,11 @@ describe("the other host's flag", () => {
     expect(flag(grimholt(LARGE), vesk(BAND), vesk(BAND)), 'two modest bands are still fewer').toBe('#906090');
   });
 
-  test("hosts of one rough size: the realms' seats decide, a chieftain last, never the order they are listed in", () => {
+  test("hosts of one rough size: the realms' seats decide, a hero of no realm last, never the order they are listed in", () => {
     expect(flag(vesk(BAND), grimholt(BAND))).toBe('#906090');
     expect(flag(grimholt(BAND), vesk(BAND))).toBe('#906090');
     expect(flag(chieftain(BAND), vesk(BAND))).toBe('#0cb478');
+    expect(flag(wanderer(BAND), vesk(BAND))).toBe('#0cb478');
   });
 });
 
