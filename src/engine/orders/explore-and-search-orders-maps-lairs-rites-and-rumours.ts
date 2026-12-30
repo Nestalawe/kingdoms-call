@@ -543,7 +543,7 @@ export function resolveSearchLairOrder(
   const plan = c.encounterPlan ?? { tactics: ['ME'] };
   markProvinceCombat(prov, [c.player]); // purple swords: a personal combat, not a field battle
   const encounter = resolveEncounter(turnContext, c, f, prov, plan.tactics ?? ['ME'], rng);
-  recordForTheStatistics(turnContext, {
+  recordForTheStatistics(turnContext, () => ({
     kind: 'a lair fought, for the statistics',
     record: {
       ph,
@@ -560,7 +560,7 @@ export function resolveSearchLairOrder(
       killed: encounter.heroKilled,
       tactics: (plan.tactics ?? ['ME']).slice(0, 12),
     },
-  });
+  }));
   encounter.narrative.forEach((line) => {
     emitNarrLine(turnContext, line, {
       type: 'explore',

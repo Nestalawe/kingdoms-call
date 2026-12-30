@@ -622,10 +622,14 @@ describe("a game's record written", () => {
     expect(entries.map((e) => [e.totals.events, e.game_name])).toEqual([[501, 'Game g1']]);
   });
   test("a throw on the way: its message on the banner's words, or the value thrown", async () => {
+    const itsFault = new Error('the line went down');
     answers['results'] = () => {
-      throw new Error('the line went down');
+      throw itsFault;
     };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(await hof.writeGameRecord('g1')).toBe(false);
+    expect(warn.mock.calls).toEqual([["the Hall of Fame: the game's record was not written:", itsFault]]);
+    warn.mockRestore();
     expect(G['_kcLbLastErr']).toBe('the line went down');
     answers['results'] = () => {
       throw aValueOfAnyKind('a word');

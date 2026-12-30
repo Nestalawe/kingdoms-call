@@ -13,7 +13,7 @@ And it unpacks a tar archive with whichever `tar` comes first, in the archive's 
 ## What it uses, and what uses it
 
 - It uses: no other tool.
-- Used by: [`checking-the-code/`](../checking-the-code/README.md), [`mutants/`](../mutants/README.md), [`proof/`](../proof/README.md), [`the-dev-server/`](../the-dev-server/README.md), [`the-maps-of-the-imports/`](../the-maps-of-the-imports/README.md), [`the-ratchet/`](../the-ratchet/README.md) and [`the-seeded-games-their-setup-and-their-figures/`](../the-seeded-games-their-setup-and-their-figures/README.md).
+- Used by: [`checking-the-code/`](../checking-the-code/README.md), [`mutants/`](../mutants/README.md), [`proof/`](../proof/README.md), [`the-changed-tests-at-several-seeds/`](../the-changed-tests-at-several-seeds/README.md), [`the-dev-server/`](../the-dev-server/README.md), [`the-maps-of-the-imports/`](../the-maps-of-the-imports/README.md), [`the-ratchet/`](../the-ratchet/README.md) and [`the-seeded-games-their-setup-and-their-figures/`](../the-seeded-games-their-setup-and-their-figures/README.md).
 
 ## How to use it
 

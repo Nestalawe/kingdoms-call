@@ -24,7 +24,8 @@ export interface TheStatisticsOfTheTurn {
   spells: (ASpellWorkedInAFightAsTheStatisticsRecordIt | ASpellCastByTheOrderAsTheStatisticsRecordIt)[];
 }
 
-/** The turn's statistics, built from its telemetry: the snapshots as taken, and each fact's record in its list. */
+/** The turn's statistics, built from its telemetry: the snapshots as taken, and each fact's record in its list. A record
+ *  that can't be read is lost alone, and logged: the reports, built with these, never wait on it. */
 export function theStatisticsOfTheTurn(telemetry: TurnTelemetry): TheStatisticsOfTheTurn {
   const statistics: TheStatisticsOfTheTurn = {
     pre: telemetry.pre,
@@ -36,23 +37,27 @@ export function theStatisticsOfTheTurn(telemetry: TurnTelemetry): TheStatisticsO
     spells: [],
   };
   for (const fact of telemetry.factsInTheTurnsOrder)
-    switch (fact.kind) {
-      case 'a battle fought, for the statistics':
-        statistics.battles.push(fact.record);
-        break;
-      case 'a lair fought, for the statistics':
-        statistics.encounters.push(fact.record);
-        break;
-      case 'a province changing hands, for the statistics':
-        statistics.captures.push(fact.record);
-        break;
-      case "a hero's death, for the statistics":
-        statistics.deaths.push(fact.record);
-        break;
-      case 'a spell worked in a battle or a duel, for the statistics':
-      case 'a spell cast by the Cast Spell order, for the statistics':
-        statistics.spells.push(fact.record);
-        break;
+    try {
+      switch (fact.kind) {
+        case 'a battle fought, for the statistics':
+          statistics.battles.push(fact.record);
+          break;
+        case 'a lair fought, for the statistics':
+          statistics.encounters.push(fact.record);
+          break;
+        case 'a province changing hands, for the statistics':
+          statistics.captures.push(fact.record);
+          break;
+        case "a hero's death, for the statistics":
+          statistics.deaths.push(fact.record);
+          break;
+        case 'a spell worked in a battle or a duel, for the statistics':
+        case 'a spell cast by the Cast Spell order, for the statistics':
+          statistics.spells.push(fact.record);
+          break;
+      }
+    } catch (e) {
+      console.warn('statistics: a record was lost:', e);
     }
   return statistics;
 }

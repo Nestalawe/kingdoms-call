@@ -331,7 +331,7 @@ export function resolveCastSpellOrder(
     }
   }
   const castRoll = d100();
-  recordForTheStatistics(turnContext, {
+  recordForTheStatistics(turnContext, () => ({
     kind: 'a spell cast by the Cast Spell order, for the statistics',
     record: {
       ph,
@@ -344,7 +344,7 @@ export function resolveCastSpellOrder(
       ok: castRoll <= castChance,
       item: !!_itemCast,
     },
-  });
+  }));
   if (_itemCast) {
     emit(turnContext, {
       type: 'system',
