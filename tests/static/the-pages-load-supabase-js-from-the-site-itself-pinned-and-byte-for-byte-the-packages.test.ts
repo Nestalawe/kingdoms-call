@@ -50,12 +50,18 @@ const THE_LIBRARIES = inAssets(/^supabase-js-(?!LICENSE-).*\.js$/);
 const THE_LICENCES = inAssets(/^supabase-js-LICENSE-.*\.txt$/);
 const THE_LIBRARY = THE_LIBRARIES.length === 1 ? THE_LIBRARIES[0] : undefined;
 
-/** What is wrong with one page: a script from another site, document.write, a CDN named, or the library loaded late. */
-function whatIsWrongWithAPage(name: string): string[] {
-  const html = fs.readFileSync(path.join(SRC, name), 'utf8');
-  const code = pageModules(name)
+/** Each page's template and the code of its modules, read as this file loads: finding a page's modules reads every file
+ *  it imports, which on a busy computer took the test past its time limit. */
+const THE_PAGES = pageNames().map((name) => ({
+  name,
+  html: fs.readFileSync(path.join(SRC, name), 'utf8'),
+  code: pageModules(name)
     .map((f) => fs.readFileSync(path.join(SRC, f), 'utf8'))
-    .join('\n');
+    .join('\n'),
+}));
+
+/** What is wrong with one page: a script from another site, document.write, a CDN named, or the library loaded late. */
+function whatIsWrongWithAPage({ name, html, code }: (typeof THE_PAGES)[number]): string[] {
   const built = fs.readFileSync(path.join(SITE, name), 'utf8');
   const problems: string[] = [];
   const outside = [...(html + built).matchAll(/<script[^>]*\bsrc="((?:https?:)?\/\/[^"]*)"/g)].map((m) => m[1]);
@@ -96,6 +102,6 @@ describe('the pages load supabase-js from the site itself, pinned, and byte for 
   });
 
   test('no page loads a script from another site, and each page on the database loads the library before its module script', () => {
-    expect(pageNames().flatMap(whatIsWrongWithAPage)).toEqual([]);
+    expect(THE_PAGES.flatMap(whatIsWrongWithAPage)).toEqual([]);
   });
 });
