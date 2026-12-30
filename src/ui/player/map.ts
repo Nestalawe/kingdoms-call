@@ -34,6 +34,7 @@ import {
 import {
   theColourOfTheOtherHostsFlag,
   THE_LINE_THE_ROWS_MARKS_STAND_ON,
+  thePlaceOfTheSwords,
   theRowOfMarks,
 } from './the-flags-of-the-hosts-in-a-province-and-the-row-of-marks-they-stand-in.ts';
 import { heroBlocksP, heroGroupP, refreshHeroMoveButtonsP } from './move-analysis.ts';
@@ -757,7 +758,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // a shield at the BOTTOM-RIGHT of any owned hex where the player holds GARRISONED (unled) units
     // — a glance tells them which provinces are actually held by a standing garrison rather than
     // just owned on paper. Keyed on pd.garrisonArmies (only populated for owned provinces); the
-    // bottom-right corner is kept clear of the dead-hero (bottom-left), battle (top-mid) and
+    // bottom-right corner is kept clear of the dead-hero (bottom-left), battle (middle) and
     // consecrate (right-flank) markers.
     if (isOwned && (pd.garrisonArmies ?? []).length > 0) {
       const gx = x + HS - 13,
@@ -781,17 +782,19 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       symbolLayer.appendChild(gtxt);
     }
 
-    // Battle icon — crossed swords at the TOP-MIDDLE of any hex where a battle was fought this
+    // Battle icon — crossed swords in the MIDDLE of any hex where a battle was fought this
     // turn, OR where a battle is still raging unresolved (a carry-on that will resume) — item 14.
     // An ongoing fight glows a little brighter and its tooltip says so.
-    if (pd.hadBattle || pd.battleUnresolved) {
-      const bx = x,
-        by = y - HS + 12;
+    const aBattle = Boolean(pd.hadBattle) || Boolean(pd.battleUnresolved);
+    const theSwordsPlace = thePlaceOfTheSwords(aBattle, Boolean(pd.hadCombat), theStacksOfTerror > 0);
+    if (aBattle) {
+      const bx = x + theSwordsPlace.battle,
+        by = y + theSwordsPlace.down;
       const btxt = document.createElementNS(svgNS, 'text');
       btxt.setAttribute('x', String(bx));
       btxt.setAttribute('y', String(by));
       btxt.setAttribute('text-anchor', 'middle');
-      btxt.setAttribute('font-size', '9'); // ×1.5 of prior 6
+      btxt.setAttribute('font-size', String(theSwordsPlace.size));
       btxt.setAttribute('pointer-events', 'auto');
       const theSwords = pd.battleUnresolved ? MAP_SYM.battleOngoing : MAP_SYM.battle;
       btxt.setAttribute('filter', theShadowBehindAMapIcon(theSwords.fill, 2));
@@ -808,16 +811,16 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // Personal-combat icon — PURPLE crossed swords for a fight that was NOT a field battle: a duel
     // (ambush, pursuit, thief caught, a Challenge), a lair or monster encounter, or an
     // assassination attempt. The GM only sets hadCombat for realms that were actually IN the fight,
-    // so a covert ambush never advertises itself to a bystander. Sits beside the red battle swords
-    // when a province saw both, otherwise takes the same top-middle slot.
+    // so a covert ambush never advertises itself to a bystander. Stands beside the red battle swords
+    // when a province saw both, otherwise in their place.
     if (pd.hadCombat) {
-      const cx2 = x + (pd.hadBattle || pd.battleUnresolved ? 12 : 0),
-        cy2 = y - HS + 12;
+      const cx2 = x + theSwordsPlace.duel,
+        cy2 = y + theSwordsPlace.down;
       const ctx2 = document.createElementNS(svgNS, 'text');
       ctx2.setAttribute('x', String(cx2));
       ctx2.setAttribute('y', String(cy2));
       ctx2.setAttribute('text-anchor', 'middle');
-      ctx2.setAttribute('font-size', '9');
+      ctx2.setAttribute('font-size', String(theSwordsPlace.size));
       ctx2.setAttribute('pointer-events', 'auto');
       ctx2.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.duel.fill, 2));
       const _ct = document.createElementNS(svgNS, 'title');
@@ -854,20 +857,20 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // tier carries the snapshot taken when the hex was last observed, so a seat that MOVES is
     // followed rather than frozen. The top-left corner is otherwise free: the prosperity dot has
     // been nudged down the left flank, the hero markers sit top-right and the battle swords
-    // top-middle.
+    // in the middle.
     if (pd.isHomeCapitalOfOwner && pd.ownerColor) {
       // A small crown (font 4.5) with a skinny WHITE border, so the realm's own colour reads cleanly
       // against any hex fill. The baseline stays low: a pointy-top hex narrows fast toward its top corner,
       // and lifting the crown even 1.5px pushed the glyph's top edge outside the hex at this x
       // (harness 0913a E10). The crown therefore sits a shade low in its slot, still
-      // clear of the prosperity dot on the left flank, the swords top-middle and the hero markers
+      // clear of the prosperity dot on the left flank, the swords in the middle and the hero markers
       // top-right. paint-order:stroke puts the white ring OUTSIDE the glyph — at this size a
       // centred stroke would eat the crown itself — and the drop shadow is softened to 1px so it
       // frames the white border rather than smearing over it. 2026-09-17: the crown gives the
       // TOP-LEFT CORNER back to the prosperity dot and takes the upper LEFT FLANK instead
       // (dy≈-0.05·HS) — the hex is at its full width there, so the larger glyph has more room than
       // it did in the corner, and it stays clear of the grave cross below it on the same flank and
-      // of the battle swords top-middle.
+      // of the battle swords in the middle.
       const kx = x - HS * 0.62,
         ky = y - HS * 0.145;
       const ktxt = document.createElementNS(svgNS, 'text');

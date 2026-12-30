@@ -1,4 +1,5 @@
-// The flags of the hosts in a province of the map (R-570), and the row of marks at the hex's bottom left they stand in.
+// The flags of the hosts in a province of the map (R-570), the row of marks at the hex's bottom left they stand in, and the
+// place of a fight's crossed swords.
 // A province flies the player's own flag where he has an army, and at most one other: the largest other host's. Both
 // functions read plain values the report already shows, so a flag gives nothing new away.
 import {
@@ -112,4 +113,18 @@ export function theRowOfMarks(
     edge += room;
   }
   return { across, scale };
+}
+
+/** Where the crossed swords stand, from the hex's middle, and their size: red for a battle, purple for a duel, side by
+ *  side where a province saw both. They have the middle of the hex, the one part no other icon takes: below the heroes'
+ *  markers, above the bottom row, the capital's crown on their left and holy ground's sparkles on their right. Under
+ *  Terror they are smaller, above its skulls. */
+export function thePlaceOfTheSwords(
+  aBattle: boolean,
+  aDuel: boolean,
+  terrorStandsHere: boolean,
+): { readonly battle: number; readonly duel: number; readonly down: number; readonly size: number } {
+  const size = terrorStandsHere ? 5.2 : 9;
+  const apart = aBattle && aDuel ? size * 0.46 : 0;
+  return { battle: -apart, duel: apart, down: terrorStandsHere ? -1.8 : 2.2, size };
 }

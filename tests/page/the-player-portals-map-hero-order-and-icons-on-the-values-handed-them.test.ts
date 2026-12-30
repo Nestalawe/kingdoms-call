@@ -161,8 +161,8 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       [...doc.querySelectorAll(`#map-fullscreen-modal .${cls}`)].map(
         (n) => `${n.getAttribute('x') ?? n.getAttribute('transform') ?? ''},${n.getAttribute('y') ?? ''}`,
       );
-    expect(at('sym-battle')).toEqual(['60.5,12', '41.25,45.44']);
-    expect(at('sym-combat')).toEqual(['72.5,12', '53.25,45.44']);
+    expect(at('sym-battle')).toEqual(['56.36,24.2', '37.11,57.64']);
+    expect(at('sym-combat')).toEqual(['64.64,24.2', '45.39,57.64']);
     expect(at('sym-capital')).toEqual(['46.86,18.81', '27.61,52.25']);
     expect(
       doc.querySelector('#map-fullscreen-modal .sym-capital text, #map-fullscreen-modal text.sym-capital'),
@@ -390,6 +390,124 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       const theSharesTop = theShare ? n(theShare, 'y') - 2.5 : Infinity;
       expect(theSharesTop, 'and above the share explored').toBeGreaterThanOrEqual(n(theName, 'y') + 1);
     }
+    expect(errs).toEqual([]);
+  });
+
+  test('a battle’s swords and a duel’s stand clear of every hero’s marker, every other icon and the name', () => {
+    // Lady Wren and a rival's hero stand in Westermarch after a battle: the swords covered the rival's face, and where
+    // the province saw a duel too, the purple ones covered hers.
+    const theHeroes = [
+      { id: 'w', name: 'Lady Wren', isOwn: true, armyCount: 2 },
+      { id: 'r', name: 'Sir Rook', ownerName: 'Grimholt', ownerColor: '#906090', armyBand: 'a modest band' },
+      { id: 'm', name: 'Moth', isWanderer: true, armyBand: 'a modest band' },
+      { id: 'o', name: 'Oskar', isWanderer: true, isNeutralGuard: true, armyBand: 'a modest band' },
+    ];
+    const theMap = (kinds: number, fights: object, stacks: number) => ({
+      turnNumber: 5,
+      kingdom: { color: '#123456' },
+      playerIndex: 0,
+      ownedProvinces: [{ id: 1, name: 'Westermarch' }],
+      worldMeta: {
+        cols: 1,
+        rows: 1,
+        provinces: [
+          {
+            id: 1,
+            row: 0,
+            col: 0,
+            terrain: 'plain',
+            name: 'Westermarch',
+            tier: 'owned',
+            race: 'Human',
+            wealth: 'Rich',
+            consecrated: true,
+            isHomeCapitalOfOwner: true,
+            ownerColor: '#123456',
+            grandDesign: { name: 'A Wonder', active: true },
+            characters: theHeroes.slice(0, kinds),
+            ...(stacks > 0 ? { terror: { pct: 10, stacks } } : {}),
+            ...fights,
+          },
+        ],
+      },
+    });
+    const n = (el: Element, a: string) => Number(el.getAttribute(a));
+    interface ABox {
+      what: string;
+      left: number;
+      right: number;
+      top: number;
+      bottom: number;
+    }
+    /** The ink of a sign of a font, whose size is in ems: half its width, and how far above and below its line. */
+    const ofASign = (el: Element, half: number, up: number, down: number): ABox => ({
+      what: el.getAttribute('class') ?? '',
+      left: n(el, 'x') - half * n(el, 'font-size'),
+      right: n(el, 'x') + half * n(el, 'font-size'),
+      top: n(el, 'y') - up * n(el, 'font-size'),
+      bottom: n(el, 'y') + down * n(el, 'font-size'),
+    });
+    const ofACircle = (what: string, el: Element, scale: number): ABox => {
+      const r = scale * (n(el, 'r') + 0.5);
+      return {
+        what,
+        left: n(el, 'cx') - r,
+        right: n(el, 'cx') + r,
+        top: n(el, 'cy') - r,
+        bottom: n(el, 'cy') + r,
+      };
+    };
+    const all = (selector: string) => [...doc.querySelectorAll(`#map-fullscreen-modal ${selector}`)];
+    for (const stacks of [0, 1, 3])
+      for (const kinds of [1, 2, 3, 4])
+        for (const fights of [
+          { hadBattle: true },
+          { battleUnresolved: true },
+          { hadCombat: true },
+          { hadBattle: true, hadCombat: true },
+        ]) {
+          stage(`viewingReport = null; currentReport = ${JSON.stringify(theMap(kinds, fights, stacks))};`);
+          call('showFullscreenMap');
+          const here = `${String(kinds)} kinds of heroes, ${String(stacks)} of Terror, ${JSON.stringify(fights)}`;
+          // the crossed swords as Chromium draws them, with a margin for other computers' fonts
+          const swords = all('.sym-battle, .sym-combat').map((el) => ofASign(el, 0.4, 0.78, 0.08));
+          expect(swords, here).toHaveLength(Object.keys(fights).length);
+          const markers = all('.sym-char').map((g) => {
+            const disc = g.querySelector('circle');
+            if (!disc) throw new Error('a marker with no disc');
+            return ofACircle("a hero's marker", disc, 0.75); // drawn at three quarters of its size
+          });
+          expect(markers, here).toHaveLength(kinds);
+          const theName = all('svg text').find((t) => t.textContent.startsWith('Westermar'));
+          if (!theName) throw new Error('the map writes no name');
+          const others = [
+            ...markers,
+            ...all('.sym-race circle').map((c) => ofACircle("the race's badge", c, 1)),
+            ...all('.sym-prosper').map((c) => ofACircle('the prosperity dot', c, 1)),
+            ...all('.sym-consec').map((el) => ofASign(el, 0.59, 0.94, 0.24)),
+            ...all('.sym-capital').map((el) => ofASign(el, 0.5, 0.8, 0.1)),
+            ...all('.sym-flag, .sym-wonder').map((el) => ofASign(el, 0.5, 0.8, 0.18)),
+            // the skulls are shapes, their middle where the group is moved to
+            ...all('.sym-terror > g').map((g): ABox => {
+              const [, x, y] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform') ?? '') ?? [];
+              return {
+                what: "Terror's skull",
+                left: Number(x) - 2.75,
+                right: Number(x) + 2.75,
+                top: Number(y) - 2.75,
+                bottom: Number(y) + 2.75,
+              };
+            }),
+            { what: 'the name', left: 4, right: 40, top: n(theName, 'y') - 2, bottom: n(theName, 'y') + 2 },
+          ];
+          expect(others.length, here).toBe(kinds + 1 + 1 + 1 + 1 + (kinds > 1 ? 3 : 2) + stacks + 1);
+          for (const [i, s] of swords.entries())
+            for (const o of [...others, ...swords.slice(i + 1)])
+              expect(
+                s.right <= o.left || o.right <= s.left || s.bottom <= o.top || o.bottom <= s.top,
+                `${here}: ${s.what} clear of ${o.what}`,
+              ).toBe(true);
+        }
     expect(errs).toEqual([]);
   });
 
@@ -673,7 +791,7 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       ['ritual', 4],
       ['graves', 3.2],
       ['race', 3],
-      ['battle', 3.5],
+      ['battle', 2.1], // (smaller under Terror)
     ];
     const theCentresOfTheSkulls = [...(mark?.querySelectorAll('g') ?? [])].map((s) => at(s));
     for (const [cls, half] of theOthers) {
