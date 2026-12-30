@@ -67,8 +67,9 @@ export function theProvincesARealmsOwnWatchFiresReach(state: GameState, realm: n
 }
 
 /** The sight of each ally whose sight realm `realm` shares (R-276), each by its own sources, as the ally's own view
- *  reads them: its land, where its heroes stand, the provinces it spied this turn, and its watch-fires. The provinces
- *  its ancestors watch (R-384) count as ones its heroes stand in where `theAncestorsWatchCounts`. */
+ *  reads them: its land, where its heroes stand (not one held captive: he is not his realm's eyes), the provinces it
+ *  spied this turn, and its watch-fires. The provinces its ancestors watch (R-384) count as ones its heroes stand in
+ *  where `theAncestorsWatchCounts`. */
 export function theSightEachAllyShares(
   state: GameState,
   realm: number,
@@ -82,7 +83,9 @@ export function theSightEachAllyShares(
       sources: {
         owned: itsLand,
         heroesThere: new Set<number>([
-          ...state.characters.filter((c) => c.alive && c.player === ally).map((c) => c.location),
+          ...state.characters
+            .filter((c) => c.alive && c.player === ally && !isAHeroHeldCaptive(c))
+            .map((c) => c.location),
           ...(theAncestorsWatchCounts ? theProvincesTheAncestorsWatch(state, ally) : []),
         ]),
         spied: new Set<number>(theAlly?._spiedProvincesThisTurn ?? []),
