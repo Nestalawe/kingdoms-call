@@ -230,7 +230,7 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(tt?.style.display).toBe('none');
   });
 
-  test("the own-army banner: where the realm's own hero leads an army, never where only a rival's does", () => {
+  test("the own-army banner: where the realm's own hero leads an army, never for a rival whose rough size isn't given", () => {
     // Province 1 is held, with no hero list on the map: the held province's own list is read, as the view writes it
     // (each hero's army count, a rival's too). Province 2's own hero leads an army.
     const flagged = {
@@ -313,6 +313,128 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       (xs[0] ?? 0) + 18,
       (xs[0] ?? 0) + 27,
     ]);
+    expect(errs).toEqual([]);
+  });
+
+  test('the flags: yours where you lead units, and the largest other host’s your report shows, none new', () => {
+    // R-570: every province the report shows a host in, and those it shows none in.
+    const kestrel = { id: 'k', ownerName: 'Grimholt', ownerColor: '#906090', armyBand: 'a sizeable host' };
+    const orla = { id: 'o', ownerName: 'Vesk', ownerColor: '#0cb478', armyBand: 'a modest band' };
+    const oskar = { id: 'c', isWanderer: true, isNeutralGuard: true, armyBand: 'a large host' };
+    const mine = { id: 'm', isOwn: true, armyCount: 1 };
+    const hexes: Record<string, unknown>[] = [
+      { terrain: 'plain', tier: 'owned', characters: [mine, kestrel, orla] },
+      { terrain: 'plain', tier: 'border', characters: [orla] },
+      { terrain: 'sea', tier: 'border', characters: [oskar, kestrel] },
+      { terrain: 'plain', tier: 'live', characters: [{ ...kestrel, armyBand: 'no armies' }] },
+      { terrain: 'plain', tier: 'remembered', ownerName: 'Grimholt', ownerColor: '#906090' },
+      { terrain: null, tier: 'unknown' },
+    ];
+    const theHosts = {
+      kingdom: { color: '#fcb4c0' },
+      playerIndex: 0,
+      ownedProvinces: [],
+      allKingdoms: [],
+      worldMeta: { cols: 6, rows: 1, provinces: hexes.map((h, i) => ({ id: i + 1, row: 0, col: i, ...h })) },
+    };
+    stage(`viewingReport = null; currentReport = ${JSON.stringify(theHosts)};`);
+    call('showFullscreenMap');
+    const flags = [...doc.querySelectorAll('#map-fullscreen-modal .sym-flag')].map((f) => [
+      Math.floor((Number(f.getAttribute('x')) - 5) / 38.5) + 1,
+      f.getAttribute('fill'),
+    ]);
+    expect(flags, 'each flag’s province and colour').toEqual([
+      [1, '#fcb4c0'],
+      [1, '#906090'],
+      [2, '#0cb478'],
+      [3, '#b8b8b8'],
+    ]);
+    stage('applyMapSymLegend()');
+    const legend = doc.querySelector('[data-mapsym="flag"]')?.parentElement?.textContent ?? '';
+    expect(legend, 'the legend tells of the other flag').toContain('the largest other you can see');
+    expect(legend).toContain("grey: a local chieftain's");
+    expect(errs).toEqual([]);
+  });
+
+  test('the shadows: black behind each light icon, white behind each dark one, in the realms’ own colours too', () => {
+    // One hex with every icon that has a shadow, drawn for a light realm (straw) beside a dark one (mauve), then the
+    // other way round.
+    const theMap = (ours: string, theirs: string) => ({
+      turnNumber: 5,
+      kingdom: { color: ours },
+      playerIndex: 0,
+      ownedProvinces: [],
+      visibleDeadHeroes: [{ name: 'Sir Fallow', locationId: 1 }],
+      graveIntel: [{ provinceId: 1, turn: 5, detail: [{ n: 1, k: 'Infantry' }] }],
+      worldMeta: {
+        cols: 1,
+        rows: 1,
+        provinces: [
+          {
+            id: 1,
+            row: 0,
+            col: 0,
+            terrain: 'plain',
+            name: 'Moonhold',
+            tier: 'live',
+            wealth: 'Rich',
+            ownerName: 'Grimholt',
+            ownerColor: theirs,
+            isHomeCapitalOfOwner: true,
+            ownArmyHere: true,
+            hadBattle: true,
+            hadCombat: true,
+            consecrated: true,
+            grandDesign: { name: 'A Wonder', active: true },
+            features: [
+              { name: 'Old Stones', ritualSite: true },
+              { name: 'Barrow of Moonhold', barrow: true },
+            ],
+            terror: { pct: 10, stacks: 1, byYou: false, itsRealmsName: 'Grimholt', itsRealmsColour: theirs },
+          },
+        ],
+      },
+    });
+    const theShades = (ours: string, theirs: string): Record<string, string | undefined> => {
+      stage(`viewingReport = null; currentReport = ${JSON.stringify(theMap(ours, theirs))};`);
+      call('showFullscreenMap');
+      const shades: Record<string, string | undefined> = {};
+      for (const n of doc.querySelectorAll('#map-fullscreen-modal svg [filter]')) {
+        const its = n.closest('[class^="sym-"]')?.getAttribute('class') ?? 'no icon';
+        const filter = n.getAttribute('filter') ?? '';
+        shades[its] = filter.includes('rgba(0,0,0,')
+          ? 'black'
+          : filter.includes('rgba(255,255,255,')
+            ? 'white'
+            : filter;
+      }
+      return shades;
+    };
+    const theSame = {
+      'sym-prosper': 'drop-shadow(0 0 1.5px #FFD700)', // its gold glow, not a shadow
+      'sym-dead': 'black',
+      'sym-battle': 'black',
+      'sym-combat': 'black',
+      'sym-consec': 'black',
+      'sym-graves': 'black',
+      'sym-wonder': 'black',
+      'sym-ritual': 'black',
+      'sym-barrow': 'black',
+    };
+    const STRAW = '#d8d890';
+    const MAUVE = '#906090';
+    expect(theShades(STRAW, MAUVE)).toEqual({
+      ...theSame,
+      'sym-flag': 'black',
+      'sym-capital': 'white',
+      'sym-terror': 'white',
+    });
+    expect(theShades(MAUVE, STRAW)).toEqual({
+      ...theSame,
+      'sym-flag': 'white',
+      'sym-capital': 'black',
+      'sym-terror': 'black',
+    });
     expect(errs).toEqual([]);
   });
 
