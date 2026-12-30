@@ -95,12 +95,15 @@ test('Dragon Taming names the flying beasts it covers, and no rider', () => {
   for (const t of C.flying) expect(!desc.includes(t), `Dragon Taming no longer names ${t}`).toBe(true);
 });
 
-test('Explorer 8: once per province', timeLimitForTheWork({ everyFileReads: 1 }), () => {
+// the page's code in one layout, read as this file loads: it lays out every script of the page
+const THE_GM_PAGES_CODE = compactPage(GM);
+
+test('Explorer 8: once per province', () => {
   const ex8 = M['explorer']?.[8] ?? '';
   expect(ex8.length > 0, 'the Explorer 8 perk was read').toBe(true);
   expect(ex8.includes('once per province'), 'the Explorer 8 perk says a province gains it once').toBe(true);
   expect(
-    compactPage(GM).includes('!prov._richSurveyed'),
+    THE_GM_PAGES_CODE.includes('!prov._richSurveyed'),
     'the engine still grants the Explorer 8 rise once per province',
   ).toBe(true);
 });

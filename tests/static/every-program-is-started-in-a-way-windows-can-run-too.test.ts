@@ -82,7 +82,7 @@ describe('every program is started in a way Windows can run too', () => {
       'b: npm run x && B_2=y vitest',
       'c: C= vitest',
     ]);
-    // an option's value, and what this branch writes instead
+    // an option's value, and what package.json writes instead
     expect(
       theScriptsWindowsCantRun({ a: 'eslint --concurrency=auto .', b: 'tsx tools/start.ts KC_FULL=1 vitest run' }),
     ).toEqual([]);
@@ -105,7 +105,7 @@ describe('every program is started in a way Windows can run too', () => {
     );
     expect(theLinesWindowsCantRun('a.ts', "execFileSync('npx', ['supabase@1.2.3', 'status']);")).toHaveLength(1);
     expect(theLinesWindowsCantRun('a.ts', "execFileSync('tar', ['-xf', tar, '-C', dest]);")).toHaveLength(1);
-    // what this branch writes instead, and git, which Windows starts as it is
+    // what package.json writes instead, and git, which Windows starts as it is
     expect(theLinesWindowsCantRun('a.ts', "const build = npm(['run', '--silent', 'build']);")).toEqual([]);
     expect(theLinesWindowsCantRun('a.ts', "packageProgram(ROOT, 'knip', 'knip', ['--no-progress'])")).toEqual([]);
     expect(theLinesWindowsCantRun('a.ts', "execFileSync('git', ['status'])")).toEqual([]);
