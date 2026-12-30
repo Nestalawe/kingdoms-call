@@ -117,11 +117,7 @@ describe("a computer hero beside his crowned king, by the crown's aura", () => {
       const { input, c } = aHeroBesideHisKing({ necromancy, elemental: 1 }, true, (board) => {
         const there = board.must(board.ring2[0], 'a province two away');
         board.own(there, 0);
-        // a realm of no creed's: an Undead realm's later pass gives its casts (the last case below)
-        Object.assign(board.must(board.G.players[0], 'realm 0'), {
-          alignment: 'Neutral',
-          _graveIntel: { [there.id]: { turn: 11 } },
-        });
+        Object.assign(board.must(board.G.players[0], 'realm 0'), { _graveIntel: { [there.id]: { turn: 11 } } });
       });
       return castsOf(botMageOrders(input, c, []), 'Skeletal Armies');
     };

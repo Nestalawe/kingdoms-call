@@ -131,10 +131,10 @@ function main(): number {
   console.log(
     [
       '',
-      'These tests pass or fail by the seed, so by luck:',
+      "These tests failed at this pull request's seeds:",
       ...words,
-      'Find what the test leaves to the seed and stage it (tests/README.md, "The same answer every time"). Never re-run',
-      'it or pick a kinder seed: this pull request keeps these seeds.',
+      'One that fails at some seeds only rests on luck: find what it leaves to the seed and stage it (tests/README.md,',
+      '"The same answer every time"). Never re-run it or pick a kinder seed: this pull request keeps these seeds.',
     ].join('\n'),
   );
   if (inCi)
