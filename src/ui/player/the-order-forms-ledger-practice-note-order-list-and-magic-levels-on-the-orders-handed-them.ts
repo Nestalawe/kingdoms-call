@@ -109,6 +109,8 @@ export interface AHeroAsTheOrderFormReadsHim extends AHeroAsTheFormsForecastsRea
   readonly vow?: string | null | undefined;
   /** Held captive (Ransom), as the report gives it (none: free): the form offers him no order. */
   readonly captive?: ACaptivityAsTheReportGivesIt | null | undefined;
+  /** What he draws a turn in the realm's service, after its hero-wage discoveries (R-232). */
+  readonly wageATurn?: number | null | undefined;
 }
 /** A hero's captivity as the report gives it (Ransom): the realm holding him, by its seat and name, the turn he
  *  was taken, his ransom and the last turn his realm may pay it in (an older report has neither). */
@@ -566,7 +568,7 @@ export function theTreasuryLedgerOnTheseOrders(
     return theWage ?? thePriceOfACompanyOfAType(t, P.unitCost ?? {});
   };
   const mk = () => ({ g: 0, n: 0, wage: 0 });
-  const cats = { armies: mk(), mercs: mk(), heroes: mk(), intel: mk(), other: mk() };
+  const cats = { armies: mk(), mercs: mk(), heroes: mk(), intel: mk(), other: mk(), ransoms: mk() };
   const heroesAvail = Object.values(rep.provinceOrderData ?? {}).flatMap((pd) => pd?.availableHeroes ?? []);
   const hired = new Set<string>(),
     mercsTaken = new Set<string>();
@@ -779,6 +781,14 @@ export function theTreasuryLedgerOnTheseOrders(
         }
       }
     });
+  // the ransoms the form pays, taken as the turn starts; the hero each frees draws his wage again at its end (a captive
+  // draws none: R-406)
+  for (const c of theHeroesAsTheirGuardReadsThem) {
+    if (c?.captive?.price === undefined || !orders.ransoms?.includes(String(c.id))) continue;
+    cats.ransoms.g += c.captive.price;
+    cats.ransoms.n++;
+    cats.ransoms.wage += c.wageATurn ?? 0;
+  }
   const spend = Object.values(cats).reduce((s, x) => s + x.g, 0);
   const newWages = Object.values(cats).reduce((s, x) => s + x.wage, 0);
   const gold = (k.gold ?? 0) || 0,

@@ -522,7 +522,13 @@ export function heroGroupP(block: Element) {
 // otherwise the last known copy (the read-only submitted view has no hero blocks to read).
 export function currentHeroOrderP() {
   const fromDom = heroBlocksP().map((b) => b.getAttribute('data-hero'));
-  return fromDom.length ? fromDom : (_heroOrder ?? []).slice();
+  if (!fromDom.length) return (_heroOrder ?? []).slice();
+  // a hero held captive has no block, and keeps his place: after the hero the report lists before him
+  const theHeroes = (currentReport?.characters ?? []).map((c) => ({ id: String(c.id), captive: Boolean(c.captive) }));
+  theHeroes.forEach((c, i) => {
+    if (c.captive && !fromDom.includes(c.id)) fromDom.splice(fromDom.indexOf(theHeroes[i - 1]?.id ?? '') + 1, 0, c.id);
+  });
+  return fromDom;
 }
 // Re-disable the first ▲ and the last ▼ after every move.
 export function refreshHeroMoveButtonsP() {

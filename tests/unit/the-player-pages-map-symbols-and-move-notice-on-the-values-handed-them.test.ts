@@ -683,6 +683,18 @@ describe('move-analysis.ts: the Move notice and the direction', () => {
       TypeError,
     );
   });
+  test('the arrangement sent: the blocks on the form, a captive (who has none) kept after the hero the report lists before him', () => {
+    stage(
+      '<div id="orders-form">' +
+        ['3', '1'].map((id) => `<div class="orders-char-block" data-hero="${id}"></div>`).join('') +
+        '</div>',
+    );
+    const captive = { realm: 1, realmName: 'Osk', turn: 2 };
+    g['currentReport'] = { characters: [{ id: 3 }, { id: 2, captive }, { id: 1 }, { id: 4, captive }] };
+    expect(currentHeroOrderP()).toEqual(['3', '2', '1', '4']);
+    g['currentReport'] = null;
+    expect(currentHeroOrderP()).toEqual(['3', '1']);
+  });
   test('the direction a fresh Move opens on: an earlier move named by its direction, one of none', () => {
     g['currentReport'] = { worldMeta: { provinces: [], cols: 3, rows: 3 }, characters: [] };
     stage(

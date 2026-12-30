@@ -64,6 +64,7 @@ interface AnOrderTheFormHolds {
 export interface TheOrdersTheFormHolds {
   byHero: Record<string, AnOrderTheFormHolds[]>;
   declarations: unknown;
+  ransoms: string[];
 }
 
 // The orders the form holds now, for each hero of the report and each phase: the snapshot a forecast reads.
@@ -94,7 +95,15 @@ export function theOrdersTheFormHolds(report: unknown): TheOrdersTheFormHolds {
     }
     byHero[id] = phases;
   });
-  return { byHero, declarations: typeof diploChoices === 'object' && diploChoices ? diploChoices : null };
+  return {
+    byHero,
+    declarations: typeof diploChoices === 'object' && diploChoices ? diploChoices : null,
+    ransoms: theRansomsTheFormPays(Object.keys(byHero)),
+  };
+}
+/** The captives whose ransom the form pays, of the heroes with the ids `heroIds`: each whose Ransom button is pressed. */
+export function theRansomsTheFormPays(heroIds: readonly string[]): string[] {
+  return heroIds.filter((id) => document.getElementById(`ransom-pay-${id}`)?.getAttribute('aria-pressed') === 'true');
 }
 
 // Each forecast as the page's files ask it: on the report the page shows and the orders its form holds.
