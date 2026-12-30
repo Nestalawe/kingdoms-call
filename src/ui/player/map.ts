@@ -33,6 +33,7 @@ import {
 } from './blighted-lands-cracked-earth-on-the-map-its-legend-and-its-icon-button.ts';
 import {
   theColourOfTheOtherHostsFlag,
+  THE_LINE_THE_ROWS_MARKS_STAND_ON,
   theRowOfMarks,
 } from './the-flags-of-the-hosts-in-a-province-and-the-row-of-marks-they-stand-in.ts';
 import { heroBlocksP, heroGroupP, refreshHeroMoveButtonsP } from './move-analysis.ts';
@@ -401,10 +402,11 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       g.appendChild(ol);
     }
 
-    // Name label and explored % — show on all known provinces
+    // Name label and explored % — show on all known provinces, with the icons, above every hex, so that the hex below
+    // never cuts a long name's ends
     if (pd.name && known) {
       const lbl = document.createElementNS(svgNS, 'text');
-      const lblY = pd.explored !== undefined && Number(pd.explored) > 0 ? y + HS - 10 : y + HS - 7;
+      const lblY = y + HS - 6.6; // between the row of marks and the share explored, so that neither covers it
       lbl.setAttribute('x', String(x));
       lbl.setAttribute('y', String(lblY));
       lbl.setAttribute('text-anchor', 'middle');
@@ -414,17 +416,17 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       lbl.setAttribute('pointer-events', 'none');
       lbl.setAttribute('font-family', 'Cinzel,serif');
       lbl.textContent = pd.name.length > 10 ? pd.name.substring(0, 9) + '\u2026' : pd.name;
-      g.appendChild(lbl);
+      symbolLayer.appendChild(lbl);
       if (pd.explored !== undefined && Number(pd.explored) > 0) {
         const el = document.createElementNS(svgNS, 'text');
         el.setAttribute('x', String(x));
-        el.setAttribute('y', String(y + HS - 3));
+        el.setAttribute('y', String(y + HS - 2.4));
         el.setAttribute('text-anchor', 'middle');
         el.setAttribute('font-size', '3.5');
         el.setAttribute('fill', isOwned ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.4)');
         el.setAttribute('pointer-events', 'none');
         el.textContent = String(pd.explored) + '%';
-        g.appendChild(el);
+        symbolLayer.appendChild(el);
       }
     }
 
@@ -670,7 +672,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     }
 
     // The bottom-left row (R-570): the fallen hero, the player's flag, the other host's, the Wonder, the ritual site and
-    // the barrow, each where theRowOfMarks puts it; a row with the other host's flag may be drawn smaller, to fit.
+    // the barrow, each where theRowOfMarks puts it; a full row is drawn smaller, to fit.
     const theOtherFlagsColour =
       isOwned || isVisited ? theColourOfTheOtherHostsFlag(pd.characters, report.allKingdoms) : null;
     const theRow = theRowOfMarks(
@@ -685,6 +687,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       isOwned && (pd.garrisonArmies ?? []).length > 0,
     );
     const theRowsSize = String(9 * theRow.scale);
+    const theRowsLine = y + THE_LINE_THE_ROWS_MARKS_STAND_ON;
 
     // Item 5/10: a distinct "(dead)" skull marker for any fallen hero whose body lies in a province
     // this player can see. Sits BOTTOM-LEFT. The name-with-"(dead)" shows in the hex tooltip
@@ -694,7 +697,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       const deadHere = (report.visibleDeadHeroes ?? []).filter((d) => d.locationId === pd.id);
       if (deadHere.length > 0) {
         const dx = x + (theRow.across.dead ?? 0),
-          dy = y + HS - 10; // moved to the bottom-left corner
+          dy = theRowsLine; // the bottom-left corner
         const dt = document.createElementNS(svgNS, 'text');
         dt.setAttribute('x', String(dx));
         dt.setAttribute('y', String(dy));
@@ -755,7 +758,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // — a glance tells them which provinces are actually held by a standing garrison rather than
     // just owned on paper. Keyed on pd.garrisonArmies (only populated for owned provinces); the
     // bottom-right corner is kept clear of the dead-hero (bottom-left), battle (top-mid) and
-    // consecrate (top-right) markers.
+    // consecrate (right-flank) markers.
     if (isOwned && (pd.garrisonArmies ?? []).length > 0) {
       const gx = x + HS - 13,
         gy = y + HS - 10;
@@ -826,15 +829,16 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       symbolLayer.appendChild(ctx2);
     }
 
-    // DIVINE — Consecrate: a ✨ at the TOP-RIGHT marks the realm's holy ground so the player can
+    // DIVINE — Consecrate: a ✨ on the RIGHT FLANK marks the realm's holy ground so the player can
     // confirm at a glance that the blessing is active (Tithes' +30% tax and the resurrection anchor key off this
     // province).
     if (pd.consecrated) {
       const ctxt = document.createElementNS(svgNS, 'text');
-      ctxt.setAttribute('x', String(x + HS * 0.42));
-      ctxt.setAttribute('y', String(y - HS * 0.2)); // pulled inward, clear of the top-right hero markers
+      // below the top-right hero markers, above the race's badge and right of Terror's skulls
+      ctxt.setAttribute('x', String(x + 13));
+      ctxt.setAttribute('y', String(y + 0.75));
       ctxt.setAttribute('text-anchor', 'middle');
-      ctxt.setAttribute('font-size', '8');
+      ctxt.setAttribute('font-size', '7');
       ctxt.setAttribute('pointer-events', 'none');
       ctxt.setAttribute('filter', theShadowBehindAMapIcon(MAP_SYM.consecrate.fill, 2));
       mapSymSvg(ctxt, MAP_SYM.consecrate);
@@ -942,7 +946,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       if (across === undefined || colour === null) continue;
       const ltxt = document.createElementNS(svgNS, 'text');
       ltxt.setAttribute('x', String(x + across));
-      ltxt.setAttribute('y', String(y + HS - 10));
+      ltxt.setAttribute('y', String(theRowsLine));
       ltxt.setAttribute('text-anchor', 'middle');
       ltxt.setAttribute('font-size', theRowsSize);
       ltxt.setAttribute('pointer-events', 'none');
@@ -957,7 +961,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // once it has been taken — the stones stand either way, but the blessings do not.
     if (pd.grandDesign) {
       const gx = x + (theRow.across.wonder ?? 0),
-        gy = y + HS - 10;
+        gy = theRowsLine;
       const gtxt = document.createElementNS(svgNS, 'text');
       gtxt.setAttribute('x', String(gx));
       gtxt.setAttribute('y', String(gy));
@@ -979,7 +983,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // (the popup notes this); anyone who found the stones can still see them on their map.
     if (theRow.across.ritual !== undefined) {
       const mnx = x + theRow.across.ritual,
-        mny = y + HS - 10;
+        mny = theRowsLine;
       const mtxt = document.createElementNS(svgNS, 'text');
       mtxt.setAttribute('x', String(mnx));
       mtxt.setAttribute('y', String(mny));
@@ -997,7 +1001,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // that opens a battle's losses.
     if (theRow.across.barrow !== undefined) {
       const bwx = x + theRow.across.barrow,
-        bwy = y + HS - 10;
+        bwy = theRowsLine;
       const btxt = document.createElementNS(svgNS, 'text');
       btxt.setAttribute('x', String(bwx));
       btxt.setAttribute('y', String(bwy));

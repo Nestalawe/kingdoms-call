@@ -13,6 +13,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
+import { theRowOfMarks } from '../../src/ui/player/the-flags-of-the-hosts-in-a-province-and-the-row-of-marks-they-stand-in.ts';
 
 const writes: { game: unknown; turn: unknown; orders: unknown }[] = [];
 /** What the hero order's save answers: none (saved), or a refusal in the database's words. */
@@ -264,8 +265,8 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     };
     stage(`viewingReport = null; currentReport = ${JSON.stringify(flagged)};`);
     call('showFullscreenMap');
-    const flags = [...doc.querySelectorAll('#map-fullscreen-modal .sym-flag')].map((f) => f.getAttribute('x'));
-    expect(flags, "one banner, at the bottom left of the own hero's province").toEqual(['8']);
+    const flags = [...doc.querySelectorAll('#map-fullscreen-modal .sym-flag')].map((f) => Number(f.getAttribute('x')));
+    expect(flags, "one banner, at the bottom left of the own hero's province").toEqual([expect.closeTo(8)]);
     expect(errs).toEqual([]);
   });
 
@@ -307,12 +308,88 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       'each marker drawn once',
     ).toEqual([1, 1, 1, 1]);
     const xs = row.map((places) => places[0] ?? NaN);
-    expect(xs, 'left to right, nine apart: the fallen, the banner, the Wonder, the ritual site').toEqual([
-      xs[0],
-      (xs[0] ?? 0) + 9,
-      (xs[0] ?? 0) + 18,
-      (xs[0] ?? 0) + 27,
-    ]);
+    // (Moonhold is in the first hex, whose middle is 22 across: each mark where theRowOfMarks puts it, whose own test,
+    // tests/unit/a-province-of-the-map-flies-…, checks that none covers another)
+    const { across: theirPlaces } = theRowOfMarks(
+      { dead: true, flag: true, otherFlag: false, wonder: true, ritual: true, barrow: false },
+      false,
+    );
+    expect(xs, 'left to right: the fallen, the banner, the Wonder, the ritual site').toEqual(
+      [theirPlaces.dead, theirPlaces.flag, theirPlaces.wonder, theirPlaces.ritual].map((x) => 22 + (x ?? NaN)),
+    );
+    expect(errs).toEqual([]);
+  });
+
+  test('holy ground’s sparkles stand clear of the heroes, the race’s badge and Terror’s skulls, and the name below the row', () => {
+    // Moonhold is consecrated, Lady Wren stands in it with a host, and a Wonder and a ritual site stand there too: its
+    // sparkles covered her marker, and the row the ends of a long name.
+    const theMap = (explored: number) => ({
+      kingdom: { color: '#123456' },
+      playerIndex: 0,
+      ownedProvinces: [{ id: 1, name: 'Moonhold' }],
+      worldMeta: {
+        cols: 1,
+        rows: 1,
+        provinces: [
+          {
+            id: 1,
+            row: 0,
+            col: 0,
+            terrain: 'plain',
+            name: 'Moonhold',
+            tier: 'owned',
+            race: 'Human',
+            explored,
+            consecrated: true,
+            terror: { pct: 10, stacks: 3 },
+            grandDesign: { name: 'A Wonder', active: true },
+            features: [{ name: 'Old Stones', ritualSite: true }],
+            characters: [{ id: 'w', name: 'Lady Wren', isOwn: true, armyCount: 2 }],
+          },
+        ],
+      },
+    });
+    const the = (selector: string): Element => {
+      const found = doc.querySelector(`#map-fullscreen-modal ${selector}`);
+      if (!found) throw new Error(`the map draws no ${selector}`);
+      return found;
+    };
+    const n = (el: Element, a: string) => Number(el.getAttribute(a));
+    /** The box round an emoji as wide and as high as the widest of the computers' fonts draws it (1.18 of its size),
+     *  its middle 0.35 of its size above the line it stands on. */
+    const theBoxOf = (el: Element) => {
+      const size = n(el, 'font-size');
+      const [x, y, half] = [n(el, 'x'), n(el, 'y') - 0.35 * size, 0.59 * size];
+      return { left: x - half, right: x + half, top: y - half, bottom: y + half };
+    };
+    for (const explored of [0, 60, 100]) {
+      stage(`viewingReport = null; currentReport = ${JSON.stringify(theMap(explored))};`);
+      call('showFullscreenMap');
+      const sparkles = theBoxOf(the('.sym-consec'));
+      const wren = the('.sym-char circle'); // drawn at three quarters of its size, its white rim one wide
+      expect(sparkles.top, 'below her marker').toBeGreaterThanOrEqual(n(wren, 'cy') + 0.75 * (n(wren, 'r') + 0.5));
+      const badge = the('.sym-race circle');
+      expect(sparkles.bottom, 'above the badge').toBeLessThanOrEqual(n(badge, 'cy') - n(badge, 'r'));
+      const theLastSkull = the('.sym-terror g:last-of-type').getAttribute('transform');
+      expect(sparkles.left, 'right of the skulls').toBeGreaterThanOrEqual(
+        Number(/translate\(([-\d.]+)/.exec(theLastSkull ?? '')?.[1]) + 2.8,
+      );
+      expect(sparkles.right, 'inside the hex, whose side is 17.75 from its middle').toBeLessThanOrEqual(22 + 17.8);
+      // the name's capitals stand 2 above its line's middle, and an icon's foot 0.18 of its size below the line it stands on
+      const texts = [...doc.querySelectorAll('#map-fullscreen-modal svg text')];
+      const theName = texts.find((t) => t.textContent === 'Moonhold');
+      if (!theName) throw new Error('the map writes no name');
+      expect(theName.closest('g[data-prov]'), 'above every hex, so that none cuts it').toBeNull();
+      const theNamesTop = n(theName, 'y') - 2;
+      for (const mark of ['.sym-wonder', '.sym-ritual'].map(the))
+        expect(theNamesTop, `${String(explored)}%: the name below the row`).toBeGreaterThanOrEqual(
+          n(mark, 'y') + 0.18 * n(mark, 'font-size'),
+        );
+      const theShare = explored > 0 ? texts.find((t) => t.textContent === `${String(explored)}%`) : null;
+      if (theShare === undefined) throw new Error('the map writes no share explored');
+      const theSharesTop = theShare ? n(theShare, 'y') - 2.5 : Infinity;
+      expect(theSharesTop, 'and above the share explored').toBeGreaterThanOrEqual(n(theName, 'y') + 1);
+    }
     expect(errs).toEqual([]);
   });
 
@@ -480,13 +557,17 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       const mark = doc.querySelector(`#map-fullscreen-modal .${cls}`);
       return Number(mark?.getAttribute('x') ?? /translate\(([-\d.]+)/.exec(mark?.getAttribute('transform') ?? '')?.[1]);
     };
-    // all five marks stand here: seven apart, so that the fifth stays inside its hex; four stay nine apart, as
-    // the case above says
-    const ritualX = Number(doc.querySelector('#map-fullscreen-modal .sym-ritual')?.getAttribute('x'));
-    expect(across('sym-barrow'), 'after the ritual site, seven on').toBe(ritualX + 7);
-    expect(across('sym-wonder'), 'the Wonder before the ritual site').toBe(ritualX - 7);
-    expect(across('sym-flag'), 'the banner before the Wonder').toBe(ritualX - 14);
-    expect(across('sym-dead'), 'the fallen hero still first').toBe(ritualX - 21);
+    // all five marks stand here, each where theRowOfMarks puts it: the barrow last
+    const { across: theirPlaces } = theRowOfMarks(
+      { dead: true, flag: true, otherFlag: false, wonder: true, ritual: true, barrow: true },
+      false,
+    );
+    const theRow = (['dead', 'flag', 'wonder', 'ritual', 'barrow'] as const).map((k) => [
+      across(`sym-${k}`),
+      22 + (theirPlaces[k] ?? NaN),
+    ]);
+    for (const [drawn, itsPlace] of theRow) expect(drawn).toBeCloseTo(itsPlace ?? NaN);
+    expect(theRow.map(([drawn]) => drawn)).toEqual(theRow.map(([drawn]) => drawn ?? 0).sort((a, b) => a - b));
 
     const hex = doc.querySelector('#map-fullscreen-modal g[data-prov="1"]');
     hex?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('click', { bubbles: true, clientX: 5, clientY: 5 }));
@@ -679,7 +760,13 @@ describe('map.ts: the fullscreen map of a staged report', () => {
       expect(kinds[1], `${terrain}: the cracks lie on the fill, under the glyph, the outline and the name`).toBe(
         'cracks',
       );
-      expect(kinds.lastIndexOf('text'), `${terrain}: the name is drawn after them`).toBeGreaterThan(1);
+      const theName = [...(map?.querySelectorAll('text') ?? [])].find((t) =>
+        t.textContent.startsWith(i === 0 ? 'Ashfield' : `Ash ${terrain}`.slice(0, 9)),
+      );
+      expect(
+        Boolean(theName && overlay && overlay.compareDocumentPosition(theName) & 4), // 4: the name follows them
+        `${terrain}: the name is drawn after them`,
+      ).toBe(true);
       expect(overlay?.tagName, 'drawn shapes, not a font glyph').toBe('g');
       expect(overlay?.textContent ?? '').toBe('');
       expect(overlay?.getAttribute('pointer-events'), 'a click falls through to the hex').toBe('none');
