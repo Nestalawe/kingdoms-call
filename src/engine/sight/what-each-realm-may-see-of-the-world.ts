@@ -170,7 +170,7 @@ export interface OtherHeroAsSeen {
   alignment?: AsItIs<string>;
   /** In the list of the heroes it sees, a hero who serves no realm: his temper, his fame (his best skill, topSkillOf)
    *  and what hiring him costs this realm (heroHireWage; null: he won't serve it, or he guards the province). A hero of
-   *  a realm it has met whom its watch-fires show (R-274, R-570): his fame alone. */
+   *  a realm it has met whom its watch-fires show (R-274, R-574): his fame alone. */
   temper?: AsItIs<string>;
   topSkill?: { skill: string; level: number } | null;
   hireWage?: number | null;
@@ -180,7 +180,7 @@ export interface OtherHeroAsSeen {
   /** Held captive (Ransom): no order names him (the order forms and the bots pass him by). */
   heldCaptive?: boolean;
   /** In the list of the heroes it sees, a local chieftain it sees only because he leads his host next to its land
-   *  (R-477) or where its watch-fires reach (R-570): his name and his host's rough size alone, no race, creed, temper
+   *  (R-477) or where its watch-fires reach (R-574): his name and his host's rough size alone, no race, creed, temper
    *  or fame. */
   seenOnlyLeadingAHostNextToItsLand?: true;
   /** Beside its own: charmed last turn, so closed to Charm this turn. */
@@ -328,7 +328,7 @@ export interface HowSeen {
   nextToOwned: boolean;
   /** For a realm whose creed reads the watch-fires (its part 'the-watch-fires'; for any other, none): whether they
    *  reach it (R-274: within 2 of its land, not its own, and remembered), where it sees each hero of
-   *  another realm, and each local chieftain, who leads companies (R-570). */
+   *  another realm, and each local chieftain, who leads companies (R-574). */
   withinTheWatchFires?: boolean;
   /** For a realm that shares an ally's sight (R-276; for any other, none): whether that sight reaches it (the
    *  ally's land, its heroes' provinces, its spies', those next to them and its watch-fires'), where the realm sees each
@@ -722,7 +722,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const ownHeroes = characters.filter((c) => c.player === realm && (c.alive || c.killedThisTurn));
   // where its heroes stand, or fell this turn (the report names the province with each)
   const placesOfItsHeroes = new Set<number>(ownHeroes.map((c) => c.location));
-  // R-477, R-570: a local chieftain the realm sees only because he leads his host next to its land, or where its
+  // R-477, R-574: a local chieftain the realm sees only because he leads his host next to its land, or where its
   // watch-fires reach, shows his name and his host's rough size alone, as another realm's hero at its border does
   // (R-259): its map's sight without its border and its watch-fires doesn't show him
   const aChieftainSeenOnlyAtItsBorder = (c: Character) =>
@@ -772,7 +772,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
           }
         : {}),
       ...(list === 'itSees' && h.player !== null ? { untargetable: encounterUntargetableReason(c) } : {}),
-      // a hero of a realm it has met whom its watch-fires show (R-274, R-570): his best skill, which the report tells as
+      // a hero of a realm it has met whom its watch-fires show (R-274, R-574): his best skill, which the report tells as
       // its fame band; of one it has not met, no more than its border shows
       ...(list === 'itSees' &&
       typeof h.player === 'number' &&

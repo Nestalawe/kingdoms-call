@@ -33,7 +33,7 @@ export interface SightContext {
    *  armies); none: the question doesn't ask it (the hiring list's, the province intelligence's). */
   nextToOwned?: Set<number> | undefined;
   /** The provinces its watch-fires reach (R-274: theProvincesTheWatchFiresReach), where it sees any
-   *  other realm's hero, and any local chieftain, who leads companies (R-570); none: the realm reads no watch-fires, or
+   *  other realm's hero, and any local chieftain, who leads companies (R-574); none: the realm reads no watch-fires, or
    *  the question doesn't ask it. */
   withinTheWatchFires?: Set<number> | undefined;
   /** The sight of each ally whose sight it shares (R-276: theAlliesWhoseSightARealmShares): the ally, its own
@@ -127,7 +127,7 @@ const THE_RULES_THAT_HIDE_A_HERO_FROM_THE_WATCH_FIRES: readonly ARuleThatHidesAH
   // Call the Mist (R-382)
   (gs, viewerPi, c) => theMistHidesHimFrom(gs, viewerPi, c.player, c.location),
 ];
-/** Whether realm `viewerPi`'s watch-fires show hero `c` (R-274, R-570): he serves another realm, at war with it or not,
+/** Whether realm `viewerPi`'s watch-fires show hero `c` (R-274, R-574): he serves another realm, at war with it or not,
  *  or is a local chieftain (never a wanderer), leads companies, and stands in a province they reach (the context's
  *  `withinTheWatchFires`), and no rule hides him from them. Invisibility hides none who leads companies (R-158). */
 export function theWatchFiresShowHim(gs: GameState, viewerPi: number, c: Character, ctx: SightContext): boolean {
@@ -217,7 +217,7 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
     (asItsGuardReadsIt(c.armies) ?? []).length > 0 &&
     !theHiddenPathsHideHim(gs, c);
   // A realm's watch-fires show another realm's hero, or a local chieftain, leading companies where they reach (R-274,
-  // R-570)
+  // R-574)
   const seenByItsWatchFires = theWatchFiresShowHim(gs, viewerPi, c, ctx);
   if (!coLoc && !ownHere && !spied && !leadingArmiesBesideItsLand && !seenByItsWatchFires) return false; // no line of sight at all
   if (theHerosInvisibilityHidesHimNow(c, gs.turn)) return false; // Invisibility beats even a spy

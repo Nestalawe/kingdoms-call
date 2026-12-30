@@ -1,4 +1,4 @@
-# R-570: A Good realm's watch-fires show every general and every local chieftain, not only enemies at war
+# R-574: A Good realm's watch-fires show every general and every local chieftain, not only enemies at war
 
 - **Decided:** 2026-12-30, a maintainer
 - **Status:** Confirmed

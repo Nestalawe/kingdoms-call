@@ -1,4 +1,4 @@
-// Watch-fires (R-274, widened by R-570). A Good realm sees every hero of any other realm, and every local chieftain,
+// Watch-fires (R-274, widened by R-574). A Good realm sees every hero of any other realm, and every local chieftain,
 // who leads companies in a province within 2 of its land that it has seen before (one its `_provMemory` holds), with
 // his host's rough size; a hero of a realm it has met, with his best skill told as a fame band too. Not a hero three
 // provinces off, not one in a province it has never seen, not one travelling alone, not a wanderer, and not for a
@@ -227,7 +227,7 @@ test('in a province the Good realm has never seen, he is not seen', async () => 
   expect(!!seenInTheView()).toBe(false);
 });
 
-test('a hero of a realm not at war with it is seen as an enemy is: neutral or allied (R-570)', async () => {
+test('a hero of a realm not at war with it is seen as an enemy is: neutral or allied (R-574)', async () => {
   const { G, theirs, ring2, moveTo, remember, report, seenInTheView, onTheMapAt } = await stage();
   moveTo(theirs, ring2);
   remember(ring2);
@@ -248,7 +248,7 @@ test('a hero of a realm not at war with it is seen as an enemy is: neutral or al
   expect({ neutral: seenWhile('neutral'), allied: seenWhile('allied') }).toEqual({ neutral: seen, allied: seen });
 });
 
-test('a hero of a realm it has not met is seen with his host’s rough size and no skill, and his realm stays unmet (R-570)', async () => {
+test('a hero of a realm it has not met is seen with his host’s rough size and no skill, and his realm stays unmet (R-574)', async () => {
   const { G, realm0, theirs, ring2, moveTo, remember, seenInTheView, aPhaseEnds } = await stage();
   moveTo(theirs, ring2);
   remember(ring2);
@@ -262,7 +262,7 @@ test('a hero of a realm it has not met is seen with his host’s rough size and 
   expect(realm0._encountered, 'his realm is not met through the fires').toEqual([]);
 });
 
-test('a local chieftain leading companies is seen: his name and his host’s rough size alone; a wanderer is not (R-570)', async () => {
+test('a local chieftain leading companies is seen: his name and his host’s rough size alone; a wanderer is not (R-574)', async () => {
   const { theirs, ring2, moveTo, remember, report, seenInTheView, onTheMapAt, sighted } = await stage();
   moveTo(theirs, ring2);
   theirs.player = null;
