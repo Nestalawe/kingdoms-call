@@ -335,6 +335,78 @@ export type Database = {
         };
         Relationships: [];
       };
+      kept_turn_contents: {
+        Row: {
+          kept_turn_id: string;
+          seed: number;
+          slots: string;
+          state: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          kept_turn_id: string;
+          seed: number;
+          slots: string;
+          state: string;
+        };
+        Update: {
+          kept_turn_id?: string;
+          seed?: number;
+          slots?: string;
+          state?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'kept_turn_contents_kept_turn_id_fkey';
+            columns: ['kept_turn_id'];
+            isOneToOne: true;
+            referencedRelation: 'kept_turns';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      kept_turns: {
+        Row: {
+          build: string | null;
+          game_id: string;
+          id: string;
+          ran_at: string;
+          result_hash: string | null;
+          save_version: number | null;
+          size_bytes: number;
+          turn: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          build?: string | null;
+          game_id: string;
+          id?: string;
+          ran_at?: string;
+          result_hash?: string | null;
+          save_version?: number | null;
+          size_bytes: number;
+          turn: number;
+        };
+        Update: {
+          build?: string | null;
+          game_id?: string;
+          id?: string;
+          ran_at?: string;
+          result_hash?: string | null;
+          save_version?: number | null;
+          size_bytes?: number;
+          turn?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'kept_turns_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       message_reports: {
         Row: {
           created_at: string;
@@ -557,6 +629,7 @@ export type Database = {
       is_site_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       kc_db_version: { Args: Record<PropertyKey, never>; Returns: string };
       kc_set_overlord: { Args: { p_email: string; p_replace?: boolean }; Returns: string };
+      may_open_kept_turn: { Args: { p_kept_turn: string }; Returns: boolean };
       overlord_accounts: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -573,6 +646,10 @@ export type Database = {
       };
       reassign_game: { Args: { p_game: string; p_new_gm: string }; Returns: undefined };
       rename_player: { Args: { p_name: string; p_user: string }; Returns: undefined };
+      save_turn: {
+        Args: { p_game: string; p_kept: Json; p_meta: Json; p_new_state: Json; p_status: string; p_turn: number };
+        Returns: string;
+      };
       submit_orders: {
         Args: { p_for_turn: number; p_game: string; p_orders: Json; p_submitted: boolean };
         Returns: undefined;
