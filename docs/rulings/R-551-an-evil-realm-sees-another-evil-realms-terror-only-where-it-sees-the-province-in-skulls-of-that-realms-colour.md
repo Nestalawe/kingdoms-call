@@ -20,6 +20,9 @@ The computer realms plan from what their realm sees, so this holds for them too.
 This changes [R-102](R-102-terror.md) and
 [R-531](R-531-a-realm-sees-the-terror-on-the-provinces-it-holds-and-whose-it-is-once-met.md), by which an Evil realm saw every province's Terror.
 
+**Note:** since [R-572](R-572-only-the-realm-whose-terror-it-is-knows-when-it-fades.md) (30 December 2026) an Evil realm is told when a stack fades only for its own
+Terror, not for another realm's that it sees.
+
 Example: Vesk's Terror lies on Brackmoor, next to Grimholt's land, and on the far coast. Both realms are Evil, and have
 met. Grimholt's map shows two skulls in Vesk's colour on Brackmoor, and nothing on the coast.
 

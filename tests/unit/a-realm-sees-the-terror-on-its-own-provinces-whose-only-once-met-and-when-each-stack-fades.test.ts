@@ -1,5 +1,6 @@
-// R-531: a realm sees the Terror on the provinces it holds: how many stacks, the share its defenders lose, the turn at
-// whose start each stack fades, and whose Terror it is, by name and colour, once it has met that realm. It sees none on a
+// R-531: a realm sees the Terror on the provinces it holds: how many stacks, the share its defenders lose, and whose
+// Terror it is, by name and colour, once it has met that realm. Only the realm whose Terror it is sees the turn at whose
+// start each stack fades (R-572): no other realm's view or report holds it. A realm sees none on a
 // province it does not hold (an Evil realm sees more: R-551), and no other realm sees the
 // Terror on its provinces. What may be seen (playerView), and the report's reading of it (buildTurnReport): its map's
 // records and its own provinces' list.
@@ -30,7 +31,7 @@ interface Reading {
   byYou: boolean;
   itsRealmsName: string | null;
   itsRealmsColour: string | null;
-  theTurnsAtWhoseStartItsStacksFade: number[];
+  theTurnsAtWhoseStartItsStacksFade?: number[];
 }
 interface Report {
   worldMeta?: { provinces?: ({ id: number; terror?: Reading } | null)[] };
@@ -68,9 +69,7 @@ test('the holder may see its province’s Terror, without the seat of a realm it
   const theTerror = (realm: number, id: number) => viewOf(realm).provinces[id]?.terror;
   expect(theTerror(1, theGoodRealmsHome.id), 'the Good realm, of its own home').toEqual({
     _terrorStacks: 2,
-    _terrorTurn: G.turn,
     _terrorPct: 0.1,
-    _terrorLaidOnTurns: [G.turn - 1, G.turn],
     itsRealmsName: null,
     itsRealmsColour: null,
   });
@@ -94,7 +93,7 @@ test('the holder may see its province’s Terror, without the seat of a realm it
   expect(theTerror(1, theGoodRealmsHome.id)).not.toHaveProperty('_terrorisedBy');
 });
 
-test('the holder’s report reads it on its map and in its provinces’ list, with the turn each stack fades; another realm’s report reads none (R-531)', async () => {
+test('the holder’s report reads it on its map and in its provinces’ list, without the turn each stack fades, which its own realm alone reads (R-531, R-572)', async () => {
   const { G, theGoodRealmsHome, theNeutralRealmsHome, reportOf } = await theStagedWorld();
   const theReading: Reading = {
     pct: 20,
@@ -102,7 +101,6 @@ test('the holder’s report reads it on its map and in its provinces’ list, wi
     byYou: false,
     itsRealmsName: null,
     itsRealmsColour: null,
-    theTurnsAtWhoseStartItsStacksFade: [G.turn + 2, G.turn + 3],
   };
   const good = reportOf(1);
   expect(good.ownedProvinces?.find((p) => p.id === theGoodRealmsHome.id)?.terror).toEqual(theReading);
@@ -111,7 +109,6 @@ test('the holder’s report reads it on its map and in its provinces’ list, wi
     good.worldMeta?.provinces?.find((r) => r?.id === theNeutralRealmsHome.id)?.terror,
     'none on a province it does not hold',
   ).toBeUndefined();
-  // a save from before each stack kept its turn: every stack fades together
   expect(
     reportOf(2).ownedProvinces?.find((p) => p.id === theNeutralRealmsHome.id)?.terror,
     'the Neutral realm, of its own home',
@@ -121,7 +118,6 @@ test('the holder’s report reads it on its map and in its provinces’ list, wi
     byYou: false,
     itsRealmsName: null,
     itsRealmsColour: null,
-    theTurnsAtWhoseStartItsStacksFade: [G.turn + 3],
   });
   expect(
     (reportOf(2).worldMeta?.provinces ?? []).filter((r) => r?.terror).map((r) => r?.id),
@@ -134,11 +130,17 @@ test('the holder’s report reads it on its map and in its provinces’ list, wi
     itsRealmsName: G.players[0]?.name,
     itsRealmsColour: G.players[0]?.color,
   });
-  // the Evil realm's reading of its own Terror carries the same turns, and its own name
+  // the Evil realm's reading of its own Terror carries the turns, and its own name
   expect(reportOf(0).worldMeta?.provinces?.find((r) => r?.id === theGoodRealmsHome.id)?.terror).toEqual({
     ...theReading,
     byYou: true,
     itsRealmsName: G.players[0]?.name,
     itsRealmsColour: G.players[0]?.color,
+    theTurnsAtWhoseStartItsStacksFade: [G.turn + 2, G.turn + 3],
   });
+  // a save from before each stack kept its turn: every stack fades together
+  expect(
+    reportOf(0).worldMeta?.provinces?.find((r) => r?.id === theNeutralRealmsHome.id)?.terror
+      ?.theTurnsAtWhoseStartItsStacksFade,
+  ).toEqual([G.turn + 3]);
 });

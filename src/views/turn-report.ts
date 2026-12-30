@@ -350,22 +350,26 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 // terrorReadingOf(p, viewer) → {pct, stacks, byYou, itsRealmsName, itsRealmsColour,
 // theTurnsAtWhoseStartItsStacksFade} or null
 // when no Terror grips the province. Each stack fades at the start of the third turn after the one it was laid in
-// (R-530); a save with no turn for each stack reads them all as laid on the last one's turn.
+// (R-530); a save with no turn for each stack reads them all as laid on the last one's turn. Those turns are in the
+// reading of the realm whose Terror it is, and in no other's (R-572: the view hands no other realm the turns).
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
   const n = Math.min(TERROR_MAX_STACKS, Number(p?._terrorStacks) | 0);
-  if (!(n > 0) || p?._terrorTurn == null) return null;
+  if (!p || !(n > 0)) return null;
+  const byYou = p._terrorisedBy === viewer;
   const theLastTurn = p._terrorTurn;
   const per = typeof p._terrorPct === 'number' && p._terrorPct > 0 ? p._terrorPct : TERROR_PCT_PER_STACK;
   const theTurnsLaidOn = p._terrorLaidOnTurns
     ? p._terrorLaidOnTurns.slice(-n)
-    : Array.from({ length: n }, () => theLastTurn);
+    : theLastTurn == null
+      ? []
+      : Array.from({ length: n }, () => theLastTurn);
   return {
     pct: theTerrorsFigureShown(per * n),
     stacks: n,
-    byYou: p._terrorisedBy === viewer,
+    byYou,
     itsRealmsName: p.itsRealmsName,
     itsRealmsColour: p.itsRealmsColour,
-    theTurnsAtWhoseStartItsStacksFade: theTurnsLaidOn.map(theTurnAtWhoseStartAStackOfTerrorFades),
+    ...(byYou ? { theTurnsAtWhoseStartItsStacksFade: theTurnsLaidOn.map(theTurnAtWhoseStartAStackOfTerrorFades) } : {}),
   };
 }
 export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheReport | null = null) {
@@ -2363,7 +2367,7 @@ function theTerrorARealmSees(
         const t = _tr(p.id);
         if (t)
           intel.push(
-            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your' : 'its realm and its'} allies, each stack for three turns, or until it changes hands.`,
+            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your allies, each stack for three turns, or until it changes hands' : 'its realm and its allies; all of it goes if the province changes hands'}.`,
           );
       });
   }

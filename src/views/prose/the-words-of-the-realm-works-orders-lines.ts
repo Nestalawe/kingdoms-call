@@ -117,6 +117,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
     case 'dread is spread only beyond the realm':
       return `${fact.heroName}: ${fact.provinceName} is your own realm's ground — dread is spread only in a province your realm doesn't hold.`;
     case 'a hero spreads dread anew where Terror grips':
+      if (!fact.theTerrorIsHisRealms)
+        return `💀 Spread Dread — ${fact.heroName} spreads dread anew through ${fact.provinceName}: no stack is added, and the ${fact.stacks === 1 ? '1 stack' : `${String(fact.stacks)} stacks`} of another realm's Terror there ${fact.stacks === 1 ? 'is' : 'are'} renewed.`;
       return `💀 Spread Dread — ${fact.heroName} spreads dread anew through ${fact.provinceName}: no stack is added, and the ${fact.stacks === 1 ? '1 stack of Terror there lasts' : `${String(fact.stacks)} stacks of Terror there last`} three turns from this turn.`;
     case 'a hero spreads dread':
       return `💀 Spread Dread — ${fact.heroName} spreads dread through ${fact.provinceName}: a stack of ${fact.realmName}'s Terror falls on it, and its defenders fight demoralised against ${fact.realmName} and its allies, for three turns or until the province changes hands.`;

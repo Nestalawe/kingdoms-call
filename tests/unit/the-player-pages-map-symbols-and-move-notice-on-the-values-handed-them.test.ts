@@ -267,7 +267,7 @@ describe('map-symbols.ts: the popup’s lines', () => {
     expect(terrorNoteP({ terror: { pct: 0, stacks: 1 } })).toBe('');
     expect(terrorNoteP({ terror: {} })).toBe('');
   });
-  test('the Terror on a province the realm holds: whose it is once met, and the turn each stack fades (R-531)', () => {
+  test('the Terror on a province the realm holds: whose it is once met; the turn each stack fades, of the realm’s own Terror alone (R-531, R-572)', () => {
     const theNote = (terror: Record<string, unknown>) => html(terrorNoteP({ terror }, true));
     expect(
       theNote({
@@ -278,12 +278,15 @@ describe('map-symbols.ts: the popup’s lines', () => {
         theTurnsAtWhoseStartItsStacksFade: [7, 9],
       }),
     ).toBe(
-      '<br><span style="color:#701010">💀 Terror 20% — 2 stacks of Grimholt’s: its defenders fight at −20% against Grimholt and its allies. One stack fades when turn 7 begins, one when turn 9 begins; all go if the province changes hands</span>',
+      '<br><span style="color:#701010">💀 Terror 20% — 2 stacks of Grimholt’s: its defenders fight at −20% against Grimholt and its allies; all go if the province changes hands</span>',
     );
     expect(
       theNote({ pct: 10, stacks: 1, byYou: false, itsRealmsName: null, theTurnsAtWhoseStartItsStacksFade: [8] }),
     ).toBe(
-      '<br><span style="color:#701010">💀 Terror 10% — 1 stack of a realm you have not met: its defenders fight at −10% against that realm and its allies. It fades when turn 8 begins, or sooner if the province changes hands</span>',
+      '<br><span style="color:#701010">💀 Terror 10% — 1 stack of a realm you have not met: its defenders fight at −10% against that realm and its allies; it goes if the province changes hands</span>',
+    );
+    expect(theNote({ pct: 10, stacks: 1, byYou: true, theTurnsAtWhoseStartItsStacksFade: [8] })).toContain(
+      'against you and your allies. It fades when turn 8 begins, or sooner if the province changes hands',
     );
     expect(
       theNote({

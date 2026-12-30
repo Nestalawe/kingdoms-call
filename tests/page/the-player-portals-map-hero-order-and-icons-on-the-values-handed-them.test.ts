@@ -497,7 +497,9 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     );
     const tt = doc.getElementById('map-tooltip');
     expect(tt?.textContent).toContain('Terror 20% — 2 stacks of Grimholt’s');
-    expect(tt?.textContent).toContain('One stack fades when turn 7 begins, one when turn 9 begins');
+    // a report made before R-572 still holds the turns: the popup of another realm's Terror no longer says them
+    expect(tt?.textContent).toContain('against Grimholt and its allies; all go if the province changes hands');
+    expect(tt?.textContent).not.toContain('begins');
     call('_closeMapTip');
 
     stage('applyMapSymLegend()');

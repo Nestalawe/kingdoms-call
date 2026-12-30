@@ -292,13 +292,15 @@ export interface FeatureAsKnown {
 
 /** The terror that grips a province (terrorReadingOf reads it): that of a province the realm holds (R-531); for an Evil
  *  realm, its own Terror wherever it lies, and another's on a province it sees now (R-551). The seat of the Terror's
- *  realm is an Evil realm's to see alone; its name and colour are given once the viewer has met it. */
+ *  realm is an Evil realm's to see alone; its name and colour are given once the viewer has met it. The turns its stacks
+ *  were laid on, which tell when each fades, are the Terror's own realm's alone: any other realm's view has none (R-572). */
 export interface TerrorAsSeen {
   _terrorStacks: AsItIs<number>;
-  _terrorTurn: AsItIs<number>;
+  /** The turn the last stack was laid on (its own realm's alone). */
+  _terrorTurn?: AsItIs<number>;
   _terrorPct: AsItIs<number>;
-  /** The turn each stack was laid on, the oldest first (a save from before R-530 has none). */
-  _terrorLaidOnTurns: AsItIs<readonly number[]>;
+  /** The turn each stack was laid on, the oldest first (its own realm's alone; a save from before R-530 has none). */
+  _terrorLaidOnTurns?: AsItIs<readonly number[]>;
   _terrorisedBy?: AsItIs<number>;
   /** The name of the Terror's realm, once the viewer has met it (itself too); null before. */
   itsRealmsName: string | null;
@@ -1193,14 +1195,15 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       ...(heroesInItsProvinceIntelligence ? { heroesInItsProvinceIntelligence } : {}),
       // a realm sees the Terror on a province it holds (R-531); an Evil realm also its own Terror wherever it lies,
       // and another's on a province it sees now (R-551). Whose it is: by name and colour, once the viewer has met that
-      // realm; the seat goes to an Evil realm alone
+      // realm; the seat goes to an Evil realm alone; and the turns that tell when it fades, to its own realm alone (R-572)
       ...(Number(q._terrorStacks) > 0 && (owned || (evil && (onTheMapNow || q._terrorisedBy === realm)))
         ? {
             terror: {
               _terrorStacks: q._terrorStacks,
-              _terrorTurn: q._terrorTurn,
               _terrorPct: q._terrorPct,
-              _terrorLaidOnTurns: q._terrorLaidOnTurns,
+              ...(q._terrorisedBy === realm
+                ? { _terrorTurn: q._terrorTurn, _terrorLaidOnTurns: q._terrorLaidOnTurns }
+                : {}),
               ...(evil ? { _terrorisedBy: q._terrorisedBy } : {}),
               itsRealmsName: theTerrorsRealmOnceMet?.name ?? null,
               itsRealmsColour: theTerrorsRealmOnceMet?.color ?? null,

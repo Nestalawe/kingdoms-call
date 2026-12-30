@@ -83,7 +83,7 @@ describe("Spread Dread lays a stack of the hero's realm's Terror where he stands
     expect(terrorOn(fernwick)).toEqual({ stacks: 2, by: 2 });
     expect([fernwick['_terrorLaidOnTurns'], fernwick['_terrorTurn'], fernwick['_terrorPct']]).toEqual([[7, 7], 7, 0.1]);
     expect(toldTo(b, mord)).toEqual([
-      '💀 Spread Dread — Captain Mord spreads dread anew through Fernwick: no stack is added, and the 2 stacks of Terror there last three turns from this turn.',
+      "💀 Spread Dread — Captain Mord spreads dread anew through Fernwick: no stack is added, and the 2 stacks of another realm's Terror there are renewed.",
     ]);
   });
   test('a second Spread Dread there in the same turn changes nothing more: one stack stays one', () => {
