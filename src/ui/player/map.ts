@@ -932,7 +932,8 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     }
 
     // The flags (R-570): the player's own, in his colour, in any province where a hero of his leads units, at sea too;
-    // and beside it the largest other host's that his report shows there, in its realm's colour (a chieftain's: grey).
+    // and beside it the largest other host's that his report shows there, in its realm's colour
+    // (grey: a hero of no realm).
     const theFlags = [
       [theRow.across.flag, playerColor],
       [theRow.across.otherFlag, theOtherFlagsColour],
