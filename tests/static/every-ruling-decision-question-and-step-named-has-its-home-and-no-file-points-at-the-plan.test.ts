@@ -27,9 +27,18 @@ const THIS_FILE = path
   .split(path.sep)
   .join('/');
 
+/** Each file's text once read. Every file below is read as this file loads, so no test's time limit holds the reading,
+ *  which is slow on a busy computer. */
+const THE_TEXTS_READ = new Map<string, string>();
 // A home that is missing reads as empty, so the first test below says so, and every reference to it fails.
-const read = (file: string): string =>
-  fs.existsSync(path.join(ROOT, file)) ? fs.readFileSync(path.join(ROOT, file), 'utf8') : '';
+const read = (file: string): string => {
+  const held = THE_TEXTS_READ.get(file);
+  if (held !== undefined) return held;
+  const full = path.join(ROOT, file);
+  const text = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+  THE_TEXTS_READ.set(file, text);
+  return text;
+};
 const filesIn = (folder: string): string[] =>
   fs.existsSync(path.join(ROOT, folder))
     ? fs
@@ -51,6 +60,7 @@ const THE_PUBLIC_FILES: string[] = gitInThisCheckout(ROOT, [
   .split('\0')
   .filter((f) => f !== '' && TEXT.test(path.basename(f)) && fs.existsSync(path.join(ROOT, f)))
   .sort();
+THE_PUBLIC_FILES.forEach(read);
 
 /** Where a reference is read: the docs, the code, the tests, the tools, CLAUDE.md and the skills. */
 const READ_FOR_REFERENCES = THE_PUBLIC_FILES.filter(
@@ -165,10 +175,23 @@ interface Reference {
   name: string;
 }
 
-function referencesIn(find: (text: string) => { name: string; at: number }[]): Reference[] {
-  return READ_FOR_REFERENCES.flatMap((file) => {
+/** Every reference `find` finds in `files`. It gives them in the order they stand in the text, so the lines are counted
+ *  once through each file, not from its top for each one. */
+function referencesIn(
+  find: (text: string) => { name: string; at: number }[],
+  files: readonly string[] = READ_FOR_REFERENCES,
+): Reference[] {
+  return files.flatMap((file) => {
     const text = read(file);
-    return find(text).map(({ name, at }) => ({ file, line: text.slice(0, at).split('\n').length, name }));
+    let line = 1;
+    let nextLineAt = text.indexOf('\n');
+    return find(text).map(({ name, at }) => {
+      while (nextLineAt >= 0 && nextLineAt < at) {
+        line += 1;
+        nextLineAt = text.indexOf('\n', nextLineAt + 1);
+      }
+      return { file, line, name };
+    });
   });
 }
 
@@ -253,13 +276,15 @@ describe('every fact the repository names has its home in docs/', () => {
 describe('no public file points at the private plan', () => {
   test("no file names the plan's NEXT.md, PARKED.md or STATUS.md, or a path inside plan/", () => {
     const pointer = /\b(?:NEXT|PARKED|STATUS)\.md\b|(?<![\w/-])plan\/[\w<.-]/g;
-    const found = THE_PUBLIC_FILES.filter((f) => f !== THIS_FILE && !(f in THE_PLANS_FOLDER_ON_PURPOSE)).flatMap(
-      (file) =>
-        read(file)
-          .split('\n')
-          .flatMap((line, i) => (line.match(pointer) ?? []).map((m) => `${file}:${String(i + 1)} ${m}`)),
-    );
-    expect(found).toEqual([]);
+    const files = THE_PUBLIC_FILES.filter((f) => f !== THIS_FILE && !(f in THE_PLANS_FOLDER_ON_PURPOSE));
+    expect(
+      shown(
+        referencesIn(
+          matchesOf(pointer, (m) => m[0]),
+          files,
+        ),
+      ),
+    ).toEqual([]);
   });
 
   test('each file let off still names a path inside plan/', () => {

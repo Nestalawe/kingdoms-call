@@ -30,6 +30,11 @@ const markdownUnder = (folder: string): string[] =>
     .sort();
 
 const THE_FILES = ['CLAUDE.md', ...markdownUnder('docs')];
+/** Each file's lines, read as this file loads: a test's time limit holds no reading, which is slow on a busy computer. */
+const THE_LINES_OF_EACH_FILE = THE_FILES.map((file) => ({
+  file,
+  lines: fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n'),
+}));
 
 /** Digits standing alone: not after a letter, a digit, a hyphen, a full stop or "#", nor before a letter or a hyphen. */
 const A_NUMBER = /(?<![\w.#-])\d+(?![\w-])/;
@@ -61,13 +66,10 @@ describe('no line of the docs pairs a ratchet count with a figure', () => {
   });
 
   test('no line of docs/ or CLAUDE.md gives a ratchet count its figure', () => {
-    const found = THE_FILES.flatMap((file) =>
-      fs
-        .readFileSync(path.join(ROOT, file), 'utf8')
-        .split('\n')
-        .flatMap((line, i) =>
-          theKeysPairedWithANumber(line, KEYS).map((key) => `${file}:${String(i + 1)}: \`${key}\` beside a number`),
-        ),
+    const found = THE_LINES_OF_EACH_FILE.flatMap(({ file, lines }) =>
+      lines.flatMap((line, i) =>
+        theKeysPairedWithANumber(line, KEYS).map((key) => `${file}:${String(i + 1)}: \`${key}\` beside a number`),
+      ),
     );
     expect(found).toEqual([]);
   });
