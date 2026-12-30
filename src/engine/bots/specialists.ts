@@ -89,6 +89,7 @@ import {
   botSkillsUnknown,
   botSchoolLevelTheOrderCounts,
   theCastsAHeroMayMakeAfterTheseOrders,
+  theHeroesHeCastsAmongIn,
   theSchoolLevelAHeroCastsAtAfterTheseOrders,
 } from './strategy.ts';
 import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
@@ -1344,6 +1345,9 @@ export function botMageOrders(
   // idea 6: CHARM a seen wanderer in reach instead of paying his wage (court under the cap)
   // a school at the level the Cast Spell order counts it: his items' levels too
   const schoolLevel = (school: string) => botSchoolLevelTheOrderCounts(input, c, school);
+  // and the level he casts it at in a province he walks to, where no comrade's aura goes with him
+  const schoolLevelIn = (school: string, provId: number) =>
+    botSchoolLevelTheOrderCounts(input, c, school, undefined, theHeroesHeCastsAmongIn(input, c, provId));
   if (schoolLevel('psychic') >= 1) {
     const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     let bestW: { readonly h: Character; readonly d: number } | null = null;
@@ -1363,7 +1367,7 @@ export function botMageOrders(
           h.location === c.location
             ? 0
             : botPathLenAny(input, P, h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm);
-        if (d == null) continue;
+        if (d == null || schoolLevelIn('psychic', h.location) < 1) continue;
         if (!bestW || d < bestW.d) bestW = { h, d };
       }
     if (bestW && pre.length + bestW.d < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
@@ -1482,6 +1486,7 @@ export function botMageOrders(
     let bestX: { readonly X: ProvinceAsSeen | Province; readonly d: number } | null = null;
     for (const X of theProvincesItsViewListsWithGaps(input)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(input, X.id)) continue;
+      if (schoolLevelIn('necromancy', X.id) < 1) continue;
       // its own land from its view; land no realm holds as its map shows the holder, seen now or as last seen:
       // a holder it never saw is no land it knows to be free
       if (botTheHolderAsItsMapShows(input, X) !== null && !whetherTheProvinceIsItsOwnAsItsViewShows(input, X)) continue;
@@ -1499,7 +1504,7 @@ export function botMageOrders(
             botMoveOrder(d, 'To the battlefield dead of ' + theNameItsViewOrMemoryGives(input, graves.id)),
           ),
         ];
-        const lim = theCastsAHeroMayMakeAfterTheseOrders(input, c, 'necromancy', out);
+        const lim = theCastsAHeroMayMakeAfterTheseOrders(input, c, 'necromancy', out, [c]); // he walks there alone
         for (let i = 0; i < lim && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
           out.push({
             action: 'cast_spell',
@@ -1520,6 +1525,7 @@ export function botMageOrders(
     const theView = input.view();
     for (const X of theView.provinces) {
       if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || X.terrain === 'sea') continue;
+      if (schoolLevelIn('white', X.id) < 1) continue;
       const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, true);
       if (
         d == null ||

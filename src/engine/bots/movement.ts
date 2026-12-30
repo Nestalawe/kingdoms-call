@@ -90,6 +90,7 @@ import {
   botSpend,
   botUnderAttack,
   botSchoolLevelTheOrderCounts,
+  theHeroesHeCastsAmongIn,
   theSchoolLevelAHeroCastsAtAfterTheseOrders,
 } from './strategy.ts';
 import {
@@ -307,7 +308,10 @@ export function botResurrectErrands(
     if (theWageHeWouldDraw && !botCanAfford(botLedger(input), 0, theWageHeWouldDraw)) return;
     let best: { c: Character; path: (number | undefined)[] } | null = null;
     for (const c of all) {
-      if (assigned.has(c.id) || c._isHeir || botSchoolLevelTheOrderCounts(input, c, 'white') < 1) continue; // its items' levels too
+      if (assigned.has(c.id) || c._isHeir) continue;
+      // its items' levels too, and a comrade's aura only where the grave lies beside them both
+      const beside = theHeroesHeCastsAmongIn(input, c, X.id);
+      if (botSchoolLevelTheOrderCounts(input, c, 'white', undefined, beside) < 1) continue;
       if (roles.leaders.includes(c.id) && theUnitsWithGapsOf(c).length) continue; // a general with a host keeps to the war
       const hp = theHitPointsOf(c);
       if (hp < c.maxHp * theFallen.theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen) continue;
@@ -328,7 +332,8 @@ export function botResurrectErrands(
       .slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
       .forEach((d) => mv.push(aMoveOrderOnThePath(d, 'To raise ' + String(g.name))));
     if (best.path.length <= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) {
-      const casts = Math.min(botCastLimit(input, c, 'white'), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length);
+      const theLimit = botCastLimit(input, c, 'white', undefined, theHeroesHeCastsAmongIn(input, c, X.id));
+      const casts = Math.min(theLimit, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length);
       for (let i = 0; i < casts; i++)
         mv.push({
           action: 'cast_spell',
@@ -1090,7 +1095,8 @@ export function runBotMovement(
             // RAIDER: walk into enemy land and cast; Invisibility first if the school allows.
             if (botOffensiveMagic(input, c, pre) >= 1) {
               const raid = botRaidTarget(input, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
-              if (raid) {
+              // a comrade's aura stays behind when he walks there
+              if (raid && botOffensiveMagic(input, c, pre, theHeroesHeCastsAmongIn(input, c, raid.P.id)) >= 1) {
                 const path = botPathAny(input, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
                 const mv = path
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
