@@ -53,6 +53,23 @@ function stage() {
   return { b, realm };
 }
 
+/** Deals the land: 45 in a hundred to realm 0, half to realm 2, the rest to realm 1. The Reckoning counts the land's
+ *  wealth, the sea's too, so each land is worth the same here and the sea nothing: by the seed's own wealth, realm 0 and
+ *  its ally may hold too little to call it. Gives back the land. */
+function theLandDealtSoItNeedsItsAlly(b: ReturnType<typeof aBotBoard>) {
+  const provinces = b.state().world.provinces;
+  const land = provinces.filter((p) => p.terrain !== 'sea');
+  const ours = Math.round(land.length * 0.45);
+  const theAllys = Math.round(land.length * 0.5);
+  provinces.forEach((p) => {
+    p.tax = p.terrain === 'sea' ? 0 : 2;
+  });
+  land.forEach((p, i) => {
+    b.own(p, i < ours ? 0 : i < ours + theAllys ? 2 : 1);
+  });
+  return land;
+}
+
 /** Realm 0's declarations this turn, as the bots' diplomacy writes them. */
 function itsDeclarations(G: ReturnType<ReturnType<typeof aBotBoard>['state']>) {
   const diploDeclarations: Record<number, Record<string, string>> = {};
@@ -256,12 +273,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     realm(2)['alignment'] = 'Evil';
     const G = b.state();
     // realm 0 holds 45 in a hundred of the land, its ally realm 2 half, realm 1 the rest: enough with the ally, not alone
-    const land = G.world.provinces.filter((p) => p.terrain !== 'sea');
-    const ours = Math.round(land.length * 0.45);
-    const theAllys = Math.round(land.length * 0.5);
-    land.forEach((p, i) => {
-      b.own(p, i < ours ? 0 : i < ours + theAllys ? 2 : 1);
-    });
+    const land = theLandDealtSoItNeedsItsAlly(b);
     const kingsHome = b.must(land[0], 'a province of its own');
     b.must(
       G.characters.find((c) => c.player === 0 && c.isKing),
@@ -284,12 +296,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     realm(2)['alignment'] = 'Evil';
     const G = b.state();
     // as the case above: enough land with its ally, not alone
-    const land = G.world.provinces.filter((p) => p.terrain !== 'sea');
-    const ours = Math.round(land.length * 0.45);
-    const theAllys = Math.round(land.length * 0.5);
-    land.forEach((p, i) => {
-      b.own(p, i < ours ? 0 : i < ours + theAllys ? 2 : 1);
-    });
+    const land = theLandDealtSoItNeedsItsAlly(b);
     b.must(
       G.characters.find((c) => c.player === 0 && c.isKing),
       'its king',
