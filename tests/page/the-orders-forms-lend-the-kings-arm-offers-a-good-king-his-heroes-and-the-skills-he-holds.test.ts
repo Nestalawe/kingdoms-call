@@ -9,6 +9,7 @@
 // in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account and no
 // game), as Swear a Vow's page test boots it.
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 

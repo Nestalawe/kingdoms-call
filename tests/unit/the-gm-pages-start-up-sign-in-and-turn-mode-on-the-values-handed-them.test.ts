@@ -5,6 +5,7 @@
 // stood in; each function is called on a jsdom document set as the page's own. A page test would boot the whole page
 // and sign in to reach each of them.
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import { fmtDeadline } from '../../src/ui/shared/a-turns-deadline-in-the-readers-own-time.ts';
 import { realmExemptFromOrders } from '../../src/ui/shared/the-realms-a-turn-waits-on-for-no-orders.ts';

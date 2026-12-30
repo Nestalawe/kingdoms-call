@@ -7,6 +7,7 @@
 // Its Chromium half (window.__kcPwned stays unset, with images really loading and failing) is
 // tests/browser/hostile-names.spec.ts.
 import { beforeAll, expect, test } from 'vitest';
+import './jsdom-loaded-with-the-file.ts';
 import { inspect, names } from './hostile.ts';
 import { runJsdom, TOURS, type TourName } from './screens.ts';
 import { timeLimitGivenAsANumber } from './time-limits.ts';

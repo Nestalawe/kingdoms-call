@@ -7,6 +7,7 @@
 // staged report and hero, the field written into a jsdom document set as the page's own. A page test would boot the
 // whole page to reach each.
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 
 type TheTargets = typeof import('../../src/ui/player/order-targets.ts');

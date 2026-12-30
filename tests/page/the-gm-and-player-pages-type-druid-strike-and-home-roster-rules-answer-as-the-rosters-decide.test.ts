@@ -23,6 +23,7 @@
 // tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-table-decides.test.ts and
 // tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides.test.ts.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import { PRIMAL_ARMY_DEFS_P } from '../../src/content/kingdoms-call-data.ts';

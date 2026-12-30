@@ -4,6 +4,7 @@
 // Level 1 (unit): titles.ts imports in Node; its functions called on plain values, the cards written into a
 // jsdom document set as the page's own. A page test would boot the whole page to reach each one.
 import { beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import {
   renderMastery,

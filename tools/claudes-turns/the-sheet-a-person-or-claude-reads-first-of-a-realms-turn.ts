@@ -148,15 +148,22 @@ function theRealmsItKnows(report: Row): string {
   );
 }
 
+/** How many items a hero's slots may hold between them, each counted once (an item two slots list is one). */
+function theItemsHisSlotsMayHold(slots: { choices: { value: string }[] }[]): number {
+  return new Set(slots.flatMap((s) => s.choices.map((c) => c.value))).size;
+}
+
 /** Each hero's orders as his form offers them in his first phase, each with how many targets it offers. */
 function theOrdersItsFormOffers(offered: AHerosOfferedOrders[]): string {
   const lines = offered.map((h) => {
     const each = h.orders.map(({ order, targets }) =>
       targets.kind === 'a list' || targets.kind === 'boxes'
         ? `${order} (${String(targets.choices.length)})`
-        : targets.kind === 'typed'
-          ? `${order} (typed)`
-          : order,
+        : targets.kind === 'slots'
+          ? `${order} (${String(theItemsHisSlotsMayHold(targets.slots))})`
+          : targets.kind === 'typed'
+            ? `${order} (typed)`
+            : order,
     );
     return `- ${String(h.id)} ${h.name}: ${each.join(', ')}`;
   });
