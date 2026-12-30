@@ -12,6 +12,7 @@ import {
   getOrderExtra,
   getOrderTarget,
   predictedLocation,
+  theHeroesOutOfReachOfAHire,
 } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
 
 type AHeroOfAnOrdersField = Parameters<typeof buildTargetField>[0];
@@ -67,10 +68,24 @@ const THE_ORDERS_WHOSE_LISTS_EARLIER_ORDERS_CHANGE: ReadonlySet<unknown> = new S
   'Send Item',
   'Use Item',
 ]);
-/** What the field of such an order lists now, whatever is chosen in it: the field with nothing chosen ('' for the other
- *  orders). */
+/** The orders aimed at a hero the report shows, but the mastery orders (each says so by its target): a wandering hero an
+ *  earlier order hires leaves their lists. */
+const THE_ORDERS_AIMED_AT_A_HERO_SEEN: ReadonlySet<unknown> = new Set([
+  'Cast Spell',
+  'Encounter Character',
+  'Spy',
+  'Steal',
+  'Use Item',
+]);
+const isAnOrderAimedAtAHeroSeen = (action: unknown): boolean =>
+  THE_ORDERS_AIMED_AT_A_HERO_SEEN.has(action) || L79_ORDERS[inWords(action)]?.target === 'character';
+/** What the field of such an order lists now, whatever is chosen in it: the field with nothing chosen, and the heroes
+ *  the realm serves by then, whom an order aimed at a hero leaves out ('' for the other orders). */
 const whatItsFieldLists = (c: AHeroOfAnOrdersField, ph: number, action: AnOrderAsItsFieldIsBuilt['action']): string =>
-  THE_ORDERS_WHOSE_LISTS_EARLIER_ORDERS_CHANGE.has(action) ? String(buildTargetField(c, ph, { action })) : '';
+  [
+    THE_ORDERS_WHOSE_LISTS_EARLIER_ORDERS_CHANGE.has(action) ? String(buildTargetField(c, ph, { action })) : '',
+    isAnOrderAimedAtAHeroSeen(action) ? [...theHeroesOutOfReachOfAHire(c.id, ph)].sort().join(',') : '',
+  ].join('');
 /** What each field on the form listed when it was drawn, by the place it is drawn in. */
 const whatEachFieldListed = new WeakMap<HTMLElement, string>();
 

@@ -17,7 +17,10 @@ import {
   theCreedWhoseHeroesNoCharmCanTake,
 } from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import { leadsArmiesP, reportColour, realmOptStyleP } from './map-symbols.ts';
-import { predictedLocation } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
+import {
+  predictedLocation,
+  theHeroesSeenWhomAnOrderMayStillName,
+} from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import type { TheReportAsTheMapsPopupsReadIt } from './map-symbols.ts';
 
@@ -672,6 +675,7 @@ export function spellSecondaryHtml(
     const hisLordsRealm = c.theRealmACharmSeizedHimFrom;
     const theLordIsSpared = hisLordsRealm != null && whetherACharmedHeroWillNotTurnThisSpellOnHisLord(selSpell);
     const notOfHisLordsRealm = (whoseRealm: unknown) => !theLordIsSpared || whoseRealm !== hisLordsRealm;
+    const theSeenHeMayAimAt = theHeroesSeenWhomAnOrderMayStillName(report.visibleChars, c.id, ph);
     let charOpts: KcSafeHtml | KcSafeHtml[];
     if (selSpell === 'Resurrect') {
       // Resurrect shows dead heroes the player knows of. Kings can never be resurrected, and
@@ -723,7 +727,7 @@ export function spellSecondaryHtml(
         const theCreed = whoseRealm == null ? undefined : theCreedOfTheRealm(whoseRealm);
         return theCreed != null && doesARealmsCreedKeepItsHeroesFromACharm(theCreed);
       };
-      const targets = (report.visibleChars ?? []).filter(
+      const targets = theSeenHeMayAimAt.filter(
         (x) =>
           x.alive !== false &&
           standsWhereTheMarkMust(x.locationId) &&
@@ -789,7 +793,7 @@ export function spellSecondaryHtml(
       // obvious reading of "cast Control Undead here" is also what happens.
       const _cuNoTarget = extra === '' || extra == null;
       const scanOpt = kcHtml`<option value="__scan__" ${extra === '__scan__' || _cuNoTarget ? 'selected' : ''}>🔍 Cast on THIS province — reveal the dead army units here</option>`;
-      const targets = (report.visibleChars ?? []).filter(
+      const targets = theSeenHeMayAimAt.filter(
         (x) => x.player !== c.player && notOfHisLordsRealm(x.player) && standsWhereTheMarkMust(x.locationId),
       );
       const enemyOpts = targets.map(
@@ -800,7 +804,7 @@ export function spellSecondaryHtml(
     } else if (selSpell === 'Telekinetic Storm') {
       // Telekinetic Storm: a neutral or enemy hero LEADING ARMIES in the caster's province —
       // there is nothing to scatter around a hero marching alone.
-      const targets = (report.visibleChars ?? []).filter(
+      const targets = theSeenHeMayAimAt.filter(
         (x) =>
           x.player !== c.player &&
           notOfHisLordsRealm(x.player) &&
@@ -816,7 +820,7 @@ export function spellSecondaryHtml(
     } else {
       // Other character-target spells (Psychic Blast, Curse, Control Undead fallthrough).
       // Target visible enemy/neutral characters in the same province.
-      const targets = (report.visibleChars ?? []).filter(
+      const targets = theSeenHeMayAimAt.filter(
         (x) => x.player !== c.player && notOfHisLordsRealm(x.player) && standsWhereTheMarkMust(x.locationId),
       );
       charOpts = targets.map(

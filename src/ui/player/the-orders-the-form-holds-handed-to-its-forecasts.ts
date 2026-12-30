@@ -196,6 +196,16 @@ export function theHeroesOutOfReachOfAHire(
 ): ReturnType<typeof theHeroesAHireInAPhaseCannotReach> {
   return theHeroesAHireInAPhaseCannotReach(currentReport, theOrdersTheFormHolds(currentReport), charId, ph);
 }
+/** The heroes the report shows whom his order of the phase may still be aimed at: not himself (a hero hired, raised or
+ *  charmed this turn, whom the report still shows where he stood), nor one the realm's earlier orders hire. */
+export function theHeroesSeenWhomAnOrderMayStillName<H extends { readonly id?: unknown }>(
+  theSeen: readonly H[] | null | undefined,
+  charId: unknown,
+  ph: number,
+): H[] {
+  const outOfReach = theHeroesOutOfReachOfAHire(charId, ph);
+  return (theSeen ?? []).filter((x) => !outOfReach.has(String(x.id)));
+}
 // The ledger, the note under an order that quotes its chance, the orders the form offers a hero and the levels of
 // magic his earlier practices may raise, as the page's files ask them.
 export function computeOrderLedgerP(): ReturnType<typeof theTreasuryLedgerOnTheseOrders> {
