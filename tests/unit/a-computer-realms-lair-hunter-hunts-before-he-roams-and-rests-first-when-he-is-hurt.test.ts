@@ -2,6 +2,8 @@
 // realms' heroes first won a Weak lair on turn 9, where a player's hunter wins two a turn from turn 2).
 // - A fighter alone, with a lair he may ask of or search, hunts before he is sent to roam for wandering heroes: a
 //   court of fewer than three heroes sent him roaming turn after turn.
+// - Hurt, he opens his hunt with the rest that heals him. He was barred from the hunt under 70% of his hit points
+//   and nothing made him rest, so he roamed on unhealed (one for ten turns at 8 of 18) and never hunted again.
 // Level 1 (unit): the march called on the middle of a bot world. Not lower: the choice shows only in the plan written.
 import { expect, test } from 'vitest';
 import {
@@ -39,4 +41,8 @@ function whatTheHunterIsOrdered(hp: number) {
 
 test('the lair hunter asks of a lair where he stands and searches it, before he roams for wandering heroes', () => {
   expect(whatTheHunterIsOrdered(18).slice(0, 2)).toEqual(['hunt_rumours 0', 'search 0']);
+});
+
+test('hurt, he rests first and then hunts', () => {
+  expect(whatTheHunterIsOrdered(8).slice(0, 3)).toEqual(['rest', 'hunt_rumours 0', 'search 0']);
 });

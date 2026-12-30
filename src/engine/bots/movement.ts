@@ -912,12 +912,10 @@ export function runBotMovement(
         // realm has never set foot in (wanderers are seen only from where our characters stand) and
         // explores it on arrival. Kings never roam. ──
         // ── A FIGHTER HUNTS BEFORE HE ROAMS: a hero alone with a lair he may ask of or search does that before he is
-        // sent to look for wandering heroes (a small court sent its one fighter roaming turn after turn). ──
-        if (
-          !c.isKing &&
-          !isLeader &&
-          hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAnUnarmedFighterRaidsALair
-        ) {
+        // sent to look for wandering heroes (a small court sent its one fighter roaming turn after turn). Hurt, his
+        // hunt opens with the rests that heal him (botLairPlan): a roam walked him on unhealed, and he never hunted
+        // again. ──
+        if (!c.isKing && !isLeader) {
           const lo = botLairPlan(input, c, pre, L);
           if (lo) {
             input.door.writeTheOrdersOf(c.id, lo);
