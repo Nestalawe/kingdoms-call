@@ -11,6 +11,8 @@
 //   tools/starting-a-program/ unpacks an archive in its own folder, by its name alone.
 // - No file stops a process group (`process.kill(-pid)`, which Windows doesn't have) but
 //   tools/starting-a-program/stopping-a-program-and-all-it-started.ts, which does so on macOS and Linux only.
+// - No script of package.json sets a variable in front of a command (`KC_FULL=1 vitest run`): the shell npm uses on
+//   Windows reads that as a program's name. tools/starting-a-program/a-program-started-with-variables-set.ts sets it.
 // - What it looks for is found when planted.
 // Red on main before this test: tests/setup/global.ts, tools/checking-the-code/check.ts, tools/the-ratchet/ratchet.ts
 // and others started npm or a program in node_modules/.bin directly.
@@ -25,6 +27,8 @@ const THIS_FILE = 'tests/static/every-program-is-started-in-a-way-windows-can-ru
 const NPM_BY_NAME = /\b(?:execFileSync|execFile|spawnSync|spawn)\(\s*['"`]np[mx]['"`]/;
 // tar started by name: Git Bash's can't be given a Windows path.
 const TAR_BY_NAME = /\b(?:execFileSync|execFile|spawnSync|spawn)\(\s*['"`]tar['"`]/;
+// A variable set in front of a command, at a script's start or after `&&`, `||`, `|`, `;` or `(`.
+const A_VARIABLE_IN_FRONT = /(?:^|&&|[|;(])\s*[A-Za-z_]\w*=/;
 // A path built into node_modules/.bin.
 const INTO_DOT_BIN = /['"`]node_modules['"`]\s*,\s*['"`]\.bin['"`]/;
 // A process group stopped: a negative process id.
@@ -60,7 +64,30 @@ function theLinesWindowsCantRun(file: string, text: string): string[] {
     .map((line) => `${file}: ${line.trim()}`);
 }
 
+/** "<name>: <its command>" for each of package.json's scripts that sets a variable in front of a command. */
+const theScriptsWindowsCantRun = (scripts: Record<string, string>): string[] =>
+  Object.entries(scripts)
+    .filter(([, command]) => A_VARIABLE_IN_FRONT.test(command))
+    .map(([name, command]) => `${name}: ${command}`);
+
 describe('every program is started in a way Windows can run too', () => {
+  test('no script of package.json sets a variable in front of a command', () => {
+    const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    expect(Object.keys(scripts)).toContain('test:full');
+    expect(theScriptsWindowsCantRun(scripts)).toEqual([]);
+    expect(theScriptsWindowsCantRun({ a: 'A=1 vitest run', b: 'npm run x && B_2=y vitest', c: 'C= vitest' })).toEqual([
+      'a: A=1 vitest run',
+      'b: npm run x && B_2=y vitest',
+      'c: C= vitest',
+    ]);
+    // an option's value, and what this branch writes instead
+    expect(
+      theScriptsWindowsCantRun({ a: 'eslint --concurrency=auto .', b: 'tsx tools/start.ts KC_FULL=1 vitest run' }),
+    ).toEqual([]);
+  });
+
   test('no file starts npm, npx or tar by name or a program in node_modules/.bin by its path, or stops a process group itself', () => {
     const files = theFiles();
     expect(files).toContain('tests/setup/global.ts');
