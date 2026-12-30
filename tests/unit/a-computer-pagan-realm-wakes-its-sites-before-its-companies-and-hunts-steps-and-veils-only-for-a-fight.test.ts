@@ -3,7 +3,8 @@
 // a hero with no host calls the Wild Hunt only when he and the beasts can win land; the king calls the mist only for a
 // host that attacks under it; and no host steps along the ley but to a fight it can win.
 // Why: in 48 seeded games a held site lay unwoken in 546 of 743 turns, no hero without a host ever called the Hunt, and
-// 100 steps in 113 along the ley led to no attack the next turn.
+// 100 steps in 113 along the ley led to no attack the next turn. In 72 more, one attack in five under a possible mist
+// went without it: the king's plan had no room at its start, though he only kept watch or had a phase free later (KD-961).
 // Level 1 (unit): the march (runBotMovement) called on the middle of a bot world (tests/lib/a-computer-realm-of-a-creed-…).
 // Not lower: what is paid for first, and which fight a rite serves, show only in the plans the march writes together.
 import { describe, expect, test } from 'vitest';
@@ -159,6 +160,66 @@ describe('the king calls the mist', () => {
     const [theKings = [], theOthers = []] = two.map((c) => inWords(orders(c)));
     expect(theKings[0]).toBe('call_mist');
     expect([theKings, theOthers].map((p) => p.findIndex((o) => o.startsWith('move ')))).toEqual([1, 1]);
+  });
+  describe('in a phase he can spare before the attack, though his plan has no room at its start', () => {
+    const work = { action: 'recruit', target: 'Men-at-Arms', extra: '' };
+    const watch = { action: 'defend', target: '', extra: '', desc: 'Watch' };
+    const drill = { action: 'practice', target: 'melee', extra: '' };
+    /** The king's plan and that of a host of his realm at the woken site, which marches on realm 1's land in the phase
+     *  given: the king's words for it, `home` a step within the realm and `attack` the host's own. */
+    const hisPlan = (
+      theKings: readonly ('attack' | 'home' | 'work' | 'watch' | 'drill')[],
+      theHostAttacksInPhase: number | null,
+    ) => {
+      const s = aPaganRealm();
+      const { b, ring } = s;
+      s.nowhereToMarch();
+      s.atWar();
+      Object.assign(ring(0), aSite(0));
+      const theLand = b.must(
+        b.nbrs(ring(0)).find((p) => b.ring2.includes(p)),
+        'land beyond the realm',
+      );
+      const to = (id: number) => ({ action: 'move', target: String(id), extra: '', desc: 'Assault' });
+      const theOrder = { attack: to(theLand.id), home: to(b.X.id), work, watch, drill };
+      const king = b.hero({ player: 0, at: ring(0), king: true, troops: 5 });
+      const other = b.hero({ player: 0, at: ring(0), troops: 5 });
+      const orders = theOrders(
+        s,
+        [
+          (input) => {
+            theRitesOnceTheMarchIsPlanned(input, botLedger(input));
+          },
+        ],
+        {
+          [king.id]: theKings.map((o) => theOrder[o]),
+          [other.id]: Array.from({ length: 5 }, (_, p) => (p === theHostAttacksInPhase ? theOrder.attack : work)),
+        },
+      );
+      return inWords(orders(king)).map((o) => o.split(' ')[0]);
+    };
+    test('in place of the watch he keeps before he marches', () => {
+      expect(hisPlan(['watch', 'attack', 'work', 'work', 'work'], null)).toEqual([
+        'call_mist',
+        'move',
+        'recruit',
+        'recruit',
+        'recruit',
+      ]);
+    });
+    test('after a step of his own, while another host has still to attack', () => {
+      expect(hisPlan(['home', 'drill', 'work', 'work', 'work'], 3)).toEqual([
+        'move',
+        'call_mist',
+        'recruit',
+        'recruit',
+        'recruit',
+      ]);
+    });
+    test('never once the attack is made, nor in place of an order that does something', () => {
+      expect(hisPlan(['home', 'drill', 'work', 'work', 'work'], 1)).not.toContain('call_mist');
+      expect(hisPlan(['work', 'work', 'work', 'work', 'work'], 3)).not.toContain('call_mist');
+    });
   });
   test('not for a host that only stands there', () => {
     expect(hisPlan(1, 12)).not.toContain('call_mist');

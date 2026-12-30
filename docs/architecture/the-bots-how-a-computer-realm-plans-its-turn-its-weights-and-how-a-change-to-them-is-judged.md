@@ -57,7 +57,9 @@ checks as a player. Each turn it works in this order, and what comes first has f
   calls the Wild Hunt only to win land
   ([R-424](../rulings/R-424-a-computer-hero-with-no-host-calls-the-wild-hunt-only-to-win-land.md)), and the mist and
   the ley are only for a fight
-  ([R-425](../rulings/R-425-a-pagan-computer-realm-calls-the-mist-and-steps-the-ley-only-for-a-fight.md)).
+  ([R-425](../rulings/R-425-a-pagan-computer-realm-calls-the-mist-and-steps-the-ley-only-for-a-fight.md)). The king
+  calls the mist in his first phase, or, where his plan has no room there, in one he can spare (his watch too) before an
+  attack it covers.
 - **Evil:** its lone heroes with no other job lay Terror, on its enemies' land first
   ([R-426](../rulings/R-426-every-lone-hero-of-an-evil-computer-realm-lays-terror-its-enemies-land-first.md)). It goes
   to war more readily, as an Undead realm does.
