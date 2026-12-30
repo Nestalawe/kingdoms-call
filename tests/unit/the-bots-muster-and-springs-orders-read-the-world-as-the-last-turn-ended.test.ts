@@ -191,11 +191,15 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
 
   /** Spring's feint, as the turn's plan meets it: realm 0's general of four companies in province S of its own, his
    *  attack on its rival's province beside it (t1), a hero at his side; beside both, a province of the rival (Xf) where
-   *  a rival host of fourteen stands in its sight; beside S and Xf, a province of the rival to feint on (A). The world is
-   *  kept as the turn does, `after` changes the world as it stands, then Spring's orders are written. */
+   *  a rival host of fourteen stands in its sight; beside S and Xf, a province of the rival to feint on (A). The
+   *  realms are Neutral and Human and the province attacked is of wealth 2, whatever the seed's world made them: a
+   *  general whose host beats that province's defenders and the rival host together needs no feint, and a realm's race
+   *  and alignment and the province's wealth weigh in that. The world is kept as the turn does, `after` changes the
+   *  world as it stands, then Spring's orders are written. */
   function theFeintAfter(after: (G: ReturnType<typeof keptThen>, at: { Xf: number; A: number }) => void) {
     const b = aBotBoard(SEED);
     b.G.turn = 12;
+    for (const realm of b.G.players) Object.assign(realm, { alignment: 'Neutral', race: 'Human' });
     b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
     b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
     const t1 = b.X;
@@ -212,6 +216,7 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     b.own(Xf, 1);
     b.own(A, 1);
     b.own(S, 0);
+    t1.tax = 2;
     const general = b.hero({ player: 0, at: S, troops: 4, skills: { melee: 2, tactical: 4, march: 1 } });
     const hero = b.hero({ player: 0, at: S });
     b.hero({ player: 1, at: Xf, troops: 14 });

@@ -70,9 +70,9 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 
 ### 1. The overnight runs pass
 
-The full overnight run, at a random seed, was green from 22 to 26 December and red on the three nights after, each time
-because one test left a detail of its world to the seed. Those three tests are mended. The run on Windows is green. No
-row is left in
+The full overnight run, at a random seed, isn't trusted yet: a test that leaves a detail of its world to the seed fails
+on a seed where the game is right. The seven tests found since 27 December are mended, and the three full runs at fresh
+seeds with them mended were green, on 30 December. The run on Windows is green. No row is left in
 [its own file](the-top-group-1-the-overnight-runs-pass.md), which says when the group is done: 30 green seeds.
 
 **Why here** (a maintainer's answer of 21 December): an overnight check that can be trusted comes before a faster
