@@ -1923,9 +1923,14 @@ export const BOT_LAIR_GRADE = { '': 0, Weak: 0, Moderate: 1, Powerful: 2, Legend
 // botRumourFor (a hero's rumour of a lair, while it holds) is in bots/strategy.ts; the rating the rumour saves is the
 // rule's (rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts).
 // Candidate lairs for this hero: {X,li,f,grade,d,rumour}. `maxD` hops through own/allied/unowned ground.
-export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+export function botLairCandidates(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  maxD: number,
+  standsAt: number = c.location,
+) {
   const pi = input.seat;
-  const from = botTheProvinceOnTheMap(input, c.location);
+  const from = botTheProvinceOnTheMap(input, standsAt);
   if (!from) return [];
   const grades: Readonly<Partial<Record<string, number>>> = BOT_LAIR_GRADE;
   const costs: Readonly<Partial<Record<string, number>>> = RUMOUR_COST_BY_POWER;
@@ -2110,6 +2115,19 @@ export function botLairPlan(
   pre: readonly AnOrderAsThePassesReadIt[],
   L: ABotRealmsLedger | null | undefined,
 ) {
+  const mv = theLairOrdersOfAHero(input, c, pre, L);
+  return mv ? botFillOrders(input, c, pre, mv) : null;
+}
+/** The orders of a hero's hunt after `pre`: his rests, his steps, the rumours he asks and the lairs he searches; null
+ *  where he has none to give. `at` (a hero who leads companies): the province he stands in once `pre` is done, and how
+ *  far from it he looks. */
+export function theLairOrdersOfAHero(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+  L: ABotRealmsLedger | null | undefined,
+  at?: { readonly province: number; readonly reach: number },
+): ALairOrder[] | null {
   const pi = input.seat;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const melee = Number(sk.melee) || 0,
@@ -2125,9 +2143,9 @@ export function botLairPlan(
     )
   )
     return null; // a combat school counts toward the gate (the rumour still decides)
-  const P = botTheProvinceOnTheMap(input, c.location);
+  const P = botTheProvinceOnTheMap(input, at?.province ?? c.location);
   if (!P) return null;
-  const cands = botLairCandidates(input, c, BOT_LAIR_REACH()).filter((x) => x.f.monster);
+  const cands = botLairCandidates(input, c, at?.reach ?? BOT_LAIR_REACH(), P.id).filter((x) => x.f.monster);
   if (!cands.length) return null; // option 5: six hops
   const rating = aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c);
   const lad = c._botLadder ?? {};
@@ -2296,7 +2314,7 @@ export function botLairPlan(
     break;
   }
   if (!searches && !asked) return null;
-  return botFillOrders(input, c, pre, mv);
+  return mv;
 }
 // Are there known, uncleared lairs within a slayer's reach that he cannot yet clear? Then training is what
 // makes them clearable — he trains; with NO lair known in reach he explores to find one (2026-09-26, a maintainer).

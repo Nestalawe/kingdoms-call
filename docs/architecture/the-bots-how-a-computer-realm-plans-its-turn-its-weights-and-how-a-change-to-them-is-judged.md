@@ -329,6 +329,7 @@ Every file of `src/engine/bots/` has a row here
 | `the-second-host-a-realm-raises-once-its-king-leads-six-companies.ts` | The second host (R-414, the Undead realm's R-567) |
 | `the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts` | The king's fight plan (R-413) |
 | `the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts` | Work for a hero with no companies |
+| `the-lairs-a-hero-who-leads-companies-hunts-where-he-stands-in-his-phases-to-spare.ts` | A general's spare phases: the lairs where his march leaves him |
 | `the-holy-war-of-a-divine-realm-its-crusade-before-an-attack-its-conquests-consecrated-and-its-companies-raised-on-holy-ground.ts` | The Divine realm's crusade, consecrations and holy ground (R-416, R-418, R-419) |
 | `the-empty-land-a-good-realm-sends-its-lone-heroes-to-garrison.ts` | The Good realm's garrisons (R-421) |
 | `the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts` | The Pagan realm's sites, Hunt and mist (R-423 to R-425) |
