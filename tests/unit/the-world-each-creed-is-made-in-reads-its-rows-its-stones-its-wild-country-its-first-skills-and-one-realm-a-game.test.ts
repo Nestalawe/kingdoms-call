@@ -15,8 +15,7 @@
 // Level 1 (unit): the readers called directly, and generateNewGame and generateBotSetups called on the engine's
 // modules (a planted copy's too), the dice seeded (kcRng), no turn played. Not lower: a static test can't build a world, and the readers'
 // answers are the rows' as code reads them.
-import path from 'node:path';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { HERO_NAME_PARTS, KC_ALIGNMENTS, KC_UNIT_CLASS } from '../../src/content/kingdoms-call-data.ts';
 import { GARRETH_THE_INDEPENDENT } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { kcRng } from '../../src/engine/rng.ts';
@@ -33,9 +32,8 @@ import {
   theSkillAWandererOfTheAlignmentIsSureOf,
   theWanderingHeroesDeckOfAlignments,
 } from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
-import { plantBefore, plantedSrc, replaceInitializer } from '../lib/source.ts';
-import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
-import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import { plantBefore, replaceInitializer } from '../lib/source.ts';
+import { ofAPlantedCopysEngine } from '../lib/the-engine-of-a-planted-copy-imported-as-the-file-loads.ts';
 
 type TheSetUps = Parameters<typeof generateNewGame>[0];
 
@@ -109,11 +107,13 @@ const sevenRealms = (pagansCreed: string): TheSetUps =>
     skills: {},
   }));
 
-test('a seeded world of every creed: the kings start with their creed’s skill and the Undead king his 2 skeletal companies (R-257), every Druidic wanderer knows the Druid’s craft, and the stones stand only with a Pagan in the game', () => {
+/** How many provinces of `w` hold ritual stones. */
+const stonesIn = (w: ReturnType<typeof generateNewGame>) =>
+  w.world.provinces.filter((p) => p.features.some((f) => f.ritualSite)).length;
+
+test('a seeded world of every creed: the kings start with their creed’s skill and the Undead king his 2 skeletal companies (R-257), every Druidic wanderer knows the Druid’s craft, and the ritual stones stand', () => {
   kcRng.seed(11);
   const w = generateNewGame(sevenRealms('Pagan'), { cols: 18, rows: 12 }, 0, { seaPct: 30 });
-  kcRng.seed(11);
-  const noPagan = generateNewGame(sevenRealms('Good'), { cols: 18, rows: 12 }, 0, { seaPct: 30 });
   const kingOf = (world: typeof w, alignment: string) => {
     const realm = world.players.find((p) => p.alignment === alignment);
     const king = world.characters.find((c) => c.isKing && c.player === realm?.id);
@@ -156,10 +156,13 @@ test('a seeded world of every creed: the kings start with their creed’s skill 
   const druidicWanderers = w.characters.filter((c) => c.player === null && c.alignment === 'Druidic');
   expect(druidicWanderers.length).toBeGreaterThan(0);
   expect(druidicWanderers.filter((c) => !c.skills['druid'])).toEqual([]);
-  // the ritual stones: with a Pagan in the game, in a fifth of the land (R-501); with none, nowhere
-  const stones = (world: typeof w) => world.world.provinces.filter((p) => p.features.some((f) => f.ritualSite)).length;
-  expect(stones(w)).toBeGreaterThan(1);
-  expect(stones(noPagan)).toBe(0);
+  // the ritual stones: with a Pagan in the game, in a fifth of the land (R-501)
+  expect(stonesIn(w)).toBeGreaterThan(1);
+});
+
+test('the same world with a Good realm in the Pagan one’s place has no ritual stones', () => {
+  kcRng.seed(11);
+  expect(stonesIn(generateNewGame(sevenRealms('Good'), { cols: 18, rows: 12 }, 0, { seaPct: 30 }))).toBe(0);
 });
 
 test("Garreth the Independent is of the content's creed, whatever the deck deals him; every other neutral guard is the deck's", () => {
@@ -201,50 +204,42 @@ test("the bots' setup deals no second Divine or Undead realm: none beside a huma
 const THE_RECORDER = '__kcTheWildHostsBesideACapital';
 const raised: { alignment: unknown; armyTypes: readonly string[] }[] = [];
 
+// the copy's engine, imported as this file loads: no time limit holds it
+Reflect.set(globalThis, THE_RECORDER, (alignment: unknown, armyTypes: readonly string[] | undefined) => {
+  raised.push({ alignment, armyTypes: armyTypes ?? [] });
+});
+const { theGame, theDice } = await ofAPlantedCopysEngine(
+  {
+    // the homes' stage (S9 of the world's making), in its own file
+    'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
+      plantBefore(
+        // the free neighbours of a capital: its own when it has some, else every cell beside it (never none)
+        replaceInitializer(
+          code,
+          file,
+          'eachHomeTailoredAndItsKingAndHeroesMade',
+          '_freeNbrs',
+          '_allFreeNbrs.length > 0 ? _allFreeNbrs : getNeighborsP(best, cols, rows, provinces)',
+        ),
+        file,
+        'eachHomeTailoredAndItsKingAndHeroesMade',
+        '_ringPrimal',
+        `Reflect.get(globalThis, '${THE_RECORDER}')(sp.alignment, provinces.find((q) => q.id === best._alignPrimalId)?.armyTypes);`,
+      ),
+  },
+  async (from) => ({
+    theGame: (await from<typeof import('../../src/engine/world/generate.ts')>('engine/world/generate.ts'))
+      .generateNewGame,
+    theDice: (await from<typeof import('../../src/engine/rng.ts')>('engine/rng.ts')).kcRng,
+  }),
+);
+
 describe('every capital given a free neighbour (a planted copy of src/), on KC_SEED', () => {
-  let planted: ReturnType<typeof plantedSrc> | undefined;
-  let theGame: typeof generateNewGame | undefined, theDice: typeof kcRng | undefined;
   afterAll(() => {
-    planted?.remove();
     Reflect.deleteProperty(globalThis, THE_RECORDER);
   });
-  // the copy made and its modules imported: every file of src/ twice
-  beforeAll(
-    async () => {
-      Reflect.set(globalThis, THE_RECORDER, (alignment: unknown, armyTypes: readonly string[] | undefined) => {
-        raised.push({ alignment, armyTypes: armyTypes ?? [] });
-      });
-      planted = plantedSrc({
-        // the homes' stage (S9 of the world's making), in its own file
-        'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
-          plantBefore(
-            // the free neighbours of a capital: its own when it has some, else every cell beside it (never none)
-            replaceInitializer(
-              code,
-              file,
-              'eachHomeTailoredAndItsKingAndHeroesMade',
-              '_freeNbrs',
-              '_allFreeNbrs.length > 0 ? _allFreeNbrs : getNeighborsP(best, cols, rows, provinces)',
-            ),
-            file,
-            'eachHomeTailoredAndItsKingAndHeroesMade',
-            '_ringPrimal',
-            `Reflect.get(globalThis, '${THE_RECORDER}')(sp.alignment, provinces.find((q) => q.id === best._alignPrimalId)?.armyTypes);`,
-          ),
-      });
-      await importTheWholeEngineFrom(planted.dir);
-      const generate = (await import(
-        path.join(planted.dir, 'engine/world/generate.ts')
-      )) as typeof import('../../src/engine/world/generate.ts');
-      const rng = (await import(path.join(planted.dir, 'engine/rng.ts'))) as typeof import('../../src/engine/rng.ts');
-      theGame = generate.generateNewGame;
-      theDice = rng.kcRng;
-    },
-    timeLimitForTheWork({ everyFileReads: 2 }).timeout,
-  );
 
   test('a Druidic capital opens beside a Creature host and an Evil one beside a Monster host, the Pagan beside one or the other', () => {
-    if (!theGame || !theDice) throw new Error("the planted copy's engine was not imported");
     theDice.seed(Number(process.env['KC_SEED']) >>> 0 || 1);
     theGame(sevenRealms('Pagan'), { cols: 18, rows: 12 }, 0, { seaPct: 30 });
     // a province of one kind only: every army type a Creature, or every one a Monster

@@ -26,7 +26,7 @@
 import path from 'node:path';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
-import { timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
+import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import { KC_UNIT_CLASS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_PROVINCE_POOLS_AND_THEIR_CHANCES } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
@@ -69,6 +69,18 @@ const kindOf = (p: Province) => {
   return CREATURES.has(beast) ? 'Creature' : MONSTERS.has(beast) ? 'Monster' : null;
 };
 
+// the engine's modules, fresh, imported as this file loads: no time limit holds it
+vi.resetModules();
+await importTheWholeEngineFrom(SRC);
+const from = async <M>(file: string) => (await import(path.join(SRC, file))) as M;
+const { generateNewGame: theGame } =
+  await from<typeof import('../../src/engine/world/generate.ts')>('engine/world/generate.ts');
+const { generateBotSetups: theBots } =
+  await from<typeof import('../../src/engine/bots/setup.ts')>('engine/bots/setup.ts');
+const { kcRng: dice } = await from<typeof import('../../src/engine/rng.ts')>('engine/rng.ts');
+const { getNeighborsP: theNeighbours } =
+  await from<typeof import('../../src/engine/world/map-helpers.ts')>('engine/world/map-helpers.ts');
+
 describe('whole worlds, from KC_SEED', () => {
   interface AWorld {
     size: string;
@@ -76,30 +88,7 @@ describe('whole worlds, from KC_SEED', () => {
     neighbours: (p: Province) => Province[];
   }
   const made: AWorld[] = [];
-  // the engine's modules, fresh: every file of src/ read once
-  let generate: (typeof import('../../src/engine/world/generate.ts'))['generateNewGame'] | undefined;
-  let bots: (typeof import('../../src/engine/bots/setup.ts'))['generateBotSetups'] | undefined;
-  let dice: typeof kcRng | undefined;
-  let nextTo: (typeof import('../../src/engine/world/map-helpers.ts'))['getNeighborsP'] | undefined;
-  beforeAll(
-    async () => {
-      vi.resetModules();
-      await importTheWholeEngineFrom(SRC);
-      const from = async <M>(file: string) => (await import(path.join(SRC, file))) as M;
-      generate = (await from<typeof import('../../src/engine/world/generate.ts')>('engine/world/generate.ts'))
-        .generateNewGame;
-      bots = (await from<typeof import('../../src/engine/bots/setup.ts')>('engine/bots/setup.ts')).generateBotSetups;
-      dice = (await from<typeof import('../../src/engine/rng.ts')>('engine/rng.ts')).kcRng;
-      nextTo = (await from<typeof import('../../src/engine/world/map-helpers.ts')>('engine/world/map-helpers.ts'))
-        .getNeighborsP;
-    },
-    timeLimitForTheWork({ everyFileReads: 1 }).timeout,
-  );
   beforeAll(() => {
-    if (!generate || !bots || !dice || !nextTo) throw new Error("the engine's modules were not imported");
-    const theGame = generate,
-      theBots = bots,
-      theNeighbours = nextTo;
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     try {

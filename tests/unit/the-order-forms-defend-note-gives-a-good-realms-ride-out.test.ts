@@ -9,6 +9,7 @@
 // written into a jsdom document set as the page's own. A page test would boot the whole page to reach the one note.
 import '../lib/the-whole-engine.ts';
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';

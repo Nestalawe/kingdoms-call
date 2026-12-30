@@ -14,6 +14,7 @@
 // roster's single functions on a stand-in are tests/page/the-player-portals-join-form-and-chronicle-on-the-values-…
 // and tests/page/the-player-portals-dispatches-desk-and-screens-on-the-values-handed-them.test.ts.
 import { beforeAll, describe, expect, test, vi } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDbHoldingThePlayersWorld, type ThePlayersWorld } from '../lib/fake-db.ts';
 import { itsStackOr } from '../lib/screens.ts';

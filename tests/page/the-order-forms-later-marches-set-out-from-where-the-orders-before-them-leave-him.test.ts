@@ -9,6 +9,7 @@
 // Level 4 (page): the fields are built again by the booted portal's own listeners (a `change` on the orders column, a
 // declaration's button), which only the page runs: the portal booted in jsdom (tests/lib/boot.ts) on the fake database.
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 

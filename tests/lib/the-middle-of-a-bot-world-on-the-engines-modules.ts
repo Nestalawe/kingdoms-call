@@ -197,6 +197,8 @@ export function aBotBoard(seed: number) {
       npcArmies: 0,
       // visited by no realm: a visit the seed's world left there would put the ring beside it in that realm's sight
       visitedBy: [],
+      // nor explored: a realm starts with its home wholly mapped, and the seed's world may put a home here (moved above)
+      exploredBy: {},
     }),
   );
   G.players.forEach((pl) => {

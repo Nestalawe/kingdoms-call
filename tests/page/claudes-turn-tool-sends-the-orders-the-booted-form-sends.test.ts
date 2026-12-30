@@ -19,6 +19,10 @@
 // form's own default). Refused, each with its reason: a province out of the spell's reach, a company he doesn't lead, a
 // second field on an order that has none, and a company marked in the rite that isn't there. And what the form offers
 // for each of these, second choices included, as offered.json lists them.
+// Then the two lists that write an order's hidden target: where Recruit Armies musters its companies (the hero himself,
+// a comrade beside him, the garrison) and what Equip Items puts in each slot. Each is offered by name, given and sent as
+// the form sends it; one the file leaves out stays as the form has it; a comrade who isn't there, and an item no slot
+// lists, or one too many for its slot, are refused.
 // Then a fight plan's own choices, on reports of a Good realm and a Neutral one: a tactic that casts a named spell, a
 // pre-battle school, the Victor's Choice and Take captives turned off, each sent as the form sends it; and refused,
 // each with its reason, a spell of a school the hero lacks, a Victor's Choice the form doesn't list, and either choice
@@ -319,6 +323,115 @@ describe('an order’s second field and its tick boxes, wherever the form draws 
     const bless = choices(captains, 'Cast Spell').find((x) => x.value === 'Bless Province');
     expect(bless?.second?.map((x) => x.value)).toEqual(expect.arrayContaining([String(home), next]));
     expect(targetsOf(kings, 'Rest')).toEqual({ kind: 'none' });
+  });
+});
+
+describe('where recruits muster, and what an Equip Items puts in each slot', () => {
+  const home = king.location;
+  const armed = structuredClone(world); // the third hero starts there, beside the king
+  const [k, c] = [king, captain].map((h) => armed.characters.find((x) => x.id === h.id));
+  const itsHome = armed.world.provinces[home];
+  if (!k || !c || !itsHome) throw new Error('no realm 1 to stage with its captain at home');
+  const was = armed.world.provinces[c.location];
+  if (was) was.characters = was.characters.filter((id) => id !== c.id);
+  c.location = home;
+  itsHome.characters.push(c.id);
+  const anItem = (name: string, slot: string, equipped: boolean) => ({ name, slot, bonus: { tactical: 1 }, equipped });
+  c.items = [
+    anItem('The Ash Spear', 'weapon', true),
+    anItem('The Birch Bow', 'weapon', false),
+    anItem('The Grey Cloak', 'cloak', true),
+    anItem('The First Ring', 'ring', true),
+    anItem('The Second Ring', 'ring', true),
+    anItem('The Third Ring', 'ring', false),
+  ] as unknown as typeof c.items;
+  const [kings, captains] = [String(k.id), String(c.id)];
+  let offered: AHerosOfferedOrders[];
+  let refusedOf: ARefusal[];
+  let sentOf: Record<string, Record<string, unknown>[]>;
+  let units: string[];
+  const targetsOf = (id: string, order: string) =>
+    offered.find((h) => String(h.id) === id)?.orders.find((o) => o.order === order)?.targets;
+  beforeAll(async () => {
+    const report = reportOn(armed);
+    offered = await form.offers(report, 1);
+    const recruits = targetsOf(kings, 'Recruit Armies');
+    // a company of three kinds, so no phase asks for one an earlier phase raised
+    const listed = (recruits && 'choices' in recruits ? recruits.choices : []).map((x) => x.value);
+    units = [...new Set(listed)].slice(0, 3);
+    if (units.length < 3) throw new Error('not three kinds of company to recruit');
+    const checked = await theOrdersFileChecked(form, report, 1, {
+      names: { [kings]: k.name, [captains]: c.name },
+      orders: {
+        [kings]: [
+          pick('Recruit Armies', `${String(units[0])},to:99999`),
+          pick('Recruit Armies', `${String(units[0])},to:garrison`),
+          pick('Recruit Armies', `to:${captains},${String(units[1])}`),
+          pick('Recruit Armies', `${String(units[2])},to:self`),
+          pick('Recruit Armies', 'to:garrison'),
+        ],
+        [captains]: [
+          pick('Equip Items', 'The Third Ring,The Birch Bow'),
+          pick('Equip Items', ''),
+          pick('Equip Items', 'The Lost Helm'),
+          pick('Equip Items', 'The Ash Spear,The Birch Bow'),
+          pick('Equip Items', 'The Second Ring,The Third Ring,The Grey Cloak'),
+        ],
+      },
+      plans: {},
+      heirPoints: {},
+      discoveryChoices: {},
+      diplomacy: {},
+    });
+    refusedOf = checked.refused;
+    sentOf = (checked.sent as { orders: typeof sentOf }).orders;
+  }, 60_000);
+
+  test('Recruit Armies lists where its companies may muster: himself, a comrade beside him, the garrison', () => {
+    const recruits = targetsOf(kings, 'Recruit Armies');
+    const places = recruits?.kind === 'boxes' ? (recruits.musterTo ?? []) : [];
+    expect(places.map((x) => x.value)).toEqual(['to:self', `to:${captains}`, `to:${String(third.id)}`, 'to:garrison']);
+    expect(places[1]?.label).toContain(c.name);
+    // no other order's boxes have such a list
+    const others = offered.flatMap((h) => h.orders).filter((o) => o.order !== 'Recruit Armies');
+    expect(others.filter((o) => 'musterTo' in o.targets)).toEqual([]);
+  });
+
+  test('recruits muster where the file says, and with the hero himself where it says so', () => {
+    expect([1, 2, 3].map((phase) => sentOf[kings]?.[phase]?.['target'])).toEqual([
+      `${String(units[0])},to:garrison`,
+      `${String(units[1])},to:${captains}`,
+      units[2],
+    ]);
+  });
+
+  test('Equip Items lists each slot he has something for, once for each item the slot holds, with its items', () => {
+    const equips = targetsOf(captains, 'Equip Items');
+    const slots = equips?.kind === 'slots' ? equips.slots : [];
+    expect(slots.map((s) => [s.slot, s.choices.map((x) => x.value)])).toEqual([
+      ['weapon', ['The Ash Spear', 'The Birch Bow']],
+      ['cloak', ['The Grey Cloak']],
+      ['ring', ['The First Ring', 'The Second Ring', 'The Third Ring']],
+      ['ring', ['The First Ring', 'The Second Ring', 'The Third Ring']],
+    ]);
+    // a hero who carries nothing to wear is offered no slot
+    expect(targetsOf(kings, 'Equip Items')).toEqual({ kind: 'none' });
+  });
+
+  test('he puts on the items the file names and no other; with none named, what the form shows', () => {
+    const worn = (phase: number) => String(sentOf[captains]?.[phase]?.['target']).split(',').sort();
+    expect(worn(0)).toEqual(['The Birch Bow', 'The Third Ring']);
+    expect(worn(4)).toEqual(['The Grey Cloak', 'The Second Ring', 'The Third Ring']);
+    expect(worn(1).length).toBeGreaterThan(0);
+  });
+
+  test('a comrade not beside him, no company named, an item no slot lists or one too many for its slot: refused', () => {
+    expect(refusedOf.map((r) => [r.hero, r.phase, r.why])).toEqual([
+      [kings, 0, `Recruit Armies "${String(units[0])},to:99999" is not a choice the form offers ${k.name} in Spring`],
+      [kings, 4, `Recruit Armies "to:garrison" is not a choice the form offers ${k.name} in Early Winter`],
+      [captains, 2, `Equip Items "The Lost Helm" is not a choice the form offers ${c.name} in Late Summer`],
+      [captains, 3, `Equip Items "The Ash Spear,The Birch Bow" is not a choice the form offers ${c.name} in Fall`],
+    ]);
   });
 });
 

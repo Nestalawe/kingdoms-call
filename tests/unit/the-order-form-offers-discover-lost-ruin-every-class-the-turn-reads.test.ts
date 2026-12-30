@@ -3,6 +3,7 @@
 // Level 1 (unit): order-targets.ts imports in Node; its field is called on a staged report and hero, written into a
 // jsdom document set as the page's own. A page test would boot the whole page to reach the one field.
 import { afterEach, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 
 type TheTargets = typeof import('../../src/ui/player/order-targets.ts');

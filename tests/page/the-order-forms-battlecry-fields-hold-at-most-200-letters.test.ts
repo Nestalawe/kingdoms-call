@@ -9,6 +9,7 @@
 // game), the form built for a king and a hero of realm 0, then a card for a hero to be raised, one to be charmed and
 // one to be hired.
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 

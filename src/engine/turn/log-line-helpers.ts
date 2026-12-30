@@ -147,12 +147,13 @@ export const telSpell = (
   roll: number,
   ctx: string,
 ) => {
-  if (ch?.player != null)
-    recordForTheStatistics(turnContext, {
+  const pi = ch?.player;
+  if (ch && pi != null)
+    recordForTheStatistics(turnContext, () => ({
       kind: 'a spell worked in a battle or a duel, for the statistics',
       record: {
         ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
-        pi: ch.player,
+        pi,
         charId: ch.id,
         spell,
         school,
@@ -161,7 +162,7 @@ export const telSpell = (
         ok: roll <= chance,
         ctx,
       },
-    });
+    }));
 };
 
 // ── NO SILENT SEASON (a maintainer's decision of 9 October 2026) ────
