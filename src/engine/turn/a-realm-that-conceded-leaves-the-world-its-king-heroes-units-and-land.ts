@@ -4,7 +4,9 @@
 // in its plan, and a realm that conceded in an earlier turn of a game begun before this rule. In this order:
 //   1. its king is gone, wherever he is and whatever he awaited, with his magic items; an Undead realm's bound souls are
 //      freed (R-346), and none of its fallen returns by Divine Grace;
-//   2. its heroes held captive go free, wandering heroes; one an enemy's Charm holds wanders when the charm ends;
+//   2. its heroes held captive go free, wandering heroes; one an enemy's Charm holds wanders when the charm ends. The
+//      captives it holds go home to their own realms, unransomed, or wander where a realm holds no land to go to; the
+//      heroes it charmed serve their own lords again (R-580);
 //   3. whoever is at sea comes ashore on the nearest land, but the units, and those who lead them, in a sea it holds;
 //   4. in each province it holds, its units join as the province's neutral defenders, under its hero there who leads the
 //      largest army, now the local chieftain; with no such hero they hold it unled, and a province with none stands
@@ -20,10 +22,13 @@
 import { KC_UNIT_CLASS, THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { armyTotalStr } from '../battle/best-commander.ts';
+import { aCharmEndsAndTheHeroServesHisOwnLordAgain } from '../heroes/a-charm-ends-and-the-hero-serves-his-own-lord-again.ts';
 import { aHeroLeavesHisRealmsServiceAndWanders } from '../heroes/a-hero-leaves-his-realms-service-and-wanders.ts';
 import {
+  aCaptiveGoesHome,
   aCaptiveIsReleasedWhereHeStands,
   theNearestLandTo,
+  whereAFreedCaptiveGoes,
 } from '../heroes/ransom-a-captive-paid-for-freed-or-released.ts';
 import { isABeastOfTheWildHunt } from '../heroes/the-wild-hunts-beasts-of-a-hero-who-fell-or-was-taken-return-to-the-wild.ts';
 import {
@@ -77,6 +82,10 @@ export function everyRealmThatConcededLeavesTheWorld(turnContext: TurnContext): 
     ),
   );
   for (const realm of leaving) theHeroesOfItsHeldCaptiveWander(turnContext, realm);
+  for (const realm of leaving) {
+    theCaptivesItHoldsGoHomeFree(turnContext, realm);
+    theHeroesItCharmedGoBack(turnContext, realm);
+  }
   for (const realm of leaving) {
     const left: WhatItLeavesBehind = {
       theChieftains: [],
@@ -137,6 +146,60 @@ function theHeroesOfItsHeldCaptiveWander(turnContext: TurnContext, realm: number
         provinceName: hero.locationName,
       },
       audience: { actor: null, realms: [captor] },
+      province: hero.location,
+      ...AT_THE_TURNS_START,
+    });
+  }
+}
+
+/** The captives it holds go home to their own realms, unransomed, whatever its alignment (R-580): to where a ransomed hero
+ *  goes (R-408), or, when his realm holds no land, a wandering hero where he stands. Both realms are told. */
+function theCaptivesItHoldsGoHomeFree(turnContext: TurnContext, realm: number): void {
+  const { G } = turnContext;
+  for (const hero of G.characters) {
+    const hisRealm = hero.player;
+    if (!hero.alive || hisRealm === null || hero.captive?.realm !== realm) continue;
+    const home = whereAFreedCaptiveGoes(turnContext, hisRealm);
+    if (home === null) aCaptiveIsReleasedWhereHeStands(turnContext, hero);
+    else aCaptiveGoesHome(turnContext, hero, home);
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "a captive is freed as his captor's realm concedes",
+        heroName: hero.name,
+        realmName: G.players[realm]?.name ?? '',
+        provinceName: hero.locationName,
+        hisRealmHoldsLand: home !== null,
+      },
+      audience: { actor: null, realms: [hisRealm, realm] },
+      province: hero.location,
+      ...AT_THE_TURNS_START,
+    });
+  }
+}
+
+/** The heroes it holds by a Charm serve their own lords again at once, where they stand, and follow none of the orders it
+ *  gave them; one whose own realm leaves the world too wanders. */
+function theHeroesItCharmedGoBack(turnContext: TurnContext, realm: number): void {
+  const { G } = turnContext;
+  for (const hero of G.characters) {
+    if (!hero.alive || hero.player !== realm || hero._charmTempControl !== true) continue;
+    const hisOwn = aCharmEndsAndTheHeroServesHisOwnLordAgain(turnContext, hero);
+    if (hisOwn === null) continue;
+    G.turnOrders[String(hero.id)] = [null, null, null, null, null];
+    const itsRecord = G.players[hisOwn];
+    if (whetherTheRealmHasConceded(itsRecord)) {
+      if (itsRecord?.leftTheWorldOnTurn !== undefined) aCharmedHeroWhoseRealmLeftTheWorldWanders(turnContext, hero);
+      continue; // (his realm leaves this turn: he is settled with its own heroes)
+    }
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'a charmed hero serves his own lord again as his charmer concedes',
+        heroName: hero.name,
+        realmName: G.players[realm]?.name ?? '',
+      },
+      audience: { actor: null, realms: [hisOwn] },
       province: hero.location,
       ...AT_THE_TURNS_START,
     });
@@ -217,8 +280,8 @@ function itsHeroesAndUnitsAreSettled(
   const isItsLand = (province: number) => land.some((p) => p.id === province);
   const whereTheyStand = (province: number) =>
     isItsLand(province) ? province : theNearestLandTo(turnContext, province);
-  // (a hero an enemy's Charm holds serves the charmer until it ends; one it charmed isn't its own)
-  const heroes = G.characters.filter((c) => c.alive && c.player === realm && c._charmTempControl !== true);
+  // (a hero an enemy's Charm holds serves the charmer until it ends; those it charmed have gone back)
+  const heroes = G.characters.filter((c) => c.alive && c.player === realm);
   for (const hero of heroes) hero.armies = theUnitsThatStay(hero.armies, left);
   const leaders = heroes.filter((h) => h.armies.length > 0);
   for (const leader of leaders) aHeroStandsIn(turnContext, leader, whereTheyStand(leader.location));

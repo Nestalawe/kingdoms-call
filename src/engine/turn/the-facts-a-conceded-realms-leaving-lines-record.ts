@@ -44,6 +44,21 @@ export type TheFactOfAConcededRealmsLeavingLine =
       readonly provinceName: string;
     }
   | {
+      /** Told to his realm, and to the realm that conceded. */
+      readonly kind: "a captive is freed as his captor's realm concedes";
+      readonly heroName: string;
+      readonly realmName: string;
+      /** Where he goes home to; where he is released, when his realm holds no land. */
+      readonly provinceName: string;
+      readonly hisRealmHoldsLand: boolean;
+    }
+  | {
+      /** Told to his own realm. */
+      readonly kind: 'a charmed hero serves his own lord again as his charmer concedes';
+      readonly heroName: string;
+      readonly realmName: string;
+    }
+  | {
       /** Told to the realm that conceded, and to each realm whose hero's soul it held (R-346). */
       readonly kind: 'the souls an Undead realm held bound are freed as it concedes';
       readonly realmName: string;
@@ -57,5 +72,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_CONCEDED_REALMS_LEAVING_LINE: Readon
   'a realm that conceded leaves the world': "its event's",
   'a realm that conceded is told what became of its own': "its event's",
   'a captive wanders free as his realm concedes': "its event's",
+  "a captive is freed as his captor's realm concedes": "its event's",
+  'a charmed hero serves his own lord again as his charmer concedes': "its event's",
   'the souls an Undead realm held bound are freed as it concedes': "its event's",
 };

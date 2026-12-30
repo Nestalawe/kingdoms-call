@@ -4,7 +4,7 @@
 // on its land is that province's local chieftain, the one with the largest army where several are; any other hero
 // wanders. Units outside its land are mercenaries, but skeletal ones crumble and a Wild Hunt's beasts go back to the
 // wild. At sea, those in a sea it holds stay and the rest come ashore first. Its king is gone wherever he is and whatever
-// he awaited, its fallen stay dead, its heroes held captive or charmed end as wanderers, and its gold, treaties, wars
+// he awaited, its fallen stay dead, those it holds captive go home unransomed and those it charmed go back, its heroes held captive or charmed end as wanderers, and its gold, treaties, wars
 // and crusades end. A realm that conceded turns ago is settled too, no realm twice, and two that leave together leave
 // the same world whichever is read first.
 // Level 1 (unit): the step called directly on a world the engine makes from a fixed seed. Not lower: it writes the world
@@ -15,6 +15,11 @@ import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import type { TurnContext as TheEnginesTurnContext } from '../../src/engine/turn/context.ts';
+import { theRansomsArePaidAtTheTurnsStart } from '../../src/engine/heroes/ransom-a-captive-paid-for-freed-or-released.ts';
+import {
+  aCharmedHeroWhoseRealmLeftTheWorldWanders,
+  everyRealmThatConcededLeavesTheWorld,
+} from '../../src/engine/turn/a-realm-that-conceded-leaves-the-world-its-king-heroes-units-and-land.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import {
   aWorld,
@@ -29,14 +34,11 @@ import {
 } from '../lib/a-battle-called-directly.ts';
 
 const SEED = 1;
-// the step, or null before it is written (so each case fails on its own)
-const theStep =
-  await import('../../src/engine/turn/a-realm-that-conceded-leaves-the-world-its-king-heroes-units-and-land.ts').catch(
-    () => null,
-  );
 
 /** The engine's own state, as the cases read what the older test types leave out. */
-type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = Record<string, unknown>;
+
+const idsOfItsHeroes = (G: World, i: number) => (G.players[i] as Any)['heroes'] as number[];
 
 /** Hollowmere (realm 0), which has conceded, and Brackmoor (realm 1). Hollowmere holds three lands (its capital the
  *  first) and one sea; `wild` is a land of nobody's and `openSea` a sea of nobody's. Its king and its heroes Aldric,
@@ -53,7 +55,7 @@ function aConcededRealm() {
     G.world.provinces.filter(
       (p) => (p.terrain === 'sea') === sea && !G.characters.some((c) => c.player === 1 && c.location === p.id),
     );
-  G.world.provinces.filter((p) => p.owner === 0).forEach((p) => own(G, p, null));
+  for (const p of G.world.provinces.filter((x) => x.owner === 0)) own(G, p, null);
   const [capital, marsh, hill, wild, vale] = landsAndSeas(false).filter((p) => p.owner === null);
   const [heldSea, openSea] = landsAndSeas(true).filter((p) => p.owner === null);
   if (!capital || !marsh || !hill || !wild || !vale || !heldSea || !openSea) throw new Error('too small a world');
@@ -81,7 +83,7 @@ function aConcededRealm() {
       skills: { melee: 2 },
     } as Character;
     G.characters.push(hero);
-    if (player !== null) (G.players[player] as Any)['heroes'].push(hero.id);
+    if (player !== null) idsOfItsHeroes(G, player).push(hero.id);
     place(G, hero, where);
     return hero;
   };
@@ -93,8 +95,7 @@ function aConcededRealm() {
   Object.assign(g, { heroGraveyard: [], mercenaries: [], turnOrders: {} });
   const tc = theTurnsContext(G) as unknown as TheEnginesTurnContext;
   const leaves = () => {
-    if (!theStep) throw new Error('the step is not written');
-    theStep.everyRealmThatConcededLeavesTheWorld(tc);
+    everyRealmThatConcededLeavesTheWorld(tc);
   };
   return { G, g, tc, king, aldric, orla, wulf, capital, marsh, hill, wild, vale, heldSea, openSea, aHero, leaves };
 }
@@ -173,7 +174,7 @@ describe('its heroes and its units (R-577)', () => {
       expect(h).toMatchObject({ player: null, alive: true, _isNeutralGuard: false, _releasedTurn: 9, _releasedBy: 0 });
     expect(s.aldric).toMatchObject({ location: s.capital.id, items: [{ name: 'Ring of Dawn' }] });
     expect(s.orla.location).toBe(s.wild.id);
-    expect(realm(s)['heroes'].filter((id: number) => id !== s.king.id)).toEqual([]);
+    expect(idsOfItsHeroes(s.G, 0).filter((id) => id !== s.king.id)).toEqual([]);
   });
   test('a hero leading units on its land is that province’s local chieftain, with them and the garrison', () => {
     const s = aConcededRealm();
@@ -281,11 +282,11 @@ describe('at sea (R-577)', () => {
         });
       place(t.G, t.aldric, t.openSea);
       t.aldric.armies = companies('War Galleys', 1, 'Average');
-      const touches = (
-        getNeighborsP(t.openSea, t.G.world.cols, t.G.world.rows, t.G.world.provinces) as Province[]
-      ).filter((p) => p.terrain !== 'sea' && p.owner !== 1);
+      const touches = getNeighborsP<Province>(t.openSea, t.G.world.cols, t.G.world.rows, t.G.world.provinces).filter(
+        (p) => p.terrain !== 'sea' && p.owner !== 1,
+      );
       t.leaves();
-      if (touches.length > 0) expect(touches.map((p) => p.id)).toContain(t.aldric.location);
+      expect(touches.length === 0 || touches.some((p) => p.id === t.aldric.location)).toBe(true);
       expect(t.aldric['_isNeutralGuard']).toBe(itsOwn);
       expect(bands(t)).toEqual(itsOwn ? [] : ['War Galleys 1']);
     }
@@ -373,7 +374,7 @@ describe('its heroes another realm holds (R-577)', () => {
     s.leaves();
     expect(s.aldric).toMatchObject({ player: 1, armies: [{ unitName: 'Knights 1' }] });
     s.aldric.player = 0; // the charm ends (Early Winter gives him back to his own lord)
-    theStep?.aCharmedHeroWhoseRealmLeftTheWorldWanders(s.tc, s.aldric as never);
+    aCharmedHeroWhoseRealmLeftTheWorldWanders(s.tc, s.aldric as never);
     expect(s.aldric).toMatchObject({ player: null, armies: [], location: s.wild.id });
     expect(bands(s, s.wild)).toEqual(['Knights 1']);
   });
@@ -442,6 +443,87 @@ describe('once, and every realm that has conceded (R-579)', () => {
   });
 });
 
+describe('the heroes of other realms it holds (R-580)', () => {
+  /** Brackmoor's Sir Bren, held captive by Aldric of Hollowmere in the wild; Brackmoor holds the vale alone. */
+  const aCaptiveOfIts = (captorsAlignment = 'Neutral') => {
+    const s = aConcededRealm();
+    realm(s)['alignment'] = captorsAlignment;
+    for (const p of s.G.world.provinces.filter((x) => x.owner === 1)) own(s.G, p, null);
+    own(s.G, s.vale, 1);
+    place(s.G, s.aldric, s.wild);
+    const bren = s.aHero('Sir Bren', [], s.wild, 1);
+    bren['captive'] = { realm: 0, captor: s.aldric.id, turn: 8 };
+    return { ...s, bren };
+  };
+  test('its captive goes home free, serving his realm still, and both realms are told; no gold moves', () => {
+    for (const alignment of ['Neutral', 'Evil']) {
+      const s = aCaptiveOfIts(alignment);
+      s.leaves();
+      expect(s.bren).toMatchObject({ player: 1, location: s.vale.id, locationName: s.vale.name });
+      expect(s.bren['captive']).toBeUndefined();
+      expect(realm(s, 1)['gold']).toBe(50);
+      const told = lines(s).find((l) => l.words.includes('Sir Bren'));
+      expect(told?.audience?.realms).toEqual([1, 0]);
+      expect(told?.words).toContain(`goes home to ${s.vale.name} with no ransom`);
+    }
+  });
+  test('a ransom his realm sent the same turn isn’t paid', () => {
+    const s = aCaptiveOfIts();
+    s.tc.ransomsToPay.set(1, [s.bren.id]);
+    s.leaves();
+    theRansomsArePaidAtTheTurnsStart(s.tc);
+    expect(s.bren.location).toBe(s.vale.id);
+    expect(s.G.players.map((_, i) => realm(s, i)['gold'] as number)).toEqual([0, 50]);
+    expect(lines(s).map((l) => l.fact.kind)).not.toContain("a captive's ransom is paid");
+  });
+  test('if his own realm holds no land, he wanders where he stands', () => {
+    const s = aCaptiveOfIts();
+    own(s.G, s.vale, null);
+    s.leaves();
+    expect(s.bren).toMatchObject({ player: null, location: s.wild.id });
+    expect(s.bren['captive']).toBeUndefined();
+    const told = lines(s).find((l) => l.words.includes('Sir Bren'));
+    expect(told?.audience?.realms).toEqual([1, 0]);
+    expect(told?.words).toContain(`goes free in ${s.wild.name}, a wandering hero`);
+  });
+  test('a hero it charmed goes back to his own lord at once, and follows none of the orders it gave him', () => {
+    const s = aCaptiveOfIts();
+    delete s.bren['captive'];
+    Object.assign(s.bren, {
+      player: 0,
+      _charmTempControl: true,
+      _charmOriginalPlayer: 1,
+      _charmedByPlayer: 0,
+      _charmControlFrom: 0,
+      _charmedForPhase: 0,
+      armies: companies('Knights', 1, 'Average'),
+    });
+    s.g['turnOrders'] = { [s.bren.id]: [{ type: 'rest' }, null, null, null, null] };
+    s.leaves();
+    expect(s.bren).toMatchObject({ player: 1, location: s.wild.id, armies: [{ unitName: 'Knights 1' }] });
+    for (const mark of [
+      '_charmTempControl',
+      '_charmOriginalPlayer',
+      '_charmedByPlayer',
+      '_charmControlFrom',
+      '_charmedForPhase',
+    ])
+      expect(s.bren[mark]).toBeUndefined();
+    expect(s.g['turnOrders']).toMatchObject({ [s.bren.id]: [null, null, null, null, null] });
+    const told = lines(s).find((l) => l.words.includes('Sir Bren'));
+    expect(told?.audience?.realms).toEqual([1]);
+  });
+  test('a hero it charmed whose own realm leaves with it wanders', () => {
+    const s = aCaptiveOfIts();
+    delete s.bren['captive'];
+    Object.assign(s.bren, { player: 0, _charmTempControl: true, _charmOriginalPlayer: 1 });
+    realm(s, 1)['conceded'] = true;
+    s.leaves();
+    expect(s.bren).toMatchObject({ player: null, location: s.wild.id });
+    expect(s.bren['_charmTempControl']).toBeUndefined();
+  });
+});
+
 describe('what is told', () => {
   test('the world reads one line that names no province; the realm reads what became of its own', () => {
     const s = aConcededRealm();
@@ -449,7 +531,7 @@ describe('what is told', () => {
     s.aldric.armies = companies('Knights', 1, 'Average');
     s.leaves();
     expect(toTheWorld(s).map((l) => l.words)).toEqual([
-      '\u{1F3F3} Hollowmere has left the world. Its king is gone, and its alliances and wars are over. Its provinces are neutral again, held by the units it left there. Its heroes serve it no longer.',
+      '\u{1F3F3} Hollowmere has left the world. Its king is gone, and its alliances and wars are over. Its provinces are neutral again, held by any units it left there. Its heroes serve it no longer.',
     ]);
     expect(toTheWorld(s)[0]?.provinceId).toBeNull();
     const its = lines(s).find((l) => l.fact.kind === 'a realm that conceded is told what became of its own');

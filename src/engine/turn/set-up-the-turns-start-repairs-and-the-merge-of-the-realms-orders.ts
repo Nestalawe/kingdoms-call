@@ -1,7 +1,4 @@
-import {
-  aSeasonsPhasesWithNoOrderYet,
-  THE_PHASES_OF_A_SEASON,
-} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import { aSeasonsPhasesWithNoOrderYet } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { COMBAT_ONLY_TACTICS, safeStartLocked } from '../army-tables.ts';
 import { KC_MAGIC_SCHOOLS, KC_SKILLS, SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { DUEL_STANCES_P } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -9,7 +6,7 @@ import { TEMPERS_P } from '../world/tables.ts';
 import { noteServedRealm } from '../heroes/charms-and-neutrals.ts';
 import { isAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import type { TurnContext } from './context.ts';
-import type { Character, GameState, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
+import type { Character, GameState, Province, SkillLevels } from '../../schemas/saved-game-state.ts';
 import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
@@ -62,10 +59,6 @@ interface TheSaveAsTheSwordsClearingReadsIt {
 /** The world's characters, where the code tests the list for a gap in it. */
 function theCharactersOf(G: Pick<GameState, 'characters'>): readonly (Character | null | undefined)[] {
   return G.characters;
-}
-/** The realms, where the code tests the list for a gap in it. */
-function theRealmsOf(G: Pick<GameState, 'players'>): readonly (Realm | null | undefined)[] {
-  return G.players;
 }
 /** A value whose fields JavaScript reads (any value but `null` and `undefined`), each field as `unknown`. */
 type AValueReadByItsFields = Readonly<Partial<Record<string, unknown>>>;

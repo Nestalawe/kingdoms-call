@@ -21,3 +21,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-577](R-577-a-conceded-realms-heroes-become-chieftains-or-wanderers-and-its-units-defenders-or-mercenaries.md) | A conceded realm's heroes become chieftains or wanderers, and its units defenders or mercenaries | 2026-12-30 | Confirmed |
 | [R-578](R-578-a-conceded-realms-king-leaves-the-game-and-its-fallen-heroes-stay-dead.md) | A conceded realm's king leaves the game, and its fallen heroes stay dead | 2026-12-30 | Confirmed |
 | [R-579](R-579-a-realm-that-conceded-leaves-the-world-once-and-in-a-running-game-at-its-next-turn.md) | A realm that conceded leaves the world once, and in a running game at its next turn | 2026-12-30 | Confirmed |
+| [R-580](R-580-a-conceded-realms-captives-go-home-free-and-the-heroes-it-charmed-go-back.md) | A conceded realm's captives go home free, and the heroes it charmed go back | 2026-12-30 | Confirmed |

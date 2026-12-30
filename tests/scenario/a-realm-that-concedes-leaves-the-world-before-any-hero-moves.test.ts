@@ -32,6 +32,8 @@ interface Hero {
 }
 interface Province {
   id: number;
+  col: number;
+  row: number;
   name: string;
   terrain: string;
   owner: number | null;
@@ -99,9 +101,7 @@ describe('a realm that concedes leaves the world before any hero moves', () => {
     // a land of realm 0's with no units, beside a land where realm 3's king leads his own
     const lands = G.world.provinces.filter((p) => p.terrain !== 'sea' && p.terrain !== 'mountain');
     const beside = (p: Province) =>
-      (getNeighborsP(p as never, G.world.cols, G.world.rows, G.world.provinces as never) as Province[]).filter((n) =>
-        lands.includes(n),
-      );
+      getNeighborsP<Province>(p, G.world.cols, G.world.rows, G.world.provinces).filter((n) => lands.includes(n));
     const standsIn = (id: number) => G.characters.some((c) => c.alive && c.location === id);
     const empty = lands.find(
       (p) => p.owner === null && !standsIn(p.id) && beside(p).some((n) => n.owner === null && !standsIn(n.id)),
