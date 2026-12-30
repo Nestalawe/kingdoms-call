@@ -4413,7 +4413,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
             { budget: 9 },
             true,
           ),
-        () => fn('botInfiltrateSchool')({ id: 1 }),
+        () => fn('botInfiltrateSchool')(theInputOf(aWorld(), 0), { id: 1 }, []),
         () => fn('botOnlySkeletal')({ id: 1 }),
       ]),
     ).toBe(
