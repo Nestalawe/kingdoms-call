@@ -16,6 +16,7 @@ quietly while it's missing, and says so on the game list (`kcMissingMsg`).
 | `games` | One row per game: settings, `turn`, `status`, `game_state` (the world), `meta` (below), `block_eliminated_msgs` (the GM's switch "Block eliminated realms from sending dispatches"; off by default). Created only by a Game Master, in their own name; never by the Overlord. The Overlord reads, saves and deletes any game, as Master GM; no save changes a game's GM: only `reassign_game` (Overlord only, to a Game Master) hands a game over |
 | `game_players` | One row per realm slot: who plays it (a bot slot has no `user_id`), its orders, `orders_submitted`, its latest `turn_report`. No slot is ever the Overlord's, but the Overlord reads, changes and removes any slot and adds bot slots, as Master GM; one realm per slot number in a game. An account adds only its own slot, in a game open to it (`is_game_open_to_join()`); a GM adds only bot slots. Other realms' slots are seen through `get_game_slots()` (number, bot or not, orders in or not, alignment while in setup), never read directly (Unit B). `submit_orders()` saves orders for a realm's player, in a running game, for this turn, before its deadline (R-184): the order form saves through it |
 | `turn_logs` | Per-turn log and report snapshots (`player_index: -1` is the GM's full log). Written by the game's GM or the Overlord |
+| `kept_turns`, `kept_turn_contents` | [Every turn kept](every-turn-kept-what-a-record-holds-who-opens-it-and-how-it-replays.md) |
 | `turn_events` | Telemetry: one row per realm per resolved turn (orders, before/after snapshots, outcomes) |
 | `game_results` | One row per realm when a game ends |
 | `game_records` | Hall of Fame: one precomputed row per finished game |
@@ -48,7 +49,7 @@ Functions, would add a server runtime and deploy path, and isn't used):
     account can't sign in or refresh its session; one already open lasts until its token expires (up to an hour).
 
   One function per action keeps each rule in one place to read and test, and leaves the table no other way
-  in. The examples are the Game Master functions and `kc_set_overlord()`.
+  in.
 
 **The price of functions.** They're `security definer`: they run with the owner's rights and bypass the
 access rules, so **each must check its caller itself** (`is_site_admin()`, `auth.uid()`), set
@@ -315,8 +316,7 @@ Why every later deploy waits, and what the owner approves:
 [how a migration goes live](../../supabase/README.md#how-a-migration-goes-live). What follows from it:
 - A rejected migration is asked for again at the next push to `main`, because it is still new compared with the live
   site. A pull request whose migration undoes it ends that: production gets both in order and ends up unchanged.
-  (Deleting the rejected migration's file also works, and CI allows it with a warning; staging is rebuilt for each
-  pull request anyway.)
+  (Deleting the rejected migration's file also works, and CI allows it with a warning.)
 - Approval requests expire after 30 days.
 
 ## A new table is open to signed-out visitors until its migration says otherwise
@@ -327,7 +327,7 @@ schema file doesn't take those away: the file must say `REVOKE ALL … FROM "ano
 "authenticated"` first, then grant what the site uses
 ([supabase/README.md](../../supabase/README.md#changing-the-structure)). Without the revokes, the generator
 doesn't just leave a new table open: it **gives back** what an earlier migration took away, the next time
-anyone generates a migration (it nearly happened once). `supabase/tests/database/00_privileges.test.sql`
+anyone generates a migration. `supabase/tests/database/00_privileges.test.sql`
 checks every table, sequence and function, so either mistake turns the `db` check red.
 
 ## A stacked pull request merges into its base branch, not `main`
@@ -335,7 +335,7 @@ checks every table, sequence and function, so either mistake turns the `db` chec
 A site pull request stacked on its database pull request ([staging.md](../staging.md#a-change-that-needs-both))
 targets the database change's branch. GitHub moves it onto `main` only when that branch is **deleted**
 after its merge. If the branch stays, merging the stacked pull request puts it on the leftover branch: GitHub
-says "Merged", nothing deploys (two pull requests did this, and were opened again as #56 and #57).
+says "Merged", and nothing deploys.
 Once its base moves to `main`, GitHub may still test the stale merge with the old base (a label added or removed
 reuses it), so CI's "Merge … into <`main`'s commit>" line can name an older commit than `main`'s head. What to do,
 and what checks it: [the trap of the same title](../traps.md#a-stacked-pull-request-merges-into-its-base-branch-not-main).
