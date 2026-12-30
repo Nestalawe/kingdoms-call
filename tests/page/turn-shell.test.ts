@@ -75,6 +75,7 @@ import '../lib/the-whole-engine.ts';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import {
   aGameMastersWorld,

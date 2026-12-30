@@ -9,6 +9,7 @@
 // Level 1 (unit): the three files import in Node once the page's config, the `supabase` global and a Db handed in are
 // stood in (as the game list's unit test does); a page test would boot the whole page and sign in to reach each.
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import { fmtDeadline } from '../../src/ui/shared/a-turns-deadline-in-the-readers-own-time.ts';
 

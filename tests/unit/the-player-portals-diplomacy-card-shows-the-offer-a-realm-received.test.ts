@@ -5,6 +5,7 @@
 // Level 1 (unit): the card's own function (_renderDiplomacyInto, src/ui/player/map-symbols.ts) called on a hand-made
 // report, writing into an element of an empty jsdom document.
 import { beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import { _renderDiplomacyInto } from '../../src/ui/player/map-symbols.ts';
 

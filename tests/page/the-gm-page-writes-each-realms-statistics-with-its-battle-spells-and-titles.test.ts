@@ -16,6 +16,7 @@
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { computeStandings } from '../../src/engine/titles/reckoning.ts';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootScenario, order, plan, type Scenario, type Turn } from '../lib/scenario.ts';
 
 interface Province {

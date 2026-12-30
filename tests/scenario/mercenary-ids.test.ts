@@ -12,6 +12,7 @@
 // made by a function nested in
 // `resolveTurn`, so only a real turn reaches them. TypeScript, in `scenario/`
 import { expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootScenario, order, plan } from '../lib/scenario.ts';
 
 interface Army {

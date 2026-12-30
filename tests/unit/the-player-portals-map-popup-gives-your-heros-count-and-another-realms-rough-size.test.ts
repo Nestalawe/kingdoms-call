@@ -5,6 +5,7 @@
 // Level 1 (unit): popupKnownChars (src/ui/player/map-symbols.ts) called on plain values, its words parsed by an empty jsdom
 // document (an inert <template>), not by a pattern.
 import { beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom } from '../lib/boot.ts';
 import { popupKnownChars } from '../../src/ui/player/map-symbols.ts';
 

@@ -12,6 +12,7 @@
 // tests/unit/the-pages-database-client-is-made-as-the-page-made-it-and-takes-a-db-a-test-hands-in.test.ts checks the
 // function itself.
 import { describe, expect, test, vi } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';

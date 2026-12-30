@@ -10,8 +10,10 @@
 // booted in jsdom (tests/lib/boot.ts) on a fake Db at an older database, so it stops at its notice with every module
 // loaded, and each case stages the screen's state as the tours do.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import type { ADatabaseAnswer, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 
 const errs: string[] = [];
@@ -101,36 +103,39 @@ function theFakeDb(): Db {
   };
 }
 
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: theFakeDb(),
-    url: 'https://example.org/p',
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = (...args: unknown[]) => {
-        errored.push(args);
-      };
-      w.console.warn = (...args: unknown[]) => {
-        warned.push(args);
-      };
-      w.console.log = () => undefined;
-      w['scrollTo'] = () => undefined;
-      w['ResizeObserver'] = class {
-        observe() {
-          return undefined;
-        }
-      };
-      w['requestAnimationFrame'] = undefined;
-    },
-  }).window;
-  doc = P['document'] as Document;
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
-  if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
-    throw new Error(`the page booted with other errors: ${bootErrors}`);
-  errs.length = 0;
-});
+beforeAll(
+  async () => {
+    P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
+      supabase: { createClient: () => ({}) },
+      db: theFakeDb(),
+      url: 'https://example.org/p',
+      setup(w) {
+        w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
+        w.console.error = (...args: unknown[]) => {
+          errored.push(args);
+        };
+        w.console.warn = (...args: unknown[]) => {
+          warned.push(args);
+        };
+        w.console.log = () => undefined;
+        w['scrollTo'] = () => undefined;
+        w['ResizeObserver'] = class {
+          observe() {
+            return undefined;
+          }
+        };
+        w['requestAnimationFrame'] = undefined;
+      },
+    }).window;
+    doc = P['document'] as Document;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
+    if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
+      throw new Error(`the page booted with other errors: ${bootErrors}`);
+    errs.length = 0;
+  },
+  timeLimitForTheWork({ pagesBooted: 1 }).timeout,
+);
 beforeEach(() => {
   Object.assign(answers, fresh);
   asked.length = 0;
