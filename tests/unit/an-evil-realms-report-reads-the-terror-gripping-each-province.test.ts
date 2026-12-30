@@ -137,7 +137,7 @@ test("another Evil realm's Terror: read where the realm sees the province, in th
       return t ? [t.stacks, t.byYou, t.itsRealmsColour] : null;
     });
   };
-  // neither its report nor the view it plans from says when Vesk's stacks fade (R-572)
+  // neither its report nor the view it plans from says when Vesk's stacks fade (R-573)
   expect(
     (buildTurnReport(theView()) as Report).worldMeta?.provinces?.find((r) => r?.id === beside.id)?.terror,
   ).not.toHaveProperty('theTurnsAtWhoseStartItsStacksFade');

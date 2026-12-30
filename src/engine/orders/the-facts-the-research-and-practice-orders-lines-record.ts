@@ -59,7 +59,7 @@ interface APracticesChanceAndComrades {
   chance: number;
   roll: number;
   theChance: TheReasonForAPracticesChance;
-  /** The practices of this skill that failed earlier this turn (R-571), and the perseverance they bring (×1.2 each). */
+  /** The practices of this skill that failed earlier this turn (R-572), and the perseverance they bring (×1.2 each). */
   earlierFailures: number;
   perseverance: number;
   /** A Human of a Human realm: Quick Learners. */

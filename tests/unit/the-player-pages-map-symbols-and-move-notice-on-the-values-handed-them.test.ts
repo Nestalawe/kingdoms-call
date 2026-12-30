@@ -267,7 +267,7 @@ describe('map-symbols.ts: the popup’s lines', () => {
     expect(terrorNoteP({ terror: { pct: 0, stacks: 1 } })).toBe('');
     expect(terrorNoteP({ terror: {} })).toBe('');
   });
-  test('the Terror on a province the realm holds: whose it is once met; the turn each stack fades, of the realm’s own Terror alone (R-531, R-572)', () => {
+  test('the Terror on a province the realm holds: whose it is once met; the turn each stack fades, of the realm’s own Terror alone (R-531, R-573)', () => {
     const theNote = (terror: Record<string, unknown>) => html(terrorNoteP({ terror }, true));
     expect(
       theNote({

@@ -1,7 +1,7 @@
-// R-573: a realm is told, in its Realm Events, when new Terror is laid on land it holds: one line a turn, naming each
+// R-574: a realm is told, in its Realm Events, when new Terror is laid on land it holds: one line a turn, naming each
 // province, the stacks there as the new turn begins, and whose Terror it is once it has met that realm ("a realm you
 // have not met" before). An Evil victory (its neighbours included), a hero slain by an Evil realm's hero, and Spread
-// Dread's new stack are told alike; the line names no hero, no cause and no duration (R-572). Spread Dread that only
+// Dread's new stack are told alike; the line names no hero, no cause and no duration (R-573). Spread Dread that only
 // renews is not told, nor a province lost before the turn's end, nor one freed of its Terror; and only the holder reads it.
 // Level 1 (unit): the three ways Terror is laid (src/engine/battle/evil-terror.ts, and Spread Dread through processOrder)
 // and then the new turn's first part, called as resolveTurn calls them, on the middle of a bot world made on the

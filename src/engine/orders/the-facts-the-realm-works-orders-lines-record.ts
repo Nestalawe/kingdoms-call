@@ -93,7 +93,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
       heroName: string;
       provinceName: string;
       stacks: number;
-      /** The Terror there is his own realm's: only then does the line say how long it lasts (R-572). */
+      /** The Terror there is his own realm's: only then does the line say how long it lasts (R-573). */
       theTerrorIsHisRealms: boolean;
     }
   | {

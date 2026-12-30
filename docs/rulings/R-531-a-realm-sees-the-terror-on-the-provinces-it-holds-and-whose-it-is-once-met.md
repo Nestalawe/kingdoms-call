@@ -8,7 +8,7 @@
 Every realm sees the Terror on the provinces it holds. Its map marks such a province with a small skull for
 each stack, in the colour of the realm whose Terror it is, red if not met ([R-551](R-551-an-evil-realm-sees-another-evil-realms-terror-only-where-it-sees-the-province-in-skulls-of-that-realms-colour.md)). The province's popup and its entry in the Your Provinces list give the share its defenders lose and the
 number of stacks, but not when each stack fades, which only the realm whose Terror it is knows
-([R-572](R-572-only-the-realm-whose-terror-it-is-knows-when-it-fades.md)). They name the realm whose
+([R-573](R-573-only-the-realm-whose-terror-it-is-knows-when-it-fades.md)). They name the realm whose
 Terror it is only if the holder has met that realm; if not, they say it is a realm it has not met.
 
 A realm that is not Evil sees no Terror on a province it does not hold, and no other realm sees the Terror on its
@@ -19,7 +19,7 @@ This changes R-102 and
 [R-316](R-316-the-realm-that-pays-the-tribute-of-fear-is-told-which-of-its-provinces-pay.md) (the holder learned the
 provinces from the tribute's line only, and never the stacks).
 
-**Note:** changed by [R-572](R-572-only-the-realm-whose-terror-it-is-knows-when-it-fades.md) (30 December 2026): until
+**Note:** changed by [R-573](R-573-only-the-realm-whose-terror-it-is-knows-when-it-fades.md) (30 December 2026): until
 then the holder was also told when each stack fades.
 
 Example: Grimholt (Evil) wins beside Brackmoor, a province of Fernwick's, in turns 4 and 6. Fernwick has not met

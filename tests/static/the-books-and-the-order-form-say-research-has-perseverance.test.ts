@@ -1,5 +1,5 @@
 // A failed practice makes the hero's next practice of the same skill this turn ×1.2 likelier, and no other skill's
-// (R-571). Research has Perseverance, as Practice has: every Research order that fails makes the same
+// (R-572). Research has Perseverance, as Practice has: every Research order that fails makes the same
 // hero's next Research this turn ×1.2 likelier, cumulatively; a discovery resets it, and each turn starts afresh. The
 // rulebook and the player portal's order form say so. The engine's part (five Research orders with the rolls fixed) is
 // unit/research-and-practice-orders-called-directly.test.ts.
@@ -12,7 +12,7 @@ import { pageText } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 test(
-  'the rulebook and the order form say a failed practice helps only the same skill (R-571)',
+  'the rulebook and the order form say a failed practice helps only the same skill (R-572)',
   timeLimitForTheWork({ everyFileReads: 1 }),
   () => {
     expect(readPage('kingdoms-call-rules.html')).toContain(

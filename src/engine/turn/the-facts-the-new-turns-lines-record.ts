@@ -23,7 +23,7 @@ export interface AUnitAsTheNewTurnNamesIt {
   unitType: string;
 }
 
-/** A province of the realm's that new Terror was laid on this turn, as its line tells it (R-573): its name, the stacks
+/** A province of the realm's that new Terror was laid on this turn, as its line tells it (R-574): its name, the stacks
  *  there as the new turn begins, and the name of the realm whose Terror it is (null for one the holder has not met). */
 export interface NewTerrorOnAProvince {
   provinceName: string;
@@ -184,7 +184,7 @@ export type TheFactOfANewTurnsLine =
       places: string[];
     }
   | {
-      /** R-573: told to the holder alone. */
+      /** R-574: told to the holder alone. */
       kind: 'a realm is told of the new Terror on its land';
       provinces: NewTerrorOnAProvince[];
     }

@@ -1,4 +1,4 @@
-// The rulebooks and the realm's texts say Watch-fires (R-274, R-574): a Good realm sees, as far as 2 provinces from its
+// The rulebooks and the realm's texts say Watch-fires (R-274, R-575): a Good realm sees, as far as 2 provinces from its
 // land and only where it has been before, every other realm's hero and every local chieftain who leads companies, with
 // his host's rough size and, once it has met his realm, a hero's best skill as his fame tells it, but a Druidic king's host on Hidden Paths in the woods (R-361) and a
 // host in a Pagan realm's mist (R-382). What a realm's view and turn data say is

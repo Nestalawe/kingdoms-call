@@ -1,4 +1,4 @@
-# R-573: A realm is told when new Terror is laid on its land
+# R-574: A realm is told when new Terror is laid on its land
 
 - **Decided:** 2026-12-30, a maintainer
 - **Status:** Confirmed
@@ -12,7 +12,7 @@ the one its map then shows, without the stacks that fade as the turn begins.
 
 Every way of laying a stack is told alike: an Evil victory (on the provinces around it too), a hero slain, and
 Spread Dread. The line names no hero and does not say how the Terror was laid. It never says how long it lasts
-([R-572](R-572-only-the-realm-whose-terror-it-is-knows-when-it-fades.md)); for the same reason nothing is said when
+([R-573](R-573-only-the-realm-whose-terror-it-is-knows-when-it-fades.md)); for the same reason nothing is said when
 Spread Dread only renews the stacks already there
 ([R-534](R-534-spread-dread-where-terror-already-grips-adds-no-stack-and-starts-every-stacks-three-turns-again.md)).
 Only the holder reads the line.

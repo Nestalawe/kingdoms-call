@@ -1,4 +1,4 @@
-# R-571: A failed practice helps only the next practice of the same skill
+# R-572: A failed practice helps only the next practice of the same skill
 
 - **Decided:** 2026-12-30, a maintainer
 - **Status:** Confirmed

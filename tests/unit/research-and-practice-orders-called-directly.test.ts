@@ -560,7 +560,7 @@ describe('Practice Skill, called directly', () => {
     expect([rise(0), rise(null)]).toEqual([2, 2]);
   });
 
-  test('Perseverance: each failure at a skill this turn makes the next practice of that skill ×1.2 likelier, and no other; a rise resets that skill alone (R-571)', () => {
+  test('Perseverance: each failure at a skill this turn makes the next practice of that skill ×1.2 likelier, and no other; a rise resets that skill alone (R-572)', () => {
     const b = fresh();
     const h = elf(b, { spy: 3, thief: 3 });
     rolls([100, 100, 100, 1, 100, 100], () => {
@@ -595,7 +595,7 @@ describe('Practice Skill, called directly', () => {
     expect(practiceChances(b, h)).toEqual([10]);
   });
 
-  test('a save from before the count was kept by skill holds one number for every skill: it counts for nothing (R-571)', () => {
+  test('a save from before the count was kept by skill holds one number for every skill: it counts for nothing (R-572)', () => {
     const b = fresh();
     const h = elf(b, { spy: 3 });
     h['_practiceFailStreak'] = { turn: b.G.turn, n: 3 };

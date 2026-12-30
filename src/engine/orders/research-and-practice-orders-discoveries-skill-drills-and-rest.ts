@@ -442,7 +442,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
         share: dispFloor(d.theShare * 100),
       }),
     );
-    // perseverance (R-571). Each FAILED practice of a skill this turn multiplies the character's next
+    // perseverance (R-572). Each FAILED practice of a skill this turn multiplies the character's next
     // practice of the SAME skill by 1.2 (cumulative); a success resets that skill's count alone. The
     // counts are per character and skill, and start fresh each turn.
     const theFailuresBySkill = c._practiceFailStreak?.turn === G.turn ? (c._practiceFailStreak.bySkill ?? {}) : {};

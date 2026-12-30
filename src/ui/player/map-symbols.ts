@@ -722,7 +722,7 @@ export function _lairName(f: AProvincesFeature | null | undefined) {
 // theTurnsAtWhoseStartItsStacksFade} on the map's records and its own provinces): that of the provinces it holds
 // (R-531); an Evil realm also its own everywhere, and another's where it sees the province (R-551). The popup and the Your Provinces entry print it.
 // `light`: the report's pale page rather than the dark popup. No reading (no Terror there, or none it may see) →
-// nothing. When each stack fades is told only of the realm's own Terror (R-572), even from a report made before that
+// nothing. When each stack fades is told only of the realm's own Terror (R-573), even from a report made before that
 // ruling. A report made before each stack kept its turn has no turns: the note then gives the rule alone.
 const THE_COUNT_OF_STACKS_IN_WORDS = ['no', 'one', 'two', 'three'];
 /** When the stacks fade, in words: "It fades when turn 8 begins", "One stack fades when turn 7 begins, two when turn 8

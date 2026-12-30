@@ -175,7 +175,7 @@ export const ArmySchema = z.object({
 export type Army = z.infer<typeof ArmySchema>;
 
 export const FailStreakSchema = z.object({ turn: z.number(), n: z.number() });
-/** The practices a hero failed in a turn, counted skill by skill (R-571). A save from before that count holds `n`, one
+/** The practices a hero failed in a turn, counted skill by skill (R-572). A save from before that count holds `n`, one
  *  number for every skill, of a turn already over: nothing reads it, and his next practice writes the record anew. */
 export const PracticeFailStreakSchema = z.object({
   turn: z.number(),

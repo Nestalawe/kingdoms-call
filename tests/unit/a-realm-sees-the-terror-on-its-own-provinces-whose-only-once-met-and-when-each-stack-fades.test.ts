@@ -1,6 +1,6 @@
 // R-531: a realm sees the Terror on the provinces it holds: how many stacks, the share its defenders lose, and whose
 // Terror it is, by name and colour, once it has met that realm. Only the realm whose Terror it is sees the turn at whose
-// start each stack fades (R-572): no other realm's view or report holds it. A realm sees none on a
+// start each stack fades (R-573): no other realm's view or report holds it. A realm sees none on a
 // province it does not hold (an Evil realm sees more: R-551), and no other realm sees the
 // Terror on its provinces. What may be seen (playerView), and the report's reading of it (buildTurnReport): its map's
 // records and its own provinces' list.
@@ -93,7 +93,7 @@ test('the holder may see its province’s Terror, without the seat of a realm it
   expect(theTerror(1, theGoodRealmsHome.id)).not.toHaveProperty('_terrorisedBy');
 });
 
-test('the holder’s report reads it on its map and in its provinces’ list, without the turn each stack fades, which its own realm alone reads (R-531, R-572)', async () => {
+test('the holder’s report reads it on its map and in its provinces’ list, without the turn each stack fades, which its own realm alone reads (R-531, R-573)', async () => {
   const { G, theGoodRealmsHome, theNeutralRealmsHome, reportOf } = await theStagedWorld();
   const theReading: Reading = {
     pct: 20,

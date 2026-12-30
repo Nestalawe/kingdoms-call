@@ -326,7 +326,7 @@ const VARIATIONS: readonly AVariation[] = [
   },
   {
     // how a realm it never met stands with it, which its report shows no card for: each such pair made a war.
-    // Its watch-fires show a host whatever its realm's relation, and his best skill only once the two have met (R-574),
+    // Its watch-fires show a host whatever its realm's relation, and his best skill only once the two have met (R-575),
     // so the war made here changes nothing they show.
     name: 'how each realm it never met stands with it',
     at: ['diplomacy', 'plan'],

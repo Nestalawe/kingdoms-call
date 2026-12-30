@@ -45,7 +45,7 @@ export function theBaseChanceAPracticeAloneRaisesASkill(theLevelHeHolds: number)
 }
 
 /** Perseverance: each practice of a skill he failed this turn multiplies his next practice of that same skill by 1.2
- *  (R-571). */
+ *  (R-572). */
 export function thePerseveranceOfAHeroWhoFailedPracticesThisTurn(thePracticesHeFailedThisTurn: number): number {
   return Math.pow(1.2, thePracticesHeFailedThisTurn);
 }

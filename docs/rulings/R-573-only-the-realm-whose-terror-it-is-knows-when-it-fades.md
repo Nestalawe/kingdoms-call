@@ -1,4 +1,4 @@
-# R-572: Only the realm whose Terror it is knows when it fades
+# R-573: Only the realm whose Terror it is knows when it fades
 
 - **Decided:** 2026-12-30, a maintainer
 - **Status:** Confirmed

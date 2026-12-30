@@ -38,16 +38,16 @@ import { realmHasMet } from '../realms/relations-and-captures.ts';
 // buildTurnReport reads them too (terrorReadingOf).
 
 /** Lays a stack of a realm's Terror on a province, and notes the province for the word its holder gets as the turn ends
- *  (R-573: tellEachRealmOfTheNewTerrorOnItsLand). */
+ *  (R-574: tellEachRealmOfTheNewTerrorOnItsLand). */
 function layAStackItsHolderWillHearOf(turnContext: TurnContext, prov: Province, byPlayer: number, theShare: number) {
   layATerrorStackOnAProvince(prov, turnContext.G.turn, byPlayer, theShare);
   turnContext.theProvincesNewTerrorWasLaidOn.add(prov.id);
 }
 
 /** Tells each realm, in one line of its Realm Events, of the provinces it holds that new Terror was laid on this turn:
- *  each one's stacks now, and whose Terror it is once it has met that realm (R-573). Called as the new turn begins, once
+ *  each one's stacks now, and whose Terror it is once it has met that realm (R-574). Called as the new turn begins, once
  *  the old stacks have faded, so that the count is the one its map shows; a province lost since, or freed of its
- *  Terror, is left out. It never says how long the Terror lasts (R-572), who laid it or how. */
+ *  Terror, is left out. It never says how long the Terror lasts (R-573), who laid it or how. */
 export function tellEachRealmOfTheNewTerrorOnItsLand(turnContext: TurnContext): void {
   const { G, theProvincesNewTerrorWasLaidOn } = turnContext;
   const whatEachHolderIsTold = new Map<number, NewTerrorOnAProvince[]>();

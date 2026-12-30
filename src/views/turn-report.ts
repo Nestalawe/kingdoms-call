@@ -216,7 +216,7 @@ type AHeroSighting =
       type: 'enemy';
       kingdom: string;
       kingdomColor: string | null;
-      /** His best skill, where the realm's watch-fires show him and it has met his realm (R-274, R-574): told as its
+      /** His best skill, where the realm's watch-fires show him and it has met his realm (R-274, R-575): told as its
        *  fame band. */
       topSkill?: OtherHeroAsSeen['topSkill'];
     });
@@ -351,7 +351,7 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 // theTurnsAtWhoseStartItsStacksFade} or null
 // when no Terror grips the province. Each stack fades at the start of the third turn after the one it was laid in
 // (R-530); a save with no turn for each stack reads them all as laid on the last one's turn. Those turns are in the
-// reading of the realm whose Terror it is, and in no other's (R-572: the view hands no other realm the turns).
+// reading of the realm whose Terror it is, and in no other's (R-573: the view hands no other realm the turns).
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
   const n = Math.min(TERROR_MAX_STACKS, Number(p?._terrorStacks) | 0);
   if (!p || !(n > 0)) return null;
@@ -1079,7 +1079,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     // The sighting text puts this straight after a full stop, so give it a capital.
     const skillSentence = skillDisplay.charAt(0).toUpperCase() + skillDisplay.slice(1);
     if (c.player === null && c.seenOnlyLeadingAHostNextToItsLand === true) {
-      // R-477, R-574: a local chieftain seen only leading his host next to its land or where its
+      // R-477, R-575: a local chieftain seen only leading his host next to its land or where its
       // watch-fires reach: his name and his host's rough
       // size, as another realm's hero there (R-259); what a Spy has read of him is still shown
       const _band = _armyBand(c.armyBand);
@@ -1151,7 +1151,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // race, alignment or renown. What a Spy has read (spiedSkills) is still shown.
       const enemyKingdom = (c.realmName ?? '') || 'unknown realm';
       const _band = _armyBand(c.armyBand);
-      // where its watch-fires show him and it has met his realm (R-274, R-574), his best skill too, as its fame band
+      // where its watch-fires show him and it has met his realm (R-274, R-575), his best skill too, as its fame band
       const _fame = c.topSkill ? ` ${skillSentence}.` : '';
       heroSightings.push({
         type: 'enemy',

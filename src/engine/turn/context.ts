@@ -148,7 +148,7 @@ export function createTurnContext<TheState>(
     thePhaseEachStrandedDefenderWasLastToldIn: new Map(),
     _warFrontAtStart: new Map(),
     _warFrontProvs: new Set(),
-    // the provinces a new stack of Terror was laid on this turn: the new turn tells each one's holder (R-573)
+    // the provinces a new stack of Terror was laid on this turn: the new turn tells each one's holder (R-574)
     theProvincesNewTerrorWasLaidOn: new Set(),
     lightLandMoves: {},
     lightSeaMoves: {},
@@ -320,7 +320,7 @@ export interface TurnContext {
   /** Those provinces. */
   _warFrontProvs: Set<number>;
   /** The provinces a new stack of Terror was laid on this turn, by any source; one Spread Dread only renewed is not
-   *  among them (R-573). */
+   *  among them (R-574). */
   theProvincesNewTerrorWasLaidOn: Set<number>;
   /** Land moves made while travelling light (no armies), by hero. */
   lightLandMoves: Record<number, number>;

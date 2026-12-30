@@ -25,5 +25,5 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-534](R-534-spread-dread-where-terror-already-grips-adds-no-stack-and-starts-every-stacks-three-turns-again.md) | Spread Dread where Terror already grips adds no stack and starts every stack's three turns again | 2026-12-27 | Confirmed |
 | [R-531](R-531-a-realm-sees-the-terror-on-the-provinces-it-holds-and-whose-it-is-once-met.md) | A realm sees the Terror on the provinces it holds, and whose it is once met | 2026-12-26 | Confirmed |
 | [R-551](R-551-an-evil-realm-sees-another-evil-realms-terror-only-where-it-sees-the-province-in-skulls-of-that-realms-colour.md) | An Evil realm sees another's Terror only where it sees the province, in skulls of that realm's colour | 2026-12-28 | Confirmed |
-| [R-572](R-572-only-the-realm-whose-terror-it-is-knows-when-it-fades.md) | Only the realm whose Terror it is knows when it fades | 2026-12-30 | Confirmed |
-| [R-573](R-573-a-realm-is-told-when-new-terror-is-laid-on-its-land.md) | A realm is told when new Terror is laid on its land | 2026-12-30 | Confirmed |
+| [R-573](R-573-only-the-realm-whose-terror-it-is-knows-when-it-fades.md) | Only the realm whose Terror it is knows when it fades | 2026-12-30 | Confirmed |
+| [R-574](R-574-a-realm-is-told-when-new-terror-is-laid-on-its-land.md) | A realm is told when new Terror is laid on its land | 2026-12-30 | Confirmed |
