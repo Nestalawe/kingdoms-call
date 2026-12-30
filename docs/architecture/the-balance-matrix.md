@@ -216,7 +216,7 @@ with none are played by hand. Each below but the last four is required, and play
 its base starting `bots: `:
 - from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
   with the saves' relations, its wars, those with no battle and its turns ended with no gold;
-  bands hired, bought land soon lost, land at turn 10;
+  bands hired, bought land soon lost, land at turn 10, how it plays;
 - from the bots' record: the orders the order hygiene dropped, in all and by reason (its changes, such as a
   hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by each padding
   kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,
@@ -268,7 +268,7 @@ by race and `| by alignment and mode: Divine, hostile`. The page's telemetry giv
 none, so `theRowsOfAStateAsTheResultsReadThem(state, turn)` builds them from each turn's state.
 The section's answer gives the win share by alignment and the games no one won.
 
-Two groups, the bots' results and the bots' other figures, are each added or retired as a whole when no game of one
+Their groups (report.ts lists them) are each added or retired as a whole when no game of one
 side has any of it: no game differs by it, and the report names how many (`theStatisticsOnlyOneSideHas`), so the pull
 requests that add them read "no change". Within a group nothing is added or retired: a kind that appears in, or goes
 from, every game is a change, judged.

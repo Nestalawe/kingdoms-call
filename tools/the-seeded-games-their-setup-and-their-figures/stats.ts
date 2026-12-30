@@ -51,6 +51,9 @@ export interface Battle {
   atkLost: number;
   defLost: number;
   side: 'atk' | 'def';
+  /** Each side's strength as the battle counted it (read by the bots' way of play). */
+  atkStr?: number;
+  defStr?: number;
 }
 export interface LairFight {
   pi: number;
@@ -74,12 +77,15 @@ export interface Snapshot {
   provinces: number;
   str: number;
   titles?: unknown[];
-  characters?: { id: number; units?: { t: string }[] }[];
+  characters?: { id: number; units?: { t: string }[]; skills?: Record<string, number> }[];
   /** Its provinces that aren't sea, its living characters, and whether it conceded (telRealmSnapshot's): read by the
    *  bots' results. */
   land?: number;
   chars?: number;
   conceded?: boolean;
+  /** Its tax and its companies, led and in garrisons (telRealmSnapshot's): read by the bots' way of play. */
+  tax?: number;
+  units?: number;
 }
 /** One turn_events row: one realm, one turn. */
 export interface TelemetryRow {
@@ -94,6 +100,8 @@ export interface TelemetryRow {
     deaths: { list: Death[] };
     spells: { list: Spell[] };
     delta: { items: number };
+    /** The provinces the realm gained in the turn. */
+    captures?: { gained?: number };
   };
 }
 export interface GameOver {
@@ -337,7 +345,14 @@ export const WARS_WITH_NO_BATTLE = 'bots: wars with no battle';
 export const THE_TREASURY_ENDED_A_TURN_EMPTY = 'bots: the treasury ended a turn empty';
 /** Of the provinces a realm bought with a Trade Pact, those it had lost again soon after. */
 export const BOUGHT_LAND_SOON_LOST = 'bots: bought land lost within three turns';
+/** Of a realm's attacks on a defender of some strength, those at these odds; and whether it cleared a lair of a grade. */
+export const ATTACKS_AT_POOR_ODDS = 'bots: attacks at under 0.8 to 1';
+export const ATTACKS_AT_THREE_TO_ONE = 'bots: attacks at 3 to 1 or better';
+export const CLEARED_A_LAIR_OF_GRADE = 'bots: cleared a lair of grade: ';
 export const THE_BOTS_SHARES: readonly string[] = [
+  ATTACKS_AT_POOR_ODDS,
+  ATTACKS_AT_THREE_TO_ONE,
+  CLEARED_A_LAIR_OF_GRADE,
   BOUGHT_LAND_SOON_LOST,
   WARS_WITH_NO_BATTLE,
   THE_TREASURY_ENDED_A_TURN_EMPTY,

@@ -81,6 +81,7 @@ import {
   THE_BOTS_STATISTICS,
   isOfTheBotsBandsOrBoughtLand,
   isOfTheBotsWarsOrTreasuries,
+  isOfTheBotsWayOfPlay,
   isOneOfTheBotsResults,
   THE_HYGIENES_DROPS,
   theBaseOfAnAbilitysFigure,
@@ -159,11 +160,13 @@ const THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE: readonly ((key: string) => boolean
   (k) => isOneOfTheBotsResults(k),
   (k) => isOfTheBotsWarsOrTreasuries(k),
   (k) => isOfTheBotsBandsOrBoughtLand(k),
+  (k) => isOfTheBotsWayOfPlay(k),
   (k) =>
     k.startsWith(THE_BOTS_STATISTICS) &&
     !isOneOfTheBotsResults(k) &&
     !isOfTheBotsWarsOrTreasuries(k) &&
-    !isOfTheBotsBandsOrBoughtLand(k),
+    !isOfTheBotsBandsOrBoughtLand(k) &&
+    !isOfTheBotsWayOfPlay(k),
 ];
 
 /** The statistics of group `inIt` some game of `games` has, each with its slice. */
