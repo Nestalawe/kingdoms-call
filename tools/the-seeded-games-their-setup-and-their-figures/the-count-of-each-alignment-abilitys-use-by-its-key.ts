@@ -172,14 +172,18 @@ function byAFact<K extends LineFact['kind']>(
   ) => readonly number[],
   byTheHerosOwnAlignment?: true,
 ): CountedByAFact {
-  // The guard takes `unknown`: compared with the union of every line's fact, its narrowed type is past what the type
-  // checker will weigh (TS2859) once the facts are as many as they are.
+  // The fact is handed to the guard as `unknown`: narrowed from the union of every line's fact, the type checker pairs
+  // each of the union's kinds with the kind asked for, which took it over 100 s and 1 GB in every process that checks
+  // types (the type check, and each of ESLint's), or stopped it (TS2859).
   const isOfTheKind = (fact: unknown): fact is Extract<LineFact, { kind: K }> =>
     typeof fact === 'object' && fact !== null && 'kind' in fact && fact.kind === kind;
   return {
     by: 'a fact',
     kind,
-    uses: (line, turn) => (isOfTheKind(line.fact) ? uses(line.fact, line, turn) : []),
+    uses: (line, turn) => {
+      const fact: unknown = line.fact;
+      return isOfTheKind(fact) ? uses(fact, line, turn) : [];
+    },
     ...(byTheHerosOwnAlignment ? { byTheHerosOwnAlignment } : {}),
   };
 }
