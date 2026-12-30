@@ -6,8 +6,9 @@ import {
   THE_WORDS_OF_EACH_BAND_OF_AN_ARMYS_SIZE,
 } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 
-/** A local chieftain's flag: grey, as he serves no realm. Lighter than the realms' slate, so the two can't be confused. */
-export const THE_GREY_OF_A_CHIEFTAINS_FLAG = '#b8b8b8';
+/** The flag of a local chieftain or a wandering hero: grey, as he serves no realm. Lighter than the realms'
+ *  slate, so the two can't be confused. */
+export const THE_GREY_OF_A_FLAG_OF_NO_REALM = '#b8b8b8';
 
 /** A hero the map shows in a province, as his host's flag reads him. */
 interface AHeroWhoMayFlyAFlag {
@@ -37,8 +38,8 @@ const THE_UNITS_EACH_ROUGH_SIZE_IS_RECKONED_AT: ReadonlyMap<string, number> = ne
 ]);
 
 /** The colour of the flag of the largest host in a province that isn't the player's own, or null where the report shows
- *  none: a realm's colour, as its hero's marker has it, or a chieftain's grey. A realm's size is its heroes' rough sizes
- *  added; of two alike, the first seat's flies, a chieftain's last. */
+ *  none: a realm's colour, as its hero's marker has it, or the grey of a hero of no realm. A realm's
+ *  size is its heroes' rough sizes added; of two alike, the first seat's flies, a hero of no realm's last. */
 export function theColourOfTheOtherHostsFlag(
   heroes: readonly AHeroWhoMayFlyAFlag[] | null | undefined,
   theRealmsInTheirSeats: readonly (ARealmInItsSeat | null | undefined)[] | null | undefined,
@@ -48,16 +49,16 @@ export function theColourOfTheOtherHostsFlag(
   (heroes ?? []).forEach((c, i) => {
     const units = THE_UNITS_EACH_ROUGH_SIZE_IS_RECKONED_AT.get(c.armyBand ?? '') ?? 0;
     if (c.isOwn || units === 0) return;
-    if (c.isNeutralGuard) {
-      // each chieftain leads for himself
-      theHosts.set(`chieftain ${String(i)}`, {
-        colour: THE_GREY_OF_A_CHIEFTAINS_FLAG,
+    if (c.isNeutralGuard || c.isWanderer) {
+      // a hero of no realm leads for himself
+      theHosts.set(`no realm ${String(i)}`, {
+        colour: THE_GREY_OF_A_FLAG_OF_NO_REALM,
         units,
         seat: theRealms.length + 1,
       });
       return;
     }
-    if (c.isWanderer || !c.ownerColor) return;
+    if (!c.ownerColor) return;
     const realm = `realm ${c.ownerName ?? ''} ${c.ownerColor}`;
     const itsSeat = theRealms.findIndex((k) => k?.color === c.ownerColor);
     const host = theHosts.get(realm);
