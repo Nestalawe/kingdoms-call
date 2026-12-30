@@ -8,4 +8,4 @@ request that fixes it deletes the row. Parts 1 and 2: [the tests and the tools](
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| KD-967 | **The command a failed run prints to repeat it can't be run in Windows' own shells** (found 30 December 2026 while fixing the two test commands that set a variable; tooling, no player notices). `tests/setup/repro.ts` prints `KC_SEED=… npm test -- -t …`: PowerShell and the Windows command prompt read `KC_SEED=…` as a program's name. Git Bash, macOS and Linux run it. | Not yet assessed | – | – | – | ⬜ | | |
+| KD-969 | **The command a failed run prints to repeat it can't be run in Windows' own shells** (found 30 December 2026 while fixing the two test commands that set a variable; tooling, no player notices). `tests/setup/repro.ts` prints `KC_SEED=… npm test -- -t …`: PowerShell and the Windows command prompt read `KC_SEED=…` as a program's name. Git Bash, macOS and Linux run it. | Not yet assessed | – | – | – | ⬜ | | |

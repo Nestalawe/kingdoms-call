@@ -89,11 +89,12 @@ export const THE_WORDS_SUBMIT_ORDERS_REFUSES_WITH = {
   notThisTurn: "These orders don't name this turn: reload to see the current turn.",
 } as const;
 /** A function's call with no one signed in, refused for want of a grant (the anon role has none). */
-const refusedAsSignedOut = (): ADatabaseAnswer<null> => ({
+const refusedAsSignedOutTo = (fn: string): ADatabaseAnswer<never> => ({
   data: null,
-  error: { message: 'permission denied for function submit_orders' },
+  error: { message: `permission denied for function ${fn}` },
   status: 401,
 });
+const refusedAsSignedOut = (): ADatabaseAnswer<null> => refusedAsSignedOutTo('submit_orders');
 /** A new row the access rules refuse (no one signed in), in the database's words. */
 const refusedByTheAccessRules = (table: string): ADatabaseAnswer<never> => ({
   data: null,
@@ -333,6 +334,7 @@ export function makeAFakeDb(versions: readonly [TheFakeVersionAnswer, ...TheFake
       thisGameEveryColumn: answering('from:games', noSuchRow),
       everyRealmOfThisGame: answering('from:game_players', none),
       clearTheOrdersOfEveryRealmOfThisGame: answering('from:game_players', nothingMatched),
+      saveThisTurnAndKeepIt: answering('rpc:save_turn', () => refusedAsSignedOutTo('save_turn')),
       saveThisGameWhileOnThisTurnAndAnswerItsId: answering('from:games', noneMatchedOfOne),
       giveThisRealmItsTurnReport: answering('from:game_players', nothingMatched),
       writeThisLog: answering('from:turn_logs', () => refusedByTheAccessRules('turn_logs')),
@@ -1265,6 +1267,9 @@ export function makeAFakeDbHoldingTheGameMastersTurn(version: string, world: The
       clearTheOrdersOfEveryRealmOfThisGame: answering('from:game_players', () =>
         noted('game_players', { orders: null, orders_submitted: false }),
       ),
+      saveThisTurnAndKeepIt: answering('rpc:save_turn', (_game: string, turn: number, save: object) =>
+        found(notedAnsweringTheGamesId('games', { ...save, turn: turn + 1 }).data ? 'kept' : 'moved_on'),
+      ),
       saveThisGameWhileOnThisTurnAndAnswerItsId: answering(
         'from:games',
         (_game: string, _turn: number, change: unknown) => notedAnsweringTheGamesId('games', change),
@@ -1293,6 +1298,8 @@ export type TheGameMastersTables = Record<
   | 'games'
   | 'game_players'
   | 'turn_logs'
+  | 'kept_turns'
+  | 'kept_turn_contents'
   | 'turn_events'
   | 'game_results'
   | 'game_records'
@@ -1316,6 +1323,8 @@ export interface TheGameMastersWorld {
   readonly tables: TheGameMastersTables;
   readonly missingColumns: Set<string>;
   readonly missingTables: Set<string>;
+  /** The functions the database lacks, by name (`save_turn`): a call of one is refused, and runs no query. */
+  readonly missingFunctions: Set<string>;
   readonly writesOfAMissingColumn: string[];
   readonly failing: Record<string, { readonly message: string; readonly code?: string }>;
   readonly calls: string[];
@@ -1330,6 +1339,8 @@ export function aGameMastersWorld(): TheGameMastersWorld {
       games: [],
       game_players: [],
       turn_logs: [],
+      kept_turns: [],
+      kept_turn_contents: [],
       turn_events: [],
       game_results: [],
       game_records: [],
@@ -1343,6 +1354,7 @@ export function aGameMastersWorld(): TheGameMastersWorld {
     },
     missingColumns: new Set(),
     missingTables: new Set(),
+    missingFunctions: new Set(),
     writesOfAMissingColumn: [],
     failing: {},
     calls: [],
@@ -1371,10 +1383,11 @@ interface AQuery {
  *  (none, if left out). */
 export type TheGameMastersWorldAsData = Omit<
   TheGameMastersWorld,
-  'missingColumns' | 'missingTables' | 'writesOfAMissingColumn'
+  'missingColumns' | 'missingTables' | 'missingFunctions' | 'writesOfAMissingColumn'
 > & {
   readonly missingColumns: readonly string[];
   readonly missingTables: readonly string[];
+  readonly missingFunctions?: readonly string[];
   readonly writesOfAMissingColumn?: string[];
 };
 
@@ -2196,6 +2209,35 @@ export function makeAFakeDbHoldingTheGameMastersWorld(version: string, world: Th
         payload: { orders: null, orders_submitted: false },
         filters: [eq('game_id', game)],
       })),
+      // save_turn, as the database's function does it: the game saved while on its turn, then the turn kept; a record
+      // that can't be kept (`failing['kept_turns.insert']`) leaves the save standing
+      saveThisTurnAndKeepIt: (game, turn, save, kept) => {
+        if (world.missingFunctions.has('save_turn')) {
+          calls.push('rpc:save_turn');
+          return Promise.resolve({
+            data: null,
+            error: { message: 'Could not find the function public.save_turn in the schema cache', code: 'PGRST202' },
+            status: 404,
+          });
+        }
+        world.calls.push('rpc.save_turn');
+        const saved = run('rpc:save_turn', {
+          table: 'games',
+          op: 'update',
+          payload: { ...save, turn: turn + 1 },
+          filters: [eq('id', game), eq('turn', turn)],
+          one: 'maybe',
+        });
+        const answer = (data: string) => Promise.resolve({ data, error: null, status: 200 });
+        if (saved.error) return Promise.resolve({ data: null, error: saved.error, status: saved.status });
+        if (!saved.data) return answer('moved_on');
+        if (world.failing['kept_turns.insert']) return answer('not_kept');
+        const id = 'row' + String(next++);
+        const { state, slots, seed, build, resultHash } = kept;
+        world.tables.kept_turns.push({ id, game_id: game, turn, build, result_hash: resultHash });
+        world.tables.kept_turn_contents.push({ kept_turn_id: id, state, slots, seed });
+        return answer('kept');
+      },
       saveThisGameWhileOnThisTurnAndAnswerItsId: query('from:games', (game: string, turn: number, change: unknown) => ({
         table: 'games',
         op: 'update',
@@ -2301,6 +2343,7 @@ export function makeAFakeDbHoldingAWorldHandedAsData(
     const sets = {
       missingColumns: new Set(theListUnder(handed, 'missingColumns').map(String)),
       missingTables: new Set(theListUnder(handed, 'missingTables').map(String)),
+      missingFunctions: new Set(theListUnder(handed, 'missingFunctions').map(String)),
       writesOfAMissingColumn: theListUnder(handed, 'writesOfAMissingColumn').map(String),
     };
     // the rest of the world as handed (its tables, `me`, `failing`, `calls`), its two lists made sets, and its writes

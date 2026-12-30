@@ -166,6 +166,9 @@ export async function playGame(
   const t0 = performance.now();
   // The GM's world as the stand-in began (gm1 signed in, a Game Master), held by the fake the page is handed
   const world = aGameMastersWorld();
+  // No save_turn: the matrix compares play, and a turn's record (its whole world before it) would only be copied and
+  // hashed again each turn. The page saves its turns the other way it knows (turn-shell's page test holds both).
+  world.missingFunctions.add('save_turn');
   const DB = world.tables;
   const { db, calls } = recordTheWritesAtTheDbsCalls(
     makeAFakeDbHoldingTheGameMastersWorld(DB_VERSION, world).db,
