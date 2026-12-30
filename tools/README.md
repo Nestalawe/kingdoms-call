@@ -18,6 +18,8 @@ counts what must only go down, such as switched-off checks (`npm run ratchet`). 
 holds the project's own lint rules. [`the-maps-of-the-imports/`](the-maps-of-the-imports/README.md) draws the module
 map of `src/` and the map of the tools below, from the code. [`starting-a-program/`](starting-a-program/README.md)
 starts npm and the packages' programs so that Windows runs them too, for the checks and the tests.
+[`the-changed-tests-at-several-seeds/`](the-changed-tests-at-several-seeds/README.md) runs the tests a pull request
+adds or changes in several worlds, so one that rests on luck fails before it merges (`npm run test:seeds`).
 
 **The balance gate.** [`balance/`](balance/README.md) is the balance matrix: it plays a fixed set of seeded bot games
 and compares each with its baseline, so CI sees any change to play (`npm run balance`).
@@ -68,6 +70,7 @@ the libraries and the league, never the proof tools.
 - `proof/` uses `balance/`, `building-the-site/`, `mutants/`, `starting-a-program/`, `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`, `the-worlds-makings-stage-list/`.
 - `saves/` uses no other tool.
 - `starting-a-program/` uses no other tool.
+- `the-changed-tests-at-several-seeds/` uses `starting-a-program/`.
 - `the-dev-server/` uses `building-the-site/`, `starting-a-program/`.
 - `the-league/` uses `claudes-turns/`, `the-seeded-games-their-setup-and-their-figures/`.
 - `the-maps-of-the-imports/` uses `starting-a-program/`.
