@@ -4,7 +4,7 @@
 // host that attacks under it; and no host steps along the ley but to a fight it can win.
 // Why: in 48 seeded games a held site lay unwoken in 546 of 743 turns, no hero without a host ever called the Hunt, and
 // 100 steps in 113 along the ley led to no attack the next turn. In 72 more, one attack in five under a possible mist
-// went without it: the king's plan had no room at its start, though he only kept watch or had a phase free later (KD-961).
+// went without it: the king's plan had no room at its start, though he only kept watch or had a phase free later.
 // Level 1 (unit): the march (runBotMovement) called on the middle of a bot world (tests/lib/a-computer-realm-of-a-creed-…).
 // Not lower: what is paid for first, and which fight a rite serves, show only in the plans the march writes together.
 import { describe, expect, test } from 'vitest';

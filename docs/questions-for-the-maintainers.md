@@ -38,25 +38,3 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
-
-## 451. When may a Pagan computer king call the mist, and how often should we expect it?
-
-Found on 2026-12-30 (KD-961). *Unlocks:* the full league passes on the Pagan realms, and that row closes.
-
-A king calls the mist in about 4 games in 10; the bar asks for half. He now calls it almost every time a host attacks
-under it. The other realms never have such an attack: no woken site, no war while they hold one, or fights elsewhere. The
-figures below are of the same 72 seeded games.
-
-1. **Leave both (as built).** 40 games in 72 (39 before he was mended). The league goes on failing on this figure.
-2. **Expect it in a tenth of games**, as for the King's Arm, Grow the Wild and the Embargo. Nothing changes in play, and
-   the league stops failing.
-3. **Let him also call it to hide a host** that waits by a woken site near a realm at war. About 44 games in 72, so the
-   bar may still fail. Rivals lose sight of Pagan hosts on their border more often.
-4. **Draw his hosts to ritual sites**, as Undead hosts are drawn to barrows. 40 games in 72 when tried, so no more mist,
-   and the Pagan realms won 8 of those games, not 11 (too few to call it worse).
-
-*Assessment:* (2), because the order is free and he no longer wastes it: what is rare is the fight it serves. (3) is a
-good second step, for play and not for the bar. *Example:* King Brannoc of Hollowmere holds the Grey Ring but is at peace
-all game. He has no attack to hide, so he never calls the mist, and nothing is wrong with his play.
-
-*Touches:* R-425, R-382, R-383, R-423, R-563

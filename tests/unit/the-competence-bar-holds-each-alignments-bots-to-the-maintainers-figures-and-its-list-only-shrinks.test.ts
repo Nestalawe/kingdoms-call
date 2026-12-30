@@ -2,7 +2,7 @@
 // the new version's bots of each alignment held to the maintainers' figures of 2 and 3 December, mode by mode: a win
 // share fails only when clearly (its gap's whole 99% range) more than 10 points below the seven alignments' average; a
 // main order fails only when its share's whole 99% range lies below half its alignment's games, a battle-time ability,
-// or one of the three main orders held to a tenth (a maintainer's answer of 29 December 2026), below a tenth; every ability used in some game or on BOT-S3's list; the figures today's bots miss, a win share among
+// or one of the four main orders held to a tenth (a maintainer's answer of 29 December 2026, and R-571), below a tenth; every ability used in some game or on BOT-S3's list; the figures today's bots miss, a win share among
 // them, listed until clearly (their whole 99% range) meeting their bar (the list only shrinks); the quick league only
 // reports. The cases at 49 and 9 in 100 failed before a maintainer's answer of 3 December, which judges a share
 // "clearly" as a win share is. Level 1 (unit): the bar is a pure function of the league's results, so made-up results
@@ -204,24 +204,30 @@ describe('the competence bar', () => {
     expect(bar.failures).toEqual([]);
   });
 
-  test("Lend the King's Arm, Grow the Wild and the Embargo are held to a tenth of the games, every other main order to half", () => {
-    expect([...THE_MAIN_ORDERS_HELD_TO_A_TENTH].sort()).toEqual(['embargo', 'grow-the-wild', 'lend-the-kings-arm']);
+  test("Lend the King's Arm, Grow the Wild, the Embargo and Call the Mist (R-571) are held to a tenth of the games, every other main order to half", () => {
+    expect([...THE_MAIN_ORDERS_HELD_TO_A_TENTH].sort()).toEqual([
+      'call-the-mist',
+      'embargo',
+      'grow-the-wild',
+      'lend-the-kings-arm',
+    ]);
     for (const key of THE_MAIN_ORDERS)
       expect([key, theShareAnAbilityIsHeldTo(key)]).toEqual([
         key,
         (THE_MAIN_ORDERS_HELD_TO_A_TENTH as readonly string[]).includes(key) ? 0.1 : 0.5,
       ]);
-    // each in 18 of 100 games, under the half and over the tenth: they pass; each in 2 of 100, all three fail, in both modes
-    const theThreeIn = (n: number): UsedIn => ({
+    // each in 18 of 100 games, under the half and over the tenth: they pass; each in 2 of 100, all four fail, in both modes
+    const theFourIn = (n: number): UsedIn => ({
       'lend-the-kings-arm': inGames(n),
       'grow-the-wild': inGames(n),
       embargo: inGames(n),
+      'call-the-mist': inGames(n),
     });
-    const at18 = theBarOf({ old: {}, new: theThreeIn(18) });
+    const at18 = theBarOf({ old: {}, new: theFourIn(18) });
     expect(at18.failures).toEqual([]);
-    expect(theBarOf({ old: {}, new: theThreeIn(2) }).failures).toHaveLength(6);
+    expect(theBarOf({ old: {}, new: theFourIn(2) }).failures).toHaveLength(8);
     expect(theCompetenceBarInMarkdown(at18)).toContain(
-      "not clearly fewer than 50 in 100 of its alignment's games (lend the kings arm, grow the wild and embargo, 10)",
+      "not clearly fewer than 50 in 100 of its alignment's games (lend the kings arm, grow the wild, embargo and call the mist, 10)",
     );
   });
 
