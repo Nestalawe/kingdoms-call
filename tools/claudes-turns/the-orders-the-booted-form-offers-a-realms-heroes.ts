@@ -28,12 +28,20 @@ export interface ATargetTheFormOffers {
 }
 /** What the form's target field is for an order: a list of choices (a select, or tick boxes: Recruit Armies' units,
  *  Hunting Rumours' lairs, the companies of a hand-over or a pick-up), with the order's second choices where it has a
- *  second list (who takes the companies, say); a field the player types in; or none (the order takes no target: no
+ *  second list (who takes the companies, say) and Recruit Armies' list of where its companies muster ("to:garrison",
+ *  named in the target beside the boxes); Equip Items' slots, each with the items it may hold (a slot that holds two is
+ *  there twice), the target naming the items put on; a field the player types in; or none (the order takes no target: no
  *  field, or one that is read-only or disabled); 'not in the form' when the hero's order list doesn't hold the name the
  *  form's function gave (the two disagree: never, so far). */
 export type TheTargetsOfAnOrder =
   | { kind: 'a list'; choices: ATargetTheFormOffers[]; second?: ATargetTheFormOffers[] }
-  | { kind: 'boxes'; choices: ATargetTheFormOffers[]; second?: ATargetTheFormOffers[] }
+  | {
+      kind: 'boxes';
+      choices: ATargetTheFormOffers[];
+      second?: ATargetTheFormOffers[];
+      musterTo?: ATargetTheFormOffers[];
+    }
+  | { kind: 'slots'; slots: { slot: string; choices: ATargetTheFormOffers[] }[] }
   | { kind: 'typed'; field: string }
   | { kind: 'none' }
   | { kind: 'not in the form' };
@@ -98,10 +106,13 @@ function aClientOnTwoRows(): unknown {
 }
 
 // An order's fields in the page, as both functions below read them: its place, its tick boxes wherever they are drawn in
-// it, whether a field can be typed in, and a list's choices. Written into each function's text.
+// it, where its recruits muster and what it puts in each slot (two orders' own lists, which write the order's hidden
+// target), whether a field can be typed in, and a list's choices. Written into each function's text.
 const THE_FIELDS = `
   const byId = (x) => document.getElementById(x);
   const boxesOf = (id, ph) => [...(byId('po-target-wrap-' + id + '-' + ph)?.querySelectorAll('input[type=checkbox]') ?? [])];
+  const musterOf = (id, ph) => byId('po-target-wrap-' + id + '-' + ph)?.querySelector('select.po-recruit-dest') ?? null;
+  const slotsOf = (id, ph) => [...(byId('po-equip-wrap-' + id + '-' + ph)?.querySelectorAll('select[data-slot]') ?? [])];
   const canBeTypedIn = (field) => !!field && field.tagName !== 'SELECT' && field.type !== 'hidden' && !field.readOnly && !field.disabled;
   const choicesOf = (list) => [...list.options].filter((o) => !o.disabled && (o.value !== '' || !/^\u2014.*\u2014$/.test(o.textContent.trim()))).map((o) => ({ value: o.value, label: o.textContent.trim() }));
 `;
@@ -122,7 +133,9 @@ const READ_THE_TARGETS = `(id, namesJson) => {${THE_FIELDS}
     sel.value = order; onActionChange(id, 0, 99); window.__kcRun();
     if (sel.value !== order) return { order, targets: { kind: 'not in the form' } };
     const boxes = boxesOf(id, 0);
-    if (boxes.length) return { order, targets: { kind: 'boxes', choices: boxes.map((b) => ({ value: b.value, label: (b.closest('label')?.textContent ?? '').trim() })), ...second() } };
+    if (boxes.length) return { order, targets: { kind: 'boxes', choices: boxes.map((b) => ({ value: b.value, label: (b.closest('label')?.textContent ?? '').trim() })), ...second(), ...(musterOf(id, 0) ? { musterTo: choicesOf(musterOf(id, 0)) } : {}) } };
+    const slots = slotsOf(id, 0);
+    if (slots.length) return { order, targets: { kind: 'slots', slots: slots.map((s) => ({ slot: s.dataset.slot, choices: choicesOf(s) })) } };
     const field = byId('po-target-' + id + '-0');
     if (field && field.tagName === 'SELECT') {
       const choices = choicesOf(field);
@@ -153,7 +166,8 @@ export type TheFormsVerdict =
   | 'no card in the form';
 
 // A hero's orders given phase by phase, as a player gives them: each order through its select and onActionChange, its
-// target through its field and the field's change (or its boxes ticked, wherever the form draws them), then its second
+// target through its field and the field's change (or its boxes ticked, wherever the form draws them, with where its
+// recruits muster if the target names it; or its slots, each given an item the target names), then its second
 // choice through the form's own second field (a Rite of Blood's through the marks beside each company, which write it),
 // so that each later phase is built on where the earlier ones take him (the form's predicted location). A field that is
 // read-only or disabled is never written to: a target given to its order is refused. An order the form refuses is put
@@ -173,14 +187,39 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {${THE_FIELDS}
   // the values a list of choices names, in one order; where recruits muster ('to:…') is no box
   const listed = (text) => text.split(',').filter((v) => v && !v.startsWith('to:')).sort().join(',');
   const tick = (ph, target) => {
-    // the form sends the boxes ticked, their values joined by commas: one free box a unit
-    const wanted = target.split(',').filter(Boolean);
+    // the form sends the boxes ticked, their values joined by commas: one free box a unit; and, after them, where the
+    // recruits muster, unless it is with the hero himself. A target that names no place leaves the list as the form has it
+    const named = target.split(',').filter(Boolean);
+    const places = named.filter((v) => v.startsWith('to:'));
+    const wanted = named.filter((v) => !v.startsWith('to:'));
+    if (places.length > 1 || (places.length && !give(musterOf(id, ph), places[0]))) return false;
     for (const value of wanted) {
       const box = boxesOf(id, ph).find((b) => b.value === value && !b.disabled && !b.checked);
       if (!box) return false;
       box.click();
     }
     return wanted.length > 0 && listed(byId('po-target-' + id + '-' + ph).value) === listed(wanted.join(','));
+  };
+  // Equip Items' slots: each item named goes into the first free slot that lists it, and every other slot is left empty;
+  // a target that names none leaves them as the form shows them
+  const wear = (ph, target) => {
+    const wanted = [...new Set(target.split(',').filter(Boolean))];
+    if (!wanted.length) return true;
+    const free = slotsOf(id, ph);
+    const worn = [];
+    for (const name of wanted) {
+      const at = free.findIndex((s) => [...s.options].some((o) => o.value === name && !o.disabled));
+      if (at < 0) return false;
+      worn.push([free.splice(at, 1)[0], name]);
+    }
+    for (const s of free) give(s, '');
+    for (const [s, name] of worn) give(s, name);
+    return listed(byId('po-target-' + id + '-' + ph).value) === listed(wanted.join(','));
+  };
+  const giveTheTarget = (ph, target) => {
+    if (boxesOf(id, ph).length) return tick(ph, target);
+    if (slotsOf(id, ph).length) return wear(ph, target);
+    return give(byId('po-target-' + id + '-' + ph), target);
   };
   const sides = (text) => text.split('|').map((part) => { const [side, places = ''] = part.split(':'); return side + ':' + listed(places); }).sort().join('|');
   const giveTheSecond = (ph, extra) => {
@@ -205,7 +244,7 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {${THE_FIELDS}
     const putBack = (why) => { sel.value = ''; onActionChange(id, ph, 99); run(); return why; };
     sel.value = o.action; onActionChange(id, ph, 99); run();
     if (sel.value !== o.action) return putBack('not in his orders');
-    if (!(boxesOf(id, ph).length ? tick(ph, o.target) : give(byId('po-target-' + id + '-' + ph), o.target))) return putBack('not a target the form offers');
+    if (!giveTheTarget(ph, o.target)) return putBack('not a target the form offers');
     run();
     if (o.extra && !giveTheSecond(ph, o.extra)) return putBack('not a second choice the form offers');
     run();
