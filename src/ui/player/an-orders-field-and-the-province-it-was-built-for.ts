@@ -53,10 +53,12 @@ function doesAnOrdersFieldReadWhereHeStands(action: unknown): boolean {
 }
 
 /** The orders whose fields list what earlier orders change though he stays where he is: a garrison, his companies, his
- *  items, the companies a province still raises, the comrades beside him. */
+ *  items, the companies a province still raises, the comrades beside him, the heroes still for hire. */
 const THE_ORDERS_WHOSE_LISTS_EARLIER_ORDERS_CHANGE: ReadonlySet<unknown> = new Set([
+  'Broker',
   'Disband Army',
   'Equip Items',
+  'Hire Hero',
   'Leave/Transfer Army',
   'Perform Rite',
   'Pick Up Army',

@@ -261,7 +261,7 @@ function theOrdersAsTheFormHoldsThem(report: unknown, staged: unknown, declarati
   });
   // (none held: {}, as the page's diploChoices starts)
   const held = [declarations].find(Boolean) ?? {};
-  return { byHero, declarations: typeof held === 'object' ? held : null };
+  return { byHero, declarations: typeof held === 'object' ? held : null, ransoms: [] };
 }
 
 /** The order form's forecasts, its ledger, its Practice Skill note and its order list, imported from their files and

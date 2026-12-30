@@ -1,7 +1,8 @@
 // A later season's march on the orders form sets out from where the orders before it leave the hero, whichever order
 // changes: an earlier season's order picked anew, an earlier Forced March aimed elsewhere, or a war declared that opens a
 // border. Its options are then the provinces next door to where he will stand, and it asks the player to check it. Where
-// the turn is expected to refuse a march, the line under its field says why and where he stays: a border, his pace spent.
+// the turn is expected to refuse a march, the one notice under its field says why, a way out and where he stays: a
+// border, his pace spent, a sea he has no ships for, ships ordered over land.
 // Where he will stand is the forecast's (tests/unit/the-order-forms-forecasts-agree-with-the-turn.test.ts holds it to
 // the turn).
 //
@@ -67,17 +68,19 @@ const ALDRIC = {
   effectiveSeaSpeed: 0,
   whatHeAddsToAPace: { toALandCompany: 0, toAShip: 0, toHisLandPool: 0, toHisSeaPool: 0 },
 };
-beforeEach(async () => {
+/** The form built for `hero` alone, on the map with a sea in each province `seas` names. */
+async function theFormFor(hero: Record<string, unknown>, seas: readonly number[] = []): Promise<void> {
+  const provinces = PROVINCES.map((p) => (seas.includes(p.id) ? { ...p, terrain: 'sea', owner: null } : p));
   P.eval(`currentGamePlayer={id:'gpx',orders:null}; diploChoices={};`);
   P.eval(
     `currentReport=${JSON.stringify({
       turn: 9,
       _liveTurn: 9,
       playerIndex: 0,
-      characters: [ALDRIC],
+      characters: [hero],
       kingdom: { gold: 100, alignment: 'Evil' },
       diplomacy: { known: [{ index: 1, name: 'Fernwick', relation: 'neutral' }] },
-      worldMeta: { cols: COLS, rows: ROWS, provinces: PROVINCES },
+      worldMeta: { cols: COLS, rows: ROWS, provinces },
     })};`,
   );
   (P['buildOrdersForm'] as (chars: unknown, a: boolean, b: null, turn: number) => void)(
@@ -87,7 +90,8 @@ beforeEach(async () => {
     9,
   );
   await settle(20);
-});
+}
+beforeEach(() => theFormFor(ALDRIC));
 
 const theField = (id: string): HTMLSelectElement => {
   const el = doc.querySelector<HTMLSelectElement>(`#${id}`);
@@ -174,5 +178,58 @@ test('past his pace: the third Move of a column with a pace of 2 is said to be r
   await order(3, 'Move');
   expect(offered(3)).toContain(13);
   expect(offered(3)).not.toContain(14);
+  expect(errs, 'no page error').toEqual([]);
+});
+
+/** The notices shown under a season's march, each in its own box. */
+const notices = (ph: number) =>
+  [`po-march-refused-h1-${String(ph)}`, `po-move-mode-h1-${String(ph)}`].map(words).filter(Boolean);
+
+test('land companies ordered into a sea with no ships: one notice, with the reason, the way out and where he stays', async () => {
+  await theFormFor(ALDRIC, [11]);
+  await order(0, 'Move');
+  await aim(0, 'prov:11');
+  const theRefusal =
+    /^⛔ This move will be refused — not enough lift for a sea crossing\. Aldric leads 1 land unit and has no ships or flyers\..*Recruit or bring more ships.*He stays in Hex 10/;
+  expect(notices(0)).toEqual([expect.stringMatching(theRefusal)]);
+  // a march the turn lets him make keeps its ordinary note, alone
+  await aim(0, 'prov:2');
+  expect(notices(0)).toEqual([expect.stringMatching(/^🛡 Land march into Hex 2/)]);
+  // the form drawn anew on the refused order, and a Forced March the same way: one notice again
+  await aim(0, 'prov:11');
+  await order(1, 'Move');
+  await aim(1, 'prov:11');
+  expect(notices(1)).toEqual([expect.stringMatching(theRefusal)]);
+  await order(0, 'Forced March');
+  await aim(0, '11');
+  expect(notices(0)).toEqual([expect.stringMatching(theRefusal)]);
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test('ships ordered from land to land: one notice, with the reason, the way out and where he stays', async () => {
+  const ships = [{ type: 'Galleon Fleet', quality: 'Average', unitName: 'Black Prow', moveRate: 3, moveKind: 'sea' }];
+  await theFormFor({ ...ALDRIC, armies: ships, effectiveSpeed: 0, effectiveSeaSpeed: 3 });
+  await order(0, 'Move');
+  await aim(0, 'prov:11');
+  expect(notices(0)).toEqual([
+    expect.stringMatching(
+      /^⛔ This move will be refused — ships cannot cross land\..*Leave\/Transfer the ships.*He stays in Hex 10/,
+    ),
+  ]);
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test("no friendly note beside a refusal: a neutral realm's border, and a pace already spent", async () => {
+  await order(0, 'Move');
+  await aim(0, 'prov:9');
+  expect(notices(0)).toEqual([
+    expect.stringMatching(/^⛔ The turn is expected to refuse this march: .*Send him without them.*He stays in Hex 10/),
+  ]);
+  for (const [ph, to] of [11, 12, 13].entries()) {
+    await order(ph, 'Move');
+    await aim(ph, `prov:${String(to)}`);
+  }
+  expect(notices(2)).toEqual([expect.stringMatching(/^⛔ The turn is expected.*Give him this march next turn/)]);
+  expect(notices(1)).toEqual([expect.stringMatching(/^🛡 Land march into Hex 12/)]);
   expect(errs, 'no page error').toEqual([]);
 });

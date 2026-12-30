@@ -222,6 +222,8 @@ export interface TheOrdersAsTheFormsForecastsReadThem {
     | null
     | undefined;
   readonly declarations?: unknown;
+  /** The captives whose ransom the form pays (Pay the Ransom), by id. */
+  readonly ransoms?: readonly string[] | undefined;
 }
 /** Where a hero will stand: the province's id (the report's, so none where it gives none) and its name. */
 export interface WhereAHeroStands {

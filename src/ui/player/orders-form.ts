@@ -64,6 +64,7 @@ import {
   takeAwayTheCheckNoteOfTheFieldChanged,
 } from './an-orders-field-and-the-province-it-was-built-for.ts';
 import { renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
+import { theCrusadesOfTheRealmsBlock } from './the-realms-a-divine-realm-crusades-against-named-in-the-realms-block-of-the-orders-form.ts';
 import {
   aHerosHeaderBar,
   aHerosNameThatLightsHisProvince,
@@ -80,6 +81,10 @@ import {
   effMagicLvl,
   skillsUnseenP,
 } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
+import {
+  theCaptivesWhoseRansomMayStillBePaid,
+  theRansomPartOfTheRealmsBlock,
+} from './the-ransom-part-of-the-realms-block-on-the-orders-form.ts';
 import { thePagesDb } from './startup.ts';
 import {
   asItsGuardReadsIt,
@@ -160,6 +165,11 @@ function theSavedWords(value: unknown): string {
   if (typeof value === 'string') return value;
   throw new TypeError(`${typeof value} is not words: it has no startsWith or toLowerCase`);
 }
+/** The captives the saved orders pay for (Pay the Ransom), by id. */
+function theRansomsOrdersPay(saved: unknown): string[] {
+  const ids = theField(saved, 'payRansoms');
+  return Array.isArray(ids) ? ids.map(String) : [];
+}
 /** The value of the page's field with the id `id`, as `document.getElementById(id)?.value` read it. */
 function theValueOfThePagesFieldOrNone(id: string): unknown {
   const el = document.getElementById(id);
@@ -189,6 +199,7 @@ export function renderOrderLedgerP(): void {
     heroes: '🧙 Heroes',
     intel: '🕵 Intelligence',
     other: '✦ Rites',
+    ransoms: '⛓ Ransoms',
   };
   const parts = Object.entries(L.cats)
     .filter(([, x]) => x.g > 0)
@@ -333,8 +344,14 @@ function theOrdersFormBuilt(
     const SEASONS_RO = KC_SEASONS.slice();
     const theSubmittedOrders = String(kcHtml`<div style="opacity:.65;pointer-events:none;user-select:none">
       <div style="font-family:Cinzel,serif;font-size:.72rem;color:var(--stone);text-transform:uppercase;letter-spacing:.08em;padding:6px 0 8px">Submitted orders (read-only):</div>
+      ${theCaptivesWhoseRansomMayStillBePaid(chars, report.turn ?? 0)
+        .filter((x) => theRansomsOrdersPay(savedOrders).includes(String(x.id)))
+        .map(
+          (x) =>
+            kcHtml`<div style="font-size:.78rem;padding:0 0 8px">⛓ Ransom paid: <strong>${x.name}</strong>, ${x.price}g to ${x.heldBy}</div>`,
+        )}
       ${chars
-        .filter((c) => c.alive !== false)
+        .filter((c) => c.alive !== false && !c.captive)
         .map((c) => {
           const cOrders = theSavedList(thisOrElse(theField(savedO, String(c.id)), []), 'cOrders.some');
           return kcHtml`<div style="margin-bottom:12px;border:1px solid var(--stone);border-radius:3px;overflow:hidden">
@@ -436,8 +453,7 @@ function theOrdersFormBuilt(
   _draftOrdersSnapshot = itOrAnEmptyRecord(savedOrders); // lets target defaults see companions' saved orders on first paint
   const savedEncounterPlans = itOrAnEmptyRecord(theField(rawSaved, 'encounterPlans'));
   // the captives this turn's draft pays for (Pay the Ransom), by id
-  const theRansomsDrafted = theField(rawSaved, 'payRansoms');
-  const theRansomsSaved: string[] = Array.isArray(theRansomsDrafted) ? theRansomsDrafted.map(String) : [];
+  const theRansomsSaved = theRansomsOrdersPay(rawSaved);
   // Restore any diplomacy declarations saved in this turn's draft so they survive a re-render.
   const theDiplomacySaved = theField(rawSaved, 'diplomacy');
   if (theDiplomacySaved && typeof theDiplomacySaved === 'object') diploChoices = { ...theDiplomacySaved };
@@ -471,6 +487,8 @@ function theOrdersFormBuilt(
         <div style="font-family:Cinzel,serif;font-size:.8rem;color:var(--ink);display:flex;align-items:center;gap:8px;padding:2px 0 4px">
           ${theDiplomacysHeading}</div>
         <div id="orders-diplomacy"></div>
+        ${theGameMayOnlyDeclareWar(report) ? theCrusadesOfTheRealmsBlock(report) : ''}
+        ${theRansomPartOfTheRealmsBlock(theCaptivesWhoseRansomMayStillBePaid(chars, report.turn ?? 0), theRansomsSaved)}
         <div style="font-family:Cinzel,serif;font-size:.8rem;color:var(--ink);display:flex;align-items:center;gap:8px;padding:8px 0 4px;border-top:1px solid var(--parchment-dark);margin-top:8px">
           <span style="font-size:1rem">👑</span><span style="font-weight:600">Call the Reckoning</span></div>
         <div id="reckoning-wrap" style="font-size:.72rem"></div>
@@ -479,7 +497,8 @@ function theOrdersFormBuilt(
         <div id="concede-wrap" style="font-size:.72rem"></div>
       </div>
     </div>`;
-  const _orderChars = chars.filter((c) => c.alive !== false);
+  // (a hero held captive gives no orders, so he has no section: his ransom is in the realm's block)
+  const _orderChars = chars.filter((c) => c.alive !== false && !c.captive);
   // tell players the arrows exist — the feature is invisible otherwise.
   const _reorderNote =
     _orderChars.length > 1
@@ -544,13 +563,6 @@ function theOrdersFormBuilt(
           return kcHtml`<div style="flex-basis:100%;width:100%;color:var(--item-ink);font-weight:600">${itemAcquiredTagP(it)}🔮 ${itemLoreTip(it, it.name)}${itemTierTagP(it)}${itemBoundTag(it, c)}${itemUsableBy(it, c) ? itemSlotTag(it, c) : ''}${it.desc ? kcHtml` <span style="color:var(--item-desc);font-weight:400">(${it.desc})</span>` : ''}</div>`;
         })}
       </div>
-      ${
-        // Pay the Ransom (R-407): a captive of this realm's, while his realm may pay (the orders' turn is his last at
-        // most); ticked, the ransom is paid as the turn starts
-        c.captive?.price !== undefined && c.captive.lastTurn !== undefined && (report.turn ?? 0) <= c.captive.lastTurn
-          ? kcHtml`<label style="display:block;margin:4px 0 6px;font-size:.8rem;color:#701010"><input type="checkbox" id="ransom-pay-${c.id}"${theRansomsSaved.includes(String(c.id)) ? ' checked' : ''}> ⛓ <strong>Pay the Ransom</strong>: ${c.captive.price}g to ${c.captive.realmName}, as this turn starts (payable until turn ${c.captive.lastTurn}). He then stands in your home province, and gives orders again the turn after.</label>`
-          : ''
-      }
       <div class="orders-char-body">
         ${SEASONS.map((season, ph) => {
           // Lock phases where hero wasn't yet hired

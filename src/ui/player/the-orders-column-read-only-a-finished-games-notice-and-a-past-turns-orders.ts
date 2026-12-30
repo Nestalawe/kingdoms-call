@@ -249,10 +249,15 @@ export function theOrdersColumnShowsAPastTurnsOrders(label: number, viewed: unkn
     const at = arrangement.indexOf(inWords(theFieldOf(hero, 'id')));
     return at < 0 ? arrangement.length : at;
   };
-  const heroes = theListOf(theFieldOf(viewed, 'characters'))
+  // (a hero held captive that turn gave no orders: he has no card)
+  const isCaptive = (hero: unknown) => isARecord(theFieldOf(hero, 'captive'));
+  const theHeroesThatTurn = theListOf(theFieldOf(viewed, 'characters'));
+  const captives = theHeroesThatTurn.filter(isCaptive).map((hero) => inWords(theFieldOf(hero, 'id')));
+  const heroes = theHeroesThatTurn
     .filter((hero) => theFieldOf(hero, 'alive') !== false && !A_PRE_ORDER_CARD.test(inWords(theFieldOf(hero, 'id'))))
+    .filter((hero) => !isCaptive(hero))
     .toSorted((a, b) => placeOf(a) - placeOf(b));
-  const listed = new Set(heroes.map((hero) => inWords(theFieldOf(hero, 'id'))));
+  const listed = new Set([...heroes.map((hero) => inWords(theFieldOf(hero, 'id'))), ...captives]);
   const others = Object.keys(isARecord(orders) ? orders : {}).filter((id) => !listed.has(id));
   theOrdersColumnShowsReadOnly(kcHtml`${heading}
     <div style="font-size:.76rem;color:var(--stone);padding:0 0 8px">The orders your realm gave this turn, as sent. Read only.</div>

@@ -388,6 +388,27 @@ describe('map-symbols.ts: the diplomacy panel', () => {
     _renderDiplomacyInto(el, report as Parameters<typeof _renderDiplomacyInto>[1], withControls);
     return el?.innerHTML ?? '';
   };
+  test('each realm a Divine realm crusades against is labelled on its row, on the form and on the report’s card (R-285)', () => {
+    const known = [
+      { index: 1, name: 'Osk', relation: 'enemy' },
+      { index: 2, name: 'Vor', relation: 'enemy' },
+      { index: 3, name: 'Ulm', relation: 'enemy', conceded: true },
+    ];
+    const crusades = [
+      { against: 1, since: 4 },
+      { against: 3, since: 6 },
+    ];
+    for (const withControls of [true, false]) {
+      const out = panel({ kingdom: { alignment: 'Divine', crusades }, diplomacy: { known } }, withControls);
+      expect(out).toMatch(
+        /Osk<.*At war<.*Your crusade, since turn 4<.*Vor<.*Ulm<.*Conceded<.*Your crusade, since turn 6</s,
+      );
+      expect(out.match(/Your crusade/g)).toHaveLength(2);
+      expect(
+        panel({ kingdom: { alignment: 'Divine', crusades: [] }, diplomacy: { known } }, withControls),
+      ).not.toContain('crusade');
+    }
+  });
   test('no realm known, a report of none', () => {
     expect(panel(null, true)).toContain('You have not yet encountered another realm');
   });
@@ -675,13 +696,27 @@ describe('move-analysis.ts: the Move notice and the direction', () => {
       sameFrom: ['Ilse hands over'],
     };
     const out = html(poMoveModeNote({ name: 'Ilse' }, { terrain: 'sea', name: 'Gulf' }, host, { terrain: 'plain' }));
-    expect(out).toContain('Not enough lift for a sea crossing.</strong> Ilse leads 2 land units but only 0 hulls');
+    expect(out).toContain(
+      'This move will be refused — not enough lift for a sea crossing.</strong> Ilse leads 2 land units and has no ships or flyers.',
+    );
     expect(out).toContain('hand-overs (Ilse hands over — these resolve before any move)');
     expect(out).toContain('2 units under command by then (1 more than now)');
     expect(out).toContain('not counted:</strong> a Recruit');
     expect(() => poMoveModeNote(null, null, { armies: [], uncounted: [], gained: 0, base: 0 }, null)).toThrow(
       TypeError,
     );
+  });
+  test('the arrangement sent: the blocks on the form, a captive (who has none) kept after the hero the report lists before him', () => {
+    stage(
+      '<div id="orders-form">' +
+        ['3', '1'].map((id) => `<div class="orders-char-block" data-hero="${id}"></div>`).join('') +
+        '</div>',
+    );
+    const captive = { realm: 1, realmName: 'Osk', turn: 2 };
+    g['currentReport'] = { characters: [{ id: 3 }, { id: 2, captive }, { id: 1 }, { id: 4, captive }] };
+    expect(currentHeroOrderP()).toEqual(['3', '2', '1', '4']);
+    g['currentReport'] = null;
+    expect(currentHeroOrderP()).toEqual(['3', '1']);
   });
   test('the direction a fresh Move opens on: an earlier move named by its direction, one of none', () => {
     g['currentReport'] = { worldMeta: { provinces: [], cols: 3, rows: 3 }, characters: [] };
