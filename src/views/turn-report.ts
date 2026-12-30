@@ -1079,7 +1079,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     // The sighting text puts this straight after a full stop, so give it a capital.
     const skillSentence = skillDisplay.charAt(0).toUpperCase() + skillDisplay.slice(1);
     if (c.player === null && c.seenOnlyLeadingAHostNextToItsLand === true) {
-      // R-477, R-574: a local chieftain seen only leading his host next to its land or where its watch-fires reach: his name and his host's rough
+      // R-477, R-574: a local chieftain seen only leading his host next to its land or where its
+      // watch-fires reach: his name and his host's rough
       // size, as another realm's hero there (R-259); what a Spy has read of him is still shown
       const _band = _armyBand(c.armyBand);
       heroSightings.push({

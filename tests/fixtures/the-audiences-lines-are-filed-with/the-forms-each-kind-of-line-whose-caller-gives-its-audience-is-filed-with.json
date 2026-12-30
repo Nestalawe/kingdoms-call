@@ -525,6 +525,7 @@
   "a realm is put under an embargo": ["told+actor"],
   "a realm is sent an overture": ["told"],
   "a realm is told a province has been captured from it": ["told"],
+  "a realm is told of the new Terror on its land": ["told"],
   "a realm keeps a copy of the dispatch it sent": ["told+actor"],
   "a realm learns a Grand Heist was staged on it": ["told+actor"],
   "a realm learns a Sanctuary was raised over its province": ["told"],
