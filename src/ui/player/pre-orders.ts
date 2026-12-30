@@ -1222,7 +1222,7 @@ export async function submitOrders(): Promise<void> {
   // mid-turn
   let missingCount = 0;
   chars
-    .filter((c) => c.alive !== false)
+    .filter((c) => c.alive !== false && !c.captive) // (a hero held captive gives no orders)
     .forEach((c) => {
       const hiredPh = c.hiredInPhase ?? -1; // -1 = available all turn
       SEASONS.forEach((_, ph) => {

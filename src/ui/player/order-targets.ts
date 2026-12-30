@@ -95,6 +95,7 @@ import {
   predictedItemsAsHeActs,
   predictedLocation,
   theHeroesActingBeforeHim,
+  theHeroesOutOfReachOfAHire,
   projectedGarrison,
   projectedLedArmies,
   projectedMagicLevels,
@@ -767,8 +768,13 @@ function theOptionAFieldOpensOn(options: readonly (KcSafeHtml | string)[]): stri
 }
 // The place under a march's field for the line that says why the turn is expected to refuse it, filled for the province
 // the field opens on (refreshMoveModeNote fills it again as the orders change).
-function theRefusedMarchsNote(charId: unknown, ph: number, opensOn: string): KcSafeHtml {
-  return kcHtml`<div id="po-march-refused-${charId}-${ph}">${theNoteOfAMarchExpectedToBeTurnedBack(charId, ph, theProvinceAMarchsFieldNames(opensOn))}</div>`;
+function theRefusedMarchsNote(
+  charId: unknown,
+  ph: number,
+  opensOn: string,
+  itsWords = theNoteOfAMarchExpectedToBeTurnedBack(charId, ph, theProvinceAMarchsFieldNames(opensOn)),
+): KcSafeHtml {
+  return kcHtml`<div id="po-march-refused-${charId}-${ph}">${itsWords}</div>`;
 }
 // The place under a march's field for the "update me" line, shown once the province it sets out from has changed.
 const theUpdateMeNote = (charId: unknown, ph: number): KcSafeHtml =>
@@ -1046,9 +1052,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         const id = parseInt(_initSel.slice(5));
         return isNaN(id) ? null : (wProvs.find((p) => p.id === id) ?? null);
       })();
+      // (one notice: where the turn is expected to refuse the move, the note of that stands alone)
+      const refusal = theNoteOfAMarchExpectedToBeTurnedBack(c.id, ph, theProvinceAMarchsFieldNames(_initSel));
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
-        ${theRefusedMarchsNote(c.id, ph, _initSel)}
-        <div id="po-move-mode-${c.id}-${ph}">${theMoveModeNoteToward(c, _initDest, ph)}</div>
+        ${theRefusedMarchsNote(c.id, ph, _initSel, refusal)}
+        <div id="po-move-mode-${c.id}-${ph}">${refusal ? '' : theMoveModeNoteToward(c, _initDest, ph)}</div>
         ${theUpdateMeNote(c.id, ph)}`;
     }
 
@@ -1632,9 +1640,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const heldOrVisited: ReadonlySet<string> = new Set(
         [...(report.ownedProvinces ?? []).map((p) => p.id), ...(report.visitedProvinceIds ?? [])].map(String),
       );
+      const outOfReach = theHeroesOutOfReachOfAHire(c.id, ph); // (hired by the realm's earlier orders)
       const hireOpts = Object.entries(provOrderData)
         .filter(([provId]) => heldOrVisited.has(provId))
         .flatMap(([, pd]) => thereOrTheTypeError(pd, "'availableHeroes'").availableHeroes ?? [])
+        .filter((h) => !outOfReach.has(String(h.id)))
         .map((h) => {
           const w = heroHireWageOfP(h, report);
           if (w == null) return '';
@@ -2115,9 +2125,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     case 'Hire Hero': {
       const loc = predictedLocation(c.id, ph);
       const pd = loc ? provOrderData[String(loc.id)] : null;
-      const heroes = pd?.availableHeroes ?? [];
+      // not himself (a hero hired this turn, on his own card), nor one the realm's earlier orders hire already
+      const outOfReach = theHeroesOutOfReachOfAHire(c.id, ph);
+      const heroesHere = pd?.availableHeroes ?? [];
+      const heroes = heroesHere.filter((h) => !outOfReach.has(String(h.id)));
       if (heroes.length === 0) {
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No wandering heroes in ${String(loc.name)}` : 'No heroes available'}" disabled>`;
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No ${heroesHere.length ? 'other hero to hire' : 'wandering heroes'} in ${String(loc.name)}` : 'No heroes available'}" disabled>`;
       }
       const opts = heroes.map((h) => {
         // the hero's best skill is DESCRIBED, exactly as the Intelligence report describes it —

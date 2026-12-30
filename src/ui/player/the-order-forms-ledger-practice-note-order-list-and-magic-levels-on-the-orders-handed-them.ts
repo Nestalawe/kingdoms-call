@@ -109,6 +109,8 @@ export interface AHeroAsTheOrderFormReadsHim extends AHeroAsTheFormsForecastsRea
   readonly vow?: string | null | undefined;
   /** Held captive (Ransom), as the report gives it (none: free): the form offers him no order. */
   readonly captive?: ACaptivityAsTheReportGivesIt | null | undefined;
+  /** What he draws a turn in the realm's service, after its hero-wage discoveries (R-232). */
+  readonly wageATurn?: number | null | undefined;
 }
 /** A hero's captivity as the report gives it (Ransom): the realm holding him, by its seat and name, the turn he
  *  was taken, his ransom and the last turn his realm may pay it in (an older report has neither). */
@@ -502,6 +504,41 @@ export function theHireListsWordsForAHerosPriceAndWage(
   return aHerosPriceThenHisWage(thePrice, theWageAHeroForHireDrawsATurnOnceHired(h, thePrice, report));
 }
 
+/** The wandering hero an order picks for hire, by his id: a Hire Hero's target, or a Broker's `hire:` one (null: the
+ *  order hires no one, or no hero is chosen yet). */
+function theHeroAnOrderPicksForHire(action: unknown, target: unknown): string | null {
+  const itsTarget = inWords(theFieldOrNoWords(target));
+  if (action === 'Hire Hero') return /^\d+$/.exec(itsTarget)?.[0] ?? null;
+  if (action === 'Broker') return /^hire:(\d+)$/.exec(itsTarget)?.[1] ?? null;
+  return null;
+}
+/** The heroes for hire that an order of the phase `ph` can't hire, by their ids: the hero who gives it (`giverId`), when
+ *  he is himself hired, raised or charmed this turn (his card's id names him, `hired_77_via_1_ph0`), and each hero the
+ *  realm's orders pick for hire in an earlier phase. By then each serves the realm, so the turn would refuse the hire. */
+export function theHeroesAHireInAPhaseCannotReach(
+  report: TheReportAsTheOrderFormReadsIt | null | undefined,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  giverId: unknown,
+  ph: number,
+): ReadonlySet<string> {
+  const outOfReach = new Set<string>();
+  const himself = /^(?:hired|resurrect|charm)_(\d+)_via_/.exec(String(giverId))?.[1];
+  if (himself !== undefined) outOfReach.add(himself);
+  // (an older report's list may hold a gap)
+  const theHeroes: readonly (AHeroAsTheOrderFormReadsHim | null | undefined)[] = report?.characters ?? [];
+  for (const c of theHeroes) {
+    if (!c || c.alive === false) continue;
+    for (let earlier = 0; earlier < ph; earlier++) {
+      const picked = theHeroAnOrderPicksForHire(
+        theOrderField(orders, 'action', c.id, earlier)?.value,
+        theOrderField(orders, 'target', c.id, earlier)?.value,
+      );
+      if (picked !== null) outOfReach.add(picked);
+    }
+  }
+  return outOfReach;
+}
+
 // ── TREASURY LEDGER ────
 // A running account at the top of the orders column (sticky, like the report's jump-bar): what the
 // treasury holds, what the orders entered so far will spend and on what, and an estimate of the
@@ -531,7 +568,7 @@ export function theTreasuryLedgerOnTheseOrders(
     return theWage ?? thePriceOfACompanyOfAType(t, P.unitCost ?? {});
   };
   const mk = () => ({ g: 0, n: 0, wage: 0 });
-  const cats = { armies: mk(), mercs: mk(), heroes: mk(), intel: mk(), other: mk() };
+  const cats = { armies: mk(), mercs: mk(), heroes: mk(), intel: mk(), other: mk(), ransoms: mk() };
   const heroesAvail = Object.values(rep.provinceOrderData ?? {}).flatMap((pd) => pd?.availableHeroes ?? []);
   const hired = new Set<string>(),
     mercsTaken = new Set<string>();
@@ -744,6 +781,14 @@ export function theTreasuryLedgerOnTheseOrders(
         }
       }
     });
+  // the ransoms the form pays, taken as the turn starts; the hero each frees draws his wage again at its end (a captive
+  // draws none: R-406)
+  for (const c of theHeroesAsTheirGuardReadsThem) {
+    if (c?.captive?.price === undefined || !orders.ransoms?.includes(String(c.id))) continue;
+    cats.ransoms.g += c.captive.price;
+    cats.ransoms.n++;
+    cats.ransoms.wage += c.wageATurn ?? 0;
+  }
   const spend = Object.values(cats).reduce((s, x) => s + x.g, 0);
   const newWages = Object.values(cats).reduce((s, x) => s + x.wage, 0);
   const gold = (k.gold ?? 0) || 0,

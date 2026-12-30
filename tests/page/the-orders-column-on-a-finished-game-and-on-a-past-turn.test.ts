@@ -321,6 +321,24 @@ describe('a past turn shows the orders the realm sent that turn, read only (R-51
     expect(textOf('orders-read-only')).toContain(words);
     expect(errs).toEqual([]);
   });
+  test('a hero held captive that turn has no card, and the ransom paid for him is counted', async () => {
+    const [maren, orrin] = THE_PAST_REPORT.characters;
+    const captive = { realm: 2, realmName: 'Grimholt', turn: 1, price: 4, lastTurn: 4 };
+    await call('openReport', 'R1');
+    answers['log'] = (...args) =>
+      ok(
+        args[2] !== 0
+          ? null
+          : args[1] === 1
+            ? [{ entries: { ...THE_PAST_REPORT, characters: [maren, { ...orrin, captive }] } }]
+            : [{ entries: { ordersGiven: { ...SENT, payRansoms: ['2'] } } }],
+      );
+    await call('loadPastReport', 'G1', 0, 1);
+    expect(textOf('orders-read-only')).toContain('Ransoms paid: 1');
+    expect(textOf('orders-read-only')).toContain('Princess Maren');
+    expect(textOf('orders-read-only')).not.toContain('Orrin');
+    expect(errs).toEqual([]);
+  });
   test('the orders held as an object read the same, and a finished game still shows them', async () => {
     answers['game'] = () => ok(aGame({ status: 'complete' }));
     await call('openReport', 'R1');

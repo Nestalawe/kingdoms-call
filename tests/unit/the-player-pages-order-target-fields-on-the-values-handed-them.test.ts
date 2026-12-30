@@ -493,6 +493,53 @@ describe('order-targets.ts: the target field', () => {
     expect(hireField({}), 'a realm of no alignment').toBe(asTheRow);
     expect(hireField({ alignment: '' }), 'a realm of an empty alignment').toBe(asTheRow);
   });
+  test('a hire offers neither the hero who gives it, hired this turn himself, nor one an earlier order picks; the pick keeps its own phase', () => {
+    // Ser Vell the king hires Brother Ash in the first phase; Ash, on his own card, and the king look for heroes after.
+    const ash = hero({ id: 'hired_21_via_h1_ph0', name: 'Brother Ash', isKing: false });
+    const wanderer = (id: number, name: string) => ({
+      id,
+      name,
+      race: 'Human',
+      alignment: 'Neutral',
+      locationName: 'Ashmere',
+      skills: {},
+    });
+    const offered = (c: Record<string, unknown>, action: string, ph: number, target = '') => {
+      const box = page.createElement('template');
+      box.innerHTML = String(T.buildTargetField(c as never, ph, { action, target }));
+      return [...box.content.querySelectorAll('option')].map((o) => o.value).filter((v) => v && !v.startsWith('spy:'));
+    };
+    const theReport = (...wanderers: ReturnType<typeof wanderer>[]) => {
+      g['currentReport'] = {
+        characters: [hero({ isKing: true }), ash],
+        kingdom: { alignment: 'Neutral' },
+        visitedProvinceIds: [7],
+        provinceOrderData: { 7: { availableHeroes: wanderers } },
+      };
+    };
+    const theFirstOrder = (action: string, target: string) => {
+      stage(`<input id="po-action-h1-0" value="${action}"><input id="po-target-h1-0" value="${target}">`);
+    };
+    const king = hero({ isKing: true });
+    theReport(wanderer(21, 'Brother Ash'), wanderer(22, 'Mother Fen'));
+    for (const [action, target] of [
+      ['Hire Hero', '21'],
+      ['Broker', 'hire:21'],
+    ] as const) {
+      theFirstOrder(action, target);
+      expect(offered(ash, 'Hire Hero', 1), `${action}: his own card`).toEqual(['22']);
+      expect(offered(king, 'Hire Hero', 1), `${action}: the king's later hire`).toEqual(['22']);
+      expect(offered(king, 'Broker', 1), `${action}: the king's later brokers`).toEqual(['hire:22']);
+      expect(offered(king, 'Hire Hero', 0, '21'), 'the pick, in its own phase').toEqual(['21', '22']);
+      expect(offered(king, 'Broker', 0, 'hire:21'), 'the pick, in its own phase').toEqual(['hire:21', 'hire:22']);
+    }
+    // a word bought from a province hires no one; with no order before his, the card's own hero is still left out
+    theFirstOrder('Broker', 'spy:21');
+    expect(offered(king, 'Hire Hero', 1)).toEqual(['21', '22']);
+    expect(offered(ash, 'Hire Hero', 1)).toEqual(['22']);
+    theReport(wanderer(21, 'Brother Ash'));
+    expect(placeholderOf(T.buildTargetField(ash, 1, { action: 'Hire Hero' }))).toBe('No other hero to hire in Ashmere');
+  });
   test("under Granaries the hire list and the Broker's hire choices say a hero's price and his wage after it (R-175)", () => {
     // Lady Wren's Neutral realm holds Granaries (sd17), its base tax 40g; Brother Ash asks 3g to hire. The report hands
     // the form the cuts the turn's own rule gives the realm, and the wage the turn charges is Early Winter's
