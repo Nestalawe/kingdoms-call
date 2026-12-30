@@ -386,6 +386,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What it weighs: the comment on `TheWeightsOfASeaStrikeAndAnAirStrikeSchema`. */
   missionsStrikes: {
     whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget: 2,
+    theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor: 4,
     theWorthOfOpenWaterAsAFleetsTarget: 40,
     theWorthOfPoorWatersAsAFleetsTarget: 15,
     theWorthOfAnOwnedCoastWithAGeneralWhoseFootSoldiersAFleetMayLift: 20,

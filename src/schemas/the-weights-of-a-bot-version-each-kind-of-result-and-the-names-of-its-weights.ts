@@ -749,6 +749,11 @@ const TheWeightsOfALairPlanAndTheHuntingGateSchema = z.object({
 const TheWeightsOfASeaStrikeAndAnAirStrikeSchema = z.object({
   /** Each step of sailing takes this off an unowned sea's worth as a fleet's target. */
   whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget: z.number(),
+  /** A fleet that has sailed for open water (a sea no realm holds that shows no beasts, with no host seen or
+   *  remembered there) sails on with the steps it has left into at most this many more open seas beside it, claiming
+   *  each; above 0 it also weighs open water it can't see into as unguarded, as R-210 has it crossed (0: it stops at
+   *  the first sea, and weighs one it can't see into by the wealth band's guess). */
+  theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor: z.number(),
   /** Unowned sea with no defenders adds this to its worth as a fleet's target. */
   theWorthOfOpenWaterAsAFleetsTarget: z.number(),
   /** Unowned poor waters (whale or shark) add this to their worth as a fleet's target. */

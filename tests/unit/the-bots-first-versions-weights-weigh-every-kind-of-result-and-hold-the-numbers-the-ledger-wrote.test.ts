@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(577);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(578);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -519,6 +519,7 @@ test("missionsLairPlan's weights are the numbers bots/missions.ts wrote inline b
 test("missionsStrikes's weights are the numbers bots/missions.ts wrote inline before B-17w, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsStrikes).toEqual({
     whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget: 2,
+    theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor: 4,
     theWorthOfOpenWaterAsAFleetsTarget: 40,
     theWorthOfPoorWatersAsAFleetsTarget: 15,
     theWorthOfAnOwnedCoastWithAGeneralWhoseFootSoldiersAFleetMayLift: 20,
