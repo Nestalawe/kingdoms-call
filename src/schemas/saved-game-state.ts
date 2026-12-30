@@ -175,6 +175,13 @@ export const ArmySchema = z.object({
 export type Army = z.infer<typeof ArmySchema>;
 
 export const FailStreakSchema = z.object({ turn: z.number(), n: z.number() });
+/** The practices a hero failed in a turn, counted skill by skill (R-571). A save from before that count holds `n`, one
+ *  number for every skill, of a turn already over: nothing reads it, and his next practice writes the record anew. */
+export const PracticeFailStreakSchema = z.object({
+  turn: z.number(),
+  bySkill: z.partialRecord(z.string(), z.number()).optional(),
+  n: z.number().optional(),
+});
 
 export const BotIntelHeroSchema = z.object({
   turn: z.number(),
@@ -278,7 +285,7 @@ export const CharacterSchema = z.object({
   _sgPending: z.null().optional(),
   _xpFirstEntry: z.array(z.number()).optional(),
   _phantoms: z.array(z.unknown()).optional(),
-  _practiceFailStreak: FailStreakSchema.optional(),
+  _practiceFailStreak: PracticeFailStreakSchema.optional(),
   _botRole2: z.string().optional(),
   _botRole: z.string().optional(),
   _defend: z

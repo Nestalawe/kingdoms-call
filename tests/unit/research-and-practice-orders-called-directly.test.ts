@@ -560,37 +560,52 @@ describe('Practice Skill, called directly', () => {
     expect([rise(0), rise(null)]).toEqual([2, 2]);
   });
 
-  test('Perseverance: each failure this turn ×1.2, cumulatively, for any skill; a rise resets it', () => {
+  test('Perseverance: each failure at a skill this turn makes the next practice of that skill ×1.2 likelier, and no other; a rise resets that skill alone (R-571)', () => {
     const b = fresh();
     const h = elf(b, { spy: 3, thief: 3 });
-    rolls([100, 100, 100, 1, 100], () => {
-      ['spy', 'thief', 'spy', 'spy', 'spy'].forEach((s, ph) => {
+    rolls([100, 100, 100, 1, 100, 100], () => {
+      ['spy', 'thief', 'spy', 'thief', 'spy', 'thief'].forEach((s, ph) => {
         play(b, h, o('practice', s), ph);
       });
     });
     const lines = linesOf(b, h).filter((l) => l.text.includes(' practises '));
     expect({
       chances: practiceChances(b, h),
-      why: (lines[2]?.text ?? '').includes('×1.44 for 2 earlier failed practices this turn'),
-      spy: h.skills['spy'],
+      whyOne: (lines[2]?.text ?? '').includes('×1.20 for 1 earlier failed Spy practice this turn'),
+      whyTwo: (lines[4]?.text ?? '').includes('×1.44 for 2 earlier failed Spy practices this turn'),
+      thief: h.skills['thief'],
       streak: h['_practiceFailStreak'],
     }).toEqual({
-      // Spy 3 alone is 10; after three failures ×1.728 (17); then Spy 4 is 5 afresh
-      chances: [10, 12, 14, 17, 5],
-      why: true,
-      spy: 4,
-      streak: { turn: b.G.turn, n: 1 },
+      // each at 3 is 10 alone: Spy 10, 12, 14 as its own failures mount; Thief 10, then 12 (a rise), then 5 afresh at 4
+      chances: [10, 10, 12, 12, 14, 5],
+      whyOne: true,
+      whyTwo: true,
+      thief: 4,
+      streak: { turn: b.G.turn, bySkill: { spy: 3, thief: 1 } },
     });
   });
 
   test('Perseverance is of this turn only: last turn’s failures count for nothing', () => {
     const b = fresh();
     const h = elf(b, { spy: 3 });
-    h['_practiceFailStreak'] = { turn: b.G.turn - 1, n: 3 };
+    h['_practiceFailStreak'] = { turn: b.G.turn - 1, bySkill: { spy: 3 } };
     rolls([100], () => {
       play(b, h, o('practice', 'spy'));
     });
     expect(practiceChances(b, h)).toEqual([10]);
+  });
+
+  test('a save from before the count was kept by skill holds one number for every skill: it counts for nothing (R-571)', () => {
+    const b = fresh();
+    const h = elf(b, { spy: 3 });
+    h['_practiceFailStreak'] = { turn: b.G.turn, n: 3 };
+    rolls([100], () => {
+      play(b, h, o('practice', 'spy'));
+    });
+    expect({ chances: practiceChances(b, h), streak: h['_practiceFailStreak'] }).toEqual({
+      chances: [10],
+      streak: { turn: b.G.turn, bySkill: { spy: 1 } },
+    });
   });
 
   test('a comrade who rose earlier this phase is still a peer, not a mentor: the levels are the phase’s start', () => {

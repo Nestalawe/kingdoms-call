@@ -855,7 +855,7 @@ export function theNoteUnderAnOrderThatQuotesItsChance(
       const hisLevels = c.skills ?? {};
       const lvl = sel ? (hisLevels[sel] ?? 0) || 0 : null;
       const scale = `Chance falls as mastery grows: ${by.map((v, i) => `${String(v)}% at ${String(i)}`).join(', ')}.`;
-      const extra = `Practising alongside someone of equal level adds half again; anyone of HIGHER level teaches you, and the lesson cannot fail. A run of failures makes the next attempt likelier.`;
+      const extra = `Practising alongside someone of equal level adds half again; anyone of HIGHER level teaches you, and the lesson cannot fail. Each failure this turn makes the next attempt at the same skill likelier.`;
       if (lvl == null) return chanceLine(`${scale} ${extra}`);
       // (`sel` is a skill the game knows here: `lvl` is none without one)
       const theLabels: Readonly<Partial<Record<string, string>>> = SKILL_LABELS;
