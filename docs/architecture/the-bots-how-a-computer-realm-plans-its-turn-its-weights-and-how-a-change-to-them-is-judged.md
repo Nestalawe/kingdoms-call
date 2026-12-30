@@ -135,6 +135,7 @@ earlier one left free, so the order is the priority.
 | The actions | Each hero not marching fills his free phases: rest, spells, drill, a lair here, exploring, practice | `spellcraft.ts`, `runBotActions` |
 | Spring's orders | What must happen before an enemy can move goes in the first phase, such as a Flood that pins a host | `phase-one.ts`, `runBotPhaseOne` at stage `'order'` |
 | A job for each hero alone | A hero with no companies and phases to spare: cast for a host, lay Terror, go home, practise beside a better hero | `the-job-a-hero-alone-…ts` |
+| A general's lairs | A hero who leads companies gives the phases his plan ends with to the lairs where his march leaves him, else maps that land | `the-lairs-a-hero-who-leads-…ts` |
 | Blights last | No blight before the last company raised there | `the-blight-a-realm-lays-…ts` |
 | Necromancy first | An Undead realm's heroes practise it to level 3 (R-564) | `the-necromancy-an-undead-realms-…ts` |
 | The order check | Drops or mends an order that can't work, fills its phase again, and pairs heroes who practise in the same place | `economy.ts`, `runBotOrderHygiene` |
@@ -161,7 +162,7 @@ passes him by. Step 8 may still put an order in a phase to spare, or make a marc
    - **Before he moves:** hire who stands here, rest a hurt king, buy land while an enemy is near, the alignment's
      signature order (`botSignaturePre`), step along the ley, a lone Hunt, change his kit, garrison, raise companies.
    - **A hero with no companies** takes the first that fits: conjure a host in undefended land, keep his post, raise
-     the second host, seek a wanderer, roam for new ground, pick up a fallen commander's host, go to his port or eyrie
+     the second host, a lair he may ask of or search (hurt, he rests first), seek a wanderer, roam for new ground, pick up a fallen commander's host, go to his port or eyrie
      (the admiral, the flying general), go with his general, hunt, raid or spy at war, challenge a rival, raid a lair,
      his specialist's work, go home or where companies are raised, his second role.
    - **A host** takes the first that fits: save the capital or land about to fall, wait for word of a king, sail or
