@@ -470,7 +470,14 @@ export const MAP_SYM: Readonly<
     legend: '#c8922a',
     label: "a realm's home capital, in its own colour",
   },
-  flag: { glyph: '⚑', text: true, fill: null, legend: '#c8922a', label: 'your army in the field' },
+  flag: {
+    glyph: '⚑',
+    text: true,
+    fill: null,
+    legend: '#c8922a',
+    label:
+      "an army in the field, in its realm's colour: yours, and the largest other host you can see (grey: a local chieftain's)",
+  },
   consecrate: { glyph: '✨', text: false, fill: null, label: 'consecrated — holy ground' },
   ritual: { glyph: '🌙', text: false, fill: null, label: 'a ritual site you have discovered' },
   barrow: {
@@ -501,6 +508,17 @@ const theMapSymbolsByKey: Readonly<Partial<Record<string, AMapSymbol>>> = MAP_SY
 export function isADarkColour(colour: string | null | undefined): boolean {
   const rgb = _hexRgb(colour);
   return rgb !== null && _relLum(rgb) < 0.1;
+}
+/** The brightness (WCAG's relative luminance, 0 to 1) at which a colour stands out as much from black as from white. */
+const THE_BRIGHTNESS_AS_FAR_FROM_BLACK_AS_FROM_WHITE = 0.179;
+/** The drop shadow that makes a map icon stand out (an SVG filter): black behind an icon drawn in a lighter colour,
+ *  white behind one in a darker. Every icon of the map with a shadow takes it from here. `colour`: the one the icon is
+ *  drawn in (#rrggbb); an emoji's own picture has none (the sparkles, the moon and the Wonder, all pale): black.
+ *  `blur`: its spread in the map's units; `strength`: its opacity. */
+export function theShadowBehindAMapIcon(colour: string | null | undefined, blur: number, strength = 1): string {
+  const rgb = _hexRgb(colour);
+  const itIsDark = rgb !== null && _relLum(rgb) < THE_BRIGHTNESS_AS_FAR_FROM_BLACK_AS_FROM_WHITE;
+  return `drop-shadow(0 0 ${String(blur)}px rgba(${itIsDark ? '255,255,255' : '0,0,0'},${String(strength)}))`;
 }
 // Paint one onto an SVG <text> node (the hex). `fill` overrides the table for the markers whose
 // colour is decided at draw time (a realm's crown, a player's banner, a Wonder that has changed

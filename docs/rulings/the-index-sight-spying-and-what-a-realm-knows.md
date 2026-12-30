@@ -31,3 +31,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-477](R-477-a-local-chieftain-leading-a-host-next-to-your-land-is-seen-with-his-hosts-rough-size.md) | A local chieftain leading a host next to your land is seen, with his host's rough size | 2026-12-21 | Confirmed |
 | [R-507](R-507-a-rival-host-in-a-realms-own-land-is-known-only-roughly.md) | A rival host in a realm's own land is known only roughly | 2026-12-24 | Confirmed |
 | [R-508](R-508-the-spymasters-ledger-is-cleared-before-the-save.md) | The Spymaster's ledger is cleared before the game is saved | 2026-12-24 | Confirmed |
+| [R-570](R-570-the-map-flies-a-flag-for-the-largest-other-host-a-realm-sees-in-a-province.md) | The map flies a flag for the largest other host a realm sees in a province | 2026-12-30 | Confirmed |
