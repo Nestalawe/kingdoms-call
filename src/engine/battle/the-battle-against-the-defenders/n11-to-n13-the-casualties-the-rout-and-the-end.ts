@@ -802,39 +802,35 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         .length +
       theBattlesState._npcSunkLost +
       theBattlesState._npcDefWinLost;
-  try {
-    recordForTheStatistics(turnContext, {
-      kind: 'a battle fought, for the statistics',
-      record: {
-        ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
-        prov: prov.id,
-        terrain: prov.terrain,
-        kind: defHero
-          ? defHero.player != null
-            ? 'pvp'
-            : 'guard'
-          : prov.owner != null && prov.owner !== c.player
-            ? 'garrison'
-            : 'neutral',
-        atkPi: c.player,
-        atkChar: c.id,
-        defPi: defHero ? (defHero.player ?? null) : prov.owner != null && prov.owner !== c.player ? prov.owner : null,
-        defChar: defHero ? defHero.id : null,
-        atkStr: Math.round(atkBaseStr),
-        defStr: Math.round(defBaseStr),
-        S: Math.round((_fort.S || 0) * 1000) / 1000,
-        atkUnits: armies.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom).length,
-        defUnits: defenders.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom)
-          .length,
-        won,
-        atkLost: _telAtkLost,
-        defLost: _telDefLost,
-        carry: prov._carryOnRounds ?? 0,
-      },
-    });
-  } catch {
-    // the statistics never stop a battle
-  }
+  recordForTheStatistics(turnContext, () => ({
+    kind: 'a battle fought, for the statistics',
+    record: {
+      ph: turnContext._logCtx.phase ?? turnContext._currentPhase,
+      prov: prov.id,
+      terrain: prov.terrain,
+      kind: defHero
+        ? defHero.player != null
+          ? 'pvp'
+          : 'guard'
+        : prov.owner != null && prov.owner !== c.player
+          ? 'garrison'
+          : 'neutral',
+      atkPi: c.player,
+      atkChar: c.id,
+      defPi: defHero ? (defHero.player ?? null) : prov.owner != null && prov.owner !== c.player ? prov.owner : null,
+      defChar: defHero ? defHero.id : null,
+      atkStr: Math.round(atkBaseStr),
+      defStr: Math.round(defBaseStr),
+      S: Math.round((_fort.S || 0) * 1000) / 1000,
+      atkUnits: armies.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom).length,
+      defUnits: defenders.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom)
+        .length,
+      won,
+      atkLost: _telAtkLost,
+      defLost: _telDefLost,
+      carry: prov._carryOnRounds ?? 0,
+    },
+  }));
   // (R-166: whether the beaten defenders held a Shield Fort, and their force as it fought, the fallen too, which the
   // erosion of their survivors reads: the Knightly Example asks it, as between heroes.)
   return {

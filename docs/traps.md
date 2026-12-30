@@ -146,11 +146,11 @@ every path and never throws. Checks: `tests/page/turn-shell.test.ts` (the post-s
 
 ## Hooks in the turn path must never fail a turn
 
-Telemetry and Hall-of-Fame writes inside `runTurn` are each wrapped in `try { … } catch {}`: a statistics bug must
-never cost a turn, so a broken hook is silent, and hooks are tested by the rows they write. Coerce numbers with
-`Number()` and `isFinite`, not `|| 0`. Checks: page tests scan the rendered HTML for `undefined`, `NaN` and
-`[object Object]`; a record for the statistics is a fact filed with `recordForTheStatistics`, in its caller's `try`,
-and the lint rule refuses a write to `_tel`'s lists elsewhere
+A statistics bug must never cost a turn: telemetry and Hall-of-Fame writes inside `runTurn` catch their faults and
+warn in the browser's log. A fault in a rule still stops the turn. File a record with
+`recordForTheStatistics(turnContext, () => fact)`, which catches for you; lint refuses a write to `_tel`'s lists
+elsewhere. Coerce numbers with `Number()` and `isFinite`, not `|| 0`. Checks: a scenario test fails every record of a
+turn; page tests scan the rendered HTML for `undefined`, `NaN` and `[object Object]`
 ([the statistics' one door](architecture/the-database-and-what-it-holds.md#hooks-in-the-turn-path-must-never-fail-a-turn)).
 
 ## A rule written twice must change twice
