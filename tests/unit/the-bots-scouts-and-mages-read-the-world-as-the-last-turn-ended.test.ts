@@ -632,6 +632,9 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
   test('a distant strike stages beside the province richest as the realm last saw it, not as it is now (B-17cb)', () => {
     const b = aBotBoard(SEED);
     b.G.turn = 12;
+    // a realm of no creed's: an Undead realm's hosts make for a barrow before richer land (R-563), and the seed's world may
+    // lay one near the far side
+    b.must(b.G.players[0], 'realm 0')['alignment'] = 'Neutral';
     [b.X, ...b.ring1].forEach((p) => {
       b.own(p, 0);
     });

@@ -13,6 +13,7 @@
 // staged in its capital. It checks the staging too, and that the page throws nothing and shows no page error: a
 // console.error fails the test (tests/setup/each.ts).
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';

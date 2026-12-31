@@ -160,10 +160,12 @@ describe('each helper gives the same answer on both layouts', () => {
         ),
     ],
   ];
-  test.each(reads)('%s', (_, read) => {
-    const asWritten = read({});
+  // each helper's two answers, read as this file loads: one reads every script of the GM page in both layouts, which on a
+  // busy computer took its test past its time limit
+  const answers = reads.map(([name, read]) => ({ name, asWritten: read({}), laidOutOtherwise: read(pretty) }));
+  test.each(answers)('$name', ({ asWritten, laidOutOtherwise }) => {
     expect(asWritten).toBeTruthy();
-    expect(read(pretty)).toEqual(asWritten);
+    expect(laidOutOtherwise).toEqual(asWritten);
   });
   test('sourceFrom gives the functions it names', () => {
     expect(reads[1]?.[1]({})).toBe('function');
@@ -318,8 +320,9 @@ describe('callsTo finds every call, whichever way the name is written, and none 
 });
 
 describe("a page's scripts are every file it runs", () => {
-  test.for(pageNames())('%s', (page) => {
-    const read = pageScripts(page);
-    expect(pageModules(page).filter((f) => !read.includes(f) && !SHARED_FILES.has(f))).toEqual([]);
+  // (found as this file loads: finding them reads every module the page imports)
+  const pages = pageNames().map((page) => ({ page, read: pageScripts(page), modules: pageModules(page) }));
+  test.for(pages)('$page', ({ read, modules }) => {
+    expect(modules.filter((f) => !read.includes(f) && !SHARED_FILES.has(f))).toEqual([]);
   });
 });

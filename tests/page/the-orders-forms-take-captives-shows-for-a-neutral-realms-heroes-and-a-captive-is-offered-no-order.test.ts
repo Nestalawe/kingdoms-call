@@ -12,6 +12,7 @@
 // (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account and no game), then
 // the form built for a king and two heroes of realm 0, as the Victor's Choice's page test builds it.
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 

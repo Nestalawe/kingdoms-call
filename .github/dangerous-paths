@@ -57,6 +57,7 @@ tools/mutants/**
 tools/github/**
 tools/hooks/**
 tools/checking-the-code/check.*
+tools/the-changed-tests-at-several-seeds/**
 tools/building-the-site/build.*
 tools/the-ratchet/ratchet.*
 # The engine's loader (it bundles the engine for the tests), which files make each page (the build's checks and the

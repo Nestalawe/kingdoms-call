@@ -11,8 +11,10 @@
 // booted in jsdom (tests/lib/boot.ts) on a fake Db at an older database, so it stops at its notice with every module
 // loaded, and each case stages the screen's state as the tours do.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
+import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import type { ADatabaseAnswer, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 import { THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
@@ -128,38 +130,41 @@ function theFakeDb(): Db {
   };
 }
 
-beforeAll(async () => {
-  P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
-    supabase: { createClient: () => ({}) },
-    db: theFakeDb(),
-    url: 'https://example.org/p',
-    setup(w) {
-      w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = () => undefined;
-      w.console.warn = () => undefined;
-      w.console.log = () => undefined;
-      w['scrollTo'] = () => undefined;
-      const setTimeoutOfThePage = w['setTimeout'] as (f: () => void, ms?: number) => number;
-      w['setTimeout'] = (f: () => void, ms = 0) => {
-        if (!holdingTheTimers || ms <= 0) return setTimeoutOfThePage(f, ms);
-        heldTimers.push({ due: theClock + ms, run: f });
-        return 0;
-      };
-      w['ResizeObserver'] = class {
-        observe() {
-          return undefined;
-        }
-      };
-    },
-  }).window;
-  doc = P['document'] as Document;
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
-  if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
-    throw new Error(`the page booted with other errors: ${bootErrors}`);
-  errs.length = 0;
-  holdingTheTimers = true;
-});
+beforeAll(
+  async () => {
+    P = bootJsdom(readPage('kingdoms-call-player-portal.html'), {
+      supabase: { createClient: () => ({}) },
+      db: theFakeDb(),
+      url: 'https://example.org/p',
+      setup(w) {
+        w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
+        w.console.error = () => undefined;
+        w.console.warn = () => undefined;
+        w.console.log = () => undefined;
+        w['scrollTo'] = () => undefined;
+        const setTimeoutOfThePage = w['setTimeout'] as (f: () => void, ms?: number) => number;
+        w['setTimeout'] = (f: () => void, ms = 0) => {
+          if (!holdingTheTimers || ms <= 0) return setTimeoutOfThePage(f, ms);
+          heldTimers.push({ due: theClock + ms, run: f });
+          return 0;
+        };
+        w['ResizeObserver'] = class {
+          observe() {
+            return undefined;
+          }
+        };
+      },
+    }).window;
+    doc = P['document'] as Document;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const bootErrors = errs.map((e) => e.split(' (database')[0]).join('; ');
+    if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
+      throw new Error(`the page booted with other errors: ${bootErrors}`);
+    errs.length = 0;
+    holdingTheTimers = true;
+  },
+  timeLimitForTheWork({ pagesBooted: 1 }).timeout,
+);
 beforeEach(() => {
   heldTimers.length = 0;
   Object.assign(answers, fresh);

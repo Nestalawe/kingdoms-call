@@ -38,10 +38,11 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
   (`theOrdersTheFormOffersAHero`), the targets from the player portal booted in jsdom on a stand-in client that holds
   only this game and this realm. Each order is chosen in the hero's first phase as a player chooses it and its target
   field read: a list (`"a list"`), tick boxes (`"boxes"`: Recruit Armies' units, Hunting Rumours' lairs, the companies
-  of a pick-up or a hand-over), a field the player types in (`"typed"`), or no target (`"none"`: Rest, or Pick Up Army
-  where no garrison stands, whose field is read-only or disabled). An order with a second field lists its choices as
-  `second`: who takes the companies, or, on each spell, where it may be cast. A later phase's targets hang on where the
-  earlier phases take the hero, so only the first phase is read here.
+  of a pick-up or a hand-over), a list for each slot (`"slots"`: Equip Items' items, a slot that holds two there twice),
+  a field the player types in (`"typed"`), or no target (`"none"`: Rest, or Pick Up Army where no garrison stands, whose
+  field is read-only or disabled). Recruit Armies also lists where its companies may muster, as `musterTo`. An order
+  with a second field lists its choices as `second`: who takes the companies, or, on each spell, where it may be cast. A
+  later phase's targets hang on where the earlier phases take the hero, so only the first phase is read here.
 - **How the view is caught:** in the vm, `playerView` is stood in by a wrapper that keeps each realm's view as the
   report's builder asks for it; nothing in the engine changes, and the report and view come from the same turn.
 - **Its time here:** 1 to 2 s to replay a game to its turn; the form 1.4 to 4.2 s, growing with the realm's heroes; 3
@@ -89,7 +90,7 @@ misspelt field stops the tool.
   offer there. The form judges it (the booted player portal, as for `offered.json`: no copy of its rules), phase by
   phase, each order given as a player gives it after the phases before it, so a target is judged from where the earlier
   orders take the hero. A target of tick boxes names the boxes joined by commas, as the form sends them: one free box
-  each (a unit named twice takes two). That phase alone is refused, and reads "— Choose —": the turn plays it as
+  each (a unit named twice takes two). An Equip Items is refused if no free slot lists an item it names. That phase alone is refused, and reads "— Choose —": the turn plays it as
   Defend. An order in a phase the form locks (before a hero hired this turn may act) is refused the same way;
 - the orders of a hero hired, raised or charmed this turn, under his card's id (`hired_<hero>_via_<hirer>_ph<phase>`,
   `resurrect_…`, `charm_…`, as the form names it), are judged the same way, once the order that makes the card is
@@ -306,7 +307,9 @@ turn:
   ```
 
   Every target is a string: a list's value as `offered.json` gives it (`prov:3`, a lair's number, a skill's key), the
-  boxes ticked, their values joined by commas (`Forest Wardens|1,Forest Wardens|1` for two), a "typed" target as the
+  boxes ticked, their values joined by commas (`Forest Wardens|1,Forest Wardens|1` for two; a `musterTo` value after them
+  says where recruits muster: `Forest Wardens|1,to:garrison`, else the hero leads them), the items an Equip Items puts
+  on, joined the same way (every other slot is left empty; `""` keeps what the form shows), a "typed" target as the
   player types it, and `""` for an order with no target (Defend, Explore, Rest). `null` leaves a phase at "— Choose —",
   played as Defend. An order with a `second` list takes one of its values as `extra`: `{ "action": "Cast Spell",
   "target": "Bless Province", "extra": "4" }` blesses province 4; left out, or `""`, it stays as the form has it. The

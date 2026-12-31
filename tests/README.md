@@ -21,6 +21,7 @@ npx playwright test         # the browser specs, in Chromium (about 20 s): see "
 npm run check               # what this branch changes: the quick steps (seconds; the Stop hook runs these), then its tests (up to about 90 s)
 npm run ratchet             # the counts in ratchet.json: none may rise
 npm run test:full           # bigger fuzz runs, and ten times the property tests' inputs (the nightly run, with a random seed)
+npm run test:seeds          # the tests this branch changes, at several seeds
 npm run test:quarantine     # the quarantined tests below (none today)
 npm test -- -t fuzz         # only tests whose name matches "fuzz" (a regular expression)
 npm test -- --project unit  # one level: static, unit, scenario, simulation or page
@@ -103,6 +104,8 @@ A test that can't fail proves nothing (CLAUDE.md, "Fail first"). Show it red wit
   that opens `site/` at another copy: build the site, break the copy, run the test there.
 - **Tests that read `src/`** (`lib/engine.ts`, `lib/source.ts`, the engine's modules) ignore `KC_SITE`: their proof is
   a planted copy of the branch. Copy the branch, plant the fault in the copy's `src/`, and run the test there.
+- **At other seeds:** a new test green at the fixed seed may rest on luck: run `npm run test:seeds`
+  ([below](#the-same-answer-every-time)).
 - **A refactor** (label `refactor-only`): new tests pass both before and after, and CI fails if the balance baseline
   changes. One exception: a static test of the state the row reaches is red on its row's base by design (as
   `static/the-resolvers-the-*-has-taken-*.test.ts` and `static/every-ruling-decision-question-and-step-*`).
@@ -129,6 +132,10 @@ fix the world: any change that adds or removes a random draw shifts every draw a
   Never retries, loops, re-runs, re-seeding or a seed that happens to pass. A branch no seeded world reaches is staged
   directly, never found by searching seeds. A sweep over many seeds is a diagnostic only (how often does it fail, and
   on which?), never the fix.
+- **A new or changed test runs at several seeds before it merges** (CI's job `changed-tests-at-several-seeds`; by hand,
+  `npm run test:seeds`, before you push). The seeds are the pull request's own, the same at every push. A failure names
+  the test, its seeds and the command that repeats it: mend its cause, as above. What it leaves to the nightly:
+  [its README](../tools/the-changed-tests-at-several-seeds/README.md#what-it-leaves-to-the-nightly-run).
 - **A moved test keeps its seed:** a test moved to another file or level runs on the same seed as before, so the move
   proves nothing changed; a new seed is a change of its own.
 - **Failures say how to repeat them.** Under Vitest's report, a footer (`setup/reporter.ts`) prints the seed and, for

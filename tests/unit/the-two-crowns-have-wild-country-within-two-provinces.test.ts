@@ -23,9 +23,10 @@
 // promise is tests/static/the-books-promise-the-two-crowns-wild-country-near-home.test.ts.
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { initializersOf, plantedSrc, replaceInitializer } from '../lib/source.ts';
+import { initializersOf, replaceInitializer } from '../lib/source.ts';
+import { ofAPlantedCopysEngine } from '../lib/the-engine-of-a-planted-copy-imported-as-the-file-loads.ts';
 import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
-import { timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
+import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import { KC_UNIT_CLASS } from '../../src/content/kingdoms-call-data.ts';
 import {
@@ -61,11 +62,8 @@ interface TheEngine {
   KC_UNIT_CLASS: (typeof import('../../src/content/kingdoms-call-data.ts'))['KC_UNIT_CLASS'];
 }
 
-/** The engine's modules of the copy of src/ in `src`, the whole engine imported first. Fresh: this checkout's after
- *  vi.resetModules(), a planted copy's the first time it is imported. */
-async function theEngineIn(src: string): Promise<TheEngine> {
-  await importTheWholeEngineFrom(src);
-  const from = async <M>(file: string) => (await import(path.join(src, file))) as M;
+/** What the test calls, from the modules `from` imports. */
+async function theEngineOf(from: <M>(file: string) => Promise<M>): Promise<TheEngine> {
   const { generateNewGame } =
     await from<typeof import('../../src/engine/world/generate.ts')>('engine/world/generate.ts');
   const { generateBotSetups } = await from<typeof import('../../src/engine/bots/setup.ts')>('engine/bots/setup.ts');
@@ -186,11 +184,16 @@ function theGuarantees(made: () => ReturnType<typeof worldsOf>) {
   });
 }
 
+// this checkout's engine, fresh, imported as this file loads: no time limit holds it
+const SRC = path.resolve(import.meta.dirname, '../../src');
+vi.resetModules();
+await importTheWholeEngineFrom(SRC);
+const theCheckoutsEngine = await theEngineOf(async <M>(file: string) => (await import(path.join(SRC, file))) as M);
+
 describe('natural worlds, from KC_SEED', () => {
   let made: ReturnType<typeof worldsOf> | undefined;
-  beforeAll(async () => {
-    vi.resetModules();
-    made = worldsOf(await theEngineIn(path.resolve(import.meta.dirname, '../../src')), SEED);
+  beforeAll(() => {
+    made = worldsOf(theCheckoutsEngine, SEED);
   }, A_LIMIT_FOR_THE_WORLDS);
   theGuarantees(() => {
     if (!made) throw new Error('the worlds were not made');
@@ -208,55 +211,46 @@ interface AListTheWildCountryPassRanked {
 const THE_RECORDER = '__kcTheListsTheWildCountryPassRanked';
 const ranked: AListTheWildCountryPassRanked[] = [];
 
+// the copy's engine, imported as this file loads too
+Reflect.set(globalThis, THE_RECORDER, (race: string, list: Province[]) => {
+  ranked.push({ race, list: list.map((q) => ({ race: q.race ?? '', type: q.armyTypes?.[0] ?? '' })) });
+});
+const thePlantedEngine = await ofAPlantedCopysEngine(
+  {
+    // the homes' stage (S9 of the world's making), in its own file: no free neighbour
+    'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
+      replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', '_freeNbrs', '[]'),
+    // the wild country near the two crowns (S10), in its own file: its ranking recorded
+    'engine/world/the-worlds-making/s10-the-two-crowns-given-wild-country-within-two-provinces-of-home.ts': (
+      code,
+      file,
+    ) => {
+      const [rank] = initializersOf(file, 'rank');
+      if (rank === undefined) throw new Error('the wild-country pass has no rank');
+      const recorded = `((theRank) => (list) => { const out = theRank(list); Reflect.get(globalThis, '${THE_RECORDER}')(cr.pl.race, out); return out; })${rank}`;
+      return replaceInitializer(code, file, 'theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome', 'rank', recorded);
+    },
+  },
+  theEngineOf,
+);
+
 describe('no free neighbour beside a home (a planted copy of src/), from KC_SEED', () => {
-  let engine: TheEngine | undefined, made: ReturnType<typeof worldsOf> | undefined;
-  let empty: ReturnType<typeof plantedSrc> | undefined;
+  let made: ReturnType<typeof worldsOf> | undefined;
   afterAll(() => {
-    empty?.remove();
     Reflect.deleteProperty(globalThis, THE_RECORDER);
   });
-  // the copy made and its modules imported: every file of src/ twice
-  beforeAll(
-    async () => {
-      Reflect.set(globalThis, THE_RECORDER, (race: string, list: Province[]) => {
-        ranked.push({ race, list: list.map((q) => ({ race: q.race ?? '', type: q.armyTypes?.[0] ?? '' })) });
-      });
-      empty = plantedSrc({
-        // the homes' stage (S9 of the world's making), in its own file: no free neighbour
-        'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
-          replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', '_freeNbrs', '[]'),
-        // the wild country near the two crowns (S10), in its own file: its ranking recorded
-        'engine/world/the-worlds-making/s10-the-two-crowns-given-wild-country-within-two-provinces-of-home.ts': (
-          code,
-          file,
-        ) => {
-          const [rank] = initializersOf(file, 'rank');
-          if (rank === undefined) throw new Error('the wild-country pass has no rank');
-          const recorded = `((theRank) => (list) => { const out = theRank(list); Reflect.get(globalThis, '${THE_RECORDER}')(cr.pl.race, out); return out; })${rank}`;
-          return replaceInitializer(
-            code,
-            file,
-            'theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome',
-            'rank',
-            recorded,
-          );
-        },
-      });
-      engine = await theEngineIn(empty.dir);
-    },
-    timeLimitForTheWork({ everyFileReads: 2 }).timeout,
-  );
   beforeAll(() => {
-    if (!engine) throw new Error("the planted copy's engine was not imported");
-    made = worldsOf(engine, SEED);
+    made = worldsOf(thePlantedEngine, SEED);
   }, A_LIMIT_FOR_THE_WORLDS);
   theGuarantees(() => {
     if (!made) throw new Error('the worlds were not made');
     return made;
   });
   test("the wild-country pass takes the king's own people last: of two cells alike, wild or not, it ranks his people's after", () => {
-    if (!engine) throw new Error("the planted copy's engine was not imported");
-    const families = new Set<string>([...engine.KC_UNIT_CLASS.creature, ...engine.KC_UNIT_CLASS.monster]);
+    const families = new Set<string>([
+      ...thePlantedEngine.KC_UNIT_CLASS.creature,
+      ...thePlantedEngine.KC_UNIT_CLASS.monster,
+    ]);
     const wild = (q: { race: string; type: string }) => q.race.startsWith('Primal') && families.has(q.type);
     let both = 0;
     const ahead: string[] = [];

@@ -1558,12 +1558,13 @@ describe('CI', () => {
   // CI never tests anything but this commit's pages.
   test('every job that tests builds the site first', () => {
     // The coverage limits' join (npm test -- --merge-reports) replays the halves' results and runs no test.
-    const testing = /^(npm test(?! -- --merge-reports)|npx playwright test|npm run balance)/;
+    const testing = /^(npm test(?! -- --merge-reports)|npm run test:seeds|npx playwright test|npm run balance)/;
     const jobsThatTest = ids.filter((id) => runs(id).some((r) => testing.test(r)));
     expect([...jobsThatTest].sort()).toEqual([
       'balance',
       'balance-part',
       'browser',
+      'changed-tests-at-several-seeds',
       'page',
       'simulation',
       'static-tests',
@@ -2145,6 +2146,7 @@ describe('CI', () => {
         'balance',
         'balance-part',
         'browser',
+        'changed-tests-at-several-seeds',
         'db',
         'page',
         'simulation',

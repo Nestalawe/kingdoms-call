@@ -24,7 +24,7 @@
 // - a write to the turn's telemetry's lists: a mutating call on _tel.<list> or X._tel.<list> (or on
 //   anything inside it), an assignment to it or inside it, `delete` or `++` there, but its two snapshots by realm
 //   (_tel.pre, _tel.orders), written where they are taken. A record for the statistics is a fact of its own, filed
-//   through recordForTheStatistics(turnContext, fact), in the events file.
+//   through recordForTheStatistics(turnContext, () => fact), in the events file.
 // Reading a narrative, emit and the events file's narrative helpers, handed a fact, are allowed.
 import type { Rule } from 'eslint';
 
@@ -137,7 +137,7 @@ const rule: Rule.RuleModule = {
         'area\'s module (the views write the words: docs/traps.md, "A line goes through emit").',
       statistics:
         "A record for the turn's statistics is a fact of its own, filed with recordForTheStatistics(turnContext, " +
-        "fact) (src/engine/turn/events-and-their-audiences.ts); only the realms' snapshots (_tel.pre, _tel.orders) " +
+        "() => fact) (src/engine/turn/events-and-their-audiences.ts); only the realms' snapshots (_tel.pre, _tel.orders) " +
         'are written where they are taken.',
     },
     schema: [],

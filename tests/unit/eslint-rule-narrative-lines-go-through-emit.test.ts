@@ -112,7 +112,7 @@ tester.run('kc/narrative-lines-go-through-emit', rule, {
     },
     // the turn's statistics: a record filed through its door; the realms' two snapshots written where they
     // are taken; the telemetry made, handed on and read
-    "recordForTheStatistics(turnContext, { kind: 'a battle fought, for the statistics', record });",
+    "recordForTheStatistics(turnContext, () => ({ kind: 'a battle fought, for the statistics', record }));",
     'if (pl) _tel.pre[pi] = telRealmSnapshot(G, pi);',
     'turnContext._tel.orders[pi] = telOrdersFor(G, pi, flags);',
     'const _tel = { pre: {}, orders: {}, factsInTheTurnsOrder: [] };',

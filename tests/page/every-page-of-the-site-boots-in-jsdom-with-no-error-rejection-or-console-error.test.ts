@@ -5,6 +5,7 @@
 // Level 4 (page): a page's start is its built bundle run in a window, which only a booted page shows.
 import fs from 'node:fs';
 import { expect, test } from 'vitest';
+import '../lib/jsdom-loaded-with-the-file.ts';
 import { bootJsdom, DB_VERSION, readPage, SITE } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
 import { itsStackOr } from '../lib/screens.ts';
