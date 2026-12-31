@@ -2122,13 +2122,13 @@ export function botLairPlan(
 }
 /** The orders of a hero's hunt after `pre`: his rests, his steps, the rumours he asks and the lairs he searches; null
  *  where he has none to give. `at` (a hero who leads companies): the province he stands in once `pre` is done, and how
- *  far from it he looks. */
+ *  far from it he looks; `onlyInItsOwnLand`: he walks to no lair outside his realm's land. */
 export function theLairOrdersOfAHero(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   L: ABotRealmsLedger | null | undefined,
-  at?: { readonly province: number; readonly reach: number },
+  at?: { readonly province: number; readonly reach: number; readonly onlyInItsOwnLand?: boolean },
 ): ALairOrder[] | null {
   const pi = input.seat;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
@@ -2147,7 +2147,9 @@ export function theLairOrdersOfAHero(
     return null; // a combat school counts toward the gate (the rumour still decides)
   const P = botTheProvinceOnTheMap(input, at?.province ?? c.location);
   if (!P) return null;
-  const cands = botLairCandidates(input, c, at?.reach ?? BOT_LAIR_REACH(), P.id).filter((x) => x.f.monster);
+  const cands = botLairCandidates(input, c, at?.reach ?? BOT_LAIR_REACH(), P.id).filter(
+    (x) => x.f.monster && (!at?.onlyInItsOwnLand || x.X.id === P.id || input.view().sight.owned.has(x.X.id)),
+  );
   if (!cands.length) return null; // option 5: six hops
   const rating = aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c);
   const lad = c._botLadder ?? {};

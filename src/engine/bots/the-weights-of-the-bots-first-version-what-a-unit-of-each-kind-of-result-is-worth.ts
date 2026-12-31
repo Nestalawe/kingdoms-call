@@ -128,6 +128,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain: 3,
     theGoldSetAsideForEachSlayersRumours: 4,
     thePhasesToSpareFromWhichAHeroWhoLeadsCompaniesHuntsWhereHeStands: 2,
+    theProvincesOfItsOwnLandTheRealmsCarrierWalksHisHostToALair: 1,
+    thePhasesToSpareFromWhichTheRealmsCarrierWalksHisHostToALair: 3,
   },
   /** What it weighs: the comment on `TheWeightsOfARealmsTuningSchema`. */
   tuning: {

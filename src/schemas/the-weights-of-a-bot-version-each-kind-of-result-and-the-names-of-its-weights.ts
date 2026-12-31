@@ -263,6 +263,11 @@ const TheWeightsOfALairSchema = z.object({
   /** A hero who leads companies hunts the lairs of the province his march leaves him in once his plan ends with
    *  at least this many phases to spare (a rumour and a search take two). */
   thePhasesToSpareFromWhichAHeroWhoLeadsCompaniesHuntsWhereHeStands: z.number(),
+  /** The realm's carrier (its hero of the most hit points at his best) also walks his host to a lair this many
+   *  provinces away, in his realm's own land ... */
+  theProvincesOfItsOwnLandTheRealmsCarrierWalksHisHostToALair: z.number(),
+  /** ... once his plan ends with at least this many phases to spare. */
+  thePhasesToSpareFromWhichTheRealmsCarrierWalksHisHostToALair: z.number(),
 });
 
 /** A realm's tuning: the margins of strength its attacks want, the pull of a province's tax, the gold it keeps, the
