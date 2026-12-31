@@ -126,6 +126,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theFightingSkillAHeroHasToAskOfLegendaryLairsEarly: 8,
     theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain: 3,
     theGoldSetAsideForEachSlayersRumours: 4,
+    thePhasesToSpareFromWhichAHeroWhoLeadsCompaniesHuntsWhereHeStands: 2,
   },
   /** What it weighs: the comment on `TheWeightsOfARealmsTuningSchema`. */
   tuning: {

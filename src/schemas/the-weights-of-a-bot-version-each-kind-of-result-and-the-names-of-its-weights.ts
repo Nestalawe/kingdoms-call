@@ -256,6 +256,9 @@ const TheWeightsOfALairSchema = z.object({
   theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain: z.number(),
   /** The gold set aside for each slayer's rumours before any muster can spend it. */
   theGoldSetAsideForEachSlayersRumours: z.number(),
+  /** A hero who leads companies hunts the lairs of the province his march leaves him in once his plan ends with
+   *  at least this many phases to spare (a rumour and a search take two). */
+  thePhasesToSpareFromWhichAHeroWhoLeadsCompaniesHuntsWhereHeStands: z.number(),
 });
 
 /** A realm's tuning: the margins of strength its attacks want, the pull of a province's tax, the gold it keeps, the
