@@ -165,7 +165,6 @@ describe("the route and role helpers read a computer realm's own land from the w
     ).terrain = 'sea';
     b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, naval: 0, spy: 0 } });
     b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 3, spy: 0 } });
-    b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 2, spy: 0 } });
     const G = keptThen(b);
     allItsLandLost(b, G);
     botRoles(theInputAComputerRealmPlansFrom(G, 0));
@@ -173,6 +172,26 @@ describe("the route and role helpers read a computer realm's own land from the w
       G.characters.filter((c) => c._botRole === 'admiral').map((c) => c.id),
       'no admiral',
     ).toEqual([]);
+  });
+
+  // Why three: in six seeded games of computer realms the seas stood unclaimed to turn 10, because a realm named its
+  // admiral only once four heroes served it; in the games people played, a third of a person's captures were seas.
+  test('a court of three heroes names its best sailor admiral once there is sea worth taking', () => {
+    const { b, beside } = stage();
+    b.X['armyTypes'] = [theFirst(BOT_CARRIER_TYPES)];
+    b.must(
+      b.ring1.find((p) => p !== beside),
+      'a province beside the middle',
+    ).terrain = 'sea';
+    b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, naval: 0, spy: 0 } });
+    const theSailor = b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 3, spy: 0 } });
+    b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 2, spy: 0 } });
+    const G = keptThen(b);
+    botRoles(theInputAComputerRealmPlansFrom(G, 0));
+    expect(
+      G.characters.filter((c) => c._botRole === 'admiral').map((c) => c.id),
+      'its admiral',
+    ).toEqual([theSailor.id]);
   });
 });
 

@@ -84,6 +84,7 @@ import {
   botSees,
   theRealmHasWordThatTheHeroFell,
   botTargetDefence,
+  theForceThatWasBeatenThereLastTurn,
   botVisibleCharsIn,
   botTheGuardsTheReportCounts,
   botIntel,
@@ -2405,6 +2406,19 @@ export function botSeaStrike(
   // Each water and coast is read off the realm's map (R-043): its land and holder as the report last gave them; the
   // fleet neither sails through nor makes for a province the realm has never seen.
   const theMap = botMapAsKnown(input, pi);
+  /** The open seas a fleet sails on to claim beyond the sea it made for (0: it stops there, and weighs an open sea it
+   *  can't see into by the wealth band's guess). */
+  const sailsOn = theStrikes.theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor;
+  /** Open water: a sea on its map that no realm holds and that shows no beasts, with no host seen or remembered there. */
+  const isOpenWater = (
+    N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  ): N is AProvinceTheBotsNameByItsIdAndPlace =>
+    !!N &&
+    theMap[N.id]?.terrain === 'sea' &&
+    theMap[N.id]?.owner === null &&
+    !botTheSeaShowsBeastsOnItsMap(input, N) &&
+    botEnemyChars(input, N).units === 0 &&
+    botRememberedHostAt(input, N.id).units === 0;
   const consider = (N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined, d: number) => {
     if (!N || N.id === P.id) return;
     const onTheMap = theMap[N.id];
@@ -2417,7 +2431,12 @@ export function botSeaStrike(
       if (onTheMap.owner === null) {
         // the guards as the report shows them; its wealth as the realm's picture of it holds it, seen now or as
         // last seen; the sea's beasts by the race its map shows
-        const tStr = botTargetDefence(input, N);
+        // open water a fleet with ships to fight sweeps is unguarded (R-210), so only a host that beat it there last
+        // turn counts
+        const tStr =
+          sailsOn > 0 && strIn('sea') > 0 && isOpenWater(N)
+            ? theForceThatWasBeatenThereLastTurn(input, N)
+            : botTargetDefence(input, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const itsRace = botTheRaceOfAProvinceAsItsMapShows(input, N);
         const kind = KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS.some((beast) => beast.raceTag === itsRace)
@@ -2549,6 +2568,34 @@ export function botSeaStrike(
         : 'Sail',
     ),
   );
+  // THE SWEEP OF OPEN SEA: a fleet that sails for open water claims it for one step, so with steps left it sails on
+  // into the open seas beside it, one a step, the sea with the most open water beyond it first.
+  if (best.terrain === 'sea' && !best.fight && !best.rv) {
+    const sailed = new Set<number>([P.id]);
+    for (let at: number | null | undefined = best.N.id; at != null; at = prev[at]) sailed.add(at);
+    let cur = best.N;
+    for (let more = sailsOn; more > 0 && moves.length < maxHops; more--) {
+      let next: {
+        readonly i: number;
+        readonly N: AProvinceTheBotsNameByItsIdAndPlace;
+        readonly beyond: number;
+      } | null = null;
+      for (let i = 0; i < 6; i++) {
+        const N = botTheNeighbourOnTheMap(input, cur, i);
+        if (!isOpenWater(N) || sailed.has(N.id) || theForceThatWasBeatenThereLastTurn(input, N) > 0) continue;
+        let beyond = 0;
+        for (let j = 0; j < 6; j++) {
+          const K = botTheNeighbourOnTheMap(input, N, j);
+          if (isOpenWater(K) && !sailed.has(K.id)) beyond++;
+        }
+        if (!next || beyond > next.beyond) next = { i, N, beyond };
+      }
+      if (!next) break;
+      moves.push(botMoveOrder(next.i, 'Claim the sea'));
+      sailed.add(next.N.id);
+      cur = next.N;
+    }
+  }
   return { moves, N: best.N, terrain: best.terrain };
 }
 // ── AIR STRIKE (2026-09-26, a maintainer's item 8) ── the FLYING GENERAL's planner. An airborne column (humanoid

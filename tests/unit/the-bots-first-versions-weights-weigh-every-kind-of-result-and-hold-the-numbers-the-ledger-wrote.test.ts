@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(576);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(578);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -245,6 +245,7 @@ test("a realm's tuning's weights are the numbers BOT_TUNING and BOT_DIFFICULTY w
     theBiasTowardsARivalsProvinceOverNeutralLandInATargetsScore: 12,
     theShareOfTheIncomeTheWagesMayTakeInPeace: 0.97,
     theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround: 3,
+    theTimesAMarchsLastStepIsOrderedAgainBehindAFightThatMayRunOn: 1,
   });
 });
 
@@ -518,6 +519,7 @@ test("missionsLairPlan's weights are the numbers bots/missions.ts wrote inline b
 test("missionsStrikes's weights are the numbers bots/missions.ts wrote inline before B-17w, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsStrikes).toEqual({
     whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget: 2,
+    theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor: 4,
     theWorthOfOpenWaterAsAFleetsTarget: 40,
     theWorthOfPoorWatersAsAFleetsTarget: 15,
     theWorthOfAnOwnedCoastWithAGeneralWhoseFootSoldiersAFleetMayLift: 20,
@@ -623,7 +625,7 @@ test("strategyRoles' weights are the numbers bots/strategy.ts wrote inline befor
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,
-    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 4,
+    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 3,
     theHeroesAtCourtFromWhichARealmWithNoLandFrontierLeftWantsAnAdmiral: 2,
     whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked: 3,
     theHeroesAtCourtFromWhichAFlyingGeneralIsWanted: 5,

@@ -239,8 +239,10 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
         delete unit._garrisonOf;
         caster.armies = asItsGuardReadsIt(caster.armies) ?? [];
         caster.armies.push(unit);
+        // A spectral double's copy fights for him in this battle alone: it never joins his host in the world, where the
+        // battle's end, which takes the copies off the hosts it fought with, would leave it.
         const rc = G.characters.find((x) => x.id === caster.id); // by his id, not his place in the list
-        if (rc && rc !== caster) {
+        if (rc && rc !== caster && !unit._phantom) {
           rc.armies = asItsGuardReadsIt(rc.armies) ?? [];
           rc.armies.push(unit);
         }
