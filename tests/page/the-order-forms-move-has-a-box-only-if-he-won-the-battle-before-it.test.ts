@@ -1,7 +1,7 @@
-// R-582: a Move on the orders form has a tick-box, "Only if I won the battle before it". Unticked (as it opens), the
-// order is sent as it always was; ticked, it is sent with the mark the turn reads (the order's extra choice). A draft
-// saved ticked opens ticked, the tick stays when the field is built again (an earlier season's order changed), and no
-// other order's field has the box.
+// R-582: a Move on the orders form has a tick-box, "Only if I won the battle before it", and so has a Forced March (a
+// Move in every way). Unticked (as it opens), the order is sent as it always was; ticked, it is sent with the mark the
+// turn reads (the order's extra choice). A draft saved ticked opens ticked, the tick stays when the field is built
+// again (an earlier season's order changed), and no other order's field has the box.
 // What the turn does with the mark: tests/unit/a-march-ordered-only-if-won-is-called-off-behind-a-lost-battle.test.ts.
 //
 // Level 4 (page): the field is built by the booted portal's own form (buildOrdersForm) and built again by its
@@ -61,7 +61,7 @@ const ALDRIC = {
   maxHp: 20,
   armies: [{ type: 'Men-at-Arms', quality: 'Average', unitName: 'Grey Spears', moveRate: 2, moveKind: 'land' }],
   items: [],
-  skills: {},
+  skills: { march: 7 },
   effectiveSpeed: 2,
   effectiveSeaSpeed: 0,
   whatHeAddsToAPace: { toALandCompany: 0, toAShip: 0, toHisLandPool: 0, toHisSeaPool: 0 },
@@ -120,6 +120,19 @@ test('a Move has the box, unticked as it opens, with the mark the turn reads and
   const box = theBoxOf(1);
   expect({ ticked: box.checked, mark: box.value }).toEqual({ ticked: false, mark: 'only-if-won' });
   expect(box.closest('label')?.textContent).toMatch(/Only if I won the battle before it/);
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test('a Forced March has the same box, and its tick stays when an earlier season’s order changes', async () => {
+  await theForm();
+  await order(1, 'Forced March');
+  const box = theBoxOf(1);
+  expect({ ticked: box.checked, mark: box.value }).toEqual({ ticked: false, mark: 'only-if-won' });
+  expect(box.closest('label')?.textContent).toMatch(/Only if I won the battle before it/);
+  box.checked = true;
+  await order(0, 'Move');
+  await pick('po-target-h1-0', 'prov:11');
+  expect(theBoxOf(1).checked).toBe(true);
   expect(errs, 'no page error').toEqual([]);
 });
 

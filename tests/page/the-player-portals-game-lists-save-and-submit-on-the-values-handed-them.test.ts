@@ -714,7 +714,7 @@ describe('Save and Submit', () => {
     expect(textOf('report-status-pill')).toBe('⏳ Orders needed');
     expect(theElement('save-msg').style.display).toBe('block');
   });
-  test('R-582: a Move’s box "only if I won the battle before it" is saved as its extra choice only when ticked', async () => {
+  test('R-582: the box "only if I won the battle before it" of a Move or a Forced March is saved as its extra choice only when ticked', async () => {
     stage(`currentReport = ${JSON.stringify({ turn: 4, characters: [hero] })};`);
     stage('currentGamePlayer = { id: "R1", game_id: "G1" };');
     form(`<select id="po-action-h1-0"><option value="Move">Move</option></select>
@@ -722,13 +722,17 @@ describe('Save and Submit', () => {
       <input type="checkbox" id="po-extra-h1-0" value="only-if-won">
       <select id="po-action-h1-1"><option value="Move">Move</option></select>
       <input id="po-target-h1-1" value="prov:13">
-      <input type="checkbox" id="po-extra-h1-1" value="only-if-won" checked>`);
+      <input type="checkbox" id="po-extra-h1-1" value="only-if-won" checked>
+      <select id="po-action-h1-2"><option value="Forced March">Forced March</option></select>
+      <input id="po-target-h1-2" value="14">
+      <input type="checkbox" id="po-extra-h1-2" value="only-if-won" checked>`);
     ordersWorld.games.splice(0, 1, { ...theGame(), turn: 4 });
     await call('doSaveOrders');
     const orders = theSaved('draft')['orders'] as Record<string, Record<string, unknown>[]>;
-    expect(orders['h1']?.slice(0, 2).map((o) => [o['extra'], o['desc']])).toEqual([
+    expect(orders['h1']?.slice(0, 3).map((o) => [o['extra'], o['desc']])).toEqual([
       ['', 'Move — prov:12'],
       ['only-if-won', 'Move — prov:13 — only if I won the battle before it'],
+      ['only-if-won', 'Forced March — 14 — only if I won the battle before it'],
     ]);
   });
   test("a draft's turn: the live turn, else the report's, else 1, named to the database too", async () => {

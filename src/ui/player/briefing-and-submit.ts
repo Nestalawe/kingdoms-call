@@ -184,10 +184,11 @@ export async function showTheRefusalOfASaveInTheOrderForm(message: string): Prom
   theElementWithTheId('orders-msg', HTMLElement).innerHTML = String(kcHtml`<div class="msg-error">${words}</div>`);
 }
 
-/** What an order's line adds for a Move whose box "only if I won the battle before it" is ticked (R-582), so the
+/** What an order's line adds for a Move or a Forced March whose box "only if I won the battle before it" is ticked (R-582), so the
  *  orders as sent say it wherever they are read. */
 function theWordsOfAMarchOrderedOnlyIfWon(action: unknown, extra: unknown): string {
-  return action === 'Move' && isAMarchOrderedOnlyIfWon(inWords(extra)) ? ' — only if I won the battle before it' : '';
+  if (action !== 'Move' && action !== 'Forced March') return '';
+  return isAMarchOrderedOnlyIfWon(inWords(extra)) ? ' — only if I won the battle before it' : '';
 }
 
 export async function doSaveOrders(): Promise<void> {
