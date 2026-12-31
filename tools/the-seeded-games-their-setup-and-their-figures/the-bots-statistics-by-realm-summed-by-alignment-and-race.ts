@@ -25,6 +25,9 @@
 //   (theBotsWarsAndEmptyTreasuriesOfAGame): each realm's wars, those with no battle, and its turns ended with no gold.
 // - the GM log's lines of bands hired and pacts made, and who holds each province after each turn
 //   (theBotsBandsAndBoughtLandOfAGame): each realm's bands hired, its bought land soon lost, its land at turn 10.
+// - each turn's end and what happened in it (theBotsWayOfPlayOfAGame): each realm's characters, companies and biggest
+//   host at turns 10 and 20, its characters set against its land and their skill levels against its tax, the provinces
+//   it takes a turn, its attacks by their odds, and the lairs it clears by grade with the turn of the first.
 // It only reads: no game plays differently for it (BOT-S5), and it reads no words players read (BOT-S6).
 import {
   ALIGNMENT_ABILITIES,
@@ -40,16 +43,21 @@ import { setupsOf } from '../../tests/lib/matrix-game.ts';
 import type { GameSpec } from './matrix.ts';
 import {
   ABILITY_USED_AT_ALL,
+  ATTACKS_AT_POOR_ODDS,
+  ATTACKS_AT_THREE_TO_ONE,
+  CLEARED_A_LAIR_OF_GRADE,
   aStoredLineOfOneOfTheKinds,
   baseOf,
   BOUGHT_LAND_SOON_LOST,
   HOLDS_LAND_AT_TURN,
   STILL_IN_THE_GAME_AT_TURN,
+  THE_GRADES_OF_A_LAIR,
   THE_TREASURY_ENDED_A_TURN_EMPTY,
   WARS_WITH_NO_BATTLE,
   WON_THE_GAME,
   type Battle,
   type GameOver,
+  type LairFight,
   type Stats,
   type TelemetryRow,
   type TheKindOfAStoredLine,
@@ -487,6 +495,150 @@ export function theBotsBandsAndBoughtLandOfAGame(
 /** One of the figures of the bands and the bought land: a group of its own, as the wars are. */
 export const isOfTheBotsBandsOrBoughtLand = (key: string): boolean =>
   [BANDS_HIRED, BOUGHT_LAND_SOON_LOST].includes(baseOf(key)) || key.startsWith(LAND_AT_TURN);
+
+/** How a realm plays, read at turns 10 and 20 (THE_TURNS_LAND_IS_READ_AT): its living characters (the king and his
+ *  heroes), its companies (led and in garrisons), and the companies of its biggest host. */
+export const CHARACTERS_AT_TURN = 'bots: characters at turn ';
+export const COMPANIES_AT_TURN = 'bots: companies at turn ';
+export const THE_BIGGEST_HOST_AT_TURN = 'bots: companies in its biggest host at turn ';
+/** [its characters, its provinces not sea]: how many characters it keeps for the land it holds. */
+export const CHARACTERS_FOR_EACH_LAND_PROVINCE_AT_TURN = 'bots: characters for each province of land at turn ';
+/** [its characters' skill levels in all, its tax]: a hero's wage rises with his skill levels, so this is how heavy its
+ *  court is on its income. */
+export const SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN =
+  "bots: its characters' skill levels for each gold of tax at turn ";
+/** [the provinces it gained, its turns]. */
+export const PROVINCES_TAKEN_A_TURN = 'bots: provinces taken a turn';
+export { ATTACKS_AT_POOR_ODDS, ATTACKS_AT_THREE_TO_ONE, CLEARED_A_LAIR_OF_GRADE };
+/** [the turn, 1] for a realm that cleared a lair of the grade; none for one that never did. */
+export const THE_TURN_OF_ITS_FIRST_LAIR_CLEARED = 'bots: the turn of its first lair cleared, of grade: ';
+/** The odds below which an attack is at poor odds, and from which it is at three to one: the attacker's strength to
+ *  the defender's, as the battle counted them. */
+export const THE_ODDS_BELOW_WHICH_AN_ATTACK_IS_AT_POOR_ODDS = 0.8;
+export const THE_ODDS_FROM_WHICH_AN_ATTACK_IS_AT_THREE_TO_ONE = 3;
+
+/** A turn as the way of play reads it: a realm's end of turn, its battles with each side's strength, its heroes' lair
+ *  fights and the provinces it gained. */
+export type ARowAsTheWayOfPlayReadsIt = Pick<TelemetryRow, 'turn' | 'player_index'> & {
+  post: Pick<TelemetryRow['post'], 'chars' | 'units' | 'land' | 'tax'> & {
+    characters?: readonly { units?: readonly unknown[]; skills?: Readonly<Record<string, number>> }[];
+  };
+  outcomes: {
+    battles: { list: readonly Pick<Battle, 'side' | 'atkStr' | 'defStr'>[] };
+    encounters: { list: readonly LairFight[] };
+    captures?: { gained?: number };
+  };
+};
+
+/** How each bot realm plays, by alignment, race and mode:
+ *  - at turns 10 and 20 (a game over sooner: at its last turn; a realm with no row there has none): CHARACTERS_AT_TURN,
+ *    COMPANIES_AT_TURN and THE_BIGGEST_HOST_AT_TURN, each a figure a realm; CHARACTERS_FOR_EACH_LAND_PROVINCE_AT_TURN
+ *    [its characters, its land] and SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN [the levels, its tax], neither for a
+ *    realm with no land or no tax then;
+ *  - PROVINCES_TAKEN_A_TURN [the provinces it gained, its turns];
+ *  - ATTACKS_AT_POOR_ODDS and ATTACKS_AT_THREE_TO_ONE [those, its attacks on a defender of some strength];
+ *  - CLEARED_A_LAIR_OF_GRADE [0/1, 1] and THE_TURN_OF_ITS_FIRST_LAIR_CLEARED [the turn, 1], for each grade (stats.ts's
+ *    THE_GRADES_OF_A_LAIR: every grade in every game, so one no realm cleared still counts every realm); a fight
+ *    counts for its hero's realm. */
+export function theBotsWayOfPlayOfAGame(
+  realms: readonly ABotRealm[],
+  telemetry: readonly ARowAsTheWayOfPlayReadsIt[],
+): Stats {
+  const s: Stats = {};
+  const isABot = new Set(realms.map((r) => r.realm));
+  const lastTurn = Math.max(0, ...telemetry.map((row) => row.turn));
+  for (const at of THE_TURNS_LAND_IS_READ_AT) {
+    const turn = Math.min(at, lastTurn);
+    const figures = new Map<string, PerRealm>(
+      [
+        CHARACTERS_AT_TURN,
+        COMPANIES_AT_TURN,
+        THE_BIGGEST_HOST_AT_TURN,
+        CHARACTERS_FOR_EACH_LAND_PROVINCE_AT_TURN,
+        SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN,
+      ].map((base) => [base, new Map()]),
+    );
+    for (const { player_index: realm, post } of telemetry.filter((row) => row.turn === turn)) {
+      if (!isABot.has(realm)) continue;
+      const characters = post.characters ?? [];
+      const chars = post.chars ?? 0;
+      const land = post.land ?? 0;
+      const tax = post.tax ?? 0;
+      figures.get(CHARACTERS_AT_TURN)?.set(realm, [chars, 1]);
+      figures.get(COMPANIES_AT_TURN)?.set(realm, [post.units ?? 0, 1]);
+      figures
+        .get(THE_BIGGEST_HOST_AT_TURN)
+        ?.set(realm, [Math.max(0, ...characters.map((c) => c.units?.length ?? 0)), 1]);
+      if (land > 0) figures.get(CHARACTERS_FOR_EACH_LAND_PROVINCE_AT_TURN)?.set(realm, [chars, land]);
+      const levels = characters.reduce((n, c) => n + Object.values(c.skills ?? {}).reduce((a, b) => a + b, 0), 0);
+      if (tax > 0) figures.get(SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN)?.set(realm, [levels, tax]);
+    }
+    for (const [base, perRealm] of figures) slicedWithTheMode(s, base + String(at), perRealm, realms);
+  }
+  const taken: PerRealm = new Map();
+  const poorOdds: PerRealm = new Map(realms.map((r) => [r.realm, [0, 0]]));
+  const threeToOne: PerRealm = new Map(realms.map((r) => [r.realm, [0, 0]]));
+  const firstCleared = new Map(THE_GRADES_OF_A_LAIR.map((grade) => [grade as string, new Map<number, number>()]));
+  for (const row of telemetry) {
+    const realm = row.player_index;
+    if (!isABot.has(realm)) continue;
+    const itsTaken = taken.get(realm) ?? [0, 0];
+    itsTaken[0] += row.outcomes.captures?.gained ?? 0;
+    itsTaken[1] += 1;
+    taken.set(realm, itsTaken);
+    for (const b of row.outcomes.battles.list) {
+      if (b.side !== 'atk' || b.atkStr == null || b.defStr == null || b.defStr <= 0) continue;
+      const odds = b.atkStr / b.defStr;
+      for (const [perRealm, yes] of [
+        [poorOdds, odds < THE_ODDS_BELOW_WHICH_AN_ATTACK_IS_AT_POOR_ODDS],
+        [threeToOne, odds >= THE_ODDS_FROM_WHICH_AN_ATTACK_IS_AT_THREE_TO_ONE],
+      ] as const) {
+        const v = perRealm.get(realm);
+        if (!v) continue;
+        if (yes) v[0] += 1;
+        v[1] += 1;
+      }
+    }
+    for (const e of row.outcomes.encounters.list) {
+      const first = firstCleared.get(e.power);
+      if (!first || e.pi !== realm || !e.won) continue;
+      first.set(realm, Math.min(first.get(realm) ?? row.turn, row.turn));
+    }
+  }
+  slicedWithTheMode(s, PROVINCES_TAKEN_A_TURN, taken, realms);
+  slicedWithTheMode(s, ATTACKS_AT_POOR_ODDS, poorOdds, realms);
+  slicedWithTheMode(s, ATTACKS_AT_THREE_TO_ONE, threeToOne, realms);
+  for (const [grade, first] of firstCleared) {
+    slicedWithTheMode(
+      s,
+      CLEARED_A_LAIR_OF_GRADE + grade,
+      new Map(realms.map((r) => [r.realm, [first.has(r.realm) ? 1 : 0, 1]])),
+      realms,
+    );
+    slicedWithTheMode(
+      s,
+      THE_TURN_OF_ITS_FIRST_LAIR_CLEARED + grade,
+      new Map([...first].map(([realm, turn]) => [realm, [turn, 1]])),
+      realms,
+    );
+  }
+  return s;
+}
+
+/** One of the figures of how a realm plays: a group of its own, as the bands and the bought land are. */
+export const isOfTheBotsWayOfPlay = (key: string): boolean =>
+  [
+    CHARACTERS_AT_TURN,
+    COMPANIES_AT_TURN,
+    THE_BIGGEST_HOST_AT_TURN,
+    CHARACTERS_FOR_EACH_LAND_PROVINCE_AT_TURN,
+    SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN,
+    PROVINCES_TAKEN_A_TURN,
+    ATTACKS_AT_POOR_ODDS,
+    ATTACKS_AT_THREE_TO_ONE,
+    CLEARED_A_LAIR_OF_GRADE,
+    THE_TURN_OF_ITS_FIRST_LAIR_CLEARED,
+  ].some((start) => key.startsWith(start));
 
 /** A statistic of the abilities (the vm half's): left out of a comparison when the vm half isn't played. */
 export const isAnAbilitysFigure = (key: string): boolean =>

@@ -3,7 +3,12 @@
 // pvp'. A statistic's name is its base and, after ' | ', a slice (stats.ts). Every name in the committed baselines, and
 // every figure of a named scenario, has a label (tests/unit/balance-report.test.ts, balance-scenario.test.ts): a new
 // statistic needs its label here.
-import { baseOf } from './stats.ts';
+import {
+  A_GUARDIAN_BEATEN_BY_THE_TURN,
+  baseOf,
+  THE_FIRST_TURN_A_GUARDIAN_WAS_BEATEN,
+  THE_TURN_THE_CLIMB_IS_READ_AT,
+} from './stats.ts';
 import {
   ABILITY_USED,
   ABILITY_USED_AT_ALL,
@@ -12,6 +17,16 @@ import {
   BANDS_HIRED,
   BOUGHT_LAND_SOON_LOST,
   LAND_AT_TURN,
+  ATTACKS_AT_POOR_ODDS,
+  ATTACKS_AT_THREE_TO_ONE,
+  CHARACTERS_AT_TURN,
+  CHARACTERS_FOR_EACH_LAND_PROVINCE_AT_TURN,
+  CLEARED_A_LAIR_OF_GRADE,
+  COMPANIES_AT_TURN,
+  PROVINCES_TAKEN_A_TURN,
+  SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN,
+  THE_BIGGEST_HOST_AT_TURN,
+  THE_TURN_OF_ITS_FIRST_LAIR_CLEARED,
   THE_RECKONINGS_SCORE,
   WON_THE_GAME,
   CASTS_LEFT_UNUSED,
@@ -116,6 +131,29 @@ function theBotsBaseLabel(base: string): string | undefined {
   const howMuchLandAt = after(LAND_AT_TURN);
   if (howMuchLandAt)
     return `Provinces not sea a realm holds at turn ${howMuchLandAt} (or the game's last turn, if sooner), per realm`;
+  const orTheLast = (turn: string) => `at turn ${turn} (or the game's last turn, if sooner)`;
+  const charactersAt = after(CHARACTERS_AT_TURN);
+  if (charactersAt) return `Living characters (the king and his heroes) ${orTheLast(charactersAt)}, per realm`;
+  const companiesAt = after(COMPANIES_AT_TURN);
+  if (companiesAt) return `Companies, led and in garrisons, ${orTheLast(companiesAt)}, per realm`;
+  const biggestHostAt = after(THE_BIGGEST_HOST_AT_TURN);
+  if (biggestHostAt) return `Companies in a realm's biggest host ${orTheLast(biggestHostAt)}, per realm`;
+  const charactersForLandAt = after(CHARACTERS_FOR_EACH_LAND_PROVINCE_AT_TURN);
+  if (charactersForLandAt)
+    return `Living characters for each province not sea a realm holds ${orTheLast(charactersForLandAt)}`;
+  const levelsForTaxAt = after(SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN);
+  if (levelsForTaxAt)
+    return `Skill levels its characters hold for each gold of its tax ${orTheLast(levelsForTaxAt)} (a hero's wage rises with his levels)`;
+  if (base === PROVINCES_TAKEN_A_TURN) return 'Provinces gained, per realm a turn';
+  if (base === ATTACKS_AT_POOR_ODDS)
+    return "Attacks at under 0.8 to 1, the attacker's strength to a defender's of some strength";
+  if (base === ATTACKS_AT_THREE_TO_ONE)
+    return "Attacks at 3 to 1 or better, the attacker's strength to a defender's of some strength";
+  const clearedOfGrade = after(CLEARED_A_LAIR_OF_GRADE);
+  if (clearedOfGrade) return `Realms that cleared a ${clearedOfGrade} lair in the game`;
+  const firstClearedOfGrade = after(THE_TURN_OF_ITS_FIRST_LAIR_CLEARED);
+  if (firstClearedOfGrade)
+    return `The turn a realm first cleared a ${firstClearedOfGrade} lair, per realm that cleared one`;
   if (base === THE_TREASURY_ENDED_A_TURN_EMPTY) return 'Turns a realm holding land ended with no gold';
   if (base === GOLD_UNSPENT) return "Gold unspent at a turn's end, per realm a turn";
   return undefined;
@@ -143,6 +181,12 @@ const DEATHS: Readonly<Record<string, string>> = {
   character: 'by an enemy character',
   neutral: 'by neutrals',
   other: 'in other ways',
+};
+
+/** The labels of the lairs' climb, which is kept only by grade (so no base of it is a statistic of its own). */
+const THE_LABELS_OF_THE_LAIRS_CLIMB: Readonly<Record<string, string>> = {
+  [A_GUARDIAN_BEATEN_BY_THE_TURN]: `Games in which a realm's hero had beaten a guardian by turn ${String(THE_TURN_THE_CLIMB_IS_READ_AT)}`,
+  [THE_FIRST_TURN_A_GUARDIAN_WAS_BEATEN]: "The first turn a realm's hero beat a guardian",
 };
 
 /** How each kind of slice reads after its base's label. */
@@ -176,7 +220,7 @@ const SLICES: Readonly<Record<string, (value: string) => string | undefined>> = 
 
 /** The plain-words label of a statistic, or undefined if it has none (the test makes that an error). */
 export function labelOf(key: string): string | undefined {
-  const base = BASE_LABELS[baseOf(key)] ?? theBotsBaseLabel(baseOf(key));
+  const base = BASE_LABELS[baseOf(key)] ?? THE_LABELS_OF_THE_LAIRS_CLIMB[baseOf(key)] ?? theBotsBaseLabel(baseOf(key));
   const slice = key.split(' | ')[1];
   if (base == null || slice == null) return base;
   const [kind = '', value = ''] = slice.split(/: (.*)/);

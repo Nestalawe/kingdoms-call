@@ -3,10 +3,10 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The balance matrix's statistics from a small made-up game worked out by hand: battles counted once, the leading unit
-// type, lairs, deaths, spells by caster, realms at turns 10 and 20 (a shorter game with its last turn), chases (the GM
-// log's lines read by the kind each is stored with, not by their words); a missing slice is a zero only for counts per
-// game; the scripted cases of a turn, each read from its own hero's lines, a waited chase once a turn. TypeScript, in
-// `unit/`
+// type, lairs (the grade beaten by turn 20), deaths, spells by caster, realms at turns 10 and 20 (a shorter game with
+// its last turn), chases (the GM log's lines read by the kind each is stored with, not by their words); a missing slice
+// is a zero only for counts per game; the scripted cases of a turn, each read from its own hero's lines, a waited chase
+// once a turn. TypeScript, in `unit/`
 import { describe, expect, test } from 'vitest';
 import {
   aStoredLineOfOneOfTheKinds,
@@ -269,6 +269,42 @@ describe("the scripted cases of a turn, read from the scripted realm's heroes' l
       encounter: 0,
       battleChase: 0,
     });
+  });
+});
+
+describe("the grade of guardian a realm's hero has beaten by turn 20, and the first turn one fell", () => {
+  const fight = (power: string, won: boolean, pi = 0) => ({ pi, power, won, fled: false, killed: false });
+  const climb = gameStats({
+    telemetry: [
+      row({ turn: 3, player_index: 0, outcomes: outcomes({ encounters: { list: [fight('Weak', true)] } }) }),
+      // a fight lost is no guardian beaten; another realm's fight in this realm's row is counted from its own row
+      row({
+        turn: 19,
+        player_index: 0,
+        outcomes: outcomes({ encounters: { list: [fight('Legendary', false), fight('Powerful', true, 1)] } }),
+      }),
+      row({ turn: 20, player_index: 1, outcomes: outcomes({ encounters: { list: [fight('Moderate', true, 1)] } }) }),
+      row({ turn: 21, player_index: 0, outcomes: outcomes({ encounters: { list: [fight('Legendary', true)] } }) }),
+      row({ turn: 22, player_index: 0, outcomes: outcomes({ encounters: { list: [fight('Legendary', true)] } }) }),
+    ],
+    gmLog: [],
+    unresolved: [],
+    gameOver: null,
+  });
+
+  test('every game counts for each grade: a yes only for a win on or before turn 20', () => {
+    expect(climb['lairs: a guardian beaten by turn 20 | by grade: Weak']).toEqual([1, 1]);
+    expect(climb['lairs: a guardian beaten by turn 20 | by grade: Moderate']).toEqual([1, 1]);
+    expect(climb['lairs: a guardian beaten by turn 20 | by grade: Powerful']).toEqual([0, 1]);
+    expect(climb['lairs: a guardian beaten by turn 20 | by grade: Legendary']).toEqual([0, 1]);
+    expect(isShare('lairs: a guardian beaten by turn 20 | by grade: Legendary')).toBe(true);
+  });
+
+  test('the first turn is a mean over the games in which one fell, and left out of the others', () => {
+    expect(climb['lairs: the first turn a guardian was beaten | by grade: Weak']).toEqual([3, 1]);
+    expect(climb['lairs: the first turn a guardian was beaten | by grade: Legendary']).toEqual([21, 1]);
+    expect(valueOf(climb, 'lairs: the first turn a guardian was beaten | by grade: Powerful')).toEqual([0, 0]);
+    expect(isShare('lairs: the first turn a guardian was beaten | by grade: Legendary')).toBe(false);
   });
 });
 

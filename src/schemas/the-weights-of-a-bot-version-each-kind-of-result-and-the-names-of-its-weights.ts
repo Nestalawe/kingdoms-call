@@ -256,6 +256,9 @@ const TheWeightsOfALairSchema = z.object({
   theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain: z.number(),
   /** The gold set aside for each slayer's rumours before any muster can spend it. */
   theGoldSetAsideForEachSlayersRumours: z.number(),
+  /** A hero who leads companies hunts the lairs of the province his march leaves him in once his plan ends with
+   *  at least this many phases to spare (a rumour and a search take two). */
+  thePhasesToSpareFromWhichAHeroWhoLeadsCompaniesHuntsWhereHeStands: z.number(),
 });
 
 /** A realm's tuning: the margins of strength its attacks want, the pull of a province's tax, the gold it keeps, the
@@ -288,6 +291,10 @@ const TheWeightsOfARealmsTuningSchema = z.object({
   theShareOfTheIncomeTheWagesMayTakeInPeace: z.number(),
   /** After this many fights in a turn, a host's chained march takes only unguarded ground. */
   theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround: z.number(),
+  /** A march that goes on behind a step into land not its realm's names its later steps by province, and its last
+   *  step is ordered again this many times in the phases the hero has to spare, so a fight that runs on into the
+   *  next phase doesn't cost the march its step (0: the march stays written as compass steps). */
+  theTimesAMarchsLastStepIsOrderedAgainBehindAFightThatMayRunOn: z.number(),
 });
 
 /** A duel: the odds a bot's general wants before he accepts or challenges, on the duel's forecast (botDuelStance,
@@ -742,6 +749,11 @@ const TheWeightsOfALairPlanAndTheHuntingGateSchema = z.object({
 const TheWeightsOfASeaStrikeAndAnAirStrikeSchema = z.object({
   /** Each step of sailing takes this off an unowned sea's worth as a fleet's target. */
   whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget: z.number(),
+  /** A fleet that has sailed for open water (a sea no realm holds that shows no beasts, with no host seen or
+   *  remembered there) sails on with the steps it has left into at most this many more open seas beside it, claiming
+   *  each; above 0 it also weighs open water it can't see into as unguarded, as R-210 has it crossed (0: it stops at
+   *  the first sea, and weighs one it can't see into by the wealth band's guess). */
+  theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor: z.number(),
   /** Unowned sea with no defenders adds this to its worth as a fleet's target. */
   theWorthOfOpenWaterAsAFleetsTarget: z.number(),
   /** Unowned poor waters (whale or shark) add this to their worth as a fleet's target. */
