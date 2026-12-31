@@ -142,6 +142,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theBiasTowardsARivalsProvinceOverNeutralLandInATargetsScore: 12,
     theShareOfTheIncomeTheWagesMayTakeInPeace: 0.97,
     theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround: 3,
+    theTimesAMarchsLastStepIsOrderedAgainBehindAFightThatMayRunOn: 1,
   },
   /** What it weighs: the comment on `TheWeightsOfADuelSchema`. */
   duel: {
@@ -385,6 +386,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What it weighs: the comment on `TheWeightsOfASeaStrikeAndAnAirStrikeSchema`. */
   missionsStrikes: {
     whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget: 2,
+    theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor: 4,
     theWorthOfOpenWaterAsAFleetsTarget: 40,
     theWorthOfPoorWatersAsAFleetsTarget: 15,
     theWorthOfAnOwnedCoastWithAGeneralWhoseFootSoldiersAFleetMayLift: 20,
@@ -478,7 +480,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,
-    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 4,
+    theHeroesAtCourtFromWhichAnAdmiralIsWanted: 3,
     theHeroesAtCourtFromWhichARealmWithNoLandFrontierLeftWantsAnAdmiral: 2,
     whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked: 3,
     theHeroesAtCourtFromWhichAFlyingGeneralIsWanted: 5,
