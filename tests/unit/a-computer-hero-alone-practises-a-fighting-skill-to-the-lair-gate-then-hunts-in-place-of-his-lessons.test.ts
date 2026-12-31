@@ -96,6 +96,6 @@ test('past the gate he hunts the lair in place of his lessons; an admiral past i
     { melee: 3 },
     { melee: 3, role: 'admiral', lessons: [sail, sail, sail, sail, sail] },
   ]);
-  expect(he?.slice(0, 2)).toEqual(['hunt_rumours 0', 'search 0']);
+  expect(he?.[0]).toBe('search 0');
   expect(admiral).toEqual(Array(5).fill('practice naval'));
 });

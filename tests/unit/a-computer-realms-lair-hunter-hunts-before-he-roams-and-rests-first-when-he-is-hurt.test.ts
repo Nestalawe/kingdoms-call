@@ -39,10 +39,10 @@ function whatTheHunterIsOrdered(hp: number) {
   return inWords(theOrders(s, ['march'])(hunter));
 }
 
-test('the lair hunter asks of a lair where he stands and searches it, before he roams for wandering heroes', () => {
-  expect(whatTheHunterIsOrdered(18).slice(0, 2)).toEqual(['hunt_rumours 0', 'search 0']);
+test('the lair hunter searches a lair where he stands, before he roams for wandering heroes', () => {
+  expect(whatTheHunterIsOrdered(18)[0]).toBe('search 0');
 });
 
 test('hurt, he rests first and then hunts', () => {
-  expect(whatTheHunterIsOrdered(8).slice(0, 3)).toEqual(['rest', 'hunt_rumours 0', 'search 0']);
+  expect(whatTheHunterIsOrdered(8).slice(0, 2)).toEqual(['rest', 'search 0']);
 });

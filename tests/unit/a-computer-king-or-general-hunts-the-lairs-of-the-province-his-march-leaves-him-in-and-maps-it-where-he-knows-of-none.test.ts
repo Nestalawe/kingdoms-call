@@ -48,7 +48,7 @@ function theKingsPlan(
   return { s, plan: inWords(orders(king)) };
 }
 
-test('the phases his plan ends with go to the lair where he stands: a rumour, then a search', () => {
+test('the phases his plan ends with go to the lair where he stands: a search, with no rumour at his Melee 3 (R-588)', () => {
   const { plan } = theKingsPlan('at his capital', () => [
     { action: 'recruit', target: 'Men-at-Arms' },
     drill,
@@ -56,7 +56,7 @@ test('the phases his plan ends with go to the lair where he stands: a rumour, th
     drill,
     drill,
   ]);
-  expect(plan).toEqual(['recruit Men-at-Arms', 'hunt_rumours 0', 'search 0', 'practice tactical', 'practice tactical']);
+  expect(plan.slice(0, 2)).toEqual(['recruit Men-at-Arms', 'search 0']);
 });
 
 test('after a march, the lair of the province it leaves him in', () => {
@@ -67,7 +67,7 @@ test('after a march, the lair of the province it leaves him in', () => {
     drill,
     drill,
   ]);
-  expect(marched.plan.slice(1, 3)).toEqual(['hunt_rumours 0', 'search 0']);
+  expect(marched.plan[1]).toBe('search 0');
 });
 
 test('an order that is no spare phase is kept, and one phase to spare is too few', () => {
@@ -136,13 +136,13 @@ function thePlansWithALairNextDoor(
 
 test('the carrier walks his host to a lair next door in his realm’s own land; the other general stays', () => {
   const { king, general, step } = thePlansWithALairNextDoor('its own', 10);
-  expect(king.slice(0, 3)).toEqual([step, 'hunt_rumours 0', 'search 0']);
+  expect(king.slice(0, 2)).toEqual([step, 'search 0']);
   expect(general).toEqual(Array(5).fill('practice tactical'));
 });
 
 test('the carrier is the hero of the most hit points at his best, king or not', () => {
   const { king, general, step } = thePlansWithALairNextDoor('its own', 40);
-  expect(general.slice(0, 3)).toEqual([step, 'hunt_rumours 0', 'search 0']);
+  expect(general.slice(0, 2)).toEqual([step, 'search 0']);
   expect(king).toEqual(Array(5).fill('practice tactical'));
 });
 

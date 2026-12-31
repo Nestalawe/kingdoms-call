@@ -2099,6 +2099,14 @@ export function botLairTiers(c: Character, theAlignmentOfHisRealm: string | null
   const lad: NonNullable<Character['_botLadder']> = asItsGuardReadsIt(c._botLadder) ?? {};
   let cur = -1;
   for (let g = 0; g < 4; g++) if (k(g) >= BOT_LAIR_OWN_AFTER()) cur = g;
+  // R-588: the Weak grade is his own, with no rumour, from the skill a hero alone needs to be sent hunting
+  const hisSkills: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
+  if (
+    cur < 0 &&
+    Math.max(Number(hisSkills.melee) || 0, Number(hisSkills.archery) || 0) >=
+      THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsLairPlan.theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone
+  )
+    cur = 0;
   let up: number | null = null;
   if (cur < 0) up = 0;
   else if (
