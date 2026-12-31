@@ -5,6 +5,7 @@ import { theHexStepsRoundFromAProvince } from '../rules-on-plain-values/the-hexe
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
+import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
@@ -1220,7 +1221,12 @@ export function botGuessDefence(
   // the holder as it stands is the view's, which gives it for a visited province
   const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(input, pi, prov).owner : undefined;
   if (prov && I.visited.has(prov.id) && (holderNow == null || holderNow === b.owner)) {
-    if (b.owner == null) return botTheGuardsTheReportCounts(input, pi, prov) * AVG_UNIT * BOT_DEF_BONUS;
+    if (b.owner == null)
+      return (
+        botTheGuardsTheReportCounts(input, pi, prov) *
+        theStrengthOfADefenderOfUnclaimedLandItCantSee(input, pi, prov, b) *
+        BOT_DEF_BONUS
+      );
     // A rival's province it has visited: its order forms list the companies garrisoned there, so they are weighed as a
     // garrison in sight is, not guessed from the wealth band (R-043). The rival's heroes there it doesn't see.
     // Where its view lists no garrison there, the guess below.
@@ -1244,9 +1250,37 @@ export function botGuessDefence(
   // the middle of the band the world deals its neutral defenders in (neutralDefBand: Rich 3-4, Prosperous 2-3, Poor 1-2)
   const units = theMiddleOfTheGarrisonBand(tax);
   const owned = b.owner != null && b.owner !== pi;
+  if (b.owner == null)
+    return units * theStrengthOfADefenderOfUnclaimedLandItCantSee(input, pi, prov, b) * BOT_DEF_BONUS;
   return (
     units * AVG_UNIT * (owned ? theWeights.theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy : 1) * BOT_DEF_BONUS
   );
+}
+/** The maintainer's answer of 31 December 2026 (R-043): what a defender the realm cannot see is reckoned at, of land
+ *  no realm holds. A player knows Creature and Monster land, and a sea of beasts, start with defenders of their beast
+ *  (R-521), and the map shows the beast (the land's race, one of the wild's) and the one unit the land raises. So such a
+ *  defender is a company of that unit of average quality, defending on that land with no commander; a people's land's
+ *  is the average unit. The weight says how far the beast counts (1 wholly, 0 not at all). */
+function theStrengthOfADefenderOfUnclaimedLandItCantSee(
+  input: TheInputAComputerRealmPlansFrom,
+  pi: number,
+  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  itsBelief: {
+    readonly terrain?: string | null | undefined;
+    readonly armyTypes?: readonly string[] | null | undefined;
+  },
+): number {
+  const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
+  const theAverageUnit = theWeights.theStrengthOfAUnitTheBotsCantSee;
+  const theShare = theWeights.theShareOfItsBeastsStrengthADefenderOfWildLandItCantSeeIsReckonedAt;
+  const seen = prov ? theProvinceInTheRealmsView(input, pi, prov.id) : undefined;
+  const itsBeast = (itsBelief.armyTypes ?? [])[0];
+  if (!(theShare > 0) || !itsBeast || !isTheRaceOneOfTheWildsSubRaces(seen?.race ?? seen?.remembered?.race))
+    return theAverageUnit;
+  const theBeast = botBattleForce(input, null, [{ type: itsBeast, quality: 'Average' }], itsBelief.terrain ?? '', {
+    defending: true,
+  });
+  return theAverageUnit + theShare * (theBeast - theAverageUnit);
 }
 /** R-043: how many companies guard province `prov` as realm `pi`'s report counts them: its view's count of the
  *  guard's (the chieftain's companies, else the province's own defenders), given for a province it holds or has

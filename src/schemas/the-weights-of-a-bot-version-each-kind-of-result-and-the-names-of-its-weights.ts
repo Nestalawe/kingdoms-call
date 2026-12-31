@@ -132,6 +132,9 @@ const TheWeightsOfAPointOfAHostsStrengthSchema = z.object({
   theStrengthOfAUnitTheBotsCantSee: z.number(),
   /** A rival's province is guessed this many times more heavily held than neutral ground of the same tax. */
   theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy: z.number(),
+  /** How far a defender the bots cannot see, of Creature or Monster land or a sea of beasts no realm holds, is reckoned
+   *  as a company of the beast their map shows there, and not as the unit above: 1 wholly the beast, 0 the unit above. */
+  theShareOfItsBeastsStrengthADefenderOfWildLandItCantSeeIsReckonedAt: z.number(),
   /** The least margin a king's attack wants, however long his realm gains no land, ... */
   theLeastMarginAKingsAttackWants: z.number(),
   /** ... and a hero's. */

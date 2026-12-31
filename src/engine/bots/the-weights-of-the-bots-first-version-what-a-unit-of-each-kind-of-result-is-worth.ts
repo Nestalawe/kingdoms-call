@@ -68,6 +68,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   battleStrength: {
     theStrengthOfAUnitTheBotsCantSee: 6,
     theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy: 1.25,
+    theShareOfItsBeastsStrengthADefenderOfWildLandItCantSeeIsReckonedAt: 1,
     theLeastMarginAKingsAttackWants: 1.15,
     theLeastMarginAHerosAttackWants: 1.0,
     theShareTheMarginEasesEachTurnTheRealmGainsNoLand: 0.08,

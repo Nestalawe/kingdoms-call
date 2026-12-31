@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(579);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(580);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -165,6 +165,7 @@ test("a point of a host's strength's weights are the numbers botBattleForce, bot
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.battleStrength).toEqual({
     theStrengthOfAUnitTheBotsCantSee: 6,
     theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy: 1.25,
+    theShareOfItsBeastsStrengthADefenderOfWildLandItCantSeeIsReckonedAt: 1,
     theLeastMarginAKingsAttackWants: 1.15,
     theLeastMarginAHerosAttackWants: 1,
     theShareTheMarginEasesEachTurnTheRealmGainsNoLand: 0.08,
