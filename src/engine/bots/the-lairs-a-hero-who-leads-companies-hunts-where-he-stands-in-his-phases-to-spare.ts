@@ -9,8 +9,13 @@
 // another of as many, then the one who joined first), where he leads companies and his plan ends with phases enough,
 // also walks his host to a lair in a province of his realm's own land next to him. He leaves his realm's land for none:
 // the host that goes with him still stands in the realm.
+// A HERO ALONE WHO IS FREE TO LEARN TO FIGHT (no king, no companies, no role or the slayer's) with a Weak lair where he
+// stands (R-587): under the skill gate his lessons go to his better fighting skill, and each other such hero in the
+// province takes the same skill, so they practise together; past the gate he hunts in place of his lessons. An admiral
+// and a flying general keep their own lessons.
 import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import {
   botRelationRaw,
@@ -57,8 +62,41 @@ export function theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand(
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input) => {
     const theHunt = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair;
     const theCarrier = theRealmsLairHero(input);
+    const theGate =
+      THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsLairPlan.theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone;
+    const isFreeToLearnToFight = (c: Character): boolean =>
+      !c.isKing && leadsNoCompanies(c) && ((c._botRole ?? '') === '' || c._botRole === 'slayer');
+    const theFree = new Set(
+      theHeroesItOrders(input)
+        .filter(isFreeToLearnToFight)
+        .map((c) => c.id),
+    );
+    const theSkillOf = (c: Character, skill: 'melee' | 'archery'): number => Number(c.skills[skill]) || 0;
+    const theSkillTheProvinceLearns = new Map<number, 'melee' | 'archery'>();
     for (const c of theHeroesItOrders(input)) {
-      if (leadsNoCompanies(c)) continue;
+      if (!theFree.has(c.id)) continue;
+      if (theSkillOf(c, 'melee') >= theGate || theSkillOf(c, 'archery') >= theGate) continue;
+      const land = input.view().provinces[c.location];
+      if (!(land?.features ?? []).some((f) => f.tier === 'Weak' && !f.cleared)) continue;
+      const plan = thePlanOfAHero(input, c);
+      if (!plan.some((o) => o?.action === THE_HERO_ORDERS.practice.key && isToSpare(o))) continue;
+      const skill =
+        theSkillTheProvinceLearns.get(c.location) ??
+        (theSkillOf(c, 'archery') > theSkillOf(c, 'melee') ? 'archery' : 'melee');
+      theSkillTheProvinceLearns.set(c.location, skill);
+      writeThePlanOfAHero(
+        input,
+        c,
+        plan.map((o) =>
+          o?.action === THE_HERO_ORDERS.practice.key && isToSpare(o)
+            ? { action: THE_HERO_ORDERS.practice.key, target: skill, extra: '', desc: 'Practice ' + skill }
+            : o,
+        ),
+      );
+    }
+    for (const c of theHeroesItOrders(input)) {
+      const alone = leadsNoCompanies(c);
+      if (alone && !theFree.has(c.id)) continue;
       const plan = thePlanOfAHero(input, c);
       let kept = plan.length;
       while (kept > 0 && isToSpare(plan[kept - 1])) kept--;
@@ -93,6 +131,7 @@ export function theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand(
         writeThePlanOfAHero(input, c, [...pre, ...hunt, ...plan.slice(kept + hunt.length)]);
         continue;
       }
+      if (alone) continue; // a hero alone keeps his lessons where no lair is his to hunt
       // no lair he may hunt there yet: he maps the land, which is how its lairs are found (R-043: its own record of it)
       const land = input.view().provinces[province];
       if (
