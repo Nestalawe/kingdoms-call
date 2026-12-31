@@ -3,7 +3,12 @@
 // pvp'. A statistic's name is its base and, after ' | ', a slice (stats.ts). Every name in the committed baselines, and
 // every figure of a named scenario, has a label (tests/unit/balance-report.test.ts, balance-scenario.test.ts): a new
 // statistic needs its label here.
-import { baseOf } from './stats.ts';
+import {
+  A_GUARDIAN_BEATEN_BY_THE_TURN,
+  baseOf,
+  THE_FIRST_TURN_A_GUARDIAN_WAS_BEATEN,
+  THE_TURN_THE_CLIMB_IS_READ_AT,
+} from './stats.ts';
 import {
   ABILITY_USED,
   ABILITY_USED_AT_ALL,
@@ -145,6 +150,12 @@ const DEATHS: Readonly<Record<string, string>> = {
   other: 'in other ways',
 };
 
+/** The labels of the lairs' climb, which is kept only by grade (so no base of it is a statistic of its own). */
+const THE_LABELS_OF_THE_LAIRS_CLIMB: Readonly<Record<string, string>> = {
+  [A_GUARDIAN_BEATEN_BY_THE_TURN]: `Games in which a realm's hero had beaten a guardian by turn ${String(THE_TURN_THE_CLIMB_IS_READ_AT)}`,
+  [THE_FIRST_TURN_A_GUARDIAN_WAS_BEATEN]: "The first turn a realm's hero beat a guardian",
+};
+
 /** How each kind of slice reads after its base's label. */
 const SLICES: Readonly<Record<string, (value: string) => string | undefined>> = {
   'by kind': (v) => BATTLE_KINDS[v],
@@ -176,7 +187,7 @@ const SLICES: Readonly<Record<string, (value: string) => string | undefined>> = 
 
 /** The plain-words label of a statistic, or undefined if it has none (the test makes that an error). */
 export function labelOf(key: string): string | undefined {
-  const base = BASE_LABELS[baseOf(key)] ?? theBotsBaseLabel(baseOf(key));
+  const base = BASE_LABELS[baseOf(key)] ?? THE_LABELS_OF_THE_LAIRS_CLIMB[baseOf(key)] ?? theBotsBaseLabel(baseOf(key));
   const slice = key.split(' | ')[1];
   if (base == null || slice == null) return base;
   const [kind = '', value = ''] = slice.split(/: (.*)/);

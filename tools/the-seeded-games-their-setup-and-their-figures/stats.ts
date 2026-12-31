@@ -27,6 +27,13 @@ export const PER_GAME = new Set([
   'chases: Encounter orders',
   'chases: waited for a battle',
 ]);
+/** The grades of a lair's guardian, weakest first, and the turn the climb up them is read at. */
+export const THE_GRADES_OF_A_LAIR = ['Weak', 'Moderate', 'Powerful', 'Legendary'] as const;
+export const THE_TURN_THE_CLIMB_IS_READ_AT = 20;
+/** A game's yes or no, by grade: whether any realm's hero had beaten a guardian of the grade by that turn. */
+export const A_GUARDIAN_BEATEN_BY_THE_TURN = `lairs: a guardian beaten by turn ${String(THE_TURN_THE_CLIMB_IS_READ_AT)}`;
+/** The first turn any realm's hero beat a guardian of the grade: a mean over the games in which one fell. */
+export const THE_FIRST_TURN_A_GUARDIAN_WAS_BEATEN = 'lairs: the first turn a guardian was beaten';
 export const baseOf = (key: string): string => key.split(' | ')[0] ?? key;
 /** A game's value for `key`, with a missing one filled in (PER_GAME). */
 export const valueOf = (s: Stats, key: string): Stat => s[key] ?? [0, PER_GAME.has(baseOf(key)) ? 1 : 0];
@@ -231,6 +238,19 @@ export function gameStats(g: GameRecord): Stats {
     }
   }
   perGame('lairs: attempts', lairs);
+  // How far up the lairs' grades the realms' heroes climb: for each grade, whether any realm's hero had beaten such a
+  // guardian by the turn (every game counts, a shorter one with the turns it had), and the first turn one fell (the
+  // games in which one did).
+  for (const grade of THE_GRADES_OF_A_LAIR) {
+    const turns = g.telemetry.flatMap((row) =>
+      row.outcomes.encounters.list.some((e) => e.pi === row.player_index && e.power === grade && e.won)
+        ? [row.turn]
+        : [],
+    );
+    const first = Math.min(...turns);
+    share(`${A_GUARDIAN_BEATEN_BY_THE_TURN} | by grade: ${grade}`, first <= THE_TURN_THE_CLIMB_IS_READ_AT);
+    if (turns.length) add(`${THE_FIRST_TURN_A_GUARDIAN_WAS_BEATEN} | by grade: ${grade}`, first, 1);
+  }
 
   // Heroes' deaths: a death can be in two rows (the dead's and the killer's).
   const deaths = new Map<string, Death>();
@@ -330,4 +350,5 @@ export const THE_BOTS_SHARES: readonly string[] = [
 /** A share (shown as a percentage), rather than a count per game or a mean. */
 export const isShare = (key: string): boolean =>
   THE_BOTS_SHARES.some((start) => baseOf(key).startsWith(start)) ||
-  (!PER_GAME.has(baseOf(key)) && !/^(realms: |battles: units lost |game: length |bots: )/.test(baseOf(key)));
+  (!PER_GAME.has(baseOf(key)) &&
+    !/^(realms: |battles: units lost |game: length |lairs: the first turn |bots: )/.test(baseOf(key)));
