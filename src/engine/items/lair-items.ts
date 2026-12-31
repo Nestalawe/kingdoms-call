@@ -280,15 +280,23 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
     }
   }
   // 2. Everything else, category-balanced.
-  // Items of a given kind still available AT A GIVEN TIER (legendaries are dealt separately above).
-  const untakenT = (cat: string | undefined, t: number) =>
-    ALL_MAGIC_ITEMS_P.filter(
-      (it) => !isLegendaryItem(it) && it.tier === t && !taken.has(it.name) && itemHoardCategory(it) === cat,
-    );
+  // The treasury's items by kind, in its own order, sorted once: no item's kind changes while the lairs are stocked, and
+  // asking every item's again for each slot took most of the time a new world takes to make. (Legendaries are dealt
+  // separately above.)
+  const theTreasuryByKind = new Map<string, (typeof ALL_MAGIC_ITEMS_P)[number][]>();
+  for (const it of ALL_MAGIC_ITEMS_P) {
+    if (isLegendaryItem(it)) continue;
+    const kind = itemHoardCategory(it);
+    const here = theTreasuryByKind.get(kind) ?? [];
+    theTreasuryByKind.set(kind, here);
+    here.push(it);
+  }
+  const untakenOf = (cat: string | undefined) =>
+    (theTreasuryByKind.get(cat ?? '') ?? []).filter((it) => !taken.has(it.name));
+  // Items of a given kind still available AT A GIVEN TIER.
+  const untakenT = (cat: string | undefined, t: number) => untakenOf(cat).filter((it) => it.tier === t);
   const untakenAny = (cat: string | undefined, t: number | null) =>
-    ALL_MAGIC_ITEMS_P.filter(
-      (it) => !isLegendaryItem(it) && !taken.has(it.name) && itemHoardCategory(it) === cat && itemFallbackOk(it, t),
-    );
+    untakenOf(cat).filter((it) => itemFallbackOk(it, t));
   for (const w of work) {
     const rc = countsFor(w.region);
     const t = lairItemTier(w.power); // a lair holds an item of its OWN guardian's tier

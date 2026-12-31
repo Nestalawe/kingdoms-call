@@ -160,7 +160,8 @@ the arrows took off), `_tempStrReduction` (what it lost before the clash), `_fla
 harried), `_disbanded` (forced below Green) and `_phantomOf` (a spectral double's fighting copy: the unit it mirrors); on
 a hero, `_tacticalMult` and `_tacticalHalved` (Telekinetic Storm), `_curseHalveStat` (Curse) and `_druidNegated`
 (Psychic Blast). The battle wipes them at its end, before the state is saved
-(a double's copy goes whole: `clearPhantomCopies`). The turn's marks last the turn instead, and the new turn wipes them
+(a double's copy goes whole: `clearPhantomCopies`; one Control Undead turns fights for the caster, and never joins his
+host in the world). The turn's marks last the turn instead, and the new turn wipes them
 before the save: on a unit, `_laNoTerrain` (Lightning Advance's ambushed side); on a hero,
 `_oratoryBoost` (Oratory). Early Winter reads five more: on a unit, `_temporary` (a unit
 summoned for the turn; the new turn removes it); on a hero, `_charmControlFrom`, `_charmedByPlayer` and
