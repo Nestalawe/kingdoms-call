@@ -135,9 +135,11 @@ earlier one left free, so the order is the priority.
 | The actions | Each hero not marching fills his free phases: rest, spells, drill, a lair here, exploring, practice | `spellcraft.ts`, `runBotActions` |
 | Spring's orders | What must happen before an enemy can move goes in the first phase, such as a Flood that pins a host | `phase-one.ts`, `runBotPhaseOne` at stage `'order'` |
 | A job for each hero alone | A hero with no companies and phases to spare: cast for a host, lay Terror, go home, practise beside a better hero | `the-job-a-hero-alone-…ts` |
+| A general's lairs | A hero who leads companies gives the phases his plan ends with to the lairs where his march leaves him, else maps that land | `the-lairs-a-hero-who-leads-…ts` |
 | Blights last | No blight before the last company raised there | `the-blight-a-realm-lays-…ts` |
 | Necromancy first | An Undead realm's heroes practise it to level 3 (R-564) | `the-necromancy-an-undead-realms-…ts` |
 | The order check | Drops or mends an order that can't work, fills its phase again, and pairs heroes who practise in the same place | `economy.ts`, `runBotOrderHygiene` |
+| A chained march outlasts a fight | A march that goes on behind a step into land not the realm's names its later steps by province, and orders the last again in a phase to spare: a fight that runs on into the next phase no longer costs it the step | `a-chained-march-names-its-provinces-…ts` |
 | Ransoms | The captives it pays for, cheapest first, while the chest still holds its last wage bill | `economy.ts` |
 | The Reckoning | A king who may call it, calls it | `src/engine/titles/reckoning.ts`, `runBotReckoning` |
 
@@ -161,7 +163,7 @@ passes him by. Step 8 may still put an order in a phase to spare, or make a marc
    - **Before he moves:** hire who stands here, rest a hurt king, buy land while an enemy is near, the alignment's
      signature order (`botSignaturePre`), step along the ley, a lone Hunt, change his kit, garrison, raise companies.
    - **A hero with no companies** takes the first that fits: conjure a host in undefended land, keep his post, raise
-     the second host, seek a wanderer, roam for new ground, pick up a fallen commander's host, go to his port or eyrie
+     the second host, a lair he may ask of or search (hurt, he rests first), seek a wanderer, roam for new ground, pick up a fallen commander's host, go to his port or eyrie
      (the admiral, the flying general), go with his general, hunt, raid or spy at war, challenge a rival, raid a lair,
      his specialist's work, go home or where companies are raised, his second role.
    - **A host** takes the first that fits: save the capital or land about to fall, wait for word of a king, sail or
@@ -329,11 +331,13 @@ Every file of `src/engine/bots/` has a row here
 | `the-second-host-a-realm-raises-once-its-king-leads-six-companies.ts` | The second host (R-414, the Undead realm's R-567) |
 | `the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts` | The king's fight plan (R-413) |
 | `the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts` | Work for a hero with no companies |
+| `the-lairs-a-hero-who-leads-companies-hunts-where-he-stands-in-his-phases-to-spare.ts` | A general's spare phases: the lairs where his march leaves him |
 | `the-holy-war-of-a-divine-realm-its-crusade-before-an-attack-its-conquests-consecrated-and-its-companies-raised-on-holy-ground.ts` | The Divine realm's crusade, consecrations and holy ground (R-416, R-418, R-419) |
 | `the-empty-land-a-good-realm-sends-its-lone-heroes-to-garrison.ts` | The Good realm's garrisons (R-421) |
 | `the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts` | The Pagan realm's sites, Hunt and mist (R-423 to R-425) |
 | `the-terror-an-evil-realms-lone-heroes-go-to-lay-on-its-enemies-land-first.ts` | The Evil realm's Terror (R-426) |
 | `the-night-attack-an-evil-king-gives-for-his-first-step-into-land-he-attacks.ts` | The Evil king's Night Attack (R-464) |
+| `a-chained-march-names-its-provinces-and-orders-its-last-step-again-behind-a-fight.ts` | A chained march's later steps named by province, and its last step ordered again |
 | `the-blight-a-realm-lays-only-after-the-companies-raised-there.ts` | The Undead realm's blights, after its companies (R-415, R-416) |
 | `the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts` | The dead its necromancers raise (R-417, R-565) |
 | `the-barrows-an-undead-realm-makes-for-first-and-looks-for-in-its-own-land.ts` | The Undead realm's way to its barrows (R-563) |

@@ -84,6 +84,7 @@ import {
   botSees,
   theRealmHasWordThatTheHeroFell,
   botTargetDefence,
+  theForceThatWasBeatenThereLastTurn,
   botVisibleCharsIn,
   botTheGuardsTheReportCounts,
   botIntel,
@@ -1923,9 +1924,14 @@ export const BOT_LAIR_GRADE = { '': 0, Weak: 0, Moderate: 1, Powerful: 2, Legend
 // botRumourFor (a hero's rumour of a lair, while it holds) is in bots/strategy.ts; the rating the rumour saves is the
 // rule's (rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts).
 // Candidate lairs for this hero: {X,li,f,grade,d,rumour}. `maxD` hops through own/allied/unowned ground.
-export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+export function botLairCandidates(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  maxD: number,
+  standsAt: number = c.location,
+) {
   const pi = input.seat;
-  const from = botTheProvinceOnTheMap(input, c.location);
+  const from = botTheProvinceOnTheMap(input, standsAt);
   if (!from) return [];
   const grades: Readonly<Partial<Record<string, number>>> = BOT_LAIR_GRADE;
   const costs: Readonly<Partial<Record<string, number>>> = RUMOUR_COST_BY_POWER;
@@ -2110,6 +2116,19 @@ export function botLairPlan(
   pre: readonly AnOrderAsThePassesReadIt[],
   L: ABotRealmsLedger | null | undefined,
 ) {
+  const mv = theLairOrdersOfAHero(input, c, pre, L);
+  return mv ? botFillOrders(input, c, pre, mv) : null;
+}
+/** The orders of a hero's hunt after `pre`: his rests, his steps, the rumours he asks and the lairs he searches; null
+ *  where he has none to give. `at` (a hero who leads companies): the province he stands in once `pre` is done, and how
+ *  far from it he looks. */
+export function theLairOrdersOfAHero(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+  L: ABotRealmsLedger | null | undefined,
+  at?: { readonly province: number; readonly reach: number },
+): ALairOrder[] | null {
   const pi = input.seat;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const melee = Number(sk.melee) || 0,
@@ -2125,9 +2144,9 @@ export function botLairPlan(
     )
   )
     return null; // a combat school counts toward the gate (the rumour still decides)
-  const P = botTheProvinceOnTheMap(input, c.location);
+  const P = botTheProvinceOnTheMap(input, at?.province ?? c.location);
   if (!P) return null;
-  const cands = botLairCandidates(input, c, BOT_LAIR_REACH()).filter((x) => x.f.monster);
+  const cands = botLairCandidates(input, c, at?.reach ?? BOT_LAIR_REACH(), P.id).filter((x) => x.f.monster);
   if (!cands.length) return null; // option 5: six hops
   const rating = aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c);
   const lad = c._botLadder ?? {};
@@ -2296,7 +2315,7 @@ export function botLairPlan(
     break;
   }
   if (!searches && !asked) return null;
-  return botFillOrders(input, c, pre, mv);
+  return mv;
 }
 // Are there known, uncleared lairs within a slayer's reach that he cannot yet clear? Then training is what
 // makes them clearable — he trains; with NO lair known in reach he explores to find one (2026-09-26, a maintainer).
@@ -2387,6 +2406,19 @@ export function botSeaStrike(
   // Each water and coast is read off the realm's map (R-043): its land and holder as the report last gave them; the
   // fleet neither sails through nor makes for a province the realm has never seen.
   const theMap = botMapAsKnown(input, pi);
+  /** The open seas a fleet sails on to claim beyond the sea it made for (0: it stops there, and weighs an open sea it
+   *  can't see into by the wealth band's guess). */
+  const sailsOn = theStrikes.theMostOpenSeasAFleetSailsOnToClaimBeyondTheSeaItMadeFor;
+  /** Open water: a sea on its map that no realm holds and that shows no beasts, with no host seen or remembered there. */
+  const isOpenWater = (
+    N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  ): N is AProvinceTheBotsNameByItsIdAndPlace =>
+    !!N &&
+    theMap[N.id]?.terrain === 'sea' &&
+    theMap[N.id]?.owner === null &&
+    !botTheSeaShowsBeastsOnItsMap(input, N) &&
+    botEnemyChars(input, N).units === 0 &&
+    botRememberedHostAt(input, N.id).units === 0;
   const consider = (N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined, d: number) => {
     if (!N || N.id === P.id) return;
     const onTheMap = theMap[N.id];
@@ -2399,7 +2431,12 @@ export function botSeaStrike(
       if (onTheMap.owner === null) {
         // the guards as the report shows them; its wealth as the realm's picture of it holds it, seen now or as
         // last seen; the sea's beasts by the race its map shows
-        const tStr = botTargetDefence(input, N);
+        // open water a fleet with ships to fight sweeps is unguarded (R-210), so only a host that beat it there last
+        // turn counts
+        const tStr =
+          sailsOn > 0 && strIn('sea') > 0 && isOpenWater(N)
+            ? theForceThatWasBeatenThereLastTurn(input, N)
+            : botTargetDefence(input, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const itsRace = botTheRaceOfAProvinceAsItsMapShows(input, N);
         const kind = KC_THE_BEASTS_OF_THE_POOR_SEAS_WITH_THEIR_RACE_TAGS.some((beast) => beast.raceTag === itsRace)
@@ -2531,6 +2568,34 @@ export function botSeaStrike(
         : 'Sail',
     ),
   );
+  // THE SWEEP OF OPEN SEA: a fleet that sails for open water claims it for one step, so with steps left it sails on
+  // into the open seas beside it, one a step, the sea with the most open water beyond it first.
+  if (best.terrain === 'sea' && !best.fight && !best.rv) {
+    const sailed = new Set<number>([P.id]);
+    for (let at: number | null | undefined = best.N.id; at != null; at = prev[at]) sailed.add(at);
+    let cur = best.N;
+    for (let more = sailsOn; more > 0 && moves.length < maxHops; more--) {
+      let next: {
+        readonly i: number;
+        readonly N: AProvinceTheBotsNameByItsIdAndPlace;
+        readonly beyond: number;
+      } | null = null;
+      for (let i = 0; i < 6; i++) {
+        const N = botTheNeighbourOnTheMap(input, cur, i);
+        if (!isOpenWater(N) || sailed.has(N.id) || theForceThatWasBeatenThereLastTurn(input, N) > 0) continue;
+        let beyond = 0;
+        for (let j = 0; j < 6; j++) {
+          const K = botTheNeighbourOnTheMap(input, N, j);
+          if (isOpenWater(K) && !sailed.has(K.id)) beyond++;
+        }
+        if (!next || beyond > next.beyond) next = { i, N, beyond };
+      }
+      if (!next) break;
+      moves.push(botMoveOrder(next.i, 'Claim the sea'));
+      sailed.add(next.N.id);
+      cur = next.N;
+    }
+  }
   return { moves, N: best.N, terrain: best.terrain };
 }
 // ── AIR STRIKE (2026-09-26, a maintainer's item 8) ── the FLYING GENERAL's planner. An airborne column (humanoid
