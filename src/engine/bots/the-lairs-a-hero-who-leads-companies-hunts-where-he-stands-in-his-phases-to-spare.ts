@@ -32,23 +32,31 @@ import {
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
-import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type {
+  TheInputAComputerRealmPlansFrom,
+  TheInputsOfTheComputerRealmsBySeat,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
+/** The realm's one lair hero: of the heroes it orders, the one of the most hit points at full health; of equals, its
+ *  king, then the lowest id. */
+export function theRealmsLairHero(input: TheInputAComputerRealmPlansFrom): Character | null {
+  return theHeroesItOrders(input).reduce<Character | null>(
+    (best, c) =>
+      !best ||
+      c.maxHp > best.maxHp ||
+      (c.maxHp === best.maxHp && (c.isKing && !best.isKing ? true : c.isKing === best.isKing && c.id < best.id))
+        ? c
+        : best,
+    null,
+  );
+}
 /** Gives the phases to spare at the end of each general's plan to the lairs of the province he ends in. */
 export function theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
 ): void {
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input) => {
     const theHunt = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair;
-    const theCarrier = theHeroesItOrders(input).reduce<Character | null>(
-      (best, c) =>
-        !best ||
-        c.maxHp > best.maxHp ||
-        (c.maxHp === best.maxHp && (c.isKing && !best.isKing ? true : c.isKing === best.isKing && c.id < best.id))
-          ? c
-          : best,
-      null,
-    );
+    const theCarrier = theRealmsLairHero(input);
     for (const c of theHeroesItOrders(input)) {
       if (leadsNoCompanies(c)) continue;
       const plan = thePlanOfAHero(input, c);

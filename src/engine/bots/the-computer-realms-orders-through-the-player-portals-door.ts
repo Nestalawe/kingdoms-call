@@ -91,6 +91,9 @@ function aPlanAsAComputerRealmSendsIt(plan: Character['encounterPlan']): APlanAC
       case '_botTactics':
         if (plan._botTactics !== undefined) sent._botTactics = plan._botTactics;
         break;
+      case '_botDuelsAChieftain':
+        if (plan._botDuelsAChieftain !== undefined) sent._botDuelsAChieftain = plan._botDuelsAChieftain;
+        break;
       default:
         break;
     }

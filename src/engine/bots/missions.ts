@@ -2880,6 +2880,7 @@ export function botDuelStance(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   duelSim: ADuelForecaster | null | undefined,
+  theProvinceHisMarchEndsIn?: number | null,
 ) {
   const pi = input.seat;
   const hp = asItsGuardReadsIt(c.hp) ?? c.maxHp,
@@ -2901,7 +2902,9 @@ export function botDuelStance(
     }
   const I = botEnemyIntel(input);
   let win: number | null = null,
-    felled = 0;
+    felled = 0,
+    chieftains = 0,
+    foes = 0;
   // the heroes it knows of (R-043): those its view shows, and the generals its notes hold
   const known = new Set<number>();
   for (const h of input.view().heroesItSees) if (h.id != null) known.add(h.id);
@@ -2916,12 +2919,22 @@ export function botDuelStance(
       ? whetherAHeroItSeesLeadsCompanies(input, seenAs) // his host as its report's band shows it (R-043)
       : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(input, id);
     const hisRealm = seenAs ? seenAs.player : r?.player;
-    if (!(
-      aGeneralAsTheRealmKnowsHim &&
-      hisRealm != null &&
-      hisRealm !== pi &&
-      botRelationRaw(input, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
-    ))
+    // a wild province's chieftain its view shows (R-043): the duel a march on his land would bring
+    const aChieftainItSees =
+      seenAs != null &&
+      seenAs.player == null &&
+      seenAs._isNeutralGuard === true &&
+      theProvinceHisMarchEndsIn != null &&
+      seenAs.location === theProvinceHisMarchEndsIn;
+    if (
+      !aChieftainItSees &&
+      !(
+        aGeneralAsTheRealmKnowsHim &&
+        hisRealm != null &&
+        hisRealm !== pi &&
+        botRelationRaw(input, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      )
+    )
       continue;
     const loc = seenAs
       ? seenAs.location
@@ -2947,6 +2960,8 @@ export function botDuelStance(
       : w >= theDuels.theChanceToWinCountedWithNoForecastForOneRatedStronger
         ? BOT_DUEL_WITHOUT_A_FORECAST.felledWhenStronger
         : BOT_DUEL_WITHOUT_A_FORECAST.felledOtherwise;
+    foes++;
+    if (aChieftainItSees) chieftains++;
     if (win == null || w < win) win = w;
     if (fl > felled) felled = fl;
   }
@@ -2956,15 +2971,41 @@ export function botDuelStance(
     return fit ? 'challenge' : 'accept';
   }
   const safe = !c.isKing || felled <= BOT_DUEL.kingFelled;
-  if (fit && safe && win >= BOT_DUEL.challenge) return 'challenge';
+  // against chieftains alone the forecast decides, not his skill's level: he challenges where it favours him
+  const fitForThese =
+    fit || (foes > 0 && chieftains >= foes && hp >= mhp * theDuels.theShareOfHitPointsAFitDuellistMustHold);
+  if (fitForThese && safe && win >= BOT_DUEL.challenge) return 'challenge';
   if (safe && win >= (c.isKing ? BOT_DUEL.kingAccept : BOT_DUEL.heroAccept)) return 'accept';
   return 'refuse';
+}
+/** R-585: once the plans are written, the realm's one lair hero judges the duel the chieftain of the wild province
+ *  his march ends in would bring, from what the realm's view shows of that chieftain. Where the forecast clears the
+ *  guard set for duels, his plan carries the mark that lets his stance stand against a chieftain; no other hero's
+ *  does, and a stance of Refuse never carries it. */
+export function theRealmsLairHeroJudgesTheChieftainHisMarchEndsOn(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  duelSim: ADuelForecaster | null | undefined,
+): void {
+  if (!c.alive || theUnitsWithGapsOf(c).length === 0) return;
+  const end = botOrderLocs(input, c).at(-1);
+  if (end == null || end === c.location) return;
+  const aChieftainIsSeenThere = input
+    .view()
+    .heroesItSees.some((h) => h.player == null && h.isNeutralGuard && h.location === end);
+  if (!aChieftainIsSeenThere) return;
+  const stance = botDuelStance(input, c, duelSim, end);
+  c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
+  c.encounterPlan.duelStance = stance;
+  c.encounterPlan._botStance = true;
+  if (stance !== 'refuse') c.encounterPlan._botDuelsAChieftain = true;
 }
 export function botSetDuelStances(input: TheInputAComputerRealmPlansFrom, duelSim: ADuelForecaster | null | undefined) {
   input.heroes().forEach((c) => {
     c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
     c.encounterPlan.duelStance = botDuelStance(input, c, duelSim);
     c.encounterPlan._botStance = true;
+    delete c.encounterPlan._botDuelsAChieftain; // judged anew each turn, once the plans are written (R-585)
   });
 }
 // The Victor's Choice. A computer realm whose alignment makes it (doesAnAlignmentMakeAVictorsChoice, its row's)

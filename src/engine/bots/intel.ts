@@ -845,7 +845,18 @@ function theHeroAsTheRealmSeesHim(
   const theHero = { id: seen.id, player, location: seen.location, _isNeutralGuard: seen.isNeutralGuard || undefined };
   const skills = botKnownSkills(input, pi, theHero);
   const beside = view.heroesBesideItsOwn.find((h) => h.id === seen.id);
-  const theHitPoints = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
+  // R-585: a wild province's chieftain whose details its view doesn't show is judged as a fresh chieftain
+  const aChieftain = player == null && seen.isNeutralGuard;
+  const theAssumed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills;
+  const theHitPoints = aChieftain
+    ? theAssumed.theHitPointsTheBotsAssumeOfAFreshChieftain
+    : theAssumed.theHitPointsTheBotsAssumeOfARivalsHero;
+  const theSkillsAssumed = aChieftain
+    ? {
+        melee: theAssumed.theMeleeTheBotsAssumeOfAFreshChieftain,
+        archery: theAssumed.theArcheryTheBotsAssumeOfAFreshChieftain,
+      }
+    : BOT_ASSUMED_SKILLS;
   const hero: Character = {
     id: seen.id,
     name: seen.name ?? '',
@@ -856,7 +867,7 @@ function theHeroAsTheRealmSeesHim(
     temper: seen.temper ?? '',
     hp: beside?.hp ?? theHitPoints,
     maxHp: beside?.maxHp ?? theHitPoints,
-    skills: { ...(skills ?? BOT_ASSUMED_SKILLS) },
+    skills: { ...(skills ?? theSkillsAssumed) },
     aptitude: noAptitudes(),
     armies: theCompaniesOfAHeroItSeesAsItsViewShowsThem(input, pi, view, seen),
     items: theItemsTheBotsKnowARivalsHeroCarries(input, pi, theHero),

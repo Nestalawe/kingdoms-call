@@ -115,6 +115,7 @@ export const TheBotsMarksOnAnOrderSchema = z.object({
 export const TheBotsMarksOnAPlanSchema = z.object({
   _botStance: z.boolean().optional(),
   _botTactics: z.boolean().optional(),
+  _botDuelsAChieftain: z.boolean().optional(),
 });
 export const TheOrdersAComputerRealmSubmitsSchema = OrdersARealmSubmitsSchema.extend({
   orders: z.record(z.string(), z.array(PhaseOrderSchema.extend(TheBotsMarksOnAnOrderSchema.shape))),

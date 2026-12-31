@@ -250,6 +250,9 @@ export const CharacterSchema = z.object({
       // on. Optional, so an older save meets it
       takeCaptives: z.boolean().optional(),
       _botTactics: z.boolean().optional(),
+      // a computer realm's one lair hero, whose own stance stands against a wild province's chieftain (R-585).
+      // Optional, so an older save meets it
+      _botDuelsAChieftain: z.boolean().optional(),
     })
     .optional(),
   _hpAtPhaseStart: z.number().nullable().optional(),

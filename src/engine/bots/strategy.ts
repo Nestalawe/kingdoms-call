@@ -2299,7 +2299,12 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: AHeroT
     c.race = theRaceOfARealmAsTheViewerKnowsIt(input, c.player, pi) ?? '';
     c.alignment = theCreedOfARealmAsTheComputerRealmKnowsIt(input, c.player) ?? '';
   }
-  c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
+  const theAssumed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills;
+  // a wild province's chieftain is judged as a fresh one (R-585); any other hero as a rival's
+  c.hp = c.maxHp =
+    c.player == null && c._isNeutralGuard === true
+      ? theAssumed.theHitPointsTheBotsAssumeOfAFreshChieftain
+      : theAssumed.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
   return c;
 }

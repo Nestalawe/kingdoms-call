@@ -177,6 +177,9 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
      *  figure, the bots' judgement: above the 15 a fresh hero is made with, so that a bot does not count on an unknown
      *  rival being fresh (the figure a hero's most was taken as when none was written, before R-194 removed it). */
     theHitPointsTheBotsAssumeOfARivalsHero: 20,
+    theHitPointsTheBotsAssumeOfAFreshChieftain: 15,
+    theMeleeTheBotsAssumeOfAFreshChieftain: 2,
+    theArcheryTheBotsAssumeOfAFreshChieftain: 1,
   },
   /** What it weighs: the comment on `TheWeightsOfTheSpecialistsACourtWantsSchema`. */
   specialistsWanted: {
