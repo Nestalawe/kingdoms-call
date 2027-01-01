@@ -1,6 +1,6 @@
 // R-411 (the maintainer's answers of 17 December 2026): a Neutral computer realm has word of a rival king
 // before its host attacks him. With none, its king buys word by the Broker, or, where the Broker can't reach, a lone hero
-// goes to spy, and the host Defends that turn; with word it attacks if it is strong enough, else it Defends on its own
+// goes to spy (its admiral who leads no ships, where no other lone hero can), and the host Defends that turn; with word it attacks if it is strong enough, else it Defends on its own
 // land. With no Broker and no lone hero in reach it attacks as any computer realm does. And the Broker buys word
 // only from a province the order reaches (R-190), else the bots would pay for an order the turn refuses.
 // Why: in 48 seeded games Neutral hosts attacked a rival king 63 times and won 20, at most 11 of them with word first.
@@ -10,7 +10,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { runBotMovement } from '../../src/engine/bots/movement.ts';
-import { BOT_HEX_DIRS } from '../../src/engine/bots/intel.ts';
+import { BOT_CARRIER_TYPES, BOT_HEX_DIRS } from '../../src/engine/bots/intel.ts';
 import { botSpyTarget } from '../../src/engine/bots/spellcraft.ts';
 import { doItsBrokersReach } from '../../src/engine/bots/a-realm-with-brokers-has-word-of-a-rival-king-before-its-hosts-attack-him.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
@@ -21,6 +21,8 @@ import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-thei
 import { kcRng } from '../../src/engine/rng.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
+/** A fleet a port raises. */
+const THE_FLEET = [...BOT_CARRIER_TYPES][0] ?? '';
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const TURN = 12;
 const BROKER = THE_ALIGNMENT_ORDERS.broker.key;
@@ -35,6 +37,11 @@ interface Staged {
   visited?: boolean;
   gold?: number;
   lone?: boolean;
+  /** Whether open sea lies beside its capital, a port: sea worth taking, so that it names an admiral. Not given: as the
+   *  seed's world has it. */
+  coast?: boolean;
+  /** Another lone hero at the capital, a worse spy and no sailor. */
+  another?: boolean;
   kingIsThere?: boolean;
   /** No second host, the one that guards the realm's richest land near a rival king. */
   oneHost?: boolean;
@@ -78,6 +85,17 @@ function stage(opts: Staged = {}) {
     _spiedProvincesThisTurn: opts.word ? [theFord.id] : [],
   });
   Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment: 'Good', _encountered: [0] });
+  if (opts.coast !== undefined) {
+    const beyond = b.nbrs(home).filter((p) => p !== b.X && !b.ring1.includes(p) && !b.ring2.includes(p));
+    beyond.forEach((p) => {
+      b.own(p, null);
+      Object.assign(p, { terrain: 'plain', features: [], garrisonArmies: [], neutralDefenders: [], npcArmies: 0 });
+    });
+    if (opts.coast) {
+      b.must(beyond[0], 'a province beyond its capital').terrain = 'sea';
+      home['armyTypes'] = [THE_FLEET];
+    }
+  }
   const king = b.hero({ player: 0, at: home, king: true });
   const abroad = b.must(
     b.ring1.find((p) => b.nbrs(theFord).includes(p)),
@@ -91,7 +109,8 @@ function stage(opts: Staged = {}) {
     theRichest.tax = 20;
     b.hero({ player: 0, at: theRichest, troops: 9 });
   }
-  const lone = opts.lone ? b.hero({ player: 0, at: home, skills: { spy: 2 } }) : null;
+  const lone = opts.lone ? b.hero({ player: 0, at: home, skills: { spy: 2, naval: 2 } }) : null;
+  const another = opts.another ? b.hero({ player: 0, at: home, skills: { spy: 0 } }) : null;
   const rival = b.hero({ player: 1, at: theFord, king: opts.kingIsThere !== false, troops: opts.theirs ?? 2 });
   b.must(b.G.players[0], 'realm 0')['_botIntel'] = {
     heroes: {},
@@ -118,9 +137,9 @@ function stage(opts: Staged = {}) {
   const orders = () => {
     runBotMovement(inputs, {});
     const of = (c: { id: number } | null): Orders => (c ? (G.turnOrders[String(c.id)] ?? []) : []);
-    return { king: of(king), general: of(general), lone: of(lone) };
+    return { king: of(king), general: of(general), lone: of(lone), another: of(another) };
   };
-  return { b, theFord, abroad, king, input, orders };
+  return { b, theFord, abroad, king, lone, input, orders };
 }
 const theWord = (s: ReturnType<typeof stage>, orders: Orders) =>
   orders.some((o) => o?.action === BROKER && o.target === `spy:${String(s.theFord.id)}`);
@@ -188,6 +207,22 @@ describe('a king its brokers give no word of', () => {
       expect(marches(lone), JSON.stringify(opts)).toBe(true);
       expect(marches(general), JSON.stringify(opts)).toBe(false);
     }
+  });
+  test('its admiral who leads no ships goes, where no other lone hero can', () => {
+    const s = stage({ visited: false, lone: true, coast: true });
+    const { general, lone } = s.orders();
+    expect(s.lone?.['_botRole']).toBe('admiral');
+    expect(lone.map((o) => o?.action).slice(-1)).toEqual(['spy']);
+    expect(marches(lone)).toBe(true);
+    expect(marches(general)).toBe(false);
+  });
+  test('another lone hero goes before its admiral, though the admiral is the better spy', () => {
+    const s = stage({ visited: false, lone: true, another: true, coast: true });
+    const { general, lone, another } = s.orders();
+    expect(s.lone?.['_botRole']).toBe('admiral');
+    expect(another.map((o) => o?.action).slice(-1)).toEqual(['spy']);
+    expect(lone.map((o) => o?.action)).not.toContain('spy');
+    expect(marches(general)).toBe(false);
   });
   test('with no lone hero either, the host attacks him as it would any other', () => {
     const s = stage({ visited: false });
