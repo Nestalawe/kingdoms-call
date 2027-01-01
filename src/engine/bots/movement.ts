@@ -911,6 +911,70 @@ export function runBotMovement(
         // not the general out to find them — no wanderer is in sight, so he walks to the nearest land the
         // realm has never set foot in (wanderers are seen only from where our characters stand) and
         // explores it on arrival. Kings never roam. ──
+        /** He duels a rival hero in the province he stands in, by challenge or by running an unarmed one down: whether
+         *  his orders are written. */
+        const heDuelsARivalWhereHeStands = (held: readonly AnOrderAsThePassesReadIt[]): boolean => {
+          // ── review II A7: a Melee-7 hero Challenges a rival here when the forecast (on known skills) says 70%+. ──
+          if (!isLeader && hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAHeroChallengesARival) {
+            const mo = botMasteryPre(input, c, P, { duelSim: hooks.duelSim });
+            if (mo?.action === THE_HERO_ORDERS.challenge.key) {
+              input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...held, mo], []));
+              assigned.add(c.id);
+              return true;
+            }
+          }
+          // ── review II A4: a fighter standing where an at-war unarmed rival stands runs him down first (the duel forecast favours him, and the risk of being felled is low). ──
+          if (
+            !isLeader &&
+            !c.isKing &&
+            whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
+            botAtWar(input) &&
+            hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAFighterRunsDownAnUnarmedRival &&
+            (Number(theSkillsOf(c).melee) >=
+              theUnarmed.theLeastMeleeOrArcheryLevelFromWhichAFighterRunsDownAnUnarmedRival ||
+              Number(theSkillsOf(c).archery) >=
+                theUnarmed.theLeastMeleeOrArcheryLevelFromWhichAFighterRunsDownAnUnarmedRival) &&
+            typeof hooks.duelSim === 'function'
+          ) {
+            const sneak = botVisibleCharsIn(input, pi, P).find(
+              (e) =>
+                e.alive &&
+                e.player != null &&
+                e.player !== pi &&
+                !e.isKing &&
+                !theUnitsWithGapsOf(e).length &&
+                botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
+            );
+            if (sneak) {
+              const f = hooks.duelSim(
+                c,
+                botAssumedChar(input, sneak),
+                theUnarmed.theRoundsOfTheDuelForecastThatDecidesWhetherAFighterRunsDownARival,
+              );
+              if (
+                f &&
+                f.win >= theUnarmed.theLeastOddsOfWinningTheDuelFromWhichAFighterRunsDownAnUnarmedRival &&
+                f.felled <= theUnarmed.theMostOddsOfBeingFelledAtWhichAFighterRunsDownAnUnarmedRival
+              ) {
+                input.door.writeTheOrdersOf(
+                  c.id,
+                  botFillOrders(
+                    input,
+                    c,
+                    [
+                      ...held,
+                      { action: 'encounter', target: String(sneak.id), extra: '', desc: 'Run down ' + sneak.name },
+                    ],
+                    [],
+                  ),
+                );
+                assigned.add(c.id);
+                return true;
+              }
+            }
+          }
+          return false;
+        };
         // ── A FIGHTER HUNTS BEFORE HE ROAMS: a hero alone with a lair he may ask of or search does that before he is
         // sent to look for wandering heroes (a small court sent its one fighter roaming turn after turn). Hurt, his
         // hunt opens with the rests that heal him (botLairPlan): a roam walked him on unhealed, and he never hunted
@@ -918,6 +982,8 @@ export function runBotMovement(
         if (!c.isKing && !isLeader) {
           const lo = botLairPlan(input, c, pre, L);
           if (lo) {
+            // KD-982: a rival hero where he stands is duelled before he leaves for the lair
+            if (heDuelsARivalWhereHeStands(pre)) return;
             input.door.writeTheOrdersOf(c.id, lo);
             assigned.add(c.id);
             return;
@@ -1192,65 +1258,7 @@ export function runBotMovement(
             }
           }
         }
-        // ── review II A7: a Melee-7 hero Challenges a rival here when the forecast (on known skills) says 70%+. ──
-        if (!isLeader && hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAHeroChallengesARival) {
-          const mo = botMasteryPre(input, c, P, { duelSim: hooks.duelSim });
-          if (mo?.action === THE_HERO_ORDERS.challenge.key) {
-            input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, mo], []));
-            assigned.add(c.id);
-            return;
-          }
-        }
-        // ── review II A4: a fighter standing where an at-war unarmed rival stands runs him down first (the duel forecast favours him, and the risk of being felled is low). ──
-        if (
-          !isLeader &&
-          !c.isKing &&
-          whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
-          botAtWar(input) &&
-          hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAFighterRunsDownAnUnarmedRival &&
-          (Number(theSkillsOf(c).melee) >=
-            theUnarmed.theLeastMeleeOrArcheryLevelFromWhichAFighterRunsDownAnUnarmedRival ||
-            Number(theSkillsOf(c).archery) >=
-              theUnarmed.theLeastMeleeOrArcheryLevelFromWhichAFighterRunsDownAnUnarmedRival) &&
-          typeof hooks.duelSim === 'function'
-        ) {
-          const sneak = botVisibleCharsIn(input, pi, P).find(
-            (e) =>
-              e.alive &&
-              e.player != null &&
-              e.player !== pi &&
-              !e.isKing &&
-              !theUnitsWithGapsOf(e).length &&
-              botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
-          );
-          if (sneak) {
-            const f = hooks.duelSim(
-              c,
-              botAssumedChar(input, sneak),
-              theUnarmed.theRoundsOfTheDuelForecastThatDecidesWhetherAFighterRunsDownARival,
-            );
-            if (
-              f &&
-              f.win >= theUnarmed.theLeastOddsOfWinningTheDuelFromWhichAFighterRunsDownAnUnarmedRival &&
-              f.felled <= theUnarmed.theMostOddsOfBeingFelledAtWhichAFighterRunsDownAnUnarmedRival
-            ) {
-              input.door.writeTheOrdersOf(
-                c.id,
-                botFillOrders(
-                  input,
-                  c,
-                  [
-                    ...pre,
-                    { action: 'encounter', target: String(sneak.id), extra: '', desc: 'Run down ' + sneak.name },
-                  ],
-                  [],
-                ),
-              );
-              assigned.add(c.id);
-              return;
-            }
-          }
-        }
+        if (heDuelsARivalWhereHeStands(pre)) return;
         // ── LAIR RAIDER: a fighter walks to a beatable discovered lair within 4 hops (hoard + Monster-Bane merit). ──
         if (
           !isLeader &&

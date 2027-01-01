@@ -242,6 +242,31 @@ describe("the march reads a computer realm's own land from the world as the last
     expect(his(both.lost), 'his orders once the saved game took its land').toEqual(his(both.kept));
   });
 
+  // KD-982: the duel where he stands comes before the lair. The board above may hold a lair the seed placed; this one
+  // holds a Weak lair his realm knows, in his own province, at every seed.
+  test('a fighter with a known Weak lair where he stands runs the unarmed rival down before he hunts it', () => {
+    const both = theOrdersBothWays((b) => {
+      itsHeroesBuyNoLand(b);
+      const there = b.must(b.ring1[0], 'r');
+      there['features'] = [
+        {
+          name: 'Den',
+          tier: 'Weak',
+          monster: { name: 'Wolf', power: 'Weak', hp: 12 },
+          discovered: true,
+          discoveredBy: [0],
+          cleared: false,
+        },
+      ];
+      b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
+      b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 2 } });
+      b.hero({ player: 0, at: there, skills: { melee: 4, archery: 0, tactical: 0, march: 0, spy: 0 } });
+      b.hero({ player: 1, at: there });
+    }, true);
+    const his = (orders: string): unknown => (JSON.parse(orders) as readonly unknown[])[2];
+    expect(JSON.stringify(his(both.kept)), 'he runs the rival down').toContain('Run down');
+  });
+
   /** An unarmed hero of realm 0's with `skills`, in its home in the middle, at war with realm 1, whose two provinces lie
    *  in the second ring, each taxed 8, the first its founding capital; its king and two more heroes stand elsewhere in its land, with
    *  no host to follow and enough heroes not to roam. One board, and a copy of its world: on each the world is kept as the turn does; on the copy `after` then changes the world as it
