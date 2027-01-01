@@ -86,6 +86,18 @@ export type TheFactOfALineAfterThePhases =
       senderName: string | null;
     }
   | {
+      /** Told to the sender's realm (R-581): the hero the parcel was sent to serves it no longer. */
+      kind: "a courier's parcel reaches a hero who no longer serves its sender";
+      /** The hero it was sent to. */
+      heroName: string;
+      itemNames: string[];
+      senderName: string | null;
+      /** The sender's realm (null where it has no name: the prose writes "the realm"). */
+      realmName: string | null;
+      /** He fell, and the king of the realm he went over to has the parcel: that king's name (null: he keeps it). */
+      theKingWhoHasIt: string | null;
+    }
+  | {
       kind: "a hero a courier's parcel reaches notes how he carries it";
       /** How he carries each item he gained, as the line tells it (settleTheItemsAHeroGained). */
       theItemsHeGained: TheItemsAHeroGained;
@@ -175,6 +187,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_LINE_AFTER_THE_PHASES: Readonly<
   'a consecration is broken as its province passes from the realm': "its event's",
   "a courier's parcel finds no one left to receive it": "its event's",
   "a courier's parcel reaches its hero as the season closes": "its event's",
+  "a courier's parcel reaches a hero who no longer serves its sender": "its event's",
   "a hero a courier's parcel reaches notes how he carries it": "its event's",
   'Elven companies that slipped a battle scatter with no land to return to': "its event's",
   'Elven companies that slipped a battle find their way home': "its event's",

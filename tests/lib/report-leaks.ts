@@ -22,7 +22,11 @@ import {
   type LogLine,
 } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import {
+  enemyCharVisibleTo,
+  type SightContext,
+} from '../../src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import { theSightContextOfARealmAsTheTurnRuns } from '../../src/engine/sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { theHerosInvisibilityHidesHimNow } from '../../src/engine/rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import {
@@ -206,19 +210,18 @@ function privateLines(t: Turn): string[] {
   return out;
 }
 
-/** The heroes realm `realm`'s own sight shows it in the world `s`, by id: its view (the engine's playerView) of a world
- *  with no relations, so with no ally whose sight it shares (R-276). */
+/** The heroes realm `realm`'s own sight shows it in the world `s`, by id: the map's sight rule, asked with every source
+ *  of its own and without the sight an ally shares (R-276). The world keeps its relations: a realm sees into its ally's
+ *  mist (R-382), and its people watch for a lone hero of a realm at war with it. */
 function theHeroesItsOwnSightShows(s: SavedState, realm: number): Set<unknown> {
   // (a world an ally stands in is a whole save: only the made-up worlds of the check's own test hold less)
-  const view = playerView({ ...(s as unknown as GameState), relations: {} }, realm);
-  return new Set(
-    [
-      ...view.heroesItSees,
-      ...view.heroesBesideItsOwn,
-      ...view.provinces.flatMap((p) => [...(p.heroesOnTheMap ?? []), ...(p.heroesInItsProvinceIntelligence ?? [])]),
-      ...(view.watchedByClairvoyance ? [view.watchedByClairvoyance.hero] : []),
-    ].map((h) => h.id),
-  );
+  const world = s as unknown as GameState;
+  const itsOwnSight: SightContext = {
+    ...theSightContextOfARealmAsTheTurnRuns(world, realm, { theAncestorsWatchCounts: true }),
+    theAlliesSight: undefined,
+    theTurnTheSpottingRollIsFor: undefined, // the world's turn, as the report reads it once the counter has moved on
+  };
+  return new Set(world.characters.filter((c) => enemyCharVisibleTo(world, realm, c, itsOwnSight)).map((c) => c.id));
 }
 
 /** The realms of the heroes `r` sees (its SIGHTINGS, less the list of its own provinces' heroes, which the map's

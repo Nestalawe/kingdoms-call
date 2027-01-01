@@ -12,7 +12,7 @@
 // another section; an invisible hero on the map, in the list of the reader's own provinces, in a sighting, in a line
 // later in the phase he cast it or after it, in spy activity; a private line in province events) breaks only
 // its own check, saying what leaked; what they allow (Clairvoyance, the phase an invisible hero leads a force into a battle (R-158), a line the reader is a party to, a realm met
-// through its hero (but not through one only its ally's sight shows), the game over, a Charm's caster (one who gave the hero no order too), a namesake, the longest name first, lines before the cast, the
+// through its hero (one in its ally's mist too, but not one only its ally's sight shows), the game over, a Charm's caster (one who gave the hero no order too), a namesake, the longest name first, lines before the cast, the
 // hero's deeds on the reader and what follows, title intelligence); in spy activity (R-118) another realm's hit-point
 // rise breaks it, as in the chronicle, and a rival's deed (his garrison's drill) doesn't, though two chronicles reading it
 // do; a line of the reader's own order naming an invisible hero breaks it as any other line does (R-119); a hero
@@ -339,7 +339,8 @@ describe('what each leak check allows', () => {
   test("a hero of an unmet realm the reader sees only through its ally's eyes does not meet it (R-046, R-276)", () => {
     // Realm 0 (Good) and realm 1 are allied, both at war with realm 2, whom realm 0 has never met. A hero of realm 1
     // stands beside one of realm 2, far from realm 0's land; its report lists him and names his realm.
-    const theReportListsHim = (withAHeroOfItsOwnThere: boolean) => {
+    // A mist, where the case lays one, lies over them: called by realm 1's Pagan king, or by realm 2's (R-382).
+    const theReportListsHim = (withAHeroOfItsOwnThere: boolean, theMistOfRealm?: 1 | 2) => {
       const b = aBotBoard(SEED);
       const [reader, ally, rival] = b.G.players;
       if (!reader || !ally || !rival) throw new Error('could not stage: three realms');
@@ -362,6 +363,11 @@ describe('what each leak check allows', () => {
       b.hero({ player: 1, at: b.X });
       const him = b.hero({ player: 2, at: b.X, troops: 6 });
       if (withAHeroOfItsOwnThere) b.hero({ player: 0, at: b.X });
+      const theCaller = theMistOfRealm === undefined ? undefined : b.G.players[theMistOfRealm];
+      if (theCaller) {
+        Object.assign(theCaller, { alignment: 'Pagan', _mistThisTurn: true });
+        Object.assign(b.X, { features: [{ name: 'the Grey Ring', ritualSite: true, sacredTo: theMistOfRealm }] });
+      }
       const state = b.state() as unknown as SavedState;
       const listed = { id: him.id, name: him.name, ownerName: rival.name };
       return checkLeaks({
@@ -375,6 +381,11 @@ describe('what each leak check allows', () => {
     };
     expect(theReportListsHim(false).map((x) => x.check)).toEqual(['an unmet realm']);
     expect(theReportListsHim(true), 'a hero of its own beside him: its own eyes meet his realm').toEqual([]);
+    expect(theReportListsHim(true, 1), "the same in its ally's mist, which it sees into").toEqual([]);
+    expect(
+      theReportListsHim(true, 2).map((x) => x.check),
+      "the same in a rival's mist, which hides him from its own eyes",
+    ).toEqual(['an unmet realm']);
   });
 
   test("a province's owner in the intelligence: an unmet realm is “an unknown realm”, never its name (R-046)", () => {

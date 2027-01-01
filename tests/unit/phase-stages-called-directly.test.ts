@@ -741,6 +741,107 @@ describe('the battle lock, as the phase opens', () => {
   });
 });
 
+// R-582
+describe('a march ordered "only if I won the battle before it", as the phase opens', () => {
+  const ONLY_IF_WON = 'only-if-won';
+  const calledOffLine = (c: Character) =>
+    `${c.name} lost the last battle fought this turn — the march ordered only after a victory is called off, and ${c.name} holds the ground instead.`;
+  /** Notes `c`'s last battle this turn: fought in `ph`, won or lost. */
+  const fought = (b: Board, c: Character, ph: number, won: boolean) => {
+    const itsNotes = b.tc['theLastBattleEachGeneralFought'] as Record<number, { ph: number; won: boolean }>;
+    itsNotes[c.id] = { ph, won };
+  };
+
+  test('his last battle lost: the march is called off, his realm alone is told, and his order is a Defend', () => {
+    const b = fresh();
+    const h = column(b, order('move', ring1(b, 0).id, ONLY_IF_WON));
+    fought(b, h, 0, false);
+    const intents = intentsFor(b, 2);
+    reactOnly(b, 2, intents);
+    expect(intentOf(intents, h)).toMatchObject({
+      cancelled: true,
+      cancelReason: 'onlyIfWon',
+      action: 'defend',
+      toId: null,
+      dest: null,
+    });
+    expect(b.lines()).toEqual([
+      expect.objectContaining({
+        type: 'move',
+        text: calledOffLine(h),
+        actor: 0,
+        targets: [0],
+        provinceId: b.X.id,
+        public: false,
+        charId: h.id,
+        phase: 2,
+      }) as unknown as Line,
+    ]);
+    expect(b.G.turnOrders[h.id]?.[2]).toEqual({
+      action: 'defend',
+      target: '',
+      extra: '',
+      desc: 'Defend (march called off: the battle before it was lost)',
+      _pinned: true,
+    });
+  });
+
+  test.each([
+    ['his last battle won', true, ONLY_IF_WON],
+    ['no battle before it', null, ONLY_IF_WON],
+    ['the box unticked, his last battle lost', false, ''],
+  ] as const)('%s: he marches, and nothing is told', (_, won, extra) => {
+    const b = fresh();
+    const to = ring1(b, 0).id;
+    const h = column(b, order('move', to, extra));
+    if (won !== null) fought(b, h, 1, won);
+    const intents = intentsFor(b, 2);
+    reactOnly(b, 2, intents);
+    expect(intentOf(intents, h)).toMatchObject({ cancelled: false, toId: to });
+    expect(textOf(b)).toEqual([]);
+    expect(b.G.turnOrders[h.id]?.[2]).toMatchObject({ action: 'move', extra });
+  });
+
+  test('a battle lost, then one won: the latest counts, and he marches', () => {
+    const b = fresh();
+    const h = column(b, order('move', ring1(b, 0).id, ONLY_IF_WON));
+    fought(b, h, 0, false);
+    fought(b, h, 1, true);
+    const intents = intentsFor(b, 2);
+    reactOnly(b, 2, intents);
+    expect(intentOf(intents, h).cancelled).toBe(false);
+  });
+
+  test('another hero’s lost battle calls off nobody else’s march', () => {
+    const b = fresh();
+    const h = column(b, order('move', ring1(b, 0).id, ONLY_IF_WON));
+    const other = at(b);
+    fought(b, other, 0, false);
+    const intents = intentsFor(b, 2);
+    reactOnly(b, 2, intents);
+    expect(intentOf(intents, h).cancelled).toBe(false);
+  });
+
+  test('an order that is no march keeps its extra choice untouched: a Defend marked the same way stands', () => {
+    const b = fresh();
+    const h = column(b, order('defend', '', ONLY_IF_WON));
+    fought(b, h, 0, false);
+    const intents = intentsFor(b, 2);
+    reactOnly(b, 2, intents);
+    expect(intentOf(intents, h).cancelled).toBe(false);
+    expect(textOf(b)).toEqual([]);
+  });
+
+  test('locked in an unresolved battle too: the lock’s line alone', () => {
+    const b = fresh();
+    b.X._battleUnresolved = true;
+    const h = column(b, order('move', 1, ONLY_IF_WON));
+    fought(b, h, 2, false);
+    reactOnly(b, 2, intentsFor(b, 2));
+    expect(textOf(b)).toEqual([lockedLine(h, b.X)]);
+  });
+});
+
 describe('a march cancelled by the interlocks or a reinforcement becomes a Defend', () => {
   test.each([
     ['held by the interlocks', 'pinned', 'Defend (held in place)'],

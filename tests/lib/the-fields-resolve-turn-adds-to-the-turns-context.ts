@@ -24,7 +24,7 @@ const THE_FIELDS_RESOLVE_TURN_ADDS = `tc._logCtx={charId:null,phase:null}; tc._c
       tc.whatTheSavesUpgradeFound={retiredSageDiscoveriesRemoved:0, heroesCarriedOverToTheEarnedHpPool:[], heroesWhoseMaximumHpAGiftSetAsideCut:[], whereTheSaveDiffersFromThisBuildsSchema:[], lairsRenamed:0, guardiansCut:0, heroesInARealmsServiceWhoseWanderingTagWasTakenOff:0};
       tc._mercIds={n:0};
       tc._tel={pre:{}, orders:{}, factsInTheTurnsOrder:[]};
-      tc.battleCommanders={}; tc.fieldBattlePhase={};
+      tc.battleCommanders={}; tc.fieldBattlePhase={}; tc.theLastBattleEachGeneralFought={};
       tc.movePoints={}; tc.seaMovePoints={}; tc.seaMoveActive={}; tc.seaCap={}; tc.moveMax={}; tc.seaMoveMax={};
       tc.SEASONS=KC_SEASONS.slice(); tc.recruitedThisTurn={}; tc._intrusionAcc=new Map();
       tc._combatSkillProv=null; tc._duelFoes=null; tc._battleSeq=0; tc._chieftainDuelGain=null;
