@@ -190,7 +190,7 @@ describe('the bots read the rating back by the same rule', () => {
   test('botLairPlan: a hunter told the odds this turn searches the lair; once he weakens a point or grows by the re-ask rise, he asks again', () => {
     const heard = aHunter({ _botLairKills: { Weak: 2 } });
     const thePlanOf = (now: ReturnType<typeof aHunter>) => {
-      // a Moderate den: the Weak grade is his own with no rumour (R-588), so the talk he asks is of the grade above
+      // a Moderate den: the Weak grade is his own with no rumour (R-587), so the talk he asks is of the grade above
       const den = aDen(heard, { tier: 'Moderate', monster: { name: 'Marsh Troll', hp: 10, power: 'Moderate' } });
       const theOrders = withTheWeightsChanged(() =>
         botLairPlan(theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0), now, [], {

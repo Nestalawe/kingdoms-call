@@ -2099,7 +2099,7 @@ export function botLairTiers(c: Character, theAlignmentOfHisRealm: string | null
   const lad: NonNullable<Character['_botLadder']> = asItsGuardReadsIt(c._botLadder) ?? {};
   let cur = -1;
   for (let g = 0; g < 4; g++) if (k(g) >= BOT_LAIR_OWN_AFTER()) cur = g;
-  // R-588: the Weak grade is his own, with no rumour, from the skill a hero alone needs to be sent hunting
+  // R-587: the Weak grade is his own, with no rumour, from the skill a hero alone needs to be sent hunting
   const hisSkills: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   if (
     cur < 0 &&

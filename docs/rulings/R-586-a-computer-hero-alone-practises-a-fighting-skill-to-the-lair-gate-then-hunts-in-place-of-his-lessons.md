@@ -1,4 +1,4 @@
-# R-587: A computer hero alone practises a fighting skill to the lair gate, then hunts in place of his lessons
+# R-586: A computer hero alone practises a fighting skill to the lair gate, then hunts in place of his lessons
 
 - **Decided:** 2027-01-01, a maintainer
 - **Status:** Confirmed
@@ -18,7 +18,7 @@ Where such a hero stands in a province with a Weak lair his realm knows and has 
    keeps his lessons.
 
 The price is known and accepted. Over 120 seeded games a game sees about 11 to 14 more lairs cleared and about 12
-more items gained, and about 2.4 more heroes die across all realms; land is level. Built with R-588 and measured
+more items gained, and about 2.4 more heroes die across all realms; land is level. Built with R-587 and measured
 together, a game sees 12.42 more lairs cleared for 1.92 more heroes killed in lairs, and a lair fight is a little
 riskier: a hero dies in 8.0% of fights, where it was 7.1%. A change that raises that share further needs a ruling
 of its own.

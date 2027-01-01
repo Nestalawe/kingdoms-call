@@ -48,7 +48,7 @@ function theKingsPlan(
   return { s, plan: inWords(orders(king)) };
 }
 
-test('the phases his plan ends with go to the lair where he stands: a search, with no rumour at his Melee 3 (R-588)', () => {
+test('the phases his plan ends with go to the lair where he stands: a search, with no rumour at his Melee 3 (R-587)', () => {
   const { plan } = theKingsPlan('at his capital', () => [
     { action: 'recruit', target: 'Men-at-Arms' },
     drill,
