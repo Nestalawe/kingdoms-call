@@ -199,6 +199,7 @@
   "a contingent joins a hero's assault on a rival's province": ["told+actor+seen:battle"],
   "a contingent misses the timing against a rival's province": ["told+actor"],
   "a courier's parcel finds no one left to receive it": ["the GM's alone"],
+  "a courier's parcel reaches a hero who no longer serves its sender": ["told+actor"],
   "a courier's parcel reaches its hero as the season closes": ["the GM's alone", "told+actor"],
   "a coward spared on the field makes his way home": ["told+actor"],
   "a crowned quarry will not answer a commoner's challenge": ["told+actor"],

@@ -1088,9 +1088,17 @@ export const GameStateSchema = z.object({
     .optional(),
   _phSeq: z.number().optional(),
   // (read by the Grand Heist) the parcels Send Item puts on the road this turn, which the couriers deliver
-  // after the phases (a save holds the list empty): whom each is bound for, its items and who sent it
+  // after the phases (a save holds the list empty): whom each is bound for, its items, who sent it and the realm he
+  // serves (R-581)
   _itemDeliveries: z
-    .array(z.object({ toId: CharacterIdSchema, items: z.array(ItemSchema), fromName: z.string().optional() }))
+    .array(
+      z.object({
+        toId: CharacterIdSchema,
+        items: z.array(ItemSchema),
+        fromName: z.string().optional(),
+        fromPlayer: RealmIndexSchema.optional(),
+      }),
+    )
     .optional(),
   reckoningDecaySteps: z.number().optional(),
   reckoning: z
