@@ -982,7 +982,7 @@ export function runBotMovement(
         if (!c.isKing && !isLeader) {
           const lo = botLairPlan(input, c, pre, L);
           if (lo) {
-            // KD-982: a rival hero where he stands is duelled before he leaves for the lair
+            // a rival hero where he stands is duelled before he leaves for the lair: the hunt came first, and he never fought him
             if (heDuelsARivalWhereHeStands(pre)) return;
             input.door.writeTheOrdersOf(c.id, lo);
             assigned.add(c.id);

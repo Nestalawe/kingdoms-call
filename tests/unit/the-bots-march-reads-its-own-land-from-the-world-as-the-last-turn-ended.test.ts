@@ -1,7 +1,8 @@
 // The march (runBotMovement) asks which land a computer realm holds from its view of the world as the last turn ended
 // (R-043): the muster, the garrison left behind, holding a threatened Rich province, a general's stop to
 // recruit and where he goes to, an unarmed hero's walk to raise levies and where to, a fighter running down an unarmed
-// rival (before a lair his realm knows where he stands, KD-982), and the fleet left in harbour. Each case plays the march twice on the same seeded board:
+// rival (before a lair his realm knows where he stands), and the fleet left in harbour. Each case plays the march
+// twice on the same seeded board:
 // once as the turn kept it, once after the saved game has taken its land from the realm (all of it, or the province the
 // case names, which its ally holds from then on), both off the province and off the realm's own list. A realm's orders
 // that differ between the two follow the saved game, not its view. Two more cases change the world as it stands
@@ -242,7 +243,7 @@ describe("the march reads a computer realm's own land from the world as the last
     expect(his(both.lost), 'his orders once the saved game took its land').toEqual(his(both.kept));
   });
 
-  // KD-982: the duel where he stands comes before the lair. The board above may hold a lair the seed placed; this one
+  // The duel where he stands comes before the lair. The board above may hold a lair the seed placed; this one
   // holds a Weak lair his realm knows, in his own province, at every seed.
   test('a fighter with a known Weak lair where he stands runs the unarmed rival down before he hunts it', () => {
     const both = theOrdersBothWays((b) => {
