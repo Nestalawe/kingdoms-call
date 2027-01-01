@@ -493,6 +493,7 @@
   "a march is cancelled while the hero is locked in an unresolved battle": ["told+actor"],
   "a march is pinned by an enemy force entering the hero's province first": ["told+actor"],
   "a march is pinned head-on by an enemy column marching into the hero's province": ["told+actor"],
+  "a march ordered only if the battle before it was won is called off": ["told+actor"],
   "a march to the edge of the world finds the icy wastes": ["told+actor"],
   "a master thief's own pockets cannot be picked": ["told+actor"],
   "a master's Mass Healing mends a friend's wounds": ["told+actor"],

@@ -16,6 +16,8 @@ export function theWordsOfAPhasesLine(fact: TheFactOfAPhasesLine): string {
       return `${fact.heroName} is still locked in the unresolved battle for ${fact.provinceName} and cannot march away — the fight must be seen through before they can move on.`;
     case 'a march is cancelled because the hero has fought a battle this phase':
       return `${fact.heroName} has already fought a battle this phase and cannot march on to start another — one battle per phase.`;
+    case 'a march ordered only if the battle before it was won is called off':
+      return `${fact.heroName} lost the last battle fought this turn — the march ordered only after a victory is called off, and ${fact.heroName} holds the ground instead.`;
     case "a fallen hero's remaining orders go unanswered":
       return `${fact.heroName} has fallen — their remaining orders for this turn go unanswered.`;
     case "a march is pinned head-on by an enemy column marching into the hero's province":

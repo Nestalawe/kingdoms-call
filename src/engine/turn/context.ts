@@ -88,6 +88,9 @@ export function createTurnContext<TheState>(
     // so a general pooled in as a reinforcement counts too. ONE BATTLE PER PHASE reads it: a chase
     // already under way waits when its hunter has fought this phase — as the attacker OR the defender.
     fieldBattlePhase: {},
+    // Each general's last battle between hosts this turn, by id: the phase it was fought in and whether his side won
+    // (R-582: a march ordered "only if I won the battle before it" reads it).
+    theLastBattleEachGeneralFought: {},
     // the move pools, the seasons, the recruits and the sightings: made here, once a turn; the stage before the bots plan
     // (movePoolsPerTurnTrackers…) fills the pools
     movePoints: {},
@@ -257,6 +260,8 @@ export interface TurnContext {
   battleCommanders: Record<string, number[]>;
   /** The phase each hero last stood in a field battle, by hero. */
   fieldBattlePhase: Record<number, number>;
+  /** Each general's last battle between hosts this turn, by hero: its phase, and whether his side won (R-582). */
+  theLastBattleEachGeneralFought: Record<number, { ph: number; won: boolean }>;
   /** Each hero's land move points left this turn, by hero. */
   movePoints: Record<number, number>;
   /** Each hero's sea move points left this turn, by hero. */

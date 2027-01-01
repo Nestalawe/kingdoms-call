@@ -41,6 +41,8 @@ import {
   theExplorationTheMoversItemsAdd,
   theItemsAHeroUses,
   aHeroACharmSeizesWillNotHuntThisQuarry,
+  THE_MARK_OF_A_MARCH_ORDERED_ONLY_IF_WON,
+  isAMarchOrderedOnlyIfWon,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -880,6 +882,12 @@ function aHerosNameMarkedWanderingOnce(name: string | undefined, wandering: bool
   return wandering ? `${bare} (wandering)` : (name ?? '');
 }
 
+/** The tick-box "Only if I won the battle before it" of a Move's field and a Forced March's (R-582). It is the order's
+ *  extra choice (the mark the turn reads), sent only while it is ticked; `extra` is what the order held before. */
+function theBoxOfAMarchOrderedOnlyIfWon(c: AHeroAsTheTargetFieldsReadHim, ph: number, extra: unknown): KcSafeHtml {
+  return kcHtml`<label style="display:flex;align-items:center;gap:6px;padding:2px 0;margin-top:3px;font-size:.72rem;cursor:pointer" title="If ${c.name} lost the last battle fought this turn, this march is called off and ${c.name} holds the ground instead. With no battle before it, or a battle won, the march goes ahead."><input type="checkbox" id="po-extra-${c.id}-${ph}" value="${THE_MARK_OF_A_MARCH_ORDERED_ONLY_IF_WON}" ${isAMarchOrderedOnlyIfWon(inWords(extra)) ? 'checked' : ''} style="width:auto;margin:0"> Only if I won the battle before it</label>`;
+}
+
 export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, saved: ASavedOrder): KcSafeHtml {
   const action = saved.action ?? '';
   const target = thisOrElse(saved.target, '');
@@ -912,7 +920,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           })
           .filter(Boolean);
         return opts.length
-          ? kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${opts}</select>${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(opts))}${theUpdateMeNote(c.id, ph)}${hintHtml}`
+          ? kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${opts}</select>${theBoxOfAMarchOrderedOnlyIfWon(c, ph, extra)}${theRefusedMarchsNote(c.id, ph, theOptionAFieldOpensOn(opts))}${theUpdateMeNote(c.id, ph)}${hintHtml}`
           : kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No adjacent province to march into" disabled>${hintHtml}`;
       }
       if (cfg.provKind === 'sea_adjacent') {
@@ -1056,6 +1064,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // (one notice: where the turn is expected to refuse the move, the note of that stands alone)
       const refusal = theNoteOfAMarchExpectedToBeTurnedBack(c.id, ph, theProvinceAMarchsFieldNames(_initSel));
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
+        ${theBoxOfAMarchOrderedOnlyIfWon(c, ph, extra)}
         ${theRefusedMarchsNote(c.id, ph, _initSel, refusal)}
         <div id="po-move-mode-${c.id}-${ph}">${refusal ? '' : theMoveModeNoteToward(c, _initDest, ph)}</div>
         ${theUpdateMeNote(c.id, ph)}`;

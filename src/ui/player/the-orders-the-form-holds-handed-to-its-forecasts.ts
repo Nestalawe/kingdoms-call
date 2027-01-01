@@ -28,6 +28,12 @@ import {
 export function theValueOfAField(el: Element): unknown {
   return 'value' in el ? el.value : undefined;
 }
+/** What an order's extra field holds: its value, but a tick-box's (a Move's "only if I won the battle before it",
+ *  R-582) only while it is ticked. */
+function theValueOfAnExtraField(el: Element): unknown {
+  if ('type' in el && el.type === 'checkbox' && 'checked' in el) return el.checked ? theValueOfAField(el) : '';
+  return theValueOfAField(el);
+}
 /** The value of the page's field with the id `id`, as `document.getElementById(id)?.value` read it. */
 export function theValueOfThePagesField(id: string): unknown {
   const el = document.getElementById(id);
@@ -47,7 +53,7 @@ export function getOrderTarget(charId: unknown, ph: unknown): unknown {
 }
 export function getOrderExtra(charId: unknown, ph: unknown): unknown {
   const el = document.getElementById(`po-extra-${String(charId)}-${String(ph)}`);
-  const value = el ? theValueOfAField(el) : undefined;
+  const value = el ? theValueOfAnExtraField(el) : undefined;
   if (value) return value;
   return '';
 }
@@ -82,7 +88,7 @@ export function theOrdersTheFormHolds(report: unknown): TheOrdersTheFormHolds {
       const target = document.getElementById(`po-target-${id}-${String(ph)}`);
       if (target) order.target = theValueOfAField(target);
       const extra = document.getElementById(`po-extra-${id}-${String(ph)}`);
-      if (extra) order.extra = theValueOfAField(extra);
+      if (extra) order.extra = theValueOfAnExtraField(extra);
       const wrap = document.getElementById(`po-target-wrap-${id}-${String(ph)}`);
       if (wrap) {
         const dest = wrap.querySelector('.po-recruit-dest');

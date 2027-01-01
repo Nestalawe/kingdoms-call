@@ -261,7 +261,12 @@ function theMarchsFieldRebuilt(char: AHeroAsThePreOrderCardsHoldHim, ph: number,
   const wrap = document.getElementById(`po-target-wrap-${String(char.id)}-${String(ph)}`);
   if (!wrap) return;
   const savedT = getOrderTarget(char.id, ph);
-  drawAnOrdersField(wrap, char, ph, { action: theActionOrNone(action), target: savedT });
+  // (its box "only if I won the battle before it" stays as it was ticked, R-582)
+  drawAnOrdersField(wrap, char, ph, {
+    action: theActionOrNone(action),
+    target: savedT,
+    extra: getOrderExtra(char.id, ph),
+  });
   const note = savedT ? document.getElementById(`po-move-note-${String(char.id)}-${String(ph)}`) : null;
   if (!note) return;
   note.style.display = 'block';
