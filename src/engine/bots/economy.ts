@@ -63,6 +63,7 @@ import {
   theBotsRecordCountsAHygienesOutcome,
   theBotsRecordIsOpen,
   theBotsRecordOpensTheTurn,
+  theWanderersARealmSeesAndThoseItCouldPay,
   type AnOrderHygienesOutcome,
   type TheBotsRecordOfARealmsTurn,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
@@ -931,6 +932,17 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
           theSchoolOfACast: (x) => theSchoolOfACastOrder(x, spells),
           practises: (x, school) =>
             !!x && 'action' in x && x.action === THE_HERO_ORDERS.practice.key && 'target' in x && x.target === school,
+        },
+        {
+          thePracticesOfEachHero: mine.map((hero) => {
+            const where = botOrderLocs(input, hero);
+            return thePlanOf(input, hero).map((x, p) =>
+              x?.action === THE_HERO_ORDERS.practice.key && typeof x.target === 'string' && x.target !== ''
+                ? { skill: x.target, level: theLevelOf(hero, x.target), at: where[p] ?? null }
+                : null,
+            );
+          }),
+          theWanderers: theWanderersARealmSeesAndThoseItCouldPay(input.view().heroesItSees, input.view().me.gold || 0),
         },
       );
   });
