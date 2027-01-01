@@ -32,7 +32,8 @@
 // his to rise: the Practice Skill field; the skeletal companies Bind the Bones raises: its field's forecast; Blight the
 // Land's checks: its field's forecast; the tax of blighted land and an Undead realm's Grave Goods: the map's popup and
 // Your Provinces; the words of what was thrown: the Dispatches' error lines; the orders a hero gives in a season: the order
-// form's cards, its ledger and the chronicles).
+// form's cards, its ledger and the chronicles; the mark of a march ordered only if the battle before it was won: the
+// Move field's box writes it).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export {
@@ -245,6 +246,10 @@ export {
 } from '../engine/rules-on-plain-values/whether-a-spells-mark-must-stand-in-the-casters-province.ts';
 export { unitBaseStrength, unitTypeOf } from '../engine/rules-on-plain-values/unit-types-and-base-strength.ts';
 export { whatAMarchsOrderNames } from '../engine/rules-on-plain-values/what-a-marchs-order-names.ts';
+export {
+  THE_MARK_OF_A_MARCH_ORDERED_ONLY_IF_WON,
+  isAMarchOrderedOnlyIfWon,
+} from '../engine/rules-on-plain-values/a-march-ordered-only-if-the-battle-before-it-was-won.ts';
 export {
   aColumnIsTurnedBackAtANeutralRealmsBorder,
   aColumnIsTurnedBackWhereANeutralRealmsHostStands,

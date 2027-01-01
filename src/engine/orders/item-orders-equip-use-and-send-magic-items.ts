@@ -424,7 +424,13 @@ export function resolveSendItemOrder(
   } else {
     // Dispatch by courier — arrives at end of turn (see the end-of-turn delivery flush).
     G._itemDeliveries ??= [];
-    G._itemDeliveries.push({ toId: recip.id, items: given, fromName: c.name });
+    // (the sender's realm rides with the parcel: the couriers tell it if the hero they reach serves it no longer, R-581)
+    G._itemDeliveries.push({
+      toId: recip.id,
+      items: given,
+      fromName: c.name,
+      ...(c.player == null ? {} : { fromPlayer: c.player }),
+    });
     const _rProv = G.world.provinces[recip.location];
     emit(turnContext, {
       type: 'hire',

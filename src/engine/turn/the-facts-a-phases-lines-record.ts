@@ -37,6 +37,11 @@ export type TheFactOfAPhasesLine =
       heroName: string;
     }
   | {
+      /** R-582: a march ordered "only if I won the battle before it", behind a battle lost. */
+      kind: 'a march ordered only if the battle before it was won is called off';
+      heroName: string;
+    }
+  | {
       kind: "a fallen hero's remaining orders go unanswered";
       heroName: string;
     }
@@ -62,6 +67,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PHASES_LINE: Readonly<
   'a phase begins': "its event's",
   "Herbal Lore dresses a hero's wounds from the previous season": "its event's",
   'a march is cancelled while the hero is locked in an unresolved battle': "its event's",
+  'a march ordered only if the battle before it was won is called off': "its event's",
   'a march is cancelled because the hero has fought a battle this phase': "its event's",
   "a fallen hero's remaining orders go unanswered": "its event's",
   "a march is pinned head-on by an enemy column marching into the hero's province": "its event's",

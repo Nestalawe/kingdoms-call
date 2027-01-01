@@ -24,6 +24,7 @@
 // - The time limit, at function level: a stage that never ends is stopped, with what it started, and reads "timed
 //   out", against a limit about forty times what an ordinary stage takes here (a Node process: about 50 ms); what a
 //   command leaves running when it ends is stopped with it.
+// The groups whose beforeAll runs the scorer start no program in a test, which has only 5 s: each test there checks it.
 // Level 1 (unit): it runs the scorer and processes on a made-up repository; no game is played. Static can't: it runs
 // code. Each scorer run is about 60 npm runs of small scripts.
 import { spawnSync } from 'node:child_process';
@@ -31,7 +32,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import {
   filesAPatchMayNotChange,
   lintRedForItsStyle,
@@ -118,13 +119,27 @@ const SOURCES = {
 };
 const hashOf = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 
+let programsStarted = 0;
 function run(cwd: string, program: string, args: string[]): string {
+  programsStarted++;
   const r = spawnSync(program, args, { cwd, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`${program} ${args.join(' ')}: ${r.stderr}`);
   return r.stdout;
 }
 const git = (cwd: string, ...args: string[]) =>
   run(cwd, 'git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args]);
+
+/** In a group whose beforeAll does the work, no test starts a program: on a busy Windows computer starting one can take
+ *  seconds, and a test has 5, where the beforeAll has the limit its work needs. */
+function noTestHereStartsAProgram(): void {
+  let before = 0;
+  beforeEach(() => {
+    before = programsStarted;
+  });
+  afterEach(() => {
+    expect(programsStarted - before, 'the programs this test started').toBe(0);
+  });
+}
 
 /** The repository's worktrees, by path. */
 // git writes C:/… on Windows: path.resolve gives the system's own form, as the paths it is compared with are.
@@ -245,11 +260,15 @@ function writePatches(folder: string, patches: Record<string, string>): void {
 const SCORER_RUN = timeLimitForTheWork({ toolRuns: 6 });
 
 describe('a run over eight patches', () => {
+  noTestHereStartsAProgram();
   let repo = '';
   let folder = '';
   let ran: Awaited<ReturnType<typeof score>>;
   let results: { base: string; control: StageResult[]; patches: PatchResult[] };
+  let patches: Record<string, string>;
+  let head = '';
   let before: { worktrees: string[]; status: string };
+  let after: typeof before;
   let left = '';
   const of = (patch: string): PatchResult => {
     const found = results.patches.find((p) => p.patch === patch);
@@ -260,22 +279,26 @@ describe('a run over eight patches', () => {
   beforeAll(async () => {
     repo = makeRepository();
     folder = path.join(tmp, 'session');
-    writePatches(folder, patchesFor(repo));
+    patches = patchesFor(repo);
+    writePatches(folder, patches);
+    head = git(repo, 'rev-parse', 'HEAD').trim();
     // A worktree a killed run left behind.
     left = path.join(tmp, `${WORKTREE_PREFIX}left-by-a-killed-run`);
     git(repo, 'worktree', 'add', '--detach', left, 'HEAD');
-    before = {
+    const asItStands = () => ({
       worktrees: worktreesOf(repo),
       status: git(repo, 'status', '--porcelain', '--ignored'),
-    };
+    });
+    before = asItStands();
     ran = await score(repo, [folder]);
+    after = asItStands();
     results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as typeof results;
   }, SCORER_RUN.timeout);
 
   test('it scores every patch and exits 0', () => {
     expect(ran.code, ran.out).toBe(0);
-    expect(results.patches.map((p) => p.patch)).toEqual(Object.keys(patchesFor(repo)).sort());
-    expect(results.base).toBe(git(repo, 'rev-parse', 'HEAD').trim());
+    expect(results.patches.map((p) => p.patch)).toEqual(Object.keys(patches).sort());
+    expect(results.base).toBe(head);
     expect(ran.out).toMatch(/3 caught, 1 survived, 4 broken\./);
   });
 
@@ -367,8 +390,8 @@ describe('a run over eight patches', () => {
   test("the worktrees are gone, a killed run's too, and the repository's worktree list and status are unchanged", () => {
     expect(ran.out).toContain(`Removing a worktree a killed run left: ${path.join(tmp, WORKTREE_PREFIX)}`);
     expect(before.worktrees).toEqual([repo, left]);
-    expect(git(repo, 'status', '--porcelain', '--ignored')).toBe(before.status);
-    expect(worktreesOf(repo)).toEqual([repo]);
+    expect(after.status).toBe(before.status);
+    expect(after.worktrees).toEqual([repo]);
     expect(fs.readdirSync(ran.worktrees)).toEqual([]);
   });
 
@@ -425,16 +448,17 @@ const settled = (run: ReturnType<typeof score>) =>
   );
 
 describe('a run stopped after its first patch, carried on with --resume', () => {
+  noTestHereStartsAProgram();
   type Step = Awaited<ReturnType<typeof settled>> & { run: SavedRun | undefined; logs: string[] };
   let repo = '';
   let firstBase = '';
+  let patches: Record<string, string>;
   let folder = '';
   let stopped: Step & { files: string[] };
   let resumed: Step;
   let rescored: Step;
   let anotherBase: Step & { fileBefore: string; fileAfter: string; laterBase: string };
   let nothingToResume: Step;
-  const all = () => patchesFor(repo);
   const logsIn = (dir: string) =>
     fs.existsSync(path.join(dir, 'logs')) ? fs.readdirSync(path.join(dir, 'logs')).sort() : [];
   // Each step's logs folder is emptied first, so what it holds afterwards is what that step ran.
@@ -448,7 +472,7 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
     repo = makeRepository();
     firstBase = git(repo, 'rev-parse', 'HEAD').trim();
     folder = path.join(tmp, 'resumed');
-    const patches = all();
+    patches = patchesFor(repo);
     writePatches(folder, {
       '01-the-tests-catch.patch': patches['01-the-tests-catch.patch'] ?? '',
       '04-survives.patch': patches['04-survives.patch'] ?? '',
@@ -484,7 +508,7 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
     expect(stopped.run?.control.map((s) => [s.stage, s.outcome])).toEqual(STAGES.map((s) => [s, 'green']));
     expect(Object.keys(stopped.run?.limits ?? {})).toEqual([...STAGES]);
     expect(stopped.run?.patches.map((p) => [p.patch, p.result, p.patchSha256])).toEqual([
-      ['01-the-tests-catch.patch', 'caught', hashOf(all()['01-the-tests-catch.patch'] ?? '')],
+      ['01-the-tests-catch.patch', 'caught', hashOf(patches['01-the-tests-catch.patch'] ?? '')],
     ]);
     // Written to another file and renamed: none is left beside it.
     expect(stopped.files).toEqual([
@@ -520,7 +544,7 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
     expect([changed?.result, changed?.redStages, changed?.patchSha256]).toEqual([
       'caught',
       ['compiler'],
-      hashOf(all()['03-only-the-compiler-catches.patch'] ?? ''),
+      hashOf(patches['03-only-the-compiler-catches.patch'] ?? ''),
     ]);
     const others = (step: Step) => step.run?.patches.filter((p) => p.patch !== '04-survives.patch');
     expect(others(rescored)).toEqual(others(resumed));

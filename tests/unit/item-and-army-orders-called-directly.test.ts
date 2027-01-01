@@ -413,15 +413,20 @@ describe('Send Item, called directly', () => {
     h.items = [item(b, 'Ring of the Explorer'), item(b, 'Tome of Tactics')];
     const r = at(b, { at: ring1(b, 2) });
     play(b, h, o('give_item', 'all', String(r.id)));
-    const list = G_(b)['_itemDeliveries'] as { toId: number; items: Item[]; fromName: string }[];
+    const list = G_(b)['_itemDeliveries'] as { toId: number; items: Item[]; fromName: string; fromPlayer: number }[];
     expect({
       kept: pack(h),
       got: pack(r),
-      list: list.map((d) => ({ toId: d.toId, items: d.items.map((i) => i.name), fromName: d.fromName })),
+      list: list.map((d) => ({
+        toId: d.toId,
+        items: d.items.map((i) => i.name),
+        fromName: d.fromName,
+        fromPlayer: d.fromPlayer, // R-581: the realm the couriers tell if the hero it reaches serves it no longer
+      })),
     }).toEqual({
       kept: [],
       got: [],
-      list: [{ toId: r.id, items: ['Tome of Tactics', 'Ring of the Explorer'], fromName: h.name }],
+      list: [{ toId: r.id, items: ['Tome of Tactics', 'Ring of the Explorer'], fromName: h.name, fromPlayer: 0 }],
     });
   });
 

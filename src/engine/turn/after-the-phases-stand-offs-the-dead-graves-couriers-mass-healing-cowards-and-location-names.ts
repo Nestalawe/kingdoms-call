@@ -229,20 +229,19 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
 
   // ── COURIER DELIVERIES ── Cross-province Send Item arrivals reach their recipient now, as the
   // season closes, so the items are in hand from the START of next turn (not usable this turn). If
-  // the recipient fell this turn the parcel routes to their king (if one lives), else it is lost.
+  // the recipient fell this turn the parcel routes to their king (if one lives), else it is lost. A hero who has left
+  // the sender's realm since (for another, or for none) keeps what reaches him, and the sender's realm is told (R-581).
   if (Array.isArray(G._itemDeliveries) && G._itemDeliveries.length) {
     G._itemDeliveries.forEach((d: AParcelOnTheRoad | null | undefined) => {
       // A parcel whose contents were cut out by a Grand Heist is no parcel at all — skip it rather
       // than announce an empty courier arriving.
       // (its items, tested a list here, are read as that list below: no `|| []` can be reached)
       if (!d || !Array.isArray(d.items) || d.items.length === 0) return;
-      let dest: Character | null | undefined = (asItsGuardReadsIt(G.characters) ?? []).find(
-        (ch: Character | null | undefined) => ch?.id === d.toId && ch.alive,
+      const _orig = (asItsGuardReadsIt(G.characters) ?? []).find(
+        (ch: Character | null | undefined) => ch?.id === d.toId,
       );
+      let dest: Character | null | undefined = _orig?.alive ? _orig : null;
       if (!dest) {
-        const _orig = (asItsGuardReadsIt(G.characters) ?? []).find(
-          (ch: Character | null | undefined) => ch?.id === d.toId,
-        );
         const pi = _orig ? _orig.player : null;
         dest =
           pi != null
@@ -296,6 +295,22 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
             phase: 99,
           });
       } // item 10
+      // R-581: the hero it was sent to serves the sender's realm no longer: that realm is told who has the parcel
+      if (d.fromPlayer != null && _orig && reached.player !== d.fromPlayer)
+        emit(turnContext, {
+          type: 'hire',
+          fact: {
+            kind: "a courier's parcel reaches a hero who no longer serves its sender",
+            heroName: _orig.name,
+            itemNames: d.items.map((it) => it.name),
+            senderName: (d.fromName ?? '') || null,
+            realmName: G.players[d.fromPlayer]?.name ?? null,
+            theKingWhoHasIt: reached.id === _orig.id ? null : reached.name,
+          },
+          audience: { actor: d.fromPlayer, realms: [d.fromPlayer] },
+          hero: null,
+          phase: 99,
+        });
     });
     G._itemDeliveries = [];
   }
