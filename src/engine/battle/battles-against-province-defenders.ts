@@ -2,6 +2,10 @@ import type { TurnContext } from '../turn/context.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
 import { liftABattlesSpellsFromItsCommanders } from './a-battles-marks-on-its-units-wiped-at-its-end.ts';
 import { THE_BATTLE_AGAINST_THE_DEFENDERS_STAGES_IN_THE_ORDER_THEY_RUN } from './the-stages-of-both-battles-in-the-order-they-run.ts';
+import {
+  noteTheBattleItsGeneralsFought,
+  theGeneralsOfABattleAsItBegins,
+} from './the-last-battle-each-general-fought-this-turn.ts';
 
 // ── BATTLES AGAINST A PROVINCE'S DEFENDERS ────
 // A host's battle against the defenders of a province that no hero of a realm holds: its neutral defenders, a local
@@ -35,6 +39,8 @@ export function combatVsNPC(
   ] = THE_BATTLE_AGAINST_THE_DEFENDERS_STAGES_IN_THE_ORDER_THEY_RUN;
   // The set-up, the duel and the sides (the-battle-against-the-defenders/, its first stage), to the home ground and
   // the commander's Archery and Naval: what the later stages read, each final there.
+  // (R-582) the generals of each side, read before the battle changes the hosts
+  const theGenerals = theGeneralsOfABattleAsItBegins(turnContext, c, neutralGuardHero);
   const theSetUp = theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(turnContext, c, prov, neutralGuardHero);
   // The attacker's pre-battle phases (the-battle-against-the-defenders/, its second stage), his magic, then his
   // archery, Flak and Breach: what the later stages read, and the battle's state, made there. (His units' army spells
@@ -68,5 +74,6 @@ export function combatVsNPC(
     theLinesAndTheResult,
   );
   liftABattlesSpellsFromItsCommanders([c, neutralGuardHero]);
+  noteTheBattleItsGeneralsFought(turnContext, theGenerals, theBattle.won);
   return theBattle;
 }

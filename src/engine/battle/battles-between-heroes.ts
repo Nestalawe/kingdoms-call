@@ -3,6 +3,10 @@ import type { HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
 import { liftABattlesSpellsFromItsCommanders } from './a-battles-marks-on-its-units-wiped-at-its-end.ts';
 import { theBeatenCommanderIsTakenAfterABattle } from '../heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts';
 import { THE_BATTLE_BETWEEN_HEROES_STAGES_IN_THE_ORDER_THEY_RUN } from './the-stages-of-both-battles-in-the-order-they-run.ts';
+import {
+  noteTheBattleItsGeneralsFought,
+  theGeneralsOfABattleAsItBegins,
+} from './the-last-battle-each-general-fought-this-turn.ts';
 
 // ── BATTLES BETWEEN TWO HEROES' HOSTS ────
 // The army battle between two commanders' hosts in one province (combatVsChar): the duel before it
@@ -34,6 +38,8 @@ export function combatVsChar(
   // commander's Archery and Naval: what the later stages read, each final there but the front's width (the scout's
   // deploy changes it in the fourth stage) and the battle's state (the titles' merit tally, which _tallyLost writes).
 
+  // (R-582) the generals of each side, read before the battle changes the hosts
+  const theGenerals = theGeneralsOfABattleAsItBegins(turnContext, atk, def);
   const theSetUp = theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(turnContext, atk, def, prov);
   // Both sides' pre-battle magic and army spells: they change the hosts, the commanders and the narrative they are
   // handed, and hand on no value.
@@ -73,6 +79,7 @@ export function combatVsChar(
     theLinesTheFortuneAndTheResult,
   );
   liftABattlesSpellsFromItsCommanders([atk, def]);
+  noteTheBattleItsGeneralsFought(turnContext, theGenerals, theBattle.won);
   // Ransom (R-402): the beaten commander is taken when the winner takes captives and he lost half or more
   // of the companies he led into it
   const { theAttackersLedIn, theDefendersLedIn } = theSetUp;
