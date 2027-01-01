@@ -66,7 +66,7 @@ function whereItKnowsARivalKingsHostStands(
 
 /** How it gets word this turn of the rival kings its hosts could reach, the nearest first: its king's brokers for one,
  *  whose price it pays here (the order is written as its king's turn is planned: the Broker's, bots/missions.ts), and a
- *  lone hero for each other, the best spy, the nearest of two as good. The orders of those heroes, by their ids. Its
+ *  lone hero for each other, the best spy, the nearest of two as good, its admiral without ships the last of them. The orders of those heroes, by their ids. Its
  *  hosts wait on each of these kings this turn (doesItWaitForWordOfTheKingIn). */
 export function howItGetsWordOfTheKingsItsHostsCouldReach(
   input: TheInputAComputerRealmPlansFrom,
@@ -120,7 +120,8 @@ export function howItGetsWordOfTheKingsItsHostsCouldReach(
   return theSpies;
 }
 
-/** The lone hero who can stand there this turn with an order left to spy: the best spy, the nearest of two as good. */
+/** The lone hero who can stand there this turn with an order left to spy: the best spy, the nearest of two as good; its
+ *  admiral, who leads no ships, only where no other lone hero can, whatever their Spy levels. */
 function theLoneHeroWhoSpiesThere(
   input: TheInputAComputerRealmPlansFrom,
   theHeroes: readonly Character[],
@@ -135,7 +136,13 @@ function theLoneHeroWhoSpiesThere(
       const d = c.location === X.id ? 0 : botPathLenAny(input, from, X.id, theMostSteps);
       return d !== null && d <= theMostSteps ? [{ c, from, d }] : [];
     })
-    .sort((a, b) => theirSpy(b.c) - theirSpy(a.c) || a.d - b.d || a.c.id - b.c.id);
+    .sort(
+      (a, b) =>
+        Number(a.c._botRole === 'admiral') - Number(b.c._botRole === 'admiral') ||
+        theirSpy(b.c) - theirSpy(a.c) ||
+        a.d - b.d ||
+        a.c.id - b.c.id,
+    );
   if (!best) return null;
   const theName = input.view().provinces[X.id]?.name ?? '';
   const way = best.d ? (botPathAny(input, best.from, X.id, theMostSteps) ?? []) : [];
