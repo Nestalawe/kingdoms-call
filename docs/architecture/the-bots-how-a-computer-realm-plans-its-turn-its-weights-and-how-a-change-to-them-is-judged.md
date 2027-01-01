@@ -136,6 +136,7 @@ earlier one left free, so the order is the priority.
 | Spring's orders | What must happen before an enemy can move goes in the first phase, such as a Flood that pins a host | `phase-one.ts`, `runBotPhaseOne` at stage `'order'` |
 | A job for each hero alone | A hero with no companies and phases to spare: cast for a host, lay Terror, go home, practise beside a better hero | `the-job-a-hero-alone-…ts` |
 | A general's lairs | A hero who leads companies gives the phases his plan ends with to the lairs where his march leaves him, else maps that land | `the-lairs-a-hero-who-leads-…ts` |
+| A lair hunter's fight plan | Whoever's orders search a lair this turn holds no Flee in his plan | `the-fight-plan-of-a-hero-who-searches-…ts` |
 | Blights last | No blight before the last company raised there | `the-blight-a-realm-lays-…ts` |
 | Necromancy first | An Undead realm's heroes practise it to level 3 (R-564) | `the-necromancy-an-undead-realms-…ts` |
 | The order check | Drops or mends an order that can't work, fills its phase again, and pairs heroes who practise in the same place | `economy.ts`, `runBotOrderHygiene` |
@@ -332,6 +333,7 @@ Every file of `src/engine/bots/` has a row here
 | `the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts` | The king's fight plan (R-413) |
 | `the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts` | Work for a hero with no companies |
 | `the-lairs-a-hero-who-leads-companies-hunts-where-he-stands-in-his-phases-to-spare.ts` | A general's spare phases: the lairs where his march leaves him |
+| `the-fight-plan-of-a-hero-who-searches-a-lair-this-turn-and-so-holds-no-flee.ts` | A lair hunter's fight plan, with no Flee |
 | `the-holy-war-of-a-divine-realm-its-crusade-before-an-attack-its-conquests-consecrated-and-its-companies-raised-on-holy-ground.ts` | The Divine realm's crusade, consecrations and holy ground (R-416, R-418, R-419) |
 | `the-empty-land-a-good-realm-sends-its-lone-heroes-to-garrison.ts` | The Good realm's garrisons (R-421) |
 | `the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts` | The Pagan realm's sites, Hunt and mist (R-423 to R-425) |

@@ -1,4 +1,7 @@
-import { theTakeCaptivesTheFormSends } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
+import {
+  isAMarchOrderedOnlyIfWon,
+  theTakeCaptivesTheFormSends,
+} from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { kcHtml } from '../shared/kc-safe.ts';
 import { thePagesDb } from './startup.ts';
 import { SEASONS } from './items-and-heroes.ts';
@@ -181,6 +184,13 @@ export async function showTheRefusalOfASaveInTheOrderForm(message: string): Prom
   theElementWithTheId('orders-msg', HTMLElement).innerHTML = String(kcHtml`<div class="msg-error">${words}</div>`);
 }
 
+/** What an order's line adds for a Move or a Forced March whose box "only if I won the battle before it" is ticked (R-582), so the
+ *  orders as sent say it wherever they are read. */
+function theWordsOfAMarchOrderedOnlyIfWon(action: unknown, extra: unknown): string {
+  if (action !== 'Move' && action !== 'Forced March') return '';
+  return isAMarchOrderedOnlyIfWon(inWords(extra)) ? ' — only if I won the battle before it' : '';
+}
+
 export async function doSaveOrders(): Promise<void> {
   const chars = currentReport?.characters ?? [];
   const orders: Partial<Record<string, unknown>> = {};
@@ -190,7 +200,13 @@ export async function doSaveOrders(): Promise<void> {
       const action = theFieldOrNoWords(theValueOfThePagesField(`po-action-${String(c.id)}-${String(ph)}`));
       const target = getOrderTarget(c.id, ph);
       const extra = getOrderExtra(c.id, ph);
-      return { action, target, extra, desc: inWords(action) + (target ? ' — ' + inWords(target) : '') };
+      return {
+        action,
+        target,
+        extra,
+        desc:
+          inWords(action) + (target ? ' — ' + inWords(target) : '') + theWordsOfAMarchOrderedOnlyIfWon(action, extra),
+      };
     });
     const tacHidden = document.getElementById(`ep-tactics-${String(c.id)}`);
     const notesEl = document.getElementById(`ep-notes-${String(c.id)}`);
@@ -305,7 +321,8 @@ export async function doSubmitOrders(): Promise<void> {
         action !== 'Explore'
           ? ` — ${inWords(target)}`
           : '') +
-        (_spyName ? ` — on ${_spyName}` : '');
+        (_spyName ? ` — on ${_spyName}` : '') +
+        theWordsOfAMarchOrderedOnlyIfWon(action, extra);
       // 2026-09-29: a Search Lair order names its lair by index within a province — send the province
       // this form was written for, so the engine never searches a different lair if the move there fails.
       if (action === 'Search Lair' || action === 'Search Feature') {

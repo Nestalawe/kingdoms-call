@@ -61,6 +61,7 @@ import {
   isItsLandSafe,
 } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import { getNeighborsP, hexDistP } from '../world/map-helpers.ts';
+import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { itemSlot, itemUsableBy } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -2160,6 +2161,37 @@ export function theLairOrdersOfAHero(
       ? r
       : null;
   }; // an assessment still good for him
+  // A FIGHT THAT COULD GO EITHER WAY (R-583): a hero who is no king takes one where his realm could bear his loss.
+  // Another of its heroes has beaten a guardian; or one of its heroes knows White magic and the lair lies in the realm's
+  // own land (Resurrect raises a body in the caster's own province); or its creed returns its fallen and it holds
+  // consecrated ground for him to rise on, where the lair's land is not blighted as its map shows it (the return never
+  // reaches a hero slain on blighted land). A king never does.
+  const itsOthers = input.heroes().filter((h) => h.player === pi && h.id !== c.id);
+  const anotherHasBeatenAGuardian = itsOthers.some(
+    (h) =>
+      !h.isKing && // a king's own wins are no second hunter: he hunts only where his march leaves him
+      Object.values(asItsGuardReadsIt(h._botLairKills) ?? {}).some((n) => (n ?? 0) > 0),
+  );
+  const anotherKnowsWhiteMagic = itsOthers.some(
+    (h) => theSchoolLevelAHeroCastsAtAfterTheseOrders(input, h, 'white', []) >= 1,
+  );
+  const itsCreedReturnsHim =
+    theReturnARealmsAlignmentGivesItsFallen(input.realm()?.alignment) !== null &&
+    consecratedIds(input.realm()).length > 0;
+  const hisRealmCouldBearHisLossAt = (x: ALairCandidate) =>
+    !c.isKing &&
+    (anotherHasBeatenAGuardian ||
+      (itsCreedReturnsHim && !input.view().provinces[x.X.id]?.blighted) ||
+      (anotherKnowsWhiteMagic && input.view().sight.owned.has(x.X.id)));
+  /** The rumour band that sends him into this lair: the confident one, or "it could go either way" where his realm
+   *  could bear his loss. */
+  const theGoBandOf = (x: ALairCandidate) =>
+    hisRealmCouldBearHisLossAt(x)
+      ? Math.min(
+          botGoBand(x.grade),
+          THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandAHeroWhoseRealmCouldBearHisLossRisks,
+        )
+      : botGoBand(x.grade);
   let T = botLairTiers(c, input.realm()?.alignment);
   // a fresh "below the bar" on the grade above: clear two more of his own grade before he asks again
   if (
@@ -2173,7 +2205,7 @@ export function theLairOrdersOfAHero(
           const r = told(x.f);
           return (
             r &&
-            r.band < botGoBand(x.grade) &&
+            r.band < theGoBandOf(x) &&
             (input.turn || 0) - r.turn <= theLairPlan.theTurnsAFreshLowAssessmentOfTheGradeAboveHoldsBackAskingAgain
           );
         })(),
@@ -2190,7 +2222,7 @@ export function theLairOrdersOfAHero(
     x.grade === 0 && x.rumour !== null && x.rumour.band >= BOT_LAIR_WEAK_BAND() && x.rumour.band < BOT_LAIR_GO_BAND();
   const searchable = (x: ALairCandidate) =>
     (T.cur >= 0 && x.grade <= T.cur) ||
-    (x.rumour !== null && x.rumour.band >= botGoBand(x.grade)) ||
+    (x.rumour !== null && x.rumour.band >= theGoBandOf(x)) ||
     (weakRisk(x) && hp0 >= mhp0 * BOT_LAIR_WEAK_HP());
   const askable = (x: ALairCandidate) =>
     T.up != null && x.grade === T.up && !x.rumour && !told(x.f) && L && botRumourAffordable(input, L, x.price);
@@ -2296,7 +2328,7 @@ export function theLairOrdersOfAHero(
           extra: '',
           desc: 'Search Lair (if the talk is good)',
           prov: a.x.X.id,
-          _botIfRumour: botGoBand(a.x.grade),
+          _botIfRumour: theGoBandOf(a.x),
           _botMinHp:
             searches > 0
               ? BOT_LAIR_NEXT_HP()

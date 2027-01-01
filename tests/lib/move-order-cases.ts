@@ -718,4 +718,79 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
       };
     },
   },
+  {
+    // R-582. One Green company against eight Elite in the garrison: the battle is lost. Whether the beaten hero and
+    // his company live is the dice's, so the case checks what holds either way (a fallen hero marches nowhere).
+    name: 'a Move ordered "only if I won the battle before it", behind a lost battle, is called off: he holds where he was thrown back to',
+    wholeTurnOnly: true,
+    stage(b) {
+      const to = ring1(b, 0);
+      const other = ring1(b, 3);
+      b.own(b.X, 0);
+      b.own(to, 1);
+      to.garrisonArmies = units(8, 'Men-at-Arms', 'Elite');
+      const mover = hero(b, { player: 0, at: b.X, troops: 1, quality: 'Green' });
+      return {
+        mover,
+        to,
+        other,
+        from: b.X,
+        orders: plan(order('move', to.id), order('move', other.id, 'only-if-won')),
+      };
+    },
+    check(o, { mover, to, other, from }) {
+      const lives = char(o, mover).alive;
+      const calledOff = says(
+        o,
+        `${mover.name} lost the last battle fought this turn — the march ordered only after a victory is called off`,
+      );
+      return {
+        got: {
+          fought: says(o, `Battle for ${to.name}`),
+          holder: holderOf(o, to),
+          calledOffIfHeLives: calledOff === lives,
+          stayedIfHeLives: !lives || char(o, mover).location === from.id,
+          neverMarchedOn: char(o, mover).location !== must(other, 'the other province').id,
+        },
+        want: { fought: true, holder: held(1), calledOffIfHeLives: true, stayedIfHeLives: true, neverMarchedOn: true },
+      };
+    },
+  },
+  {
+    // R-582. One Green company against eight Elite in the garrison: the battle is lost. Whether the beaten hero and
+    // his company live is the dice's, so the case checks what holds either way (a fallen hero marches nowhere).
+    name: 'the same Move with the box unticked marches on from where he was thrown back to, as it always did',
+    wholeTurnOnly: true,
+    stage(b) {
+      const to = ring1(b, 0);
+      const other = ring1(b, 3);
+      b.own(b.X, 0);
+      b.own(to, 1);
+      to.garrisonArmies = units(8, 'Men-at-Arms', 'Elite');
+      const mover = hero(b, { player: 0, at: b.X, troops: 1, quality: 'Green' });
+      return {
+        mover,
+        to,
+        other,
+        from: b.X,
+        orders: plan(order('move', to.id), order('move', other.id, '')),
+      };
+    },
+    check(o, { mover, to, other }) {
+      const lives = char(o, mover).alive;
+      const calledOff = says(
+        o,
+        `${mover.name} lost the last battle fought this turn — the march ordered only after a victory is called off`,
+      );
+      return {
+        got: {
+          fought: says(o, `Battle for ${to.name}`),
+          holder: holderOf(o, to),
+          calledOff,
+          marchedOnIfHeLives: !lives || char(o, mover).location === must(other, 'the other province').id,
+        },
+        want: { fought: true, holder: held(1), calledOff: false, marchedOnIfHeLives: true },
+      };
+    },
+  },
 ];

@@ -1,7 +1,8 @@
 // The march (runBotMovement) asks which land a computer realm holds from its view of the world as the last turn ended
 // (R-043): the muster, the garrison left behind, holding a threatened Rich province, a general's stop to
 // recruit and where he goes to, an unarmed hero's walk to raise levies and where to, a fighter running down an unarmed
-// rival, and the fleet left in harbour. Each case plays the march twice on the same seeded board:
+// rival (before a lair his realm knows where he stands), and the fleet left in harbour. Each case plays the march
+// twice on the same seeded board:
 // once as the turn kept it, once after the saved game has taken its land from the realm (all of it, or the province the
 // case names, which its ally holds from then on), both off the province and off the realm's own list. A realm's orders
 // that differ between the two follow the saved game, not its view. Two more cases change the world as it stands
@@ -240,6 +241,31 @@ describe("the march reads a computer realm's own land from the world as the last
     const his = (orders: string): unknown => (JSON.parse(orders) as readonly unknown[])[2];
     expect(JSON.stringify(his(both.kept)), 'he runs the rival down').toContain('Run down');
     expect(his(both.lost), 'his orders once the saved game took its land').toEqual(his(both.kept));
+  });
+
+  // The duel where he stands comes before the lair. The board above may hold a lair the seed placed; this one
+  // holds a Weak lair his realm knows, in his own province, at every seed.
+  test('a fighter with a known Weak lair where he stands runs the unarmed rival down before he hunts it', () => {
+    const both = theOrdersBothWays((b) => {
+      itsHeroesBuyNoLand(b);
+      const there = b.must(b.ring1[0], 'r');
+      there['features'] = [
+        {
+          name: 'Den',
+          tier: 'Weak',
+          monster: { name: 'Wolf', power: 'Weak', hp: 12 },
+          discovered: true,
+          discoveredBy: [0],
+          cleared: false,
+        },
+      ];
+      b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
+      b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 2 } });
+      b.hero({ player: 0, at: there, skills: { melee: 4, archery: 0, tactical: 0, march: 0, spy: 0 } });
+      b.hero({ player: 1, at: there });
+    }, true);
+    const his = (orders: string): unknown => (JSON.parse(orders) as readonly unknown[])[2];
+    expect(JSON.stringify(his(both.kept)), 'he runs the rival down').toContain('Run down');
   });
 
   /** An unarmed hero of realm 0's with `skills`, in its home in the middle, at war with realm 1, whose two provinces lie

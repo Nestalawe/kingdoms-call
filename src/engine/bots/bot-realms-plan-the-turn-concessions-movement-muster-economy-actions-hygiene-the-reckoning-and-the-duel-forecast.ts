@@ -9,6 +9,7 @@ import { theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand } from './the-lairs
 import { runBotMovement } from './movement.ts';
 import { theChainedMarchesNameTheirProvincesAndOrderTheLastStepAgain } from './a-chained-march-names-its-provinces-and-orders-its-last-step-again-behind-a-fight.ts';
 import { eachComputerRealmPlansFromItsInputInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { theLairHuntersFightPlansAreWritten } from './the-fight-plan-of-a-hero-who-searches-a-lair-this-turn-and-so-holds-no-flee.ts';
 import { theKingsFightPlansAreWritten } from './the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts';
 import {
   runBotEconomy,
@@ -235,6 +236,8 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   theHeroesAloneAreGivenAJob(theInputs);
   // A GENERAL'S SPARE PHASES: the lairs of the province his march leaves him in.
   theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand(theInputs);
+  // A LAIR HUNTER'S FIGHT PLAN: whoever's orders search a lair this turn holds no Flee.
+  theLairHuntersFightPlansAreWritten(theInputs, { theGamesOwnPlan: (c) => autoEncounterPlan(turnContext, c) });
   // A BLIGHT COMES LAST: after every company raised there this turn, by whichever pass.
   theBlightsComeAfterTheCompaniesRaisedThere(theInputs);
   // NECROMANCY FIRST: an Undead realm's heroes practise it before any other skill, whichever pass asked for the practice.

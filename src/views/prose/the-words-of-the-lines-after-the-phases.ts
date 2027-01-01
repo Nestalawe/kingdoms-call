@@ -58,6 +58,8 @@ export function theWordsOfALineAfterThePhases(fact: TheFactOfALineAfterThePhases
       return `📦 A courier bearing ${fact.itemNames.join(', ')}${fact.senderName !== null ? ` from ${fact.senderName}` : ''} finds no one left to receive it — the parcel is lost.`;
     case "a courier's parcel reaches its hero as the season closes":
       return `📦 A courier reaches ${fact.heroName} with ${fact.itemNames.join(', ')}${fact.senderName !== null ? ` from ${fact.senderName}` : ''} — delivered as the season closes, ready to use next turn.`;
+    case "a courier's parcel reaches a hero who no longer serves its sender":
+      return `📦 The courier sent${fact.senderName !== null ? ` by ${fact.senderName}` : ''} with ${fact.itemNames.join(', ')} finds that ${fact.heroName} no longer serves ${fact.realmName ?? 'the realm'}${fact.theKingWhoHasIt !== null ? `, and has fallen — the parcel goes to ${fact.theKingWhoHasIt}, the king he served` : ` — ${fact.heroName} keeps the parcel`}.`;
     case "a hero a courier's parcel reaches notes how he carries it":
       return theWordsOfTheItemsAHeroGained(fact.theItemsHeGained);
     case 'Elven companies that slipped a battle scatter with no land to return to':
