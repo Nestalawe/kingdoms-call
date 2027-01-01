@@ -55,6 +55,7 @@ import {
   type ATurnAsTheBandsAndLandReadIt,
   theBotRealmsOfAGame,
   theBotsBandsAndBoughtLandOfAGame,
+  theBotsPracticeWanderersAndFallenOfAGame,
   theBotsWayOfPlayOfAGame,
   theBotsResultsOfAGame,
   theBotsStatisticsOfThePageHalf,
@@ -306,6 +307,8 @@ export async function playGame(
         ...theBotsBandsAndBoughtLandOfAGame(theBotRealmsOfAGame(spec), telemetry, theTurnsLogsAndHolders),
         // how each bot realm plays: its court, its hosts, its attacks' odds and the lairs it clears
         ...theBotsWayOfPlayOfAGame(theBotRealmsOfAGame(spec), telemetry),
+        // more of it: how its practice is given, the wanderers it sees, and the heroes and kings it loses
+        ...theBotsPracticeWanderersAndFallenOfAGame(theBotRealmsOfAGame(spec), telemetry, botChoices),
       },
       botChoices,
       ms: Math.round(performance.now() - t0),

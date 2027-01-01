@@ -212,18 +212,18 @@ with none are played by hand. Each below but the last four is required, and play
 ## The bots' statistics, by alignment and race
 
 `the-bots-statistics-by-realm-summed-by-alignment-and-race.ts` gives each game, for each bot realm
-(a scripted game's scripted realm is none), these figures, each a statistic in `stats.ts`'s form,
+(a scripted game's scripted realm is none), these figures, each in `stats.ts`'s form,
 its base starting `bots: `:
-- from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
-  with the saves' relations, its wars, those with no battle and its turns ended with no gold;
-  bands hired, bought land soon lost, land at turn 10, how it plays;
+- from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold unspent at a turn's end;
+  with the saves' relations, its wars, those with no battle, its turns ended with no gold;
+  bands hired, bought land soon lost, land at turn 10, how it plays, characters at turn 15, heroes lost,
+  kings lost by killer;
 - from the bots' record: the orders the order hygiene dropped, in all and by reason (its changes, such as a
-  hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by each padding
+  hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by padding
   kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,
-  summed over his schools, but no more than his phases padded or left empty;
-  and beside it that room alone (`bots: room under the cast limits`);
-- from the count by key: each ability's uses (`bots: ability used: consecrate`), and nothing for one not
-  countable yet.
+  summed over his schools, no more than his phases padded or left empty;
+  and that room alone (`bots: room under the cast limits`); how its practice is given; wanderers seen;
+- from the count by key: each countable ability's uses (`bots: ability used: consecrate`).
 
 Each is sliced `| by alignment: Divine` and `| by race: Human`, a [sum, count] pair a game whose count is the realms of
 the slice (the gold's: their turns). An ability counts only for the realms of its alignment (the risen dead's refusal:
@@ -234,12 +234,12 @@ a run plays (`--only` too). The page half gives the telemetry's
 and the record's figures (`play.ts`), the vm half the abilities' (`every-realm.ts`): `run.ts` plays the vm half
 first and joins them by game id and seat (`theGamesWithTheBotsStatisticsJoined`); both seat realm *i* as
 `lib/matrix-game.ts`'s `setupsOf` does (the bot realms: its `isBot`), and the vm's states are checked to be the page's. With `KC_SITE` the vm half isn't
-played, so the abilities' figures are left out of that comparison.
+played, so that comparison has no abilities' figures.
 
 **Reading it.** `npm run balance` prints its answer after the games; the balance report ends with a section, "The
 bots' choices, by alignment and race", from the branch's bot games: its answer in game terms first (the abilities used
 and those never used, by name, the least used of each alignment, those not countable yet, then
-each realm's orders, drops, idle phases, unused casts and gold), then four tables in folds (each ability, for its
+each realm's orders, drops, idle phases, unused casts and gold), then four folded tables (each ability, for its
 alignment's realms; the results, below; the other figures by alignment; by race), each column with its games. Their change against the
 base is judged where any slice's is, in "The slices that moved". Its limits:
 - a slice never reaches the overall answer, and none of these is a headline figure;

@@ -27,6 +27,16 @@ import {
   SKILL_LEVELS_FOR_EACH_GOLD_OF_TAX_AT_TURN,
   THE_BIGGEST_HOST_AT_TURN,
   THE_TURN_OF_ITS_FIRST_LAIR_CLEARED,
+  HEROES_LOST,
+  HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY,
+  KINGS_LOST_TO,
+  LIVING_CHARACTERS_AT_TURN_15,
+  PRACTICE_ALONE,
+  PRACTICE_AT_THE_TOP_OF_THE_SKILL,
+  PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL,
+  PRACTICE_UNDER_A_MORE_SKILLED_COMRADE,
+  WANDERERS_IN_SIGHT_A_TURN,
+  WANDERERS_IT_COULD_PAY_A_TURN,
   THE_RECKONINGS_SCORE,
   WON_THE_GAME,
   CASTS_LEFT_UNUSED,
@@ -154,6 +164,24 @@ function theBotsBaseLabel(base: string): string | undefined {
   const firstClearedOfGrade = after(THE_TURN_OF_ITS_FIRST_LAIR_CLEARED);
   if (firstClearedOfGrade)
     return `The turn a realm first cleared a ${firstClearedOfGrade} lair, per realm that cleared one`;
+  const ofItsPractice = (how: string) =>
+    `Practice orders given ${how}, of a realm's Practice orders (as planned, at the levels the turn begins with)`;
+  if (base === PRACTICE_UNDER_A_MORE_SKILLED_COMRADE)
+    return ofItsPractice('under a more skilled comrade of the realm (a sure level)');
+  if (base === PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL)
+    return ofItsPractice('beside a comrade of his level (half as likely again)');
+  if (base === PRACTICE_AT_THE_TOP_OF_THE_SKILL) return ofItsPractice('by a hero at the top of the skill');
+  if (base === PRACTICE_ALONE) return ofItsPractice('alone');
+  if (base === WANDERERS_IN_SIGHT_A_TURN) return 'Wanderers a realm has in sight as it plans, per realm a turn';
+  if (base === WANDERERS_IT_COULD_PAY_A_TURN)
+    return 'Wanderers in sight whose wage its chest holds as it plans, per realm a turn';
+  if (base === HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY)
+    return 'Hire orders a realm gives, for each wanderer in sight it could pay (a wanderer counts each turn he is in sight)';
+  if (base === LIVING_CHARACTERS_AT_TURN_15)
+    return 'Living characters (the king and his heroes) at turn 15, per realm that played it';
+  if (base === HEROES_LOST) return 'Heroes a realm loses in the game (its kings apart), per realm';
+  const theKingsKiller = after(KINGS_LOST_TO);
+  if (theKingsKiller) return `Kings a realm loses to ${theKingsKiller} in the game, per realm`;
   if (base === THE_TREASURY_ENDED_A_TURN_EMPTY) return 'Turns a realm holding land ended with no gold';
   if (base === GOLD_UNSPENT) return "Gold unspent at a turn's end, per realm a turn";
   return undefined;

@@ -49,13 +49,19 @@ import {
   aStoredLineOfOneOfTheKinds,
   baseOf,
   BOUGHT_LAND_SOON_LOST,
+  HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY,
   HOLDS_LAND_AT_TURN,
+  PRACTICE_ALONE,
+  PRACTICE_AT_THE_TOP_OF_THE_SKILL,
+  PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL,
+  PRACTICE_UNDER_A_MORE_SKILLED_COMRADE,
   STILL_IN_THE_GAME_AT_TURN,
   THE_GRADES_OF_A_LAIR,
   THE_TREASURY_ENDED_A_TURN_EMPTY,
   WARS_WITH_NO_BATTLE,
   WON_THE_GAME,
   type Battle,
+  type Death,
   type GameOver,
   type LairFight,
   type Stats,
@@ -638,6 +644,158 @@ export const isOfTheBotsWayOfPlay = (key: string): boolean =>
     ATTACKS_AT_THREE_TO_ONE,
     CLEARED_A_LAIR_OF_GRADE,
     THE_TURN_OF_ITS_FIRST_LAIR_CLEARED,
+  ].some((start) => key.startsWith(start));
+
+export {
+  PRACTICE_UNDER_A_MORE_SKILLED_COMRADE,
+  PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL,
+  PRACTICE_AT_THE_TOP_OF_THE_SKILL,
+  PRACTICE_ALONE,
+  HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY,
+};
+/** [the wanderers in sight as it plans, its turns]; and those of them whose wage its chest holds. */
+export const WANDERERS_IN_SIGHT_A_TURN = 'bots: wanderers in sight a turn';
+export const WANDERERS_IT_COULD_PAY_A_TURN = 'bots: wanderers in sight it could pay a turn';
+/** Its living characters at turn 15: a third reading between turns 10 and 20 (CHARACTERS_AT_TURN's). */
+export const THE_TURN_BETWEEN_THE_TWO_THE_COURT_IS_READ_AT = 15;
+export const LIVING_CHARACTERS_AT_TURN_15 = `bots: living characters at turn ${String(THE_TURN_BETWEEN_THE_TWO_THE_COURT_IS_READ_AT)}`;
+/** [its heroes who fell, 1]: a king is counted apart, by who killed him. */
+export const HEROES_LOST = 'bots: heroes lost';
+export const KINGS_LOST_TO = 'bots: kings lost to ';
+/** Who killed a king, each in every game: another realm's character; a wild province's side (a hero of no realm, or
+ *  no killer named where his realm fought a province of no realm in that province and phase); a lair's guardian (no
+ *  killer named, in the lair fight he was killed in); another cause (any other death). */
+export const THE_KILLERS_OF_A_KING = [
+  "another realm's character",
+  "a wild province's side",
+  "a lair's guardian",
+  'another cause',
+] as const;
+type AKillerOfAKing = (typeof THE_KILLERS_OF_A_KING)[number];
+
+/** A turn as these figures read it: a realm's living characters at its end, its heroes' orders by kind, its battles
+ *  (where, when and against whom), its heroes' lair fights and the deaths filed in its row. */
+export type ARowAsThePracticeWanderersAndFallenReadIt = Pick<TelemetryRow, 'turn' | 'player_index' | 'orders'> & {
+  post: Pick<TelemetryRow['post'], 'chars'>;
+  outcomes: {
+    battles: { list: readonly Pick<Battle, 'ph' | 'prov' | 'side' | 'atkPi' | 'defPi'>[] };
+    encounters: { list: readonly LairFight[] };
+    deaths: { list: readonly Death[] };
+  };
+};
+
+/** Who killed a king, from his death and his realm's row. */
+function theKillerOfAKing(d: Death, row: ARowAsThePracticeWanderersAndFallenReadIt): AKillerOfAKing {
+  if (d.killerPi != null) return d.killerPi === d.pi ? 'another cause' : "another realm's character";
+  if (d.how === 'neutral') return "a wild province's side";
+  if (row.outcomes.encounters.list.some((e) => e.killed && e.charId === d.charId && e.ph === d.ph))
+    return "a lair's guardian";
+  const foughtAWildProvinceThere = row.outcomes.battles.list.some(
+    (b) => b.ph === d.ph && b.prov === d.prov && (b.side === 'atk' ? b.defPi : b.atkPi) == null,
+  );
+  return foughtAWildProvinceThere ? "a wild province's side" : 'another cause';
+}
+
+/** More of how each bot realm plays, by alignment, race and mode:
+ *  - the four ways a Practice order is given, each [those, its Practice orders] (the bots' record's count, on its
+ *    plans as it leaves them and the levels the turn begins with);
+ *  - WANDERERS_IN_SIGHT_A_TURN and WANDERERS_IT_COULD_PAY_A_TURN [those as it plans, its turns with a record], and
+ *    HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY [its Hire orders, the wanderers it could pay, a turn each];
+ *  - LIVING_CHARACTERS_AT_TURN_15, a figure a realm (a realm with no turn 15 has none);
+ *  - HEROES_LOST [its heroes who fell, 1], a king apart; and KINGS_LOST_TO each killer [its kings he killed, 1]. A death
+ *    is filed in the fallen's row and his killer's: it counts once, from his own realm's row. */
+export function theBotsPracticeWanderersAndFallenOfAGame(
+  realms: readonly ABotRealm[],
+  telemetry: readonly ARowAsThePracticeWanderersAndFallenReadIt[],
+  botChoices: readonly Pick<TheBotsRecordOfARealmsTurn, 'realm' | 'practice' | 'wanderers'>[],
+): Stats {
+  const s: Stats = {};
+  const isABot = new Set(realms.map((r) => r.realm));
+  const zero = (): PerRealm => new Map(realms.map((r) => [r.realm, [0, 0]]));
+  const practice = new Map<string, PerRealm>(
+    [
+      PRACTICE_UNDER_A_MORE_SKILLED_COMRADE,
+      PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL,
+      PRACTICE_AT_THE_TOP_OF_THE_SKILL,
+      PRACTICE_ALONE,
+    ].map((base) => [base, zero()]),
+  );
+  const inSight = zero();
+  const couldPay = zero();
+  const hires = zero();
+  for (const turn of botChoices) {
+    if (!isABot.has(turn.realm)) continue;
+    const p = turn.practice;
+    const itsPractice = p
+      ? p.underAMoreSkilledComrade + p.besideAComradeOfHisLevel + p.atTheTopOfTheSkill + p.alone
+      : 0;
+    for (const [base, n] of [
+      [PRACTICE_UNDER_A_MORE_SKILLED_COMRADE, p?.underAMoreSkilledComrade ?? 0],
+      [PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL, p?.besideAComradeOfHisLevel ?? 0],
+      [PRACTICE_AT_THE_TOP_OF_THE_SKILL, p?.atTheTopOfTheSkill ?? 0],
+      [PRACTICE_ALONE, p?.alone ?? 0],
+    ] as const) {
+      const v = practice.get(base)?.get(turn.realm);
+      if (!v) continue;
+      v[0] += n;
+      v[1] += itsPractice;
+    }
+    for (const [perRealm, n] of [
+      [inSight, turn.wanderers?.inSight ?? 0],
+      [couldPay, turn.wanderers?.itCouldPay ?? 0],
+    ] as const) {
+      const v = perRealm.get(turn.realm);
+      if (!v) continue;
+      v[0] += n;
+      v[1] += 1;
+    }
+    const h = hires.get(turn.realm);
+    if (h) h[1] += turn.wanderers?.itCouldPay ?? 0;
+  }
+  const atTurn15: PerRealm = new Map();
+  const heroesLost: PerRealm = new Map(realms.map((r) => [r.realm, [0, 1]]));
+  const kingsLost = new Map<AKillerOfAKing, PerRealm>(
+    THE_KILLERS_OF_A_KING.map((killer) => [killer, new Map(realms.map((r) => [r.realm, [0, 1]]))]),
+  );
+  for (const row of telemetry) {
+    const realm = row.player_index;
+    if (!isABot.has(realm)) continue;
+    const h = hires.get(realm);
+    for (const hero of Object.values(row.orders?.chars ?? {}))
+      for (const phase of hero.ph ?? []) if (phase?.a === 'hire' && h) h[0] += 1;
+    if (row.turn === THE_TURN_BETWEEN_THE_TWO_THE_COURT_IS_READ_AT) atTurn15.set(realm, [row.post.chars ?? 0, 1]);
+    const counted = new Set<string>();
+    for (const d of row.outcomes.deaths.list) {
+      const key = `${String(d.ph)}:${String(d.charId)}`;
+      if (d.pi !== realm || counted.has(key)) continue;
+      counted.add(key);
+      const v = d.king ? kingsLost.get(theKillerOfAKing(d, row))?.get(realm) : heroesLost.get(realm);
+      if (v) v[0] += 1;
+    }
+  }
+  for (const [base, perRealm] of practice) slicedWithTheMode(s, base, perRealm, realms);
+  slicedWithTheMode(s, WANDERERS_IN_SIGHT_A_TURN, inSight, realms);
+  slicedWithTheMode(s, WANDERERS_IT_COULD_PAY_A_TURN, couldPay, realms);
+  slicedWithTheMode(s, HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY, hires, realms);
+  slicedWithTheMode(s, LIVING_CHARACTERS_AT_TURN_15, atTurn15, realms);
+  slicedWithTheMode(s, HEROES_LOST, heroesLost, realms);
+  for (const [killer, perRealm] of kingsLost) slicedWithTheMode(s, KINGS_LOST_TO + killer, perRealm, realms);
+  return s;
+}
+
+/** One of these figures: a group of its own, as the way of play is. */
+export const isOfTheBotsPracticeWanderersOrFallen = (key: string): boolean =>
+  [
+    PRACTICE_UNDER_A_MORE_SKILLED_COMRADE,
+    PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL,
+    PRACTICE_AT_THE_TOP_OF_THE_SKILL,
+    PRACTICE_ALONE,
+    WANDERERS_IN_SIGHT_A_TURN,
+    WANDERERS_IT_COULD_PAY_A_TURN,
+    HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY,
+    LIVING_CHARACTERS_AT_TURN_15,
+    HEROES_LOST,
+    KINGS_LOST_TO,
   ].some((start) => key.startsWith(start));
 
 /** A statistic of the abilities (the vm half's): left out of a comparison when the vm half isn't played. */

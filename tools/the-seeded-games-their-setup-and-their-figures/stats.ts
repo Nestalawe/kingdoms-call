@@ -61,11 +61,20 @@ export interface LairFight {
   won: boolean;
   fled: boolean;
   killed: boolean;
+  /** Its phase and its hero (read where a king's death is set against the lair he died in). */
+  ph?: number;
+  charId?: number;
 }
 export interface Death {
   ph: number;
   charId: number;
   how: string;
+  /** The fallen's realm, whether he was king, where he fell, and his killer's realm (none for no killer or a hero of
+   *  no realm): read by the bots' heroes and kings lost. */
+  pi?: number | null;
+  king?: boolean;
+  prov?: number | null;
+  killerPi?: number | null;
 }
 export interface Spell {
   pi: number;
@@ -349,7 +358,18 @@ export const BOUGHT_LAND_SOON_LOST = 'bots: bought land lost within three turns'
 export const ATTACKS_AT_POOR_ODDS = 'bots: attacks at under 0.8 to 1';
 export const ATTACKS_AT_THREE_TO_ONE = 'bots: attacks at 3 to 1 or better';
 export const CLEARED_A_LAIR_OF_GRADE = 'bots: cleared a lair of grade: ';
+/** Of a realm's Practice orders, those given each way; and its Hire orders for each wanderer in sight it could pay. */
+export const PRACTICE_UNDER_A_MORE_SKILLED_COMRADE = 'bots: practice under a more skilled comrade';
+export const PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL = 'bots: practice beside a comrade of his level';
+export const PRACTICE_AT_THE_TOP_OF_THE_SKILL = 'bots: practice at the top of the skill';
+export const PRACTICE_ALONE = 'bots: practice alone';
+export const HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY = 'bots: Hire orders for each wanderer in sight it could pay';
 export const THE_BOTS_SHARES: readonly string[] = [
+  PRACTICE_UNDER_A_MORE_SKILLED_COMRADE,
+  PRACTICE_BESIDE_A_COMRADE_OF_HIS_LEVEL,
+  PRACTICE_AT_THE_TOP_OF_THE_SKILL,
+  PRACTICE_ALONE,
+  HIRE_ORDERS_FOR_EACH_WANDERER_IT_COULD_PAY,
   ATTACKS_AT_POOR_ODDS,
   ATTACKS_AT_THREE_TO_ONE,
   CLEARED_A_LAIR_OF_GRADE,
