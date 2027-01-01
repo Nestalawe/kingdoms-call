@@ -227,6 +227,10 @@ const TheWeightsOfALairSchema = z.object({
   theRumourBandThatSendsAHeroIntoAStrongerLair: z.number(),
   /** Once a hero has cleared this many lairs of a grade, the grade is his: he searches its lairs with no rumour. */
   theLairsOfAGradeClearedThatMakeItAHerosOwn: z.number(),
+  /** The rumour band that sends a hero who is no king into a lair where his realm could bear his loss (another of its
+   *  heroes has beaten a guardian, a White mage of its own with the lair in its land, or a creed that returns him):
+   *  60 is "it could go either way" (R-583). */
+  theRumourBandAHeroWhoseRealmCouldBearHisLossRisks: z.number(),
   /** Once he has cleared this many of his own grade, he asks a rumour of the grade above. */
   theLairsOfHisOwnGradeClearedBeforeAHeroAsksOfTheGradeAbove: z.number(),
   /** After a poor reading of the grade above, he clears this many more of his own before he asks again. */

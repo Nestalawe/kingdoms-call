@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(578);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(579);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -215,6 +215,7 @@ test("a lair's weights are the numbers the BOT_LAIR_* names wrote before B-17r a
     theRumourBandThatSendsAHeroIntoAWeakLair: 90,
     theRumourBandThatSendsAHeroIntoAStrongerLair: 90,
     theLairsOfAGradeClearedThatMakeItAHerosOwn: 2,
+    theRumourBandAHeroWhoseRealmCouldBearHisLossRisks: 60,
     theLairsOfHisOwnGradeClearedBeforeAHeroAsksOfTheGradeAbove: 2,
     theLairsMoreOfHisOwnGradeAHeroClearsAfterAPoorReading: 0,
     theShareOfHisHitPointsBelowWhichAHeroRestsBeforeAHunt: 0.75,
