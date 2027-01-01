@@ -420,10 +420,11 @@ export function runBotMovement(
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
     const homeThreat = botHomeThreat(input);
-    // WORD OF A KING: its brokers' price is set aside, or a lone hero sent to spy, before any attack is planned
+    // WORD OF A KING: its brokers' price is set aside, or a lone hero sent to spy, before any attack is planned; its
+    // admiral may go too (one who leads no company: the choice there), after every other lone hero
     howItGetsWordOfTheKingsItsHostsCouldReach(
       input,
-      all.filter((c) => !roles.leaders.includes(c.id)),
+      all.filter((c) => !roles.leaders.includes(c.id) || c._botRole === 'admiral'),
       L,
     ).forEach((theOrders, id) => {
       input.door.writeTheOrdersOf(id, theOrders);
