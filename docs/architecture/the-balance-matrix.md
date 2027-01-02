@@ -189,19 +189,19 @@ with none are played by hand. Each below but the last four is required, and play
   `an-orcish-evil-realm-…` and `an-orcish-neutral-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` and `a-pagan-realm-with-blood-runes-…`, 64 in forest at 20%;
 - `a-pagan-realm-supplants-…` (R-371): a Supplanting; no die;
 - `a-pagan-hero-steps-along-the-ley-…` (R-380): a step along the ley; no die;
-- `a-good-realm-refuses-an-evil-realms-alliance` (R-275): their alliance
+- `a-good-realm-refuses-…` (R-275): their alliance
   ends in peace, their Treats refused; no die;
 - `a-good-general-on-defend-rides-out-…` (R-277): to his ally's land; no die;
-- `a-divine-realm-on-crusade-holds-its-holy-ground`: a crusading Divine realm holds
+- `a-divine-realm-on-crusade-…`: a crusading Divine realm holds
   holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
   abilities its header names;
-- `an-evil-king-strikes-a-neighbour-by-night`: Night Attack, which bots never give; no die;
-- `an-undead-realms-skeletons-garrison-a-barrow-it-holds`: 2 skeletal
+- `an-evil-king-strikes-…`: Night Attack, which bots never give; no die;
+- `an-undead-realms-skeletons-garrison-…`: 2 skeletal
   companies garrison a barrow, which bots never do; no die;
 - `an-undead-king-slain-in-a-duel-rises-…` (R-342): an Undead king at 0 HP accepts a duel, falls and
   rises at his barrow; `an-undead-hero-slays-a-divine-hero-…` (R-344): a Divine hero; no die;
 - `an-evil-realms-hero-hands-his-risen-dead-…`: to a living comrade; `an-undead-realms-hero-raises-a-fallen-hero-…`
-  (R-489): he rises Undead; no die;
+  (R-489): he rises Undead; `a-druidic-realms-hero-takes-up-…` (R-357): a Beast-friend; no die;
 - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
   plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
 - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;

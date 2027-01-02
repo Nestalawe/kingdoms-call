@@ -52,7 +52,8 @@ export type AScenarioThatShowsARareAbility =
   | 'an-undead-realms-hero-raises-a-fallen-hero-who-rises-undead'
   | 'a-neutral-realm-hires-a-mercenary-band-at-its-discount'
   | 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary'
-  | 'an-evil-realms-hero-hands-his-risen-dead-to-a-living-comrade';
+  | 'an-evil-realms-hero-hands-his-risen-dead-to-a-living-comrade'
+  | 'a-druidic-realms-hero-takes-up-more-beasts-than-his-druid-as-a-beast-friend';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -128,6 +129,13 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'deserters-turn-mercenary': {
     why: 'shown by its scenario',
     scenario: 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary',
+  },
+  // R-357: a hero is a Beast-friend in play only once he leads more beasts than his Druid. The bots reckon beast land
+  // as guarded by its beast (R-584) and take it later, so the games show it in two of one set's 31 games and in none
+  // of the other's
+  'beast-friend': {
+    why: 'shown by its scenario',
+    scenario: 'a-druidic-realms-hero-takes-up-more-beasts-than-his-druid-as-a-beast-friend',
   },
   // R-262, R-351: a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
   // stirs it, and the bots seldom take one

@@ -118,7 +118,7 @@ How a turn runs, and what `resolveTurn` calls in order: [the turn engine](the-tu
   rise, Tactical's most, the defender's edge, a Druid shortfall's step: `KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT`,
   which `strengthLeftByADruidShortfall` reads too). The rest is the bots' own: the `battleStrength` kind of
   the bots' weights, a point of a host's strength, holds their guess at a defence they can't see (a unit's strength, a
-  rival's factor) and their attack margin's floors, ease and stake. A commander's Tactical and Naval are the battle's
+  rival's factor, the share of its beast's on wild land: R-584) and their attack margin's floors, ease and stake. A commander's Tactical and Naval are the battle's
   (`effSkillOf` and the minor titles, to level 5). For example, a bot weighs a Naval 5 admiral's fleet at ×2.0.
 - **The tests:** a battle or a fight called on its own (`tests/lib/a-battle-called-directly.ts`,
   `tests/lib/personal-combat.ts`), or a staged turn. Fix the dice so the outcome is certain

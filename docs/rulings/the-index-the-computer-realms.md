@@ -55,3 +55,4 @@ One group of [the rulings' index](README.md#index), each ruling in the order of 
 | [R-569](R-569-an-undead-computer-realms-lone-heroes-go-to-its-poor-land-to-blight-it.md) | An Undead computer realm's lone heroes go to its poor land to blight it | 2026-12-30 | Confirmed |
 | [R-571](R-571-the-competence-bar-expects-call-the-mist-in-a-tenth-of-the-pagan-computer-realms-games.md) | The competence bar expects Call the Mist in a tenth of the Pagan computer realms' games | 2026-12-30 | Confirmed |
 | [R-583](R-583-a-computer-hero-who-is-no-king-takes-a-lair-fight-that-could-go-either-way-where-his-realm-could-bear-his-loss.md) | A computer hero who is no king takes a lair fight that could go either way where his realm could bear his loss | 2026-12-31 | Confirmed |
+| [R-584](R-584-a-computer-realm-reckons-creature-and-monster-land-as-guarded-by-its-beast.md) | A computer realm reckons Creature and Monster land as guarded by its beast | 2026-12-31 | Confirmed |
