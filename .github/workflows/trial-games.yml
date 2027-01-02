@@ -1,0 +1,125 @@
+# The trial games: the balance matrix played on GitHub, by hand, for a change that is being tried. Run workflow (or
+# gh workflow run trial-games.yml --ref <branch> -f sets='A and B') plays the branch's games in three parts a set, side
+# by side, so a computer isn't held for it. What it hands back, as artifacts of the run:
+#   games      each set's games in full, in the baseline's form (A.json, B.json, and every realm's reports beside them)
+#   baselines  tests/balance/baseline/ and Claude's recorded game as npm run balance:update rewrites them: only when
+#              every game played and every check but the baseline passed
+# The run's summary says what changed against the committed baseline. A difference from it is no failure here: it is what
+# a trial is for.
+#
+# It only plays and hands back: its jobs may only read, hold no secret, and commit nothing. Whoever started it looks at
+# the baselines, then commits them (docs/architecture/the-trial-games-and-the-baselines-played-on-github.md). It replaces no check:
+# npm test and the browser specs still run on the computer before every push, and CI judges the committed baselines.
+# tests/static/the-trial-games-on-github-start-by-hand-and-can-only-read.test.ts holds it to this.
+name: Trial games
+
+on:
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: The sets of games to play (A is what CI judges; B is the same games on other seeds)
+        type: choice
+        options: ['A and B', 'A', 'B']
+        default: 'A and B'
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    name: set ${{ matrix.set }}, part ${{ matrix.part }} of 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        set: ${{ fromJSON(inputs.sets == 'A' && '["A"]' || inputs.sets == 'B' && '["B"]' || '["A","B"]') }}
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run balance -- --set ${{ matrix.set }} --shard ${{ matrix.part }}/3 --out parts/part-${{ matrix.part }}.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-${{ matrix.set }}-${{ matrix.part }}
+          path: parts/part-${{ matrix.part }}.json
+          if-no-files-found: error
+          retention-days: 1
+
+  join:
+    name: the games joined
+    needs: play
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Each artifact in a folder of its name: part-A-1/part-1.json.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: part-*
+          path: downloaded
+
+      - run: |
+          for set in A B; do
+            for file in downloaded/part-"$set"-*/*.json; do
+              if [ -f "$file" ]; then mkdir -p "parts/$set" && mv "$file" "parts/$set/"; fi
+            done
+          done
+
+      # Against the committed baseline, for the summary. It fails when a game differs, which a trial expects: the next
+      # step judges everything else.
+      - name: What changed against the committed baseline
+        run: |
+          for dir in parts/*; do
+            set=$(basename "$dir")
+            npm run --silent balance -- --join "$dir" --set "$set" --out "games/$set.json" > compared.txt ||
+              echo "Set $set differs from the committed baseline, or a check failed: the next step says which."
+            cat compared.txt
+            { echo "### Set $set"; echo '```'; head -c 200000 compared.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: The baselines, rewritten
+        id: baselines
+        run: |
+          for dir in parts/*; do npm run balance -- --join "$dir" --set "$(basename "$dir")" --update; done
+          npm run --silent claude-turn:update
+          { echo '### The baselines against the committed ones'; echo '```'; git diff --stat; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: games
+          path: games/
+          retention-days: 14
+
+      # Its folder is tests/: gh run download <run> -n baselines -D tests puts each file in its place.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: baselines
+          path: |
+            tests/balance/baseline/
+            tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/
+          if-no-files-found: error
+          retention-days: 14

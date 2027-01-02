@@ -19,7 +19,8 @@
 // in the baseline's form, every game in full and labelled with its set, e.g. to compare two runs; the games that played
 // even when one fails). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
 // --out FILE plays part 2 of 3 of the set's games and its share of the required scenarios (part 1 their checks too) and writes them to FILE, judging
-// nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
+// nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it
+// (with --update, it rewrites that set's baselines from them instead, once every game played: the trial games on GitHub). It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
 // another copy of the site instead, as it is. A game fails on the save's check (play.ts): with KC_SITE, its
 // `[Save check]` lines are that copy's and the last save's check is this checkout's.
 // npm run balance -- <scenario> plays a named scenario on the base branch's site and on this one instead (scenario-run.ts;
@@ -77,6 +78,7 @@ import {
   theScenariosShare,
   theShare,
   whyThePartsCantBeRead,
+  whyThePartsMakeNoBaselines,
   writePart,
   type RequiredScenarios,
   type Shard,
@@ -312,22 +314,32 @@ export const THE_RUNS_OPTIONS = {
   join: { type: 'string' },
 } as const;
 
+/** Why the options given can't go together, in a sentence; null if they can. */
+export function whyTheOptionsCantGoTogether(
+  values: { update: boolean; against?: string; shard?: string; join?: string; only?: string },
+  scenarios: readonly string[],
+): string | null {
+  if (values.against != null && (values.update || values.shard != null))
+    return '--against compares a run with another: not with --update or --shard.';
+  const inParts = values.shard != null || values.join != null;
+  if (inParts && (values.only != null || scenarios.length > 0 || (values.update && values.join == null)))
+    return '--shard and --join play or join one set of games: not with --only or a named scenario, nor --shard with --update.';
+  return null;
+}
+
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: THE_RUNS_OPTIONS });
   const jobs = Number(values.jobs) || os.availableParallelism();
-  const sets: SeedSet[] = values.update ? ['A', 'B'] : [values.set === 'B' ? 'B' : 'A'];
+  const set: SeedSet = values.set === 'B' ? 'B' : 'A';
+  const sets: SeedSet[] = values.update ? ['A', 'B'] : [set];
   const only = values.only?.split(',');
-  const [set = 'A'] = sets;
-  if (values.against != null && (values.update || values.shard != null)) {
-    console.log('--against compares a run with another: not with --update or --shard.');
-    return 1;
-  }
-  if ((values.shard != null || values.join != null) && (values.update || only || positionals.length)) {
-    console.log('--shard and --join play or join one set of games: not with --update, --only or a named scenario.');
+  const cantGoTogether = whyTheOptionsCantGoTogether(values, positionals);
+  if (cantGoTogether) {
+    console.log(cantGoTogether);
     return 1;
   }
   // Nothing is played: the parts were.
-  if (values.join != null) return joinTheParts(values.join, set, values.out);
+  if (values.join != null) return joinTheParts(values.join, set, values);
   let failed = false;
   buildSite();
   const unlisted = unlistedPageFiles();
@@ -411,8 +423,13 @@ async function playAPart(shard: Shard, set: SeedSet, jobs: number, out: string |
   return 0;
 }
 
-/** The parts in `dir` judged as one run of set `set` (parts.ts): 1 if it fails. */
-async function joinTheParts(dir: string, set: SeedSet, out: string | undefined): Promise<number> {
+/** The parts in `dir` judged as one run of set `set` (parts.ts), or with `update` its baselines rewritten from them:
+ *  1 if it fails. */
+async function joinTheParts(
+  dir: string,
+  set: SeedSet,
+  { update, out }: { update: boolean; out?: string },
+): Promise<number> {
   const games = matrix(set);
   const cantBeRead = whyThePartsCantBeRead(dir);
   if (cantBeRead) {
@@ -431,6 +448,11 @@ async function joinTheParts(dir: string, set: SeedSet, out: string | undefined):
     return 1;
   }
   const { required, page, vm } = join.joined;
+  const noBaselines = update ? whyThePartsMakeNoBaselines(join.joined) : null;
+  if (noBaselines) {
+    console.log(noBaselines);
+    return 1;
+  }
   const failed = printed(required);
   const judged = await judgeTheSet(
     {
@@ -440,7 +462,7 @@ async function joinTheParts(dir: string, set: SeedSet, out: string | undefined):
       line: `Balance matrix, set ${set}, joined from ${String(parts.length)} parts: ${String(page.results.length)} games, the longest part ${page.secs.toFixed(1)} s, ${String(page.jobs)} at a time in each (slowest game ${slowest(page.results)} s)`,
       everyRealm: () => Promise.resolve(vm),
     },
-    { update: false, out, only: undefined },
+    { update, out, only: undefined },
   );
   if (judged === 'a game failed') return 1;
   return judged || failed ? 1 : 0;

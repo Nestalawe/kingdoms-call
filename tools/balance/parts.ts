@@ -139,6 +139,16 @@ export function readParts(dir: string): Part[] {
     });
 }
 
+/** Why joined parts make no baselines (--join DIR --update), or null if they do: each game of both halves must have
+ *  played, because one with no result would leave its figures blank in files that look like new baselines. */
+export function whyThePartsMakeNoBaselines({ page, vm }: Pick<Part, 'page' | 'vm'>): string | null {
+  const failed = (errors: readonly string[], where: string) =>
+    `No baseline written: ${String(errors.length)} game(s) failed ${where}:\n${errors.join('\n')}`;
+  if (page.errors.length) return failed(page.errors, 'on the page');
+  if (!vm) return "No baseline written: every realm's report wasn't played.";
+  return vm.errors.length ? failed(vm.errors, "for every realm's report") : null;
+}
+
 /** The parts joined into one run of `games` (set `set`), in `games`' order, as one unsplit run plays them; or what
  *  keeps them from making that run: a part missing or there twice, of another set or another split, or a game or a
  *  required scenario (`required`, by name) played in none of them or in two. */
