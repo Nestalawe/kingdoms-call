@@ -744,7 +744,7 @@
   "ships carrying troops at sea are kept at the oars unpaid": ["told+actor"],
   "skeletal companies crumble with no necromancer to hold them": ["told+actor"],
   "skeletal units left behind on ground the realm does not hold crumble": ["told+actor+seen:battle"],
-  "summoned elementals are released as the season turns": ["told+actor"],
+  "summoned elementals are released as the season turns": ["the GM's alone", "told+actor"],
   "the Arcane Observatory charts a province in full": ["told+actor"],
   "the Arcane Observatory finds no uncharted province left": ["told+actor"],
   "the Archmage's holder learns a school's foremost mage outside his realm": ["told+actor"],
