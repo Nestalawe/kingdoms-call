@@ -10,9 +10,10 @@ How to find what slows the agents down, and the changes that speed them up witho
 npx tsx tools/where-the-time-goes/where-the-time-goes.ts --since 2026-12-01
 ```
 
-It reads this repository's Claude Code sessions on the computer it runs on (the main checkout's and each worktree's), and prints the hours by kind of work: each
+It reads this repository's Claude Code sessions on the computer it runs on (the main checkout's and each worktree's, inside the checkout or in a folder elsewhere), and prints the hours by kind of work: each
 kind of command (the tests, the lint, the type check, the balance matrix, CI, waiting), each other tool, the model's
-own time, and the time waiting for a person. It prints totals only, never a command or a session's words, so its
+own time, and the time waiting for a person. A command that ran in the background has a line of its own ("the tests, in the
+background"), up to the notice that it ended: the agent may have worked on meanwhile, so it isn't all time lost. It prints totals only, never a command or a session's words, so its
 output can be pasted into a pull request. Helper agents run side by side, so the hours add up to more than the clock's.
 Each maintainer measures on their own computer: a Windows computer runs 3 test files at once where a Mac runs 8
 (`vitest.config.mts`), so its tests take about four times as long.
