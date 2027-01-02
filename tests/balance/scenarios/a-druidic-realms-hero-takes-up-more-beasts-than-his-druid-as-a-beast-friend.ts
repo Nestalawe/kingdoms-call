@@ -1,5 +1,5 @@
 // A Druidic realm's hero takes up more beasts than his Druid, as a Beast-friend (R-357): the ability the matrix's
-// games show in one to three of a set's 31 games, so chance decided whether a set showed it at all, staged so it
+// games show in two of one set's 31 games and in none of the other's, staged so it
 // can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.
 //
@@ -11,7 +11,8 @@
 // beast command leaves room for, and the rest stay with the giver; no die is rolled. A Beast-friend's command is
 // his Druid and the row's more (theMostBeastsALeaderLeads), so he ends the turn leading more beasts than his Druid,
 // which is what the matrix's count reads as the ability's use. Without the row's more he would take only as many as
-// his Druid, and the figure would be 0. The staging throws if realm 0 is not Druidic, so a change to the creeds
+// his Druid, and the figure would be 0: so it is for a hero of Druid 3, whom the scene stages (at Druid 1 the count
+// reads otherwise: KD-977). The staging throws if realm 0 is not Druidic, so a change to the creeds
 // shows as "could not stage", never as luck.
 import { order, plan } from '../../lib/scenario.ts';
 import {

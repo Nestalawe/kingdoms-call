@@ -1201,7 +1201,8 @@ function aCompanyAsTheEstimatesWeighIt(a: ArmyAsSeen): AUnitAnEstimateWeighs[] {
 }
 // A GUESS at a province's defending strength when the realm cannot see into it. Neutral land is
 // read off the wealth band the map shows everyone (the same Rich 3-4 / Prosperous 2-3 / Poor 1-2
-// spread the world generator uses); a rival's province is guessed from its tax, because a wealthy
+// spread the world generator uses), each defender of Creature or Monster land, or of a sea of beasts,
+// weighed as the beast its map shows (R-584); a rival's province is guessed from its tax, because a wealthy
 // realm garrisons what it values. Deliberately a rough number: a bot marching on unscouted ground
 // should be able to be unpleasantly surprised, exactly as a human is.
 export function botGuessDefence(
@@ -1217,7 +1218,7 @@ export function botGuessDefence(
   // GROUND THIS REALM HAS WALKED ON. The human report prints an intelligence line for every VISITED
   // province — "N neutral defenders (composition unknown — Spy this province to reveal)" — and that
   // count is read live every turn. So a bot that has been here knows HOW MANY hold it, never what
-  // they are, and prices them at an average unit.
+  // they are, and prices each at an average unit, or on wild land at the beast its map shows (R-584).
   // the holder as it stands is the view's, which gives it for a visited province
   const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(input, pi, prov).owner : undefined;
   if (prov && I.visited.has(prov.id) && (holderNow == null || holderNow === b.owner)) {
@@ -1256,7 +1257,7 @@ export function botGuessDefence(
     units * AVG_UNIT * (owned ? theWeights.theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy : 1) * BOT_DEF_BONUS
   );
 }
-/** The maintainer's answer of 31 December 2026 (R-043): what a defender the realm cannot see is reckoned at, of land
+/** The maintainer's answer of 31 December 2026 (R-584, within R-043): what a defender the realm cannot see is reckoned at, of land
  *  no realm holds. A player knows Creature and Monster land, and a sea of beasts, start with defenders of their beast
  *  (R-521), and the map shows the beast (the land's race, one of the wild's) and the one unit the land raises. So such a
  *  defender is a company of that unit of average quality, defending on that land with no commander; a people's land's

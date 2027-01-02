@@ -32,7 +32,7 @@ const aCompanyOf = (type: string, race: string, n: number) => ({
  *  ring about it but one: the land beside it, of no realm and no chieftain, held by three companies of its own
  *  defenders. Its king stands in the middle with `troops` companies of Swordsmen. `visited`: a hero of its own has
  *  been to the land (its report counts the defenders); else it sees the land from its border alone. */
-function theBoard(opts: { race: string; unit: string; visited: boolean; troops?: number }) {
+function theBoard(opts: { race: string; unit: string; visited: boolean; troops?: number; terrain?: string }) {
   const b = aBotBoard(SEED);
   b.G.turn = 10;
   b.G.relations = {};
@@ -48,7 +48,7 @@ function theBoard(opts: { race: string; unit: string; visited: boolean; troops?:
     });
   b.own(target, null);
   Object.assign(target, {
-    terrain: 'plain',
+    terrain: opts.terrain ?? 'plain',
     tax: THE_TAX,
     race: opts.race,
     armyTypes: [opts.unit],
@@ -90,6 +90,8 @@ function theBoard(opts: { race: string; unit: string; visited: boolean; troops?:
 }
 const HYDRAS = { race: 'Primal:Hydra', unit: 'Dread Hydras' };
 const MEN = { race: 'Human', unit: 'Swordsmen' };
+const THUNDERBIRDS = { race: 'Primal:Thunderbird', unit: 'Thunderbirds' };
+const WHALES = { race: 'Primal:Whale', unit: 'Whale Cohort', terrain: 'sea' };
 
 describe("the guard of land no realm holds, where a computer realm can't see its defenders", () => {
   test('Monster land it has visited: as many of its beast as its report counts, defending on that land', () => {
@@ -110,6 +112,18 @@ describe("the guard of land no realm holds, where a computer realm can't see its
       theMiddleOfTheGarrisonBand(THE_TAX) * oneHydra * BOT_DEF_BONUS,
       6,
     );
+  });
+
+  test.each([
+    { name: 'Creature land', land: THUNDERBIRDS, ground: 'plain' },
+    { name: 'a sea of beasts', land: WHALES, ground: 'sea' },
+  ])('$name it has visited: as many of its beast as its report counts, defending there', ({ land, ground }) => {
+    const { input, target } = theBoard({ ...land, visited: true });
+    const oneBeast = botBattleForce(input, null, [{ type: land.unit, quality: 'Average' }], ground, {
+      defending: true,
+    });
+    expect(oneBeast, 'the beast is not weighed as the average unit').not.toBeCloseTo(THE_AVERAGE_UNIT, 6);
+    expect(botTargetDefence(input, target)).toBeCloseTo(3 * oneBeast * BOT_DEF_BONUS, 6);
   });
 
   test("a people's land stays at the average unit, visited or not", () => {

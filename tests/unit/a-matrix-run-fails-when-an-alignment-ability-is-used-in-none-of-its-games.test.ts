@@ -191,8 +191,8 @@ describe("the check's list", () => {
     // taken (R-344), which needs an Undead hero to slay a Divine hero, which set B's games show in none; and the
     // fallen rise Undead
     // (R-489), which needs an Undead realm's mage beside a body it may raise; and the risen dead's refusal, which only a
-    // realm that isn't Undead meets and the bots strike out (B-31's sweep); and Beast-friend (R-357), which a set's
-    // games show in one to three of its 31 games, or in none
+    // realm that isn't Undead meets and the bots strike out (B-31's sweep); and Beast-friend (R-357), which one
+    // set's games show in two of its 31 games and the other's in none
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'a-divine-realms-hosts-on-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },

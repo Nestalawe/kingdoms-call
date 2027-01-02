@@ -14,11 +14,10 @@ many as its report gives where a hero of its own has been, else the middle of th
 people's land stays at the average unit. The map is unchanged.
 
 Example: Grimfen, a jungle of Cave Trolls, lies beside a made-up computer realm, Duskmarch. Duskmarch's king has four
-companies of Swordsmen. He once marched in, taking three unseen defenders for three average companies, and lost. Now
-he reckons three companies of Cave Trolls, and waits until his host can beat them.
+companies of Swordsmen. He does not take its three unseen defenders for three average companies: he reckons three
+companies of Cave Trolls, and waits until his host can beat them.
 
 **Note:** One weight sets how far the beast counts (`theShareOfItsBeastsStrengthADefenderOfWildLandItCantSeeIsReckonedAt`,
-1: wholly). Before it, two in three of the computer realms' lost attacks were fought below 0.8 to 1, most of them on
-such land.
+1: wholly; 0: each such defender an average unit).
 
 In the maintainer's words: "units garrisoned in provinces are not automatically seen, and human players know that creature and monster provinces start with defending units garrisoned in them. bot players should know this as well"

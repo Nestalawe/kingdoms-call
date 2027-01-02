@@ -130,9 +130,9 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     why: 'shown by its scenario',
     scenario: 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary',
   },
-  // R-357: a hero is a Beast-friend in play only once he leads more beasts than his Druid, which a game of the matrix
-  // showed in one to three of a set's 31 games, and in none of one set once the bots reckon beast land as guarded
-  // by its beast (R-584) and take it later: chance decided whether the check passed
+  // R-357: a hero is a Beast-friend in play only once he leads more beasts than his Druid. The bots reckon beast land
+  // as guarded by its beast (R-584) and take it later, so the games show it in two of one set's 31 games and in none
+  // of the other's
   'beast-friend': {
     why: 'shown by its scenario',
     scenario: 'a-druidic-realms-hero-takes-up-more-beasts-than-his-druid-as-a-beast-friend',
