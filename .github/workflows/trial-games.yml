@@ -8,7 +8,7 @@
 # a trial is for.
 #
 # It only plays and hands back: its jobs may only read, hold no secret, and commit nothing. Whoever started it looks at
-# the baselines, then commits them (docs/architecture/the-balance-matrix.md, "On GitHub, by hand"). It replaces no check:
+# the baselines, then commits them (docs/architecture/the-trial-games-and-the-baselines-played-on-github.md). It replaces no check:
 # npm test and the browser specs still run on the computer before every push, and CI judges the committed baselines.
 # tests/static/the-trial-games-on-github-start-by-hand-and-can-only-read.test.ts holds it to this.
 name: Trial games
