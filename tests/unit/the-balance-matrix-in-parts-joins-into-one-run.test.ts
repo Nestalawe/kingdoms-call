@@ -1,7 +1,8 @@
 // The balance matrix in parts (tools/balance/parts.ts: CI plays it in three jobs side by side, then joins them): each
 // game is in one part, the parts share the long games and the required scenarios by their time, and the join hands run.ts one run's
 // games in the matrix's order and every required scenario's line, or refuses parts that don't make one run, so no game
-// or required scenario is judged twice or left out. That a joined run judges and writes as one unsplit run does is shown on the real games in the pull
+// or required scenario is judged twice or left out. Parts joined with --update (the trial games played on GitHub) make
+// baselines only when every game of both halves played, and the options that can't go together are refused. That a joined run judges and writes as one unsplit run does is shown on the real games in the pull
 // request (the joined played.json byte for byte the unsplit one's; a planted baseline change and a planted missed
 // scripted case failing both).
 // Level 1 (unit): pure functions on the matrix's specs and made-up results; no game is played.
@@ -18,9 +19,11 @@ import {
   theScenariosShare,
   theShare,
   whyThePartsCantBeRead,
+  whyThePartsMakeNoBaselines,
   type Part,
 } from '../../tools/balance/parts.ts';
 import type { GameResult } from '../../tools/balance/play.ts';
+import { whyTheOptionsCantGoTogether } from '../../tools/balance/run.ts';
 import { scenarioNames } from '../../tools/balance/scenario.ts';
 
 const GAMES = matrix('A');
@@ -171,5 +174,46 @@ describe('the join', () => {
       'bots-99 is not a game of set A',
     ]);
     expect(problems([one, { ...two, vm: null }, three])).toEqual(["some parts played every realm's report, some not"]);
+  });
+});
+
+describe('the baselines from joined parts (--join DIR --update)', () => {
+  const played = (pageErrors: string[], vmErrors: string[] | null) => ({
+    page: { results: [], errors: pageErrors, secs: 1, jobs: 4 },
+    vm: vmErrors && { results: [], errors: vmErrors, secs: 1 },
+  });
+
+  test('every game of both halves played: they make them', () => {
+    expect(whyThePartsMakeNoBaselines(played([], []))).toBeNull();
+  });
+
+  // a game with no result leaves its figures blank in the files, which look like new baselines
+  test('a game that failed on the page or for the reports, or reports not played: no baseline, and why', () => {
+    const why = 'No baseline written: ';
+    expect(whyThePartsMakeNoBaselines(played(['bots-01: planted'], []))).toBe(
+      `${why}1 game(s) failed on the page:\nbots-01: planted`,
+    );
+    expect(whyThePartsMakeNoBaselines(played([], ['bots-02: ran past its time limit']))).toBe(
+      `${why}1 game(s) failed for every realm's report:\nbots-02: ran past its time limit`,
+    );
+    expect(whyThePartsMakeNoBaselines(played([], null))).toBe(`${why}every realm's report wasn't played.`);
+  });
+
+  test('--join goes with --update; a part, some games or a scenario does not', () => {
+    expect(whyTheOptionsCantGoTogether({ join: 'parts', update: true }, [])).toBeNull();
+    expect(whyTheOptionsCantGoTogether({ join: 'parts', update: false }, [])).toBeNull();
+    expect(whyTheOptionsCantGoTogether({ shard: '1/3', update: false }, [])).toBeNull();
+    for (const [values, scenarios] of [
+      [{ shard: '1/3', update: true }, []],
+      [{ join: 'parts', only: 'bots-01', update: false }, []],
+      [{ shard: '1/3', only: 'bots-01', update: false }, []],
+      [{ join: 'parts', update: false }, ['a-chase']],
+    ] as const)
+      expect(whyTheOptionsCantGoTogether(values, scenarios), JSON.stringify(values)).toMatch(/^--shard and --join /);
+    for (const values of [
+      { against: 'run.json', update: true },
+      { against: 'run.json', shard: '1/3', update: false },
+    ])
+      expect(whyTheOptionsCantGoTogether(values, []), JSON.stringify(values)).toMatch(/^--against /);
   });
 });

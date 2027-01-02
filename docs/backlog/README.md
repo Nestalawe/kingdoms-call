@@ -88,7 +88,7 @@ out of memory in a clone holding the private plan's folder, finishes again and c
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-73 | The seeded trial games and the balance matrix's replays can be played on GitHub, started by hand on a branch, in parts side by side: for trial games and baselines only. `npm test` and the browser specs stay on the computer before every push. | The maintainers: a replay of both sets took 66 minutes of a Windows laptop's time, and only one session at a time can have the laptop | – | Medium | ✓ | ⬜ | | It frees the laptop for the longest work the sessions queue for |
+| B-73 | The balance matrix's seeded games can be played on GitHub, to try a change or to remake the baselines, started by hand on a branch, in parts side by side. `npm test` and the browser specs stay on the computer before every push. | The maintainers: a replay of both sets took 66 minutes of a Windows laptop's time, and only one session at a time can have the laptop | – | Medium | ✓ | 🟦 | | It frees the laptop for the longest work the sessions queue for |
 | B-74 | How many test files a Windows computer runs at once (3, `tests/lib/the-test-files-at-once.mts`), measured again at 3 and at 4 on an idle computer. It goes to 4 only if every test passes well inside its limit; no limit is raised and no retry added. Before it: the fault that two runs started together in one checkout can fail writing the engine's bundle on Windows. | The maintainers: every session's `npm test` before a push | – | Small | ✓ | ⬜ | | After the two rows that save more |
 
 ### 3. The new alignment abilities

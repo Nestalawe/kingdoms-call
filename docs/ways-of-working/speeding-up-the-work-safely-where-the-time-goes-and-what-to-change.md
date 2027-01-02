@@ -29,7 +29,7 @@ Each maintainer measures on their own computer: a Windows computer runs 3 test f
 | **Waiting (sleep, a loop)** and **CI (`gh`)** | Polling: CI is [watched in the background](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#the-stops). |
 | **Waiting for a person** | Questions asked one at a time, mid-build: every open number belongs at [the plan's stop](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#the-plans-format). |
 | **The model's own time** | Long reading before work: a helper agent reads [its brief's list](a-helper-agents-brief-and-what-it-reads-for-its-kind-of-work.md). |
-| **The balance matrix** | Baselines and the recorded game rewritten more than once a batch: once, at the end. |
+| **The balance matrix** | Baselines and the recorded game rewritten more than once a batch: once, at the end. Long games on the computer: [play them on GitHub](../architecture/the-trial-games-and-the-baselines-played-on-github.md). |
 
 ## Making a slow test lighter
 

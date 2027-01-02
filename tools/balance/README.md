@@ -7,6 +7,7 @@ CI's gate on play. It plays a fixed set of seeded games between bot realms and c
 - `npm run balance` plays set A (or `-- --set B`, the noise set) and compares it with the baseline (or, with
   `-- --against FILE`, with another run of the same set written with `--out`, every game in full).
 - `npm run balance:update` rewrites both baselines, in the pull request that changes play, then runs `npm run claude-turn:update` (Claude's tools rewrite their committed recording).
+- On GitHub, by hand: [the trial games and the baselines](../../docs/architecture/the-trial-games-and-the-baselines-played-on-github.md).
 - `npm run balance:report` writes the report CI posts on a pull request.
 - `node tools/balance/engine-paths.ts` is CI's first step of the balance job: it decides whether the matrix is played (which files count: [the topic file](../../docs/architecture/the-balance-matrix.md), "In CI"). It runs in plain Node before `npm ci`, which is why this folder keeps its own `package.json`.
 
