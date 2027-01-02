@@ -8,8 +8,11 @@
 // - A PowerShell command is counted by its kind, as a Bash one is.
 // - The table names the kinds and the hours, and none of the transcript's commands or words; the kinds under 0.1 h
 //   share one line.
-// - The sessions folders: the main checkout's and each worktree's, from either; never another repository's whose
-//   path starts the same.
+// - A background command: its time runs to the notice that it ended, not to the result that says it started, in a
+//   main session and a helper's; asked for in the background or moved there later; on its own line of the table. One
+//   whose end isn't written is counted in one line, without a time.
+// - The sessions folders: the main checkout's and each worktree's, inside the checkout or outside it, one since
+//   removed too; never another repository's whose path starts the same.
 // Level 1 (unit): plain text through the tool's functions. Static can't: the totals are computed.
 import { describe, expect, test } from 'vitest';
 import {
@@ -33,6 +36,21 @@ const result = (s: number, id: string) =>
     timestamp: at(s),
     message: { content: [{ type: 'tool_result', tool_use_id: id, content: 'out' }] },
   });
+/** A background command's first result: it comes at once, and says where the command went. */
+const wentToTheBackground = (s: number, id: string, words: string) =>
+  JSON.stringify({
+    type: 'user',
+    timestamp: at(s),
+    message: { content: [{ type: 'tool_result', tool_use_id: id, content: words }] },
+  });
+const notice = (id: string, status = '<status>completed</status>') =>
+  `<task-notification>\n<task-id>t1</task-id>\n<tool-use-id>${id}</tool-use-id>\n${status}\n</task-notification>`;
+/** The notice that a background command ended, as a main session's transcript has it when it arrives. */
+const ended = (s: number, id: string) =>
+  JSON.stringify({ type: 'queue-operation', operation: 'enqueue', timestamp: at(s), content: notice(id) });
+/** The same notice as a helper's transcript has it. */
+const endedForAHelper = (s: number, id: string) =>
+  JSON.stringify({ type: 'attachment', timestamp: at(s), attachment: { type: 'queued_command', prompt: notice(id) } });
 const said = (s: number, kind: string, text: string) =>
   JSON.stringify({ type: 'user', timestamp: at(s), origin: { kind }, message: { content: text } });
 
@@ -112,24 +130,96 @@ describe("a transcript's time", () => {
   });
 });
 
-describe("this repository's sessions folders", () => {
-  const names = [
-    'C--work-kingdoms-call',
-    'C--work-kingdoms-call--claude-worktrees-b-09b-good-part-1-f94c80',
-    'C--work-kingdoms-call--claude-worktrees-upbeat-mahavira-61f0b9',
-    'C--work-kingdoms-call-old',
-    'C--work-another-game',
-  ];
+describe("a background command's time", () => {
+  const theTests = { id: 'a', name: 'Bash', input: { command: 'npm test' } };
+  const STARTED = 'Command running in background with ID: t1.';
 
-  test("the main checkout's folder and each worktree's, from either", () => {
-    const all = [names[0], names[1], names[2]];
-    expect(theSessionsFolders('C:/work/kingdoms-call', names)).toEqual(all);
-    expect(theSessionsFolders('C:/work/kingdoms-call/.claude/worktrees/upbeat-mahavira-61f0b9', names)).toEqual(all);
-    const aWindowsWorktree = String.raw`C:\work\kingdoms-call\.claude\worktrees\b-09b-good-part-1-f94c80`;
-    expect(theSessionsFolders(aWindowsWorktree, names)).toEqual(all);
+  test.each([
+    ['asked for in the background', STARTED],
+    [
+      'moved there by its time limit',
+      'Command did not complete within its 120s timeout and was moved to the background',
+    ],
+    ['moved there by a message', 'Command was moved to the background (ID: t1)'],
+  ])('%s: it runs to the notice of its end', (_, words) => {
+    const transcript = [agent(0, theTests), wentToTheBackground(1, 'a', words), agent(5), ended(600, 'a')].join('\n');
+    const totals = addTheTimeOfATranscript(noTotals(), transcript, '2026-12-08', false);
+    expect(Object.fromEntries(totals.byKind)).toEqual({
+      'the tests, in the background': { seconds: 600, calls: 1 },
+    });
+    // the model: from the first result to its next step; the notice itself is no step
+    expect(totals.modelSeconds).toBe(4);
+  });
+
+  test("a helper's runs to its own form of the notice, and one written twice counts once", () => {
+    const transcript = [
+      agent(0, theTests),
+      wentToTheBackground(1, 'a', STARTED),
+      endedForAHelper(300, 'a'),
+      endedForAHelper(400, 'a'),
+    ].join('\n');
+    const totals = addTheTimeOfATranscript(noTotals(), transcript, '2026-12-08', true);
+    expect(totals.byKind.get('the tests, in the background')).toEqual({ seconds: 300, calls: 1 });
+  });
+
+  test('a notice with no status, sent while the command still runs, is not its end', () => {
+    const stillRunning = JSON.stringify({ type: 'queue-operation', timestamp: at(50), content: notice('a', '') });
+    const transcript = [agent(0, theTests), wentToTheBackground(1, 'a', STARTED), stillRunning, ended(90, 'a')];
+    const totals = addTheTimeOfATranscript(noTotals(), transcript.join('\n'), '2026-12-08', false);
+    expect(totals.byKind.get('the tests, in the background')).toEqual({ seconds: 90, calls: 1 });
+  });
+
+  test("one whose end isn't written has no time, and the table says how many there are", () => {
+    const transcript = [agent(0, theTests), wentToTheBackground(1, 'a', STARTED)].join('\n');
+    const totals = addTheTimeOfATranscript(noTotals(), transcript, '2026-12-08', false);
+    expect(totals.byKind.size).toBe(0);
+    expect(theTable(totals)).toContain("1 background commands whose end isn't written: no time counted");
+  });
+});
+
+describe("this repository's sessions folders", () => {
+  const CHECKOUT = 'C:/work/kingdoms-call';
+  // the worktrees git lists: the main checkout first, one inside it, one in a folder of worktrees elsewhere
+  const worktrees = [
+    CHECKOUT,
+    `${CHECKOUT}/.claude/worktrees/upbeat-mahavira-61f0b9`,
+    'E:/Trees/kingdoms-call/kind-hopper',
+  ];
+  const folder = (name: string, startedIn: string | null) => ({ name, startedIn });
+
+  test("the main checkout's, and each worktree's inside it, one since removed too", () => {
+    const ours = [
+      folder('C--work-kingdoms-call', String.raw`C:\work\kingdoms-call`),
+      folder('C--work-kingdoms-call--claude-worktrees-b-09b-good-part-1-f94c80', null),
+      folder('C--work-kingdoms-call--claude-worktrees-upbeat-mahavira-61f0b9', null),
+    ];
+    expect(theSessionsFolders(worktrees, ours)).toEqual(ours.map((f) => f.name));
+  });
+
+  test("a worktree's outside the checkout, one since removed too", () => {
+    const ours = [
+      folder('E--Trees-kingdoms-call-kind-hopper', String.raw`E:\Trees\kingdoms-call\kind-hopper`),
+      folder('E--Trees-kingdoms-call-gone-since', String.raw`e:\Trees\kingdoms-call\gone-since`),
+    ];
+    expect(theSessionsFolders(worktrees, ours)).toEqual(ours.map((f) => f.name));
   });
 
   test('another repository whose path starts the same is not this one', () => {
-    expect(theSessionsFolders('C:/work/kingdoms-call', names)).not.toContain('C--work-kingdoms-call-old');
+    const others = [
+      folder('C--work-kingdoms-call-old', String.raw`C:\work\kingdoms-call-old`),
+      folder('C--work-another-game', String.raw`C:\work\another-game`),
+      folder('E--Trees-kingdoms-call-old-kind-hopper', String.raw`E:\Trees\kingdoms-call-old\kind-hopper`),
+      folder('E--Trees-another-game-kind-hopper', String.raw`E:\Trees\another-game\kind-hopper`),
+    ];
+    expect(theSessionsFolders(worktrees, others)).toEqual([]);
+  });
+
+  test("a worktree beside other projects makes none of its neighbours this repository's", () => {
+    const beside = [CHECKOUT, 'C:/work/kingdoms-call-hero-hire'];
+    const folders = [
+      folder('C--work-kingdoms-call-hero-hire', String.raw`C:\work\kingdoms-call-hero-hire`),
+      folder('C--work-another-game', String.raw`C:\work\another-game`),
+    ];
+    expect(theSessionsFolders(beside, folders)).toEqual(['C--work-kingdoms-call-hero-hire']);
   });
 });
