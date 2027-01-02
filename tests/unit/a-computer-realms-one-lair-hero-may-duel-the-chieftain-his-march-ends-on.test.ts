@@ -1,4 +1,4 @@
-// R-585: of a computer realm's commanders, only its one lair hero may duel a wild province's chieftain, and only where
+// R-584: of a computer realm's commanders, only its one lair hero may duel a wild province's chieftain, and only where
 // the realm's own forecast clears the guard set for duels (60% or more to win; for a king, 1 in 10 or less of falling).
 // His plan then carries the mark the engine reads; no other hero's does, and a stance of Refuse never carries it.
 // Where the realm's view shows nothing of the chieftain but his name and host, it judges him as a fresh chieftain:

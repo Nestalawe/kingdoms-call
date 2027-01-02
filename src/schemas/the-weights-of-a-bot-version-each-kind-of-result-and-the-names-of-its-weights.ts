@@ -362,7 +362,7 @@ const TheWeightsOfARivalsSkillsSchema = z.object({
   theElementalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
   /** The hit points, and the most, of the bots' copy of a rival's hero (botAssumedChar, bots/strategy.ts). */
   theHitPointsTheBotsAssumeOfARivalsHero: z.number(),
-  /** R-585: a wild province's chieftain whose details the realm's view doesn't show is judged as a fresh one: these
+  /** R-584: a wild province's chieftain whose details the realm's view doesn't show is judged as a fresh one: these
    *  hit points, this Melee and this Archery. */
   theHitPointsTheBotsAssumeOfAFreshChieftain: z.number(),
   theMeleeTheBotsAssumeOfAFreshChieftain: z.number(),

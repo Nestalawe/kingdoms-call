@@ -1,4 +1,4 @@
-# R-585: Of a computer realm's commanders, only its one lair hero may duel a wild province's chieftain
+# R-584: Of a computer realm's commanders, only its one lair hero may duel a wild province's chieftain
 
 - **Decided:** 2027-01-01, a maintainer
 - **Status:** Confirmed

@@ -1,5 +1,5 @@
 // A computer realm's hero at Melee or Archery 3 or more (the skill gate) searches a Weak lair without asking a
-// rumour of it first; under the gate he hunts no lair, as before. Why (R-587): a rumour costs a phase and gold for every Weak
+// rumour of it first; under the gate he hunts no lair, as before. Why (R-586): a rumour costs a phase and gold for every Weak
 // lair until two are won, and a hero of that skill wins a Weak lair far more often than not, so a realm's best hero
 // had 3 to 5 Weak wins by turn 20 with 10 to 30 Weak lairs known.
 // Level 1 (unit): the pass called on the middle of a bot world. Not lower: the choice shows only in the plan written.

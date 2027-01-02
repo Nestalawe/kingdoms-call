@@ -1,7 +1,7 @@
 // A computer realm's hero who leads no companies, is no king and has no role (or the slayer's), with a Weak lair where
 // he stands: under the skill gate his lessons go to his better fighting skill, and a comrade of the same kind in the
 // province takes the same lessons with him; past the gate he hunts the lair in place of his lessons. An admiral and a
-// flying general keep their own lessons, beside him too. Why (R-586): such a hero spent his turns on lessons that
+// flying general keep their own lessons, beside him too. Why (R-585): such a hero spent his turns on lessons that
 // never opened the gate, so a realm's first lair search by a hero who is no king came at turn 10; a player's comes by
 // turn 5.
 // Level 1 (unit): the pass called on the middle of a bot world. Not lower: the choice shows only in the plan written.

@@ -283,7 +283,7 @@ test("a rival's hero's assumed skills' weights are the numbers BOT_ASSUMED_SKILL
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theHitPointsTheBotsAssumeOfARivalsHero: 20,
-    // R-585: a wild province's chieftain it can't make out is judged as a fresh one
+    // R-584: a wild province's chieftain it can't make out is judged as a fresh one
     theHitPointsTheBotsAssumeOfAFreshChieftain: 15,
     theMeleeTheBotsAssumeOfAFreshChieftain: 2,
     theArcheryTheBotsAssumeOfAFreshChieftain: 1,

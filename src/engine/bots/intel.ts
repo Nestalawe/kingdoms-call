@@ -845,7 +845,7 @@ function theHeroAsTheRealmSeesHim(
   const theHero = { id: seen.id, player, location: seen.location, _isNeutralGuard: seen.isNeutralGuard || undefined };
   const skills = botKnownSkills(input, pi, theHero);
   const beside = view.heroesBesideItsOwn.find((h) => h.id === seen.id);
-  // R-585: a wild province's chieftain whose details its view doesn't show is judged as a fresh chieftain
+  // R-584: a wild province's chieftain whose details its view doesn't show is judged as a fresh chieftain
   const aChieftain = player == null && seen.isNeutralGuard;
   const theAssumed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills;
   const theHitPoints = aChieftain

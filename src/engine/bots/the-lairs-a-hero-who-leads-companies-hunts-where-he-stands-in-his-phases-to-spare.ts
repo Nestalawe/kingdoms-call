@@ -10,7 +10,7 @@
 // also walks his host to a lair in a province of his realm's own land next to him. He leaves his realm's land for none:
 // the host that goes with him still stands in the realm.
 // A HERO ALONE WHO IS FREE TO LEARN TO FIGHT (no king, no companies, no role or the slayer's) with a Weak lair where he
-// stands (R-586): under the skill gate his lessons go to his better fighting skill, and each other such hero in the
+// stands (R-585): under the skill gate his lessons go to his better fighting skill, and each other such hero in the
 // province takes the same skill, so they practise together; past the gate he hunts in place of his lessons. An admiral
 // and a flying general keep their own lessons.
 import { A_PROVINCES_FULL_MAP } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';

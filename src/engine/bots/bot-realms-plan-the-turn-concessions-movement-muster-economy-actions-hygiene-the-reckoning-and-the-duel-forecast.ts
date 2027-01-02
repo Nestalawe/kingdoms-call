@@ -239,7 +239,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   theHeroesAloneAreGivenAJob(theInputs);
   // A GENERAL'S SPARE PHASES: the lairs of the province his march leaves him in.
   theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand(theInputs);
-  // R-585: the plans written, each realm's one lair hero judges the chieftain his march ends on
+  // R-584: the plans written, each realm's one lair hero judges the chieftain his march ends on
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input) => {
     const theLairHero = theRealmsLairHero(input);
     if (theLairHero)

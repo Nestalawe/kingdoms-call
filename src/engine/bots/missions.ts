@@ -2099,7 +2099,7 @@ export function botLairTiers(c: Character, theAlignmentOfHisRealm: string | null
   const lad: NonNullable<Character['_botLadder']> = asItsGuardReadsIt(c._botLadder) ?? {};
   let cur = -1;
   for (let g = 0; g < 4; g++) if (k(g) >= BOT_LAIR_OWN_AFTER()) cur = g;
-  // R-587: the Weak grade is his own, with no rumour, from the skill a hero alone needs to be sent hunting
+  // R-586: the Weak grade is his own, with no rumour, from the skill a hero alone needs to be sent hunting
   const hisSkills: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   if (
     cur < 0 &&
@@ -2986,7 +2986,7 @@ export function botDuelStance(
   if (safe && win >= (c.isKing ? BOT_DUEL.kingAccept : BOT_DUEL.heroAccept)) return 'accept';
   return 'refuse';
 }
-/** R-585: once the plans are written, the realm's one lair hero judges the duel the chieftain of the wild province
+/** R-584: once the plans are written, the realm's one lair hero judges the duel the chieftain of the wild province
  *  his march ends in would bring, from what the realm's view shows of that chieftain. Where the forecast clears the
  *  guard set for duels, his plan carries the mark that lets his stance stand against a chieftain; no other hero's
  *  does, and a stance of Refuse never carries it. */
@@ -3013,7 +3013,7 @@ export function botSetDuelStances(input: TheInputAComputerRealmPlansFrom, duelSi
     c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
     c.encounterPlan.duelStance = botDuelStance(input, c, duelSim);
     c.encounterPlan._botStance = true;
-    delete c.encounterPlan._botDuelsAChieftain; // judged anew each turn, once the plans are written (R-585)
+    delete c.encounterPlan._botDuelsAChieftain; // judged anew each turn, once the plans are written (R-584)
   });
 }
 // The Victor's Choice. A computer realm whose alignment makes it (doesAnAlignmentMakeAVictorsChoice, its row's)

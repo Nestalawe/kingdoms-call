@@ -63,7 +63,7 @@ export function preBattleDuel(
   // 2026-09-28 (the owner): a BOT commander never duels a LOCAL CHIEFTAIN (a neutral province guard). He issues
   // no challenge and refuses one (his host takes the usual −20% for it), so the chieftain lives on as a
   // wanderer after the battle — more heroes left in the world to hire. Human players choose for themselves.
-  // R-585 (the owner, 1 January 2027): but the one hero his realm marks as its lair hero keeps the stance it chose.
+  // R-584 (the owner, 1 January 2027): but the one hero his realm marks as its lair hero keeps the stance it chose.
   const _botVsChief = (me: Character, foe: Character) =>
     me.player != null &&
     _botPlayerIdx.has(me.player) &&

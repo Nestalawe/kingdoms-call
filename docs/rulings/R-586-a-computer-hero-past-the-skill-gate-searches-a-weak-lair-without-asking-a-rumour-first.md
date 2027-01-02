@@ -1,4 +1,4 @@
-# R-587: A computer hero past the skill gate searches a Weak lair without asking a rumour first
+# R-586: A computer hero past the skill gate searches a Weak lair without asking a rumour first
 
 - **Decided:** 2027-01-01, a maintainer
 - **Status:** Confirmed
@@ -15,7 +15,7 @@ grade is his own.
 
 The price is known and accepted. Measured alone over 120 seeded games, a game sees about one more dead hero (1.08,
 among heroes of 15 to 24 hit points), 17 more games have a Moderate guardian beaten by turn 20, and the first
-Legendary guardians fall (2 games by turn 30). Built with R-586 and measured together: that ruling gives the figures,
+Legendary guardians fall (2 games by turn 30). Built with R-585 and measured together: that ruling gives the figures,
 and the share of lair fights a hero dies in (8.0%, where it was 7.1%).
 
 Example: King Osric of a computer realm, Melee 3, ends his march at Greywater with three phases to spare. His realm

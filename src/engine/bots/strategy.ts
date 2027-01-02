@@ -2300,7 +2300,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: AHeroT
     c.alignment = theCreedOfARealmAsTheComputerRealmKnowsIt(input, c.player) ?? '';
   }
   const theAssumed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills;
-  // a wild province's chieftain is judged as a fresh one (R-585); any other hero as a rival's
+  // a wild province's chieftain is judged as a fresh one (R-584); any other hero as a rival's
   c.hp = c.maxHp =
     c.player == null && c._isNeutralGuard === true
       ? theAssumed.theHitPointsTheBotsAssumeOfAFreshChieftain

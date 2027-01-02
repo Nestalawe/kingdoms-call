@@ -254,7 +254,7 @@ export const THE_BOTS_MARKS_ON_AN_ORDER = [
   '_botIfRumourLowHp',
 ] as const;
 /** The bots' marks on a plan: the duel stance is the bots' own; the tactics are a thief's steal-and-flee, or a
- *  king's plan with no Flee; the hero is the one of his realm who may duel a wild province's chieftain (R-585). */
+ *  king's plan with no Flee; the hero is the one of his realm who may duel a wild province's chieftain (R-584). */
 export const THE_BOTS_MARKS_ON_A_PLAN = ['_botStance', '_botTactics', '_botDuelsAChieftain'] as const;
 /** The engine's own marks on a phase's order, which only the turn writes: a march unified with its leader's, a hero
  *  pinned in his province, and a cast that didn't work. A player's order never keeps them. */

@@ -8,7 +8,7 @@
 //     morale and the battle report gets no line;
 //   • a bot realm's commander never fights a duel with a local chieftain (the maintainer, 2026-09-28): he refuses
 //     the chieftain's challenge, and his host takes the usual −20% for it. Its one lair hero, his plan so marked,
-//     keeps the stance his realm chose (R-585).
+//     keeps the stance his realm chose (R-584).
 // Level 1 (unit): preBattleDuel called directly on the engine's modules, on a fresh
 // turn's context for each input (a duel can kill, and a death changes the world). The matrix runs it about 7,600
 // times a set; these say what holds for any input, not only the matrix's games.
@@ -200,7 +200,7 @@ test(
 );
 
 test(
-  "a bot realm's one lair hero, his plan so marked, keeps his own stance against a local chieftain (R-585)",
+  "a bot realm's one lair hero, his plan so marked, keeps his own stance against a local chieftain (R-584)",
   timeLimitForPropertyRuns(RUNS, 50),
   () => {
     fc.assert(
