@@ -70,13 +70,8 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 
 ### 1. The overnight runs pass
 
-The full overnight run, at a random seed, isn't trusted yet: a test that leaves a detail of its world to the seed fails
-on a seed where the game is right. The thirteen test files found since 27 December are mended, the last six of
-them on 31 December; no full run has had all thirteen mended yet. The run on Windows is green. No row is left in
-[its own file](the-top-group-1-the-overnight-runs-pass.md), which says when the group is done: 30 green seeds.
-
-**Why here** (a maintainer's answer of 21 December): an overnight check that can be trusted comes before a faster
-one; the alignment work it waited for is done.
+Done: a maintainer counts the group as done (an answer of 2 January 2027). [Its own file](the-top-group-1-the-overnight-runs-pass.md)
+has the runs the answer rests on, and where a test that an overnight run turns red goes from now on.
 
 ### 2. Speeding up the work
 

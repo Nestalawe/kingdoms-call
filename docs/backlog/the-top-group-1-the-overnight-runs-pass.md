@@ -1,20 +1,22 @@
 # The backlog: the top's group 1, the overnight runs pass
 
-Part of [the top, in order](README.md#the-top-in-order) of [the backlog](README.md), in the same columns
-([how to read a row](README.md#how-to-read-a-row)); its heading there says why it comes first. Each row is a known
-defect as it was recorded: whoever works it checks it first, at the seed it names. Each row is one pull request,
-titled `[KD-NNN] …`, built as one stack in this order; the pull request that fixes a defect deletes its row.
+Part of [the top, in order](README.md#the-top-in-order) of [the backlog](README.md). The group is done: a maintainer
+counts it as done (an answer of 2 January 2027). Its aim was every test green at the full run's size (`KC_FULL=1`) on
+30 new seeds.
 
-The rows are in the order of how many nights each turns red, measured at the full run's size (`KC_FULL=1`). No row
-is left: each defect found is fixed, and the 30 seeds below are still to run.
+**The record the answer rests on:** the 35 full overnight runs from 30 December 2026, 23:12 UTC, to 1 January 2027,
+21:18 UTC, on GitHub. Each drew its own seed at random, and the 35 seeds all differ.
 
-Each fix makes its cases set up what they read, so that they hold on any world and on any computer. Every case keeps
-its check as strict as it is: none goes, and none is pinned to a seed, run again or given more time ([the same
-answer every time](../../tests/README.md#the-same-answer-every-time)). A row is proved when the seeds that found it
-turn its cases from red to green at the full run's size, and the default seed keeps them green.
+- **31 are green:** 29 started by hand and 2 scheduled. They are not in a row, nor all on one commit.
+- **4 are red,** each for a cause that is now mended:
+  - Run 52876573199 (seed 4078145045): the leak check failed a report that was right. Mended by #1308.
+  - Run 52915968566 (seed 1146185361): a test of the mutant scorer ran out of time on Windows. Mended by #1311.
+  - Run 53020302316 (seed 2249127739): a computer fighter left for a lair before he struck a rival hero. Mended by
+    #1313.
+  - Run 53102672958 (seed 105308100): a Neutral computer realm's host attacked a rival king without word of him.
+    Mended by #1314.
 
-**The group is done** when every test is green at the full run's size on 30 seeds no sweep has used. A case red on the
-way gets its `KD-` row here, placed by how many of those seeds it turns red.
-
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
+A test that an overnight run turns red from now on gets its `KD-` row in
+[Not yet assessed](README.md#not-yet-assessed). Where the game is right and the test is wrong, the fix makes the test
+set up what it reads, and never pins it to a seed, runs it again or gives it more time
+([the same answer every time](../../tests/README.md#the-same-answer-every-time)).
