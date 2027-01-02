@@ -7,7 +7,8 @@
 //   • nobody rides out when neither commander challenges, or against a commander already dead: both hosts keep their
 //     morale and the battle report gets no line;
 //   • a bot realm's commander never fights a duel with a local chieftain (the maintainer, 2026-09-28): he refuses
-//     the chieftain's challenge, and his host takes the usual −20% for it.
+//     the chieftain's challenge, and his host takes the usual −20% for it. Its one lair hero, his plan so marked,
+//     keeps the stance his realm chose (R-584).
 // Level 1 (unit): preBattleDuel called directly on the engine's modules, on a fresh
 // turn's context for each input (a duel can kill, and a death changes the world). The matrix runs it about 7,600
 // times a set; these say what holds for any input, not only the matrix's games.
@@ -193,6 +194,25 @@ test(
         expect(duelFought(narrative)).toBe(false);
         const chiefChallenges = d.temper === 'Berserk' || d.temper === 'Brave';
         expect([botMorale, chiefMorale]).toEqual([chiefChallenges ? 0.8 : 1, 1]);
+      }),
+    );
+  },
+);
+
+test(
+  "a bot realm's one lair hero, his plan so marked, keeps his own stance against a local chieftain (R-584)",
+  timeLimitForPropertyRuns(RUNS, 50),
+  () => {
+    fc.assert(
+      fc.property(side, side, (a, d) => {
+        const { tc, atk, def } = stage(a, d, { chieftain: true, botRealm: 0 });
+        atk.encounterPlan = { duelStance: 'challenge', _botStance: true, _botDuelsAChieftain: true };
+        const narrative: unknown[] = [];
+        const r = preBattleDuel(tc, atk, def, narrative);
+        // he rides out: the chieftain meets him (a duel), or, Cowardly, refuses and it is his host that is shaken
+        const refused = d.temper === 'Cowardly';
+        expect(duelFought(narrative)).toBe(!refused);
+        expect(refused ? [r.atkMorale, r.defMorale] : [1, 0.8]).toEqual([1, 0.8]);
       }),
     );
   },

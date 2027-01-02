@@ -300,6 +300,7 @@ export function ensureEncounterPlan(
       _auto: true,
       duelStance: (kept ?? '') || theDuelStanceOfAHeroWithNoOrdersByHisTemper(ch),
       _botStance: !!kept,
+      ...(kept && ch.encounterPlan?._botDuelsAChieftain ? { _botDuelsAChieftain: true } : {}),
     };
   }
   return ch.encounterPlan;

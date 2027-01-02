@@ -247,7 +247,7 @@
   "a fallen hero's armies scatter as mercenaries": ["told+actor"],
   "a fallen hero's leaderless armies retreat to his realm's ground": ["told+actor"],
   "a fallen hero's possessions are lost with no heir": ["told+actor"],
-  "a fallen hero's possessions pass on": ["told+actor"],
+  "a fallen hero's possessions pass on": ["the GM's alone", "told+actor"],
   "a fallen hero's remaining orders go unanswered": ["told+actor"],
   "a fallen hero's spirit cannot be found": ["told+actor"],
   "a fallen king cannot be resurrected": ["told+actor"],

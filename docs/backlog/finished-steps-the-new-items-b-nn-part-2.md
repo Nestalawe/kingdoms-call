@@ -164,5 +164,6 @@ B-17's rows from B-17au on; its first rows are in
 - B-58: #1268 Batch 2026-12-29: heroes who attack defenders with no commander, a rival realm's garrison too, in one phase fight as one host, and five more rulings built (R-524, R-211, R-238, R-212, R-226, R-233, R-558)
 - B-68: #1296, #1299 Batch 2026-12-31: the seeded games count the grades of lair a hero has climbed by turn 20; computer realms hunt lairs sooner, rest when hurt, and their kings and generals hunt where they stand
 - B-70: #1309 Batch 2026-12-31: a computer hero who searches a lair holds no Flee in his fight plan, and one who is no king takes a lair fight that could go either way where his realm could bear his loss (R-583)
+- B-71: #1315 Batch 2026-12-31: a computer realm's lair hero walks his host to a lair next door and may duel a wild province's chieftain (R-584); a lone hero practises to the lair gate, then hunts (R-585), with no rumour before a Weak lair (R-586)
 - B-30: #1217 to #1228, #1230 to #1237, #1241, #1242 [B-30] The dead code, in twenty parts and two batches; its last rows went with batches 8 and 9 of the known defects (29 December 2026)
 - B-31: #1128, #1136, #1141 to #1148 [B-31] The tests, the checks that can't fail, the tools and CI, in ten parts; its last rows went with batches 10 to 16 of the known defects (30 December 2026)

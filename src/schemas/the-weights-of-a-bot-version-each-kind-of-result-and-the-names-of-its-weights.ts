@@ -263,6 +263,11 @@ const TheWeightsOfALairSchema = z.object({
   /** A hero who leads companies hunts the lairs of the province his march leaves him in once his plan ends with
    *  at least this many phases to spare (a rumour and a search take two). */
   thePhasesToSpareFromWhichAHeroWhoLeadsCompaniesHuntsWhereHeStands: z.number(),
+  /** The realm's carrier (its hero of the most hit points at his best) also walks his host to a lair this many
+   *  provinces away, in his realm's own land ... */
+  theProvincesOfItsOwnLandTheRealmsCarrierWalksHisHostToALair: z.number(),
+  /** ... once his plan ends with at least this many phases to spare. */
+  thePhasesToSpareFromWhichTheRealmsCarrierWalksHisHostToALair: z.number(),
 });
 
 /** A realm's tuning: the margins of strength its attacks want, the pull of a province's tax, the gold it keeps, the
@@ -357,6 +362,11 @@ const TheWeightsOfARivalsSkillsSchema = z.object({
   theElementalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
   /** The hit points, and the most, of the bots' copy of a rival's hero (botAssumedChar, bots/strategy.ts). */
   theHitPointsTheBotsAssumeOfARivalsHero: z.number(),
+  /** R-584: a wild province's chieftain whose details the realm's view doesn't show is judged as a fresh one: these
+   *  hit points, this Melee and this Archery. */
+  theHitPointsTheBotsAssumeOfAFreshChieftain: z.number(),
+  theMeleeTheBotsAssumeOfAFreshChieftain: z.number(),
+  theArcheryTheBotsAssumeOfAFreshChieftain: z.number(),
 });
 
 /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */

@@ -1,11 +1,14 @@
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
 import { KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES } from '../../content/kingdoms-call-data.ts';
 import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { runBotConcessions } from './missions.ts';
+import { runBotConcessions, theRealmsLairHeroJudgesTheChieftainHisMarchEndsOn } from './missions.ts';
 import { theBlightsComeAfterTheCompaniesRaisedThere } from './the-blight-a-realm-lays-only-after-the-companies-raised-there.ts';
 import { anUndeadRealmsHeroesPractiseNecromancyFirst } from './the-necromancy-an-undead-realms-heroes-practise-before-any-other-skill.ts';
 import { theHeroesAloneAreGivenAJob } from './the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts';
-import { theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand } from './the-lairs-a-hero-who-leads-companies-hunts-where-he-stands-in-his-phases-to-spare.ts';
+import {
+  theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand,
+  theRealmsLairHero,
+} from './the-lairs-a-hero-who-leads-companies-hunts-where-he-stands-in-his-phases-to-spare.ts';
 import { runBotMovement } from './movement.ts';
 import { theChainedMarchesNameTheirProvincesAndOrderTheLastStepAgain } from './a-chained-march-names-its-provinces-and-orders-its-last-step-again-behind-a-fight.ts';
 import { eachComputerRealmPlansFromItsInputInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
@@ -236,6 +239,14 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   theHeroesAloneAreGivenAJob(theInputs);
   // A GENERAL'S SPARE PHASES: the lairs of the province his march leaves him in.
   theHeroesWhoLeadCompaniesHuntTheLairsWhereTheyStand(theInputs);
+  // R-584: the plans written, each realm's one lair hero judges the chieftain his march ends on
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input) => {
+    const theLairHero = theRealmsLairHero(input);
+    if (theLairHero)
+      theRealmsLairHeroJudgesTheChieftainHisMarchEndsOn(input, theLairHero, (...a) =>
+        botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
+      );
+  });
   // A LAIR HUNTER'S FIGHT PLAN: whoever's orders search a lair this turn holds no Flee.
   theLairHuntersFightPlansAreWritten(theInputs, { theGamesOwnPlan: (c) => autoEncounterPlan(turnContext, c) });
   // A BLIGHT COMES LAST: after every company raised there this turn, by whichever pass.

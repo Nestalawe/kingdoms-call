@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(579);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(584);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -210,8 +210,10 @@ test("a lair's weights are the numbers the BOT_LAIR_* names wrote before B-17r a
     theRumourBandFromWhichAHeroRisksAWeakLair: 80,
     theShareOfHisHitPointsAHeroRisksAWeakLairWith: 0.95,
     theProvincesAwayAHeroLooksForALair: 6,
+    theProvincesOfItsOwnLandTheRealmsCarrierWalksHisHostToALair: 1,
     theMostRumoursAHeroBuysAYear: 3,
     thePhasesToSpareFromWhichAHeroWhoLeadsCompaniesHuntsWhereHeStands: 2,
+    thePhasesToSpareFromWhichTheRealmsCarrierWalksHisHostToALair: 3,
     theRumourBandThatSendsAHeroIntoAWeakLair: 90,
     theRumourBandThatSendsAHeroIntoAStrongerLair: 90,
     theLairsOfAGradeClearedThatMakeItAHerosOwn: 2,
@@ -281,6 +283,10 @@ test("a rival's hero's assumed skills' weights are the numbers BOT_ASSUMED_SKILL
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theHitPointsTheBotsAssumeOfARivalsHero: 20,
+    // R-584: a wild province's chieftain it can't make out is judged as a fresh one
+    theHitPointsTheBotsAssumeOfAFreshChieftain: 15,
+    theMeleeTheBotsAssumeOfAFreshChieftain: 2,
+    theArcheryTheBotsAssumeOfAFreshChieftain: 1,
   });
 });
 
